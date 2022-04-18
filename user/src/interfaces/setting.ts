@@ -26,4 +26,5 @@ export interface ISettings {
   facebookLoginAppId: string;
   instagramLoginEnabled: boolean;
   instagramLoginAppId: string;
+  instagramLoginAppSecret: string;
 }

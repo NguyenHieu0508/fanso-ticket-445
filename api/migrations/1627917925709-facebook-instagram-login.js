@@ -1,8 +1,11 @@
 const { DB, COLLECTION } = require('./lib');
 
 const SETTING_KEYS = {
+  FACEBOOK_LOGIN_ENABLE: 'facebookLoginEnabled',
   FACEBOOK_LOGIN_APP_ID: 'facebookLoginAppId',
-  INSTAGRAM_LOGIN_APP_ID: 'instagramLoginAppId'
+  INSTAGRAM_LOGIN_ENABLE: 'instagramLoginEnabled',
+  INSTAGRAM_LOGIN_APP_ID: 'instagramLoginAppId',
+  INSTAGRAM_LOGIN_APP_SECRET: 'instagramLoginAppSECRET'
 };
 
 const settings = [
@@ -12,7 +15,7 @@ const settings = [
     name: 'Enable/Disable Facebook Login',
     description: '',
     public: true,
-    group: 'meta',
+    group: 'socials',
     type: 'boolean',
     editable: true,
     visible: true
@@ -23,7 +26,7 @@ const settings = [
     name: 'Facebook App Id',
     description: 'https://developers.facebook.com/apps/[your-app-id]/fb-login/settings/',
     public: true,
-    group: 'meta',
+    group: 'socials',
     editable: true,
     visible: true
   },
@@ -33,7 +36,7 @@ const settings = [
     name: 'Enable/Disable Instagram Login',
     description: '',
     public: true,
-    group: 'meta',
+    group: 'socials',
     type: 'boolean',
     editable: true,
     visible: true
@@ -44,7 +47,17 @@ const settings = [
     name: 'Instagram App Id',
     description: 'https://developers.facebook.com/apps/[your-app-id]/instagram-basic-display/basic-display/',
     public: true,
-    group: 'meta',
+    group: 'socials',
+    editable: true,
+    visible: true
+  },
+  {
+    key: SETTING_KEYS.INSTAGRAM_LOGIN_APP_SECRET,
+    value: '',
+    name: 'Instagram App Secret',
+    description: 'https://developers.facebook.com/apps/[your-app-id]/instagram-basic-display/basic-display/',
+    public: true,
+    group: 'socials',
     editable: true,
     visible: true
   }
@@ -52,7 +65,7 @@ const settings = [
 
 module.exports.up = async function up(next) {
   // eslint-disable-next-line no-console
-  console.log('Migrate Facebook settings');
+  console.log('Migrate Facebook & Instagra settings');
 
   // eslint-disable-next-line no-restricted-syntax
   for (const setting of settings) {
@@ -76,7 +89,7 @@ module.exports.up = async function up(next) {
     }
   }
   // eslint-disable-next-line no-console
-  console.log('Migrate Facebook settings done');
+  console.log('Migrate Facebook & Instagram settings done');
   next();
 };
 

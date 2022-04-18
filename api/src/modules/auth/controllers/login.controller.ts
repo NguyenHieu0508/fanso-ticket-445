@@ -126,4 +126,13 @@ export class LoginController {
     const resp = await this.authService.verifyLoginFacebook(payload);
     return DataResponse.ok(resp);
   }
+
+  @Post('instagram/login')
+  @HttpCode(HttpStatus.OK)
+  public async instagramLogin(
+    @Body() payload: OauthFacebookPayload
+  ): Promise<DataResponse<any>> {
+    const resp = await this.authService.verifyLoginInstagram(payload);
+    return DataResponse.ok(resp);
+  }
 }

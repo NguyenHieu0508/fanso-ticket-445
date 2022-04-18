@@ -563,6 +563,80 @@ export class AuthService {
     return { token };
   }
 
+  public async verifyLoginInstagram(payload: OauthFacebookPayload) {
+    const {
+      userID, name, email, picture, role = 'user'
+    } = payload;
+    const [facebookEnabled, facebookAppId] = await Promise.all([
+      SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_ENABLE),
+      SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_APP_ID)
+    ]);
+    if (!facebookEnabled || !facebookAppId) throw new HttpException('Facebook Login is disabled!', 422);
+    if (!userID) {
+      throw new AuthErrorException();
+    }
+    const oauthModel = await this.oAuthLoginModel.findOne({
+      provider: 'instagram',
+      'value.userID': userID
+    });
+    if (oauthModel) {
+      const authUser = await this.findBySource({
+        source: role,
+        sourceId: oauthModel.sourceId
+      });
+      if (!authUser) throw new AuthErrorException();
+      const token = this.generateJWT(authUser);
+      return { token };
+    }
+    const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
+    const newUser = role === 'user' ? await this.userService.socialCreate({
+      name,
+      email: email || '',
+      username: randomUsername,
+      verifiedEmail: !!email,
+      avatarPath: picture?.data?.url || '',
+      status: STATUS_ACTIVE,
+      roles: [ROLE_USER],
+      gender: GENDER_MALE,
+      instagramConnected: true
+    }) : await this.performerService.modelCreate({
+      name,
+      email: email || '',
+      username: randomUsername,
+      verifiedEmail: !!email,
+      avatarPath: picture?.data?.url || '',
+      status: STATUS_ACTIVE,
+      gender: GENDER_MALE,
+      instagramConnected: true
+    });
+    const newAuth = email && await this.create(
+      new AuthCreateDto({
+        source: role || 'user',
+        sourceId: newUser._id,
+        type: 'email',
+        key: email
+      })
+    );
+    await this.create(
+      new AuthCreateDto({
+        source: role || 'user',
+        sourceId: newUser._id,
+        type: 'username',
+        key: randomUsername
+      })
+    );
+    await this.oAuthLoginModel.create({
+      source: role || 'user',
+      sourceId: newUser._id,
+      provider: 'instagram',
+      value: payload,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+    const token = this.generateJWT(newAuth);
+    return { token };
+  }
+
   async sendVerificationEmail(source: any): Promise<void> {
     const verifications = await this.verificationModel.find({
       sourceId: source._id,

@@ -65,7 +65,10 @@ export const SETTING_KEYS = {
   AWS_S3_BUCKET_NAME: 's3BucketName',
   AWS_S3_ENABLE: 's3Enabled',
   FACEBOOK_LOGIN_ENABLE: 'facebookLoginEnabled',
-  FACEBOOK_LOGIN_APP_ID: 'facebookLoginAppId'
+  FACEBOOK_LOGIN_APP_ID: 'facebookLoginAppId',
+  INSTAGRAM_LOGIN_ENABLE: 'instagramLoginEnabled',
+  INSTAGRAM_LOGIN_APP_ID: 'instagramLoginAppId',
+  INSTAGRAM_LOGIN_APP_SECRET: 'instagramLoginAppSECRET'
 };
 
 export const MENU_SECTION = {
