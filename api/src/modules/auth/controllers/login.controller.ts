@@ -20,7 +20,7 @@ import { PerformerService } from 'src/modules/performer/services';
 import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { isEmail } from 'src/kernel/helpers/string.helper';
-import { AuthGooglePayload, LoginByUsernamePayload } from '../payloads';
+import { AuthGooglePayload, LoginByUsernamePayload, OauthFacebookPayload } from '../payloads';
 import { AuthService } from '../services';
 import {
   PasswordIncorrectException,
@@ -115,6 +115,15 @@ export class LoginController {
     @Query() req: any
   ): Promise<DataResponse<any>> {
     const resp = await this.authService.twitterLoginCallback(req);
+    return DataResponse.ok(resp);
+  }
+
+  @Post('facebook/login')
+  @HttpCode(HttpStatus.OK)
+  public async facebookLogin(
+    @Body() payload: OauthFacebookPayload
+  ): Promise<DataResponse<any>> {
+    const resp = await this.authService.verifyLoginFacebook(payload);
     return DataResponse.ok(resp);
   }
 }

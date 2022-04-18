@@ -600,8 +600,26 @@ export class PerformerService {
     return true;
   }
 
-  public async modelCreate(data): Promise<PerformerModel> {
-    return this.performerModel.create(data);
+  public async modelCreate(payload): Promise<PerformerModel> {
+    if (payload.username) {
+      const countPerformerUsername = await this.performerModel.countDocuments({
+        username: payload.username
+      });
+      const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: payload.username });
+      if (countPerformerUsername || countUserUsername) {
+        throw new UsernameExistedException();
+      }
+    }
+    if (payload.email) {
+      const countPerformerEmail = await this.performerModel.countDocuments({
+        email: payload.email
+      });
+      const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
+      if (countPerformerEmail || countUserEmail) {
+        throw new EmailExistedException();
+      }
+    }
+    return this.performerModel.create(payload);
   }
 
   public async updateAvatar(user: UserDto, file: FileDto) {

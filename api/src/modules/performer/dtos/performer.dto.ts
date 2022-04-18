@@ -72,6 +72,8 @@ export interface IPerformerResponse {
   streamingStatus?: string;
   twitterConnected?: boolean;
   googleConnected?: boolean;
+  instagramConnected?: boolean;
+  facebookConnected?: boolean;
   dateOfBirth?: Date;
   bodyType?: string;
   balance?: number;
@@ -129,6 +131,10 @@ export class PerformerDto {
   twitterConnected?: boolean;
 
   googleConnected?: boolean;
+
+  instagramConnected?: boolean;
+
+  facebookConnected?: boolean;
 
   avatar?: any;
 
@@ -313,6 +319,8 @@ export class PerformerDto {
         'verifiedDocument',
         'twitterConnected',
         'googleConnected',
+        'facebookConnected',
+        'instagramConnected',
         'isOnline',
         'welcomeVideoId',
         'welcomeVideoPath',
@@ -377,6 +385,8 @@ export class PerformerDto {
       balance: this.balance,
       twitterConnected: this.twitterConnected,
       googleConnected: this.googleConnected,
+      instagramConnected: this.instagramConnected,
+      facebookConnected: this.facebookConnected,
       verifiedEmail: this.verifiedEmail,
       verifiedDocument: this.verifiedDocument,
       email: this.email,

@@ -1,0 +1,85 @@
+const { DB, COLLECTION } = require('./lib');
+
+const SETTING_KEYS = {
+  FACEBOOK_LOGIN_APP_ID: 'facebookLoginAppId',
+  INSTAGRAM_LOGIN_APP_ID: 'instagramLoginAppId'
+};
+
+const settings = [
+  {
+    key: SETTING_KEYS.FACEBOOK_LOGIN_ENABLE,
+    value: false,
+    name: 'Enable/Disable Facebook Login',
+    description: '',
+    public: true,
+    group: 'meta',
+    type: 'boolean',
+    editable: true,
+    visible: true
+  },
+  {
+    key: SETTING_KEYS.FACEBOOK_LOGIN_APP_ID,
+    value: '',
+    name: 'Facebook App Id',
+    description: 'https://developers.facebook.com/apps/[your-app-id]/fb-login/settings/',
+    public: true,
+    group: 'meta',
+    editable: true,
+    visible: true
+  },
+  {
+    key: SETTING_KEYS.INSTAGRAM_LOGIN_ENABLE,
+    value: false,
+    name: 'Enable/Disable Instagram Login',
+    description: '',
+    public: true,
+    group: 'meta',
+    type: 'boolean',
+    editable: true,
+    visible: true
+  },
+  {
+    key: SETTING_KEYS.INSTAGRAM_LOGIN_APP_ID,
+    value: '',
+    name: 'Instagram App Id',
+    description: 'https://developers.facebook.com/apps/[your-app-id]/instagram-basic-display/basic-display/',
+    public: true,
+    group: 'meta',
+    editable: true,
+    visible: true
+  }
+];
+
+module.exports.up = async function up(next) {
+  // eslint-disable-next-line no-console
+  console.log('Migrate Facebook settings');
+
+  // eslint-disable-next-line no-restricted-syntax
+  for (const setting of settings) {
+    // eslint-disable-next-line no-await-in-loop
+    const checkKey = await DB.collection(COLLECTION.SETTING).findOne({
+      key: setting.key
+    });
+    if (!checkKey) {
+      // eslint-disable-next-line no-await-in-loop
+      await DB.collection(COLLECTION.SETTING).insertOne({
+        ...setting,
+        type: setting.type || 'text',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+      // eslint-disable-next-line no-console
+      console.log(`Inserted setting: ${setting.key}`);
+    } else {
+      // eslint-disable-next-line no-console
+      console.log(`Setting: ${setting.key} exists`);
+    }
+  }
+  // eslint-disable-next-line no-console
+  console.log('Migrate Facebook settings done');
+  next();
+};
+
+module.exports.down = function down(next) {
+  next();
+};

@@ -19,8 +19,8 @@ import { SETTING_KEYS } from 'src/constants';
 import { pick } from 'lodash';
 import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateSettings } from '@redux/settings/actions';
-import '../style/index.less';
 import { setGlobalConfig } from '@services/config';
+import '../style/index.less';
 
 declare global {
   interface Window {
@@ -116,21 +116,7 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
   );
 
   store.dispatch(
-    updateSettings(
-      pick(settings, [
-        SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
-        SETTING_KEYS.TOKEN_CONVERSION_RATE,
-        SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
-        SETTING_KEYS.STRIPE_ENABLE,
-        SETTING_KEYS.GOOGLE_RECAPTCHA_SITE_KEY,
-        SETTING_KEYS.ENABLE_GOOGLE_RECAPTCHA,
-        SETTING_KEYS.GOOGLE_CLIENT_ID,
-        SETTING_KEYS.TWITTER_CLIENT_ID,
-        SETTING_KEYS.CCBILL_ENABLE,
-        SETTING_KEYS.META_KEYWORDS,
-        SETTING_KEYS.META_DESCRIPTION
-      ])
-    )
+    updateSettings(settings)
   );
 }
 

@@ -11,6 +11,8 @@ export interface IUser {
   verifiedAccount: boolean;
   twitterConnected: boolean;
   googleConnected: boolean;
+  facebookConnected: boolean;
+  instagramConnected: boolean;
   cover: string;
   dateOfBirth: Date;
   verifiedDocument: boolean;

@@ -60,6 +60,8 @@ export interface IPerformer {
   verifiedDocument: boolean;
   twitterConnected: boolean;
   googleConnected: boolean;
+  facebookConnected: boolean;
+  instagramConnected: boolean;
   welcomeVideoId: string;
   welcomeVideoPath: string;
   welcomeVideoName: string;

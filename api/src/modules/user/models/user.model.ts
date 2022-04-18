@@ -48,6 +48,8 @@ export class UserModel extends Document {
 
   googleConnected?: boolean;
 
+  facebookConnected?: boolean;
+
   stripeCardIds?: string[];
 
   stripeCustomerId?: string;

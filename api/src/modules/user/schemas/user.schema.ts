@@ -95,6 +95,10 @@ export const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  facebookConnected: {
+    type: Boolean,
+    default: false
+  },
   stripeCardIds: [{
     type: String
   }],

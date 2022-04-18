@@ -123,6 +123,22 @@ export class UserService {
       // eslint-disable-next-line no-param-reassign
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
+    if (data.email) {
+      const countUserEmail = await this.userModel.countDocuments({
+        email: data.email.toLowerCase()
+      });
+      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
+      if (countUserEmail || countPerformerEmail) {
+        throw new EmailHasBeenTakenException();
+      }
+    }
+    if (data.username) {
+      const countUserUsername = data.username && await this.findByUsername(data.username);
+      const countPerformerUsername = data.username && await this.performerService.checkExistedEmailorUsername({ username: data.username });
+      if (countUserUsername || countPerformerUsername) {
+        throw new UsernameExistedException();
+      }
+    }
     return this.userModel.create(data);
   }
 

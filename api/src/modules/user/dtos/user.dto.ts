@@ -19,6 +19,8 @@ export interface IUserResponse {
   verifiedEmail?: boolean;
   twitterConnected?: boolean;
   googleConnected?: boolean;
+  facebookConnected?: boolean;
+  instagramConneted?: boolean;
   isOnline?: boolean;
   stats?: any;
   isBlocked?: boolean;
@@ -68,6 +70,10 @@ export class UserDto {
 
   googleConnected?: boolean;
 
+  facebookConnected?: boolean;
+
+  instagramConneted?: boolean;
+
   isPerformer?: boolean;
 
   isBlocked?: boolean;
@@ -103,6 +109,8 @@ export class UserDto {
           'stats',
           'twitterConnected',
           'googleConnected',
+          'facebookConnected',
+          'instagramConneted',
           'isPerformer',
           'isBlocked',
           'stripeCardIds',
@@ -127,12 +135,14 @@ export class UserDto {
       isPerformer: false,
       country: this.country,
       isBlocked: this.isBlocked,
-      verifiedAccount: this.verifiedAccount,
-      twitterConnected: this.twitterConnected,
-      googleConnected: this.googleConnected
+      verifiedAccount: this.verifiedAccount
     };
 
     const privateInfo = {
+      twitterConnected: this.twitterConnected,
+      googleConnected: this.googleConnected,
+      facebookConnected: this.facebookConnected,
+      instagramConneted: this.instagramConneted,
       email: this.email,
       firstName: this.firstName,
       lastName: this.lastName,

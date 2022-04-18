@@ -19,6 +19,10 @@ export class AuthService extends APIRequest {
     return this.post('/auth/google/login', data);
   }
 
+  public async loginFacebook(data: any) {
+    return this.post('/auth/facebook/login', data);
+  }
+
   public async callbackLoginTwitter(data) {
     return this.get(
       this.buildUrl('/auth/twitter/callback', data)

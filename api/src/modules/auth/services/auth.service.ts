@@ -16,17 +16,20 @@ import {
   StringHelper, EntityNotFoundException, QueueEventService, QueueEvent, getConfig
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
-import { ConfigService } from 'nestjs-config';
 import {
   STATUS_ACTIVE, ROLE_USER, GENDER_MALE, DELETE_USER_CHANNEL
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { EVENT, STATUS } from 'src/kernel/constants';
 import { AuthErrorException } from '../exceptions';
-import { AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER } from '../providers/auth.provider';
-import { AuthModel, ForgotModel, VerificationModel } from '../models';
+import {
+  AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER
+} from '../providers/auth.provider';
+import {
+  AuthModel, ForgotModel, VerificationModel, OAuthLoginModel
+} from '../models';
 import { AuthCreateDto, AuthUpdateDto } from '../dtos';
-import { AuthGooglePayload } from '../payloads';
+import { AuthGooglePayload, OauthFacebookPayload } from '../payloads';
 
 const { OAuth2Client } = require('google-auth-library');
 const oauth = require('oauth');
@@ -38,6 +41,8 @@ export class AuthService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(OAUTH_LOGIN_MODEL_PROVIDER)
+    private readonly oAuthLoginModel: Model<OAuthLoginModel>,
     @Inject(AUTH_MODEL_PROVIDER)
     private readonly authModel: Model<AuthModel>,
     @Inject(VERIFICATION_MODEL_PROVIDER)
@@ -45,7 +50,6 @@ export class AuthService {
     @Inject(FORGOT_MODEL_PROVIDER)
     private readonly forgotModel: Model<ForgotModel>,
     private readonly mailService: MailerService,
-    private readonly config: ConfigService,
     private readonly queueEventService: QueueEventService
   ) { }
 
@@ -481,6 +485,80 @@ export class AuthService {
         key: profile.email
       })
     );
+    const token = this.generateJWT(newAuth);
+    return { token };
+  }
+
+  public async verifyLoginFacebook(payload: OauthFacebookPayload) {
+    const {
+      userID, name, email, picture, role = 'user'
+    } = payload;
+    const [facebookEnabled, facebookAppId] = await Promise.all([
+      SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_ENABLE),
+      SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_APP_ID)
+    ]);
+    if (!facebookEnabled || !facebookAppId) throw new HttpException('Facebook Login is disabled!', 422);
+    if (!userID) {
+      throw new AuthErrorException();
+    }
+    const oauthModel = await this.oAuthLoginModel.findOne({
+      provider: 'facebook',
+      'value.userID': userID
+    });
+    if (oauthModel) {
+      const authUser = await this.findBySource({
+        source: role,
+        sourceId: oauthModel.sourceId
+      });
+      if (!authUser) throw new AuthErrorException();
+      const token = this.generateJWT(authUser);
+      return { token };
+    }
+    const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
+    const newUser = role === 'user' ? await this.userService.socialCreate({
+      name,
+      email: email || '',
+      username: randomUsername,
+      verifiedEmail: !!email,
+      avatarPath: picture?.data?.url || '',
+      status: STATUS_ACTIVE,
+      roles: [ROLE_USER],
+      gender: GENDER_MALE,
+      facebookConnected: true
+    }) : await this.performerService.modelCreate({
+      name,
+      email: email || '',
+      username: randomUsername,
+      verifiedEmail: !!email,
+      avatarPath: picture?.data?.url || '',
+      status: STATUS_ACTIVE,
+      gender: GENDER_MALE,
+      facebookConnected: true
+    });
+    const newAuth = email && await this.create(
+      new AuthCreateDto({
+        source: role || 'user',
+        sourceId: newUser._id,
+        type: 'email',
+        key: email
+      })
+    );
+    await this.create(
+      new AuthCreateDto({
+        source: role || 'user',
+        sourceId: newUser._id,
+        type: 'username',
+        key: randomUsername
+      })
+    );
+    await this.oAuthLoginModel.create({
+      source: role || 'user',
+      sourceId: newUser._id,
+      provider: 'facebook',
+      value: payload,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
     const token = this.generateJWT(newAuth);
     return { token };
   }

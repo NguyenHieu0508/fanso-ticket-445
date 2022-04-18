@@ -22,4 +22,8 @@ export interface ISettings {
   bitpayEnable: boolean;
   metaKeywords: string;
   metaDescription: string;
+  facebookLoginEnabled: boolean;
+  facebookLoginAppId: string;
+  instagramLoginEnabled: boolean;
+  instagramLoginAppId: string;
 }

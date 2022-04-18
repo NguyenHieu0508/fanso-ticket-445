@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class AuthGooglePayload {
   @ApiProperty()
@@ -11,4 +11,30 @@ export class AuthGooglePayload {
   @IsString()
   @IsNotEmpty()
   role: string;
+}
+
+export class OauthFacebookPayload {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  userID: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  email: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  role: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  name: string;
+
+  @ApiProperty()
+  @IsOptional()
+  picture: any;
 }

@@ -11,7 +11,7 @@ import {
   DatePicker,
   Divider
 } from 'antd';
-import { TwitterOutlined } from '@ant-design/icons';
+import { TwitterOutlined, FacebookOutlined } from '@ant-design/icons';
 import { PureComponent } from 'react';
 import Link from 'next/link';
 import Head from 'next/head';
@@ -22,6 +22,7 @@ import { ISettings, IUIConfig } from 'src/interfaces';
 import { ImageUpload } from '@components/file';
 import moment from 'moment';
 import GoogleLogin from 'react-google-login';
+import FacebookLogin from 'react-facebook-login';
 import { authService } from '@services/auth.service';
 import './index.less';
 
@@ -89,6 +90,24 @@ class RegisterPerformer extends PureComponent<IProps> {
     }
   }
 
+  onFacebookLogin = async (resp: any) => {
+    if (!resp?.userID || !resp?.id || resp?.error || resp?.errors) {
+      return;
+    }
+    const { loginSocial: handleLogin } = this.props;
+    const payload = { ...resp, role: 'performer' };
+    try {
+      await this.setState({ isLoading: true });
+      const response = await (await authService.loginFacebook(payload)).data;
+      response.token && handleLogin({ token: response.token });
+    } catch (e) {
+      const error = await e;
+      message.error(error?.message || 'Facebook authentication login fail');
+    } finally {
+      this.setState({ isLoading: false });
+    }
+  }
+
   register = (values: any) => {
     const data = values;
     const { registerPerformer: registerPerformerHandler } = this.props;
@@ -136,18 +155,30 @@ class RegisterPerformer extends PureComponent<IProps> {
             </div>
             <p className="text-center"><small>Sign up to make money and interact with your fans!</small></p>
             <div className="social-login">
-              <button type="button" disabled={!settings.twitterClientId} onClick={() => this.loginTwitter()} className="twitter-button">
+              <Button
+                disabled={!settings.twitterClientId}
+                onClick={() => this.loginTwitter()}
+                className="login-button"
+              >
                 <TwitterOutlined />
-                {' '}
-                SIGN UP WITH TWITTER
-              </button>
+              </Button>
               <GoogleLogin
-                className="google-button"
+                className="login-button google-button"
                 clientId={settings.googleClientId}
-                buttonText="SIGN UP WITH GOOGLE"
+                buttonText={null}
                 onSuccess={this.onGoogleLogin.bind(this)}
                 onFailure={this.onGoogleLogin.bind(this)}
                 cookiePolicy="single_host_origin"
+              />
+              <FacebookLogin
+                textButton={null}
+                appId={settings?.facebookLoginAppId}
+                isDisabled={!settings?.facebookLoginEnabled || !settings?.facebookLoginAppId}
+                fields="name,email,picture"
+                returnScopes
+                callback={this.onFacebookLogin}
+                cssClass="login-button"
+                icon={<FacebookOutlined />}
               />
             </div>
             <Divider>Or</Divider>

@@ -5,7 +5,7 @@ import {
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { IUser } from 'src/interfaces';
 import {
-  TwitterOutlined, GoogleOutlined
+  TwitterOutlined, GoogleOutlined, FacebookOutlined, InstagramOutlined
 } from '@ant-design/icons';
 
 interface UserAccountFormIProps {
@@ -250,6 +250,28 @@ export const UserAccountForm = ({
               <GoogleOutlined style={{ color: '#d64b40', fontSize: '30px' }} />
               {' '}
               Signup/login via Google
+            </p>
+          </Form.Item>
+        )}
+        {user.facebookConnected && (
+          <Form.Item>
+            <p>
+              <FacebookOutlined style={{ color: '#0272e6', fontSize: '30px' }} />
+              {' '}
+              Signup/login via Facebook
+            </p>
+          </Form.Item>
+        )}
+        {user.instagramConnected && (
+          <Form.Item>
+            <p>
+              <InstagramOutlined style={{
+                background: 'background: radial-gradient(circle, rgba(244,135,34,1) 0%, rgba(185,47,135,1) 100%)',
+                fontSize: '30px'
+              }}
+              />
+              {' '}
+              Signup/login via Instagram
             </p>
           </Form.Item>
         )}

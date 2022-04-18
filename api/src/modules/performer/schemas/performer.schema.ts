@@ -265,6 +265,14 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  facebookConnected: {
+    type: Boolean,
+    default: false
+  },
+  instagramConnected: {
+    type: Boolean,
+    default: false
+  },
   balance: {
     type: Number,
     default: 0

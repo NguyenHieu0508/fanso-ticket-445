@@ -141,6 +141,10 @@ export class PerformerModel extends Document {
 
   googleConnected: boolean;
 
+  instagramConnected: boolean;
+
+  facebookConnected: boolean;
+
   privateChatPrice: number;
 
   publicChatPrice: number;
