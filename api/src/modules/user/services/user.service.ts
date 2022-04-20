@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
@@ -129,14 +130,15 @@ export class UserService {
       });
       const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
       if (countUserEmail || countPerformerEmail) {
-        throw new EmailHasBeenTakenException();
+        data.email = '';
+        data.verifiedEmail = false;
       }
     }
     if (data.username) {
       const countUserUsername = data.username && await this.findByUsername(data.username);
       const countPerformerUsername = data.username && await this.performerService.checkExistedEmailorUsername({ username: data.username });
       if (countUserUsername || countPerformerUsername) {
-        throw new UsernameExistedException();
+        data.username = '';
       }
     }
     return this.userModel.create(data);

@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import {
   Injectable,
   Inject,
@@ -607,7 +608,7 @@ export class PerformerService {
       });
       const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: payload.username });
       if (countPerformerUsername || countUserUsername) {
-        throw new UsernameExistedException();
+        payload.username = '';
       }
     }
     if (payload.email) {
@@ -616,7 +617,8 @@ export class PerformerService {
       });
       const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
       if (countPerformerEmail || countUserEmail) {
-        throw new EmailExistedException();
+        payload.email = '';
+        payload.verifiedEmail = false;
       }
     }
     return this.performerModel.create(payload);

@@ -72,7 +72,7 @@ export class UserDto {
 
   facebookConnected?: boolean;
 
-  instagramConneted?: boolean;
+  instagramConnected?: boolean;
 
   isPerformer?: boolean;
 
@@ -110,7 +110,7 @@ export class UserDto {
           'twitterConnected',
           'googleConnected',
           'facebookConnected',
-          'instagramConneted',
+          'instagramConnected',
           'isPerformer',
           'isBlocked',
           'stripeCardIds',
@@ -142,7 +142,7 @@ export class UserDto {
       twitterConnected: this.twitterConnected,
       googleConnected: this.googleConnected,
       facebookConnected: this.facebookConnected,
-      instagramConneted: this.instagramConneted,
+      instagramConnected: this.instagramConnected,
       email: this.email,
       firstName: this.firstName,
       lastName: this.lastName,

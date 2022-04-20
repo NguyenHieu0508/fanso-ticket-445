@@ -50,6 +50,8 @@ export class UserModel extends Document {
 
   facebookConnected?: boolean;
 
+  instagramConnected?: boolean;
+
   stripeCardIds?: string[];
 
   stripeCustomerId?: string;
