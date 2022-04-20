@@ -68,7 +68,8 @@ export const SETTING_KEYS = {
   FACEBOOK_LOGIN_APP_ID: 'facebookLoginAppId',
   INSTAGRAM_LOGIN_ENABLE: 'instagramLoginEnabled',
   INSTAGRAM_LOGIN_APP_ID: 'instagramLoginAppId',
-  INSTAGRAM_LOGIN_APP_SECRET: 'instagramLoginAppSECRET'
+  INSTAGRAM_LOGIN_APP_SECRET: 'instagramLoginAppSecret',
+  INSTAGRAM_LOGIN_REDIRECT_URL: 'instagramLoginRedirectUrl'
 };
 
 export const MENU_SECTION = {

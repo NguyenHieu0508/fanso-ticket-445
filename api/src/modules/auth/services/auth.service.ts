@@ -21,6 +21,8 @@ import {
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { EVENT, STATUS } from 'src/kernel/constants';
+import { stringify } from 'qs';
+import axios from 'axios';
 import { AuthErrorException } from '../exceptions';
 import {
   AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER
@@ -29,7 +31,7 @@ import {
   AuthModel, ForgotModel, VerificationModel, OAuthLoginModel
 } from '../models';
 import { AuthCreateDto, AuthUpdateDto } from '../dtos';
-import { AuthGooglePayload, OauthFacebookPayload } from '../payloads';
+import { AuthGooglePayload, OauthFacebookPayload, OauthInstagramPayload } from '../payloads';
 
 const { OAuth2Client } = require('google-auth-library');
 const oauth = require('oauth');
@@ -491,19 +493,19 @@ export class AuthService {
 
   public async verifyLoginFacebook(payload: OauthFacebookPayload) {
     const {
-      userID, name, email, picture, role = 'user'
+      id, name, email, picture, role = 'user'
     } = payload;
     const [facebookEnabled, facebookAppId] = await Promise.all([
       SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_ENABLE),
       SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_APP_ID)
     ]);
     if (!facebookEnabled || !facebookAppId) throw new HttpException('Facebook Login is disabled!', 422);
-    if (!userID) {
+    if (!id) {
       throw new AuthErrorException();
     }
     const oauthModel = await this.oAuthLoginModel.findOne({
       provider: 'facebook',
-      'value.userID': userID
+      'value.id': id
     });
     if (oauthModel) {
       const authUser = await this.findBySource({
@@ -563,21 +565,23 @@ export class AuthService {
     return { token };
   }
 
-  public async verifyLoginInstagram(payload: OauthFacebookPayload) {
+  public async verifyLoginInstagram(payload: OauthInstagramPayload) {
     const {
-      userID, name, email, picture, role = 'user'
+      code, role = 'user'
     } = payload;
-    const [facebookEnabled, facebookAppId] = await Promise.all([
-      SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_ENABLE),
-      SettingService.getValueByKey(SETTING_KEYS.FACEBOOK_LOGIN_APP_ID)
+    const [instagramEnabled, instagramAppId, instagramAppSecret] = await Promise.all([
+      SettingService.getValueByKey(SETTING_KEYS.INSTAGRAM_LOGIN_ENABLE),
+      SettingService.getValueByKey(SETTING_KEYS.INSTAGRAM_LOGIN_APP_ID),
+      SettingService.getValueByKey(SETTING_KEYS.INSTAGRAM_LOGIN_APP_SECRET)
     ]);
-    if (!facebookEnabled || !facebookAppId) throw new HttpException('Facebook Login is disabled!', 422);
-    if (!userID) {
+    if (!instagramEnabled || !instagramAppId || !instagramAppSecret) throw new HttpException('Instagram Login is disabled!', 422);
+    const { id, username } = await this.instagramGetUsername(code);
+    if (!id || !username) {
       throw new AuthErrorException();
     }
     const oauthModel = await this.oAuthLoginModel.findOne({
       provider: 'instagram',
-      'value.userID': userID
+      'value.id': id
     });
     if (oauthModel) {
       const authUser = await this.findBySource({
@@ -588,53 +592,70 @@ export class AuthService {
       const token = this.generateJWT(authUser);
       return { token };
     }
-    const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
     const newUser = role === 'user' ? await this.userService.socialCreate({
-      name,
-      email: email || '',
-      username: randomUsername,
-      verifiedEmail: !!email,
-      avatarPath: picture?.data?.url || '',
+      name: username,
+      username,
+      verifiedEmail: false,
       status: STATUS_ACTIVE,
       roles: [ROLE_USER],
       gender: GENDER_MALE,
       instagramConnected: true
     }) : await this.performerService.modelCreate({
-      name,
-      email: email || '',
-      username: randomUsername,
-      verifiedEmail: !!email,
-      avatarPath: picture?.data?.url || '',
+      name: username,
+      username,
+      verifiedEmail: false,
       status: STATUS_ACTIVE,
+      roles: [ROLE_USER],
       gender: GENDER_MALE,
       instagramConnected: true
     });
-    const newAuth = email && await this.create(
-      new AuthCreateDto({
-        source: role || 'user',
-        sourceId: newUser._id,
-        type: 'email',
-        key: email
-      })
-    );
-    await this.create(
+    const newAuth = await this.create(
       new AuthCreateDto({
         source: role || 'user',
         sourceId: newUser._id,
         type: 'username',
-        key: randomUsername
+        key: username
       })
     );
     await this.oAuthLoginModel.create({
       source: role || 'user',
       sourceId: newUser._id,
       provider: 'instagram',
-      value: payload,
+      value: {
+        id,
+        username
+      },
       createdAt: new Date(),
       updatedAt: new Date()
     });
     const token = this.generateJWT(newAuth);
     return { token };
+  }
+
+  private async instagramGetUsername(code: string) {
+    const [instagramAppId, instagramAppSecret, instagramRedirectUrl] = await Promise.all([
+      SettingService.getValueByKey(SETTING_KEYS.INSTAGRAM_LOGIN_APP_ID),
+      SettingService.getValueByKey(SETTING_KEYS.INSTAGRAM_LOGIN_APP_SECRET),
+      SettingService.getValueByKey(SETTING_KEYS.INSTAGRAM_LOGIN_REDIRECT_URL)
+    ]);
+    try {
+      const token = await axios.post(
+        'https://api.instagram.com/oauth/access_token',
+        stringify({
+          client_id: instagramAppId,
+          client_secret: instagramAppSecret,
+          grant_type: 'authorization_code',
+          redirect_uri: instagramRedirectUrl,
+          code
+        })
+      );
+      const resp = await axios.get(
+        `https://graph.instagram.com/me?fields=username%2Cname%2Cid&access_token=${token.data.access_token}`
+      );
+      return resp.data;
+    } catch (e) {
+      throw new HttpException(e?.response?.data || 'Error', 400);
+    }
   }
 
   async sendVerificationEmail(source: any): Promise<void> {

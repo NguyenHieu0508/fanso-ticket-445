@@ -10,6 +10,7 @@
     "obfuscator": "tsc --project tsconfig.server.json && javascript-obfuscator ./dist --output ./obfuscator && cp -r obfuscator/* ./dist/"
   },
   "dependencies": {
+    "@greatsumini/react-facebook-login": "^3.0.0",
     "@stripe/react-stripe-js": "^1.4.1",
     "@stripe/stripe-js": "^1.15.0",
     "antd": "^4.16.8",
@@ -36,11 +37,10 @@
     "react-color": "^2.19.3",
     "react-dom": "16.13.1",
     "react-draft-wysiwyg": "^1.14.4",
-    "react-facebook-login": "^4.1.1",
     "react-google-login": "^5.2.2",
     "react-google-recaptcha": "^2.1.0",
     "react-infinite-scroll-component": "^5.1.0",
-    "react-instagram-oauth": "^0.0.3",
+    "react-instagram-login": "^1.4.0",
     "react-moment-countdown": "^0.4.1",
     "react-moment-proptypes": "^1.7.0",
     "react-perfect-scrollbar": "^1.5.8",

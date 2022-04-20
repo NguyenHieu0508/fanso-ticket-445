@@ -17,7 +17,7 @@ export class OauthFacebookPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  userID: string;
+  id: string;
 
   @ApiProperty()
   @IsString()
@@ -37,4 +37,16 @@ export class OauthFacebookPayload {
   @ApiProperty()
   @IsOptional()
   picture: any;
+}
+
+export class OauthInstagramPayload {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  code: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  role: string;
 }

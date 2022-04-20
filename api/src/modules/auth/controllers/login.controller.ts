@@ -20,7 +20,9 @@ import { PerformerService } from 'src/modules/performer/services';
 import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { isEmail } from 'src/kernel/helpers/string.helper';
-import { AuthGooglePayload, LoginByUsernamePayload, OauthFacebookPayload } from '../payloads';
+import {
+  AuthGooglePayload, LoginByUsernamePayload, OauthFacebookPayload, OauthInstagramPayload
+} from '../payloads';
 import { AuthService } from '../services';
 import {
   PasswordIncorrectException,
@@ -130,7 +132,7 @@ export class LoginController {
   @Post('instagram/login')
   @HttpCode(HttpStatus.OK)
   public async instagramLogin(
-    @Body() payload: OauthFacebookPayload
+    @Body() payload: OauthInstagramPayload
   ): Promise<DataResponse<any>> {
     const resp = await this.authService.verifyLoginInstagram(payload);
     return DataResponse.ok(resp);

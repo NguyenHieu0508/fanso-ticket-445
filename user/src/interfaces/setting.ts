@@ -27,4 +27,5 @@ export interface ISettings {
   instagramLoginEnabled: boolean;
   instagramLoginAppId: string;
   instagramLoginAppSecret: string;
+  instagramLoginRedirectUrl: string;
 }

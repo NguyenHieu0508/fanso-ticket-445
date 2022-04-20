@@ -5,7 +5,8 @@ const SETTING_KEYS = {
   FACEBOOK_LOGIN_APP_ID: 'facebookLoginAppId',
   INSTAGRAM_LOGIN_ENABLE: 'instagramLoginEnabled',
   INSTAGRAM_LOGIN_APP_ID: 'instagramLoginAppId',
-  INSTAGRAM_LOGIN_APP_SECRET: 'instagramLoginAppSECRET'
+  INSTAGRAM_LOGIN_APP_SECRET: 'instagramLoginAppSecret',
+  INSTAGRAM_LOGIN_REDIRECT_URL: 'instagramLoginRedirectUrl'
 };
 
 const settings = [
@@ -56,7 +57,17 @@ const settings = [
     value: '',
     name: 'Instagram App Secret',
     description: 'https://developers.facebook.com/apps/[your-app-id]/instagram-basic-display/basic-display/',
-    public: true,
+    public: false,
+    group: 'socials',
+    editable: true,
+    visible: true
+  },
+  {
+    key: SETTING_KEYS.INSTAGRAM_LOGIN_REDIRECT_URL,
+    value: `${process.env.USER_URL}/`,
+    name: 'Instagram Login Redirect URL',
+    description: 'Redirect Url once authorise Instagram done',
+    public: false,
     group: 'socials',
     editable: true,
     visible: true

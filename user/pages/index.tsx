@@ -15,8 +15,8 @@ import { ISettings, IUIConfig } from 'src/interfaces';
 import Router from 'next/router';
 import { TwitterOutlined, FacebookOutlined, InstagramOutlined } from '@ant-design/icons';
 import GoogleLogin from 'react-google-login';
-import FacebookLogin from 'react-facebook-login';
-import InstagramLogin from 'react-instagram-oauth';
+import FacebookLogin from '@greatsumini/react-facebook-login';
+import InstagramLogin from 'react-instagram-login';
 import Loader from '@components/common/base/loader';
 import './auth/index.less';
 
@@ -49,17 +49,17 @@ class Login extends PureComponent<IProps> {
     isLoading: true
   }
 
-  async componentDidMount() {
+  componentDidMount() {
     this.redirectLogin();
     this.callbackTwitter();
   }
 
-  async handleLogin(values: any) {
+  handleLogin = (values: any) => {
     const { login: handleLogin } = this.props;
     return handleLogin(values);
   }
 
-  async handleVerifyCapcha(resp: any) {
+  handleVerifyCapcha = (resp: any) => {
     if (resp?.data?.success) {
       this.recaptchaSuccess = true;
     } else {
@@ -67,7 +67,7 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async onGoogleLogin(resp: any) {
+  onGoogleLogin = async (resp: any) => {
     if (!resp?.tokenId) {
       return;
     }
@@ -88,14 +88,14 @@ class Login extends PureComponent<IProps> {
 
   onFacebookLogin = async (resp: any) => {
     const { settings } = this.props;
-    if (!resp?.userID || !resp?.id || resp?.error || resp?.errors) {
+    const { loginAs } = this.state;
+    if (!resp?.id || resp?.error || resp?.errors) {
       return;
     }
     if (!settings?.facebookLoginEnabled || !settings?.facebookLoginAppId) {
       message.error('Facebook Login is disabled!');
     }
     const { loginSocial: handleLogin } = this.props;
-    const { loginAs } = this.state;
     const payload = { ...resp, role: loginAs };
     try {
       await this.setState({ isLoading: true });
@@ -109,31 +109,30 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  onInstagramLogin = async (resp: any) => {
-    console.log(resp);
-    // const { settings } = this.props;
-    // if (!resp?.userID || !resp?.id || resp?.error || resp?.errors) {
-    //   return;
-    // }
-    // if (!settings?.instagramLoginEnabled || !settings?.instagramLoginAppId) {
-    //   message.error('Instagram Login is disabled!');
-    // }
-    // const { loginSocial: handleLogin } = this.props;
-    // const { loginAs } = this.state;
-    // const payload = { ...resp, role: loginAs };
-    // try {
-    //   await this.setState({ isLoading: true });
-    //   const response = await (await authService.loginInstagram(payload)).data;
-    //   response.token && handleLogin({ token: response.token });
-    // } catch (e) {
-    //   const error = await e;
-    //   message.error(error?.message || 'Instagram authentication login fail');
-    // } finally {
-    //   this.setState({ isLoading: false });
-    // }
+  onInstagramLogin = async (code: string) => {
+    const { settings, loginSocial: handleLogin } = this.props;
+    const { loginAs } = this.state;
+    if (!code) {
+      return;
+    }
+    if (!settings?.instagramLoginEnabled || !settings?.instagramLoginAppId) {
+      message.error('Instagram Login is disabled!');
+      return;
+    }
+    try {
+      this.setState({ isLoading: true });
+      const payload = { code, role: loginAs };
+      const response = await (await authService.loginInstagram(payload)).data;
+      response.token && handleLogin({ token: response.token });
+    } catch (e) {
+      const error = await e;
+      message.error(error?.message || 'Instagram authentication login fail');
+    } finally {
+      this.setState({ isLoading: false });
+    }
   }
 
-  async redirectLogin() {
+  redirectLogin = async () => {
     const { loginSuccess: handleLogin, updateCurrentUser: handleUpdateUser } = this.props;
     const token = authService.getToken();
     if (!token || token === 'null') {
@@ -155,7 +154,7 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async callbackTwitter() {
+  callbackTwitter = async () => {
     const { oauth_verifier, loginSocial: handleLogin } = this.props;
     const twitterInfo = authService.getTwitterToken();
     if (!oauth_verifier || !twitterInfo.oauthToken || !twitterInfo.oauthTokenSecret) {
@@ -175,7 +174,7 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async loginTwitter() {
+  loginTwitter = async () => {
     const { loginAs } = this.state;
     try {
       await this.setState({ isLoading: true });
@@ -266,23 +265,33 @@ class Login extends PureComponent<IProps> {
                       cookiePolicy="single_host_origin"
                     />
                     <FacebookLogin
-                      textButton={null}
+                      className="login-button facebook"
+                      autoLoad={false}
                       appId={settings?.facebookLoginAppId}
-                      isDisabled={!settings?.facebookLoginEnabled || !settings?.facebookLoginAppId}
-                      fields="name,email,picture"
-                      returnScopes
-                      callback={this.onFacebookLogin}
-                      cssClass="login-button"
-                      icon={<FacebookOutlined />}
+                      onFail={(error) => {
+                        // eslint-disable-next-line no-console
+                        console.log('Login Facebook error', error);
+                        message.error('Login Facebook error, please try again later');
+                      }}
+                      onProfileSuccess={this.onFacebookLogin.bind(this)}
+                      // eslint-disable-next-line react/no-children-prop
+                      children={<FacebookOutlined />}
                     />
                     <InstagramLogin
-                      authCallback={this.onInstagramLogin}
-                      appId={settings?.instagramLoginAppId}
-                      appSecret={settings?.instagramLoginAppSecret}
-                      redirectUri={'https://fanso.xscripts.info/' || window?.location?.href}
-                      buttonTheme="gradient_short"
-                      className="login-button instagram"
-                    />
+                      clientId={settings?.instagramLoginAppId}
+                      scope="user_profile"
+                      buttonText={null}
+                      onSuccess={this.onInstagramLogin.bind(this)}
+                      onFailure={(error) => {
+                        // eslint-disable-next-line no-console
+                        console.log('Login Instagram error', error);
+                        message.error('Login Instagram error, please try again later');
+                      }}
+                      redirectUri={settings?.instagramLoginRedirectUrl}
+                      cssClass="login-button instagram"
+                    >
+                      <InstagramOutlined />
+                    </InstagramLogin>
                   </div>
                   <Divider>Or</Divider>
                   <div className="login-form">
