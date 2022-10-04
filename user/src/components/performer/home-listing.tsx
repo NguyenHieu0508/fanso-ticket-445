@@ -3,7 +3,7 @@ import { PureComponent } from 'react';
 import { IPerformer, ICountry } from 'src/interfaces';
 import { chunk } from 'lodash';
 import PerformerCard from './card';
-import './performer.less';
+import style from './performer.less';
 
 interface IProps {
   performers: IPerformer[];

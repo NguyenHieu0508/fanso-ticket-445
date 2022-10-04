@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { TickIcon } from 'src/icons';
 import { IPerformer } from '@interfaces/index';
-import './performer.less';
+import style from './performer.less';
 
 interface IProps {
   performer: IPerformer;

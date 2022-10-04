@@ -31,7 +31,7 @@ import Loader from '@components/common/base/loader';
 import { IFeed, ISettings, IUser } from 'src/interfaces';
 import { PurchaseFeedForm } from './confirm-purchase';
 import FeedSlider from './post-slider';
-import './index.less';
+import style from './index.less';
 
 interface IProps {
   feed: IFeed;

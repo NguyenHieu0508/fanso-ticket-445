@@ -8,7 +8,7 @@ import {
   CheckSquareOutlined
 } from '@ant-design/icons';
 import { TickIcon } from 'src/icons';
-import './performer.less';
+import style from './performer.less';
 
 interface IProps {
   type: string;

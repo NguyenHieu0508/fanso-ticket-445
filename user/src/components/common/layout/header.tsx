@@ -1,33 +1,38 @@
-import { PureComponent } from 'react';
 import {
-  Layout, Badge, Drawer, Divider, Avatar
-} from 'antd';
-import { connect } from 'react-redux';
-import Link from 'next/link';
-import {
-  IUser, StreamSettings, IUIConfig, ISettings
-} from 'src/interfaces';
-import { logout } from '@redux/auth/actions';
-import {
-  ShoppingCartOutlined, UserOutlined, HistoryOutlined, CreditCardOutlined,
-  VideoCameraOutlined, FireOutlined, NotificationOutlined, BookOutlined,
-  DollarOutlined, PictureOutlined, StarOutlined, ShoppingOutlined, BankOutlined,
-  LogoutOutlined, HeartOutlined, BlockOutlined, PlusCircleOutlined, StopOutlined
+  BankOutlined,
+  BlockOutlined, BookOutlined,
+  CreditCardOutlined,
+  DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined, NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined, ShoppingOutlined, StarOutlined, StopOutlined,
+  UserOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
+import { shortenLargeNumber } from '@lib/number';
+import { logout } from '@redux/auth/actions';
+import { accessPrivateRequest, addPrivateRequest } from '@redux/streaming/actions';
+import { updateBalance } from '@redux/user/actions';
 import {
-  HomeIcon, ModelIcon, PlusIcon, MessageIcon, UserIcon, LiveIcon, TickIcon, WalletSvg
+  Avatar,
+  Badge, Divider, Drawer, Layout
+} from 'antd';
+import Link from 'next/link';
+import Router, { Router as RouterEvent, withRouter } from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { SubscribePerformerModal } from 'src/components/subscription/subscribe-performer-modal';
+import {
+  HomeIcon, LiveIcon, MessageIcon, ModelIcon, PlusIcon, TickIcon, UserIcon, WalletSvg
 } from 'src/icons';
-import Router, { withRouter, Router as RouterEvent } from 'next/router';
 import {
-  messageService, authService
+  ISettings,
+  IUIConfig, IUser, StreamSettings
+} from 'src/interfaces';
+import { updateUIValue } from 'src/redux/ui/actions';
+import {
+  authService,
+  messageService
 } from 'src/services';
 import { Event, SocketContext } from 'src/socket';
-import { addPrivateRequest, accessPrivateRequest } from '@redux/streaming/actions';
-import { updateUIValue } from 'src/redux/ui/actions';
-import { updateBalance } from '@redux/user/actions';
-import { shortenLargeNumber } from '@lib/number';
-import { SubscribePerformerModal } from 'src/components/subscription/subscribe-performer-modal';
-import './header.module.less';
+
+import style from './header.module.less';
 
 interface IProps {
   updateBalance: Function;
@@ -127,7 +132,7 @@ class Header extends PureComponent<IProps> {
     } = this.state;
 
     return (
-      <div className="main-header">
+      <div className={style['main-header']}>
         <Event
           event="nofify_read_messages_in_conversation"
           handler={this.handleMessage.bind(this)}
@@ -141,11 +146,11 @@ class Header extends PureComponent<IProps> {
           handler={this.handlePaymentStatusCallback.bind(this)}
         />
         <div className="main-container">
-          <Layout.Header className="header" id="layoutHeader">
-            <div className="nav-bar">
-              <ul className={user._id ? 'nav-icons' : 'nav-icons custom'}>
+          <Layout.Header className={style.header} id="layoutHeader">
+            <div className={style['nav-bar']}>
+              <ul className={user._id ? style['nav-icons'] : `${style['nav-icons']} ${style.custom}`}>
                 {user._id && (
-                  <li className={router.pathname === '/home' ? 'active' : ''}>
+                  <li className={router.pathname === '/home' ? style.active : ''}>
                     <Link href="/home">
                       <a>
                         <HomeIcon />
@@ -154,9 +159,10 @@ class Header extends PureComponent<IProps> {
                   </li>
                 )}
                 {user._id && (
+                  // eslint-disable-next-line react/jsx-no-useless-fragment
                   <>
                     {user?.isPerformer && (
-                    <li className={router.pathname === '/model/my-post/create' ? 'active' : ''}>
+                    <li className={router.pathname === '/model/my-post/create' ? style.active : ''}>
                       <Link href="/model/my-post/create">
                         <a>
                           <PlusIcon />
@@ -167,7 +173,7 @@ class Header extends PureComponent<IProps> {
                   </>
                 )}
                 {user._id && !user.isPerformer && (
-                  <li key="model" className={router.pathname === '/model' ? 'active' : ''}>
+                  <li key="model" className={router.pathname === '/model' ? style.active : ''}>
                     <Link href="/model">
                       <a>
                         <ModelIcon />
@@ -176,12 +182,12 @@ class Header extends PureComponent<IProps> {
                   </li>
                 )}
                 {user._id && (
-                  <li key="messenger" className={router.pathname === '/messages' ? 'active' : ''}>
+                  <li key="messenger" className={router.pathname === '/messages' ? style.active : ''}>
                     <Link href="/messages">
                       <a>
                         <MessageIcon />
                         <Badge
-                          className="cart-total"
+                          className={style['cart-total']}
                           count={totalNotReadMessage}
                           showZero
                         />
@@ -217,22 +223,22 @@ class Header extends PureComponent<IProps> {
           <Drawer
             title={(
               <>
-                <div className="profile-user">
-                  <img className="avatar" src={user?.avatar || '/static/no-avatar.png'} alt="avatar" />
-                  <span className="profile-name">
+                <div className={style['profile-user']}>
+                  <img className={style.avatar} src={user?.avatar || '/static/no-avatar.png'} alt="avatar" />
+                  <span className={style['profile-name']}>
                     <span>
                       {user?.name || 'N/A'}
                       {' '}
                       <TickIcon />
                     </span>
-                    <span className="sub-name">
+                    <span className={style['sub-name']}>
                       @
                       {user?.username || 'n/a'}
                     </span>
                   </span>
                 </div>
-                <div className="sub-info">
-                  <a aria-hidden className="user-balance" onClick={() => (!user?.isPerformer ? Router.push('/wallet') : Router.push('/model/earning'))}>
+                <div className={style['sub-info']}>
+                  <a aria-hidden className={style['user-balance']} onClick={() => (!user?.isPerformer ? Router.push('/wallet') : Router.push('/model/earning'))}>
                     <WalletSvg />
                     {' '}
                     $
@@ -265,7 +271,7 @@ class Header extends PureComponent<IProps> {
             onClose={() => this.setState({ openProfile: false })}
             visible={openProfile}
             key="profile-drawer"
-            className={ui.theme === 'light' ? 'profile-drawer' : 'profile-drawer dark'}
+            className={ui.theme === 'light' ? style['profile-drawer'] : 'profile-drawer dark'}
             width={280}
           >
             {user.isPerformer && (

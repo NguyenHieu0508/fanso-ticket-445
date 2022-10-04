@@ -4,7 +4,7 @@ import {
   Progress, Button, Upload, Tooltip, Image, Modal
 } from 'antd';
 import { VideoPlayer } from '@components/common';
-import '../post/index.less';
+import style from '../post/index.less';
 
 interface IProps {
   remove: Function;

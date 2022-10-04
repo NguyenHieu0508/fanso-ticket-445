@@ -5,7 +5,7 @@ import {
 import { VideoPlayer } from '@components/common/video-player';
 import { AudioPlayer } from '@components/common/audio-player';
 import { IFeed } from '@interfaces/feed';
-import './index.less';
+import style from './index.less';
 
 interface IProps {
   feed: IFeed;

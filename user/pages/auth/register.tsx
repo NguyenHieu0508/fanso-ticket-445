@@ -1,15 +1,16 @@
 /* eslint-disable react/no-danger */
-import { PureComponent } from 'react';
-import { Row, Col } from 'antd';
-import Link from 'next/link';
-import Head from 'next/head';
-import { IUIConfig } from 'src/interfaces';
-import { connect } from 'react-redux';
-import { authService, userService } from '@services/index';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
+import { authService, userService } from '@services/index';
+import { Col, Row } from 'antd';
+import Head from 'next/head';
+import Link from 'next/link';
 import Router from 'next/router';
-import './auth.module.less';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IUIConfig } from 'src/interfaces';
+
+import style from './auth.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -65,7 +66,7 @@ class Dashboard extends PureComponent<IProps> {
           </title>
         </Head>
         <div className="main-container">
-          <div className="login-box">
+          <div className={style['login-box']}>
             <Row>
               <Col
                 xs={24}
@@ -74,7 +75,7 @@ class Dashboard extends PureComponent<IProps> {
                 lg={12}
               >
                 <div
-                  className="login-content left fixed"
+                  className={`${style['login-content']} ${style.left} ${style.fixed}`}
                   style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
                 />
               </Col>
@@ -84,11 +85,11 @@ class Dashboard extends PureComponent<IProps> {
                 md={16}
                 lg={12}
               >
-                <div className="login-content right custom">
-                  <div className="switch-btn">
+                <div className={`${style['login-content']} ${style.right} ${style.custom}`}>
+                  <div className={style['switch-btn']}>
                     <button
                       type="button"
-                      className={loginAs === 'user' ? 'active' : ''}
+                      className={loginAs === 'user' ? style.active : ''}
                       onClick={this.handleSwitch.bind(this, 'user')}
                       style={{ marginRight: '20px' }}
                     >
@@ -96,13 +97,13 @@ class Dashboard extends PureComponent<IProps> {
                     </button>
                     <button
                       type="button"
-                      className={loginAs === 'performer' ? 'active' : ''}
+                      className={loginAs === 'performer' ? style.active : ''}
                       onClick={this.handleSwitch.bind(this, 'performer')}
                     >
                       Model Signup
                     </button>
                   </div>
-                  <div className="welcome-box">
+                  <div className={style['welcome-box']}>
                     <h3>
                       {loginAs === 'user' ? 'Fan' : 'Model'}
                       {' '}
@@ -128,7 +129,7 @@ class Dashboard extends PureComponent<IProps> {
                             </ul>
                           )}
                         <Link href="/auth/model-register">
-                          <a className="btn-primary ant-btn ant-btn-primary ant-btn-lg">
+                          <a className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
                             MODEL SIGN UP
                           </a>
                         </Link>
@@ -148,7 +149,7 @@ class Dashboard extends PureComponent<IProps> {
                           </ul>
                         )}
                         <Link href="/auth/fan-register">
-                          <a className="btn-primary ant-btn ant-btn-primary ant-btn-lg">
+                          <a className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
                             FAN SIGN UP
                           </a>
                         </Link>

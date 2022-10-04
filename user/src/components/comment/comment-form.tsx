@@ -10,7 +10,7 @@ import { Emotions } from '@components/messages/emotions';
 import { FormInstance } from 'antd/lib/form';
 import { ICreateComment } from 'src/interfaces/comment';
 import Router from 'next/router';
-import './comment.less';
+import style from './comment.less';
 
 interface IProps {
   objectId: string;

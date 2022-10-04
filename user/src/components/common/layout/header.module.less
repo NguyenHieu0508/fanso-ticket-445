@@ -11,7 +11,7 @@
   z-index: 999;
 }
 
-.header.ant-layout-header {
+.header{
   padding: 0;
   position: relative;
   display: flex;
@@ -125,7 +125,7 @@
     font-size: 15px;
     font-weight: 600;
 
-    .ant-badge-count {
+    [class~='ant-badge-count'] {
       background: @theme-color;
       font-size: 11px;
       box-shadow: none;
@@ -161,7 +161,7 @@
     cursor: pointer;
     transition: all 0.3s ease-in-out;
 
-    .anticon {
+    [class~='anticon'] {
       font-size: 25px;
     }
 
@@ -295,7 +295,7 @@
         width: auto;
       }
 
-      .anticon.anticon-plus-circle {
+      :global .anticon-plus-circle {
         color: @primary-color;
 
         svg {
@@ -304,13 +304,13 @@
       }
     }
 
-    .anticon {
+    :global .anticon {
       font-size: 18px;
       margin: 0 5px;
     }
   }
 
-  .ant-drawer-body {
+  :global .ant-drawer-body {
     padding: 10px 15px 60px;
 
     .profile-menu-item {

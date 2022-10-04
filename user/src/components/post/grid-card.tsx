@@ -7,7 +7,7 @@ import { Button } from 'antd';
 import Link from 'next/link';
 import { videoDuration, shortenLargeNumber } from '@lib/index';
 import { IFeed } from 'src/interfaces';
-import './index.less';
+import style from './index.less';
 
 interface IProps {
   feed: IFeed;

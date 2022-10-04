@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
 import { GoogleOutlined } from '@ant-design/icons';
 import useGoogleLogin from '@lib/hook/use-google-login';
 import { Typography } from 'antd';
-import './google-login-button.module.less';
+import React, { useEffect, useState } from 'react';
+
+import style from './google-login-button.module.less';
 
 const { Text } = Typography;
 
@@ -11,7 +12,7 @@ interface IProps {
   onSuccess: Function;
   onFailure: Function;
 }
-const GoogleLoginButton = ({ clientId, onSuccess, onFailure }: IProps) => {
+function GoogleLoginButton({ clientId, onSuccess, onFailure }: IProps) {
   const { signIn, loaded, renderButtonSignIn } = useGoogleLogin({
     clientId,
     onSuccess,
@@ -34,21 +35,21 @@ const GoogleLoginButton = ({ clientId, onSuccess, onFailure }: IProps) => {
 
   return (
     <>
-      <button type="button" disabled={!clientId || !loaded} onClick={() => loginWithGoogle()} className="google-button">
+      <button type="button" disabled={!clientId || !loaded} onClick={() => loginWithGoogle()} className={style['google-button']}>
         <GoogleOutlined />
         {' '}
         LOG IN / SIGN UP WITH GOOGLE
       </button>
       {clickedOnGoogleLoginButton && (
-        <div className="btn-google-login-box">
+        <div className={style['btn-google-login-box']}>
           <Text type="secondary">
             If no prompt appears just click the button bellow to start the authentication flow:
           </Text>
-          <div id="btnLoginWithGoogle" className="btn-google-login" />
+          <div id="btnLoginWithGoogle" className={style['btn-google-login']} />
         </div>
       )}
     </>
   );
-};
+}
 
 export default GoogleLoginButton;

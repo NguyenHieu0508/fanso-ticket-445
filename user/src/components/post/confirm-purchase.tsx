@@ -4,7 +4,7 @@ import {
 } from 'antd';
 import { IFeed } from '@interfaces/index';
 import { TickIcon } from 'src/icons';
-import './index.less';
+import style from './index.less';
 
 interface IProps {
   feed: IFeed;

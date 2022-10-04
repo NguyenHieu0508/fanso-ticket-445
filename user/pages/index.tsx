@@ -1,20 +1,22 @@
 /* eslint-disable camelcase */
-import {
-  Form, Input, Button, Row, Col, Divider, Layout, message
-} from 'antd';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import { login, loginSuccess, loginSocial } from '@redux/auth/actions';
+import { TwitterOutlined } from '@ant-design/icons';
+import GoogleLoginButton from '@components/auth/google-login-button';
+import Loader from '@components/common/base/loader';
+import { login, loginSocial, loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { authService, userService } from '@services/index';
+import {
+  Button, Col, Divider, Form, Input, Layout, message,
+  Row
+} from 'antd';
+import Head from 'next/head';
 import Link from 'next/link';
-import { ISettings, IUIConfig } from 'src/interfaces';
 import Router from 'next/router';
-import { TwitterOutlined, GoogleOutlined } from '@ant-design/icons';
-import Loader from '@components/common/base/loader';
-import './auth/auth.module.less';
-import GoogleLoginButton from '@components/auth/google-login-button';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { ISettings, IUIConfig } from 'src/interfaces';
+
+import style from './auth/auth.module.less';
 
 interface IProps {
   loginAuth: any;
@@ -32,7 +34,7 @@ class Login extends PureComponent<IProps> {
 
   static layout = 'blank';
 
-  recaptchaSuccess = false;
+  // recaptchaSuccess = false;
 
   static async getInitialProps(ctx) {
     return {
@@ -55,13 +57,13 @@ class Login extends PureComponent<IProps> {
     return handleLogin(values);
   }
 
-  async handleVerifyCapcha(resp: any) {
-    if (resp?.data?.success) {
-      this.recaptchaSuccess = true;
-    } else {
-      this.recaptchaSuccess = false;
-    }
-  }
+  // async handleVerifyCapcha(resp: any) {
+  //   if (resp?.data?.success) {
+  //     this.recaptchaSuccess = true;
+  //   } else {
+  //     this.recaptchaSuccess = false;
+  //   }
+  // }
 
   async onGoogleLogin(resp: any) {
     if (!resp?.credential) {
@@ -167,28 +169,28 @@ class Login extends PureComponent<IProps> {
           <meta name="twitter:description" content={settings && settings.metaDescription} />
         </Head>
         <div className="main-container">
-          <div className="login-box">
+          <div className={style['login-box']}>
             <Row>
               <Col xs={24} sm={24} md={12} lg={12}>
                 <div
-                  className="login-content left"
+                  className={`${style['login-content']} ${style.left}`}
                   style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
                 />
               </Col>
               <Col xs={24} sm={24} md={12} lg={12}>
-                <div className="login-content right">
-                  <div className="login-logo">
+                <div className={`${style['login-content']} ${style.right}`}>
+                  <div className={style['login-logo']}>
                     <a href="/">{ui.logo ? <img alt="logo" src={ui.logo} height="80px" /> : ui.siteName}</a>
                   </div>
                   <p className="text-center">
                     <small>Sign up to make money and interact with your fans!</small>
                   </p>
-                  <div className="social-login">
+                  <div className={style['social-login']}>
                     <button
                       type="button"
                       disabled={!settings.twitterClientId}
                       onClick={() => this.loginTwitter()}
-                      className="twitter-button"
+                      className={style['twitter-button']}
                     >
                       <TwitterOutlined />
                       {' '}
@@ -201,10 +203,10 @@ class Login extends PureComponent<IProps> {
                     />
                   </div>
                   <Divider>Or</Divider>
-                  <div className="login-form">
+                  <div className={style['login-form']}>
                     <Form
                       name="normal_login"
-                      className="login-form"
+                      className={style['login-form']}
                       initialValues={{ remember: true }}
                       onFinish={this.handleLogin.bind(this)}
                     >
@@ -228,7 +230,7 @@ class Login extends PureComponent<IProps> {
                             pathname: '/auth/forgot-password'
                           }}
                         >
-                          <a className="sub-text">Forgot password?</a>
+                          <a className={style['sub-text']}>Forgot password?</a>
                         </Link>
                       </p>
                       {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
@@ -238,7 +240,7 @@ class Login extends PureComponent<IProps> {
                           loading={loginAuth.requesting || isLoading}
                           type="primary"
                           htmlType="submit"
-                          className="login-form-button"
+                          className={style['login-form-button']}
                         >
                           LOG IN
                         </Button>

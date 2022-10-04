@@ -8,7 +8,7 @@ import moment from 'moment';
 import { connect } from 'react-redux';
 import Router from 'next/router';
 import { followService } from 'src/services';
-import './performer.less';
+import style from './performer.less';
 
 interface IProps {
   performer: IPerformer;

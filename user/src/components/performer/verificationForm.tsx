@@ -5,7 +5,7 @@ import {
 import { IPerformer } from 'src/interfaces';
 import { ImageUpload } from '@components/file';
 import { performerService, authService } from '@services/index';
-import './performer.less';
+import style from './performer.less';
 
 const layout = {
   labelCol: { span: 24 },

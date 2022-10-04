@@ -1,16 +1,19 @@
 /* eslint-disable prefer-promise-reject-errors */
-import { Row, Col, Button, Layout, Form, Input, message, Divider } from 'antd';
-import { PureComponent } from 'react';
-import Link from 'next/link';
-import { registerFan, loginSocial } from '@redux/auth/actions';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import { ISettings, IUIConfig } from 'src/interfaces';
 // import { GoogleReCaptcha } from '@components/common';
 import { TwitterOutlined } from '@ant-design/icons';
-import { authService } from '@services/auth.service';
-import './auth.module.less';
 import GoogleLoginButton from '@components/auth/google-login-button';
+import { loginSocial, registerFan } from '@redux/auth/actions';
+import { authService } from '@services/auth.service';
+import {
+  Button, Col, Divider, Form, Input, Layout, message, Row
+} from 'antd';
+import Head from 'next/head';
+import Link from 'next/link';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { ISettings, IUIConfig } from 'src/interfaces';
+
+import style from './auth.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -25,7 +28,7 @@ class FanRegister extends PureComponent<IProps> {
 
   static layout = 'blank';
 
-  recaptchaSuccess = false;
+  // recaptchaSuccess = false;
 
   state = {
     isLoading: false
@@ -36,13 +39,13 @@ class FanRegister extends PureComponent<IProps> {
     handleRegister(data);
   };
 
-  handleVerifyCapcha(resp: any) {
-    if (resp?.data?.success) {
-      this.recaptchaSuccess = true;
-    } else {
-      this.recaptchaSuccess = false;
-    }
-  }
+  // handleVerifyCapcha(resp: any) {
+  //   if (resp?.data?.success) {
+  //     this.recaptchaSuccess = true;
+  //   } else {
+  //     this.recaptchaSuccess = false;
+  //   }
+  // }
 
   async onGoogleLogin(resp: any) {
     if (!resp?.credential) {
@@ -85,36 +88,43 @@ class FanRegister extends PureComponent<IProps> {
     return (
       <Layout>
         <Head>
-          <title>{ui && ui.siteName} | Sign up</title>
+          <title>
+            {ui && ui.siteName}
+            {' '}
+            | Sign up
+          </title>
         </Head>
         <div className="main-container">
-          <div className="login-box">
+          <div className={style['login-box']}>
             <p className="text-center">
               <small>
-                Do not create an account on this page if you are a model. Models must create an account on{' '}
+                Do not create an account on this page if you are a model. Models must create an account on
+                {' '}
                 <a href="/auth/model-register">this link</a>
               </small>
             </p>
             <Row>
               <Col xs={24} sm={24} md={6} lg={12}>
                 <div
-                  className="login-content left"
+                  className={`${style['login-content']} ${style.left}`}
                   style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
                 />
               </Col>
               <Col xs={24} sm={24} md={18} lg={12}>
-                <div className="login-content right">
-                  <div className="title">Fan Sign Up</div>
+                <div className={`${style['login-content']} ${style.right}`}>
+                  <div className={style.title}>Fan Sign Up</div>
                   <p className="text-center">
                     <small>Sign up to interact with your idols!</small>
                   </p>
-                  <div className="social-login">
+                  <div className={style['social-login']}>
                     <button
                       type="button"
                       disabled={!settings.twitterClientId}
                       onClick={() => this.loginTwitter()}
-                      className="twitter-button">
-                      <TwitterOutlined /> SIGN UP WITH TWITTER
+                      className={style['twitter-button']}
+                    >
+                      <TwitterOutlined />
+                      SIGN UP WITH TWITTER
                     </button>
                     <GoogleLoginButton
                       clientId={settings.googleClientId}
@@ -131,25 +141,28 @@ class FanRegister extends PureComponent<IProps> {
                     /> */}
                   </div>
                   <Divider>Or</Divider>
-                  <div className="login-form">
+                  <div className={style['login-form']}>
                     <Form
                       labelCol={{ span: 24 }}
                       name="member_register"
                       initialValues={{ remember: true, gender: 'male' }}
                       onFinish={this.handleRegister.bind(this)}
-                      scrollToFirstError>
+                      scrollToFirstError
+                    >
                       <Form.Item
                         name="firstName"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
                           { required: true, message: 'Please input your name!' },
                           {
+                            // eslint-disable-next-line prefer-regex-literals
                             pattern: new RegExp(
                               /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
                             ),
                             message: 'First name can not contain number and special character'
                           }
-                        ]}>
+                        ]}
+                      >
                         <Input placeholder="First name" />
                       </Form.Item>
                       <Form.Item
@@ -158,12 +171,14 @@ class FanRegister extends PureComponent<IProps> {
                         rules={[
                           { required: true, message: 'Please input your name!' },
                           {
+                            // eslint-disable-next-line prefer-regex-literals
                             pattern: new RegExp(
                               /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
                             ),
                             message: 'Last name can not contain number and special character'
                           }
-                        ]}>
+                        ]}
+                      >
                         <Input placeholder="Last name" />
                       </Form.Item>
                       <Form.Item
@@ -178,7 +193,8 @@ class FanRegister extends PureComponent<IProps> {
                             required: true,
                             message: 'Please input your email address!'
                           }
-                        ]}>
+                        ]}
+                      >
                         <Input placeholder="Email address" />
                       </Form.Item>
                       <Form.Item
@@ -186,12 +202,14 @@ class FanRegister extends PureComponent<IProps> {
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
                           {
+                            // eslint-disable-next-line prefer-regex-literals
                             pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
                             message:
                               'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                           },
                           { required: true, message: 'Please enter your password!' }
-                        ]}>
+                        ]}
+                      >
                         <Input.Password placeholder="Password" />
                       </Form.Item>
                       {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
@@ -199,17 +217,21 @@ class FanRegister extends PureComponent<IProps> {
                         <Button
                           type="primary"
                           htmlType="submit"
-                          className="login-form-button"
+                          className={style['login-form-button']}
                           disabled={submiting || isLoading}
-                          loading={submiting || isLoading}>
+                          loading={submiting || isLoading}
+                        >
                           SIGN UP
                         </Button>
                         <p>
-                          By signing up you agree to our{' '}
+                          By signing up you agree to our
+                          {' '}
                           <a href="/page/terms-of-service" target="_blank">
                             Terms of Service
-                          </a>{' '}
-                          and{' '}
+                          </a>
+                          {' '}
+                          and
+                          {' '}
                           <a href="/page/privacy-policy" target="_blank">
                             Privacy Policy
                           </a>

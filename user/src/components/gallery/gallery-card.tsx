@@ -5,7 +5,7 @@ import {
 } from '@ant-design/icons';
 import { IGallery } from 'src/interfaces';
 import Link from 'next/link';
-import './gallery.less';
+import style from './gallery.less';
 
 interface GalleryCardIProps {
   gallery: IGallery;

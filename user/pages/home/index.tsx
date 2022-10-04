@@ -1,28 +1,35 @@
 import {
-  Layout, message, Tooltip, Alert, Input
-} from 'antd';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import { HomePerformers } from '@components/performer';
+  CloseOutlined,
+  SearchOutlined,
+  SyncOutlined,
+  TagOutlined
+} from '@ant-design/icons';
 import { Banner } from '@components/common';
 import HomeFooter from '@components/common/layout/footer';
+import { HomePerformers } from '@components/performer';
+import ScrollListFeed from '@components/post/scroll-list';
 import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
 import {
-  performerService, feedService, bannerService, utilsService, streamService
+  bannerService, feedService, performerService, streamService,
+  utilsService
 } from '@services/index';
 import {
-  IFeed, IPerformer, ISettings, IUser, IBanner, IUIConfig, ICountry, IStream
-} from 'src/interfaces';
-import ScrollListFeed from '@components/post/scroll-list';
-import {
-  SyncOutlined, TagOutlined, SearchOutlined, CloseOutlined
-} from '@ant-design/icons';
-import Link from 'next/link';
-import Router from 'next/router';
+  Alert, Input,
+  Layout, message, Tooltip
+} from 'antd';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
-import './index.less';
+import Head from 'next/head';
+import Link from 'next/link';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import {
+  IBanner, ICountry, IFeed, IPerformer, ISettings, IStream,
+  IUIConfig, IUser
+} from 'src/interfaces';
+
+import style from './home.module.less';
 
 const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'), { ssr: false });
 
@@ -76,7 +83,7 @@ class HomePage extends PureComponent<IProps> {
     keyword: '',
     openSearch: false,
     showFooter: false
-  }
+  };
 
   componentDidMount() {
     this.getPerformers();
@@ -96,7 +103,7 @@ class HomePage extends PureComponent<IProps> {
     } else {
       this.setState({ showFooter: true });
     }
-  }
+  };
 
   handleClick = (stream: IStream) => {
     const { user } = this.props;
@@ -150,7 +157,7 @@ class HomePage extends PureComponent<IProps> {
   onSearchFeed = debounce(async (e) => {
     await this.setState({ keyword: e, feedPage: 0 });
     this.getFeeds();
-  }, 600)
+  }, 600);
 
   async getFeeds() {
     const { getFeeds: handleGetFeeds, user } = this.props;
@@ -219,13 +226,13 @@ class HomePage extends PureComponent<IProps> {
           <div className="home-page">
             <Banner banners={topBanners} />
             <div className="main-container">
-              <div className="home-heading">
+              <div className={style['home-heading']}>
                 <h3>
                   HOME
                 </h3>
-                <div className="search-bar-feed">
+                <div className={style['search-bar-feed']}>
                   <Input
-                    className={openSearch ? 'active' : ''}
+                    className={openSearch ? style.active : ''}
                     prefix={<SearchOutlined />}
                     placeholder="Type to search here ..."
                     onChange={(e) => {
@@ -233,21 +240,21 @@ class HomePage extends PureComponent<IProps> {
                       this.onSearchFeed(e.target.value);
                     }}
                   />
-                  <a aria-hidden className="open-search" onClick={() => this.setState({ openSearch: !openSearch })}>
+                  <a aria-hidden className={style['open-search']} onClick={() => this.setState({ openSearch: !openSearch })}>
                     {!openSearch ? <SearchOutlined /> : <CloseOutlined />}
                   </a>
                 </div>
               </div>
-              <div className="home-container">
-                <div className="left-container">
+              <div className={style['home-container']}>
+                <div className={style['left-container']}>
                   {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/model/account' : '/user/account'}><a><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></a></Link>}
                   {streams?.length > 0 && (
-                  <div className="visit-history">
-                    <div className="top-story">
+                  <div className={style['visit-history']}>
+                    <div className={style['top-story']}>
                       <a>Live Videos</a>
                       <a href="/model"><small>View all</small></a>
                     </div>
-                    <div className="story-list">
+                    <div className={style['story-list']}>
                       {streams.length > 0 && streams.map((s) => (
                         <StreamListItem stream={s} user={user} key={s._id} />
                       ))}
@@ -277,18 +284,18 @@ class HomePage extends PureComponent<IProps> {
                     loadMore={this.loadmoreFeeds.bind(this)}
                   />
                 </div>
-                <div className="right-container" id="home-right-container">
-                  <div className="suggestion-bl">
-                    <div className="sug-top">
-                      <span className="sug-text">SUGGESTIONS</span>
-                      <span className="btns-grp" style={{ textAlign: randomPerformers.length < 5 ? 'right' : 'left' }}>
-                        <a aria-hidden className="free-btn" onClick={this.onGetFreePerformers.bind(this)}><Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}><TagOutlined className={isFreeSubscription ? 'active' : ''} /></Tooltip></a>
-                        <a aria-hidden className="reload-btn" onClick={this.getPerformers.bind(this)}><Tooltip title="Refresh"><SyncOutlined spin={loadingPerformer} /></Tooltip></a>
+                <div className={style['right-container']} id="home-right-container">
+                  <div className={style['suggestion-bl']}>
+                    <div className={style['sug-top']}>
+                      <span className={style['sug-text']}>SUGGESTIONS</span>
+                      <span className={style['btns-grp']} style={{ textAlign: randomPerformers.length < 5 ? 'right' : 'left' }}>
+                        <a aria-hidden className={style['free-btn']} onClick={this.onGetFreePerformers.bind(this)}><Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}><TagOutlined className={isFreeSubscription ? 'active' : ''} /></Tooltip></a>
+                        <a aria-hidden className={style['reload-btn']} onClick={this.getPerformers.bind(this)}><Tooltip title="Refresh"><SyncOutlined spin={loadingPerformer} /></Tooltip></a>
                       </span>
                     </div>
                     <HomePerformers countries={countries} performers={randomPerformers} />
                     {!loadingPerformer && !randomPerformers?.length && <p className="text-center">No profile was found</p>}
-                    <div className={!showFooter ? 'home-footer' : 'home-footer active'}>
+                    <div className={!showFooter ? style['home-footer'] : `${style['home-footer']} ${style.active}`}>
                       <HomeFooter customId="home-footer" />
                     </div>
                   </div>

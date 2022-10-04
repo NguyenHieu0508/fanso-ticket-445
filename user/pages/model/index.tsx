@@ -10,7 +10,7 @@ import { PerformerAdvancedFilter } from '@components/common/base/performer-advan
 import PageHeading from '@components/common/page-heading';
 import { IUIConfig } from 'src/interfaces/';
 import { performerService, utilsService } from 'src/services';
-import '@components/performer/performer.less';
+import style from '@components/performer/performer.less';
 
 interface IProps {
   ui: IUIConfig;
