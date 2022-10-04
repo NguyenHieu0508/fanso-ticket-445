@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GoogleOutlined } from '@ant-design/icons';
 import useGoogleLogin from '@lib/hook/use-google-login';
 import { Typography } from 'antd';
-import './google-login-button.less';
+import './google-login-button.module.less';
 
 const { Text } = Typography;
 

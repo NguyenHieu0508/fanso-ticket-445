@@ -5,7 +5,7 @@ import { connect } from 'react-redux';
 import { Router } from 'next/router';
 import { IUIConfig } from 'src/interfaces/ui-config';
 import { loadUIValue } from '@redux/ui/actions';
-import './primary-layout.less';
+import './primary-layout.module.less';
 
 const Header = dynamic(() => import('@components/common/layout/header'));
 const Footer = dynamic(() => import('@components/common/layout/footer'));

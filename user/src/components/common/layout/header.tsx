@@ -27,7 +27,7 @@ import { updateUIValue } from 'src/redux/ui/actions';
 import { updateBalance } from '@redux/user/actions';
 import { shortenLargeNumber } from '@lib/number';
 import { SubscribePerformerModal } from 'src/components/subscription/subscribe-performer-modal';
-import './header.less';
+import './header.module.less';
 
 interface IProps {
   updateBalance: Function;

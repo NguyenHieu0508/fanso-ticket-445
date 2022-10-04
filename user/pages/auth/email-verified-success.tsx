@@ -5,7 +5,7 @@ import { connect } from 'react-redux';
 import {
   Layout, message, Button
 } from 'antd';
-import './index.less';
+import './auth.module.less';
 import { IUser } from '@interfaces/user';
 import { authService } from '@services/auth.service';
 import { logout } from '@redux/auth/actions';

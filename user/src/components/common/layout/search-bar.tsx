@@ -3,7 +3,7 @@ import {
   Input, message
 } from 'antd';
 import { searchService } from '@services/index';
-import './search-bar.less';
+import './search-bar.module.less';
 import { debounce } from 'lodash';
 import Router from 'next/router';
 

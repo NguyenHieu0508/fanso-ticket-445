@@ -9,7 +9,7 @@ import { authService, userService } from '@services/index';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import Router from 'next/router';
-import './index.less';
+import './auth.module.less';
 
 interface IProps {
   ui: IUIConfig;

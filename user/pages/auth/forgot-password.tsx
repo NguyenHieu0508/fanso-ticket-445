@@ -9,7 +9,7 @@ import { IForgot } from 'src/interfaces';
 import { connect } from 'react-redux';
 import Link from 'next/link';
 // import { GoogleReCaptcha } from '@components/common';
-import './index.less';
+import './auth.module.less';
 
 interface IProps {
   auth: any;

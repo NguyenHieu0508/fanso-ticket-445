@@ -3,7 +3,7 @@ import { PureComponent } from 'react';
 import { Spin } from 'antd';
 import { connect } from 'react-redux';
 import { IUIConfig } from '@interfaces/index';
-import './loader.less';
+import './loader.module.less';
 
 interface IProps {
   ui: IUIConfig,

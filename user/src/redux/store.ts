@@ -1,21 +1,42 @@
-import { applyMiddleware, createStore, compose } from 'redux';
-import createSagaMiddleware from 'redux-saga';
-
 import storeHolder from '@lib/storeHolder';
+import {
+  AnyAction,
+  configureStore, Store
+} from '@reduxjs/toolkit';
+import { NextPageContext } from 'next';
+import { createWrapper, HYDRATE } from 'next-redux-wrapper';
+import createSagaMiddleware, { Task } from 'redux-saga';
+
 import rootReducer from './rootReducer';
 import rootSaga from './rootSaga';
 
-const bindMiddleware = (middleware: any) => applyMiddleware(...middleware);
+export interface SagaStore extends Store {
+  sagaTask: Task;
+}
 
-function configureStore(initialState: any) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function makeStore(ctx: NextPageContext) {
+  const reducer = (state: any, action: AnyAction) => {
+    if (action.type === HYDRATE) {
+      return {
+        ...state, // use previous state
+        ...action.payload // apply delta from hydration
+      };
+    }
+    return rootReducer(state, action as never);
+  };
   const sagaMiddleware = createSagaMiddleware();
-  const store = createStore(rootReducer, initialState, bindMiddleware([sagaMiddleware])) as any;
+  const store = configureStore({
+    middleware: [sagaMiddleware],
+    reducer
+  }) as SagaStore;
 
   store.sagaTask = sagaMiddleware.run(rootSaga);
-
   storeHolder.setStore(store);
 
   return store;
 }
 
-export default configureStore;
+export default makeStore;
+
+export const wrapper = createWrapper<Store<any>>(makeStore, { debug: false });

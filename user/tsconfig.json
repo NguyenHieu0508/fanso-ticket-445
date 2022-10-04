@@ -21,15 +21,32 @@
     "jsx": "preserve",
     "baseUrl": "./",
     "paths": {
-      "@layouts/*": ["./src/layouts/*"],
-      "@components/*": ["./src/components/*"],
-      "@lib/*": ["./src/lib/*"],
-      "@redux/*": ["./src/redux/*"],
-      "@services/*": ["./src/services/*"],
-      "@interfaces/*": ["./src/interfaces/*"],
-      "src/*": ["./src/*"],
-      "static/*": ["./static/*"]
-    }
+      "@layouts/*": [
+        "./src/layouts/*"
+      ],
+      "@components/*": [
+        "./src/components/*"
+      ],
+      "@lib/*": [
+        "./src/lib/*"
+      ],
+      "@redux/*": [
+        "./src/redux/*"
+      ],
+      "@services/*": [
+        "./src/services/*"
+      ],
+      "@interfaces/*": [
+        "./src/interfaces/*"
+      ],
+      "src/*": [
+        "./src/*"
+      ],
+      "static/*": [
+        "./static/*"
+      ]
+    },
+    "incremental": true
   },
   "exclude": [
     "node_modules"

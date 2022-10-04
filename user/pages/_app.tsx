@@ -21,6 +21,8 @@ import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateSettings } from '@redux/settings/actions';
 import '../style/index.less';
 import { setGlobalConfig } from '@services/config';
+import { wrapper } from '@redux/store';
+import { END } from 'redux-saga';
 
 declare global {
   interface Window {
@@ -46,6 +48,7 @@ function redirectLogin(ctx: any) {
 
 async function auth(
   ctx: NextPageContext,
+  store,
   noredirect: boolean,
   onlyPerformer: boolean
 ) {
@@ -145,9 +148,10 @@ const publicConfig = {} as any;
 class Application extends App<IApp> {
   // TODO - consider if we need to use get static props in children component instead?
   // or check in render?
-  static async getInitialProps({ Component, ctx }) {
+  public static getInitialProps = wrapper.getInitialAppProps((store) => async (context) => {
+    const { Component, ctx } = context;
     // load configuration from ENV and put to config
-    if (!process.browser) {
+    if (typeof window === 'undefined') {
       // eslint-disable-next-line global-require
       const dotenv = require('dotenv');
       const myEnv = dotenv.config().parsed;
@@ -165,32 +169,39 @@ class Application extends App<IApp> {
 
     // won't check auth for un-authenticated page such as login, register
     // use static field in the component
-    const { noredirect, onlyPerformer, authenticate } = Component;
+    const { noredirect, onlyPerformer, authenticate } = Component as any;
     if (authenticate !== false) {
-      await auth(ctx, noredirect, onlyPerformer);
+      await auth(ctx, store, noredirect, onlyPerformer);
     }
     const { token } = nextCookie(ctx);
-    ctx.token = token || '';
+    (ctx as any).token = token || '';
     // server side to load settings, once time only
     let settings = {};
-    if (!process.browser) {
+    if (typeof window === 'undefined') {
       const [setting] = await Promise.all([
         settingService.all('all', true)
       ]);
       settings = { ...setting.data };
       await updateSettingsStore(ctx, settings);
     }
-    let pageProps = {};
-    if (Component.getInitialProps) {
-      pageProps = await Component.getInitialProps({ ctx });
+    // Wait for all page actions to dispatch
+    const pageProps = {
+      // https://nextjs.org/docs/advanced-features/custom-app#caveats
+      ...(await App.getInitialProps(context)).pageProps
+    };
+
+    // Stop the saga if on server
+    if (typeof window === 'undefined') {
+      store.dispatch(END);
+      await (store as any).sagaTask.toPromise();
     }
+
     return {
       settings,
       pageProps,
-      layout: Component.layout,
       config: publicConfig
     };
-  }
+  });
 
   constructor(props) {
     super(props);
@@ -199,47 +210,20 @@ class Application extends App<IApp> {
 
   render() {
     const {
-      Component, pageProps, store, settings
+      Component, pageProps, settings
     } = this.props;
     const { layout } = Component;
     return (
-      <Provider store={store}>
-        <Head>
-          <title>{settings?.siteName}</title>
-          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-          {/* GA code */}
-          {settings && settings.gaCode && [
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${settings.gaCode}`} />,
-            <script
-              // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{
-                __html: `
-                 window.dataLayer = window.dataLayer || [];
-                 function gtag(){dataLayer.push(arguments);}
-                 gtag('js', new Date());
-                 gtag('config', '${settings.gaCode}');
-             `
-              }}
-            />
-          ]}
-          {/* extra script */}
-          {settings && settings.headerScript && (
-            // eslint-disable-next-line react/no-danger
-            <div dangerouslySetInnerHTML={{ __html: settings.headerScript }} />
-          )}
-        </Head>
-        <Socket>
-          <BaseLayout layout={layout} maintenance={settings.maintenanceMode}>
-            <Component {...pageProps} />
-          </BaseLayout>
-        </Socket>
-        {settings && settings.afterBodyScript && (
-          // eslint-disable-next-line react/no-danger
-          <div dangerouslySetInnerHTML={{ __html: settings.afterBodyScript }} />
-        )}
-      </Provider>
+      <Socket>
+        <BaseLayout layout={layout} maintenance={settings.maintenanceMode}>
+          <Head>
+            <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+          </Head>
+          <Component {...pageProps} />
+        </BaseLayout>
+      </Socket>
     );
   }
 }
 
-export default withReduxSaga(Application);
+export default wrapper.withRedux(Application);

@@ -11,7 +11,7 @@ import { ISettings, IUIConfig, ICountry } from 'src/interfaces';
 import { ImageUploadModel } from '@components/file';
 import moment from 'moment';
 import { authService, utilsService } from 'src/services';
-import './index.less';
+import './auth.module.less';
 import GoogleLoginButton from '@components/auth/google-login-button';
 
 const { Option } = Select;

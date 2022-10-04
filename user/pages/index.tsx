@@ -13,7 +13,7 @@ import { ISettings, IUIConfig } from 'src/interfaces';
 import Router from 'next/router';
 import { TwitterOutlined, GoogleOutlined } from '@ant-design/icons';
 import Loader from '@components/common/base/loader';
-import './auth/index.less';
+import './auth/auth.module.less';
 import GoogleLoginButton from '@components/auth/google-login-button';
 
 interface IProps {
@@ -34,7 +34,7 @@ class Login extends PureComponent<IProps> {
 
   recaptchaSuccess = false;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return {
       ...ctx.query
     };

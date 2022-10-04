@@ -3,7 +3,7 @@ import { Layout, Switch } from 'antd';
 import { BulbOutlined } from '@ant-design/icons';
 import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
-import './sider.less';
+import './sider.module.less';
 
 interface ISiderProps {
   collapsed?: boolean;

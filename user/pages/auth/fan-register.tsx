@@ -9,7 +9,7 @@ import { ISettings, IUIConfig } from 'src/interfaces';
 // import { GoogleReCaptcha } from '@components/common';
 import { TwitterOutlined } from '@ant-design/icons';
 import { authService } from '@services/auth.service';
-import './index.less';
+import './auth.module.less';
 import GoogleLoginButton from '@components/auth/google-login-button';
 
 interface IProps {
