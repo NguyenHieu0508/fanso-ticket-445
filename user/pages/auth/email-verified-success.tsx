@@ -1,15 +1,17 @@
-import { PureComponent } from 'react';
+import { IUser } from '@interfaces/user';
+import { logout } from '@redux/auth/actions';
+import { authService } from '@services/auth.service';
+import {
+  Button,
+  Layout, message
+} from 'antd';
 import Head from 'next/head';
 import Link from 'next/link';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import {
-  Layout, message, Button
-} from 'antd';
-import './auth.module.less';
-import { IUser } from '@interfaces/user';
-import { authService } from '@services/auth.service';
-import { logout } from '@redux/auth/actions';
 import { SocketContext } from 'src/socket';
+
+import style from './email-verified-success.module.less';
 
 interface IProps {
   ui: any;
@@ -56,7 +58,7 @@ class EmailVerifiedSuccess extends PureComponent<IProps> {
           </title>
         </Head>
         <Layout>
-          <div className="email-verify-succsess">
+          <div className={style['email-verify-success']}>
             <p>
               Your email has been verified,
               <Link href="/">

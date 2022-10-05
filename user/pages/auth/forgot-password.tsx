@@ -1,15 +1,17 @@
 /* eslint-disable react/no-did-update-set-state */
-import { PureComponent } from 'react';
-import {
-  Form, Input, Button, Layout, Col, Row, message
-} from 'antd';
 import { authService } from '@services/index';
+import {
+  Button, Col, Form, Input, Layout, message,
+  Row
+} from 'antd';
 import Head from 'next/head';
-import { IForgot } from 'src/interfaces';
-import { connect } from 'react-redux';
 import Link from 'next/link';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IForgot } from 'src/interfaces';
+
 // import { GoogleReCaptcha } from '@components/common';
-import './auth.module.less';
+import style from './forgot-password.module.less';
 
 interface IProps {
   auth: any;
@@ -38,10 +40,10 @@ class Forgot extends PureComponent<IProps, IState> {
     countTime: 60
   };
 
-  static async getInitialProps({ ctx }) {
-    const { query } = ctx;
-    return { query };
-  }
+  // static async getInitialProps({ ctx }) {
+  //   const { query } = ctx;
+  //   return { query };
+  // }
 
   componentDidUpdate(prevProps, prevState) {
     if (prevState.countTime === 0) {
@@ -84,7 +86,7 @@ class Forgot extends PureComponent<IProps, IState> {
     }
     this.setState({ countTime: countTime - 1 });
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
-  }
+  };
 
   async handleVerifyCapcha(resp: any) {
     if (resp?.data?.success) {
@@ -113,14 +115,14 @@ class Forgot extends PureComponent<IProps, IState> {
         </Head>
         <Layout>
           <div className="main-container">
-            <div className="login-box">
+            <div className={style['login-box']}>
               <Row>
                 <Col
                   xs={24}
                   sm={24}
                   md={6}
                   lg={12}
-                  className="login-content left fixed"
+                  className={`${style['login-content']} ${style.left} ${style.fixed}`}
                   style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui?.loginPlaceholderImage})` } : null}
                 />
                 <Col
@@ -128,10 +130,10 @@ class Forgot extends PureComponent<IProps, IState> {
                   sm={24}
                   md={18}
                   lg={12}
-                  className="login-content right"
+                  className={`${style['login-content']} ${style.right}`}
                   style={{ paddingTop: '80px' }}
                 >
-                  {ui.logo && <div className="login-logo"><a href="/"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
+                  {ui.logo && <div className={style['login-logo']}><a href="/"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
                   <h3
                     style={{
                       fontSize: 30,
@@ -164,7 +166,7 @@ class Forgot extends PureComponent<IProps, IState> {
                         <Button
                           type="primary"
                           htmlType="submit"
-                          className="login-form-button"
+                          className={style['login-form-button']}
                           disabled={submiting || countTime < 60}
                           loading={submiting || countTime < 60}
                         >
