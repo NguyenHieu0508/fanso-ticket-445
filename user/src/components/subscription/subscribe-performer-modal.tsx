@@ -71,7 +71,7 @@ export const SubscribePerformerModal: React.FC<Props> = ({ onSubscribed }: Props
       }
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
     }
   };
 

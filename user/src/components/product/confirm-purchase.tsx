@@ -55,7 +55,7 @@ export const PurchaseProductForm = ({
       setNewAddress(false);
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later!');
+      message.error(err?.message || 'Error occurred, please try again later!');
       setSubmiting(false);
       setNewAddress(false);
     }
@@ -72,7 +72,7 @@ export const PurchaseProductForm = ({
     } catch (e) {
       setSubmiting(false);
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later!');
+      message.error(err?.message || 'Error occurred, please try again later!');
     }
   };
 

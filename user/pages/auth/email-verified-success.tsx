@@ -38,7 +38,7 @@ class EmailVerifiedSuccess extends PureComponent<IProps> {
       handleLogout();
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
     }
   }
 

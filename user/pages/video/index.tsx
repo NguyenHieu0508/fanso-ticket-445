@@ -200,7 +200,7 @@ class VideoViewPage extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
     }
   }
 
@@ -248,7 +248,7 @@ class VideoViewPage extends PureComponent<IProps> {
     } catch (e) {
       const error = await e;
       this.setState({ requesting: false });
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
     }
   }
 
@@ -280,7 +280,7 @@ class VideoViewPage extends PureComponent<IProps> {
       }
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'Error occured, please try again later');
+      message.error(err.message || 'Error occurred, please try again later');
       this.setState({ submiting: false });
     }
   }

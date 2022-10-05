@@ -88,7 +88,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
       const resp = await orderService.getDownloadLinkDigital(order.productId);
       window.open(resp?.data?.downloadLink, '_blank');
     } catch {
-      message.error('Error occured, please try again later');
+      message.error('Error occurred, please try again later');
     }
   }
 
@@ -112,7 +112,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
       message.success('Updated delivery address successfully!');
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later!');
+      message.error(err?.message || 'Error occurred, please try again later!');
       this.setState({ onEditAddress: false });
     }
   }
@@ -132,7 +132,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
       });
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later!');
+      message.error(err?.message || 'Error occurred, please try again later!');
       this.setState({ submiting: false, openAddAddressModal: false });
     }
   };
@@ -151,7 +151,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
     } catch (e) {
       this.setState({ submiting: false });
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later!');
+      message.error(err?.message || 'Error occurred, please try again later!');
     }
   };
 

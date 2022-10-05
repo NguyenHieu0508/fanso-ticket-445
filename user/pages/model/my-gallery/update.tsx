@@ -120,7 +120,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
       this.setState({ gallery });
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
       Router.back();
     } finally {
       this.setState({ loading: false });
@@ -136,7 +136,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
       });
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
       Router.back();
     }
   }

@@ -79,7 +79,7 @@ class ContactPage extends PureComponent<IProps> {
       message.success('Thank you for contact us, we will reply within 48hrs.');
       this.handleCountdown();
     } catch (e) {
-      message.error('Error occured, please try again later');
+      message.error('Error occurred, please try again later');
     } finally {
       this.formRef.current.resetFields();
       this.setState({ submiting: false });

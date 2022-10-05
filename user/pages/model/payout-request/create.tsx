@@ -64,7 +64,7 @@ class PayoutRequestCreatePage extends React.PureComponent<Props, States> {
       Router.push('/model/payout-request');
     } catch (e) {
       const error = await Promise.resolve(e);
-      message.error(error?.message || 'Error occured, please try again later');
+      message.error(error?.message || 'Error occurred, please try again later');
       this.setState({ submiting: false });
     }
   }

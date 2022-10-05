@@ -1,7 +1,7 @@
-import { Upload, message } from 'antd';
 import { LoadingOutlined, PaperClipOutlined } from '@ant-design/icons';
-import { PureComponent } from 'react';
 import { getGlobalConfig } from '@services/config';
+import { message, Upload } from 'antd';
+import { PureComponent } from 'react';
 
 function beforeUpload(file) {
   const config = getGlobalConfig();

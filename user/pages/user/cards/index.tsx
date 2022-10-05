@@ -1,18 +1,20 @@
-import { PureComponent } from 'react';
+import { CreditCardOutlined, DeleteOutlined } from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import { getResponseError } from '@lib/utils';
+import { paymentService } from '@services/index';
 import {
-  message, Layout, Spin, Button
+  Button,
+  Layout, message, Spin
 } from 'antd';
-import { DeleteOutlined, CreditCardOutlined } from '@ant-design/icons';
 import Head from 'next/head';
+import Link from 'next/link';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import {
   IUIConfig
 } from 'src/interfaces';
-import { paymentService } from '@services/index';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
-import Link from 'next/link';
-import './index.less';
-import PageHeading from '@components/common/page-heading';
+
+import style from './card.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -39,7 +41,7 @@ class CardsPage extends PureComponent<IProps> {
       this.getData();
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured please try again later');
+      message.error(err?.message || 'Error occurred please try again later');
     } finally {
       this.setState({ submiting: false });
     }
@@ -57,7 +59,7 @@ class CardsPage extends PureComponent<IProps> {
         })
       });
     } catch (error) {
-      message.error(getResponseError(await error) || 'An error occured. Please try again.');
+      message.error(getResponseError(await error) || 'An error occurred. Please try again.');
     } finally {
       this.setState({ loading: false });
     }
@@ -79,7 +81,7 @@ class CardsPage extends PureComponent<IProps> {
         </Head>
         <div className="main-container">
           <PageHeading title="My Payment Card" icon={<CreditCardOutlined />} />
-          <div className="card-list">
+          <div className={style['card-list']}>
             {!loading && !cards.length && (
               <p>
                 No payment card found,
@@ -92,19 +94,19 @@ class CardsPage extends PureComponent<IProps> {
               </p>
             )}
             {!loading && cards.length > 0 && cards.map((card) => (
-              <div className="card-item" key={card.id}>
-                <Button className="remove-btn" type="link" disabled={submiting} onClick={() => this.handleRemoveCard(card.id)}>
+              <div className={style['card-item']} key={card.id}>
+                <Button className={style['remove-btn']} type="link" disabled={submiting} onClick={() => this.handleRemoveCard(card.id)}>
                   <DeleteOutlined />
                   {' '}
                   Remove
                 </Button>
-                <div className="card-info">
-                  <span className="card-last-number">
+                <div className={style['card-info']}>
+                  <span className={style['card-last-number']}>
                     {`**** **** **** ${card.last4}`}
                   </span>
-                  <span className="card-brand">{card.brand}</span>
+                  <span className={style['card-brand']}>{card.brand}</span>
                 </div>
-                <div className="card-holder-name">
+                <div className={style['card-holder-name']}>
                   {card.name || 'Unknown'}
                 </div>
               </div>
@@ -120,5 +122,5 @@ class CardsPage extends PureComponent<IProps> {
 const mapState = (state: any) => ({
   ui: { ...state.ui }
 });
-const mapDispatch = { };
+const mapDispatch = {};
 export default connect(mapState, mapDispatch)(CardsPage);

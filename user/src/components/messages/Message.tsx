@@ -1,8 +1,9 @@
-import React from 'react';
-import moment from 'moment';
-import { Image, Avatar } from 'antd';
 import { IUser } from '@interfaces/index';
-import './Message.less';
+import { Avatar, Image } from 'antd';
+import moment from 'moment';
+import React from 'react';
+
+import style from './Message.module.less';
 
 interface IProps {
   data: any;
@@ -24,17 +25,17 @@ export default function Message(props: IProps) {
     <div
       id={data._id}
       className={[
-        'message',
-        `${isMine ? 'mine' : ''}`,
+        style.message,
+        `${isMine ? style.mine : ''}`,
         `${startsSequence ? 'start' : ''}`,
         `${endsSequence ? 'end' : ''}`
       ].join(' ')}
     >
 
       {data.text && (
-        <div className="bubble-container">
-          {!isMine && <Avatar alt="" className="avatar" src={recipient?.avatar || '/static/no-avatar.png'} />}
-          <div className="bubble" title={friendlyTimestamp}>
+        <div className={style['bubble-container']}>
+          {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/static/no-avatar.png'} />}
+          <div className={style.bubble} title={friendlyTimestamp}>
             {!data.imageUrl && data.text}
             {' '}
             {data.imageUrl && <Image alt="" src={data.imageUrl} preview />}
@@ -42,7 +43,7 @@ export default function Message(props: IProps) {
           {isMine && <Avatar alt="" src={currentUser?.avatar || '/static/no-avatar.png'} className="avatar" />}
         </div>
       )}
-      {showTimestamp && <div className="timestamp">{friendlyTimestamp}</div>}
+      {showTimestamp && <div className={style.timestamp}>{friendlyTimestamp}</div>}
     </div>
   );
 }

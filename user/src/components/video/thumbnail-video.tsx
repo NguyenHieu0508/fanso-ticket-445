@@ -1,6 +1,6 @@
 import { PureComponent } from 'react';
 import { IVideo } from 'src/interfaces';
-import './video.less';
+import style from './video.less';
 
 interface IProps {
   video: IVideo;

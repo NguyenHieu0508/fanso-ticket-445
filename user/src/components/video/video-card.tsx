@@ -6,7 +6,7 @@ import { Tooltip } from 'antd';
 import Link from 'next/link';
 import { videoDuration, shortenLargeNumber } from '@lib/index';
 import { IVideo } from 'src/interfaces';
-import './video.less';
+import style from './video.less';
 
 interface IProps {
   video: IVideo;

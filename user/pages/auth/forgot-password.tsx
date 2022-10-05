@@ -69,7 +69,7 @@ class Forgot extends PureComponent<IProps, IState> {
       this.handleCountdown();
     } catch (e) {
       const error = await e;
-      message.error(error?.message || 'Error occured, please try again later');
+      message.error(error?.message || 'Error occurred, please try again later');
     } finally {
       this.setState({ submiting: false });
     }

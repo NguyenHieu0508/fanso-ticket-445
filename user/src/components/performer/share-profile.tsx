@@ -1,15 +1,19 @@
 import { IPerformer } from '@interfaces/index';
 import {
-  FacebookShareButton, TwitterShareButton, TwitterIcon, FacebookIcon
+  FacebookIcon,
+  FacebookShareButton,
+  TwitterIcon,
+  TwitterShareButton
 } from 'react-share';
-import './performer.less';
+
+import style from './performer.less';
 
 interface IProps {
   performer: IPerformer;
   siteName: string;
 }
 
-const SocialSharePerformer = ({ performer, siteName }: IProps) => {
+function SocialSharePerformer({ performer, siteName }: IProps) {
   const shareUrl = `${window.location.origin}/${performer?.username || performer?._id}`;
   return (
     <div className="social-share-btns">
@@ -21,6 +25,6 @@ const SocialSharePerformer = ({ performer, siteName }: IProps) => {
       </TwitterShareButton>
     </div>
   );
-};
+}
 
 export default SocialSharePerformer;

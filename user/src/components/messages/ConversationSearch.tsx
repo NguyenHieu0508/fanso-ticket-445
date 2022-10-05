@@ -1,6 +1,7 @@
-import React from 'react';
-import './ConversationSearch.less';
 import { SearchOutlined } from '@ant-design/icons';
+import React from 'react';
+
+import style from './ConversationSearch.module.less';
 
 interface IProps {
   onSearch: any;
@@ -8,12 +9,12 @@ interface IProps {
 
 export default function ConversationSearch({ onSearch }: IProps) {
   return (
-    <div className="conversation-search">
+    <div className={style['conversation-search']}>
       <SearchOutlined />
       <input
         onChange={onSearch}
         type="search"
-        className="conversation-search-input"
+        className={style['conversation-search-input']}
         placeholder="Search contact..."
       />
     </div>

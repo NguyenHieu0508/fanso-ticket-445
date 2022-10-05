@@ -1,19 +1,18 @@
 /* eslint-disable react/no-did-update-set-state */
-import { PureComponent } from 'react';
-import { Layout, message } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
-import Head from 'next/head';
-import { connect } from 'react-redux';
+import PageHeading from '@components/common/page-heading';
 import { UserAccountForm } from '@components/user';
-import { IUser } from 'src/interfaces/user';
+import { logout } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
-import { updateUser, updateCurrentUserAvatar, updatePassword } from 'src/redux/user/actions';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
+import { IUser } from 'src/interfaces/user';
+import { updateCurrentUserAvatar, updatePassword, updateUser } from 'src/redux/user/actions';
 import { SocketContext } from 'src/socket';
-import { logout } from '@redux/auth/actions';
-import PageHeading from '@components/common/page-heading';
-import './index.less';
 
 interface IProps {
   user: IUser;
@@ -78,7 +77,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
       handleLogout();
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
     }
   }
 
@@ -114,7 +113,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
       resp.data && resp.data.message && message.success(resp.data.message);
     } catch (e) {
       const error = await e;
-      message.success(error?.message || 'An error occured, please try again later');
+      message.success(error?.message || 'An error occurred, please try again later');
     } finally {
       this.setState({ emailSending: false });
     }

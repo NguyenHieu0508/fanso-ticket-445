@@ -1,10 +1,10 @@
-import { PureComponent } from 'react';
+import { ArrowDownOutlined, ArrowUpOutlined, FilterOutlined } from '@ant-design/icons';
+import { IBody, ICountry } from '@interfaces/index';
 import {
-  Input, Button, Select
+  Button, Input, Select
 } from 'antd';
 import { omit } from 'lodash';
-import { ArrowUpOutlined, ArrowDownOutlined, FilterOutlined } from '@ant-design/icons';
-import { ICountry, IBody } from '@interfaces/index';
+import { PureComponent } from 'react';
 
 interface IProps {
   onSubmit: Function;

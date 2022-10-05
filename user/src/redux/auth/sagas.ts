@@ -107,7 +107,7 @@ const authSagas = [
         yield put(registerPerformerSuccess(resp));
       } catch (e) {
         const error = yield Promise.resolve(e);
-        message.error(error.message || 'An error occured, please try again later');
+        message.error(error.message || 'An error occurred, please try again later');
         yield put(registerPerformerFail(error));
       }
     }

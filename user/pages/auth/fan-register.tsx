@@ -1,7 +1,7 @@
 /* eslint-disable prefer-promise-reject-errors */
 // import { GoogleReCaptcha } from '@components/common';
-import { TwitterOutlined } from '@ant-design/icons';
 import GoogleLoginButton from '@components/auth/google-login-button';
+import TwitterLoginButton from '@components/auth/twitter-login-button';
 import { loginSocial, registerFan } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import {
@@ -13,7 +13,7 @@ import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { ISettings, IUIConfig } from 'src/interfaces';
 
-import style from './auth.module.less';
+import style from './fan-register.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -65,22 +65,6 @@ class FanRegister extends PureComponent<IProps> {
     }
   }
 
-  async loginTwitter() {
-    try {
-      await this.setState({ isLoading: true });
-      const resp = await (await authService.loginTwitter()).data;
-      if (resp && resp.url) {
-        authService.setTwitterToken({ oauthToken: resp.oauthToken, oauthTokenSecret: resp.oauthTokenSecret }, 'user');
-        window.location.href = resp.url;
-      }
-    } catch (e) {
-      const error = await e;
-      message.error(error?.message || 'Something went wrong, please try again later');
-    } finally {
-      this.setState({ isLoading: false });
-    }
-  }
-
   render() {
     const { ui, registerFanData, settings } = this.props;
     const { requesting: submiting } = registerFanData;
@@ -116,16 +100,8 @@ class FanRegister extends PureComponent<IProps> {
                   <p className="text-center">
                     <small>Sign up to interact with your idols!</small>
                   </p>
-                  <div className={style['social-login']}>
-                    <button
-                      type="button"
-                      disabled={!settings.twitterClientId}
-                      onClick={() => this.loginTwitter()}
-                      className={style['twitter-button']}
-                    >
-                      <TwitterOutlined />
-                      SIGN UP WITH TWITTER
-                    </button>
+                  <div>
+                    <TwitterLoginButton settings={settings} />
                     <GoogleLoginButton
                       clientId={settings.googleClientId}
                       onSuccess={this.onGoogleLogin.bind(this)}
@@ -141,7 +117,7 @@ class FanRegister extends PureComponent<IProps> {
                     /> */}
                   </div>
                   <Divider>Or</Divider>
-                  <div className={style['login-form']}>
+                  <div>
                     <Form
                       labelCol={{ span: 24 }}
                       name="member_register"
@@ -163,7 +139,7 @@ class FanRegister extends PureComponent<IProps> {
                           }
                         ]}
                       >
-                        <Input placeholder="First name" />
+                        <Input className={style['register-input']} placeholder="First name" />
                       </Form.Item>
                       <Form.Item
                         name="lastName"
@@ -179,7 +155,7 @@ class FanRegister extends PureComponent<IProps> {
                           }
                         ]}
                       >
-                        <Input placeholder="Last name" />
+                        <Input className={style['register-input']} placeholder="Last name" />
                       </Form.Item>
                       <Form.Item
                         name="email"
@@ -195,7 +171,7 @@ class FanRegister extends PureComponent<IProps> {
                           }
                         ]}
                       >
-                        <Input placeholder="Email address" />
+                        <Input className={style['register-input']} placeholder="Email address" />
                       </Form.Item>
                       <Form.Item
                         name="password"
@@ -210,7 +186,7 @@ class FanRegister extends PureComponent<IProps> {
                           { required: true, message: 'Please enter your password!' }
                         ]}
                       >
-                        <Input.Password placeholder="Password" />
+                        <Input.Password className={style['register-input']} placeholder="Password" />
                       </Form.Item>
                       {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
                       <Form.Item style={{ textAlign: 'center' }}>

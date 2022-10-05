@@ -1,15 +1,16 @@
-import { PureComponent, createRef } from 'react';
-import { Spin, Avatar, Button } from 'antd';
-import { TickIcon } from 'src/icons';
-import { connect } from 'react-redux';
-import moment from 'moment';
-import { loadMoreMessages, deactiveConversation } from '@redux/message/actions';
 import { ArrowLeftOutlined } from '@ant-design/icons';
+import { deactiveConversation, loadMoreMessages } from '@redux/message/actions';
+import { Avatar, Button, Spin } from 'antd';
+import moment from 'moment';
 import Link from 'next/link';
 import Router from 'next/router';
+import { createRef, PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
+
 import Compose from './Compose';
 import Message from './Message';
-import './MessageList.less';
+import style from './MessageList.module.less';
 
 interface IProps {
   deactiveConversation: Function;
@@ -26,7 +27,7 @@ class MessageList extends PureComponent<IProps> {
   state = {
     offset: 0,
     onLoadMore: false
-  }
+  };
 
   componentDidUpdate(prevProps) {
     const { conversation, sendMessage } = this.props;
@@ -139,24 +140,24 @@ class MessageList extends PureComponent<IProps> {
         ele.scrollTo({ top: ele.scrollHeight, behavior: 'smooth' });
       }, 400);
     }
-  }
+  };
 
   onClose = () => {
     const { deactiveConversation: handleDeactive, conversation } = this.props;
     conversation?._id && handleDeactive(conversation._id);
-  }
+  };
 
   render() {
     const { conversation, message } = this.props;
     const { fetching } = message;
     return (
-      <div className="message-list" onScroll={this.handleScroll.bind(this)}>
+      <div className={style['message-list']} onScroll={this.handleScroll.bind(this)}>
         {conversation && conversation._id
           ? (
             <>
-              <div aria-hidden className="mess-recipient">
+              <div aria-hidden className={style['mess-recipient']}>
                 <span
-                  className="recipient"
+                  className={style.recipient}
                   aria-hidden
                   onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/model/profile', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
                 >
@@ -166,18 +167,18 @@ class MessageList extends PureComponent<IProps> {
                   {' '}
                   {conversation?.recipientInfo?.verifiedAccount && <TickIcon />}
                 </span>
-                <Button type="link" onClick={() => this.onClose()} className="close-btn"><ArrowLeftOutlined /></Button>
+                <Button type="link" onClick={() => this.onClose()} className={style['close-btn']}><ArrowLeftOutlined /></Button>
               </div>
-              <div className="message-list-container" ref={this.messagesRef as any}>
+              <div className={style['message-list-container']} ref={this.messagesRef as any}>
                 {fetching && <div className="text-center" style={{ margin: '30px 0' }}><Spin /></div>}
                 {this.renderMessages()}
                 {!fetching && !message.items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
                 {!conversation.isSubscribed && (
                   <Link href={{ pathname: '/model/profile', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
-                    <div className="sub-text">Please subscribe to this model to start the conversation!</div>
+                    <div className={style['sub-text']}>Please subscribe to this model to start the conversation!</div>
                   </Link>
                 )}
-                {conversation.isBlocked && <div className="sub-text">This model has blocked you!</div>}
+                {conversation.isBlocked && <div className={style['sub-text']}>This model has blocked you!</div>}
               </div>
               <Compose disabled={!conversation.isSubscribed || conversation.isBlocked} conversation={conversation} />
             </>

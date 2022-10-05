@@ -1,14 +1,16 @@
-import { PureComponent } from 'react';
-import { Avatar, message, Tooltip } from 'antd';
-import { TickIcon } from 'src/icons';
+/* eslint-disable react/require-default-props */
 import { HeartFilled, HeartOutlined } from '@ant-design/icons';
-import { IPerformer, ICountry, IUser } from 'src/interfaces';
-import Link from 'next/link';
+import { Avatar, message, Tooltip } from 'antd';
 import moment from 'moment';
-import { connect } from 'react-redux';
+import Link from 'next/link';
 import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
+import { ICountry, IPerformer, IUser } from 'src/interfaces';
 import { followService } from 'src/services';
-import style from './performer.less';
+
+import style from './card.module.less';
 
 interface IProps {
   performer: IPerformer;
@@ -47,7 +49,7 @@ class PerformerCard extends PureComponent<IProps> {
         username: performer?.username || performer?._id
       }
     }, `/streaming/${performer?.username || performer?._id}`);
-  }
+  };
 
   handleFollow = async () => {
     const { performer, user, onFollow } = this.props;
@@ -69,7 +71,7 @@ class PerformerCard extends PureComponent<IProps> {
       onFollow && onFollow();
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
   };
@@ -81,24 +83,24 @@ class PerformerCard extends PureComponent<IProps> {
 
     return (
       <div
-        className="model-card"
+        className={style['model-card']}
         style={{
           backgroundImage: `url(${performer?.cover || '/static/banner-image.jpg'})`
         }}
       >
-        <div className="hovering">
+        <div className={style.hovering}>
           {performer?.isFreeSubscription && (
-          <span className="card-free">Free</span>
+          <span className={style['card-free']}>Free</span>
           )}
-          {performer?.live > 0 && <span className="live-status" aria-hidden onClick={this.handleJoinStream.bind(this)}>Live</span>}
+          {performer?.live > 0 && <span className={style['live-status']} aria-hidden onClick={this.handleJoinStream.bind(this)}>Live</span>}
 
-          <span className="card-age">
+          <span className={style['card-age']}>
             {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
-          <div className="card-img">
+          <div className={style['card-img']}>
             <Avatar alt="avatar" src={performer?.avatar || '/static/no-avatar.png'} />
           </div>
-          <span className={performer?.isOnline > 0 ? 'online-status active' : 'online-status'} />
+          <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
           <Link
             href={{
               pathname: '/model/profile',
@@ -107,12 +109,12 @@ class PerformerCard extends PureComponent<IProps> {
             as={`/${performer?.username || performer?._id}`}
           >
             <a>
-              <div className="model-name">
-                <div className="name">
+              <div className={style['model-name']}>
+                <div className={style.name}>
                   {performer?.name || 'N/A'}
                   {' '}
                   {country && (
-                  <img alt="performer-country" className="model-country" src={country?.flag} />
+                  <img alt="performer-country" className={style['model-country']} src={country?.flag} />
                   )}
                   {' '}
                   {performer?.verifiedAccount && <TickIcon />}
@@ -125,7 +127,7 @@ class PerformerCard extends PureComponent<IProps> {
             </a>
           </Link>
           {!user?.isPerformer && (
-            <a aria-hidden onClick={() => this.handleFollow()} className={!isFollowed ? 'follow-btn' : 'follow-btn active'}>
+            <a aria-hidden onClick={() => this.handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
               {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
             </a>
           )}
@@ -135,5 +137,5 @@ class PerformerCard extends PureComponent<IProps> {
   }
 }
 
-const maptStateToProps = (state) => ({ user: { ...state.user.current } });
-export default connect(maptStateToProps)(PerformerCard);
+const mapStateToProps = (state) => ({ user: { ...state.user.current } });
+export default connect(mapStateToProps)(PerformerCard);

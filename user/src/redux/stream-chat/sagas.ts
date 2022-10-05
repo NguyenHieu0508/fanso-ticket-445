@@ -104,7 +104,7 @@ const streamMessageSagas = [
         );
       } catch (e) {
         // load error
-        message.error('Error occured, please try again later');
+        message.error('Error occurred, please try again later');
         console.log('err', e);
       }
     }

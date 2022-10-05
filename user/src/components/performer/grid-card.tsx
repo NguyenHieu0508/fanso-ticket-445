@@ -1,14 +1,15 @@
-import { PureComponent } from 'react';
-import { ICountry, IPerformer, IUser } from 'src/interfaces';
-import Link from 'next/link';
-import { StarOutlined, HeartFilled, HeartOutlined } from '@ant-design/icons';
-import { TickIcon } from 'src/icons';
+import { HeartFilled, HeartOutlined, StarOutlined } from '@ant-design/icons';
 import { dobToAge, shortenLargeNumber } from '@lib/index';
-import { connect } from 'react-redux';
 import { message, Tooltip } from 'antd';
+import Link from 'next/link';
 import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
+import { ICountry, IPerformer, IUser } from 'src/interfaces';
 import { followService } from 'src/services';
-import style from './performer.less';
+
+import style from './grid-card.module.less';
 
 interface IProps {
   performer: IPerformer;
@@ -20,7 +21,7 @@ class PerformerGridCard extends PureComponent<IProps> {
   state = {
     isFollowed: false,
     requesting: false
-  }
+  };
 
   componentDidMount(): void {
     const { performer } = this.props;
@@ -46,10 +47,10 @@ class PerformerGridCard extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
-  }
+  };
 
   handleJoinStream = (e) => {
     e.preventDefault();
@@ -70,7 +71,7 @@ class PerformerGridCard extends PureComponent<IProps> {
         username: performer?.username || performer?._id
       }
     }, `/streaming/${performer?.username || performer?._id}`);
-  }
+  };
 
   render() {
     const { performer, user, countries } = this.props;
@@ -78,16 +79,15 @@ class PerformerGridCard extends PureComponent<IProps> {
     const country = countries && countries.length && countries.find((c) => c.code === performer.country);
 
     return (
-      <div className="grid-card" style={{ backgroundImage: `url(${performer?.avatar || '/static/no-avatar.png'})` }}>
-        {/* {performer?.isFreeSubscription && <span className="free-status">Free</span>} */}
-        <span className={performer?.isOnline > 0 ? 'online-status active' : 'online-status'} />
-        {performer?.live > 0 && <div className="live-status">Live</div>}
+      <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/static/no-avatar.png'})` }}>
+        <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
+        {performer?.live > 0 && <div className={style['live-status']}>Live</div>}
         {!user?.isPerformer && (
-        <a aria-hidden onClick={() => this.handleFollow()} className={!isFollowed ? 'follow-btn' : 'follow-btn active'}>
+        <a aria-hidden onClick={() => this.handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
           {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
         </a>
         )}
-        <div className="card-stat">
+        <div className={style['card-stat']}>
           <span>
             {shortenLargeNumber(performer?.score || 0)}
             {' '}
@@ -107,9 +107,9 @@ class PerformerGridCard extends PureComponent<IProps> {
           as={`/${performer?.username || performer?._id}`}
         >
           <a>
-            <div className="model-name">
+            <div className={style['model-name']}>
               {country && (
-              <img alt="performer-country" className="model-country" src={country?.flag} />
+              <img alt="performer-country" className={style['model-country']} src={country?.flag} />
               )}
               {performer?.name || performer?.username || 'N/A'}
               {performer?.verifiedAccount && <TickIcon />}
@@ -122,5 +122,5 @@ class PerformerGridCard extends PureComponent<IProps> {
   }
 }
 
-const maptStateToProps = (state) => ({ user: { ...state.user.current } });
-export default connect(maptStateToProps)(PerformerGridCard);
+const mapStateToProps = (state) => ({ user: { ...state.user.current } });
+export default connect(mapStateToProps)(PerformerGridCard);

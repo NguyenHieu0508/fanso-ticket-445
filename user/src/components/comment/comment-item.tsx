@@ -93,7 +93,7 @@ class CommentItem extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
     }
   }
 

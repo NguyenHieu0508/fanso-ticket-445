@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
-import { TwitterOutlined } from '@ant-design/icons';
 import GoogleLoginButton from '@components/auth/google-login-button';
+import TwitterLoginButton from '@components/auth/twitter-login-button';
 import Loader from '@components/common/base/loader';
 import { login, loginSocial, loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
@@ -131,23 +131,6 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async loginTwitter() {
-    const { loginAs } = this.state;
-    try {
-      await this.setState({ isLoading: true });
-      const resp = await (await authService.loginTwitter()).data;
-      if (resp && resp.url) {
-        authService.setTwitterToken({ oauthToken: resp.oauthToken, oauthTokenSecret: resp.oauthTokenSecret }, loginAs);
-        window.location.href = resp.url;
-      }
-    } catch (e) {
-      const error = await e;
-      message.error(error?.message || 'Twitter authentication login fail');
-    } finally {
-      this.setState({ isLoading: false });
-    }
-  }
-
   render() {
     const { ui, settings, loginAuth } = this.props;
     const { isLoading } = this.state;
@@ -186,16 +169,7 @@ class Login extends PureComponent<IProps> {
                     <small>Sign up to make money and interact with your fans!</small>
                   </p>
                   <div className={style['social-login']}>
-                    <button
-                      type="button"
-                      disabled={!settings.twitterClientId}
-                      onClick={() => this.loginTwitter()}
-                      className={style['twitter-button']}
-                    >
-                      <TwitterOutlined />
-                      {' '}
-                      LOG IN / SIGN UP WITH TWITTER
-                    </button>
+                    <TwitterLoginButton settings={settings} />
                     <GoogleLoginButton
                       clientId={settings.googleClientId}
                       onSuccess={this.onGoogleLogin.bind(this)}
@@ -215,14 +189,14 @@ class Login extends PureComponent<IProps> {
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[{ required: true, message: 'Email or Username is missing' }]}
                       >
-                        <Input disabled={loginAuth.requesting || isLoading} placeholder="Email or Username" />
+                        <Input className={style['login-input']} disabled={loginAuth.requesting || isLoading} placeholder="Email or Username" />
                       </Form.Item>
                       <Form.Item
                         name="password"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[{ required: true, message: 'Please enter your password!' }]}
                       >
-                        <Input.Password disabled={loginAuth.requesting || isLoading} placeholder="Password" />
+                        <Input.Password className={style['login-input']} disabled={loginAuth.requesting || isLoading} placeholder="Password" />
                       </Form.Item>
                       <p style={{ padding: '0 20px' }}>
                         <Link

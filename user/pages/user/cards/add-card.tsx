@@ -40,7 +40,7 @@ class NewCardPage extends PureComponent<IProps> {
       Router.replace('/user/cards');
     } catch (error) {
       const e = await error;
-      message.error(e?.message || 'An error occured. Please try again.');
+      message.error(e?.message || 'An error occurred. Please try again.');
       this.setState({ submiting: false });
     }
   }

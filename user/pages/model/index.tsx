@@ -1,16 +1,16 @@
-import { PureComponent } from 'react';
-import {
-  Row, Col, Layout, Pagination, Spin, message
-} from 'antd';
-import { ModelIcon } from 'src/icons';
-import { connect } from 'react-redux';
-import PerformerGridCard from '@components/performer/grid-card';
-import Head from 'next/head';
 import { PerformerAdvancedFilter } from '@components/common/base/performer-advanced-filter';
 import PageHeading from '@components/common/page-heading';
+import PerformerGridCard from '@components/performer/grid-card';
+import {
+  Col, Layout, message,
+  Pagination, Row, Spin
+} from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { ModelIcon } from 'src/icons';
 import { IUIConfig } from 'src/interfaces/';
 import { performerService, utilsService } from 'src/services';
-import style from '@components/performer/performer.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -68,7 +68,7 @@ class Performers extends PureComponent<IProps> {
       });
       this.setState({ performers: resp.data.data, total: resp.data.total, fetching: false });
     } catch {
-      message.error('Error occured, please try again later');
+      message.error('Error occurred, please try again later');
       this.setState({ fetching: false });
     }
   }
@@ -76,7 +76,7 @@ class Performers extends PureComponent<IProps> {
   pageChanged = async (page: number) => {
     await this.setState({ offset: page - 1 });
     this.getPerformers();
-  }
+  };
 
   render() {
     const {

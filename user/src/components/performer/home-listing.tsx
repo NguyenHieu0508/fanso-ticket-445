@@ -1,7 +1,8 @@
 import { Carousel } from 'antd';
-import { PureComponent } from 'react';
-import { IPerformer, ICountry } from 'src/interfaces';
 import { chunk } from 'lodash';
+import { PureComponent } from 'react';
+import { ICountry, IPerformer } from 'src/interfaces';
+
 import PerformerCard from './card';
 import style from './performer.less';
 

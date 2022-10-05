@@ -28,7 +28,7 @@ const userSagas = [
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
-        message.error(error?.message || 'Error occured, please try again later');
+        message.error(error?.message || 'Error occurred, please try again later');
         yield put(updateUserFail(error));
       } finally {
         yield put(setUpdating(false));
@@ -46,7 +46,7 @@ const userSagas = [
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
-        message.error(error?.message || 'Error occured, please try again later');
+        message.error(error?.message || 'Error occurred, please try again later');
         yield put(updateUserFail(error));
       } finally {
         yield put(setUpdating(false));
@@ -64,7 +64,7 @@ const userSagas = [
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
-        message.error(error?.message || 'Error occured, please try again later');
+        message.error(error?.message || 'Error occurred, please try again later');
         yield put(updatePasswordFail(error));
       } finally {
         yield put(setUpdating(false));

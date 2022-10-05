@@ -80,7 +80,7 @@ class Header extends PureComponent<IProps> {
     this.setState({
       openProfile: false
     });
-  }
+  };
 
   handleMessage = async (event) => {
     event && this.setState({ totalNotReadMessage: event.total });
@@ -406,7 +406,7 @@ class Header extends PureComponent<IProps> {
                   </div>
                 </Link>
                 <Link href="/user/my-subscription" as="/user/my-subscription">
-                  <div className={router.pathname === '/user/my-subscriptions' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/my-subscription' ? 'menu-item active' : 'menu-item'}>
                     <HeartOutlined />
                     {' '}
                     Subscriptions

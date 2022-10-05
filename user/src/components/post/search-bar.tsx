@@ -1,12 +1,14 @@
-import { PureComponent } from 'react';
 import {
-  Input, DatePicker
-} from 'antd';
-import {
-  AppstoreOutlined, MenuOutlined, SearchOutlined, CalendarOutlined
+  AppstoreOutlined,
+  CalendarOutlined,
+  MenuOutlined,
+  SearchOutlined
 } from '@ant-design/icons';
+import { DatePicker, Input } from 'antd';
 import { debounce } from 'lodash';
-import './index.less';
+import { PureComponent } from 'react';
+
+import style from './search-bar.module.less';
 
 const { RangePicker } = DatePicker;
 
@@ -24,7 +26,7 @@ export default class SearchFeedBar extends PureComponent<IProps> {
     isGrid: false,
     showSearch: false,
     showCalendar: false
-  }
+  };
 
   componentDidUpdate(prevProps) {
     const { tab: prevTab } = prevProps;
@@ -41,7 +43,7 @@ export default class SearchFeedBar extends PureComponent<IProps> {
     handleSearch({
       q: value
     });
-  }, 500)
+  }, 500);
 
   handleViewGrid(isGrid: boolean) {
     const { handleViewGrid: viewGrid } = this.props;
@@ -64,7 +66,7 @@ export default class SearchFeedBar extends PureComponent<IProps> {
     } = this.state;
     const { searching, tab } = this.props;
     return (
-      <div className="search-post-bar">
+      <div className={style['search-post-bar']}>
         {showCalendar && <RangePicker onChange={this.searchDateRange.bind(this)} />}
         {showSearch && (
         <Search
@@ -80,11 +82,11 @@ export default class SearchFeedBar extends PureComponent<IProps> {
           enterButton
         />
         )}
-        <div className="grid-btns">
-          <a aria-hidden className={showSearch ? 'active' : ''} onClick={() => this.setState({ showSearch: !showSearch, showCalendar: false })}><SearchOutlined /></a>
-          <a aria-hidden className={showCalendar ? 'active' : ''} onClick={() => this.setState({ showCalendar: !showCalendar, showSearch: false })}><CalendarOutlined /></a>
-          {tab === 'post' && <a aria-hidden className={isGrid ? 'active' : ''} onClick={this.handleViewGrid.bind(this, true)}><AppstoreOutlined /></a>}
-          {tab === 'post' && <a aria-hidden className={!isGrid ? 'active' : ''} onClick={this.handleViewGrid.bind(this, false)}><MenuOutlined /></a>}
+        <div className={style['grid-btns']}>
+          <a aria-hidden className={showSearch ? style.active : ''} onClick={() => this.setState({ showSearch: !showSearch, showCalendar: false })}><SearchOutlined /></a>
+          <a aria-hidden className={showCalendar ? style.active : ''} onClick={() => this.setState({ showCalendar: !showCalendar, showSearch: false })}><CalendarOutlined /></a>
+          {tab === 'post' && <a aria-hidden className={isGrid ? style.active : ''} onClick={this.handleViewGrid.bind(this, true)}><AppstoreOutlined /></a>}
+          {tab === 'post' && <a aria-hidden className={!isGrid ? style.active : ''} onClick={this.handleViewGrid.bind(this, false)}><MenuOutlined /></a>}
         </div>
       </div>
     );

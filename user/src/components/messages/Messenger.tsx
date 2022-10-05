@@ -1,10 +1,11 @@
+import { deactiveConversation } from '@redux/message/actions';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { deactiveConversation } from '@redux/message/actions';
 import { IConversation } from 'src/interfaces/message';
+
 import ConversationList from './ConversationList';
 import MessageList from './MessageList';
-import './Messenger.less';
+import style from './Messenger.module.less';
 
 interface IProps {
   toSource?: string;
@@ -23,11 +24,11 @@ class Messenger extends PureComponent<IProps> {
   render() {
     const { toSource, toId, activeConversation } = this.props;
     return (
-      <div className="messenger">
-        <div className={!activeConversation._id ? 'sidebar' : 'sidebar active'}>
+      <div className={style.messenger}>
+        <div className={!activeConversation._id ? style.sidebar : `${style.sidebar} ${style.active}`}>
           <ConversationList toSource={toSource} toId={toId} />
         </div>
-        <div className={!activeConversation._id ? 'chat-content' : 'chat-content active'}>
+        <div className={!activeConversation._id ? style['chat-content'] : `${style['chat-content']} ${style.active}`}>
           <MessageList />
         </div>
       </div>

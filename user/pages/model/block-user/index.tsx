@@ -52,7 +52,7 @@ class blockPage extends PureComponent<IProps> {
       this.setState({ submiting: false, userBlockedList: userBlockedList.filter((u) => u.targetId !== userId) });
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'An error occured. Please try again later');
+      message.error(err?.message || 'An error occurred. Please try again later');
       this.setState({ submiting: false });
     }
   }
@@ -72,7 +72,7 @@ class blockPage extends PureComponent<IProps> {
        this.getBlockList();
      } catch (e) {
        const error = await Promise.resolve(e);
-       message.error(error?.message || 'An error occured, please try again later');
+       message.error(error?.message || 'An error occurred, please try again later');
      } finally {
        this.setState({ submiting: false, openBlockModal: false });
      }
@@ -92,7 +92,7 @@ class blockPage extends PureComponent<IProps> {
          totalBlockedUsers: resp.data.total
        });
      } catch (e) {
-       message.error('An error occured, please try again later');
+       message.error('An error occurred, please try again later');
        this.setState({ loading: false });
      }
    }

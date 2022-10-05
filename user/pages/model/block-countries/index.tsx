@@ -51,7 +51,7 @@ class BlockCountries extends PureComponent<IProps> {
       message.success('Changes saved');
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try againl later');
+      message.error(err?.message || 'Error occurred, please try againl later');
       this.setState({ submiting: false });
     }
   }

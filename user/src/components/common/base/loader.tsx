@@ -1,27 +1,26 @@
 /* eslint-disable no-nested-ternary */
-import { PureComponent } from 'react';
+import { IUIConfig } from '@interfaces/index';
 import { Spin } from 'antd';
 import { connect } from 'react-redux';
-import { IUIConfig } from '@interfaces/index';
-import './loader.module.less';
+
+import style from './loader.module.less';
 
 interface IProps {
   ui: IUIConfig,
+  // eslint-disable-next-line react/require-default-props
   customText?: string;
 }
 
-class Loader extends PureComponent<IProps> {
-  render() {
-    const { ui, customText } = this.props;
-    return (
-      <div className="loading-screen">
-        <div style={{ textAlign: 'center' }}>
-          {ui.logo ? <img alt="loading-ico" src={ui.logo} /> : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
-          {customText && <p>{customText}</p>}
-        </div>
+function Loader(props: IProps) {
+  const { ui, customText } = props;
+  return (
+    <div className={style['loading-screen']}>
+      <div style={{ textAlign: 'center' }}>
+        {ui.logo ? <img alt="loading-ico" src={ui.logo} /> : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
+        {customText && <p>{customText}</p>}
       </div>
-    );
-  }
+    </div>
+  );
 }
 const mapStatesToProps = (state) => ({
   ui: { ...state.ui }

@@ -1,20 +1,23 @@
-import Head from 'next/head';
-import {
-  Layout, message, InputNumber, Form, Input, Button
-} from 'antd';
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
-import { WalletSvg } from 'src/icons';
-import { PureComponent } from 'react';
+import Loader from '@components/common/base/loader';
+import {
+  ISettings,
+  IUIConfig, IUser
+} from '@interfaces/index';
 import { paymentService } from '@services/index';
 import {
-  IUIConfig, IUser, ISettings
-} from '@interfaces/index';
-import { connect } from 'react-redux';
+  Button,
+  Form, Input, InputNumber, Layout, message
+} from 'antd';
+import Head from 'next/head';
 import Router from 'next/router';
-import Loader from '@components/common/base/loader';
-import './index.less';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { WalletSvg } from 'src/icons';
+
+import style from './wallet.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -31,7 +34,7 @@ class TokenPackages extends PureComponent<IProps> {
   static authenticate = true;
 
   state = {
-    submiting: false,
+    submitting: false,
     couponCode: '',
     coupon: null,
     amount: 10
@@ -48,7 +51,7 @@ class TokenPackages extends PureComponent<IProps> {
       return;
     }
     try {
-      this.setState({ submiting: true });
+      this.setState({ submitting: true });
       const resp = await paymentService.addFunds({
         paymentGateway: settings.paymentGateway,
         amount,
@@ -59,10 +62,10 @@ class TokenPackages extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
-      this.setState({ submiting: false });
+      message.error(error.message || 'Error occurred, please try again later');
+      this.setState({ submitting: false });
     }
-  }
+  };
 
   applyCoupon = async () => {
     const { couponCode } = this.state;
@@ -73,14 +76,14 @@ class TokenPackages extends PureComponent<IProps> {
       message.success('Coupon is applied');
     } catch (error) {
       const e = await error;
-      message.error(e?.message || 'Error occured, please try again later');
+      message.error(e?.message || 'Error occurred, please try again later');
     }
-  }
+  };
 
   render() {
     const { ui, user } = this.props;
     const {
-      submiting, couponCode, coupon, amount
+      submitting, couponCode, coupon, amount
     } = this.state;
     return (
       <Layout>
@@ -99,12 +102,12 @@ class TokenPackages extends PureComponent<IProps> {
               Wallet
             </span>
           </div>
-          <div className="purchase-form">
-            <div className="current-balance">
+          <div className={style['purchase-form']}>
+            <div className={style['current-balance']}>
               <WalletSvg />
-              <div className="balance">
+              <div className={style.balance}>
                 <b>Current Balance</b>
-                <span className="amount">
+                <span className={style.amount}>
                   $
                   {(user.balance || 0).toFixed(2)}
                 </span>
@@ -128,36 +131,36 @@ class TokenPackages extends PureComponent<IProps> {
                 <InputNumber onChange={(val) => this.setState({ amount: val })} style={{ width: '100%' }} min={1} />
               </Form.Item>
               <Form.Item help={coupon && (
-              <small style={{ color: 'red' }}>
-                Discount
-                {' '}
-                {coupon.value * 100}
-                %
-              </small>
+                <small style={{ color: 'red' }}>
+                  Discount
+                  {' '}
+                  {coupon.value * 100}
+                  %
+                </small>
               )}
               >
-                <Button.Group className="coupon-dc">
+                <Button.Group className={style['coupon-dc']}>
                   <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => this.setState({ couponCode: e.target.value })} />
                   {!coupon ? <Button disabled={!couponCode} onClick={this.applyCoupon.bind(this)}>Apply!</Button>
                     : <Button type="primary" onClick={() => this.setState({ couponCode: '', coupon: null })}>Use Later!</Button>}
 
                 </Button.Group>
               </Form.Item>
-              <Form.Item className="total-price">
+              <Form.Item className={style['total-price']}>
                 Total:
-                <span className="amount">
+                <span className={style.amount}>
                   $
                   {(amount - (amount * (coupon?.value || 0))).toFixed(2)}
                 </span>
               </Form.Item>
               <Form.Item className="text-center">
-                <Button htmlType="submit" className="primary" disabled={submiting} loading={submiting}>
+                <Button htmlType="submit" className="primary" disabled={submitting} loading={submitting}>
                   BUY NOW
                 </Button>
               </Form.Item>
             </Form>
           </div>
-          {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+          {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
         </div>
       </Layout>
     );

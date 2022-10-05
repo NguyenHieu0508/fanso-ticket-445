@@ -1,10 +1,10 @@
-import { Layout } from 'antd';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import { IUIConfig } from 'src/interfaces/';
 import Messenger from '@components/messages/Messenger';
 import { resetMessageState } from '@redux/message/actions';
+import { Layout } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IUIConfig } from 'src/interfaces/';
 
 interface IProps {
   ui: IUIConfig;
@@ -15,11 +15,11 @@ interface IProps {
 class Messages extends PureComponent<IProps> {
   static authenticate = true;
 
-  static getInitialProps({ ctx }) {
-    return {
-      query: ctx.query
-    };
-  }
+  // static getInitialProps({ ctx }) {
+  //   return {
+  //     query: ctx.query
+  //   };
+  // }
 
   componentWillUnmount() {
     const { resetMessageState: resetStateHandler } = this.props;

@@ -107,7 +107,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
     } finally {
       await this.setState({ submiting: false });
     }
@@ -129,7 +129,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
       });
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
       this.setState({ loading: false });
     }
   }
@@ -153,7 +153,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
       Router.push('/user/orders');
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
       this.setState({ submiting: false, openPurchaseModal: false });
     }
   }

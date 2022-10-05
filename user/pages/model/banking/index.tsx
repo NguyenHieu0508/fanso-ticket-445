@@ -59,7 +59,7 @@ class BankingSettings extends PureComponent<IProps> {
       message.success('Paypal account was updated successfully!');
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try againl later');
+      message.error(err?.message || 'Error occurred, please try againl later');
       this.setState({ submiting: false });
     }
   }
@@ -108,7 +108,7 @@ class BankingSettings extends PureComponent<IProps> {
       }
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
     } finally {
       this.setState({ submiting: false });
     }

@@ -1,0 +1,66 @@
+@import '../../../style/vars.less';
+
+.search-post-bar {
+  display: flex;
+  width: 100%;
+  margin: 0 0 5px;
+  padding: 0 10px;
+  justify-content: space-between;
+  align-items: center;
+
+  :global .ant-picker.ant-picker-range {
+    height: 40px;
+    position: absolute;
+    left: 0;
+    width: calc(100% - 180px);
+  }
+
+  :global .ant-input-group-wrapper.ant-input-search {
+    position: absolute;
+    left: 0;
+    width: calc(100% - 180px);
+
+    input {
+      height: 30px;
+    }
+
+    .ant-input-search-button {
+      height: 40px;
+    }
+  }
+
+  .grid-btns {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    a {
+      margin: 0 5px;
+      padding: 0 5px;
+      font-size: 20px;
+      color: @dark-grey;
+      border-radius: 3px;
+
+      &.active {
+        color: @primary-color;
+      }
+    }
+  }
+
+  @media screen and (max-width: @mobile-screen) {
+    :global .ant-picker.ant-picker-range {
+      width: calc(100% - 140px);
+    }
+
+    :global .ant-input-group-wrapper.ant-input-search {
+      width: calc(100% - 140px);
+    }
+
+    .grid-btns {
+      a {
+        margin: 0;
+      }
+    }
+  }
+}

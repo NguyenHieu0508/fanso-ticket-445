@@ -1,26 +1,30 @@
 import {
+  BookOutlined,
+  FireOutlined, PictureOutlined, ShopOutlined, VideoCameraOutlined
+} from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
+import ScrollListPerformers from '@components/performer/scroll-list';
+import ScrollListFeed from '@components/post/scroll-list';
+import { ScrollListProduct } from '@components/product/scroll-list-item';
+import { ScrollListVideo } from '@components/video/scroll-list-item';
+import {
   Layout, message, Tabs
 } from 'antd';
-import { PureComponent } from 'react';
-import PageHeading from '@components/common/page-heading';
-import {
-  IUIConfig, IFeed, IUser, ICountry
-} from 'src/interfaces';
-import { connect } from 'react-redux';
-import {
-  feedService, productService, galleryService, videoService, performerService, utilsService
-} from 'src/services';
 import Head from 'next/head';
-import ScrollListPerformers from '@components/performer/scroll-list';
-import { ScrollListProduct } from '@components/product/scroll-list-item';
-import ScrollListFeed from '@components/post/scroll-list';
-import { ScrollListVideo } from '@components/video/scroll-list-item';
-import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
-import {
-  FireOutlined, VideoCameraOutlined, PictureOutlined, ShopOutlined, BookOutlined
-} from '@ant-design/icons';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
-import '../index.less';
+import {
+  ICountry,
+  IFeed, IUIConfig, IUser
+} from 'src/interfaces';
+import {
+  feedService, galleryService, performerService, productService, utilsService,
+  videoService
+} from 'src/services';
+
+import style from './bookmarks.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -277,14 +281,14 @@ class FavouriteVideoPage extends PureComponent<IProps, IStates> {
         </Head>
         <div className="main-container">
           <PageHeading title="Bookmarks" icon={<BookOutlined />} />
-          <div className="user-account">
+          <div className={style['user-account']}>
             <Tabs
               defaultActiveKey={tab || 'feeds'}
               size="large"
               onChange={this.onTabsChange.bind(this)}
             >
               <Tabs.TabPane tab={<FireOutlined />} key="feeds">
-                <div className="heading-tab">
+                <div className={style['heading-tab']}>
                   <h4>
                     {totalFeeds > 0 && totalFeeds}
                     {' '}
@@ -302,7 +306,7 @@ class FavouriteVideoPage extends PureComponent<IProps, IStates> {
                 />
               </Tabs.TabPane>
               <Tabs.TabPane tab={<VideoCameraOutlined />} key="videos">
-                <div className="heading-tab">
+                <div className={style['heading-tab']}>
                   <h4>
                     {totalVideos > 0 && totalVideos}
                     {' '}
@@ -318,7 +322,7 @@ class FavouriteVideoPage extends PureComponent<IProps, IStates> {
                 />
               </Tabs.TabPane>
               <Tabs.TabPane tab={<PictureOutlined />} key="galleries">
-                <div className="heading-tab">
+                <div className={style['heading-tab']}>
                   <h4>
                     {totalGalleries > 0 && totalGalleries}
                     {' '}
@@ -334,7 +338,7 @@ class FavouriteVideoPage extends PureComponent<IProps, IStates> {
                 />
               </Tabs.TabPane>
               <Tabs.TabPane tab={<ShopOutlined />} key="products">
-                <div className="heading-tab">
+                <div className={style['heading-tab']}>
                   <h4>
                     {totalProducts > 0 && totalProducts}
                     {' '}
@@ -350,7 +354,7 @@ class FavouriteVideoPage extends PureComponent<IProps, IStates> {
                 />
               </Tabs.TabPane>
               <Tabs.TabPane tab={<ModelIcon />} key="performers">
-                <div className="heading-tab">
+                <div className={style['heading-tab']}>
                   <h4>
                     {totalPerformers > 0 && totalPerformers}
                     {' '}

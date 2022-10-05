@@ -138,7 +138,7 @@ class FeedCard extends Component<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
   }
@@ -166,7 +166,7 @@ class FeedCard extends Component<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
   }
@@ -181,7 +181,7 @@ class FeedCard extends Component<IProps> {
       message.success('Your report has been sent');
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
     } finally {
       this.setState({ requesting: false, openReportModal: false });
     }
@@ -265,7 +265,7 @@ class FeedCard extends Component<IProps> {
       }
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
       this.setState({ openSubscriptionModal: false, submiting: false });
     }
   }
@@ -288,7 +288,7 @@ class FeedCard extends Component<IProps> {
       handleUpdateBalance({ token: -price });
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
     } finally {
       this.setState({ requesting: false, openTipModal: false });
     }
@@ -309,7 +309,7 @@ class FeedCard extends Component<IProps> {
       handleUpdateBalance({ token: -feed.price });
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
     } finally {
       this.setState({ requesting: false, openPurchaseModal: false });
     }

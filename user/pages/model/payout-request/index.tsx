@@ -59,7 +59,7 @@ class PerformerPayoutRequestPage extends PureComponent<IProps> {
       });
     } catch (error) {
       message.error(
-        getResponseError(await error) || 'An error occured. Please try again.'
+        getResponseError(await error) || 'An error occurred. Please try again.'
       );
       this.setState({ loading: false });
     }

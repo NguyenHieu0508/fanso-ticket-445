@@ -2,7 +2,7 @@ import { PureComponent } from 'react';
 import { IProduct } from 'src/interfaces';
 import { Tooltip } from 'antd';
 import Link from 'next/link';
-import './product.less';
+import style from './product.less';
 
 interface IProps {
   product: IProduct;

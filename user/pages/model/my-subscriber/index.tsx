@@ -84,7 +84,7 @@ class SubscriberPage extends PureComponent<IProps, IStates> {
       });
     } catch (error) {
       message.error(
-        getResponseError(await error) || 'An error occured. Please try again.'
+        getResponseError(await error) || 'An error occurred. Please try again.'
       );
     } finally {
       this.setState({ loading: false });

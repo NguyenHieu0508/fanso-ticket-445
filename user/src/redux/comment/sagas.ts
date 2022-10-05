@@ -43,7 +43,7 @@ const commentSagas = [
         yield message.success('Commented successfully');
       } catch (e) {
         const error = yield Promise.resolve(e);
-        yield message.error('Error occured, please try again later');
+        yield message.error('Error occurred, please try again later');
         yield put(createCommentFail(error));
       }
     }
@@ -57,7 +57,7 @@ const commentSagas = [
         yield message.success('Removed successfully!');
       } catch (e) {
         const error = yield Promise.resolve(e);
-        yield message.error('Error occured, please try again later');
+        yield message.error('Error occurred, please try again later');
         yield put(deleteCommentFail(error));
       }
     }

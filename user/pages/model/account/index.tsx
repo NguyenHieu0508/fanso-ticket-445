@@ -102,7 +102,7 @@ class AccountSettings extends PureComponent<IProps> {
       resp.data && resp.data.message && message.success(resp.data.message);
     } catch (e) {
       const error = await e;
-      message.success(error?.message || 'An error occured, please try again later');
+      message.success(error?.message || 'An error occurred, please try again later');
     } finally {
       this.setState({ emailSending: false });
     }

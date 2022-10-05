@@ -32,7 +32,7 @@ class SearchBar extends PureComponent<IProps> {
       }
     } catch (error) {
       const err = await error;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
     } finally {
       this.setState({ searching: false, searched: true });
     }

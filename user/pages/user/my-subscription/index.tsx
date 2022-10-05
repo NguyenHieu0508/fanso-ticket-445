@@ -1,20 +1,20 @@
-import { PureComponent } from 'react';
-import { message, Layout, Modal } from 'antd';
-import PageHeading from '@components/common/page-heading';
 import { HeartOutlined } from '@ant-design/icons';
-import Head from 'next/head';
+import { SearchFilter } from '@components/common';
+import Loader from '@components/common/base/loader';
+import PageHeading from '@components/common/page-heading';
+import { ConfirmSubscriptionPerformerForm } from '@components/performer';
 import { TableListSubscription } from '@components/subscription/table-list-subscription';
+import { getResponseError } from '@lib/utils';
+import { paymentService, subscriptionService } from '@services/index';
+import { Layout, message, Modal } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import {
   ISettings,
   ISubscription, IUIConfig, IUser
 } from 'src/interfaces';
-import { paymentService, subscriptionService } from '@services/index';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
-import { SearchFilter } from '@components/common';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
-import Loader from '@components/common/base/loader';
-import Router from 'next/router';
 
 interface IProps {
   currentUser: IUser;
@@ -78,7 +78,7 @@ class SubscriptionPage extends PureComponent<IProps> {
       });
     } catch (error) {
       message.error(
-        getResponseError(error) || 'An error occured. Please try again.'
+        getResponseError(error) || 'An error occurred. Please try again.'
       );
     } finally {
       this.setState({ loading: false });
@@ -93,7 +93,7 @@ class SubscriptionPage extends PureComponent<IProps> {
       this.getData();
     } catch (e) {
       const error = await e;
-      message.error(error?.message || 'Error occured, please try again later');
+      message.error(error?.message || 'Error occurred, please try again later');
     }
   }
 
@@ -132,7 +132,7 @@ class SubscriptionPage extends PureComponent<IProps> {
       }
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
       this.setState({ submiting: false, openSubscriptionModal: false });
     }
   }

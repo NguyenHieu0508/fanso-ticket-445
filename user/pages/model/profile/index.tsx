@@ -1,43 +1,50 @@
 import {
-  Layout, Tabs, Button, message, Modal, Image, Popover, Tooltip
-} from 'antd';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { getVideos, moreVideo } from '@redux/video/actions';
-import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
-import { listProducts, moreProduct } from '@redux/product/actions';
-import { moreGalleries, getGalleries } from '@redux/gallery/actions';
-import { updateBalance } from '@redux/user/actions';
-import {
-  performerService, tokenTransctionService, feedService, reactionService, paymentService,
-  utilsService, followService
-} from 'src/services';
-import Head from 'next/head';
-import {
-  ArrowLeftOutlined, FireOutlined, EditOutlined, HeartOutlined, DollarOutlined, HeartFilled,
-  UsergroupAddOutlined, VideoCameraOutlined, PictureOutlined, ShoppingOutlined, BookOutlined
+  ArrowLeftOutlined,
+  BookOutlined,
+  DollarOutlined,
+  EditOutlined, FireOutlined, HeartFilled,
+  HeartOutlined, PictureOutlined, ShoppingOutlined, UsergroupAddOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-import {
-  TickIcon, ShareIcon, MessageIcon
-} from 'src/icons';
-import { ScrollListProduct } from '@components/product/scroll-list-item';
-import ScrollListFeed from '@components/post/scroll-list';
-import { ScrollListVideo } from '@components/video/scroll-list-item';
+import { VideoPlayer } from '@components/common';
+import Loader from '@components/common/base/loader';
 import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
-import { PerformerInfo } from '@components/performer/table-info';
 import { ConfirmSubscriptionPerformerForm, TipPerformerForm } from '@components/performer';
 import ShareButtons from '@components/performer/share-profile';
+import { PerformerInfo } from '@components/performer/table-info';
+import ScrollListFeed from '@components/post/scroll-list';
 import SearchPostBar from '@components/post/search-bar';
-import Loader from '@components/common/base/loader';
-import { VideoPlayer } from '@components/common';
-import {
-  IPerformer, IUser, IUIConfig, IFeed, ICountry, ISettings
-} from 'src/interfaces';
+import { ScrollListProduct } from '@components/product/scroll-list-item';
+import { ScrollListVideo } from '@components/video/scroll-list-item';
 import { shortenLargeNumber } from '@lib/index';
+import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
+import { getGalleries, moreGalleries } from '@redux/gallery/actions';
+import { listProducts, moreProduct } from '@redux/product/actions';
+import { updateBalance } from '@redux/user/actions';
+import { getVideos, moreVideo } from '@redux/video/actions';
+import {
+  Button, Image, Layout, message, Modal, Popover, Tabs, Tooltip
+} from 'antd';
+import Error from 'next/error';
+import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
-import Error from 'next/error';
-import '@components/performer/performer.less';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import {
+  MessageIcon,
+  ShareIcon, TickIcon
+} from 'src/icons';
+import {
+  ICountry, IFeed, IPerformer, ISettings,
+  IUIConfig, IUser
+} from 'src/interfaces';
+import {
+  feedService, followService,
+  paymentService,
+  performerService, reactionService, tokenTransctionService, utilsService
+} from 'src/services';
+
+import style from './profile.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -93,24 +100,24 @@ class PerformerProfile extends PureComponent<IProps> {
     isFollowed: false
   };
 
-  static async getInitialProps({ ctx }) {
-    const { query } = ctx;
-    try {
-      const [performer, countries] = await Promise.all([
-        performerService.findOne(query.username, {
-          Authorization: ctx.token || ''
-        }),
-        utilsService.countriesList()
-      ]);
-      return {
-        performer: performer?.data,
-        countries: countries?.data || []
-      };
-    } catch (e) {
-      const error = await Promise.resolve(e);
-      return { error };
-    }
-  }
+  // static async getInitialProps({ ctx }) {
+  //   const { query } = ctx;
+  //   try {
+  //     const [performer, countries] = await Promise.all([
+  //       performerService.findOne(query.username, {
+  //         Authorization: ctx.token || ''
+  //       }),
+  //       utilsService.countriesList()
+  //     ]);
+  //     return {
+  //       performer: performer?.data,
+  //       countries: countries?.data || []
+  //     };
+  //   } catch (e) {
+  //     const error = await Promise.resolve(e);
+  //     return { error };
+  //   }
+  // }
 
   async componentDidMount() {
     const { performer } = this.props;
@@ -174,10 +181,10 @@ class PerformerProfile extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
-  }
+  };
 
   async handleBookmark() {
     const { performer, user } = this.props;
@@ -202,7 +209,7 @@ class PerformerProfile extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
   }
@@ -231,7 +238,7 @@ class PerformerProfile extends PureComponent<IProps> {
         username: performer?.username || performer?._id
       }
     }, `/streaming/${performer?.username || performer?._id}`);
-  }
+  };
 
   async loadItems() {
     const {
@@ -301,7 +308,7 @@ class PerformerProfile extends PureComponent<IProps> {
       }
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
       this.setState({ openSubscriptionModal: false, submiting: false });
     }
   }
@@ -320,7 +327,7 @@ class PerformerProfile extends PureComponent<IProps> {
       handleUpdateBalance({ token: -price });
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
     } finally {
       this.setState({ requesting: false, openTipModal: false });
     }
@@ -442,50 +449,50 @@ class PerformerProfile extends PureComponent<IProps> {
           <meta name="twitter:description" content={performer?.bio} />
         </Head>
         <div className="main-container">
-          <div className="top-profile" style={{ backgroundImage: `url('${performer?.cover || '/static/banner-image.jpg'}')` }}>
-            <div className="bg-2nd">
-              <div className="top-banner">
-                <a aria-hidden className="arrow-back" onClick={() => Router.back()}>
+          <div className={style['top-profile']} style={{ backgroundImage: `url('${performer?.cover || '/static/banner-image.jpg'}')` }}>
+            <div className={style['bg-2nd']}>
+              <div className={style['top-banner']}>
+                <a aria-hidden className={style['arrow-back']} onClick={() => Router.back()}>
                   <ArrowLeftOutlined />
                 </a>
-                <div className="stats-row">
-                  <div className="tab-stat">
-                    <div className="tab-item">
+                <div className={style['stats-row']}>
+                  <div className={style['tab-stat']}>
+                    <div className={style['tab-item']}>
                       <span>
                         {shortenLargeNumber(performer?.stats?.totalFeeds || 0)}
                         {' '}
                         <FireOutlined />
                       </span>
                     </div>
-                    <div className="tab-item">
+                    <div className={style['tab-item']}>
                       <span>
                         {shortenLargeNumber(performer?.stats?.totalVideos || 0)}
                         {' '}
                         <VideoCameraOutlined />
                       </span>
                     </div>
-                    <div className="tab-item">
+                    <div className={style['tab-item']}>
                       <span>
                         {shortenLargeNumber(performer?.stats?.totalPhotos || 0)}
                         {' '}
                         <PictureOutlined />
                       </span>
                     </div>
-                    <div className="tab-item">
+                    <div className={style['tab-item']}>
                       <span>
                         {shortenLargeNumber(performer?.stats?.totalProducts || 0)}
                         {' '}
                         <ShoppingOutlined />
                       </span>
                     </div>
-                    <div className="tab-item">
+                    <div className={style['tab-item']}>
                       <span>
                         {shortenLargeNumber(performer?.stats?.likes || 0)}
                         {' '}
                         <HeartOutlined />
                       </span>
                     </div>
-                    <div className="tab-item">
+                    <div className={style['tab-item']}>
                       <span>
                         {shortenLargeNumber(performer?.stats?.subscribers || 0)}
                         {' '}
@@ -498,16 +505,16 @@ class PerformerProfile extends PureComponent<IProps> {
             </div>
           </div>
         </div>
-        <div className="main-profile">
+        <div className={style['main-profile']}>
           <div className="main-container">
-            <div className="fl-col">
+            <div className={style['fl-col']}>
               <Image
                 alt="main-avt"
                 src={performer?.avatar || '/static/no-avatar.png'}
                 fallback="/static/no-avatar.png"
               />
-              {user?._id !== performer?._id && <span className={performer?.isOnline > 0 ? 'online-status' : 'online-status off'} />}
-              <div className="m-user-name">
+              {user?._id !== performer?._id && <span className={performer?.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+              <div className={style['m-user-name']}>
                 <h4>
                   {performer?.name || 'N/A'}
                   &nbsp;
@@ -515,7 +522,7 @@ class PerformerProfile extends PureComponent<IProps> {
                     <TickIcon />
                   )}
                   &nbsp;
-                  {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={this.handleJoinStream} className="live-status">Live</a>}
+                  {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={this.handleJoinStream} className={style['live-status']}>Live</a>}
                   {user?._id === performer?._id && <Link href="/model/account"><a><EditOutlined className="primary-color" /></a></Link>}
                 </h4>
                 <h5 style={{ textTransform: 'none' }}>
@@ -524,11 +531,11 @@ class PerformerProfile extends PureComponent<IProps> {
                 </h5>
               </div>
             </div>
-            <div className="btn-grp">
+            <div className={style['btn-grp']}>
               <Tooltip title={isFollowed ? 'Following' : 'Follow'}>
                 <Button
                   disabled={!user._id || user.isPerformer}
-                  className={isBookMarked ? 'active' : ''}
+                  className={isBookMarked ? style.active : ''}
                   onClick={() => this.handleFollow()}
                 >
                   {isFollowed ? <HeartFilled /> : <HeartOutlined />}
@@ -559,7 +566,7 @@ class PerformerProfile extends PureComponent<IProps> {
               <Tooltip title={isBookMarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>
                 <Button
                   disabled={!user._id || user.isPerformer}
-                  className={isBookMarked ? 'active' : ''}
+                  className={isBookMarked ? style.active : ''}
                   onClick={() => this.handleBookmark()}
                 >
                   <BookOutlined />
@@ -571,15 +578,15 @@ class PerformerProfile extends PureComponent<IProps> {
                 </Button>
               </Popover>
             </div>
-            <div className={user.isPerformer ? 'mar-0 pro-desc' : 'pro-desc'}>
+            <div className={user.isPerformer ? `mar-0 ${style['pro-desc']}` : style['pro-desc']}>
               <PerformerInfo countries={countries} performer={performer} />
             </div>
             {!performer?.isSubscribed && !user.isPerformer && (
-              <div className="subscription-bl">
+              <div className={style['subscription-bl']}>
                 <h5>Monthly Subscription</h5>
                 <button
                   type="button"
-                  className="sub-btn"
+                  className={style['sub-btn']}
                   disabled={(submiting)}
                   onClick={() => {
                     this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
@@ -593,11 +600,11 @@ class PerformerProfile extends PureComponent<IProps> {
               </div>
             )}
             {!performer?.isSubscribed && !user.isPerformer && (
-              <div className="subscription-bl">
+              <div className={style['subscription-bl']}>
                 <h5>Yearly Subscription</h5>
                 <button
                   type="button"
-                  className="sub-btn"
+                  className={style['sub-btn']}
                   disabled={(submiting)}
                   onClick={() => {
                     this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
@@ -611,11 +618,11 @@ class PerformerProfile extends PureComponent<IProps> {
               </div>
             )}
             {performer?.isFreeSubscription && !performer?.isSubscribed && !user.isPerformer && (
-              <div className="subscription-bl">
+              <div className={style['subscription-bl']}>
                 <h5>Free Subscription</h5>
                 <button
                   type="button"
-                  className="sub-btn"
+                  className={style['sub-btn']}
                   disabled={(submiting)}
                   onClick={() => {
                     this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
@@ -634,7 +641,7 @@ class PerformerProfile extends PureComponent<IProps> {
         </div>
         <div style={{ marginTop: '20px' }} />
         <div className="main-container">
-          <div className="model-content">
+          <div className={style['model-content']}>
             <Tabs
               defaultActiveKey="post"
               size="large"
@@ -765,7 +772,7 @@ class PerformerProfile extends PureComponent<IProps> {
           )}
         <Modal
           key="tip_performer"
-          className="subscription-modal"
+          className={style['subscription-modal']}
           visible={openTipModal}
           centered
           onOk={() => this.setState({ openTipModal: false })}
@@ -782,7 +789,7 @@ class PerformerProfile extends PureComponent<IProps> {
         </Modal>
         <Modal
           key="subscribe_performer"
-          className="subscription-modal"
+          className={style['subscription-modal']}
           width={600}
           centered
           title={null}

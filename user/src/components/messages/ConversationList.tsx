@@ -1,17 +1,22 @@
-import { PureComponent } from 'react';
+import {
+  deactiveConversation,
+  getConversationDetail,
+  getConversations,
+  receiveMessageSuccess,
+  searchConversations,
+  setActiveConversation
+} from '@redux/message/actions';
 import { Spin } from 'antd';
+import { debounce } from 'lodash';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { MessageIcon } from 'src/icons';
-import {
-  searchConversations, getConversations, setActiveConversation,
-  getConversationDetail, receiveMessageSuccess, deactiveConversation
-} from '@redux/message/actions';
-import { Event } from 'src/socket';
-import { debounce } from 'lodash';
 import { IUser } from 'src/interfaces';
-import ConversationSearch from './ConversationSearch';
+import { Event } from 'src/socket';
+
+import style from './ConversationList.module.less';
 import ConversationListItem from './ConversationListItem';
-import './ConversationList.less';
+import ConversationSearch from './ConversationSearch';
 
 interface IProps {
   searchConversations: Function;
@@ -43,7 +48,7 @@ class ConversationList extends PureComponent<IProps> {
   state = {
     conversationPage: 0,
     keyword: ''
-  }
+  };
 
   componentDidMount() {
     const {
@@ -126,9 +131,9 @@ class ConversationList extends PureComponent<IProps> {
     const { data: conversations, requesting } = conversation.list;
     const { mapping, activeConversation = {} } = conversation;
     return (
-      <div className="conversation-list">
+      <div className={style['conversation-list']}>
         <Event event="message_created" handler={this.onMessage} />
-        <div className="user-bl">
+        <div className={style['user-bl']}>
           <MessageIcon />
           {' '}
           Chats
@@ -139,21 +144,21 @@ class ConversationList extends PureComponent<IProps> {
             this.onSearchConversation(e);
           }}
         />
-        <div className="c-list-container" onScroll={this.handleScroll.bind(this)}>
+        <div className={style['c-list-container']} onScroll={this.handleScroll.bind(this)}>
           {conversations.length > 0
-          && conversations.map((conversationId) => (
-            <ConversationListItem
-              key={conversationId}
-              data={mapping[conversationId]}
-              setActive={this.setActive}
-              selected={activeConversation._id === conversationId}
-            />
-          ))}
+            && conversations.map((conversationId) => (
+              <ConversationListItem
+                key={conversationId}
+                data={mapping[conversationId]}
+                setActive={this.setActive}
+                selected={activeConversation._id === conversationId}
+              />
+            ))}
           {requesting && (
-          <div className="text-center" style={{ margin: 30 }}><Spin /></div>
+            <div className="text-center" style={{ margin: 30 }}><Spin /></div>
           )}
           {!requesting && !conversations.length && (
-          <p className="text-center">No conversation found.</p>
+            <p className="text-center">No conversation found.</p>
           )}
         </div>
       </div>

@@ -69,7 +69,7 @@ class PostListing extends PureComponent<IProps> {
       });
     } catch (error) {
       const err = await error;
-      message.error(err?.message || 'An error occured. Please try again.');
+      message.error(err?.message || 'An error occurred. Please try again.');
       this.setState({ loading: false });
     }
   }

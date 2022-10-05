@@ -1,9 +1,9 @@
 /* eslint-disable react/destructuring-assignment */
-import { Table, Tag, Tooltip } from 'antd';
 import { EyeOutlined } from '@ant-design/icons';
-import { IOrder, IUser } from 'src/interfaces';
 import { formatDate } from '@lib/date';
+import { Table, Tag, Tooltip } from 'antd';
 import Link from 'next/link';
+import { IOrder, IUser } from 'src/interfaces';
 
 interface IProps {
   dataSource: IOrder[];
@@ -14,14 +14,14 @@ interface IProps {
   user: IUser;
 }
 
-const OrderTableList = ({
+function OrderTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange,
   user
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -123,6 +123,6 @@ const OrderTableList = ({
       />
     </div>
   );
-};
+}
 
 export default OrderTableList;

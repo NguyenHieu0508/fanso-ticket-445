@@ -1,8 +1,9 @@
-import { Badge, Avatar } from 'antd';
-import { TickIcon } from 'src/icons';
-import { formatDateFromnow } from '@lib/index';
 import { IConversation } from '@interfaces/message';
-import './ConversationListItem.less';
+import { formatDateFromnow } from '@lib/index';
+import { Avatar, Badge } from 'antd';
+import { TickIcon } from 'src/icons';
+
+import style from './ConversationListItem.module.less';
 
 interface IProps {
   data: IConversation;
@@ -16,27 +17,27 @@ export default function ConversationListItem(props: IProps) {
     recipientInfo, lastMessage, _id, totalNotSeenMessages = 0, lastMessageCreatedAt, updatedAt
   } = data;
   const className = selected
-    ? 'conversation-list-item active'
-    : 'conversation-list-item';
+    ? `${style['conversation-list-item']} ${style.active}`
+    : style['conversation-list-item'];
 
   return (
     <div aria-hidden className={className} onClick={() => setActive(_id)}>
-      <div className="conversation-left-corner">
-        <Avatar className="conversation-photo" src={recipientInfo?.avatar || '/static/no-avatar.png'} alt="avatar" />
-        <span className={recipientInfo?.isOnline > 0 ? 'online-status active' : 'online-status'} />
+      <div className={style['conversation-left-corner']}>
+        <Avatar className={style['conversation-photo']} src={recipientInfo?.avatar || '/static/no-avatar.png'} alt="avatar" />
+        <span className={recipientInfo?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
       </div>
-      <div className="conversation-info">
-        <h1 className="conversation-title">
-          <span className="re-name" title={recipientInfo?.name || recipientInfo?.username || 'N/A'}>
+      <div className={style['conversation-info']}>
+        <h1 className={style['conversation-title']}>
+          <span className={style['re-name']} title={recipientInfo?.name || recipientInfo?.username || 'N/A'}>
             {recipientInfo?.name || recipientInfo?.username || 'N/A'}
             {recipientInfo?.verifiedAccount && <TickIcon />}
           </span>
-          <span className="conversation-time">{formatDateFromnow(lastMessageCreatedAt || updatedAt)}</span>
+          <span className={style['conversation-time']}>{formatDateFromnow(lastMessageCreatedAt || updatedAt)}</span>
         </h1>
-        <p className="conversation-snippet">{lastMessage}</p>
+        <p className={style['conversation-snippet']}>{lastMessage}</p>
       </div>
       <Badge
-        className="notification-badge"
+        className={style['notification-badge']}
         count={totalNotSeenMessages}
       />
     </div>

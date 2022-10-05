@@ -27,7 +27,7 @@ export class SelectUserDropdown extends PureComponent<IProps> {
       });
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured');
+      message.error(err?.message || 'Error occurred');
       this.setState({ loading: false });
     }
   }, 500);

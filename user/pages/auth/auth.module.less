@@ -3,24 +3,10 @@
 .login-form {
   max-width: 400px;
   margin: auto;
-}
-
-.register-box {
-  .ant-form-item {
-    .ant-form-item-control {
-      padding: 0;
+    .login-input {
+      border-radius: 20px;
+      padding: 0 20px !important;
     }
-  }
-}
-
-.model-photo-verification {
-  .ant-form-item-control {
-    text-align: left;
-  }
-
-  .ant-form-item-label {
-    font-weight: 600;
-  }
 }
 
 .login-box {
@@ -308,6 +294,7 @@
   margin: 15px 0;
   padding: 30px 0 30px 30px;
   border-radius: 10px;
+
   h3 {
     font-size: 1.8em;
     font-weight: 800;
@@ -324,7 +311,7 @@
     }
   }
 
-  .signUp-btn{
+  .signUp-btn {
     color: @white !important;
   }
 }
@@ -334,27 +321,6 @@
   text-align: center;
   font-size: 15px;
   max-width: 400px;
-
-  .twitter-button {
-    background-color: @twitter-color;
-    color: @white;
-    border: none;
-    padding: 12px;
-    border-radius: 25px;
-    cursor: pointer;
-    width: 100%;
-    outline: none;
-
-    .anticon {
-      font-size: 18px;
-      margin-right: 5px;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      pointer-events: none;
-    }
-  }
 }
 
 .email-verify-succsess {
@@ -366,22 +332,6 @@
   justify-content: center;
   padding: 5px 50px;
   font-size: 18px;
-}
-
-.id-block {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-
-  .ant-upload-picture-card-wrapper.avatar-uploader {
-    width: unset;
-  }
-
-  .img-id {
-    height: 140px;
-    object-fit: cover;
-  }
 }
 
 .login-logo {

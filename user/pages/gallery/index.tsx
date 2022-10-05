@@ -107,7 +107,7 @@ class GalleryViewPage extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
   }
@@ -169,7 +169,7 @@ class GalleryViewPage extends PureComponent<IProps> {
       this.setState({ isBought: true, openPurchaseModal: false, requesting: false });
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
   }
@@ -201,7 +201,7 @@ class GalleryViewPage extends PureComponent<IProps> {
       }
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      message.error(err?.message || 'Error occurred, please try again later');
       this.setState({ openSubscriptionModal: false, submiting: false });
     }
   }

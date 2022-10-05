@@ -1,7 +1,9 @@
-import { Descriptions, Collapse } from 'antd';
+import { formatDate } from '@lib/date';
+import { Collapse, Descriptions } from 'antd';
 import { PureComponent } from 'react';
 import { ICountry, IPerformer } from 'src/interfaces';
-import { formatDate } from '@lib/date';
+
+import style from './table-info.module.less';
 
 interface IProps {
   performer: IPerformer;
@@ -9,6 +11,7 @@ interface IProps {
 }
 
 export class PerformerInfo extends PureComponent<IProps> {
+  // eslint-disable-next-line react/no-unused-class-component-methods
   detectURLs(str: string) {
     const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
     return str.match(urlRegex);
@@ -34,7 +37,7 @@ export class PerformerInfo extends PureComponent<IProps> {
     const { performer, countries = [] } = this.props;
     const country = countries.length && countries.find((c) => c.code === performer?.country);
     return (
-      <div className="per-infor">
+      <div className={style['per-info']}>
         <Collapse defaultActiveKey={['1']} bordered={false} accordion>
           <Collapse.Panel
             header={performer?.country ? (
@@ -47,11 +50,11 @@ export class PerformerInfo extends PureComponent<IProps> {
             key="1"
           >
             <p
-              className="bio"
+              className={style.bio}
               // eslint-disable-next-line react/no-danger
               dangerouslySetInnerHTML={{ __html: this.replaceURLs(performer?.bio) }}
             />
-            <Descriptions className="performer-info">
+            <Descriptions className={style['performer-info']}>
               {performer?.gender && (
                 <Descriptions.Item label="Gender">
                   {performer?.gender}

@@ -2,7 +2,7 @@ import {
   Table, Button, Tooltip, Avatar
 } from 'antd';
 import { formatDate } from '@lib/date';
-import '../../../pages/model/block-user/index.less';
+import style from '../../../pages/model/block-user/index.less';
 
 interface IProps {
   items: any[];

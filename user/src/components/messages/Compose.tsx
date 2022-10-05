@@ -1,18 +1,19 @@
-import { PureComponent, createRef } from 'react';
-import { connect } from 'react-redux';
-import {
-  Modal, message, Popover
-} from 'antd';
-import { sendMessage, sentFileSuccess } from '@redux/message/actions';
-import { SmileOutlined, SendOutlined } from '@ant-design/icons';
+import { SendOutlined, SmileOutlined } from '@ant-design/icons';
 import { ImageMessageUpload } from '@components/messages/uploadPhoto';
-import { authService, messageService, tokenTransctionService } from '@services/index';
 import { TipPerformerForm } from '@components/performer/tip-form';
-import { IUIConfig } from 'src/interfaces';
+import { sendMessage, sentFileSuccess } from '@redux/message/actions';
 import { updateBalance } from '@redux/user/actions';
+import { authService, messageService, tokenTransctionService } from '@services/index';
+import {
+  message, Modal, Popover
+} from 'antd';
 import Router from 'next/router';
+import { createRef, PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IUIConfig } from 'src/interfaces';
+
+import style from './Compose.module.less';
 import { Emotions } from './emotions';
-import './Compose.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -60,7 +61,7 @@ class Compose extends PureComponent<IProps> {
     const { disabled } = this.props;
     if (disabled) return;
     this.setState({ text: `${text} ${emoji} ` });
-  }
+  };
 
   onPhotoUploaded = (data: any) => {
     const { sentFileSuccess: handleSendFile } = this.props;
@@ -69,7 +70,7 @@ class Compose extends PureComponent<IProps> {
     }
     const imageUrl = data.response.data && data.response.data.imageUrl;
     handleSendFile({ ...data.response.data, ...{ imageUrl } });
-  }
+  };
 
   send() {
     const { text } = this.state;
@@ -96,7 +97,7 @@ class Compose extends PureComponent<IProps> {
       handleUpdateBalance({ token: -price });
     } catch (e) {
       const err = await e;
-      message.error(err.message || 'error occured, please try again later');
+      message.error(err.message || 'error occurred, please try again later');
     } finally {
       this.setState({ submiting: false, openTipModal: false });
     }
@@ -114,10 +115,10 @@ class Compose extends PureComponent<IProps> {
     };
     if (!this._input) this._input = createRef();
     return (
-      <div className="compose">
+      <div className={style.compose}>
         <textarea
           value={text}
-          className="compose-input"
+          className={style['compose-input']}
           placeholder="Write your message..."
           onKeyDown={this.onKeyDown}
           onChange={this.onChange}
@@ -125,17 +126,17 @@ class Compose extends PureComponent<IProps> {
           ref={(c) => { this._input = c; }}
         />
         <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} siteName={ui?.siteName} />} trigger="click">
-          <div className="grp-icons">
+          <div className={style['grp-icons']}>
             <SmileOutlined />
           </div>
         </Popover>
-        {/* <div className="grp-icons">
+        {/* <div className={style['grp-icons']}>
           <div aria-hidden className="grp-emotions" onClick={() => this.setState({ openTipModal: true })}>
             <DollarOutlined />
           </div>
         </div> */}
-        <div className="grp-icons">
-          <div className="grp-file-icon">
+        <div className={style['grp-icons']}>
+          <div className={style['grp-file-icon']}>
             <ImageMessageUpload
               disabled={disabled}
               headers={uploadHeaders}
@@ -151,8 +152,8 @@ class Compose extends PureComponent<IProps> {
             />
           </div>
         </div>
-        <div className="grp-icons" style={{ paddingRight: 0 }}>
-          <div aria-hidden className="grp-send" onClick={this.send.bind(this)}>
+        <div className={style['grp-icons']} style={{ paddingRight: 0 }}>
+          <div aria-hidden className={style['grp-send']} onClick={this.send.bind(this)}>
             <SendOutlined />
           </div>
         </div>
