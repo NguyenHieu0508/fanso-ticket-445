@@ -100,24 +100,24 @@ class PerformerProfile extends PureComponent<IProps> {
     isFollowed: false
   };
 
-  // static async getInitialProps({ ctx }) {
-  //   const { query } = ctx;
-  //   try {
-  //     const [performer, countries] = await Promise.all([
-  //       performerService.findOne(query.username, {
-  //         Authorization: ctx.token || ''
-  //       }),
-  //       utilsService.countriesList()
-  //     ]);
-  //     return {
-  //       performer: performer?.data,
-  //       countries: countries?.data || []
-  //     };
-  //   } catch (e) {
-  //     const error = await Promise.resolve(e);
-  //     return { error };
-  //   }
-  // }
+  static async getInitialProps({ ctx }) {
+    const { query } = ctx;
+    try {
+      const [performer, countries] = await Promise.all([
+        performerService.findOne(query.username, {
+          Authorization: ctx.token || ''
+        }),
+        utilsService.countriesList()
+      ]);
+      return {
+        performer: performer?.data,
+        countries: countries?.data || []
+      };
+    } catch (e) {
+      const error = await Promise.resolve(e);
+      return { error };
+    }
+  }
 
   async componentDidMount() {
     const { performer } = this.props;

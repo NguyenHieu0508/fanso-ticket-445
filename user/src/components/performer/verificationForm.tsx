@@ -1,11 +1,13 @@
-import { PureComponent } from 'react';
-import {
-  Form, Button, Row, Col, message, Image
-} from 'antd';
-import { IPerformer } from 'src/interfaces';
 import { ImageUpload } from '@components/file';
-import { performerService, authService } from '@services/index';
-import style from './performer.less';
+import { authService, performerService } from '@services/index';
+import {
+  Button, Col, Form, Image,
+  message, Row
+} from 'antd';
+import { PureComponent } from 'react';
+import { IPerformer } from 'src/interfaces';
+
+import style from './verificationForm.module.less';
 
 const layout = {
   labelCol: { span: 24 },
@@ -26,7 +28,7 @@ export class PerformerVerificationForm extends PureComponent<IProps> {
   state = {
     idImage: '',
     documentImage: ''
-  }
+  };
 
   componentDidMount() {
     const { user } = this.props;
@@ -83,16 +85,16 @@ export class PerformerVerificationForm extends PureComponent<IProps> {
             <Form.Item
               labelCol={{ span: 24 }}
               label="Your government issued ID"
-              className="model-photo-verification"
+              className={style['model-photo-verification']}
             >
-              <div className="document-upload">
+              <div className={style['document-upload']}>
                 <ImageUpload accept="image/*" headers={headers} uploadUrl={documentUploadUrl} onUploaded={this.onFileUploaded.bind(this, 'idFile')} />
                 {idImage ? (
                   <Image alt="id-img" src={idImage} style={{ margin: 5, height: '150px' }} />
                 ) : <img src="/static/front-id.png" height="150px" alt="id-img" />}
               </div>
               <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
-                <ul className="list-issued-id">
+                <ul className={style['list-issued-id']}>
                   <li>Government-issued ID card</li>
                   <li>National Id card</li>
                   <li>Passport</li>
@@ -105,16 +107,16 @@ export class PerformerVerificationForm extends PureComponent<IProps> {
             <Form.Item
               labelCol={{ span: 24 }}
               label="Your selfie with your ID and handwritten note"
-              className="model-photo-verification"
+              className={style['model-photo-verification']}
             >
-              <div className="document-upload">
+              <div className={style['document-upload']}>
                 <ImageUpload accept="image/*" headers={headers} uploadUrl={documentUploadUrl} onUploaded={this.onFileUploaded.bind(this, 'documentFile')} />
                 {documentImage ? (
                   <Image alt="id-img" src={documentImage} style={{ margin: 5, height: '150px' }} />
                 ) : <img src="/static/holding-id.jpg" height="150px" alt="holding-id" />}
               </div>
               <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
-                <ul className="list-issued-id">
+                <ul className={style['list-issued-id']}>
                   <li>
                     On a blank piece of white paper write your name, today&apos;s date and our website address
                     {' '}

@@ -1,22 +1,23 @@
+import { DollarOutlined } from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import { TableListEarning } from '@components/performer/table-earning';
+import { getResponseError } from '@lib/utils';
 import {
   Layout, message, Statistic
 } from 'antd';
 import Head from 'next/head';
 import { PureComponent } from 'react';
-import { DollarOutlined } from '@ant-design/icons';
 import { connect } from 'react-redux';
+import { SearchFilter } from 'src/components/common/search-filter';
 import {
-  IPerformer, IUIConfig, IEarning, IPerformerStats
+  IEarning, IPerformerStats,
+  IUIConfig
 } from 'src/interfaces';
 import { earningService } from 'src/services';
-import { getResponseError } from '@lib/utils';
-import { TableListEarning } from '@components/performer/table-earning';
-import { SearchFilter } from 'src/components/common/search-filter';
-import PageHeading from '@components/common/page-heading';
-import './index.less';
+
+import style from './earning.module.less';
 
 interface IProps {
-  performer: IPerformer;
   ui: IUIConfig;
 }
 interface IStates {
@@ -150,7 +151,7 @@ class EarningPage extends PureComponent<IProps, IStates> {
             onSubmit={this.handleFilter.bind(this)}
             dateRange
           />
-          <div className="stats-earning">
+          <div className={style['stats-earning']}>
             <Statistic
               title="Total"
               prefix="$"
@@ -186,7 +187,6 @@ class EarningPage extends PureComponent<IProps, IStates> {
 }
 
 const mapStates = (state) => ({
-  ui: { ...state.ui },
-  performer: { ...state.user.current }
+  ui: { ...state.ui }
 });
 export default connect(mapStates)(EarningPage);

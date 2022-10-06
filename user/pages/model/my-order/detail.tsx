@@ -1,16 +1,17 @@
-import { PureComponent } from 'react';
-import {
-  Layout, message, Input, Select, Button,
-  Tag, Descriptions, Alert
-} from 'antd';
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import { getResponseError } from '@lib/utils';
+import {
+  Alert,
+  Button,
+  Descriptions, Input, Layout, message, Select, Tag
+} from 'antd';
 import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import { IOrder, IUIConfig } from 'src/interfaces';
 import { orderService } from 'src/services';
-import { connect } from 'react-redux';
-import Router from 'next/router';
-import { getResponseError } from '@lib/utils';
 
 const { Item } = Descriptions;
 interface IProps {

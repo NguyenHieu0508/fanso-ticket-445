@@ -1,20 +1,25 @@
 /* eslint-disable no-template-curly-in-string */
-import { PureComponent } from 'react';
 import {
-  Form, Input, Button, Row, Col, Select, DatePicker,
-  Upload, Progress, message, Checkbox, Popover, Modal
-} from 'antd';
-import {
-  IPerformer, ICountry, IBody
-} from 'src/interfaces';
+  GoogleOutlined,
+  TwitterOutlined, UploadOutlined
+} from '@ant-design/icons';
+import { VideoPlayer } from '@components/common';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
-import {
-  UploadOutlined, TwitterOutlined, GoogleOutlined
-} from '@ant-design/icons';
 import { getGlobalConfig } from '@services/config';
-import { VideoPlayer } from '@components/common';
+import {
+  Button, Checkbox, Col, DatePicker,
+  Form, Input, message, Modal,
+  Popover, Progress, Row, Select, Upload
+} from 'antd';
 import moment from 'moment';
+import { PureComponent } from 'react';
+import {
+  IBody,
+  ICountry, IPerformer
+} from 'src/interfaces';
+
+import style from './accountFrom.module.less';
 
 const { Option } = Select;
 
@@ -133,7 +138,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
         className="account-form"
       >
         <div
-          className="top-profile"
+          className={style['top-profile']}
           style={{
             position: 'relative',
             marginBottom: 25,
@@ -143,7 +148,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
                 : "url('/static/banner-image.jpg')"
           }}
         >
-          <div className="avatar-upload">
+          <div className={style['avatar-upload']}>
             <AvatarUpload
               headers={uploadHeaders}
               uploadUrl={avatarUploadUrl}

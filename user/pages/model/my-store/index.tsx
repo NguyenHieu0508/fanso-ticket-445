@@ -1,16 +1,17 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import {
-  message, Button, Row, Col, Layout
-} from 'antd';
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { productService } from '@services/product.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
-import Link from 'next/link';
-import { connect } from 'react-redux';
 import { IPerformer, IUIConfig } from '@interfaces/index';
+import { productService } from '@services/product.service';
+import {
+  Button, Col, Layout,
+  message, Row
+} from 'antd';
+import Head from 'next/head';
+import Link from 'next/link';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 
 interface IProps {
   user: IPerformer;

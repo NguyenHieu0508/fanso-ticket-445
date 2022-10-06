@@ -1,24 +1,26 @@
 /* eslint-disable no-await-in-loop */
-import { PureComponent } from 'react';
 import {
-  Upload, message, Button, Tooltip, Select, Modal, Image, Radio,
-  Input, Form, InputNumber, Progress, Popover, Row, Col
-} from 'antd';
-import {
-  BarChartOutlined, PictureOutlined, VideoCameraAddOutlined,
-  PlayCircleOutlined, SmileOutlined, DeleteOutlined
+  BarChartOutlined, DeleteOutlined,
+  PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
-import UploadList from '@components/file/list-media';
-import { IFeed } from 'src/interfaces';
-import { feedService } from '@services/index';
-import Router from 'next/router';
-import moment from 'moment';
-import { formatDate } from '@lib/date';
-import { Emotions } from '@components/messages/emotions';
-import { getGlobalConfig } from '@services/config';
 import { VideoPlayer } from '@components/common';
+import UploadList from '@components/file/list-media';
+import { Emotions } from '@components/messages/emotions';
+import { formatDate } from '@lib/date';
+import { getGlobalConfig } from '@services/config';
+import { feedService } from '@services/index';
+import {
+  Button, Col,
+  Form, Image, Input, InputNumber, message, Modal, Popover, Progress, Radio,
+  Row, Select, Tooltip, Upload
+} from 'antd';
+import moment from 'moment';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { IFeed } from 'src/interfaces';
+
 import AddPollDurationForm from './add-poll-duration';
-import './index.less';
+import style from './form.module.less';
 
 const { TextArea } = Input;
 
@@ -88,7 +90,7 @@ export default class FeedForm extends PureComponent<IProps> {
       this.setState({ teaser: null });
       this.teaserId = null;
     }
-  }
+  };
 
   onUploading = (file, resp: any) => {
     // eslint-disable-next-line no-param-reassign
@@ -96,7 +98,7 @@ export default class FeedForm extends PureComponent<IProps> {
     // eslint-disable-next-line no-param-reassign
     if (file.percent === 100) file.status = 'done';
     this.forceUpdate();
-  }
+  };
 
   onAddPoll = () => {
     const { addPoll } = this.state;
@@ -105,7 +107,7 @@ export default class FeedForm extends PureComponent<IProps> {
       this.pollIds = [];
       this.setState({ pollList: [] });
     }
-  }
+  };
 
   onChangePoll = async (index, e) => {
     const { value } = e.target;
@@ -114,7 +116,7 @@ export default class FeedForm extends PureComponent<IProps> {
       newItems[index] = value;
       return { pollList: newItems };
     });
-  }
+  };
 
   onsubmit = async (feed, values) => {
     const { type } = this.props;
@@ -127,22 +129,22 @@ export default class FeedForm extends PureComponent<IProps> {
       message.success('Something went wrong, please try again later');
       this.setState({ uploading: false });
     }
-  }
+  };
 
   onChangePollDuration = (numberDays) => {
     const date = !numberDays ? moment().endOf('day').add(99, 'years') : moment().endOf('day').add(numberDays, 'days');
     this.setState({ openPollDuration: false, expiredPollAt: date, expirePollTime: numberDays });
-  }
+  };
 
   onClearPolls = () => {
     this.setState({ pollList: [] });
     this.pollIds = [];
-  }
+  };
 
   onEmojiClick = (emoji) => {
     const { text } = this.state;
     this.setState({ text: `${text} ${emoji} ` });
-  }
+  };
 
   remove = async (file) => {
     const { fileList, fileIds } = this.state;
@@ -150,7 +152,7 @@ export default class FeedForm extends PureComponent<IProps> {
       fileList: fileList.filter((f) => f?._id !== file?._id || f?.uid !== file?.uid),
       fileIds: fileIds.filter((id) => id !== file?._id)
     });
-  }
+  };
 
   beforeUpload = async (file, listFile) => {
     const config = getGlobalConfig();
@@ -207,7 +209,7 @@ export default class FeedForm extends PureComponent<IProps> {
       this.setState({ uploading: false, fileIds: newFileIds });
     }
     return true;
-  }
+  };
 
   beforeUploadThumbnail = async (file) => {
     if (!file) {
@@ -234,7 +236,7 @@ export default class FeedForm extends PureComponent<IProps> {
     } finally {
       this.setState({ uploading: false });
     }
-  }
+  };
 
   beforeUploadteaser = async (file) => {
     if (!file) {
@@ -259,7 +261,7 @@ export default class FeedForm extends PureComponent<IProps> {
     } finally {
       this.setState({ uploading: false });
     }
-  }
+  };
 
   submit = async (payload: any) => {
     const { feed, type } = this.props;
@@ -318,7 +320,7 @@ export default class FeedForm extends PureComponent<IProps> {
     } else {
       this.onsubmit(feed, formValues);
     }
-  }
+  };
 
   render() {
     const { feed, type, discard } = this.props;
@@ -347,23 +349,23 @@ export default class FeedForm extends PureComponent<IProps> {
             validateTrigger={['onChange', 'onBlur']}
             rules={[{ required: true, message: 'Please add a description' }]}
           >
-            <div className="input-f-desc">
-              <TextArea showCount value={text} onChange={(e) => this.setState({ text: e.target.value })} className="feed-input" minLength={1} maxLength={300} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
+            <div className={style['input-f-desc']}>
+              <TextArea showCount value={text} onChange={(e) => this.setState({ text: e.target.value })} className={style['feed-input']} minLength={1} maxLength={300} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
               <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} />} title={null} trigger="click">
-                <span className="grp-emotions">
+                <span className={style['grp-emotions']}>
                   <SmileOutlined />
                 </span>
               </Popover>
             </div>
           </Form.Item>
           {['video', 'photo'].includes(feed?.type || type) && (
-          <Form.Item>
-            <Radio.Group value={intendedFor} onChange={(e) => this.setState({ intendedFor: e.target.value })}>
-              <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
-              <Radio key="sale" value="sale">Pay per View</Radio>
-              <Radio key="follower" value="follower">Free for Everyone</Radio>
-            </Radio.Group>
-          </Form.Item>
+            <Form.Item>
+              <Radio.Group value={intendedFor} onChange={(e) => this.setState({ intendedFor: e.target.value })}>
+                <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
+                <Radio key="sale" value="sale">Pay per View</Radio>
+                <Radio key="follower" value="follower">Free for Everyone</Radio>
+              </Radio.Group>
+            </Form.Item>
           )}
           {intendedFor === 'sale' && (
             <Form.Item label="Price" name="price" rules={[{ required: true, message: 'Please add the price' }]}>
@@ -371,114 +373,114 @@ export default class FeedForm extends PureComponent<IProps> {
             </Form.Item>
           )}
           {['video', 'photo'].includes(feed?.type || type) && (
-          <Form.Item>
-            <UploadList
-              type={feed?.type || type}
-              files={fileList}
-              remove={this.remove.bind(this)}
-              onAddMore={this.beforeUpload.bind(this)}
-              uploading={uploading}
-            />
-          </Form.Item>
+            <Form.Item>
+              <UploadList
+                type={feed?.type || type}
+                files={fileList}
+                remove={this.remove.bind(this)}
+                onAddMore={this.beforeUpload.bind(this)}
+                uploading={uploading}
+              />
+            </Form.Item>
           )}
           <Row>
             {addPoll
               && (
-              <Col md={8} xs={24}>
-                <div className="poll-form">
-                  <div className="poll-top">
-                    {!feed ? (
-                      <>
-                        <span aria-hidden="true" onClick={() => this.setState({ openPollDuration: true })}>
-                          Poll duration -
-                          {' '}
-                          {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
-                        </span>
-                        <a aria-hidden="true" onClick={this.onAddPoll.bind(this)}>x</a>
-                      </>
-                    )
-                      : (
-                        <span>
-                          Poll expiration
-                          {' '}
-                          {formatDate(feed?.pollExpiredAt)}
-                        </span>
-                      )}
+                <Col md={8} xs={24}>
+                  <div className={style['poll-form']}>
+                    <div className={style['poll-top']}>
+                      {!feed ? (
+                        <>
+                          <span aria-hidden="true" onClick={() => this.setState({ openPollDuration: true })}>
+                            Poll duration -
+                            {' '}
+                            {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
+                          </span>
+                          <a aria-hidden="true" onClick={this.onAddPoll.bind(this)}>x</a>
+                        </>
+                      )
+                        : (
+                          <span>
+                            Poll expiration
+                            {' '}
+                            {formatDate(feed?.pollExpiredAt)}
+                          </span>
+                        )}
+                    </div>
+                    <Form.Item
+                      name="pollDescription"
+                      className={style['form-item-no-pad']}
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[
+                        { required: true, message: 'Please add a question' }
+                      ]}
+                    >
+                      <Input placeholder="Question" />
+                    </Form.Item>
+                    {/* eslint-disable-next-line no-nested-ternary */}
+                    <Input disabled={!!feed?._id} className={style['poll-input']} placeholder="Poll 1" value={pollList.length > 0 && pollList[0]._id ? pollList[0].description : pollList[0] ? pollList[0] : ''} onChange={this.onChangePoll.bind(this, 0)} />
+                    {/* eslint-disable-next-line no-nested-ternary */}
+                    <Input disabled={!!feed?._id || !pollList.length} placeholder="Poll 2" className={style['poll-input']} value={pollList.length > 1 && pollList[1]._id ? pollList[1].description : pollList[1] ? pollList[1] : ''} onChange={this.onChangePoll.bind(this, 1)} />
+                    {pollList.map((poll, index) => {
+                      if (index === 0 || index === 1) return null;
+                      return <Input autoFocus disabled={!!feed?._id} placeholder={`Poll ${index + 1}`} key={poll?.description || poll} value={(poll._id ? poll.description : poll) || ''} className={style['poll-input']} onChange={this.onChangePoll.bind(this, index)} />;
+                    })}
+                    {!feed && pollList.length > 1 && (
+                      <p style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <a aria-hidden onClick={() => this.setState({ pollList: pollList.concat(['']) })}>Add another option</a>
+                        <a aria-hidden onClick={this.onClearPolls.bind(this)}>
+                          Clear polls
+                        </a>
+                      </p>
+                    )}
                   </div>
-                  <Form.Item
-                    name="pollDescription"
-                    className="form-item-no-pad"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      { required: true, message: 'Please add a question' }
-                    ]}
-                  >
-                    <Input placeholder="Question" />
-                  </Form.Item>
-                  {/* eslint-disable-next-line no-nested-ternary */}
-                  <Input disabled={!!feed?._id} className="poll-input" placeholder="Poll 1" value={pollList.length > 0 && pollList[0]._id ? pollList[0].description : pollList[0] ? pollList[0] : ''} onChange={this.onChangePoll.bind(this, 0)} />
-                  {/* eslint-disable-next-line no-nested-ternary */}
-                  <Input disabled={!!feed?._id || !pollList.length} placeholder="Poll 2" className="poll-input" value={pollList.length > 1 && pollList[1]._id ? pollList[1].description : pollList[1] ? pollList[1] : ''} onChange={this.onChangePoll.bind(this, 1)} />
-                  {pollList.map((poll, index) => {
-                    if (index === 0 || index === 1) return null;
-                    return <Input autoFocus disabled={!!feed?._id} placeholder={`Poll ${index + 1}`} key={poll?.description || poll} value={(poll._id ? poll.description : poll) || ''} className="poll-input" onChange={this.onChangePoll.bind(this, index)} />;
-                  })}
-                  {!feed && pollList.length > 1 && (
-                    <p style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <a aria-hidden onClick={() => this.setState({ pollList: pollList.concat(['']) })}>Add another option</a>
-                      <a aria-hidden onClick={this.onClearPolls.bind(this)}>
-                        Clear polls
-                      </a>
-                    </p>
-                  )}
-                </div>
-              </Col>
+                </Col>
               )}
             {thumbnail && (
-            <Col md={8} xs={12}>
-              <Form.Item label="Thumbnail">
-                <div style={{ position: 'relative' }}>
-                  <Button type="primary" onClick={() => this.handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2 }}><DeleteOutlined /></Button>
-                  <Image alt="thumbnail" src={thumbnail?.url} width="150px" />
-                </div>
-              </Form.Item>
-            </Col>
+              <Col md={8} xs={12}>
+                <Form.Item label="Thumbnail">
+                  <div style={{ position: 'relative' }}>
+                    <Button type="primary" onClick={() => this.handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2 }}><DeleteOutlined /></Button>
+                    <Image alt="thumbnail" src={thumbnail?.url} width="150px" />
+                  </div>
+                </Form.Item>
+              </Col>
             )}
             {teaser && (
-            <Col md={8} xs={12}>
-              <Form.Item label="Teaser">
-                <div className="f-upload-list">
-                  <div className="f-upload-item">
-                    <div
-                      className="f-upload-thumb"
-                      aria-hidden
-                      onClick={() => this.setState({ isShowPreviewTeaser: !!teaser })}
-                    >
-                      <span className="f-thumb-vid">
-                        <PlayCircleOutlined />
+              <Col md={8} xs={12}>
+                <Form.Item label="Teaser">
+                  <div className={style['f-upload-list']}>
+                    <div className={style['f-upload-item']}>
+                      <div
+                        className={style['f-upload-thumb']}
+                        aria-hidden
+                        onClick={() => this.setState({ isShowPreviewTeaser: !!teaser })}
+                      >
+                        <span className={style['f-thumb-vid']}>
+                          <PlayCircleOutlined />
+                        </span>
+                      </div>
+                      <div className={style['f-upload-name']}>
+                        <Tooltip title={teaser?.name}>{teaser?.name}</Tooltip>
+                      </div>
+                      <div className={style['f-upload-size']}>
+                        {(teaser.size / (1024 * 1024)).toFixed(2)}
+                        {' '}
+                        MB
+                      </div>
+                      <span className={style['f-remove']}>
+                        <Button type="primary" onClick={() => this.handleDeleteFile('teaser')}>
+                          <DeleteOutlined />
+                        </Button>
                       </span>
+                      {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
                     </div>
-                    <div className="f-upload-name">
-                      <Tooltip title={teaser?.name}>{teaser?.name}</Tooltip>
-                    </div>
-                    <div className="f-upload-size">
-                      {(teaser.size / (1024 * 1024)).toFixed(2)}
-                      {' '}
-                      MB
-                    </div>
-                    <span className="f-remove">
-                      <Button type="primary" onClick={() => this.handleDeleteFile('teaser')}>
-                        <DeleteOutlined />
-                      </Button>
-                    </span>
-                    {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
                   </div>
-                </div>
-              </Form.Item>
-            </Col>
+                </Form.Item>
+              </Col>
             )}
           </Row>
-          <div className="submit-btns">
+          <div className={style['submit-btns']}>
             {['video', 'photo'].includes(feed?.type || type) && [
               <Upload
                 key="upload_thumb"
@@ -523,21 +525,21 @@ export default class FeedForm extends PureComponent<IProps> {
           </div>
           <AddPollDurationForm onAddPollDuration={this.onChangePollDuration.bind(this)} openDurationPollModal={openPollDuration} />
           {feed && (
-          <Form.Item
-            name="status"
-            label="Status"
-          >
-            <Select>
-              <Select.Option key="active" value="active">
-                Active
-              </Select.Option>
-              <Select.Option key="inactive" value="inactive">
-                Inactive
-              </Select.Option>
-            </Select>
-          </Form.Item>
+            <Form.Item
+              name="status"
+              label="Status"
+            >
+              <Select>
+                <Select.Option key="active" value="active">
+                  Active
+                </Select.Option>
+                <Select.Option key="inactive" value="inactive">
+                  Inactive
+                </Select.Option>
+              </Select>
+            </Form.Item>
           )}
-          <div className="submit-btns">
+          <div className={style['submit-btns']}>
             <Button
               className="primary"
               htmlType="submit"

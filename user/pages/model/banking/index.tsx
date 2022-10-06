@@ -1,18 +1,18 @@
+import { BankOutlined } from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import { PerformerBankingForm, PerformerPaypalForm, StripeConnectForm } from '@components/performer';
+import { paymentService, performerService, utilsService } from '@services/index';
+import { Layout, message, Tabs } from 'antd';
 import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { Layout, message, Tabs } from 'antd';
-import { BankOutlined } from '@ant-design/icons';
 import {
-  IPerformer, IUIConfig, ISettings, ICountry
+  ICountry,
+  IPerformer, ISettings, IUIConfig
 } from 'src/interfaces';
 import {
   updatePerformer, updateUserSuccess
 } from 'src/redux/user/actions';
-import { StripeConnectForm, PerformerPaypalForm, PerformerBankingForm } from '@components/performer';
-import { paymentService, performerService, utilsService } from '@services/index';
-import PageHeading from '@components/common/page-heading';
-import '../../user/index.less';
 
 interface IProps {
   user: IPerformer;
@@ -41,7 +41,7 @@ class BankingSettings extends PureComponent<IProps> {
     submiting: false,
     loginUrl: '',
     stripeAccount: null
-  }
+  };
 
   componentDidMount() {
     const { settings } = this.props;

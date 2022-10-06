@@ -1,13 +1,13 @@
-import React from 'react';
-import Head from 'next/head';
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import PayoutRequestForm from '@components/payout-request/form';
 import { message } from 'antd';
-import { connect } from 'react-redux';
-import { payoutRequestService } from 'src/services';
+import Head from 'next/head';
 import Router from 'next/router';
+import React from 'react';
+import { connect } from 'react-redux';
 import { ISettings, IUIConfig, IUser } from 'src/interfaces/index';
+import { payoutRequestService } from 'src/services';
 
 interface Props {
   ui: IUIConfig;

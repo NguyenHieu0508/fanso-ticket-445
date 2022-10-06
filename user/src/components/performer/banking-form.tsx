@@ -1,9 +1,9 @@
-import { PureComponent, createRef } from 'react';
 import {
-  Form, Input, Button, Row, Col, Select
+  Button, Col, Form, Input, Row, Select
 } from 'antd';
+import { createRef, PureComponent } from 'react';
+import { ICountry, IPerformer } from 'src/interfaces';
 import { utilsService } from 'src/services';
-import { IPerformer, ICountry } from 'src/interfaces';
 
 const { Option } = Select;
 const layout = {
@@ -34,7 +34,7 @@ export class PerformerBankingForm extends PureComponent<IProps> {
   state = {
     states: [],
     cities: []
-  }
+  };
 
   formRef: any;
 
@@ -58,7 +58,7 @@ export class PerformerBankingForm extends PureComponent<IProps> {
     } else {
       this.formRef.setFieldsValue({ state: '', city: '' });
     }
-  }
+  };
 
   handleGetCities = async (state: string, countryCode: string) => {
     const { user } = this.props;
@@ -70,7 +70,7 @@ export class PerformerBankingForm extends PureComponent<IProps> {
     } else {
       this.formRef.setFieldsValue({ city: '' });
     }
-  }
+  };
 
   render() {
     if (!this.formRef) this.formRef = createRef();

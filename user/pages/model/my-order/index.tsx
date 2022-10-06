@@ -1,11 +1,11 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import { message, Layout } from 'antd';
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { orderService } from '@services/index';
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
+import { orderService } from '@services/index';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig, IUser } from 'src/interfaces';
 

@@ -1,22 +1,22 @@
 /* eslint-disable no-param-reassign */
-import { PureComponent } from 'react';
+import { PictureOutlined } from '@ant-design/icons';
+import Page from '@components/common/layout/page';
+import PageHeading from '@components/common/page-heading';
+import FormGallery from '@components/gallery/form-gallery';
+import { getResponseError } from '@lib/utils';
+import { getGlobalConfig } from '@services/config';
+import { photoService } from '@services/index';
 import {
   Layout, message, Spin
 } from 'antd';
-import { PictureOutlined } from '@ant-design/icons';
 import Head from 'next/head';
-import FormGallery from '@components/gallery/form-gallery';
-import PageHeading from '@components/common/page-heading';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import {
   IGallery, IUIConfig
 } from 'src/interfaces';
-import Page from '@components/common/layout/page';
 import { galleryService } from 'src/services';
-import Router from 'next/router';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
-import { photoService } from '@services/index';
-import { getGlobalConfig } from '@services/config';
 
 interface IProps {
   id: string;

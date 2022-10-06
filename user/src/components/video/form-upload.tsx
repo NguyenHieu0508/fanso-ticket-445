@@ -1,31 +1,33 @@
-import { PureComponent } from 'react';
 import {
+  CameraOutlined, DeleteOutlined,
+  FileDoneOutlined, VideoCameraAddOutlined
+} from '@ant-design/icons';
+import { VideoPlayer } from '@components/common';
+import { getGlobalConfig } from '@services/config';
+import { performerService, videoService } from '@services/index';
+import {
+  Avatar,
+  Button,
+  Col,
+  DatePicker,
   Form,
   Input,
   InputNumber,
-  Select,
-  Upload,
-  Button,
   message,
+  Modal,
   Progress,
-  Switch,
-  DatePicker,
   Row,
-  Col,
-  Avatar,
-  Modal
+  Select,
+  Switch,
+  Upload
 } from 'antd';
-import { IPerformer, IVideo } from 'src/interfaces/index';
-import {
-  CameraOutlined, VideoCameraAddOutlined, FileDoneOutlined, DeleteOutlined
-} from '@ant-design/icons';
-import { performerService, videoService } from '@services/index';
-import moment from 'moment';
 import { debounce } from 'lodash';
+import moment from 'moment';
 import Router from 'next/router';
-import { VideoPlayer } from '@components/common';
-import { getGlobalConfig } from '@services/config';
-import style from './video.less';
+import { PureComponent } from 'react';
+import { IPerformer, IVideo } from 'src/interfaces/index';
+
+import style from './form-upload.module.less';
 
 interface IProps {
   user: IPerformer;
@@ -219,17 +221,17 @@ export class FormUploadVideo extends PureComponent<IProps> {
         name="form-upload"
         validateMessages={validateMessages}
         initialValues={
-            video || {
-              title: '',
-              price: 9.99,
-              description: '',
-              tags: [],
-              isSale: false,
-              participantIds: [user._id],
-              isSchedule: false,
-              status: 'active'
-            }
+          video || {
+            title: '',
+            price: 9.99,
+            description: '',
+            tags: [],
+            isSale: false,
+            participantIds: [user._id],
+            isSchedule: false,
+            status: 'active'
           }
+        }
         scrollToFirstError
         className="account-form"
       >
@@ -258,14 +260,14 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 defaultValue={video?.participantIds || []}
               >
                 {performers
-                    && performers.length > 0
-                    && performers.map((p) => (
-                      <Option key={p._id} value={p._id}>
-                        <Avatar src={p?.avatar || '/static/no-avatar.png'} />
-                        {' '}
-                        {p?.name || p?.username || 'N/A'}
-                      </Option>
-                    ))}
+                  && performers.length > 0
+                  && performers.map((p) => (
+                    <Option key={p._id} value={p._id}>
+                      <Avatar src={p?.avatar || '/static/no-avatar.png'} />
+                      {' '}
+                      {p?.name || p?.username || 'N/A'}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
           </Col>
@@ -306,9 +308,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
               />
             </Form.Item>
             {isSale && (
-            <Form.Item name="price" label="Price">
-              <InputNumber style={{ width: '100%' }} min={1} />
-            </Form.Item>
+              <Form.Item name="price" label="Price">
+                <InputNumber style={{ width: '100%' }} min={1} />
+              </Form.Item>
             )}
           </Col>
           <Col md={12} xs={24}>
@@ -321,14 +323,14 @@ export class FormUploadVideo extends PureComponent<IProps> {
               />
             </Form.Item>
             {isSchedule && (
-            <Form.Item label="Scheduled for">
-              <DatePicker
-                style={{ width: '100%' }}
-                disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
-                defaultValue={scheduledAt}
-                onChange={(val) => this.setState({ scheduledAt: val })}
-              />
-            </Form.Item>
+              <Form.Item label="Scheduled for">
+                <DatePicker
+                  style={{ width: '100%' }}
+                  disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
+                  defaultValue={scheduledAt}
+                  onChange={(val) => this.setState({ scheduledAt: val })}
+                />
+              </Form.Item>
             )}
           </Col>
           <Col span={24}>
@@ -339,9 +341,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Col xs={24} md={8}>
             <Form.Item
               label="Video"
-              className="upload-bl"
+              className={style['upload-bl']}
               help={
-                  (previewVideo && (
+                (previewVideo && (
                   <a
                     aria-hidden
                     onClick={() => this.setState({
@@ -350,10 +352,10 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   >
                     {previewVideo?.name || 'Click here to preview'}
                   </a>
-                  ))
-                  || (selectedVideo && <a>{selectedVideo.name}</a>)
-                  || `Video file is ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048}MB or below`
-                }
+                ))
+                || (selectedVideo && <a>{selectedVideo.name}</a>)
+                || `Video file is ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -376,7 +378,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Col xs={24} md={8}>
             <Form.Item
               label="Teaser"
-              className="upload-bl"
+              className={style['upload-bl']}
               help={
                 (previewTeaser && !removedTeaser && (
                   <a
@@ -388,9 +390,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewTeaser?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedTeaser && <a>{selectedTeaser.name}</a>)
-                  || `Teaser is ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`
-                }
+                || (selectedTeaser && <a>{selectedTeaser.name}</a>)
+                || `Teaser is ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -408,12 +410,12 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   <VideoCameraAddOutlined />
                 )}
               </Upload>
-              {video?.teaserId && !removedTeaser && <Button className="remove-btn" type="primary" onClick={() => this.handleRemovefile('teaser')}><DeleteOutlined /></Button>}
+              {video?.teaserId && !removedTeaser && <Button className={style['remove-btn']} type="primary" onClick={() => this.handleRemovefile('teaser')}><DeleteOutlined /></Button>}
             </Form.Item>
           </Col>
           <Col xs={24} md={8}>
             <Form.Item
-              className="upload-bl"
+              className={style['upload-bl']}
               label="Thumbnail"
               help={
                 (previewThumbnail && !removedThumbnail && (
@@ -426,9 +428,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewThumbnail?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
-                  || `Thumbnail is ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`
-                }
+                || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
+                || `Thumbnail is ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`
+              }
             >
               <Upload
                 listType="picture-card"
@@ -445,7 +447,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   <CameraOutlined />
                 )}
               </Upload>
-              {video?.thumbnailId && !removedThumbnail && <Button className="remove-btn" type="primary" onClick={() => this.handleRemovefile('thumbnail')}><DeleteOutlined /></Button>}
+              {video?.thumbnailId && !removedThumbnail && <Button className={style['remove-btn']} type="primary" onClick={() => this.handleRemovefile('thumbnail')}><DeleteOutlined /></Button>}
             </Form.Item>
           </Col>
         </Row>

@@ -1,8 +1,8 @@
-import {
-  Table, Button, Tooltip, Avatar
-} from 'antd';
 import { formatDate } from '@lib/date';
-import style from '../../../pages/model/block-user/index.less';
+import {
+  Avatar,
+  Button, Table, Tooltip
+} from 'antd';
 
 interface IProps {
   items: any[];
@@ -14,7 +14,7 @@ interface IProps {
   submiting: boolean;
 }
 
-const UsersBlockList = ({
+function UsersBlockList({
   items,
   searching,
   total,
@@ -22,7 +22,7 @@ const UsersBlockList = ({
   onPaginationChange,
   unblockUser,
   submiting
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'User',
@@ -91,6 +91,6 @@ const UsersBlockList = ({
       onChange={onPaginationChange.bind(this)}
     />
   );
-};
+}
 UsersBlockList.defaultProps = {};
 export default UsersBlockList;
