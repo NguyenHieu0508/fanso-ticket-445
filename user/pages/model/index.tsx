@@ -9,18 +9,17 @@ import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
-import { IUIConfig } from 'src/interfaces/';
-import { performerService, utilsService } from 'src/services';
+import { IUIConfig, IUtils } from 'src/interfaces/';
+import { performerService } from 'src/services';
 
 interface IProps {
   ui: IUIConfig;
-  countries: any;
-  bodyInfo: any;
+  utils: IUtils;
 }
 
-function Performers(props: IProps) {
+const Performers = (props: IProps) => {
   const [offset, setOffset] = useState(0);
-  const [limit] = useState(12);
+  const limit = 12;
   const [filter, setFilter] = useState({ sortBy: 'live' } as any);
   const [performers, setPerformers] = useState([]);
   const [total, setTotal] = useState(0);
@@ -59,7 +58,7 @@ function Performers(props: IProps) {
   };
 
   const {
-    ui, countries, bodyInfo
+    ui, utils
   } = props;
 
   return (
@@ -73,15 +72,15 @@ function Performers(props: IProps) {
       </Head>
       <div className="main-container">
         <PageHeading title="Models" icon={<ModelIcon />} />
-        <PerformerAdvancedFilter
+        {/* <PerformerAdvancedFilter
           onSubmit={handleFilter}
           countries={countries}
           bodyInfo={bodyInfo}
-        />
+        /> */}
         <Row>
           {performers && performers.length > 0 && performers.map((p) => (
             <Col xs={12} sm={12} md={8} lg={6} key={p._id}>
-              <PerformerGridCard performer={p} countries={countries} />
+              <PerformerGridCard performer={p} countries={utils.countries} />
             </Col>
           ))}
         </Row>
@@ -109,19 +108,9 @@ Performers.authenticate = true;
 
 Performers.noredirect = true;
 
-Performers.getInitialProps = async () => {
-  const [countries, bodyInfo] = await Promise.all([
-    utilsService.countriesList(),
-    utilsService.bodyInfo()
-  ]);
-  return {
-    countries: countries?.data || [],
-    bodyInfo: bodyInfo?.data
-  };
-};
-
 const mapStates = (state: any) => ({
-  ui: { ...state.ui }
+  ui: { ...state.ui },
+  utils: {...state.utils}
 });
 
 export default connect(mapStates)(Performers);
