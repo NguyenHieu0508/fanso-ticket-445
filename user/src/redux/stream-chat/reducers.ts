@@ -1,19 +1,20 @@
-import { merge, findIndex } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { findIndex, merge } from 'lodash';
 import { IReduxAction } from 'src/interfaces';
+
 import {
+  deleteMessageSuccess,
+  fetchingStreamMessage,
   getStreamConversation,
   getStreamConversationSuccess,
-  fetchingStreamMessage,
-  sendStreamMessage,
-  sendStreamMessageSuccess,
-  sendStreamMessageFail,
-  receiveStreamMessageSuccess,
   loadMoreStreamMessagesSuccess,
   loadStreamMessagesSuccess,
-  resetStreamMessage,
+  receiveStreamMessageSuccess,
   resetAllStreamMessage,
-  deleteMessageSuccess
+  resetStreamMessage,
+  sendStreamMessage,
+  sendStreamMessageFail,
+  sendStreamMessageSuccess
 } from './actions';
 
 const initialMessageState = {

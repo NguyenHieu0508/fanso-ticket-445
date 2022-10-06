@@ -1,11 +1,12 @@
-import { PureComponent } from 'react';
+import './search-bar.module.less';
+
+import { searchService } from '@services/index';
 import {
   Input, message
 } from 'antd';
-import { searchService } from '@services/index';
-import './search-bar.module.less';
 import { debounce } from 'lodash';
 import Router from 'next/router';
+import { PureComponent } from 'react';
 
 const { Search } = Input;
 interface IProps { }
@@ -16,7 +17,7 @@ class SearchBar extends PureComponent<IProps> {
     searching: false,
     searched: false,
     keyword: ''
-  }
+  };
 
   onSearch = debounce(async (e) => {
     this.setState({ keyword: e });
@@ -36,7 +37,7 @@ class SearchBar extends PureComponent<IProps> {
     } finally {
       this.setState({ searching: false, searched: true });
     }
-  }, 600)
+  }, 600);
 
   onChangeRoute(type) {
     const { result, keyword } = this.state;

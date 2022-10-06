@@ -1,7 +1,9 @@
-import { PureComponent } from 'react';
-import classnames from 'classnames';
-import Loader from '../base/loader';
 import './page.module.less';
+
+import classnames from 'classnames';
+import { PureComponent } from 'react';
+
+import Loader from '../base/loader';
 
 interface IProps {
   loading?: boolean;

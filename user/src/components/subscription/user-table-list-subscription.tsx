@@ -1,6 +1,6 @@
-import { Table, Tag, Avatar } from 'antd';
-import { ISubscription } from 'src/interfaces';
 import { formatDate, nowIsBefore } from '@lib/date';
+import { Avatar, Table, Tag } from 'antd';
+import { ISubscription } from 'src/interfaces';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -10,13 +10,13 @@ interface IProps {
   loading: boolean;
 }
 
-export const TableListSubscription = ({
+export function TableListSubscription({
   dataSource,
   pagination,
   rowKey,
   onChange,
   loading
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'User',
@@ -124,4 +124,4 @@ export const TableListSubscription = ({
       />
     </div>
   );
-};
+}

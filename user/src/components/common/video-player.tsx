@@ -1,7 +1,8 @@
-import { PureComponent } from 'react';
-import videojs from 'video.js';
-import { isMobile } from 'react-device-detect';
 import 'node_modules/video.js/dist/video-js.css';
+
+import { PureComponent } from 'react';
+import { isMobile } from 'react-device-detect';
+import videojs from 'video.js';
 
 export class VideoPlayer extends PureComponent<any> {
   videoNode: HTMLVideoElement;

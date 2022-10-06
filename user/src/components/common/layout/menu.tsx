@@ -1,7 +1,7 @@
-import { PureComponent, Fragment } from 'react';
 import { Menu } from 'antd';
 import Link from 'next/link';
 import Router from 'next/router';
+import { Fragment, PureComponent } from 'react';
 
 interface IProps {
   theme?: string;
@@ -35,7 +35,7 @@ export class SiderMenu extends PureComponent<IProps> {
     this.setState({
       openKeys: newOpenKeys
     });
-  }
+  };
 
   getSelectedKeys(menus: any) {
     const pathname = process.browser ? Router.pathname : '';
@@ -69,7 +69,7 @@ export class SiderMenu extends PureComponent<IProps> {
         </Link>
       </Menu.Item>
     );
-  })
+  });
 
   flatten(menus, flattenMenus = []) {
     menus.forEach((m) => {

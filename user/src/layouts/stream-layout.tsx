@@ -1,12 +1,13 @@
-import { PureComponent } from 'react';
-import dynamic from 'next/dynamic';
-import { Layout, BackTop } from 'antd';
-import { connect } from 'react-redux';
-import { Router } from 'next/router';
-import { IUIConfig } from 'src/interfaces/ui-config';
-import { loadUIValue } from '@redux/ui/actions';
 import './primary-layout.module.less';
+
+import { loadUIValue } from '@redux/ui/actions';
+import { BackTop, Layout } from 'antd';
+import dynamic from 'next/dynamic';
 import Head from 'next/head';
+import { Router } from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IUIConfig } from 'src/interfaces/ui-config';
 
 const LoadScripts = dynamic(() => import('@components/common/base/stream-scripts'), { ssr: false });
 const Header = dynamic(() => import('@components/common/layout/header'));

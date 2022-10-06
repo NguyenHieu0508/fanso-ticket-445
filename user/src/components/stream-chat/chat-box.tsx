@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Button, message } from 'antd';
-import Tabs from 'src/components/common/base/tabs';
+import './chat-box.less';
+
 import StreamMessenger from '@components/stream-chat/Messenger';
 import { getResponseError } from '@lib/utils';
+import { Button, message } from 'antd';
+import { useEffect, useState } from 'react';
+import Tabs from 'src/components/common/base/tabs';
 import { messageService } from 'src/services';
-import './chat-box.less';
 
 interface IProps {
   resetAllStreamMessage?: Function;
@@ -19,11 +20,11 @@ const checkPermission = (user, conversation) => {
   return false;
 };
 
-const ChatBox = ({
+function ChatBox({
   resetAllStreamMessage,
   user,
   activeConversation
-}: IProps) => {
+}: IProps) {
   const [removing, setRemoving] = useState(false);
   const [canReset, setCanReset] = useState(false);
 
@@ -80,7 +81,7 @@ const ChatBox = ({
       )}
     </>
   );
-};
+}
 
 ChatBox.defaultProps = {
   activeConversation: null,

@@ -1,10 +1,12 @@
-import { PureComponent } from 'react';
-import {
-  Carousel, Spin, Image
-} from 'antd';
-import { VideoPlayer } from '@components/common/video-player';
 import { AudioPlayer } from '@components/common/audio-player';
+import { VideoPlayer } from '@components/common/video-player';
 import { IFeed } from '@interfaces/feed';
+import {
+  Carousel, Image,
+  Spin
+} from 'antd';
+import { PureComponent } from 'react';
+
 import style from './index.less';
 
 interface IProps {

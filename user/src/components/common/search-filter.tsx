@@ -1,8 +1,9 @@
-import { PureComponent } from 'react';
-import {
-  Input, Row, Col, Select, DatePicker
-} from 'antd';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
+import {
+  Col, DatePicker,
+  Input, Row, Select
+} from 'antd';
+import { PureComponent } from 'react';
 
 const { RangePicker } = DatePicker;
 interface IProps {

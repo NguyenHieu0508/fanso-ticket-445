@@ -1,8 +1,8 @@
-import { PureComponent } from 'react';
 import Link from 'next/link';
+import { NextRouter, withRouter } from 'next/router';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IUser, IUIConfig } from 'src/interfaces';
-import { withRouter, NextRouter } from 'next/router';
+import { IUIConfig, IUser } from 'src/interfaces';
 
 interface IProps {
   currentUser: IUser;

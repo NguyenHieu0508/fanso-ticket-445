@@ -1,7 +1,7 @@
 /* eslint-disable default-case */
-import { PureComponent } from 'react';
-import { Table, Tag } from 'antd';
 import { formatDate } from '@lib/date';
+import { Table, Tag } from 'antd';
+import { PureComponent } from 'react';
 import { IEarning } from 'src/interfaces';
 
 interface IProps {

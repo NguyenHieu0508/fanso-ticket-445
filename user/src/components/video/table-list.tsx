@@ -1,10 +1,11 @@
-import { PureComponent } from 'react';
-import {
-  Table, Button, Tag, Tooltip
-} from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
+import {
+  Button, Table, Tag, Tooltip
+} from 'antd';
 import Link from 'next/link';
+import { PureComponent } from 'react';
+
 import { ThumbnailVideo } from './thumbnail-video';
 
 interface IProps {

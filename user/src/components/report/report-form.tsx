@@ -1,8 +1,8 @@
-import { PureComponent } from 'react';
-import {
-  Input, Button, Avatar, Form, Select
-} from 'antd';
 import { IPerformer } from '@interfaces/index';
+import {
+  Avatar, Button, Form, Input, Select
+} from 'antd';
+import { PureComponent } from 'react';
 
 interface IProps {
   performer: IPerformer;

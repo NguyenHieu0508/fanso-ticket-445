@@ -1,14 +1,15 @@
-import { PureComponent, createRef } from 'react';
-import { connect } from 'react-redux';
-import { sendStreamMessage } from '@redux/stream-chat/actions';
-import { Input, message, Popover } from 'antd';
+// import GiftsStreamBox from '@components/gift/gift-box';
+import '@components/messages/Compose.less';
+
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { IPerformer } from '@interfaces/performer';
 import { Emotions } from '@components/messages/emotions';
-// import GiftsStreamBox from '@components/gift/gift-box';
-import '@components/messages/Compose.less';
+import { IPerformer } from '@interfaces/performer';
+import { sendStreamMessage } from '@redux/stream-chat/actions';
+import { Input, message, Popover } from 'antd';
+import { createRef, PureComponent } from 'react';
+import { connect } from 'react-redux';
 
 const { TextArea } = Input;
 interface IProps {
@@ -49,7 +50,7 @@ class StreamChatCompose extends PureComponent<IProps> {
   onEmojiClick = (emoji) => {
     const { text } = this.state;
     this.setState({ text: `${text} ${emoji}` });
-  }
+  };
 
   updateMessage() {
     this.setState({ text: '' });

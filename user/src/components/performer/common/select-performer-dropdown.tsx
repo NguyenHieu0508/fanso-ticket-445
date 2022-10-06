@@ -1,7 +1,7 @@
-import { PureComponent } from 'react';
-import { Select, message, Avatar } from 'antd';
-import { debounce } from 'lodash';
 import { performerService } from '@services/performer.service';
+import { Avatar, message, Select } from 'antd';
+import { debounce } from 'lodash';
+import { PureComponent } from 'react';
 
 interface IProps {
   placeholder?: string;

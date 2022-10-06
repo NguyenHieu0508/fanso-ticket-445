@@ -1,7 +1,7 @@
-import Document, {
-  Html, Head, Main, NextScript
-} from 'next/document';
 import { settingService } from '@services/setting.service';
+import Document, {
+  Head, Html, Main, NextScript
+} from 'next/document';
 
 class CustomDocument extends Document {
   static async getInitialProps(ctx) {

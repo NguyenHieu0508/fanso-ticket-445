@@ -1,6 +1,8 @@
-import { PureComponent } from 'react';
-import MessageList from './MessageList';
 import '@components/messages/Messenger.less';
+
+import { PureComponent } from 'react';
+
+import MessageList from './MessageList';
 
 interface IProps {
   streamId?: string;

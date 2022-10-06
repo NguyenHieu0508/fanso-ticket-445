@@ -1,7 +1,7 @@
-import { Upload, message } from 'antd';
-import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
-import { PureComponent } from 'react';
+import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
 import { getGlobalConfig } from '@services/config';
+import { message, Upload } from 'antd';
+import { PureComponent } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();

@@ -1,15 +1,16 @@
-import { PureComponent, createRef } from 'react';
-import {
-  Form, Input, Button, message, Popover
-} from 'antd';
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { IUser } from 'src/interfaces';
 import { Emotions } from '@components/messages/emotions';
+import {
+  Button, Form, Input, message, Popover
+} from 'antd';
 import { FormInstance } from 'antd/lib/form';
-import { ICreateComment } from 'src/interfaces/comment';
 import Router from 'next/router';
+import { createRef, PureComponent } from 'react';
+import { IUser } from 'src/interfaces';
+import { ICreateComment } from 'src/interfaces/comment';
+
 import style from './comment.less';
 
 interface IProps {
@@ -29,7 +30,7 @@ export class CommentForm extends PureComponent<IProps> {
 
   state = {
     text: ''
-  }
+  };
 
   componentDidMount() {
     if (!this.formRef) this.formRef = createRef();

@@ -1,13 +1,15 @@
-import { flatten } from 'lodash';
-import { put } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { feedService } from '@services/index';
+import { flatten } from 'lodash';
+import { put } from 'redux-saga/effects';
 import { IReduxAction } from 'src/interfaces';
+
 import {
-  getFeeds, getFeedsSuccess, getFeedsFail,
-  moreFeeds, moreFeedsSuccess, moreFeedsFail,
-  getVideoFeeds, getVideoFeedsFail, getVideoFeedsSuccess,
-  getPhotoFeeds, getPhotoFeedsFail, getPhotoFeedsSuccess, moreVideoFeeds, morePhotoFeeds, morePhotoFeedsSuccess, morePhotoFeedsFail
+  getFeeds, getFeedsFail,
+  getFeedsSuccess, getPhotoFeeds, getPhotoFeedsFail, getPhotoFeedsSuccess, getVideoFeeds, getVideoFeedsFail, getVideoFeedsSuccess,
+  moreFeeds, moreFeedsFail,
+  moreFeedsSuccess, morePhotoFeeds, morePhotoFeedsFail,
+  morePhotoFeedsSuccess, moreVideoFeeds
 } from './actions';
 
 const performerSagas = [

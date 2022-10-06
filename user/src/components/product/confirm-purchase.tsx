@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Button, Form, Input, message, InputNumber, Select
-} from 'antd';
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { ICountry, IProduct, IAddress } from '@interfaces/index';
-import { shippingAddressService } from 'src/services';
-import { ShippingAddressForm } from './shipping-address-form';
 import './product.less';
+
+import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { IAddress, ICountry, IProduct } from '@interfaces/index';
+import {
+  Button, Form, Input, InputNumber, message, Select
+} from 'antd';
+import { useEffect, useRef, useState } from 'react';
+import { shippingAddressService } from 'src/services';
+
+import { ShippingAddressForm } from './shipping-address-form';
 
 interface IProps {
   submiting: boolean;
@@ -20,9 +22,9 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-export const PurchaseProductForm = ({
+export function PurchaseProductForm({
   submiting, product, onFinish, countries
-}: IProps) => {
+}: IProps) {
   const image = product?.image || '/static/no-image.jpg';
   const [quantity, setQuantity] = useState(1);
   const [addresses, setAddresses] = useState<any>([]);
@@ -183,4 +185,4 @@ export const PurchaseProductForm = ({
       {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submiting={loading} onFinish={addNewAddress} countries={countries} />}
     </>
   );
-};
+}

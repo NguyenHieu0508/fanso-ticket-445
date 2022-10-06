@@ -1,12 +1,13 @@
-import { flatten } from 'lodash';
-import { put } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { videoService } from '@services/index';
+import { flatten } from 'lodash';
+import { put } from 'redux-saga/effects';
 import { IReduxAction } from 'src/interfaces';
+
 import {
-  getVideos, getVideosFail, getVideosSuccess,
-  moreVideo, moreVideoFail, moreVideoSuccess,
-  getRelated, getRelatedSuccess, getRelatedFail
+  getRelated, getRelatedFail,
+  getRelatedSuccess, getVideos, getVideosFail, getVideosSuccess,
+  moreVideo, moreVideoFail, moreVideoSuccess
 } from './actions';
 
 const videoSagas = [

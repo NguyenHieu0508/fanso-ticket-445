@@ -1,15 +1,15 @@
 /* eslint-disable react/no-did-update-set-state */
-import { PureComponent, createRef } from 'react';
+import '../auth/index.less';
 
+import { settingService } from '@services/setting.service';
 import {
-  Form, Button, Layout, Input, message, Col, Row
+  Button, Col, Form, Input, Layout, message, Row
 } from 'antd';
 import Head from 'next/head';
-import { settingService } from '@services/setting.service';
+import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 // import { GoogleReCaptcha } from '@components/common';
 import { IUIConfig } from 'src/interfaces';
-import '../auth/index.less';
 
 const { TextArea } = Input;
 
@@ -31,7 +31,7 @@ class ContactPage extends PureComponent<IProps> {
   state = {
     submiting: false,
     countTime: 60
-  }
+  };
 
   componentDidMount() {
     if (!this.formRef) this.formRef = createRef();
@@ -57,7 +57,7 @@ class ContactPage extends PureComponent<IProps> {
     }
     this.setState({ countTime: countTime - 1 });
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
-  }
+  };
 
   handleVerifyCapcha(resp: any) {
     if (resp?.data?.success) {

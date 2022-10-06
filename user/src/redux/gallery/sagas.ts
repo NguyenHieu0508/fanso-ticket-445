@@ -1,12 +1,13 @@
-import { galleryService } from 'src/services';
+import { createSagas } from '@lib/redux';
 import { flatten } from 'lodash';
 import { put } from 'redux-saga/effects';
-import { createSagas } from '@lib/redux';
 import { IReduxAction } from 'src/interfaces';
+import { galleryService } from 'src/services';
+
 import {
-  getGalleries, getGalleriesSuccess, getGalleriesFail,
-  moreGalleries, moreGalleriesFail, moreGalleriesSuccess,
-  getRelatedGalleries, getRelatedGalleriesFail, getRelatedGalleriesSuccess
+  getGalleries, getGalleriesFail,
+  getGalleriesSuccess, getRelatedGalleries, getRelatedGalleriesFail, getRelatedGalleriesSuccess,
+  moreGalleries, moreGalleriesFail, moreGalleriesSuccess
 } from './actions';
 
 const gallerySagas = [

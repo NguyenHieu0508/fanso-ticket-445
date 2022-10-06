@@ -1,8 +1,9 @@
-import { flatten } from 'lodash';
-import { put } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { performerService } from '@services/index';
+import { flatten } from 'lodash';
+import { put } from 'redux-saga/effects';
 import { IReduxAction } from 'src/interfaces';
+
 import {
   getList,
   getListFail,

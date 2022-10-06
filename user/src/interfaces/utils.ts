@@ -35,7 +35,6 @@ export interface IBody {
   bodyTypes: { value: string; text: string }[];
 }
 
-
 export interface IUtils {
   countries: ICountry[];
   bodyInfo: IBody;

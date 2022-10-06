@@ -1,14 +1,14 @@
-import { PureComponent } from 'react';
-import { message, Layout } from 'antd';
-import Head from 'next/head';
 import { UserAddOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { TableListSubscription } from '@components/subscription/user-table-list-subscription';
-import { ISubscription, IUIConfig } from 'src/interfaces';
-import { subscriptionService } from '@services/subscription.service';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
 import { SearchFilter } from '@components/common/search-filter';
+import { TableListSubscription } from '@components/subscription/user-table-list-subscription';
+import { getResponseError } from '@lib/utils';
+import { subscriptionService } from '@services/subscription.service';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { ISubscription, IUIConfig } from 'src/interfaces';
 
 interface IProps {
   ui: IUIConfig;

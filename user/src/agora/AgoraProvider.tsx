@@ -1,4 +1,5 @@
 import AgoraRTC, { ClientConfig, IAgoraRTCClient } from 'agora-rtc-sdk-ng';
+import Router from 'next/router';
 import React, {
   createContext,
   useContext,
@@ -7,7 +8,6 @@ import React, {
   useState
 } from 'react';
 import { useSelector } from 'react-redux';
-import Router from 'next/router';
 
 type Props = {
   config: ClientConfig;

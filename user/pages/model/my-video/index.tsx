@@ -1,14 +1,15 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import {
-  message, Layout, Button, Row, Col
-} from 'antd';
-import { VideoCameraOutlined, UploadOutlined } from '@ant-design/icons';
+import { UploadOutlined, VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { videoService } from '@services/video.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
+import { videoService } from '@services/video.service';
+import {
+  Button, Col,
+  Layout, message, Row
+} from 'antd';
+import Head from 'next/head';
 import Link from 'next/link';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
 

@@ -1,4 +1,5 @@
 import { IBannerSearch } from 'src/interfaces';
+
 import { APIRequest } from './api-request';
 
 export class BannerService extends APIRequest {

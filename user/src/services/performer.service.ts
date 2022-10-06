@@ -1,4 +1,5 @@
 import { IPerformer } from 'src/interfaces';
+
 import { APIRequest, IResponse } from './api-request';
 import { getGlobalConfig } from './config';
 

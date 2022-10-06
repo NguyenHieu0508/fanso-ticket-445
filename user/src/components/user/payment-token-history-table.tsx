@@ -1,10 +1,10 @@
 /* eslint-disable react/destructuring-assignment */
-import {
-  Table, Tag, Avatar, Tooltip
-} from 'antd';
-import { ITransaction } from 'src/interfaces';
 import { formatDate } from '@lib/date';
+import {
+  Avatar, Table, Tag, Tooltip
+} from 'antd';
 import Link from 'next/link';
+import { ITransaction } from 'src/interfaces';
 
 interface IProps {
   dataSource: ITransaction[];
@@ -14,13 +14,13 @@ interface IProps {
   onChange: Function;
 }
 
-const PaymentTableList = ({
+function PaymentTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -202,5 +202,5 @@ const PaymentTableList = ({
       />
     </div>
   );
-};
+}
 export default PaymentTableList;

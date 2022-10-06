@@ -1,19 +1,20 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
+
 import {
+  forgotFail,
+  forgotSuccess,
   login,
-  loginSuccess,
   loginFail,
-  registerFanSuccess,
-  registerFanFail,
+  loginPerformer,
+  loginSuccess,
+  logout,
   registerFan,
-  registerPerformerSuccess,
+  registerFanFail,
+  registerFanSuccess,
   registerPerformer,
   registerPerformerFail,
-  loginPerformer,
-  forgotSuccess,
-  forgotFail,
-  logout
+  registerPerformerSuccess
 } from './actions';
 
 const initialState = {

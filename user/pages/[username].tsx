@@ -1,8 +1,5 @@
 import {
-  ArrowLeftOutlined,
-  BookOutlined,
-  DollarOutlined,
-  EditOutlined, FireOutlined, HeartFilled,
+  ArrowLeftOutlined, BookOutlined, DollarOutlined, EditOutlined, FireOutlined, HeartFilled,
   HeartOutlined, PictureOutlined, ShoppingOutlined, UsergroupAddOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
@@ -28,7 +25,7 @@ import Error from 'next/error';
 import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   MessageIcon,
@@ -38,9 +35,7 @@ import {
   ICountry, IError, IFeed, IPerformer, ISettings, IUIConfig, IUser
 } from 'src/interfaces';
 import {
-  feedService, followService,
-  paymentService,
-  performerService, reactionService, tokenTransctionService, utilsService
+  feedService, followService, paymentService, performerService, reactionService, tokenTransctionService
 } from 'src/services';
 
 import style from './profile.module.less';
@@ -65,10 +60,10 @@ const initialFilter = {
 
 function PerformerProfile({ performer, error }: IProps) {
   const itemPerPage = 12;
-  let videoPage = 0;
-  let productPage = 0;
-  let feedPage = 0;
-  let galleryPage = 0;
+  const videoPage = useRef(0);
+  const productPage = useRef(0);
+  const feedPage = useRef(0);
+  const galleryPage = useRef(0);
   const [showWelcomVideo, setShowWelcome] = useState(false);
   const [openTipModal, setOpenTipModal] = useState(false);
   const [openSubscriptionModal, setOpenSubscriptionModal] = useState(false);
@@ -92,10 +87,10 @@ function PerformerProfile({ performer, error }: IProps) {
   const dispatch = useDispatch();
 
   const resetPage = () => {
-    videoPage = 0;
-    productPage = 0;
-    feedPage = 0;
-    galleryPage = 0;
+    videoPage.current = 0;
+    productPage.current = 0;
+    feedPage.current = 0;
+    galleryPage.current = 0;
   };
 
   const loadItems = async () => {
@@ -130,20 +125,20 @@ function PerformerProfile({ performer, error }: IProps) {
       toDate: filter.toDate || ''
     };
     if (tab === 'post') {
-      feedPage += 1;
-      dispatch(moreFeeds({ ...query, offset: feedPage * itemPerPage }));
+      feedPage.current += 1;
+      dispatch(moreFeeds({ ...query, offset: feedPage.current * itemPerPage }));
     }
     if (tab === 'video') {
-      videoPage += 1;
-      dispatch(moreVideo({ ...query, offset: videoPage * itemPerPage }));
+      videoPage.current += 1;
+      dispatch(moreVideo({ ...query, offset: videoPage.current * itemPerPage }));
     }
     if (tab === 'photo') {
-      galleryPage += 1;
-      dispatch(moreGalleries({ ...query, offset: galleryPage * itemPerPage }));
+      galleryPage.current += 1;
+      dispatch(moreGalleries({ ...query, offset: galleryPage.current * itemPerPage }));
     }
     if (tab === 'store') {
-      productPage += 1;
-      dispatch(moreProduct({ ...query, offset: productPage * itemPerPage }));
+      productPage.current += 1;
+      dispatch(moreProduct({ ...query, offset: productPage.current * itemPerPage }));
     }
   };
 

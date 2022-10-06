@@ -5,20 +5,22 @@ interface Props<T> {
   members: T[];
 }
 
-const StreamingChatUsers = ({
+function StreamingChatUsers({
   members = []
-}: Props<IUser>) => (
-  <div className="conversation-users">
-    <div className="users">
-      {members.length > 0
+}: Props<IUser>) {
+  return (
+    <div className="conversation-users">
+      <div className="users">
+        {members.length > 0
           && members.map((member) => (
             <div className="user" key={member._id}>
               <img alt="avt" src={member?.avatar || '/static/no-avatar.png'} />
               <span className="username">{member?.name || member?.username || 'N/A'}</span>
             </div>
           ))}
+      </div>
     </div>
-  </div>
-);
+  );
+}
 
 export default StreamingChatUsers;

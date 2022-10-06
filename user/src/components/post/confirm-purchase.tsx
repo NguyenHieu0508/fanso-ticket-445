@@ -1,9 +1,11 @@
-import { PureComponent } from 'react';
-import {
-  Button, Avatar
-} from 'antd';
 import { IFeed } from '@interfaces/index';
+import {
+  Avatar,
+  Button
+} from 'antd';
+import { PureComponent } from 'react';
 import { TickIcon } from 'src/icons';
+
 import style from './index.less';
 
 interface IProps {

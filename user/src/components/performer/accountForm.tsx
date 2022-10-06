@@ -69,7 +69,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
     previewVideoUrl: null,
     previewVideoName: null,
     isShowPreview: false
-  }
+  };
 
   componentDidMount() {
     const { user } = this.props;
@@ -103,7 +103,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
     }
     this.setState({ previewVideoName: file.name });
     return true;
-  }
+  };
 
   render() {
     const {

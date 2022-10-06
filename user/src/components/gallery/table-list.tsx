@@ -1,9 +1,9 @@
-import { PureComponent } from 'react';
-import { Table, Tag, Button } from 'antd';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { formatDate } from '@lib/date';
-import Link from 'next/link';
 import { CoverGallery } from '@components/gallery/cover-gallery';
+import { formatDate } from '@lib/date';
+import { Button, Table, Tag } from 'antd';
+import Link from 'next/link';
+import { PureComponent } from 'react';
 
 interface IProps {
   dataSource: [];

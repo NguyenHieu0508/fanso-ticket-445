@@ -1,7 +1,8 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
 import { IReduxAction } from 'src/interfaces';
-import { addPrivateRequest, accessPrivateRequest, updateLiveStreamSettings } from './actions';
+
+import { accessPrivateRequest, addPrivateRequest, updateLiveStreamSettings } from './actions';
 
 const initialState = {
   privateRequests: [],

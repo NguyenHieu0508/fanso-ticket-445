@@ -1,12 +1,13 @@
-import {
-  ILocalVideoTrack,
-  IRemoteVideoTrack,
-  ILocalAudioTrack,
-  IRemoteAudioTrack
-} from 'agora-rtc-sdk-ng';
-import React, { useRef, useEffect } from 'react';
-import videojs from 'video.js';
 import './index.less';
+
+import {
+  ILocalAudioTrack,
+  ILocalVideoTrack,
+  IRemoteAudioTrack,
+  IRemoteVideoTrack
+} from 'agora-rtc-sdk-ng';
+import React, { useEffect, useRef } from 'react';
+import videojs from 'video.js';
 
 interface Props {
   tracks: Array<

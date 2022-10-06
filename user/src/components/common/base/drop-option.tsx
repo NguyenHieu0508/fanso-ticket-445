@@ -1,6 +1,6 @@
-import { PureComponent } from 'react';
 import { DownOutlined } from '@ant-design/icons';
-import { Dropdown, Button, Menu } from 'antd';
+import { Button, Dropdown, Menu } from 'antd';
+import { PureComponent } from 'react';
 
 interface IProps {
   onMenuClick: any,

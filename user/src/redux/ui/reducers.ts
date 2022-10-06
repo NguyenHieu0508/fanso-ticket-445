@@ -1,6 +1,7 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
-import { updateUIValue, loadUIValue } from './actions';
+import { merge } from 'lodash';
+
+import { loadUIValue, updateUIValue } from './actions';
 
 const initialState = {
   theme: 'light',

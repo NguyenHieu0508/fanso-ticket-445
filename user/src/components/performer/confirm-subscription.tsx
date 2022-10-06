@@ -1,13 +1,15 @@
 /* eslint-disable no-nested-ternary */
-import { PureComponent } from 'react';
-import {
-  Button, Avatar
-} from 'antd';
-import { IPerformer } from 'src/interfaces';
 import {
   CheckSquareOutlined
 } from '@ant-design/icons';
+import {
+  Avatar,
+  Button
+} from 'antd';
+import { PureComponent } from 'react';
 import { TickIcon } from 'src/icons';
+import { IPerformer } from 'src/interfaces';
+
 import style from './performer.less';
 
 interface IProps {

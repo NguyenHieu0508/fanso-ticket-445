@@ -1,15 +1,15 @@
-import { PureComponent } from 'react';
-import { Layout, Button, Result } from 'antd';
-import { HomeIcon } from 'src/icons';
 import { HistoryOutlined } from '@ant-design/icons';
-import { connect } from 'react-redux';
-import Head from 'next/head';
 import { clearCart } from '@redux/cart/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
-import { IUser, IUIConfig } from 'src/interfaces';
+import { Button, Layout, Result } from 'antd';
+import Head from 'next/head';
 import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { HomeIcon } from 'src/icons';
+import { IUIConfig, IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;

@@ -1,20 +1,20 @@
-import { PureComponent, createRef } from 'react';
+import { CameraOutlined, FileAddOutlined } from '@ant-design/icons';
+import { getGlobalConfig } from '@services/config';
 import {
+  Button,
+  Col,
   Form,
   Input,
   InputNumber,
-  Select,
-  Upload,
-  Button,
   message,
   Progress,
   Row,
-  Col
+  Select,
+  Upload
 } from 'antd';
-import { IProduct } from 'src/interfaces';
-import { FileAddOutlined, CameraOutlined } from '@ant-design/icons';
 import { FormInstance } from 'antd/lib/form';
-import { getGlobalConfig } from '@services/config';
+import { createRef, PureComponent } from 'react';
+import { IProduct } from 'src/interfaces';
 
 interface IProps {
   product?: IProduct;

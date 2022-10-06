@@ -4,10 +4,12 @@ interface IProps {
   redirectUrl: string;
 }
 
-const PaymentIframeForm = ({ redirectUrl } : IProps) => (
-  <div className="payment-iframe-form">
-    <iframe title="Payment check out" src={redirectUrl} />
-  </div>
-);
+function PaymentIframeForm({ redirectUrl } : IProps) {
+  return (
+    <div className="payment-iframe-form">
+      <iframe title="Payment check out" src={redirectUrl} />
+    </div>
+  );
+}
 
 export default PaymentIframeForm;

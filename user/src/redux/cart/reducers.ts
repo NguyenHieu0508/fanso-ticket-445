@@ -1,8 +1,10 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
 import { IProduct } from 'src/interfaces/product';
+
 import {
-  addCart, removeCart, updateItemCart, clearCart
+  addCart, clearCart,
+  removeCart, updateItemCart
 } from './actions';
 
 const initialState = {

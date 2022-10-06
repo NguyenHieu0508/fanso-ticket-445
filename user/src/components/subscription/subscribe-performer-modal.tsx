@@ -1,15 +1,16 @@
+import { CheckSquareOutlined } from '@ant-design/icons';
 import { IPerformer } from '@interfaces/performer';
 import { getResponseError } from '@lib/utils';
+import { hideSubscribePerformerModal } from '@redux/subscription/actions';
+import { paymentService } from '@services/payment.service';
 import { performerService } from '@services/performer.service';
 import {
-  Avatar, message, Modal, Spin, Button
+  Avatar, Button,
+  message, Modal, Spin
 } from 'antd';
+import Router from 'next/router';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import Router from 'next/router';
-import { paymentService } from '@services/payment.service';
-import { hideSubscribePerformerModal } from '@redux/subscription/actions';
-import { CheckSquareOutlined } from '@ant-design/icons';
 import { TickIcon } from 'src/icons';
 
 type Props = {

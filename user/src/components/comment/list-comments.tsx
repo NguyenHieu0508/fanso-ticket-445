@@ -1,6 +1,6 @@
-import { PureComponent } from 'react';
-import { Spin } from 'antd';
 import CommentItem from '@components/comment/comment-item';
+import { Spin } from 'antd';
+import { PureComponent } from 'react';
 import { IComment, IUser } from 'src/interfaces/index';
 
 interface IProps {

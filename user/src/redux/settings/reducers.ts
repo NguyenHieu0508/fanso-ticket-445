@@ -1,5 +1,6 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
+
 import { updateSettings } from './actions';
 
 // TODO -

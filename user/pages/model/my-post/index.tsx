@@ -1,15 +1,16 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import {
-  message, Layout
-} from 'antd';
-import { feedService } from '@services/index';
+import { PlusCircleOutlined } from '@ant-design/icons';
 import { SearchFilter } from '@components/common/search-filter';
+import FeedList from '@components/post/table-list';
+import { feedService } from '@services/index';
+import {
+  Layout,
+  message
+} from 'antd';
+import Head from 'next/head';
 import Link from 'next/link';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces/index';
-import FeedList from '@components/post/table-list';
-import { PlusCircleOutlined } from '@ant-design/icons';
 
 interface IProps {
   ui: IUIConfig;

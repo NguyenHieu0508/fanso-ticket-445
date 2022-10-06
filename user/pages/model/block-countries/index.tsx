@@ -27,7 +27,7 @@ class BlockCountries extends PureComponent<IProps> {
   static authenticate = true;
 
   static onlyPerformer = true;
-  
+
   state = {
     submiting: false
   };

@@ -1,7 +1,7 @@
-import { PureComponent } from 'react';
 import {
-  Form, InputNumber, Button, Row, Col, Switch
+  Button, Col, Form, InputNumber, Row, Switch
 } from 'antd';
+import { PureComponent } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 const layout = {
@@ -26,7 +26,7 @@ interface IProps {
 export class PerformerSubscriptionForm extends PureComponent<IProps> {
   state = {
     isFreeSubscription: false
-  }
+  };
 
   componentDidMount() {
     const { user } = this.props;

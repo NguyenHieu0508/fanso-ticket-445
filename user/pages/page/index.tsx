@@ -1,12 +1,12 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import { Layout } from 'antd';
 import { ReadOutlined } from '@ant-design/icons';
-import { postService } from '@services/post.service';
-import { connect } from 'react-redux';
-import Router from 'next/router';
-import { IPostResponse } from '@interfaces/post';
 import PageHeading from '@components/common/page-heading';
+import { IPostResponse } from '@interfaces/post';
+import { postService } from '@services/post.service';
+import { Layout } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 
 interface IProps {
   ui: any;

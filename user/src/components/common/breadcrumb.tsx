@@ -1,7 +1,7 @@
-import { PureComponent } from 'react';
-import { Breadcrumb } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
+import { Breadcrumb } from 'antd';
 import Link from 'next/link';
+import { PureComponent } from 'react';
 
 interface IBreadcrum {
   title: string;

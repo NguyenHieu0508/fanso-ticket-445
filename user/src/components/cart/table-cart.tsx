@@ -1,9 +1,10 @@
-import { PureComponent } from 'react';
-import {
-  Table, Button, Tag, InputNumber, message
-} from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { ImageProduct } from '@components/product/image-product';
+import {
+  Button, InputNumber, message,
+  Table, Tag
+} from 'antd';
+import { PureComponent } from 'react';
 import { IProduct } from 'src/interfaces';
 
 interface IProps {

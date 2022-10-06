@@ -1,7 +1,7 @@
-import React from 'react';
 import { SizeType } from 'antd/lib/config-provider/SizeContext';
-import RcTabs, { TabsProps as RcTabsProps } from 'rc-tabs';
 import classnames from 'classnames';
+import RcTabs, { TabsProps as RcTabsProps } from 'rc-tabs';
+import React from 'react';
 
 export interface TabsProps extends RcTabsProps {
   animated?: any;
@@ -10,7 +10,7 @@ export interface TabsProps extends RcTabsProps {
 
 export const { TabPane } = RcTabs;
 
-const Tabs = ({
+function Tabs({
   prefixCls = 'ant-tabs',
   size = 'large',
   animated = {
@@ -20,7 +20,7 @@ const Tabs = ({
   defaultActiveKey,
   className,
   ...props
-}: TabsProps) => {
+}: TabsProps) {
   const [activeKey, setActiveKey] = React.useState(defaultActiveKey);
   const onTabClick = (key) => {
     setActiveKey(key);
@@ -42,6 +42,6 @@ const Tabs = ({
       {...props}
     />
   );
-};
+}
 
 export default Object.assign(Tabs, { TabPane });

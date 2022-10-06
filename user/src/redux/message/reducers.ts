@@ -1,26 +1,27 @@
-import { merge, uniq } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge, uniq } from 'lodash';
 import { IReduxAction } from 'src/interfaces';
+
 import {
-  getConversations,
-  getConversationsSuccess,
-  getConversationsFail,
-  searchConversations,
-  searchConversationsSuccess,
-  searchConversationsFail,
-  setActiveConversationSuccess,
-  fetchingMessage,
-  loadMessagesSuccess,
-  sendMessage,
-  sendMessageSuccess,
-  sendMessageFail,
-  getConversationDetailSuccess,
-  receiveMessageSuccess,
-  readMessages,
-  sentFileSuccess,
-  loadMoreMessagesSuccess,
   deactiveConversation,
-  resetMessageState
+  fetchingMessage,
+  getConversationDetailSuccess,
+  getConversations,
+  getConversationsFail,
+  getConversationsSuccess,
+  loadMessagesSuccess,
+  loadMoreMessagesSuccess,
+  readMessages,
+  receiveMessageSuccess,
+  resetMessageState,
+  searchConversations,
+  searchConversationsFail,
+  searchConversationsSuccess,
+  sendMessage,
+  sendMessageFail,
+  sendMessageSuccess,
+  sentFileSuccess,
+  setActiveConversationSuccess
 } from './actions';
 
 const initialConversationState = {

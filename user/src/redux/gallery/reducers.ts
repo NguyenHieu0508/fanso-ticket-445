@@ -1,9 +1,10 @@
 import { createReducers } from '@lib/redux';
 import { merge } from 'lodash';
+
 import {
-  getGalleries, getGalleriesSuccess, getGalleriesFail,
-  moreGalleries, moreGalleriesFail, moreGalleriesSuccess,
-  getRelatedGalleries, getRelatedGalleriesFail, getRelatedGalleriesSuccess
+  getGalleries, getGalleriesFail,
+  getGalleriesSuccess, getRelatedGalleries, getRelatedGalleriesFail, getRelatedGalleriesSuccess,
+  moreGalleries, moreGalleriesFail, moreGalleriesSuccess
 } from './actions';
 
 const initialState = {

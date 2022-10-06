@@ -1,9 +1,10 @@
 /* eslint-disable no-nested-ternary */
-import { PureComponent } from 'react';
 import {
-  DeleteOutlined, PictureOutlined, FileDoneOutlined
+  DeleteOutlined, FileDoneOutlined,
+  PictureOutlined
 } from '@ant-design/icons';
 import { Progress } from 'antd';
+import { PureComponent } from 'react';
 
 interface IProps {
   remove: Function;

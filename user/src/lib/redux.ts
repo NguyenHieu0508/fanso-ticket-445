@@ -1,15 +1,16 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable func-names */
 import {
-  reduce, isArray, isEmpty, flatten
+  flatten,
+  isArray, isEmpty, reduce
 } from 'lodash';
-import { createSelector } from 'reselect';
-import { takeLatest, delay } from 'redux-saga/effects';
 import {
+  Action,
   createAction as ReduxCreateAction,
-  handleActions as handleReduxActions,
-  Action
+  handleActions as handleReduxActions
 } from 'redux-actions';
+import { delay, takeLatest } from 'redux-saga/effects';
+import { createSelector } from 'reselect';
 
 export type ActionFunction1<T1, R> = (t1?: T1) => R;
 
@@ -147,10 +148,10 @@ export {
   createAction,
   createAsyncAction,
   createAsyncActions,
-  createSelectorsA,
-  handleActions,
+  createJSSelectors,
   createReducers,
-  createSelectors,
   createSelector,
-  createJSSelectors
+  createSelectors,
+  createSelectorsA,
+  handleActions
 };

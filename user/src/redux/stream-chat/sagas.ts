@@ -1,23 +1,24 @@
 /* eslint-disable no-console */
-import { flatten } from 'lodash';
-import { put, select } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { messageService } from '@services/message.service';
-import { IReduxAction } from 'src/interfaces';
 import { message } from 'antd';
+import { flatten } from 'lodash';
+import { put, select } from 'redux-saga/effects';
+import { IReduxAction } from 'src/interfaces';
+
 import {
+  deleteMessage,
+  deleteMessageFail,
+  deleteMessageSuccess,
+  fetchingStreamMessage,
   getStreamConversation,
   getStreamConversationSuccess,
-  fetchingStreamMessage,
   loadMoreStreamMessages,
   loadMoreStreamMessagesSuccess,
   loadStreamMessages,
   loadStreamMessagesSuccess,
   sendStreamMessage,
-  sendStreamMessageSuccess,
-  deleteMessage,
-  deleteMessageSuccess,
-  deleteMessageFail
+  sendStreamMessageSuccess
 } from './actions';
 
 const streamMessageSagas = [

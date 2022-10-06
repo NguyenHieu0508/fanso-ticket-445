@@ -1,12 +1,14 @@
-import { flatten } from 'lodash';
-import { put } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { commentService } from '@services/index';
-import { IReduxAction } from 'src/interfaces';
 import { message } from 'antd';
+import { flatten } from 'lodash';
+import { put } from 'redux-saga/effects';
+import { IReduxAction } from 'src/interfaces';
+
 import {
-  getComments, getCommentsSuccess, moreCommentSuccess, moreComment, getCommentsFail, moreCommentFail,
-  createComment, createCommentSuccess, createCommentFail, deleteComment, deleteCommentFail, deleteCommentSuccess
+  createComment, createCommentFail, createCommentSuccess, deleteComment, deleteCommentFail, deleteCommentSuccess,
+  getComments, getCommentsFail, getCommentsSuccess, moreComment, moreCommentFail,
+  moreCommentSuccess
 } from './actions';
 
 const commentSagas = [

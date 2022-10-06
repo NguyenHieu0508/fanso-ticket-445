@@ -1,7 +1,9 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
+
 import {
-  getList, getListFail, getListSuccess, getProfile, getProfileSuccess, getProfileFail
+  getList, getListFail, getListSuccess, getProfile, getProfileFail,
+  getProfileSuccess
 } from './actions';
 
 const initialState = {

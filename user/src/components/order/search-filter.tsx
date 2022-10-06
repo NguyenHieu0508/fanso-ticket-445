@@ -1,7 +1,8 @@
-import { PureComponent } from 'react';
 import {
-  Row, Col, Select, DatePicker
+  Col, DatePicker,
+  Row, Select
 } from 'antd';
+import { PureComponent } from 'react';
 
 const { RangePicker } = DatePicker;
 

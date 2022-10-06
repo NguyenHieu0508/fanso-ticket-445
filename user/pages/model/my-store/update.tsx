@@ -1,14 +1,14 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import { message, Spin, Layout } from 'antd';
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { productService } from '@services/product.service';
-import { IProduct, IUIConfig } from 'src/interfaces';
 import { FormProduct } from '@components/product/form-product';
-import Router from 'next/router';
-import { connect } from 'react-redux';
 import { getResponseError } from '@lib/utils';
+import { productService } from '@services/product.service';
+import { Layout, message, Spin } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IProduct, IUIConfig } from 'src/interfaces';
 
 interface IProps {
   id: string;
@@ -40,9 +40,9 @@ class ProductUpdate extends PureComponent<IProps> {
     image: File;
     digitalFile: File;
   } = {
-    image: null,
-    digitalFile: null
-  };
+      image: null,
+      digitalFile: null
+    };
 
   async componentDidMount() {
     try {

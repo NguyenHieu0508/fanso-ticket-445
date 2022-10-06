@@ -1,6 +1,6 @@
-import { PureComponent } from 'react';
-import { Button } from 'antd';
 import { IGallery } from '@interfaces/index';
+import { Button } from 'antd';
+import { PureComponent } from 'react';
 
 interface IProps {
   submiting: boolean;

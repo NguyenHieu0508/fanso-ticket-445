@@ -1,15 +1,15 @@
 /* eslint-disable no-param-reassign */
-import { PureComponent } from 'react';
-import { Layout, message } from 'antd';
-import Head from 'next/head';
 import { HistoryOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { paymentService } from 'src/services';
-import { IUIConfig } from 'src/interfaces';
 import { SearchFilter } from '@components/common/search-filter';
 import PaymentTableList from '@components/payment/table-list';
 import { getResponseError } from '@lib/utils';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
+import { IUIConfig } from 'src/interfaces';
+import { paymentService } from 'src/services';
 
 interface IProps {
   ui: IUIConfig;

@@ -3,12 +3,12 @@ import PageHeading from '@components/common/page-heading';
 import { FormUploadVideo } from '@components/video/form-upload';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
-import { Layout,message } from 'antd';
+import { Layout, message } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings,IUIConfig } from 'src/interfaces';
+import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
 
 interface IProps {
   ui: IUIConfig;

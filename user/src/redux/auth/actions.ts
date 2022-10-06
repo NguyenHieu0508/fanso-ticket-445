@@ -1,4 +1,4 @@
-import { createAsyncAction, createAction } from '@lib/redux';
+import { createAction, createAsyncAction } from '@lib/redux';
 
 export const { login, loginSuccess, loginFail } = createAsyncAction(
   'login',

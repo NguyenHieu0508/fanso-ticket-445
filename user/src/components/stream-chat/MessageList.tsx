@@ -1,18 +1,20 @@
-import { PureComponent, createRef } from 'react';
-import { Spin } from 'antd';
-import { connect } from 'react-redux';
-import moment from 'moment';
+import '@components/messages/MessageList.less';
+
 import {
-  loadMoreStreamMessages,
-  receiveStreamMessageSuccess,
   deleteMessage,
-  deleteMessageSuccess
+  deleteMessageSuccess,
+  loadMoreStreamMessages,
+  receiveStreamMessageSuccess
 } from '@redux/stream-chat/actions';
-import { Event } from 'src/socket';
+import { Spin } from 'antd';
+import moment from 'moment';
+import { createRef, PureComponent } from 'react';
+import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces';
+import { Event } from 'src/socket';
+
 import StreamChatCompose from './Compose';
 import Message from './Message';
-import '@components/messages/MessageList.less';
 
 interface IProps {
   sendMessage: any;
@@ -158,7 +160,7 @@ class MessageList extends PureComponent<IProps> {
         ele.scrollTo({ top: ele.scrollHeight, behavior: 'smooth' });
       }, 100);
     }
-  }
+  };
 
   render() {
     const { conversation } = this.props;

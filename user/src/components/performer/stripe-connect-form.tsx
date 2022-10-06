@@ -1,7 +1,7 @@
-import { PureComponent } from 'react';
 import {
   Button
 } from 'antd';
+import { PureComponent } from 'react';
 
 interface IProps {
   loading: boolean;

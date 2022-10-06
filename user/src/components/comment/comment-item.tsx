@@ -1,15 +1,16 @@
 /* eslint-disable no-prototype-builtins */
-import { PureComponent } from 'react';
-import { Menu, Dropdown, message } from 'antd';
-import { HeartOutlined, MoreOutlined, CaretUpOutlined } from '@ant-design/icons';
-import { reactionService } from '@services/index';
-import moment from 'moment';
-import { connect } from 'react-redux';
+import { CaretUpOutlined, HeartOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm, ListComments } from '@components/comment';
 import {
-  getComments, moreComment, createComment, deleteComment
+  createComment, deleteComment,
+  getComments, moreComment
 } from '@redux/comment/actions';
-import { IUser, IComment } from 'src/interfaces/index';
+import { reactionService } from '@services/index';
+import { Dropdown, Menu, message } from 'antd';
+import moment from 'moment';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IComment, IUser } from 'src/interfaces/index';
 
 interface IProps {
   item: IComment;
@@ -35,7 +36,7 @@ class CommentItem extends PureComponent<IProps> {
     isReply: false,
     totalReply: 0,
     totalLike: 0
-  }
+  };
 
   componentDidMount() {
     const { item } = this.props;

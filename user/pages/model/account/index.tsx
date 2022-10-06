@@ -53,7 +53,7 @@ class AccountSettings extends PureComponent<IProps> {
     }
     this.setState({ countTime: countTime - 1 });
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
-  }
+  };
 
   onAvatarUploaded(data: any) {
     const { updateCurrentUserAvatar: handleUpdateAvt } = this.props;

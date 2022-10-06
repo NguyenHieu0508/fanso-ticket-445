@@ -1,7 +1,8 @@
-import { PureComponent } from 'react';
 import {
-  Form, Button, Input, Row, Col
+  Button, Col,
+  Form, Input, Row
 } from 'antd';
+import { PureComponent } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 const layout = {

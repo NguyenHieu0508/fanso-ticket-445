@@ -1,17 +1,19 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import {
-  message, Layout
-} from 'antd';
-import { feedService } from '@services/index';
-import { connect } from 'react-redux';
-import {
-  IFeed, IUIConfig, IUser, IError
-} from '@interfaces/index';
-import FeedCard from '@components/post/post-card';
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import Router from 'next/router';
+import FeedCard from '@components/post/post-card';
+import {
+  IError,
+  IFeed, IUIConfig, IUser
+} from '@interfaces/index';
+import { feedService } from '@services/index';
+import {
+  Layout,
+  message
+} from 'antd';
 import Error from 'next/error';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 
 interface IProps {
   error: IError;

@@ -1,7 +1,8 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
 import { IReduxAction } from 'src/interfaces';
-import { showSubscribePerformerModal, hideSubscribePerformerModal } from './actions';
+
+import { hideSubscribePerformerModal, showSubscribePerformerModal } from './actions';
 
 const initialState = {
   showModal: false,

@@ -1,6 +1,6 @@
-import { PureComponent } from 'react';
-import { FileDoneOutlined, DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined, FileDoneOutlined } from '@ant-design/icons';
 import { Progress } from 'antd';
+import { PureComponent } from 'react';
 
 interface IProps {
   remove: Function;

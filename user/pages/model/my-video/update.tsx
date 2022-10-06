@@ -1,15 +1,15 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import { connect } from 'react-redux';
-import { videoService } from '@services/video.service';
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import { FormUploadVideo } from '@components/video/form-upload';
-import { IVideo, IUIConfig, IPerformer } from 'src/interfaces';
-import Router from 'next/router';
-import { Layout, message, Spin } from 'antd';
 import { getResponseError } from '@lib/utils';
+import { videoService } from '@services/video.service';
+import { Layout, message, Spin } from 'antd';
 import moment from 'moment';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IPerformer, IUIConfig, IVideo } from 'src/interfaces';
 
 interface IProps {
   id: string;
@@ -43,10 +43,10 @@ class VideoUpdate extends PureComponent<IProps> {
     teaser: File;
     video: File;
   } = {
-    thumbnail: null,
-    teaser: null,
-    video: null
-  };
+      thumbnail: null,
+      teaser: null,
+      video: null
+    };
 
   async componentDidMount() {
     try {

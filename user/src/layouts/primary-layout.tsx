@@ -1,11 +1,12 @@
-import { PureComponent } from 'react';
-import dynamic from 'next/dynamic';
-import { Layout, BackTop } from 'antd';
-import { connect } from 'react-redux';
-import { Router } from 'next/router';
-import { IUIConfig } from 'src/interfaces/ui-config';
-import { loadUIValue } from '@redux/ui/actions';
 import './primary-layout.module.less';
+
+import { loadUIValue } from '@redux/ui/actions';
+import { BackTop, Layout } from 'antd';
+import dynamic from 'next/dynamic';
+import { Router } from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IUIConfig } from 'src/interfaces/ui-config';
 
 const Header = dynamic(() => import('@components/common/layout/header'));
 const Footer = dynamic(() => import('@components/common/layout/footer'));
@@ -39,25 +40,23 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
     } = this.props;
     const { routerChange } = this.state;
     return (
-      <>
-        <Layout>
-          <div
-            className={ui?.theme === 'dark' ? 'container dark' : 'container'}
-            id="primaryLayout"
+      <Layout>
+        <div
+          className={ui?.theme === 'dark' ? 'container dark' : 'container'}
+          id="primaryLayout"
+        >
+          <Header />
+          <Layout.Content
+            className="content"
+            style={{ position: 'relative' }}
           >
-            <Header />
-            <Layout.Content
-              className="content"
-              style={{ position: 'relative' }}
-            >
-              {routerChange && <Loader />}
-              {children}
-            </Layout.Content>
-            <BackTop className="backTop" />
-            <Footer />
-          </div>
-        </Layout>
-      </>
+            {routerChange && <Loader />}
+            {children}
+          </Layout.Content>
+          <BackTop className="backTop" />
+          <Footer />
+        </div>
+      </Layout>
     );
   }
 }

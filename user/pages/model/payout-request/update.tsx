@@ -1,16 +1,17 @@
-import React from 'react';
-import Head from 'next/head';
-import PayoutRequestForm from '@components/payout-request/form';
-import { message } from 'antd';
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { payoutRequestService } from 'src/services';
-import {
-  ISettings, IUIConfig, PayoutRequestInterface, IUser
-} from 'src/interfaces';
-import nextCookie from 'next-cookies';
+import PayoutRequestForm from '@components/payout-request/form';
+import { message } from 'antd';
+import Head from 'next/head';
 import Router from 'next/router';
+import nextCookie from 'next-cookies';
+import React from 'react';
 import { connect } from 'react-redux';
+import {
+  ISettings, IUIConfig, IUser,
+  PayoutRequestInterface
+} from 'src/interfaces';
+import { payoutRequestService } from 'src/services';
 
 interface Props {
   payout: PayoutRequestInterface;

@@ -1,7 +1,7 @@
-import { PureComponent, createRef } from 'react';
-import { ISettings } from 'src/interfaces';
-import ReCAPTCHA from 'react-google-recaptcha';
 import { utilsService } from '@services/index';
+import { createRef, PureComponent } from 'react';
+import ReCAPTCHA from 'react-google-recaptcha';
+import { ISettings } from 'src/interfaces';
 
 interface IProps {
   settings: ISettings;

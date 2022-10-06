@@ -116,7 +116,7 @@ class ConversationList extends PureComponent<IProps> {
         keyword, limit: 25, offset: conversationPage + 1, type: 'private'
       });
     }
-  }
+  };
 
   setActive = (conversationId: any) => {
     const {

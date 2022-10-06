@@ -17,7 +17,7 @@ interface IProps {
   utils: IUtils;
 }
 
-const Performers = (props: IProps) => {
+function Performers(props: IProps) {
   const [offset, setOffset] = useState(0);
   const limit = 12;
   const [filter, setFilter] = useState({ sortBy: 'live' } as any);
@@ -110,7 +110,7 @@ Performers.noredirect = true;
 
 const mapStates = (state: any) => ({
   ui: { ...state.ui },
-  utils: {...state.utils}
+  utils: { ...state.utils }
 });
 
 export default connect(mapStates)(Performers);

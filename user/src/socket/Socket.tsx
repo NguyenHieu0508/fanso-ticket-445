@@ -1,10 +1,11 @@
-import { Component, Children } from 'react';
-import SocketIO from 'socket.io-client';
 import { authService } from '@services/auth.service';
-import { connect } from 'react-redux';
 import { getGlobalConfig } from '@services/config';
-import { warning, debug } from './utils';
+import { Children, Component } from 'react';
+import { connect } from 'react-redux';
+import SocketIO from 'socket.io-client';
+
 import { SocketContext } from './SocketContext';
+import { debug, warning } from './utils';
 
 interface ISocketProps {
   uri?: string;

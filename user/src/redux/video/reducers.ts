@@ -1,9 +1,11 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
+
 import {
-  getVideos, getVideosFail, getVideosSuccess, moreVideo, moreVideoSuccess, moreVideoFail,
-  getRelated, getRelatedSuccess, getRelatedFail, getVods, getVodsSuccess, getVodsFail,
-  moreVod, moreVodSuccess, moreVodFail
+  getRelated, getRelatedFail, getRelatedSuccess, getVideos, getVideosFail, getVideosSuccess, getVods, getVodsFail,
+  getVodsSuccess, moreVideo, moreVideoFail,
+  moreVideoSuccess, moreVod, moreVodFail,
+  moreVodSuccess
 } from './actions';
 
 const initialState = {

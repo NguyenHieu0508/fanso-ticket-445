@@ -1,4 +1,5 @@
 import { IPostSearch } from 'src/interfaces';
+
 import { APIRequest } from './api-request';
 
 export class PostService extends APIRequest {

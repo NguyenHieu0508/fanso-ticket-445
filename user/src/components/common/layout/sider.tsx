@@ -1,9 +1,11 @@
-import { PureComponent } from 'react';
-import { Layout, Switch } from 'antd';
+import './sider.module.less';
+
 import { BulbOutlined } from '@ant-design/icons';
+import { Layout, Switch } from 'antd';
+import { PureComponent } from 'react';
+
 import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
-import './sider.module.less';
 
 interface ISiderProps {
   collapsed?: boolean;

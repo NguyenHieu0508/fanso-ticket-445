@@ -1,12 +1,13 @@
-import { PureComponent } from 'react';
 import {
-  HeartOutlined, CommentOutlined, LockOutlined, UnlockOutlined,
-  FileImageOutlined, VideoCameraOutlined
+  CommentOutlined, FileImageOutlined, HeartOutlined, LockOutlined, UnlockOutlined,
+  VideoCameraOutlined
 } from '@ant-design/icons';
+import { shortenLargeNumber, videoDuration } from '@lib/index';
 import { Button } from 'antd';
 import Link from 'next/link';
-import { videoDuration, shortenLargeNumber } from '@lib/index';
+import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
+
 import style from './index.less';
 
 interface IProps {

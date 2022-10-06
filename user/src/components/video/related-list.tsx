@@ -1,6 +1,7 @@
+import { Col, Row } from 'antd';
 import { PureComponent } from 'react';
-import { Row, Col } from 'antd';
 import { IVideo } from 'src/interfaces/video';
+
 import { VideoCard } from './video-card';
 
 interface IProps {

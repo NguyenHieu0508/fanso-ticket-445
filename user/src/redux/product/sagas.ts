@@ -1,10 +1,12 @@
-import { flatten } from 'lodash';
-import { put } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { productService } from '@services/index';
+import { flatten } from 'lodash';
+import { put } from 'redux-saga/effects';
 import { IReduxAction } from 'src/interfaces';
+
 import {
-  listProducts, listProductsFail, listProductsSuccess, moreProductFail, moreProductSuccess, moreProduct
+  listProducts, listProductsFail, listProductsSuccess, moreProduct,
+  moreProductFail, moreProductSuccess
 } from './actions';
 
 const productSagas = [

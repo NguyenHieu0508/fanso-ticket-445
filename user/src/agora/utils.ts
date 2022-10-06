@@ -1,8 +1,8 @@
 import AgoraRTC, {
-  MicrophoneAudioTrackInitConfig,
   CameraVideoTrackInitConfig,
-  IMicrophoneAudioTrack,
   ICameraVideoTrack,
+  IMicrophoneAudioTrack,
+  MicrophoneAudioTrackInitConfig,
   UID
 } from 'agora-rtc-sdk-ng';
 

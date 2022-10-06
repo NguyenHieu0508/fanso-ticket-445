@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-bind */
-import { PureComponent } from 'react';
 import { Select } from 'antd';
 import { sortBy } from 'lodash';
+import { PureComponent } from 'react';
 import { IGallery } from 'src/interfaces';
 
 const { Option } = Select;

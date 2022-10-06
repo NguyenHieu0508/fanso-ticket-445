@@ -1,11 +1,13 @@
-import { PureComponent } from 'react';
 import {
-  EyeOutlined, LikeOutlined, HourglassOutlined, LockOutlined, UnlockOutlined, CalendarOutlined
+  CalendarOutlined,
+  EyeOutlined, HourglassOutlined, LikeOutlined, LockOutlined, UnlockOutlined
 } from '@ant-design/icons';
+import { shortenLargeNumber, videoDuration } from '@lib/index';
 import { Tooltip } from 'antd';
 import Link from 'next/link';
-import { videoDuration, shortenLargeNumber } from '@lib/index';
+import { PureComponent } from 'react';
 import { IVideo } from 'src/interfaces';
+
 import style from './video.less';
 
 interface IProps {
@@ -15,7 +17,7 @@ interface IProps {
 export class VideoCard extends PureComponent<IProps> {
   state = {
     isHovered: false
-  }
+  };
 
   render() {
     const { video } = this.props;

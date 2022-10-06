@@ -1,9 +1,10 @@
-import { PureComponent } from 'react';
 import { blockService } from '@services/index';
+import { PureComponent } from 'react';
+
 import BlankLayout from './blank-layout';
-import PrimaryLayout from './primary-layout';
-import MaintenaceLayout from './maintenance-layout';
 import GEOLayout from './geoBlocked-layout';
+import MaintenaceLayout from './maintenance-layout';
+import PrimaryLayout from './primary-layout';
 import PublicLayout from './public-layout';
 
 interface DefaultProps {
@@ -23,7 +24,7 @@ const LayoutMap = {
 export default class BaseLayout extends PureComponent<DefaultProps> {
   state = {
     geoBlocked: false
-  }
+  };
 
   componentDidMount() {
     process.env.NODE_ENV === 'production' && document.addEventListener('contextmenu', (event) => event.preventDefault());

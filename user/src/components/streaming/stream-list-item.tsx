@@ -1,9 +1,9 @@
 import { IStream } from '@interfaces/stream';
 import { IUser } from '@interfaces/user';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { message } from 'antd';
 import Router from 'next/router';
 import { useDispatch } from 'react-redux';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 
 type Props = {
   stream: IStream;

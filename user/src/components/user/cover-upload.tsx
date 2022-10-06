@@ -1,8 +1,8 @@
-import { PureComponent } from 'react';
-import { Upload, message } from 'antd';
-import { LoadingOutlined, EditOutlined } from '@ant-design/icons';
-import ImgCrop from 'antd-img-crop';
+import { EditOutlined, LoadingOutlined } from '@ant-design/icons';
 import { getGlobalConfig } from '@services/config';
+import { message, Upload } from 'antd';
+import ImgCrop from 'antd-img-crop';
+import { PureComponent } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();

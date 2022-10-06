@@ -1,8 +1,9 @@
 /* eslint-disable no-nested-ternary */
-import { PureComponent } from 'react';
-import { Button, Form } from 'antd';
-import { IPerformer, IStream } from 'src/interfaces';
 import '../post/index.less';
+
+import { Button, Form } from 'antd';
+import { PureComponent } from 'react';
+import { IPerformer, IStream } from 'src/interfaces';
 
 interface IProps {
   activeStream: IStream;

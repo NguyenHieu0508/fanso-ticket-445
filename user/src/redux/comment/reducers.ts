@@ -1,11 +1,13 @@
-import { merge } from 'lodash';
-import { createReducers } from '@lib/redux';
 import { IReduxAction } from '@interfaces/redux';
+import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
+
 import {
-  getComments, getCommentsSuccess, getCommentsFail,
-  moreComment, moreCommentSuccess, moreCommentFail,
   createComment, createCommentFail, createCommentSuccess,
-  deleteCommentSuccess
+  deleteCommentSuccess,
+  getComments, getCommentsFail,
+  getCommentsSuccess, moreComment, moreCommentFail,
+  moreCommentSuccess
 } from './actions';
 
 const initialState = {

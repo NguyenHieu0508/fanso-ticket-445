@@ -1,7 +1,8 @@
-import {
-  Button, Form, Input, message, Select, Row, Col
-} from 'antd';
 import { ICountry } from '@interfaces/index';
+import {
+  Button, Col,
+  Form, Input, message, Row, Select
+} from 'antd';
 import { useRef, useState } from 'react';
 
 const citystatejson = require('countrycitystatejson');
@@ -18,9 +19,9 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-export const ShippingAddressForm = ({
+export function ShippingAddressForm({
   submiting, onFinish, countries, onCancel
-}: IProps) => {
+}: IProps) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
   const formRef = useRef() as any;
@@ -233,4 +234,4 @@ export const ShippingAddressForm = ({
       </div>
     </Form>
   );
-};
+}

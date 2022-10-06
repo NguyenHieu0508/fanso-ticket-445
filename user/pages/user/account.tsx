@@ -59,7 +59,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
     }
     this.setState({ countTime: countTime - 1 });
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
-  }
+  };
 
   async handleSwitchToPerformer() {
     const { user, logout: handleLogout } = this.props;

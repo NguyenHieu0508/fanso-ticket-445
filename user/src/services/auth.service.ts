@@ -1,7 +1,8 @@
 import cookie from 'js-cookie';
 import {
-  ILogin, IFanRegister, IForgot, IVerifyEmail
+  IFanRegister, IForgot, ILogin, IVerifyEmail
 } from 'src/interfaces';
+
 import { APIRequest, TOKEN } from './api-request';
 
 export class AuthService extends APIRequest {

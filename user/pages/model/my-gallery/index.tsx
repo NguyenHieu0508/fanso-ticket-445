@@ -1,14 +1,15 @@
-import { PureComponent } from 'react';
-import {
-  Layout, message, Button, Row, Col
-} from 'antd';
-import { PlusOutlined, PictureOutlined } from '@ant-design/icons';
+import { PictureOutlined, PlusOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import Head from 'next/head';
-import { TableListGallery } from '@components/gallery/table-list';
 import { SearchFilter } from '@components/common/search-filter';
-import Link from 'next/link';
+import { TableListGallery } from '@components/gallery/table-list';
 import { galleryService } from '@services/gallery.service';
+import {
+  Button, Col,
+  Layout, message, Row
+} from 'antd';
+import Head from 'next/head';
+import Link from 'next/link';
+import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
 

@@ -1,9 +1,10 @@
 /* eslint-disable react/no-danger */
-import React from 'react';
-import moment from 'moment';
-import { EllipsisOutlined } from '@ant-design/icons';
-import { Menu, Dropdown, Divider } from 'antd';
 import '@components/messages/Message.less';
+
+import { EllipsisOutlined } from '@ant-design/icons';
+import { Divider, Dropdown, Menu } from 'antd';
+import moment from 'moment';
+import React from 'react';
 
 interface IProps {
   data: any;

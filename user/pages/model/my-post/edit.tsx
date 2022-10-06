@@ -1,15 +1,15 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
+import { ArrowLeftOutlined } from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import FeedForm from '@components/post/form';
+import { IFeed, IUIConfig } from '@interfaces/index';
+import { feedService } from '@services/index';
 import {
   Layout
 } from 'antd';
-import { ArrowLeftOutlined } from '@ant-design/icons';
-import PageHeading from '@components/common/page-heading';
-import { feedService } from '@services/index';
-import { connect } from 'react-redux';
-import { IFeed, IUIConfig } from '@interfaces/index';
-import FeedForm from '@components/post/form';
+import Head from 'next/head';
 import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 
 interface IProps {
   ui: IUIConfig;

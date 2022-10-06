@@ -1,10 +1,10 @@
-import { PureComponent } from 'react';
-import { Layout, Result, Button } from 'antd';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import { IUser, IUIConfig } from 'src/interfaces';
 import { HomeOutlined, PhoneOutlined } from '@ant-design/icons';
+import { Button, Layout, Result } from 'antd';
+import Head from 'next/head';
 import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IUIConfig, IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;

@@ -1,19 +1,22 @@
-import { PureComponent } from 'react';
 import {
-  Layout, message, Button, Descriptions, Tag, Spin, Divider, Select, Modal
-} from 'antd';
-import {
-  ShoppingCartOutlined, EditOutlined, PlusOutlined, DeleteOutlined
+  DeleteOutlined,
+  EditOutlined, PlusOutlined, ShoppingCartOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import Head from 'next/head';
+import { ShippingAddressForm } from '@components/product/shipping-address-form';
 import {
-  IOrder, IUIConfig, IAddress, ICountry
+  Button, Descriptions, Divider, Layout, message, Modal,
+  Select, Spin, Tag
+} from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import {
+  IAddress, ICountry,
+  IOrder, IUIConfig
 } from 'src/interfaces';
 import { orderService, shippingAddressService, utilsService } from 'src/services';
-import { connect } from 'react-redux';
-import Router from 'next/router';
-import { ShippingAddressForm } from '@components/product/shipping-address-form';
 
 const { Item } = Descriptions;
 
@@ -80,7 +83,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
       message.error('Can not find order!');
       Router.back();
     }
-  }
+  };
 
   downloadFile = async () => {
     const { order } = this.state;
@@ -90,7 +93,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
     } catch {
       message.error('Error occurred, please try again later');
     }
-  }
+  };
 
   getAddresses = async () => {
     const resp = await shippingAddressService.search({ limit: 10 });
@@ -115,7 +118,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
       message.error(err?.message || 'Error occurred, please try again later!');
       this.setState({ onEditAddress: false });
     }
-  }
+  };
 
   addNewAddress = async (payload: any) => {
     const { countries } = this.props;

@@ -1,10 +1,12 @@
 /* eslint-disable react/destructuring-assignment */
 import {
-  Table, Tag, Tooltip, Button
-} from 'antd';
-import {
-  AudioOutlined, FileImageOutlined, VideoCameraOutlined, DeleteOutlined, EditOutlined
+  AudioOutlined, DeleteOutlined, EditOutlined,
+  FileImageOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
+import {
+  Button,
+  Table, Tag, Tooltip
+} from 'antd';
 import Link from 'next/link';
 import { IFeed } from 'src/interfaces';
 import { formatDate } from 'src/lib';
@@ -18,14 +20,14 @@ interface IProps {
   onDelete: Function;
 }
 
-const FeedList = ({
+function FeedList({
   feeds,
   searching,
   total,
   pageSize,
   onChange,
   onDelete
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'Post Type',
@@ -148,6 +150,6 @@ const FeedList = ({
       onChange={onChange.bind(this)}
     />
   );
-};
+}
 FeedList.defaultProps = {};
 export default FeedList;

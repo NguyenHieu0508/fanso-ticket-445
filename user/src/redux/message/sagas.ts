@@ -1,29 +1,30 @@
-import { flatten } from 'lodash';
-import { put, select } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { messageService } from '@services/message.service';
-import { IReduxAction } from 'src/interfaces';
 import { message } from 'antd';
+import { flatten } from 'lodash';
+import { put, select } from 'redux-saga/effects';
+import { IReduxAction } from 'src/interfaces';
+
 import {
-  getConversations,
-  getConversationsSuccess,
-  getConversationsFail,
-  setActiveConversation,
-  setActiveConversationSuccess,
-  loadMessages,
   fetchingMessage,
+  getConversationDetail,
+  getConversationDetailSuccess,
+  getConversations,
+  getConversationsFail,
+  getConversationsSuccess,
+  loadMessages,
   loadMessagesSuccess,
+  loadMoreMessages,
+  loadMoreMessagesSuccess,
+  readMessages,
+  searchConversations,
+  searchConversationsFail,
+  searchConversationsSuccess,
   sendMessage,
   sendMessageFail,
   sendMessageSuccess,
-  getConversationDetail,
-  getConversationDetailSuccess,
-  readMessages,
-  loadMoreMessages,
-  loadMoreMessagesSuccess,
-  searchConversations,
-  searchConversationsFail,
-  searchConversationsSuccess
+  setActiveConversation,
+  setActiveConversationSuccess
 } from './actions';
 
 const conversationSagas = [

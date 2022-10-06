@@ -37,7 +37,6 @@ class RegisterPerformer extends PureComponent<IProps> {
 
   documentVerificationFile = null;
 
-
   state = {
     isLoading: false
   };

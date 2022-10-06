@@ -1,29 +1,31 @@
-import { flatten, pick } from 'lodash';
-import { put } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
-import Router from 'next/router';
-import { authService, userService } from 'src/services';
-import {
-  ILogin, IFanRegister, IForgot
-} from 'src/interfaces';
 import { message } from 'antd';
+import { flatten, pick } from 'lodash';
+import Router from 'next/router';
+import { put } from 'redux-saga/effects';
+import {
+  IFanRegister, IForgot,
+  ILogin
+} from 'src/interfaces';
+import { authService, userService } from 'src/services';
+
 import { updateCurrentUser } from '../user/actions';
 import {
-  loginSocial,
+  forgot,
+  forgotFail,
+  forgotSuccess,
+  getCurrentUser,
   login,
+  loginFail,
+  loginSocial,
   loginSuccess,
   logout,
-  loginFail,
-  registerFanFail,
   registerFan,
+  registerFanFail,
   registerFanSuccess,
-  registerPerformerFail,
   registerPerformer,
-  registerPerformerSuccess,
-  forgot,
-  forgotSuccess,
-  forgotFail,
-  getCurrentUser
+  registerPerformerFail,
+  registerPerformerSuccess
 } from './actions';
 
 const authSagas = [

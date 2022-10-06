@@ -1,12 +1,13 @@
+import { streamService } from '@services/stream.service';
+import { ILocalTrack, UID } from 'agora-rtc-sdk-ng';
+import { Router } from 'next/router';
 import {
   useContext, useEffect, useRef, useState
 } from 'react';
 import { useAgora } from 'src/agora';
 import { createLocalTracks } from 'src/agora/utils';
 import { SocketContext } from 'src/socket';
-import { streamService } from '@services/stream.service';
-import { UID, ILocalTrack } from 'agora-rtc-sdk-ng';
-import { Router } from 'next/router';
+
 import { PublisherState } from './types';
 
 type Props = {

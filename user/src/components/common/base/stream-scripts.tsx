@@ -1,5 +1,5 @@
-import { PureComponent } from 'react';
 import Head from 'next/head';
+import { PureComponent } from 'react';
 
 export default class LoadScripts extends PureComponent<any> {
   render() {
