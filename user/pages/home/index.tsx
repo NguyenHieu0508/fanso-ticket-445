@@ -59,14 +59,12 @@ class HomePage extends PureComponent<IProps> {
   static noredirect = true;
 
   static async getInitialProps() {
-    const [banners, countries, streams] = await Promise.all([
+    const [banners, streams] = await Promise.all([
       bannerService.search({ limit: 99 }),
-      utilsService.countriesList(),
       streamService.search({ limit: 99 })
     ]);
     return {
       banners: banners?.data?.data || [],
-      countries: countries?.data || [],
       streams: streams?.data?.data || []
     };
   }
@@ -280,7 +278,8 @@ const mapStates = (state: any) => ({
   ui: { ...state.ui },
   user: { ...state.user.current },
   feedState: { ...state.feed.feeds },
-  settings: { ...state.settings }
+  settings: { ...state.settings },
+  countries: state.utils.countries
 });
 
 const mapDispatch = {

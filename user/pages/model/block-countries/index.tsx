@@ -27,16 +27,7 @@ class BlockCountries extends PureComponent<IProps> {
   static authenticate = true;
 
   static onlyPerformer = true;
-
-  static async getInitialProps() {
-    const [countries] = await Promise.all([
-      utilsService.countriesList()
-    ]);
-    return {
-      countries: countries && countries.data ? countries.data : []
-    };
-  }
-
+  
   state = {
     submiting: false
   };
@@ -86,7 +77,8 @@ class BlockCountries extends PureComponent<IProps> {
 
 const mapStates = (state: any) => ({
   currentUser: state.user.current,
-  ui: { ...state.ui }
+  ui: { ...state.ui },
+  countries: state.utils.countries
 });
 const mapDispatch = {
   updateUserSuccess

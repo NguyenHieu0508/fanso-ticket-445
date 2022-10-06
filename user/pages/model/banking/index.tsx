@@ -27,15 +27,6 @@ class BankingSettings extends PureComponent<IProps> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps() {
-    const [countries] = await Promise.all([
-      utilsService.countriesList()
-    ]);
-    return {
-      countries: countries?.data || []
-    };
-  }
-
   state = {
     loading: false,
     submiting: false,
@@ -189,7 +180,8 @@ class BankingSettings extends PureComponent<IProps> {
 const mapStates = (state: any) => ({
   ui: state.ui,
   user: state.user.current,
-  settings: state.settings
+  settings: state.settings,
+  countries: state.utils.countries
 });
 const mapDispatch = { updatePerformer, updateUserSuccess };
 export default connect(mapStates, mapDispatch)(BankingSettings);

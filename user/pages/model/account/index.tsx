@@ -12,7 +12,8 @@ import {
   IBody,
   ICountry,
   IPerformer,
-  IUIConfig
+  IUIConfig,
+  IUtils
 } from 'src/interfaces';
 import {
   updateCurrentUserAvatar,
@@ -29,24 +30,12 @@ interface IProps {
   updateCurrentUserAvatar: Function;
   ui: IUIConfig;
   updateCurrentUserCover: Function;
-  countries: ICountry[];
-  bodyInfo: IBody;
+  utils: IUtils;
 }
 class AccountSettings extends PureComponent<IProps> {
   static authenticate = true;
 
   static onlyPerformer = true;
-
-  static async getInitialProps() {
-    const [countries, bodyInfo] = await Promise.all([
-      utilsService.countriesList(),
-      utilsService.bodyInfo()
-    ]);
-    return {
-      countries: countries?.data || [],
-      bodyInfo: bodyInfo?.data
-    };
-  }
 
   _intervalCountdown: any;
 
@@ -111,7 +100,7 @@ class AccountSettings extends PureComponent<IProps> {
 
   render() {
     const {
-      currentUser, updating, ui, countries, bodyInfo
+      currentUser, updating, ui, utils
     } = this.props;
     const { emailSending, countTime } = this.state;
     const uploadHeaders = {
@@ -151,8 +140,8 @@ class AccountSettings extends PureComponent<IProps> {
                   onCoverUploaded: this.onCoverUploaded.bind(this),
                   videoUploadUrl: performerService.getVideoUploadUrl()
                 }}
-                countries={countries}
-                bodyInfo={bodyInfo}
+                countries={utils.countries}
+                bodyInfo={utils.bodyInfo}
               />
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>ID Documents</span>} key="verification">
@@ -188,7 +177,8 @@ class AccountSettings extends PureComponent<IProps> {
 const mapStates = (state: any) => ({
   currentUser: state.user.current,
   updating: state.user.updating,
-  ui: { ...state.ui }
+  ui: { ...state.ui },
+  utils: { ...state.utils }
 });
 const mapDispatch = {
   updatePerformer,

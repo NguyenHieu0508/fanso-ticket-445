@@ -37,12 +37,6 @@ class RegisterPerformer extends PureComponent<IProps> {
 
   documentVerificationFile = null;
 
-  static async getInitialProps() {
-    const [countries] = await Promise.all([utilsService.countriesList()]);
-    return {
-      countries: countries?.data || []
-    };
-  }
 
   state = {
     isLoading: false
@@ -409,7 +403,8 @@ class RegisterPerformer extends PureComponent<IProps> {
 const mapStatesToProps = (state: any) => ({
   ui: { ...state.ui },
   settings: { ...state.settings },
-  registerPerformerData: { ...state.auth.registerPerformerData }
+  registerPerformerData: { ...state.auth.registerPerformerData },
+  countries: state.utils.countries
 });
 
 const mapDispatchToProps = { registerPerformer, loginSocial };

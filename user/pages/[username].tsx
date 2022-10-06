@@ -726,15 +726,13 @@ function PerformerProfile({ performer, error }: IProps) {
 PerformerProfile.getInitialProps = async (ctx) => {
   const { query } = ctx;
   try {
-    const [performer, countries] = await Promise.all([
+    const [performer] = await Promise.all([
       performerService.findOne(query.username, {
         Authorization: ctx.token || ''
-      }),
-      utilsService.countriesList()
+      })
     ]);
     return {
-      performer: performer?.data,
-      countries: countries?.data || []
+      performer: performer?.data
     };
   } catch (e) {
     const error = await Promise.resolve(e);
