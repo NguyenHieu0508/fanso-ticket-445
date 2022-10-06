@@ -1,27 +1,30 @@
-import {
-  Layout, Button, message, Spin, Modal, Avatar, Tooltip, Image
-} from 'antd';
-import PageHeading from '@components/common/page-heading';
+import './store.less';
+
 import {
   BookOutlined, DollarOutlined, ShopOutlined
 } from '@ant-design/icons';
-import { TickIcon } from 'src/icons';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import Link from 'next/link';
-import Error from 'next/error';
-import {
-  productService, tokenTransctionService, reactionService, utilsService
-} from '@services/index';
-import { PerformerListProduct } from '@components/product/performer-list-product';
+import PageHeading from '@components/common/page-heading';
 import { PurchaseProductForm } from '@components/product/confirm-purchase';
+import { PerformerListProduct } from '@components/product/performer-list-product';
 import { updateBalance } from '@redux/user/actions';
 import {
-  IProduct, IUser, IUIConfig, IError, ICountry
-} from 'src/interfaces';
+  productService, reactionService, tokenTransctionService, utilsService
+} from '@services/index';
+import {
+  Avatar, Button, Image,
+  Layout, message, Modal, Spin, Tooltip
+} from 'antd';
+import Error from 'next/error';
+import Head from 'next/head';
+import Link from 'next/link';
 import Router from 'next/router';
-import './store.less';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
+import {
+  ICountry,
+  IError, IProduct, IUIConfig, IUser
+} from 'src/interfaces';
 
 interface IProps {
   user: IUser;
@@ -267,7 +270,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
               <div className="o-w-ner">
                 <Link
                   href={{
-                    pathname: '/model/profile',
+                    pathname: '/[username]',
                     query: { username: product?.performer?.username || product?.performer?._id }
                   }}
                   as={`/model/${product?.performer?.username || product?.performer?._id}`}

@@ -102,8 +102,8 @@ class Login extends PureComponent<IProps> {
       handleUpdateUser(user.data);
       user.data.isPerformer
         ? Router.push(
-          { pathname: '/model/profile', query: { username: user.data.username || user.data._id } },
-          `/${user.data.username || user.data._id}`
+          { pathname: '/[username]', query: { username: user?.data?.username || user?.data?._id } },
+          `/${user?.data?.username || user?.data?._id}`
         )
         : Router.push('/home');
     } catch {

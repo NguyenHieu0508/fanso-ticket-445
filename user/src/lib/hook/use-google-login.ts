@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { loadScript } from 'static/lib/load-script';
-import { removeScript } from 'static/lib/remove-script';
+import { loadScript } from 'public/static/lib/load-script';
+import { removeScript } from 'public/static/lib/remove-script';
+import { useEffect, useState } from 'react';
 
 interface IProps {
   clientId: string;
@@ -30,7 +30,7 @@ const useGoogleLogin = ({
       e.preventDefault();
     }
     if (loaded) {
-      const google = (window as any).google;
+      const { google } = window as any;
       google.accounts.id.prompt();
     }
   }
@@ -40,7 +40,7 @@ const useGoogleLogin = ({
       e.preventDefault();
     }
     if (loaded) {
-      const google = (window as any).google;
+      const { google } = window as any;
       google.accounts.id.renderButton(
         document.getElementById('btnLoginWithGoogle'), // Ensure the element exist and it is a div to display correcctly
         { theme: 'outline', size: 'large' } // Customization attributes
@@ -57,10 +57,10 @@ const useGoogleLogin = ({
       'google-login',
       jsSrc,
       () => {
-        const google = (window as any).google;
+        const { google } = window as any;
         google.accounts.id.initialize({
           client_id: clientId,
-          callback: data => {
+          callback: (data) => {
             handleSigninSuccess(data);
           }
         });
@@ -68,7 +68,7 @@ const useGoogleLogin = ({
           setLoaded(true);
         }
       },
-      err => {
+      (err) => {
         onLoadFailure(err);
       }
     );

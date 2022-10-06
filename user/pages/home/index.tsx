@@ -21,11 +21,10 @@ import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import Link from 'next/link';
-import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
-  IBanner, ICountry, IFeed, IPerformer, ISettings, IStream,
+  IBanner, ICountry, IFeed, ISettings, IStream,
   IUIConfig, IUser
 } from 'src/interfaces';
 
@@ -40,7 +39,6 @@ interface IProps {
   ui: IUIConfig;
   settings: ISettings;
   user: IUser;
-  performers: IPerformer[];
   getFeeds: Function;
   moreFeeds: Function;
   feedState: any;
@@ -105,32 +103,6 @@ class HomePage extends PureComponent<IProps> {
     }
   };
 
-  handleClick = (stream: IStream) => {
-    const { user } = this.props;
-    if (!user._id) {
-      message.error('Please log in or register!', 5);
-      Router.push('/');
-      return;
-    }
-    if (user.isPerformer) return;
-    if (!stream?.isSubscribed) {
-      message.error('Please subscribe to join live chat!', 5);
-      Router.push({
-        pathname: '/model/profile',
-        query: {
-          username: stream?.performerInfo?.username || stream?.performerInfo?._id
-        }
-      }, `/${stream?.performerInfo?.username || stream?.performerInfo?._id}`);
-      return;
-    }
-    Router.push({
-      pathname: '/streaming/details',
-      query: {
-        username: stream?.performerInfo?.username || stream?.performerInfo?._id
-      }
-    }, `/streaming/${stream?.performerInfo?.username || stream?.performerInfo?._id}`);
-  };
-
   async onGetFreePerformers() {
     const { isFreeSubscription } = this.state;
     await this.setState({ isFreeSubscription: isFreeSubscription ? '' : true });
@@ -147,11 +119,6 @@ class HomePage extends PureComponent<IProps> {
     } catch (e) {
       message.error('Something went wrong, please try again later');
     }
-  }
-
-  async onFilterFeed(value: string) {
-    await this.setState({ orientation: value, feedPage: 0 });
-    this.getFeeds();
   }
 
   onSearchFeed = debounce(async (e) => {

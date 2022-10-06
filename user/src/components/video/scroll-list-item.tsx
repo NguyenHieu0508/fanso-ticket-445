@@ -1,13 +1,13 @@
-import { PureComponent } from 'react';
-import { Alert, Spin } from 'antd';
-import InfiniteScroll from 'react-infinite-scroll-component';
 import { PerformerListVideo } from '@components/video';
+import { Alert, Spin } from 'antd';
+import { PureComponent } from 'react';
+import InfiniteScroll from 'react-infinite-scroll-component';
 import { IVideo } from 'src/interfaces';
 
 interface IProps {
   items: IVideo[];
   canLoadmore: boolean;
-  loadMore(): Function;
+  loadMore: Function;
   loading: boolean;
   notFoundText?: string;
 }
@@ -22,7 +22,7 @@ export class ScrollListVideo extends PureComponent<IProps> {
         dataLength={items.length}
         hasMore={canLoadmore}
         loader={null}
-        next={loadMore}
+        next={loadMore.bind(this)}
         endMessage={null}
         scrollThreshold={0.9}
       >

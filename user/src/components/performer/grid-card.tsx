@@ -101,7 +101,7 @@ class PerformerGridCard extends PureComponent<IProps> {
         </div>
         <Link
           href={{
-            pathname: '/model/profile',
+            pathname: '/[username]',
             query: { username: performer?.username || performer?._id }
           }}
           as={`/${performer?.username || performer?._id}`}

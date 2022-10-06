@@ -1,28 +1,28 @@
-import App from 'next/app';
-import React from 'react';
-import { Provider } from 'react-redux';
-import nextCookie from 'next-cookies';
-import withReduxSaga from '@redux/withReduxSaga';
-import { Store } from 'redux';
-import BaseLayout from '@layouts/base-layout';
-import {
-  authService, userService, settingService
-} from '@services/index';
-import Router from 'next/router';
-import { NextPageContext } from 'next';
-import { loginSuccess } from '@redux/auth/actions';
-import { updateCurrentUser } from '@redux/user/actions';
-import { updateUIValue } from '@redux/ui/actions';
-import { Socket } from 'src/socket';
-import Head from 'next/head';
-import { SETTING_KEYS } from 'src/constants';
-import { pick } from 'lodash';
-import { updateLiveStreamSettings } from '@redux/streaming/actions';
-import { updateSettings } from '@redux/settings/actions';
 import '../style/index.less';
-import { setGlobalConfig } from '@services/config';
+
+import BaseLayout from '@layouts/base-layout';
+import { loginSuccess } from '@redux/auth/actions';
+import { updateSettings } from '@redux/settings/actions';
 import { wrapper } from '@redux/store';
+import { updateLiveStreamSettings } from '@redux/streaming/actions';
+import { updateUIValue } from '@redux/ui/actions';
+import { updateCurrentUser } from '@redux/user/actions';
+import { updateUtils } from '@redux/utils/actions';
+import { setGlobalConfig } from '@services/config';
+import {
+  authService, settingService, userService,
+  utilsService
+} from '@services/index';
+import { pick } from 'lodash';
+import { NextPageContext } from 'next';
+import App from 'next/app';
+import Head from 'next/head';
+import Router from 'next/router';
+import nextCookie from 'next-cookies';
+import { Store } from 'redux';
 import { END } from 'redux-saga';
+import { SETTING_KEYS } from 'src/constants';
+import { Socket } from 'src/socket';
 
 declare global {
   interface Window {
@@ -53,7 +53,6 @@ async function auth(
   onlyPerformer: boolean
 ) {
   try {
-    const { store } = ctx;
     const state = store.getState();
     const { token } = nextCookie(ctx);
     if (state.auth && state.auth.loggedIn) {
@@ -130,6 +129,15 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
       ])
     )
   );
+
+  store.dispatch(
+    updateUtils({
+      countries: settings.countries,
+      bodyInfo: settings.bodyInfo,
+      languages: settings.languages,
+      phoneCodes: settings.phoneCodes
+    })
+  );
 }
 
 interface AppComponent extends NextPageContext {
@@ -178,10 +186,20 @@ class Application extends App<IApp> {
     // server side to load settings, once time only
     let settings = {};
     if (typeof window === 'undefined') {
-      const [setting] = await Promise.all([
-        settingService.all('all', true)
+      const [setting, countries, bodyInfo, languages, phoneCodes] = await Promise.all([
+        settingService.all('all', true),
+        utilsService.countriesList(),
+        utilsService.bodyInfo(),
+        utilsService.languagesList(),
+        utilsService.phoneCodesList()
       ]);
-      settings = { ...setting.data };
+      settings = {
+        ...setting.data,
+        countries: countries || [],
+        languages: languages || [],
+        phoneCodes: phoneCodes || [],
+        bodyInfo
+      };
       await updateSettingsStore(ctx, settings);
     }
     // Wait for all page actions to dispatch

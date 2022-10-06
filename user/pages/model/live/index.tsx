@@ -1,27 +1,32 @@
 /* eslint-disable dot-notation */
-import React, { PureComponent, createRef, forwardRef } from 'react';
-import Head from 'next/head';
+import './index.less';
+
 import {
-  Row, Col, Button, message, Modal, Layout, Card
-} from 'antd';
-import {
-  ClockCircleOutlined, PlayCircleOutlined, EditOutlined, EyeOutlined
+  ClockCircleOutlined, EditOutlined, EyeOutlined,
+  PlayCircleOutlined
 } from '@ant-design/icons';
+import ChatBox from '@components/stream-chat/chat-box';
+import StreamPriceForm from '@components/streaming/set-price-session';
+import { videoDuration } from '@lib/index';
+import {
+  getStreamConversation, resetAllStreamMessage,
+  resetStreamMessage
+} from '@redux/stream-chat/actions';
+import {
+  Button, Card,
+  Col, Layout, message, Modal, Row
+} from 'antd';
+import dynamic from 'next/dynamic';
+import Head from 'next/head';
+import Router, { Router as RouterEvent } from 'next/router';
+import React, { createRef, forwardRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
-  IPerformer, IUIConfig, IUser, StreamSettings, IStream
+  IPerformer, IStream,
+  IUIConfig, IUser, StreamSettings
 } from 'src/interfaces';
 import { streamService } from 'src/services';
-import StreamPriceForm from '@components/streaming/set-price-session';
-import { SocketContext, Event } from 'src/socket';
-import {
-  getStreamConversation, resetStreamMessage, resetAllStreamMessage
-} from '@redux/stream-chat/actions';
-import ChatBox from '@components/stream-chat/chat-box';
-import Router, { Router as RouterEvent } from 'next/router';
-import { videoDuration } from '@lib/index';
-import dynamic from 'next/dynamic';
-import './index.less';
+import { Event, SocketContext } from 'src/socket';
 
 const AgoraProvider = dynamic(() => import('src/agora/AgoraProvider'), { ssr: false });
 const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false });
@@ -112,7 +117,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
     if (activeConversation?.data?._id && activeConversation.data._id === conversationId) {
       this.setState({ total });
     }
-  }
+  };
 
   onStreamStatusChange = (started: boolean) => {
     if (started) {
@@ -123,17 +128,17 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
       this.streamDurationTimeOut && clearTimeout(this.streamDurationTimeOut);
       this.setDurationStreamTimeOut && clearTimeout(this.setDurationStreamTimeOut);
     }
-  }
+  };
 
   onbeforeunload = () => {
     this.streamDurationTimeOut && clearTimeout(this.streamDurationTimeOut);
     this.setDurationStreamTimeOut && clearTimeout(this.setDurationStreamTimeOut);
     this.leavePublicRoom();
-  }
+  };
 
   async joinPublicRoom(payload: any) {
     const { getStreamConversation: dispatchGetStreamConversation } = this.props;
-    const socket = this.context;
+    const socket = this.context as any;
     try {
       await this.setState({ loading: true });
       const resp = await (await streamService.goLive(payload)).data;
@@ -158,10 +163,10 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
 
   leavePublicRoom() {
     const { activeConversation, resetStreamMessage: reset } = this.props;
-    const socket = this.context;
+    const socket = this.context as any;
     const conversation = { ...activeConversation.data };
     if (socket && conversation && conversation._id) {
-      socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: conversation._id });
+      socket && socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: conversation._id });
       reset();
     }
   }
@@ -224,7 +229,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
                   </span>
                   <span>
                     $
-                    {(user?.balance).toFixed(2)}
+                    {(user?.balance || 0).toFixed(2)}
                   </span>
                   <span>
                     <EyeOutlined />
@@ -249,7 +254,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
                     <Button
                       key="start-btn"
                       className="primary"
-                      onClick={() => Router.push({ pathname: '/model/profile', query: { username: user?.username || user?._id } }, `/${user?.username || user?._id}`)}
+                      onClick={() => Router.push({ pathname: '/[username]', query: { username: user?.username || user?._id } }, `/${user?.username || user?._id}`)}
                       disabled={loading}
                       block
                     >

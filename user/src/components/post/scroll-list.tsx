@@ -1,15 +1,16 @@
-import { PureComponent } from 'react';
-import { Alert, Spin } from 'antd';
-import InfiniteScroll from 'react-infinite-scroll-component';
 import { IFeed } from '@interfaces/index';
-import FeedCard from './post-card';
+import { Alert, Spin } from 'antd';
+import { PureComponent } from 'react';
+import InfiniteScroll from 'react-infinite-scroll-component';
+
 import { FeedGridCard } from './grid-card';
+import FeedCard from './post-card';
 
 interface IProps {
   items: IFeed[];
   canLoadmore: boolean;
-  loadMore(): Function;
-  onDelete(): Function;
+  loadMore: Function;
+  onDelete: Function;
   loading?: boolean;
   isGrid?: boolean;
   notFoundText?: string;
@@ -31,7 +32,7 @@ export default class ScrollListFeed extends PureComponent<IProps> {
         dataLength={items.length}
         hasMore={canLoadmore}
         loader={null}
-        next={loadMore}
+        next={loadMore.bind(this)}
         endMessage={null}
         scrollThreshold={0.8}
       >

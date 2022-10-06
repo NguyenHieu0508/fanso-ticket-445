@@ -1,22 +1,23 @@
 import { merge } from 'lodash';
 import { combineReducers } from 'redux';
 
+import auth from './auth/reducers';
+import cart from './cart/reducers';
+import comment from './comment/reducers';
+import feed from './feed/reducers';
+import gallery from './gallery/reducers';
+import message from './message/reducers';
+import performer from './performer/reducers';
+import product from './product/reducers';
 // load reducer here
 import settings from './settings/reducers';
+import conversation from './stream-chat/reducers';
+import streaming from './streaming/reducers';
+import subscription from './subscription/reducers';
 import ui from './ui/reducers';
 import user from './user/reducers';
-import auth from './auth/reducers';
-import performer from './performer/reducers';
+import utils from './utils/reducers';
 import video from './video/reducers';
-import gallery from './gallery/reducers';
-import product from './product/reducers';
-import comment from './comment/reducers';
-import cart from './cart/reducers';
-import message from './message/reducers';
-import feed from './feed/reducers';
-import streaming from './streaming/reducers';
-import conversation from './stream-chat/reducers';
-import subscription from './subscription/reducers';
 
 const reducers = merge(
   settings,
@@ -33,7 +34,8 @@ const reducers = merge(
   feed,
   streaming,
   conversation,
-  subscription
+  subscription,
+  utils
 );
 
 export default combineReducers(reducers);

@@ -103,7 +103,7 @@ class PerformerCard extends PureComponent<IProps> {
           <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
           <Link
             href={{
-              pathname: '/model/profile',
+              pathname: '/[username]',
               query: { username: performer?.username || performer?._id }
             }}
             as={`/${performer?.username || performer?._id}`}

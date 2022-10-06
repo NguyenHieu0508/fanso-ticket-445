@@ -1,37 +1,41 @@
 /* eslint-disable no-prototype-builtins */
-import { Component } from 'react';
 import {
-  Menu, Dropdown, Divider, message, Modal, Tooltip, Button, Avatar
-} from 'antd';
-import {
-  HeartOutlined, CommentOutlined, BookOutlined, UnlockOutlined,
-  MoreOutlined, DollarOutlined, LockOutlined, FlagOutlined,
-  FileImageOutlined, VideoCameraOutlined
+  BookOutlined, CommentOutlined, DollarOutlined, FileImageOutlined, FlagOutlined,
+  HeartOutlined, LockOutlined, MoreOutlined, UnlockOutlined,
+  VideoCameraOutlined
 } from '@ant-design/icons';
-import { TickIcon } from 'src/icons';
-import Link from 'next/link';
 import { CommentForm, ListComments } from '@components/comment';
-import {
-  getComments, moreComment, createComment, deleteComment
-} from '@redux/comment/actions';
-import { formatDate, videoDuration, shortenLargeNumber } from '@lib/index';
-import {
-  reactionService, feedService, tokenTransctionService, paymentService, reportService
-} from '@services/index';
-import { connect } from 'react-redux';
-import { TipPerformerForm } from '@components/performer/tip-form';
-import ReactMomentCountDown from 'react-moment-countdown';
-import moment from 'moment';
+import Loader from '@components/common/base/loader';
 import { VideoPlayer } from '@components/common/video-player';
 import { ConfirmSubscriptionPerformerForm } from '@components/performer';
+import { TipPerformerForm } from '@components/performer/tip-form';
 import { ReportForm } from '@components/report/report-form';
-import Router from 'next/router';
+import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
+import {
+  createComment, deleteComment,
+  getComments, moreComment
+} from '@redux/comment/actions';
 import { updateBalance } from '@redux/user/actions';
-import Loader from '@components/common/base/loader';
+import {
+  feedService, paymentService, reactionService, reportService,
+  tokenTransctionService
+} from '@services/index';
+import {
+  Avatar,
+  Button, Divider, Dropdown, Menu, message, Modal, Tooltip
+} from 'antd';
+import moment from 'moment';
+import Link from 'next/link';
+import Router from 'next/router';
+import { Component } from 'react';
+import ReactMomentCountDown from 'react-moment-countdown';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
 import { IFeed, ISettings, IUser } from 'src/interfaces';
+
 import { PurchaseFeedForm } from './confirm-purchase';
-import FeedSlider from './post-slider';
 import style from './index.less';
+import FeedSlider from './post-slider';
 
 interface IProps {
   feed: IFeed;
@@ -69,7 +73,7 @@ class FeedCard extends Component<IProps> {
     openSubscriptionModal: false,
     openReportModal: false,
     subscriptionType: ''
-  }
+  };
 
   componentDidMount() {
     const { feed } = this.props;
@@ -113,7 +117,7 @@ class FeedCard extends Component<IProps> {
         username: feed?.performer?.username || feed?.performer?._id
       }
     }, `/streaming/${feed?.performer?.username || feed?.performer?._id}`);
-  }
+  };
 
   handleLike = async () => {
     const { feed } = this.props;
@@ -141,7 +145,7 @@ class FeedCard extends Component<IProps> {
       message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
-  }
+  };
 
   handleBookmark = async () => {
     const { feed, user } = this.props;
@@ -169,7 +173,7 @@ class FeedCard extends Component<IProps> {
       message.error(error.message || 'Error occurred, please try again later');
       this.setState({ requesting: false });
     }
-  }
+  };
 
   handleReport = async (payload: any) => {
     const { feed } = this.props;
@@ -185,7 +189,7 @@ class FeedCard extends Component<IProps> {
     } finally {
       this.setState({ requesting: false, openReportModal: false });
     }
-  }
+  };
 
   onOpenComment = () => {
     const { feed, getComments: handleGetComment } = this.props;
@@ -201,7 +205,7 @@ class FeedCard extends Component<IProps> {
         offset: commentPage
       });
     }
-  }
+  };
 
   copyLink = () => {
     const { feed } = this.props;
@@ -216,7 +220,7 @@ class FeedCard extends Component<IProps> {
     document.execCommand('copy');
     document.body.removeChild(el);
     message.success('Copied to clipboard');
-  }
+  };
 
   moreComment = async () => {
     const { feed, moreComment: handleLoadMore } = this.props;
@@ -229,13 +233,13 @@ class FeedCard extends Component<IProps> {
       offset: (commentPage + 1) * itemPerPage,
       objectId: feed._id
     });
-  }
+  };
 
   deleteComment = (item) => {
     const { deleteComment: handleDelete } = this.props;
     if (!window.confirm('Are you sure to remove this comment?')) return;
     handleDelete(item._id);
-  }
+  };
 
   subscribe = async () => {
     const { feed, user, settings } = this.props;
@@ -268,7 +272,7 @@ class FeedCard extends Component<IProps> {
       message.error(err.message || 'error occurred, please try again later');
       this.setState({ openSubscriptionModal: false, submiting: false });
     }
-  }
+  };
 
   sendTip = async (price) => {
     const { feed, user, updateBalance: handleUpdateBalance } = this.props;
@@ -292,7 +296,7 @@ class FeedCard extends Component<IProps> {
     } finally {
       this.setState({ requesting: false, openTipModal: false });
     }
-  }
+  };
 
   purchaseFeed = async () => {
     const { feed, user, updateBalance: handleUpdateBalance } = this.props;
@@ -313,7 +317,7 @@ class FeedCard extends Component<IProps> {
     } finally {
       this.setState({ requesting: false, openPurchaseModal: false });
     }
-  }
+  };
 
   votePoll = async (poll: any) => {
     const { feed } = this.props;
@@ -338,7 +342,7 @@ class FeedCard extends Component<IProps> {
       message.error(error.message || 'Something went wrong, please try again later');
       this.setState({ requesting: false });
     }
-  }
+  };
 
   render() {
     const {
@@ -411,7 +415,7 @@ class FeedCard extends Component<IProps> {
     return (
       <div className="feed-card">
         <div className="feed-top">
-          <Link href={{ pathname: '/model/profile', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
+          <Link href={{ pathname: '/[username]', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
             <div className="feed-top-left">
               <Avatar alt="per_atv" src={performer?.avatar || '/static/no-avatar.png'} size={40} />
               <div className="feed-name">
@@ -508,7 +512,7 @@ class FeedCard extends Component<IProps> {
                   onMouseLeave={() => this.setState({ isHovered: false })}
                   disabled={user.isPerformer}
                   className="secondary"
-                  onClick={() => Router.push({ pathname: '/model/profile', query: { username: performer?.username || performer?._id } }, `/${performer?.username || performer?._id}`)}
+                  onClick={() => Router.push({ pathname: '/[username]', query: { username: performer?.username || performer?._id } }, `/${performer?.username || performer?._id}`)}
                 >
                   Follow for free
                 </Button>

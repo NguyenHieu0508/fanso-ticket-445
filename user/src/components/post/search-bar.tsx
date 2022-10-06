@@ -85,8 +85,8 @@ export default class SearchFeedBar extends PureComponent<IProps> {
         <div className={style['grid-btns']}>
           <a aria-hidden className={showSearch ? style.active : ''} onClick={() => this.setState({ showSearch: !showSearch, showCalendar: false })}><SearchOutlined /></a>
           <a aria-hidden className={showCalendar ? style.active : ''} onClick={() => this.setState({ showCalendar: !showCalendar, showSearch: false })}><CalendarOutlined /></a>
-          {tab === 'post' && <a aria-hidden className={isGrid ? style.active : ''} onClick={this.handleViewGrid.bind(this, true)}><AppstoreOutlined /></a>}
-          {tab === 'post' && <a aria-hidden className={!isGrid ? style.active : ''} onClick={this.handleViewGrid.bind(this, false)}><MenuOutlined /></a>}
+          {tab === 'post' && <a aria-hidden className={isGrid ? style.active : ''} onClick={() => this.handleViewGrid(true)}><AppstoreOutlined /></a>}
+          {tab === 'post' && <a aria-hidden className={!isGrid ? style.active : ''} onClick={() => this.handleViewGrid(false)}><MenuOutlined /></a>}
         </div>
       </div>
     );

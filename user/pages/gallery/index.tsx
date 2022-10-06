@@ -1,32 +1,36 @@
-import { PureComponent } from 'react';
+import './index.less';
+
 import {
-  Layout, message, Row, Col, Spin, Button, Modal, Tabs, Avatar, Tooltip
-} from 'antd';
-import {
-  EyeOutlined, PictureOutlined, CalendarOutlined, BookOutlined
+  BookOutlined,
+  CalendarOutlined, EyeOutlined, PictureOutlined
 } from '@ant-design/icons';
-import { TickIcon } from 'src/icons';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import {
-  galleryService, paymentService, photoService, tokenTransctionService, reactionService
-} from '@services/index';
+import Loader from '@components/common/base/loader';
+import PageHeading from '@components/common/page-heading';
+import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
+import GalleryCard from '@components/gallery/gallery-card';
+import { ConfirmSubscriptionPerformerForm } from '@components/performer';
+import PhotoPreviewList from '@components/photo/photo-preview-list';
+import { formatDate, shortenLargeNumber } from '@lib/index';
 import { getRelatedGalleries } from '@redux/gallery/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
-  IGallery, IUser, IUIConfig, ISettings
-} from 'src/interfaces';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
-import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
-import GalleryCard from '@components/gallery/gallery-card';
-import Router from 'next/router';
-import Link from 'next/link';
+  galleryService, paymentService, photoService, reactionService,
+  tokenTransctionService
+} from '@services/index';
+import {
+  Avatar, Button, Col, Layout, message, Modal, Row, Spin, Tabs, Tooltip
+} from 'antd';
 import Error from 'next/error';
-import { shortenLargeNumber, formatDate } from '@lib/index';
-import Loader from '@components/common/base/loader';
-import PageHeading from '@components/common/page-heading';
-import PhotoPreviewList from '@components/photo/photo-preview-list';
-import './index.less';
+import Head from 'next/head';
+import Link from 'next/link';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
+import {
+  IGallery, ISettings,
+  IUIConfig, IUser
+} from 'src/interfaces';
 
 interface IProps {
   gallery: IGallery;
@@ -346,7 +350,7 @@ class GalleryViewPage extends PureComponent<IProps> {
             <div className="vid-act">
               <Link
                 href={{
-                  pathname: '/model/profile',
+                  pathname: '/[username]',
                   query: { username: gallery?.performer?.username || gallery?.performer?._id }
                 }}
                 as={`/${gallery?.performer?.username || gallery?.performer?._id}`}

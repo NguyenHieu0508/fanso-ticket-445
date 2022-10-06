@@ -43,7 +43,7 @@
         "./src/*"
       ],
       "static/*": [
-        "./static/*"
+        "public/static/*"
       ]
     },
     "incremental": true

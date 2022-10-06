@@ -1,9 +1,10 @@
-import {
-  Table, Tag, Button, Avatar
-} from 'antd';
-import { ISubscription } from 'src/interfaces';
 import { formatDate, nowIsBefore } from '@lib/date';
+import {
+  Avatar,
+  Button, Table, Tag
+} from 'antd';
 import Link from 'next/link';
+import { ISubscription } from 'src/interfaces';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -15,7 +16,7 @@ interface IProps {
   activeSubscription: Function;
 }
 
-export const TableListSubscription = ({
+export function TableListSubscription({
   dataSource,
   pagination,
   rowKey,
@@ -23,7 +24,7 @@ export const TableListSubscription = ({
   loading,
   cancelSubscription,
   activeSubscription
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'Model',
@@ -32,7 +33,7 @@ export const TableListSubscription = ({
         return (
           <Link
             href={{
-              pathname: '/model/profile',
+              pathname: '/[username]',
               query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
             }}
             as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
@@ -161,4 +162,4 @@ export const TableListSubscription = ({
       />
     </div>
   );
-};
+}

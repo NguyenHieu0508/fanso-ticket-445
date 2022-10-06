@@ -1,42 +1,44 @@
 /* eslint-disable dot-notation */
-import { PureComponent, createRef, forwardRef } from 'react';
-import Head from 'next/head';
-import {
-  Layout, Row, Col, message, Button, Modal, Card
-} from 'antd';
+import '../model/live/index.less';
+
 import { ClockCircleOutlined, EyeOutlined } from '@ant-design/icons';
-import { IResponse } from 'src/services/api-request';
-import {
-  IPerformer,
-  IUser,
-  StreamSettings,
-  IUIConfig,
-  IStream
-} from 'src/interfaces';
-import { connect } from 'react-redux';
-import {
-  streamService,
-  performerService,
-  messageService,
-  tokenTransctionService
-} from 'src/services';
-import { SocketContext, Event } from 'src/socket';
-import nextCookie from 'next-cookies';
-import Router from 'next/router';
+import { TipPerformerForm } from '@components/performer';
 import ChatBox from '@components/stream-chat/chat-box';
-import { updateBalance } from '@redux/user/actions';
+import { SubscriberProps } from '@components/streaming/agora/subscriber';
+import { PurchaseStreamForm } from '@components/streaming/confirm-purchase';
+import { getResponseError, videoDuration } from '@lib/index';
 import {
-  loadStreamMessages,
-  getStreamConversationSuccess,
   getStreamConversation,
+  getStreamConversationSuccess,
+  loadStreamMessages,
   resetStreamMessage
 } from '@redux/stream-chat/actions';
-import { getResponseError, videoDuration } from '@lib/index';
-import { PurchaseStreamForm } from '@components/streaming/confirm-purchase';
-import { TipPerformerForm } from '@components/performer';
+import { updateBalance } from '@redux/user/actions';
+import {
+  Button, Card,
+  Col, Layout, message, Modal, Row
+} from 'antd';
 import dynamic from 'next/dynamic';
-import '../model/live/index.less';
-import { SubscriberProps } from '@components/streaming/agora/subscriber';
+import Head from 'next/head';
+import Router from 'next/router';
+import nextCookie from 'next-cookies';
+import { createRef, forwardRef, PureComponent } from 'react';
+import { connect } from 'react-redux';
+import {
+  IPerformer,
+  IStream,
+  IUIConfig,
+  IUser,
+  StreamSettings
+} from 'src/interfaces';
+import {
+  messageService,
+  performerService,
+  streamService,
+  tokenTransctionService
+} from 'src/services';
+import { IResponse } from 'src/services/api-request';
+import { Event, SocketContext } from 'src/socket';
 
 const AgoraProvider = dynamic(() => import('src/agora/AgoraProvider'), {
   ssr: false
@@ -124,7 +126,7 @@ class LivePage extends PureComponent<IProps> {
       message.error('Please subscribe to join live chat!', 5);
       Router.push(
         {
-          pathname: '/model/profile',
+          pathname: '/[username]',
           query: { username: performer?.username || performer?._id }
         },
         `/${performer?.username || performer?._id}`
@@ -242,7 +244,7 @@ class LivePage extends PureComponent<IProps> {
       stream
     } = this.props;
 
-    const socket = this.context;
+    const socket = this.context as any;
 
     try {
       if (!purchased) {
@@ -274,7 +276,7 @@ class LivePage extends PureComponent<IProps> {
   }
 
   leavePublicRoom() {
-    const socket = this.context;
+    const socket = this.context as any;
     const {
       activeConversation,
       resetStreamMessage: dispatchResetStreamMessage
@@ -302,7 +304,7 @@ class LivePage extends PureComponent<IProps> {
     setTimeout(() => {
       Router.push(
         {
-          pathname: '/model/profile',
+          pathname: '/[username]',
           query: { username: performer?.username || performer?._id }
         },
         `/${performer?.username || performer?._id}`
@@ -425,7 +427,7 @@ class LivePage extends PureComponent<IProps> {
                         className="primary"
                         onClick={() => Router.push(
                           {
-                            pathname: '/model/profile',
+                            pathname: '/[username]',
                             query: {
                               username: performer?.username || performer?._id
                             }

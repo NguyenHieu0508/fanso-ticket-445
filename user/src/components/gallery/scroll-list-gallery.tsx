@@ -1,15 +1,17 @@
-import { PureComponent } from 'react';
-import {
-  Spin, Row, Col, Alert
-} from 'antd';
 import { IGallery } from '@interfaces/gallery';
+import {
+  Alert,
+  Col, Row, Spin
+} from 'antd';
+import { PureComponent } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
+
 import GalleryCard from './gallery-card';
 
 interface IProps {
   items: IGallery[];
   canLoadmore: boolean;
-  loadMore(): Function;
+  loadMore: Function;
   loading: boolean;
   notFoundText?: string;
 }
@@ -25,7 +27,7 @@ export class ScrollListGallery extends PureComponent<IProps> {
           dataLength={items.length}
           hasMore={canLoadmore}
           loader={null}
-          next={loadMore}
+          next={loadMore.bind(this)}
           endMessage={null}
           scrollThreshold={0.9}
         >

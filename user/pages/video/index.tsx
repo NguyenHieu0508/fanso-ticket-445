@@ -1,37 +1,42 @@
 /* eslint-disable no-prototype-builtins */
+import './index.less';
+
 import {
-  Layout, Tabs, message, Button, Spin, Tooltip, Avatar, Modal
-} from 'antd';
-import {
-  BookOutlined, EyeOutlined, HourglassOutlined, LikeOutlined, CommentOutlined,
-  CalendarOutlined, VideoCameraOutlined
+  BookOutlined, CalendarOutlined, CommentOutlined,
+  EyeOutlined, HourglassOutlined, LikeOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-import { TickIcon } from 'src/icons';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import Head from 'next/head';
+import { CommentForm, ListComments } from '@components/comment';
+import Loader from '@components/common/base/loader';
+import PageHeading from '@components/common/page-heading';
+import { VideoPlayer } from '@components/common/video-player';
+import { ConfirmSubscriptionPerformerForm } from '@components/performer';
+import { RelatedListVideo } from '@components/video';
+import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
+import { updateBalance } from '@redux/user/actions';
 import {
-  videoService, reactionService, tokenTransctionService, paymentService
+  paymentService,
+  reactionService, tokenTransctionService, videoService
 } from '@services/index';
 import {
-  getComments, moreComment, createComment, deleteComment
-} from 'src/redux/comment/actions';
-import { updateBalance } from '@redux/user/actions';
-import { getRelated } from 'src/redux/video/actions';
-import { RelatedListVideo } from '@components/video';
-import PageHeading from '@components/common/page-heading';
-import Loader from '@components/common/base/loader';
-import { VideoPlayer } from '@components/common/video-player';
-import { ListComments, CommentForm } from '@components/comment';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
-import { videoDuration, shortenLargeNumber, formatDate } from '@lib/index';
-import {
-  IVideo, IUser, IUIConfig, IPerformer, ISettings
-} from 'src/interfaces';
+  Avatar, Button, Layout, message, Modal,
+  Spin, Tabs, Tooltip
+} from 'antd';
+import Error from 'next/error';
+import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
-import Error from 'next/error';
-import './index.less';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { TickIcon } from 'src/icons';
+import {
+  IPerformer, ISettings,
+  IUIConfig, IUser, IVideo
+} from 'src/interfaces';
+import {
+  createComment, deleteComment,
+  getComments, moreComment
+} from 'src/redux/comment/actions';
+import { getRelated } from 'src/redux/video/actions';
 
 const { TabPane } = Tabs;
 
@@ -386,104 +391,104 @@ class VideoViewPage extends PureComponent<IProps> {
           </div>
           <div className="vid-player">
             {((video.isSale && !isBought) || (!video.isSale && !isSubscribed) || video.isSchedule) && (
-            <div className="vid-group">
-              {video.teaser && video.teaserProcessing && (
-              <div className="vid-processing">
-                <div className="text-center">
-                  <Spin />
-                  <br />
-                  Teaser is currently on processing
-                </div>
-              </div>
-              )}
-              {video.teaser && !video.teaserProcessing && <VideoPlayer {...teaserOptions} />}
-              {!video.teaser && (
-              <div className="video-thumbs">
-                <img alt="thumbnail" src={thumbUrl} />
-              </div>
-              )}
-              <div className="vid-exl-group">
-                {/* eslint-disable-next-line no-nested-ternary */}
-                <h3>{(video.isSale && !isBought && !video.isSchedule) ? 'UNLOCK TO VIEW FULL CONTENT' : (!video.isSale && !isSubscribed && !video.isSchedule) ? 'SUBSCRIBE TO VIEW FULL CONTENT' : 'VIDEO IS UPCOMING'}</h3>
-                <div className="text-center">
-                  {video.isSale && !isBought && (
-                  <Button block className="primary" loading={requesting} disabled={requesting} onClick={this.purchaseVideo.bind(this)}>
-                    PAY $
-                    {video.price.toFixed(2)}
-                    {' '}
-                    TO UNLOCK
-                  </Button>
-                  )}
-                  {!video.isSale && !isSubscribed && (
-                  <div
-                    style={{ padding: '0 10px' }}
-                    className="subscription-btn-grp"
-                  >
-                      {video?.performer?.isFreeSubscription && (
-                      <Button
-                        className="primary"
-                        disabled={!user || !user._id || (submiting && subscriptionType === 'free')}
-                        onClick={() => {
-                          this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
-                        }}
-                      >
-                        SUBSCRIBE FOR FREE FOR
-                        {' '}
-                        {video?.performer?.durationFreeSubscriptionDays || 1}
-                        {' '}
-                        {video?.performer?.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
-                      </Button>
-                      )}
-                      {video?.performer?.monthlyPrice && (
-                      <Button
-                        className="primary"
-                        disabled={!user || !user._id || (submiting && subscriptionType === 'monthly')}
-                        onClick={() => {
-                          this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
-                        }}
-                      >
-                        MONTHLY SUBSCRIPTION FOR $
-                        {(video?.performer?.monthlyPrice || 0).toFixed(2)}
-                      </Button>
-                      )}
-                      {video?.performer.yearlyPrice && (
-                      <Button
-                        className="secondary"
-                        disabled={!user || !user._id || (submiting && subscriptionType === 'yearly')}
-                        onClick={() => {
-                          this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
-                        }}
-                      >
-                        YEARLY SUBSCRIPTON FOR $
-                        {(video?.performer?.yearlyPrice || 0).toFixed(2)}
-                      </Button>
-                      )}
-
+              <div className="vid-group">
+                {video.teaser && video.teaserProcessing && (
+                  <div className="vid-processing">
+                    <div className="text-center">
+                      <Spin />
+                      <br />
+                      Teaser is currently on processing
+                    </div>
                   </div>
+                )}
+                {video.teaser && !video.teaserProcessing && <VideoPlayer {...teaserOptions} />}
+                {!video.teaser && (
+                  <div className="video-thumbs">
+                    <img alt="thumbnail" src={thumbUrl} />
+                  </div>
+                )}
+                <div className="vid-exl-group">
+                  {/* eslint-disable-next-line no-nested-ternary */}
+                  <h3>{(video.isSale && !isBought && !video.isSchedule) ? 'UNLOCK TO VIEW FULL CONTENT' : (!video.isSale && !isSubscribed && !video.isSchedule) ? 'SUBSCRIBE TO VIEW FULL CONTENT' : 'VIDEO IS UPCOMING'}</h3>
+                  <div className="text-center">
+                    {video.isSale && !isBought && (
+                      <Button block className="primary" loading={requesting} disabled={requesting} onClick={this.purchaseVideo.bind(this)}>
+                        PAY $
+                        {video.price.toFixed(2)}
+                        {' '}
+                        TO UNLOCK
+                      </Button>
+                    )}
+                    {!video.isSale && !isSubscribed && (
+                      <div
+                        style={{ padding: '0 10px' }}
+                        className="subscription-btn-grp"
+                      >
+                        {video?.performer?.isFreeSubscription && (
+                          <Button
+                            className="primary"
+                            disabled={!user || !user._id || (submiting && subscriptionType === 'free')}
+                            onClick={() => {
+                              this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
+                            }}
+                          >
+                            SUBSCRIBE FOR FREE FOR
+                            {' '}
+                            {video?.performer?.durationFreeSubscriptionDays || 1}
+                            {' '}
+                            {video?.performer?.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
+                          </Button>
+                        )}
+                        {video?.performer?.monthlyPrice && (
+                          <Button
+                            className="primary"
+                            disabled={!user || !user._id || (submiting && subscriptionType === 'monthly')}
+                            onClick={() => {
+                              this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
+                            }}
+                          >
+                            MONTHLY SUBSCRIPTION FOR $
+                            {(video?.performer?.monthlyPrice || 0).toFixed(2)}
+                          </Button>
+                        )}
+                        {video?.performer.yearlyPrice && (
+                          <Button
+                            className="secondary"
+                            disabled={!user || !user._id || (submiting && subscriptionType === 'yearly')}
+                            onClick={() => {
+                              this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
+                            }}
+                          >
+                            YEARLY SUBSCRIPTON FOR $
+                            {(video?.performer?.yearlyPrice || 0).toFixed(2)}
+                          </Button>
+                        )}
+
+                      </div>
+                    )}
+                  </div>
+                  {video.isSchedule && (
+                    <h4 style={{ marginTop: 15 }}>
+                      Main video will be premiered on
+                      {' '}
+                      {formatDate(video.scheduledAt, 'll')}
+                    </h4>
                   )}
                 </div>
-                {video.isSchedule && (
-                <h4 style={{ marginTop: 15 }}>
-                  Main video will be premiered on
-                  {' '}
-                  {formatDate(video.scheduledAt, 'll')}
-                </h4>
-                )}
               </div>
-            </div>
             )}
             {((!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule)) && (
-            <>
-              {video.processing ? (
-                <div className="vid-processing">
-                  <div className="text-center">
-                    <Spin />
-                    <br />
-                    Video file is currently on processing
+              <>
+                {video.processing ? (
+                  <div className="vid-processing">
+                    <div className="text-center">
+                      <Spin />
+                      <br />
+                      Video file is currently on processing
+                    </div>
                   </div>
-                </div>
-              ) : <VideoPlayer {...videoJsOptions} />}
-            </>
+                ) : <VideoPlayer {...videoJsOptions} />}
+              </>
             )}
           </div>
         </div>
@@ -492,7 +497,7 @@ class VideoViewPage extends PureComponent<IProps> {
             <div className="vid-act">
               <Link
                 href={{
-                  pathname: '/model/profile',
+                  pathname: '/[username]',
                   query: { username: video?.performer?.username || video?.performer?._id }
                 }}
                 as={`/${video?.performer?.username || video?.performer?._id}`}
@@ -550,14 +555,14 @@ class VideoViewPage extends PureComponent<IProps> {
         </div>
         <div className="main-container">
           {video.tags && video.tags.length > 0 && (
-          <div className="vid-tags">
-            {video.tags.map((tag) => (
-              <a color="magenta" key={tag} style={{ marginRight: 5 }}>
-                #
-                {tag || 'tag'}
-              </a>
-            ))}
-          </div>
+            <div className="vid-tags">
+              {video.tags.map((tag) => (
+                <a color="magenta" key={tag} style={{ marginRight: 5 }}>
+                  #
+                  {tag || 'tag'}
+                </a>
+              ))}
+            </div>
           )}
           <Tabs
             defaultActiveKey="description"
@@ -574,7 +579,7 @@ class VideoViewPage extends PureComponent<IProps> {
                   <Link
                     key={per._id}
                     href={{
-                      pathname: '/model/profile',
+                      pathname: '/[username]',
                       query: { username: per?.username || per?._id }
                     }}
                     as={`/${per?.username || per?._id}`}

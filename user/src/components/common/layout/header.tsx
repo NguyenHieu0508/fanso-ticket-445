@@ -17,6 +17,7 @@ import Link from 'next/link';
 import Router, { Router as RouterEvent, withRouter } from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
+import { Socket } from 'socket.io-client';
 import { SubscribePerformerModal } from 'src/components/subscription/subscribe-performer-modal';
 import {
   HomeIcon, LiveIcon, MessageIcon, ModelIcon, PlusIcon, TickIcon, UserIcon, WalletSvg
@@ -25,7 +26,6 @@ import {
   ISettings,
   IUIConfig, IUser, StreamSettings
 } from 'src/interfaces';
-import { updateUIValue } from 'src/redux/ui/actions';
 import {
   authService,
   messageService
@@ -36,14 +36,10 @@ import style from './header.module.less';
 
 interface IProps {
   updateBalance: Function;
-  updateUIValue: Function;
   user: IUser;
   logout: Function;
   router: any;
   ui: IUIConfig;
-  privateRequests: any;
-  addPrivateRequest: Function;
-  accessPrivateRequest: Function;
   settings: StreamSettings;
   config: ISettings;
 }
@@ -72,7 +68,7 @@ class Header extends PureComponent<IProps> {
   componentWillUnmount() {
     RouterEvent.events.off('routeChangeStart', this.handleChangeRoute);
     const token = authService.getToken();
-    const socket = this.context;
+    const socket = this.context as Socket;
     token && socket && socket.emit('auth/logout', { token });
   }
 
@@ -116,8 +112,8 @@ class Header extends PureComponent<IProps> {
   async beforeLogout() {
     const { logout: handleLogout } = this.props;
     const token = authService.getToken();
-    const socket = this.context;
-    token && socket && await socket.emit('auth/logout', {
+    const socket = this.context as Socket;
+    token && socket && socket.emit('auth/logout', {
       token
     });
     handleLogout();
@@ -286,7 +282,7 @@ class Header extends PureComponent<IProps> {
                 </Link>
                 )}
                 <Divider />
-                <Link href={{ pathname: '/model/profile', query: { username: user.username || user._id } }} as={`/${user.username || user._id}`}>
+                <Link href={{ pathname: '/[username]', query: { username: user.username || user._id } }} as={`/${user.username || user._id}`}>
                   <div className={router.asPath === `/${user.username || user._id}` ? 'menu-item active' : 'menu-item'}>
                     <HomeIcon />
                     {' '}
@@ -471,6 +467,6 @@ const mapState = (state: any) => ({
   ...state.streaming
 });
 const mapDispatch = {
-  logout, addPrivateRequest, accessPrivateRequest, updateUIValue, updateBalance
+  logout, addPrivateRequest, accessPrivateRequest, updateBalance
 };
 export default withRouter(connect(mapState, mapDispatch)(Header)) as any;

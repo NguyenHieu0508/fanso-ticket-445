@@ -1,21 +1,21 @@
-import { PureComponent } from 'react';
-import {
-  InputNumber, Button, Avatar
-} from 'antd';
-import { TickIcon } from 'src/icons';
 import { IPerformer } from '@interfaces/index';
-import style from './performer.less';
+import {
+  Avatar,
+  Button, InputNumber
+} from 'antd';
+import { PureComponent } from 'react';
+import { TickIcon } from 'src/icons';
 
 interface IProps {
   performer: IPerformer;
-  onFinish(price: any): Function;
+  onFinish: Function;
   submiting: boolean;
 }
 
 export class TipPerformerForm extends PureComponent<IProps> {
   state = {
     price: 10
-  }
+  };
 
   onChangeValue(price) {
     this.setState({ price });
