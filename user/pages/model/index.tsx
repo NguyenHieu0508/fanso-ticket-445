@@ -6,7 +6,7 @@ import {
   Pagination, Row, Spin
 } from 'antd';
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
 import { IUIConfig } from 'src/interfaces/';
@@ -18,121 +18,110 @@ interface IProps {
   bodyInfo: any;
 }
 
-class Performers extends PureComponent<IProps> {
-  static authenticate = true;
+function Performers(props: IProps) {
+  const [offset, setOffset] = useState(0);
+  const [limit] = useState(12);
+  const [filter, setFilter] = useState({ sortBy: 'live' } as any);
+  const [performers, setPerformers] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [fetching, setFetching] = useState(true);
 
-  static noredirect = true;
-
-  static async getInitialProps() {
-    const [countries, bodyInfo] = await Promise.all([
-      utilsService.countriesList(),
-      utilsService.bodyInfo()
-    ]);
-    return {
-      countries: countries?.data || [],
-      bodyInfo: bodyInfo?.data
-    };
-  }
-
-  state = {
-    offset: 0,
-    limit: 12,
-    filter: {
-      sortBy: 'live'
-    } as any,
-    performers: [],
-    total: 0,
-    fetching: true
-  };
-
-  componentDidMount() {
-    this.getPerformers();
-  }
-
-  async handleFilter(values: any) {
-    const { filter } = this.state;
-    await this.setState({ offset: 0, filter: { ...filter, ...values } });
-    this.getPerformers();
-  }
-
-  async getPerformers() {
-    const {
-      limit, offset, filter
-    } = this.state;
+  const getPerformers = async () => {
     try {
-      await this.setState({ fetching: true });
+      setFetching(true);
       const resp = await performerService.search({
         limit,
         offset: limit * offset,
         ...filter
       });
-      this.setState({ performers: resp.data.data, total: resp.data.total, fetching: false });
+      setPerformers(resp.data.data);
+      setTotal(resp.data.total);
     } catch {
       message.error('Error occurred, please try again later');
-      this.setState({ fetching: false });
+    } finally {
+      setFetching(false);
     }
-  }
-
-  pageChanged = async (page: number) => {
-    await this.setState({ offset: page - 1 });
-    this.getPerformers();
   };
 
-  render() {
-    const {
-      ui, countries, bodyInfo
-    } = this.props;
-    const {
-      limit, offset, performers, fetching, total
-    } = this.state;
+  useEffect(() => {
+    getPerformers();
+  }, []);
 
-    return (
-      <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Models
-          </title>
-        </Head>
-        <div className="main-container">
-          <PageHeading title="Models" icon={<ModelIcon />} />
-          <PerformerAdvancedFilter
-            onSubmit={this.handleFilter.bind(this)}
-            countries={countries}
-            bodyInfo={bodyInfo}
+  const handleFilter = async (values: any) => {
+    await setOffset(0);
+    await setFilter({ ...filter, ...values });
+    getPerformers();
+  };
+
+  const pageChanged = async (page: number) => {
+    await setOffset(page - 1);
+    getPerformers();
+  };
+
+  const {
+    ui, countries, bodyInfo
+  } = props;
+
+  return (
+    <Layout>
+      <Head>
+        <title>
+          {ui && ui.siteName}
+          {' '}
+          | Models
+        </title>
+      </Head>
+      <div className="main-container">
+        <PageHeading title="Models" icon={<ModelIcon />} />
+        <PerformerAdvancedFilter
+          onSubmit={handleFilter}
+          countries={countries}
+          bodyInfo={bodyInfo}
+        />
+        <Row>
+          {performers && performers.length > 0 && performers.map((p) => (
+            <Col xs={12} sm={12} md={8} lg={6} key={p._id}>
+              <PerformerGridCard performer={p} countries={countries} />
+            </Col>
+          ))}
+        </Row>
+        {!total && !fetching && <p className="text-center" style={{ margin: 20 }}>No profile was found</p>}
+        {fetching && (
+          <div className="text-center" style={{ margin: 30 }}>
+            <Spin />
+          </div>
+        )}
+        {total && total > limit ? (
+          <Pagination
+            showQuickJumper
+            defaultCurrent={offset + 1}
+            total={total}
+            pageSize={limit}
+            onChange={pageChanged}
           />
-          <Row>
-            {performers && performers.length > 0 && performers.map((p) => (
-              <Col xs={12} sm={12} md={8} lg={6} key={p._id}>
-                <PerformerGridCard performer={p} countries={countries} />
-              </Col>
-            ))}
-          </Row>
-          {!total && !fetching && <p className="text-center" style={{ margin: 20 }}>No profile was found</p>}
-          {fetching && (
-            <div className="text-center" style={{ margin: 30 }}>
-              <Spin />
-            </div>
-          )}
-          {total && total > limit ? (
-            <Pagination
-              showQuickJumper
-              defaultCurrent={offset + 1}
-              total={total}
-              pageSize={limit}
-              onChange={this.pageChanged}
-            />
-          ) : null}
-        </div>
-      </Layout>
-    );
-  }
+        ) : null}
+      </div>
+    </Layout>
+  );
 }
+
+Performers.authenticate = true;
+
+Performers.noredirect = true;
+
+Performers.getInitialProps = async () => {
+  const [countries, bodyInfo] = await Promise.all([
+    utilsService.countriesList(),
+    utilsService.bodyInfo()
+  ]);
+  return {
+    countries: countries?.data || [],
+    bodyInfo: bodyInfo?.data
+  };
+};
 
 const mapStates = (state: any) => ({
   ui: { ...state.ui }
 });
 
-const mapDispatch = { };
-export default connect(mapStates, mapDispatch)(Performers);
+export default connect(mapStates)(Performers);

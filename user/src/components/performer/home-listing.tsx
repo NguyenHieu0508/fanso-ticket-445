@@ -4,7 +4,6 @@ import { PureComponent } from 'react';
 import { ICountry, IPerformer } from 'src/interfaces';
 
 import PerformerCard from './card';
-import style from './performer.less';
 
 interface IProps {
   performers: IPerformer[];

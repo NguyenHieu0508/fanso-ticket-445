@@ -178,6 +178,7 @@ class Application extends App<IApp> {
     // won't check auth for un-authenticated page such as login, register
     // use static field in the component
     const { noredirect, onlyPerformer, authenticate } = Component as any;
+    console.log(authenticate);
     if (authenticate !== false) {
       await auth(ctx, store, noredirect, onlyPerformer);
     }
