@@ -1,25 +1,26 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { Tabs, message, Layout } from 'antd';
-import {
-  IPerformer,
-  IUIConfig,
-  ICountry,
-  IBody
-} from 'src/interfaces';
-import {
-  updatePerformer,
-  updateCurrentUserAvatar,
-  updateCurrentUserCover
-} from 'src/redux/user/actions';
-import {
-  authService, performerService, utilsService
-} from '@services/index';
 import {
   PerformerAccountForm, PerformerSubscriptionForm, PerformerVerificationForm
 } from '@components/performer';
-import '../../user/index.less';
+import {
+  authService, performerService, utilsService
+} from '@services/index';
+import { Layout, message, Tabs } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import {
+  IBody,
+  ICountry,
+  IPerformer,
+  IUIConfig
+} from 'src/interfaces';
+import {
+  updateCurrentUserAvatar,
+  updateCurrentUserCover,
+  updatePerformer
+} from 'src/redux/user/actions';
+
+import style from './account.module.less';
 
 interface IProps {
   currentUser: IPerformer;
@@ -125,14 +126,14 @@ class AccountSettings extends PureComponent<IProps> {
             | Edit Profile
           </title>
         </Head>
-        <div className="main-container user-account">
+        <div className={`main-container user-account ${style['model-account']}`}>
           {!currentUser.verifiedDocument && (
-          <div className="verify-info">
-            Your ID documents are not verified yet! You could not post any content right now.
-            <p>
-              If you have any question, please contact our administrator to get more information.
-            </p>
-          </div>
+            <div className="verify-info">
+              Your ID documents are not verified yet! You could not post any content right now.
+              <p>
+                If you have any question, please contact our administrator to get more information.
+              </p>
+            </div>
           )}
           <Tabs defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom">
             <Tabs.TabPane tab={<span>Basic Settings</span>} key="basic">

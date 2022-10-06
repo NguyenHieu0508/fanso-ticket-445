@@ -1,10 +1,12 @@
-import { PureComponent } from 'react';
-import {
-  Row, Button,
-  Col, Modal
-} from 'antd';
 import { } from '@ant-design/icons';
-import './index.less';
+import {
+  Button,
+  Col, Modal,
+  Row
+} from 'antd';
+import { PureComponent } from 'react';
+
+import style from './index.less';
 
 interface IProps {
   onAddPollDuration: Function;

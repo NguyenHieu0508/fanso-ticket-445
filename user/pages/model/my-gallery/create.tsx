@@ -1,14 +1,14 @@
-import { PureComponent } from 'react';
-import { Layout, message } from 'antd';
 import { PictureOutlined } from '@ant-design/icons';
-import Head from 'next/head';
-import FormGallery from '@components/gallery/form-gallery';
 import PageHeading from '@components/common/page-heading';
+import FormGallery from '@components/gallery/form-gallery';
+import { getResponseError } from '@lib/utils';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
 import { galleryService } from 'src/services';
-import { getResponseError } from '@lib/utils';
-import Router from 'next/router';
-import { connect } from 'react-redux';
 
 interface IProps {
   ui: IUIConfig;

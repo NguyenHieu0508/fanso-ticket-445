@@ -1,16 +1,16 @@
 import {
-  Form,
+  Alert,
   Button,
+  Form,
   Input,
+  InputNumber,
+  Select,
   Space,
   Statistic,
-  Tag,
-  InputNumber,
-  Alert,
-  Select
+  Tag
 } from 'antd';
-import { PayoutRequestInterface, ISettings } from 'src/interfaces';
 import Router from 'next/router';
+import { ISettings, PayoutRequestInterface } from 'src/interfaces';
 
 interface Props {
   submit: Function;
@@ -24,9 +24,9 @@ interface Props {
   settings: ISettings;
 }
 
-const PayoutRequestForm = ({
+function PayoutRequestForm({
   payout, submit, submiting, statsPayout, settings
-}: Props) => {
+}: Props) {
   const [form] = Form.useForm();
   const {
     requestNote, requestTokens, status, paymentAccountType
@@ -128,7 +128,7 @@ const PayoutRequestForm = ({
       </Form.Item>
     </Form>
   );
-};
+}
 
 PayoutRequestForm.defaultProps = {};
 

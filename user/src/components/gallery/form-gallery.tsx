@@ -1,13 +1,15 @@
 /* eslint-disable react/require-default-props */
-import { useState } from 'react';
-import {
-  Form, Input, Button, Select, Upload, Switch, InputNumber, Divider
-} from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
-import { IGallery } from 'src/interfaces';
-import Router from 'next/router';
 import PhotoUploadList from '@components/file/upload-list';
-import './gallery.less';
+import {
+  Button, Divider,
+  Form, Input, InputNumber, Select, Switch, Upload
+} from 'antd';
+import Router from 'next/router';
+import { useState } from 'react';
+import { IGallery } from 'src/interfaces';
+
+import style from './gallery.less';
 
 interface IProps {
   gallery?: IGallery;
@@ -21,7 +23,7 @@ interface IProps {
 
 const { Dragger } = Upload;
 
-const FormGallery = ({
+function FormGallery({
   onFinish,
   submiting,
   filesList,
@@ -29,7 +31,7 @@ const FormGallery = ({
   removePhoto,
   setCover,
   gallery = null
-}: IProps) => {
+}: IProps) {
   const [form] = Form.useForm();
   const [isSale, setSale] = useState(gallery?.isSale || false);
 
@@ -134,6 +136,6 @@ const FormGallery = ({
       </Form.Item>
     </Form>
   );
-};
+}
 
 export default FormGallery;

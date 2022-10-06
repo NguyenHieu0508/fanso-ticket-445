@@ -1,14 +1,14 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import { connect } from 'react-redux';
-import { message, Layout } from 'antd';
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { videoService } from '@services/video.service';
 import { FormUploadVideo } from '@components/video/form-upload';
-import Router from 'next/router';
-import { IUIConfig, IPerformer, ISettings } from 'src/interfaces';
 import { getResponseError } from '@lib/utils';
+import { videoService } from '@services/video.service';
+import { Layout,message } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IPerformer, ISettings,IUIConfig } from 'src/interfaces';
 
 interface IProps {
   ui: IUIConfig;
@@ -40,10 +40,10 @@ class UploadVideo extends PureComponent<IProps> {
     teaser: File;
     video: File;
   } = {
-    thumbnail: null,
-    teaser: null,
-    video: null
-  };
+      thumbnail: null,
+      teaser: null,
+      video: null
+    };
 
   componentDidMount() {
     const { user, settings } = this.props;

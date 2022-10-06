@@ -1,15 +1,15 @@
-import { PureComponent } from 'react';
-import { Button, message } from 'antd';
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import Router from 'next/router';
-import Head from 'next/head';
-import { connect } from 'react-redux';
-import PayoutRequestList from 'src/components/payout-request/table';
 import { getResponseError } from '@lib/utils';
 import { payoutRequestService } from '@services/index';
+import { Button, message } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import PayoutRequestList from 'src/components/payout-request/table';
 
-interface IProps {}
+interface IProps { }
 
 class PerformerPayoutRequestPage extends PureComponent<IProps> {
   static onlyPerformer = true;

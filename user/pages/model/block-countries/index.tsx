@@ -1,20 +1,20 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { message, Layout } from 'antd';
-import {
-  IPerformer, IUIConfig, ICountry, IBlockCountries
-} from 'src/interfaces';
 import { StopOutlined } from '@ant-design/icons';
-import {
-  blockService, utilsService
-} from '@services/index';
+import PageHeading from '@components/common/page-heading';
 import {
   PerformerBlockCountriesForm
 } from '@components/performer';
 import { updateUserSuccess } from '@redux/user/actions';
-import PageHeading from '@components/common/page-heading';
-import '../../user/index.less';
+import {
+  blockService, utilsService
+} from '@services/index';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import {
+  IBlockCountries,
+  ICountry, IPerformer, IUIConfig
+} from 'src/interfaces';
 
 interface IProps {
   performer: IPerformer;
@@ -39,7 +39,7 @@ class BlockCountries extends PureComponent<IProps> {
 
   state = {
     submiting: false
-  }
+  };
 
   async handleUpdateBlockCountries(data: IBlockCountries) {
     const { performer, updateUserSuccess: onUpdateSuccess } = this.props;

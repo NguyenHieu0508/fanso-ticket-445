@@ -1,16 +1,19 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
+import {
+  FireOutlined,
+  PictureOutlined, VideoCameraOutlined
+} from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import FeedForm from '@components/post/form';
+import { IPerformer, ISettings, IUIConfig } from '@interfaces/index';
 import {
   Layout, message
 } from 'antd';
-import PageHeading from '@components/common/page-heading';
-import { connect } from 'react-redux';
-import { IPerformer, ISettings, IUIConfig } from '@interfaces/index';
-import FeedForm from '@components/post/form';
-import {
-  PictureOutlined, VideoCameraOutlined, FireOutlined
-} from '@ant-design/icons';
+import Head from 'next/head';
 import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+
+import style from './create.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -26,7 +29,7 @@ class CreatePost extends PureComponent<IProps> {
   state = {
     chosenType: false,
     type: ''
-  }
+  };
 
   componentDidMount() {
     const { user, settings } = this.props;
@@ -47,7 +50,7 @@ class CreatePost extends PureComponent<IProps> {
       <Layout>
         <Head>
           <title>
-            { ui?.siteName }
+            {ui?.siteName}
             {' '}
             | New Post
           </title>
@@ -56,16 +59,16 @@ class CreatePost extends PureComponent<IProps> {
           <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} />
           <div>
             {!chosenType ? (
-              <div className="story-switch-type">
-                <div aria-hidden className="type-item left" onClick={() => this.setState({ type: 'photo', chosenType: true })}>
+              <div className={style['story-switch-type']}>
+                <div aria-hidden className={`${style['type-item']} ${style.left}`} onClick={() => this.setState({ type: 'photo', chosenType: true })}>
                   <span><PictureOutlined /></span>
                   <p>Create a Photo post</p>
                 </div>
-                <div aria-hidden className="type-item right" onClick={() => this.setState({ type: 'video', chosenType: true })}>
+                <div aria-hidden className={`${style['type-item']} ${style.right}`} onClick={() => this.setState({ type: 'video', chosenType: true })}>
                   <span><VideoCameraOutlined /></span>
                   <p>Create a Video post</p>
                 </div>
-                <div aria-hidden className="type-item middle" onClick={() => this.setState({ type: 'text', chosenType: true })}>
+                <div aria-hidden className={`${style['type-item']} ${style.middle}`} onClick={() => this.setState({ type: 'text', chosenType: true })}>
                   <span>Aa</span>
                   <p>Create a Text post</p>
                 </div>

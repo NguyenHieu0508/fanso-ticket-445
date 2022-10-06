@@ -12,13 +12,13 @@ interface IProps {
   onChange: Function;
 }
 
-const PayoutRequestList = ({
+function PayoutRequestList({
   payouts,
   searching,
   total,
   pageSize,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -137,6 +137,6 @@ const PayoutRequestList = ({
       onChange={onChange.bind(this)}
     />
   );
-};
+}
 PayoutRequestList.defaultProps = {};
 export default PayoutRequestList;

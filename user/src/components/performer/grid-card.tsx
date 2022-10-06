@@ -52,27 +52,6 @@ class PerformerGridCard extends PureComponent<IProps> {
     }
   };
 
-  handleJoinStream = (e) => {
-    e.preventDefault();
-    const { user, performer } = this.props;
-    if (!user._id) {
-      message.error('Please log in or register!');
-      return;
-    }
-    if (user.isPerformer) return;
-    if (!performer?.isSubscribed) {
-      message.error('Please subscribe to this model!');
-      return;
-    }
-    Router.push({
-      pathname: '/streaming/details',
-      query: {
-        performer: JSON.stringify(performer),
-        username: performer?.username || performer?._id
-      }
-    }, `/streaming/${performer?.username || performer?._id}`);
-  };
-
   render() {
     const { performer, user, countries } = this.props;
     const { isFollowed } = this.state;

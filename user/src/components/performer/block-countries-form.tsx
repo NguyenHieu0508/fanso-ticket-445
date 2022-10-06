@@ -1,8 +1,8 @@
 /* eslint-disable no-template-curly-in-string */
-import { PureComponent } from 'react';
 import {
-  Form, Button, Select
+  Button, Form, Select
 } from 'antd';
+import { PureComponent } from 'react';
 import { IBlockCountries, ICountry } from 'src/interfaces';
 
 const layout = {
@@ -52,14 +52,14 @@ export class PerformerBlockCountriesForm extends PureComponent<IProps> {
             mode="multiple"
           >
             {countries
-                  && countries.length > 0
-                  && countries.map((c) => (
-                    <Option value={c.code} label={c.name} key={c.code}>
-                      <img alt="country_flag" src={c.flag} width="25px" />
-                      {' '}
-                      {c.name}
-                    </Option>
-                  ))}
+              && countries.length > 0
+              && countries.map((c) => (
+                <Option value={c.code} label={c.name} key={c.code}>
+                  <img alt="country_flag" src={c.flag} width="25px" />
+                  {' '}
+                  {c.name}
+                </Option>
+              ))}
           </Select>
         </Form.Item>
         <Form.Item className="text-center">

@@ -1,17 +1,17 @@
-import { PureComponent, createRef } from 'react';
-import Head from 'next/head';
-import {
-  Form, message, Layout, Button, Upload
-} from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { FormInstance } from 'antd/lib/form';
 import VideoUploadList from '@components/file/video-upload-list';
-import { videoService } from '@services/video.service';
-import { connect } from 'react-redux';
-import Router from 'next/router';
-import { IUIConfig, IPerformer, ISettings } from 'src/interfaces';
 import { getGlobalConfig } from '@services/config';
+import { videoService } from '@services/video.service';
+import {
+  Button, Form, Layout, message, Upload
+} from 'antd';
+import { FormInstance } from 'antd/lib/form';
+import Head from 'next/head';
+import Router from 'next/router';
+import { createRef, PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
 
 interface IProps {
   ui: IUIConfig;

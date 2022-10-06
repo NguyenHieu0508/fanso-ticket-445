@@ -1,14 +1,14 @@
-import { PureComponent } from 'react';
-import Head from 'next/head';
-import { message, Layout } from 'antd';
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { productService } from '@services/product.service';
-import Router from 'next/router';
 import { FormProduct } from '@components/product/form-product';
-import { IUIConfig, IPerformer, ISettings } from 'src/interfaces';
-import { connect } from 'react-redux';
 import { getResponseError } from '@lib/utils';
+import { productService } from '@services/product.service';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
 
 interface IFiles {
   fieldname: string;
@@ -35,9 +35,9 @@ class CreateProduct extends PureComponent<IProps> {
     image: File;
     digitalFile: File;
   } = {
-    image: null,
-    digitalFile: null
-  };
+      image: null,
+      digitalFile: null
+    };
 
   componentDidMount() {
     const { user, settings } = this.props;
