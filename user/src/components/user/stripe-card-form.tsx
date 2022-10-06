@@ -1,8 +1,10 @@
-import { PureComponent } from 'react';
 import { CardElement } from '@stripe/react-stripe-js';
 import {
   message
 } from 'antd';
+import { PureComponent } from 'react';
+
+import style from './stripe-card-form.module.less';
 
 interface IProps {
   submit: Function;
@@ -42,7 +44,7 @@ class CardForm extends PureComponent<IProps> {
     return (
       <form onSubmit={this.handleSubmit.bind(this)}>
         <img src="/static/stripe-card.png" width="100%" alt="stripe-ico" />
-        <div className="stripe-card-form">
+        <div className={style['stripe-card-form']}>
           <CardElement
             options={{
               hidePostalCode: true,

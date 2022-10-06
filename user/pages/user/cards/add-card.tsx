@@ -1,21 +1,23 @@
-import { PureComponent } from 'react';
-import {
-  message, Layout
-} from 'antd';
-import PageHeading from '@components/common/page-heading';
 import { CreditCardOutlined } from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import StripeCardForm from '@components/user/stripe-card-form';
+import { getCurrentUser } from '@redux/auth/actions';
+import { paymentService } from '@services/index';
+import { Elements, ElementsConsumer } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+import {
+  Layout,
+  message
+} from 'antd';
 import Head from 'next/head';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
 import {
   ISettings, IUIConfig
 } from 'src/interfaces';
-import { paymentService } from '@services/index';
-import { connect } from 'react-redux';
-import { loadStripe } from '@stripe/stripe-js';
-import { Elements, ElementsConsumer } from '@stripe/react-stripe-js';
-import { getCurrentUser } from '@redux/auth/actions';
-import StripeCardForm from '@components/user/stripe-card-form';
-import Router from 'next/router';
-import './index.less';
+
+import style from './add-card.module.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -60,7 +62,7 @@ class NewCardPage extends PureComponent<IProps> {
         </Head>
         <div className="main-container">
           <PageHeading title="Add new Card" icon={<CreditCardOutlined />} />
-          <div className="card-form">
+          <div className={style['card-form']}>
             <Elements stripe={loadStripe(settings.stripePublishableKey || '')}>
               <ElementsConsumer>
                 {({ stripe, elements }) => (
