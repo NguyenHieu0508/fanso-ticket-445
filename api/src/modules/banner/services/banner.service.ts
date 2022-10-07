@@ -2,7 +2,6 @@ import { Injectable, Inject, HttpException } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { ObjectId } from 'mongodb';
 import {
-  QueueEventService,
   EntityNotFoundException
 } from 'src/kernel';
 import { FileDto } from 'src/modules/file';
@@ -17,14 +16,12 @@ import { BannerModel } from '../models';
 import { BANNER_PROVIDER } from '../providers';
 
 export const BANNER_CHANNEL = 'BANNER_CHANNEL';
-// const FILE_PROCESSED_TOPIC = 'FILE_PROCESSED';
 
 @Injectable()
 export class BannerService {
   constructor(
     @Inject(BANNER_PROVIDER)
     private readonly bannerModel: Model<BannerModel>,
-    private readonly queueEventService: QueueEventService,
     private readonly fileService: FileService
   ) {
   }
@@ -66,7 +63,7 @@ export class BannerService {
     return dto;
   }
 
-  public async updateInfo(
+  public async update(
     id: string | ObjectId,
     payload: BannerUpdatePayload,
     updater?: UserDto

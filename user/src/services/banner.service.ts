@@ -4,7 +4,7 @@ import { APIRequest } from './api-request';
 
 export class BannerService extends APIRequest {
   search(query: IBannerSearch) {
-    return this.get(this.buildUrl('/site-promo/search', query as any));
+    return this.get(this.buildUrl('/banner/search', query as any));
   }
 }
 

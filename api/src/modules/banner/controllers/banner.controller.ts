@@ -12,7 +12,7 @@ import { BannerSearchRequest } from '../payloads';
 import { BannerSearchService } from '../services';
 
 @Injectable()
-@Controller('site-promo')
+@Controller('banner')
 export class BannerController {
   constructor(private readonly bannerSearchService: BannerSearchService) {}
 
