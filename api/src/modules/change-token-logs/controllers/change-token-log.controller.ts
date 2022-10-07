@@ -15,26 +15,26 @@ import {
 } from 'src/kernel';
 import { Roles } from 'src/modules/auth';
 import {
-  ChangeTokenLogsSearchPayload
+  ChangeTokenLogSearchPayload
 } from '../payloads';
 import { ChangeTokenLogService } from '../services/change-token-log.service';
 
 @Injectable()
-@Controller('admin/change-token')
+@Controller('admin/change-token-logs')
 export class ChangeTokenLogsController {
   constructor(
     private readonly changeTokenLogService: ChangeTokenLogService
   ) { }
 
-  @Get('/logs')
+  @Get('/')
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true }))
   async tokenLogs(
-    @Query() req: ChangeTokenLogsSearchPayload
+    @Query() req: ChangeTokenLogSearchPayload
   ): Promise<DataResponse<any>> {
-    const data = await this.changeTokenLogService.tokenChangeLogs(req);
+    const data = await this.changeTokenLogService.getList(req);
     return DataResponse.ok(data);
   }
 }

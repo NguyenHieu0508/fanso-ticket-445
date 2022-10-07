@@ -261,7 +261,7 @@ export class UserService {
     const oldBalance = user.balance;
     // logs change token
     if (oldBalance !== newUser.balance) {
-      await this.changeTokenLogService.changeTokenLog({
+      await this.changeTokenLogService.detail({
         source: CHANGE_TOKEN_LOG_SOURCES.USER,
         sourceId: newUser._id,
         token: newUser.balance - oldBalance

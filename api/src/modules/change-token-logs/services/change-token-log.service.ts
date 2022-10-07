@@ -1,17 +1,17 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { AdminChangeTokenModel } from '../models/admin-change-token-balance-log.model';
-import { ADMIN_CHANGE_TOKEN_BALANCE_LOGS } from '../providers';
-import { ChangeTokenLogsSearchPayload } from '../payloads';
+import { ChangeTokenLogModel } from '../models/change-token-log.model';
+import { CHANGE_TOKEN_LOGS } from '../providers';
+import { ChangeTokenLogSearchPayload } from '../payloads';
 
 @Injectable()
 export class ChangeTokenLogService {
   constructor(
-    @Inject(ADMIN_CHANGE_TOKEN_BALANCE_LOGS)
-    private readonly changeTokenLogModel: Model<AdminChangeTokenModel>
+    @Inject(CHANGE_TOKEN_LOGS)
+    private readonly changeTokenLogModel: Model<ChangeTokenLogModel>
   ) { }
 
-  public async tokenChangeLogs(req: ChangeTokenLogsSearchPayload):Promise<any> {
+  public async getList(req: ChangeTokenLogSearchPayload):Promise<any> {
     const query = {
       source: req.source,
       sourceId: req.sourceId
@@ -27,7 +27,7 @@ export class ChangeTokenLogService {
     return data;
   }
 
-  public async changeTokenLog({ sourceId, source, token }) {
+  public async detail({ sourceId, source, token }) {
     return this.changeTokenLogModel.create({
       source,
       sourceId,

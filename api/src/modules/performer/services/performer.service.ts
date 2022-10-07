@@ -533,7 +533,7 @@ export class PerformerService {
     const oldBalance = performer.balance;
     // logs change token
     if (oldBalance !== newPerformer.balance) {
-      await this.changeTokenLogService.changeTokenLog({
+      await this.changeTokenLogService.detail({
         source: CHANGE_TOKEN_LOG_SOURCES.PERFORMER,
         sourceId: newPerformer._id,
         token: newPerformer.balance - oldBalance

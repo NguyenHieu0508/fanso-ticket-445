@@ -1,15 +1,15 @@
 import { Connection } from 'mongoose';
 import { MONGO_DB_PROVIDER } from 'src/kernel';
 import {
-  AdminChangeTokenBalanceLogSchema
-} from '../schemas/admin-change-token-balance-log.schema';
+  ChangeTokenLogSchema
+} from '../schemas/change-token-log.schema';
 
-export const ADMIN_CHANGE_TOKEN_BALANCE_LOGS = 'ADMIN_CHANGE_TOKEN_BALANCE_LOGS';
+export const CHANGE_TOKEN_LOGS = 'CHANGE_TOKEN_LOGS';
 
 export const changeTokenLogsProviders = [
   {
-    provide: ADMIN_CHANGE_TOKEN_BALANCE_LOGS,
-    useFactory: (connection: Connection) => connection.model('AdminChangeTokenBalanceLogs', AdminChangeTokenBalanceLogSchema),
+    provide: CHANGE_TOKEN_LOGS,
+    useFactory: (connection: Connection) => connection.model('ChangeTokenLogs', ChangeTokenLogSchema),
     inject: [MONGO_DB_PROVIDER]
   }
 ];

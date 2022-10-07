@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 
-export const AdminChangeTokenBalanceLogSchema = new Schema({
+export const ChangeTokenLogSchema = new Schema({
   source: {
     type: String,
     index: true

@@ -1,7 +1,7 @@
 import { ObjectId } from 'mongodb';
 import { Document } from 'mongoose';
 
-export class AdminChangeTokenModel extends Document {
+export class ChangeTokenLogModel extends Document {
   performerId: ObjectId;
 
   token: Number;

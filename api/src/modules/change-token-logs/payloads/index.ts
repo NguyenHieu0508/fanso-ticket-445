@@ -1,1 +1,1 @@
-export * from './change-token-logs.payload';
+export * from './change-token-log.payload';
