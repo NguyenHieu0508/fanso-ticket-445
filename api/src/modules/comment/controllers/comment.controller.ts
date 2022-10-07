@@ -29,7 +29,7 @@ export class CommentController {
     private readonly commentService: CommentService
   ) {}
 
-  @Post()
+  @Post('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true }))
@@ -58,7 +58,7 @@ export class CommentController {
     return DataResponse.ok(comment);
   }
 
-  @Get('/search')
+  @Get('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
   @UsePipes(new ValidationPipe({ transform: true }))

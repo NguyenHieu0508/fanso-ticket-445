@@ -2,23 +2,23 @@ import { APIRequest } from './api-request';
 
 export class CouponService extends APIRequest {
   create(payload: any) {
-    return this.post('/coupons/admin', payload);
+    return this.post('/admin/coupons', payload);
   }
 
   search(query?: { [key: string]: any }) {
-    return this.get(this.buildUrl('/coupons/admin/search', query));
+    return this.get(this.buildUrl('/admin/coupons', query));
   }
 
   findByIdOrCode(id: string) {
-    return this.get(`/coupons/admin/${id}/view`);
+    return this.get(`/admin/coupons/${id}/view`);
   }
 
   update(id: string, payload: any) {
-    return this.put(`/coupons/admin/${id}`, payload);
+    return this.put(`/admin/coupons/${id}`, payload);
   }
 
   delete(id: string) {
-    return this.del(`/coupons/admin/${id}`);
+    return this.del(`/admin/coupons/${id}`);
   }
 }
 

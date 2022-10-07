@@ -4,7 +4,7 @@ import { PaymentModule } from 'src/modules/payment/payment.module';
 import { AuthModule } from '../auth/auth.module';
 import { couponProviders } from './providers';
 import { CouponService, CouponSearchService } from './services';
-import { AdminCouponController } from './controllers/coupon.controller';
+import { AdminCouponController, CouponController } from './controllers';
 import { UpdateCouponUsesListener } from './listeners/coupon-used-listenter';
 import { PerformerModule } from '../performer/performer.module';
 @Module({
@@ -16,7 +16,7 @@ import { PerformerModule } from '../performer/performer.module';
     forwardRef(() => PaymentModule)
   ],
   providers: [...couponProviders, CouponService, CouponSearchService, UpdateCouponUsesListener],
-  controllers: [AdminCouponController],
+  controllers: [AdminCouponController, CouponController],
   exports: [CouponService, CouponSearchService]
 })
 export class CouponModule {}

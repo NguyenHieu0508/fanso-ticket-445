@@ -1,9 +1,7 @@
 import { APIRequest } from './api-request';
 
 export class CommentService extends APIRequest {
-  create(
-    payload: any
-  ) {
+  create(payload: any) {
     return this.post('/comments', payload);
   }
 
@@ -12,9 +10,7 @@ export class CommentService extends APIRequest {
   }
 
   search(query?: { [key: string]: any }) {
-    return this.get(
-      this.buildUrl('/comments/search', query)
-    );
+    return this.get(this.buildUrl('/comments', query));
   }
 
   delete(id: string) {

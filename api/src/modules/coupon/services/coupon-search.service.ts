@@ -12,7 +12,6 @@ export class CouponSearchService {
     private readonly couponModel: Model<CouponModel>
   ) {}
 
-  // TODO - define category DTO
   public async search(
     req: CouponSearchRequestPayload
   ): Promise<PageableData<CouponDto>> {
@@ -46,7 +45,7 @@ export class CouponSearchService {
     ]);
 
     return {
-      data: data.map((item) => new CouponDto(item)), // TODO - define mdoel
+      data: data.map((item) => new CouponDto(item)),
       total
     };
   }

@@ -1,2 +1,2 @@
 export * from './coupon.service';
-export * from './search.service';
+export * from './coupon-search.service';
