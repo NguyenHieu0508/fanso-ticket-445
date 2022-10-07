@@ -11,7 +11,7 @@ import { createRef, PureComponent } from 'react';
 import { IUser } from 'src/interfaces';
 import { ICreateComment } from 'src/interfaces/comment';
 
-import style from './comment.less';
+import style from './comment-form.module.less';
 
 interface IProps {
   objectId: string;
@@ -82,8 +82,8 @@ export class CommentForm extends PureComponent<IProps> {
           content: ''
         }}
       >
-        <div className="comment-form">
-          <div className="cmt-area">
+        <div className={style['comment-form']}>
+          <div className={style['cmt-area']}>
             <Form.Item
               name="content"
             >
@@ -95,7 +95,7 @@ export class CommentForm extends PureComponent<IProps> {
               </div>
             </Popover>
           </div>
-          <Button className={!isReply ? 'submit-btn' : ''} htmlType="submit" disabled={requesting}>
+          <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={requesting}>
             {!isReply ? <SendOutlined /> : 'Reply'}
           </Button>
         </div>

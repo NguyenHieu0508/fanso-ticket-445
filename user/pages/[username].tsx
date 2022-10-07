@@ -4,13 +4,13 @@ import {
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
 import Loader from '@components/common/base/loader';
-import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
+import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import { ConfirmSubscriptionPerformerForm, TipPerformerForm } from '@components/performer';
 import ShareButtons from '@components/performer/share-profile';
 import { PerformerInfo } from '@components/performer/table-info';
 import ScrollListFeed from '@components/post/scroll-list';
 import SearchPostBar from '@components/post/search-bar';
-import { ScrollListProduct } from '@components/product/scroll-list-item';
+import ScrollListProduct from '@components/product/scroll-list-item';
 import ScrollListVideo from '@components/video/scroll-list-item';
 import { shortenLargeNumber } from '@lib/index';
 import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';

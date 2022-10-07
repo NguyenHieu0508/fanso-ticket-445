@@ -34,7 +34,7 @@ import { TickIcon } from 'src/icons';
 import { IFeed, ISettings, IUser } from 'src/interfaces';
 
 import { PurchaseFeedForm } from './confirm-purchase';
-import style from './index.less';
+import style from './post-card.module.less';
 import FeedSlider from './post-slider';
 
 interface IProps {
@@ -406,53 +406,53 @@ class FeedCard extends Component<IProps> {
     );
     const dropdown = (
       <Dropdown overlay={menu}>
-        <a aria-hidden className="dropdown-options" onClick={(e) => e.preventDefault()}>
+        <a aria-hidden className={style['dropdown-options']} onClick={(e) => e.preventDefault()}>
           <MoreOutlined />
         </a>
       </Dropdown>
     );
 
     return (
-      <div className="feed-card">
-        <div className="feed-top">
+      <div className={style['feed-card']}>
+        <div className={style['feed-top']}>
           <Link href={{ pathname: '/[username]', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
-            <div className="feed-top-left">
+            <div className={style['feed-top-left']}>
               <Avatar alt="per_atv" src={performer?.avatar || '/no-avatar.png'} size={40} />
-              <div className="feed-name">
+              <div className={style['feed-name']}>
                 <h4>
                   {performer?.name || 'N/A'}
                   {' '}
                   {performer?.verifiedAccount && <TickIcon />}
                   &nbsp;&nbsp;
-                  {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={this.handleJoinStream} className="live-status">Live</a>}
+                  {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={this.handleJoinStream} className={style['live-status']}>Live</a>}
                 </h4>
                 <h5>
                   @
                   {performer?.username || 'n/a'}
                 </h5>
               </div>
-              {!performer?.isOnline ? <span className="online-status" /> : <span className="online-status active" />}
+              {!performer?.isOnline ? <span className={style['online-status']} /> : <span className={`${style['online-status']} ${style.active}`} />}
             </div>
           </Link>
-          <div className="feed-top-right">
-            <span className="feed-time">{formatDate(feed.updatedAt, 'MMM DD')}</span>
+          <div className={style['feed-top-right']}>
+            <span className={style['feed-time']}>{formatDate(feed.updatedAt, 'MMM DD')}</span>
             {dropdown}
           </div>
         </div>
-        <div className="feed-container">
-          <div className="feed-text">
+        <div className={style['feed-container']}>
+          <div className={style['feed-text']}>
             {feed.text}
             {polls && polls.length > 0 && (
-              <div className="feed-polls">
-                {feed.pollDescription && <h4 className="p-question">{feed.pollDescription}</h4>}
+              <div className={style['feed-polls']}>
+                {feed.pollDescription && <h4 className={style['p-question']}>{feed.pollDescription}</h4>}
                 {polls.map((poll) => (
-                  <div aria-hidden className="p-item" key={poll._id} onClick={this.votePoll.bind(this, poll)}>
-                    <span className="p-desc">{poll?.description}</span>
+                  <div aria-hidden className={style['p-item']} key={poll._id} onClick={this.votePoll.bind(this, poll)}>
+                    <span className={style['p-desc']}>{poll?.description}</span>
                     {' '}
                     <span>{poll?.totalVote || 0}</span>
                   </div>
                 ))}
-                <div className="total-vote">
+                <div className={style['total-vote']}>
                   <span>
                     Total
                     {' '}
@@ -476,10 +476,10 @@ class FeedCard extends Component<IProps> {
             </div>
           )}
           {!canView && (
-            <div className="lock-content">
+            <div className={style['lock-content']}>
               {/* eslint-disable-next-line no-nested-ternary */}
-              <div className="feed-bg" style={{ backgroundImage: `url(${thumbUrl})`, filter: thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)' }} />
-              <div className="lock-middle">
+              <div className={style['feed-bg']} style={{ backgroundImage: `url(${thumbUrl})`, filter: thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)' }} />
+              <div className={style['lock-middle']}>
                 {(isHovered) ? <UnlockOutlined /> : <LockOutlined />}
                 {!feed.isSale && !feed.isSubscribed && (
                   <Button
@@ -524,7 +524,7 @@ class FeedCard extends Component<IProps> {
                 )}
               </div>
               {feed.files && feed.files.length > 0 && (
-                <div className="count-media">
+                <div className={style['count-media']}>
                   <span className="count-media-item">
                     {images.length > 0 && (
                       <span>
@@ -551,31 +551,31 @@ class FeedCard extends Component<IProps> {
           )}
         </div>
         <div className="feed-bottom">
-          <div className="feed-actions">
-            <div className="action-item">
-              <span aria-hidden className={isLiked ? 'action-ico active' : 'action-ico'} onClick={this.handleLike.bind(this)}>
+          <div className={style['feed-actions']}>
+            <div className={style['action-item']}>
+              <span aria-hidden className={isLiked ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={this.handleLike.bind(this)}>
                 <HeartOutlined />
                 {' '}
                 {shortenLargeNumber(totalLike)}
               </span>
-              <span aria-hidden className={isOpenComment ? 'action-ico active' : 'action-ico'} onClick={this.onOpenComment.bind(this)}>
+              <span aria-hidden className={isOpenComment ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={this.onOpenComment.bind(this)}>
                 <CommentOutlined />
                 {' '}
                 {shortenLargeNumber(totalComment)}
               </span>
               {performer && (
-                <span aria-hidden className="action-ico" onClick={() => this.setState({ openTipModal: true })}>
+                <span aria-hidden className={style['action-ico']} onClick={() => this.setState({ openTipModal: true })}>
                   <DollarOutlined />
                   {' '}
                   Send tip
                 </span>
               )}
             </div>
-            <div className="action-item">
-              <span aria-hidden className={openReportModal ? 'action-ico active' : 'action-ico'} onClick={() => this.setState({ openReportModal: true })}>
+            <div className={style['action-item']}>
+              <span aria-hidden className={openReportModal ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={() => this.setState({ openReportModal: true })}>
                 <Tooltip title="Report"><FlagOutlined /></Tooltip>
               </span>
-              <span aria-hidden className={isBookMarked ? 'action-ico active' : 'action-ico'} onClick={this.handleBookmark.bind(this)}>
+              <span aria-hidden className={isBookMarked ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={this.handleBookmark.bind(this)}>
                 <Tooltip title={!isBookMarked ? 'Add to Bookmarks' : 'Remove from Bookmarks'}><BookOutlined /></Tooltip>
               </span>
             </div>

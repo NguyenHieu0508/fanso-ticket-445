@@ -12,6 +12,8 @@ import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IComment, IUser } from 'src/interfaces/index';
 
+import style from './comment-item.module.less';
+
 interface IProps {
   item: IComment;
   comment: any;
@@ -131,13 +133,13 @@ class CommentItem extends PureComponent<IProps> {
     } = this.state;
     return (
       <div>
-        <div className="cmt-item" key={item._id}>
+        <div className={style['cmt-item']} key={item._id}>
           <img alt="creator-avt" src={item?.creator?.avatar || '/no-avatar.png'} />
-          <div className="cmt-content">
-            <div className="cmt-user">
+          <div className={style['cmt-content']}>
+            <div className={style['cmt-user']}>
               <span>
                 <span>{item?.creator?.name || item?.creator?.username || 'N/A'}</span>
-                <span className="cmt-time">{moment(item.createdAt).fromNow()}</span>
+                <span className={style['cmt-time']}>{moment(item.createdAt).fromNow()}</span>
               </span>
               {user._id === item.createdBy && (
                 <Dropdown overlay={(
@@ -156,16 +158,16 @@ class CommentItem extends PureComponent<IProps> {
                 </Dropdown>
               )}
             </div>
-            <p className="cmt-text">{item.content}</p>
-            <div className="cmt-action">
-              <a aria-hidden className={isLiked ? 'cmt-like active' : 'cmt-like'} onClick={this.onLikeComment.bind(this, item)}>
+            <p className={style['cmt-text']}>{item.content}</p>
+            <div className={style['cmt-action']}>
+              <a aria-hidden className={isLiked ? `${style['cmt-like']} ${style.active}` : style['cmt-like']} onClick={this.onLikeComment.bind(this, item)}>
                 <HeartOutlined />
                 {' '}
                 {totalLike > 0 && totalLike}
               </a>
-              {canReply && <a aria-hidden className={!isReply ? 'cmt-reply' : 'cmt-reply active'} onClick={() => this.setState({ isReply: !isReply })}>Reply</a>}
+              {canReply && <a aria-hidden className={!isReply ? style['cmt-reply'] : `${style['cmt-reply']} ${style.active}`} onClick={() => this.setState({ isReply: !isReply })}>Reply</a>}
             </div>
-            <div className={isReply ? 'reply-bl-form active' : 'reply-bl-form'}>
+            <div className={isReply ? `${style['reply-bl-form']} ${style.active}` : style['reply-bl-form']}>
               <div className="feed-comment">
                 <CommentForm
                   creator={user}
@@ -179,7 +181,7 @@ class CommentItem extends PureComponent<IProps> {
               </div>
             </div>
             {canReply && totalReply > 0 && (
-              <div className="view-cmt">
+              <div className={style['view-cmt']}>
                 <a aria-hidden onClick={this.onOpenComment.bind(this)}>
                   {' '}
                   <CaretUpOutlined rotate={!isOpenComment ? 180 : 0} />
@@ -193,7 +195,7 @@ class CommentItem extends PureComponent<IProps> {
           </div>
         </div>
         {isOpenComment && (
-          <div className="reply-bl-list">
+          <div className={style['reply-bl-list']}>
             <div>
               <ListComments
                 key={`list_comments_${item._id}_${comments.length}`}

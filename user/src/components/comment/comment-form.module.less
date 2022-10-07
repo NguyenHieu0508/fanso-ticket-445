@@ -1,0 +1,58 @@
+@import '../../../style/vars.less';
+
+.comment-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  .cmt-area {
+    padding: 0 5px 0 5px;
+    width: 100%;
+    position: relative;
+    :global .ant-form-item {
+      margin: 0;
+      .ant-form-item-control {
+        padding: 0;
+      }
+    }
+    :global .ant-input-textarea  {
+      &::after {
+        font-size: 9px;
+      }
+      .ant-input {
+        background: @light-grey;
+        padding: 5px 15px;
+        padding-right: 30px;
+        border: none;
+        height: 50px;
+        min-height: unset;
+      }
+    }
+    @media screen and (max-width: @mobile-screen) {
+      padding: 0 5px 0 0;
+    }
+
+    :global .ant-form-item-control-input-content {
+      .ant-input {
+        background-color: @white;
+        color: @black;
+        padding: 4.8px 11px;
+        border: 1px solid @light-grey
+      }
+    }
+  }
+  .submit-btn {
+    background-image: linear-gradient(0deg,@theme-color,@primary-color);
+    color: @white;
+    box-shadow: 0 5px 10px rgba(50,50,50,0.2);
+    padding: 0.7em 2em;
+    font-size: 0.9em;
+    font-weight: 600;
+    border-radius: 0.5em;
+    height: 52px;
+    [class~='anticon-send'] {
+      font-size: 18px;
+      transform: rotate(-45deg);
+    }
+  }
+}

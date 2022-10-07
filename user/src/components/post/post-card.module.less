@@ -1,0 +1,273 @@
+@import '../../../style/vars.less';
+
+.feed-card {
+  margin-bottom: 25px;
+  border-bottom: 0.5px solid @light-grey;
+
+  .feed-top {
+    display: flex;
+    justify-content: space-between;
+
+    .feed-top-left {
+      cursor: pointer;
+      display: flex;
+      position: relative;
+
+      .feed-name {
+        padding: 0 10px;
+
+        h4 {
+          font-size: 14px;
+          margin: 0;
+          text-transform: capitalize;
+          display: inline-flex;
+          align-items: center;
+
+          [class~='anticon'] {
+            margin-left: 2px;
+            font-size: 16px;
+            color: @primary-color;
+          }
+
+          .live-status {
+            color: @secondary-color;
+            animation-name: scaling;
+            animation-duration: 2s;
+            animation-timing-function: ease-out;
+            animation-delay: 0s;
+            animation-direction: alternate;
+            animation-iteration-count: infinite;
+            animation-fill-mode: none;
+            animation-play-state: running;
+          }
+        }
+
+        h5 {
+          font-size: 13px;
+          color: @gray
+        }
+      }
+
+      .online-status {
+        width: 8px;
+        height: 8px;
+        background-color: @gray;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 15px;
+        left: 32px;
+
+        &.active {
+          animation-name: twinkle;
+          animation-duration: 2s;
+          animation-timing-function: ease-out;
+          animation-delay: 0s;
+          animation-direction: alternate;
+          animation-iteration-count: infinite;
+          animation-fill-mode: none;
+          animation-play-state: running;
+          background-color: @success-color;
+        }
+      }
+    }
+
+    .feed-top-right {
+      .feed-time {
+        font-size: 11px;
+        color: @gray;
+        margin: 0 10px;
+        white-space: nowrap;
+        text-align: right;
+      }
+
+      .dropdown-options {
+        font-size: 14px;
+        color: @gray;
+      }
+    }
+  }
+
+  .feed-container {
+    .lock-content {
+      position: relative;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-radius: 3px;
+      transition: all 0.5s ease-in-out;
+      overflow: hidden;
+
+      .feed-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url(/leaf.jpg);
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+
+      .count-media {
+        position: absolute;
+        bottom: 2px;
+        padding: 2px 5px;
+        font-size: 11px;
+        color: @light-color;
+        text-align: center;
+      }
+
+      .lock-middle {
+        position: relative;
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+
+        [class~='anticon'] {
+          font-size: 32px;
+          color: @white;
+        }
+
+        :global .ant-btn {
+          &.secondary {
+            border-radius: 25px;
+            font-size: 14px;
+            font-family: @primary-font-bold;
+            width: auto;
+          }
+
+          &.ant-btn-link {
+            font-size: 12px;
+            color: @white;
+
+            .anticon {
+              font-size: 14px;
+            }
+          }
+        }
+      }
+
+      p {
+        position: relative;
+        text-transform: uppercase;
+        font-size: 14px;
+        font-weight: 600;
+        color: @white;
+        padding: 5px 15px;
+        border: 1px solid;
+        border-radius: 25px;
+        font-weight: 600;
+        background-color: @secondary-color;
+
+        &:hover {
+          opacity: 0.8;
+        }
+      }
+
+      @media screen and (max-width: @mobile-screen) {
+        height: 215px;
+      }
+    }
+
+    .feed-text {
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: @dark-grey;
+      white-space: pre-line;
+
+      &::first-letter {
+        text-transform: capitalize;
+      }
+    }
+  }
+
+  .feed-actions {
+    display: flex;
+    width: 100%;
+    transition: all 0.3s ease-in-out;
+
+    .action-item {
+      width: 100%;
+      padding: 5px 10px;
+      text-align: left;
+      align-items: center;
+      display: flex;
+
+      .action-ico {
+        cursor: pointer;
+        padding: 5px 10px;
+
+        [class~='anticon'] {
+          font-size: 20px;
+        }
+
+        &:hover,
+        &.active {
+          color: @theme-color
+        }
+      }
+
+      &:last-child {
+        text-align: right;
+        justify-content: flex-end;
+        width: 25%;
+      }
+    }
+
+  }
+
+  .videojs-player {
+    .video-js {
+      border-radius: 3px;
+
+      .vjs-poster {
+        border-radius: 3px;
+        border: none
+      }
+    }
+  }
+}
+
+.feed-polls {
+  max-width: 400px;
+  margin: 10px auto;
+  .p-question {
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .p-item {
+    display: flex;
+    background-color: @aliceblue;
+    padding: 5px;
+    border-radius: 3px;
+    justify-content: space-between;
+    cursor: pointer;
+    margin: 3px 0;
+
+    .p-desc {
+      font-size: 11px;
+      &::first-letter {
+        text-transform: capitalize;
+      }
+    }
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .total-vote {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 10px;
+    color: @gray;
+  }
+}

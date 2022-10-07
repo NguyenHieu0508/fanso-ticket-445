@@ -3,6 +3,8 @@ import { Spin } from 'antd';
 import { PureComponent } from 'react';
 import { IComment, IUser } from 'src/interfaces/index';
 
+import style from './list-comments.module.less';
+
 interface IProps {
   comments: IComment[];
   total?: number;
@@ -19,7 +21,7 @@ export class ListComments extends PureComponent<IProps> {
     } = this.props;
 
     return (
-      <div className="cmt-list">
+      <div className={style['cmt-list']}>
         {comments.map((comment: IComment) => <CommentItem canReply={canReply} key={comment._id} item={comment} user={user} onDelete={onDelete} />)}
         {requesting && <div className="text-center" style={{ margin: 20 }}><Spin /></div>}
         {!requesting && !comments.length && <div className="text-center" style={{ padding: '15px 5px' }}>Be the first to comment</div>}
