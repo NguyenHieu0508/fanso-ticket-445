@@ -1,2 +1,2 @@
 export * from './performer-block.service';
-export * from './site-block-service';
+export * from './block.service';

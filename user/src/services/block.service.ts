@@ -2,23 +2,23 @@ import { APIRequest } from './api-request';
 
 export class BlockService extends APIRequest {
   blockCountries(payload: any) {
-    return this.post('/performer-blocks/countries', payload);
+    return this.post('/block/countries', payload);
   }
 
   blockUser(payload: any) {
-    return this.post('/performer-blocks/user', payload);
+    return this.post('/block/users', payload);
   }
 
   unBlockUser(id: string) {
-    this.del(`/performer-blocks/user/${id}`);
+    this.del(`/block/users/${id}`);
   }
 
   getBlockListUsers(query: any) {
-    return this.get(this.buildUrl('/performer-blocks/users', query));
+    return this.get(this.buildUrl('/block/users', query));
   }
 
   checkCountryBlock() {
-    return this.get('/country-block/check');
+    return this.get('/block/countries/check');
   }
 }
 

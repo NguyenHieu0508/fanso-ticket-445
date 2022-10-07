@@ -8,7 +8,7 @@ import {
 } from '../payloads';
 
 @Injectable()
-export class SiteBlockCountryService {
+export class BlockService {
   constructor(
     @Inject(SITE_BLOCK_COUNTRY_PROVIDER)
     private readonly blockCountryModel: Model<SiteBlockCountryModel>

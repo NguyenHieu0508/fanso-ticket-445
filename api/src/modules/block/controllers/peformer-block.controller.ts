@@ -31,11 +31,10 @@ import {
 import { PerformerBlockService } from '../services';
 
 @Injectable()
-@Controller('performer-blocks')
+@Controller('block')
 export class PerformerBlockController {
   constructor(
     private readonly performerBlockService: PerformerBlockService
-
   ) {}
 
   @Post('/countries')
@@ -53,7 +52,7 @@ export class PerformerBlockController {
     return DataResponse.ok(data);
   }
 
-  @Post('/user')
+  @Post('/users')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
@@ -65,7 +64,7 @@ export class PerformerBlockController {
     return DataResponse.ok(data);
   }
 
-  @Delete('/user/:userId')
+  @Delete('/users/:userId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')

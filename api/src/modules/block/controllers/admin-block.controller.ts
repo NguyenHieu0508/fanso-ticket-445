@@ -13,41 +13,41 @@ import {
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { Roles } from 'src/modules/auth';
-import { SiteBlockCountryService } from '../services';
+import { BlockService } from '../services';
 import { BlockCountryCreatePayload } from '../payloads/site-block-country.payload';
 
 @Injectable()
-@Controller('admin/block/countries')
-export class SiteBlockCountryController {
-  constructor(private readonly blockCountryService: SiteBlockCountryService) {}
+@Controller('admin/block')
+export class AdminBlockController {
+  constructor(private readonly blockService: BlockService) {}
 
-  @Get('/search')
+  @Get('/countries')
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   async search(
   ): Promise<DataResponse<any>> {
-    const search = await this.blockCountryService.search();
+    const search = await this.blockService.search();
     return DataResponse.ok(search);
   }
 
-  @Post('/')
+  @Post('/countries')
   @Roles('admin')
   @UseGuards(RoleGuard)
   async createUser(
     @Body() payload: BlockCountryCreatePayload
   ): Promise<DataResponse<any>> {
-    const resp = await this.blockCountryService.create(payload);
+    const resp = await this.blockService.create(payload);
 
     return DataResponse.ok(resp);
   }
 
-  @Delete('/:code')
+  @Delete('/countries/:code')
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   async delete(@Param('code') countryCode: string): Promise<DataResponse<boolean>> {
-    const deleted = await this.blockCountryService.delete(countryCode);
+    const deleted = await this.blockService.delete(countryCode);
     return DataResponse.ok(deleted);
   }
 }
