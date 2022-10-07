@@ -336,7 +336,7 @@ class RegisterPerformer extends PureComponent<IProps> {
                     >
                       <div className={style['id-block']}>
                         <ImageUploadModel onFileReaded={(f) => this.onFileReaded(f, 'idFile')} />
-                        <img alt="id-img" className={style['img-id']} src="/static/front-id.png" />
+                        <img alt="id-img" className={style['img-id']} src="/front-id.png" />
                       </div>
                     </Form.Item>
                     <Form.Item
@@ -347,7 +347,7 @@ class RegisterPerformer extends PureComponent<IProps> {
                     >
                       <div className={style['id-block']}>
                         <ImageUploadModel onFileReaded={(f) => this.onFileReaded(f, 'documentFile')} />
-                        <img alt="holdinh-img" className={style['img-id']} src="/static/holding-id.jpg" />
+                        <img alt="holdinh-img" className={style['img-id']} src="/holding-id.jpg" />
                       </div>
                     </Form.Item>
                   </div>

@@ -18,7 +18,7 @@ function GalleryCard({ gallery }: GalleryCardIProps) {
   const canView = (!gallery.isSale && gallery.isSubscribed) || (gallery.isSale && gallery.isBought);
   const thumbUrl = (!canView
     ? gallery?.coverPhoto?.thumbnails && gallery?.coverPhoto?.thumbnails[0]
-    : gallery?.coverPhoto?.url) || '/static/no-image.jpg';
+    : gallery?.coverPhoto?.url) || '/no-image.jpg';
   return (
     <Link
       href={{

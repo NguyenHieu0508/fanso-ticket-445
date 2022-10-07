@@ -23,7 +23,7 @@ export default function ConversationListItem(props: IProps) {
   return (
     <div aria-hidden className={className} onClick={() => setActive(_id)}>
       <div className={style['conversation-left-corner']}>
-        <Avatar className={style['conversation-photo']} src={recipientInfo?.avatar || '/static/no-avatar.png'} alt="avatar" />
+        <Avatar className={style['conversation-photo']} src={recipientInfo?.avatar || '/no-avatar.png'} alt="avatar" />
         <span className={recipientInfo?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
       </div>
       <div className={style['conversation-info']}>

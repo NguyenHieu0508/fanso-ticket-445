@@ -92,7 +92,7 @@ export const SubscribePerformerModal: React.FC<Props> = ({ onSubscribed }: Props
       {loading && <div style={{ margin: 30, textAlign: 'center' }}><Spin /></div>}
       <div className="confirm-purchase-form">
         <div className="left-col">
-          <Avatar src={performer?.avatar || '/static/no-avatar.png'} />
+          <Avatar src={performer?.avatar || '/no-avatar.png'} />
           <div className="p-name">
             {performer?.name || 'N/A'}
             {' '}
@@ -102,7 +102,7 @@ export const SubscribePerformerModal: React.FC<Props> = ({ onSubscribed }: Props
             @
             {performer?.username || 'n/a'}
           </div>
-          <img className="lock-icon" src="/static/lock-icon.png" alt="lock" />
+          <img className="lock-icon" src="/lock-icon.png" alt="lock" />
         </div>
         <div className="right-col">
           <h2>

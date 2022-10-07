@@ -161,7 +161,7 @@ class MessageList extends PureComponent<IProps> {
                   aria-hidden
                   onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[username]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
                 >
-                  <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/static/no-avatar.png'} />
+                  <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.png'} />
                   {' '}
                   {conversation?.recipientInfo?.name || conversation?.recipientInfo?.username || 'N/A'}
                   {' '}

@@ -128,7 +128,7 @@ class BankingSettings extends PureComponent<IProps> {
             <Tabs.TabPane
               tab={(
                 <span>
-                  <img src="/static/stripe-icon.jpeg" alt="stripe-icon" height="30px" />
+                  <img src="/stripe-icon.jpeg" alt="stripe-icon" height="30px" />
                 </span>
               )}
               key="stripe"
@@ -144,7 +144,7 @@ class BankingSettings extends PureComponent<IProps> {
             <Tabs.TabPane
               tab={(
                 <span>
-                  <img src="/static/banking-ico.png" alt="banking-icon" height="30px" />
+                  <img src="/banking-ico.png" alt="banking-icon" height="30px" />
                 </span>
               )}
               key="banking"
@@ -159,7 +159,7 @@ class BankingSettings extends PureComponent<IProps> {
             <Tabs.TabPane
               tab={(
                 <span>
-                  <img src="/static/paypal-ico.png" alt="paypal-icon" height="30px" />
+                  <img src="/paypal-ico.png" alt="paypal-icon" height="30px" />
                 </span>
               )}
               key="paypal"

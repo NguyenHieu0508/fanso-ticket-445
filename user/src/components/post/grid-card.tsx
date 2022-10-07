@@ -22,7 +22,7 @@ export class FeedGridCard extends PureComponent<IProps> {
     const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
     const thumbUrl = (canView ? ((feed?.thumbnail?.url) || (images && images[0] && images[0]?.url) || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0]))
       : (feed?.thumbnail?.thumbnails && feed?.thumbnail?.thumbnails[0]) || (images && images[0] && images[0]?.thumbnails && images[0]?.thumbnails[0]) || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0]))
-     || '/static/leaf.jpg';
+     || '/leaf.jpg';
     return (
       <div className="feed-grid-card" key={feed._id}>
         <Link

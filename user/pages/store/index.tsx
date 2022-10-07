@@ -189,7 +189,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
             content={`${ui?.siteName} | ${product?.name || 'Product'}`}
             key="title"
           />
-          <meta property="og:image" content={product?.image || '/static/empty_product.svg'} />
+          <meta property="og:image" content={product?.image || '/empty_product.svg'} />
           <meta
             property="og:description"
             content={product?.description}
@@ -199,7 +199,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
             name="twitter:title"
             content={`${ui.siteName} | ${product.name || 'Product'}`}
           />
-          <meta name="twitter:image" content={product?.image || '/static/empty_product.svg'} />
+          <meta name="twitter:image" content={product?.image || '/empty_product.svg'} />
           <meta
             name="twitter:description"
             content={product.description}
@@ -212,7 +212,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
               <div className="prod-img">
                 <Image
                   alt="product-img"
-                  src={product?.image || '/static/empty_product.svg'}
+                  src={product?.image || '/empty_product.svg'}
                 />
                 {product.stock && product.type === 'physical' ? (
                   <span className="prod-stock">
@@ -278,7 +278,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
                   <a>
                     <Avatar
                       alt="performer avatar"
-                      src={product?.performer?.avatar || '/static/no-avatar.png'}
+                      src={product?.performer?.avatar || '/no-avatar.png'}
                     />
                     <div className="owner-name">
                       <div className="name">

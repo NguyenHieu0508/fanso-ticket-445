@@ -145,7 +145,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
             backgroundImage:
               user?.cover
                 ? `url('${user.cover}')`
-                : "url('/static/banner-image.jpg')"
+                : "url('/banner-image.jpg')"
           }}
         >
           <div className={style['avatar-upload']}>

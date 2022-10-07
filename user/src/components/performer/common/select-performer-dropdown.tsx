@@ -58,7 +58,7 @@ export class SelectPerformerDropdown extends PureComponent<IProps> {
         </Select.Option>
         {data && data.length > 0 && data.map((u) => (
           <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
-            <Avatar size={30} src={u?.avatar || '/static/no-avatar.png'} />
+            <Avatar size={30} src={u?.avatar || '/no-avatar.png'} />
             {' '}
             {`${u?.name || u?.username}`}
           </Select.Option>

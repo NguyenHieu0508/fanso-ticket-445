@@ -51,7 +51,7 @@ function PerformerGridCard({ performer, user, countries }: IProps) {
   const country = countries && countries.length && countries.find((c) => c.code === performer.country);
 
   return (
-    <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/static/no-avatar.png'})` }}>
+    <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/no-avatar.png'})` }}>
       <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
       {performer?.live > 0 && <div className={style['live-status']}>Live</div>}
       {!user?.isPerformer && (

@@ -38,7 +38,7 @@ interface IProps {
 export class AvatarUpload extends PureComponent<IProps, IState> {
   state = {
     loading: false,
-    imageUrl: '/static/no-avatar.png'
+    imageUrl: '/no-avatar.png'
   };
 
   componentDidMount() {

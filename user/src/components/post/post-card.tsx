@@ -372,7 +372,7 @@ class FeedCard extends Component<IProps> {
       || (images && images[0] && images[0]?.thumbnails && images[0]?.thumbnails[0])
       || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0])
       || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0])
-      || '/static/leaf.jpg';
+      || '/leaf.jpg';
     let totalVote = 0;
     polls && polls.forEach((poll) => {
       totalVote += poll.totalVote;
@@ -417,7 +417,7 @@ class FeedCard extends Component<IProps> {
         <div className="feed-top">
           <Link href={{ pathname: '/[username]', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
             <div className="feed-top-left">
-              <Avatar alt="per_atv" src={performer?.avatar || '/static/no-avatar.png'} size={40} />
+              <Avatar alt="per_atv" src={performer?.avatar || '/no-avatar.png'} size={40} />
               <div className="feed-name">
                 <h4>
                   {performer?.name || 'N/A'}
@@ -478,7 +478,7 @@ class FeedCard extends Component<IProps> {
           {!canView && (
             <div className="lock-content">
               {/* eslint-disable-next-line no-nested-ternary */}
-              <div className="feed-bg" style={{ backgroundImage: `url(${thumbUrl})`, filter: thumbUrl === '/static/leaf.jpg' ? 'blur(2px)' : 'blur(20px)' }} />
+              <div className="feed-bg" style={{ backgroundImage: `url(${thumbUrl})`, filter: thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)' }} />
               <div className="lock-middle">
                 {(isHovered) ? <UnlockOutlined /> : <LockOutlined />}
                 {!feed.isSale && !feed.isSubscribed && (

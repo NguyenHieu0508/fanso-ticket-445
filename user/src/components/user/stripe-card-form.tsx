@@ -43,7 +43,7 @@ class CardForm extends PureComponent<IProps> {
     const { submiting, stripe } = this.props;
     return (
       <form onSubmit={this.handleSubmit.bind(this)}>
-        <img src="/static/stripe-card.png" width="100%" alt="stripe-ico" />
+        <img src="/stripe-card.png" width="100%" alt="stripe-ico" />
         <div className={style['stripe-card-form']}>
           <CardElement
             options={{

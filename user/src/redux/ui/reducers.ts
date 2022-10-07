@@ -8,7 +8,7 @@ const initialState = {
   siteName: '',
   logo: '',
   menus: [],
-  favicon: '/static/favicon.ico',
+  favicon: '/favicon.ico',
   loginPlaceholderImage: '',
   footerContent: '',
   modelBenefit: '',

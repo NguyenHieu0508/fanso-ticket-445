@@ -16,7 +16,7 @@ interface IStates {
 export class ProductCard extends PureComponent<IProps, IStates> {
   render() {
     const { product } = this.props;
-    const image = product?.image || '/static/no-image.jpg';
+    const image = product?.image || '/no-image.jpg';
     return (
       <Link
         href={{ pathname: '/store', query: { id: product.slug || product._id } }}

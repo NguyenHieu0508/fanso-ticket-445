@@ -29,7 +29,7 @@ export class TipPerformerForm extends PureComponent<IProps> {
     return (
       <div className="confirm-purchase-form">
         <div className="left-col">
-          <Avatar src={performer?.avatar || '/static/no-avatar.png'} />
+          <Avatar src={performer?.avatar || '/no-avatar.png'} />
           <div className="p-name">
             {performer?.name || 'N/A'}
             {' '}
@@ -39,7 +39,7 @@ export class TipPerformerForm extends PureComponent<IProps> {
             @
             {performer?.username || 'n/a'}
           </div>
-          <img className="lock-icon" src="/static/lock-icon.png" alt="lock" />
+          <img className="lock-icon" src="/lock-icon.png" alt="lock" />
         </div>
         <div className="right-col">
           <h2>

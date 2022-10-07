@@ -1,5 +1,5 @@
-import { loadScript } from 'public/static/lib/load-script';
-import { removeScript } from 'public/static/lib/remove-script';
+import { loadScript } from 'public/lib/load-script';
+import { removeScript } from 'public/lib/remove-script';
 import { useEffect, useState } from 'react';
 
 interface IProps {

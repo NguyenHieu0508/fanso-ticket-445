@@ -52,7 +52,7 @@ export default class FeedSlider extends PureComponent<IProps> {
                       preview={{ maskClosable: false }}
                       key={img._id}
                       src={img.url}
-                      fallback="/static/no-image.jpg"
+                      fallback="/no-image.jpg"
                       title={img.name}
                       width="100%"
                       alt="img"

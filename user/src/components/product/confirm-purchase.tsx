@@ -25,7 +25,7 @@ const layout = {
 export function PurchaseProductForm({
   submiting, product, onFinish, countries
 }: IProps) {
-  const image = product?.image || '/static/no-image.jpg';
+  const image = product?.image || '/no-image.jpg';
   const [quantity, setQuantity] = useState(1);
   const [addresses, setAddresses] = useState<any>([]);
   const [isNewAddress, setNewAddress] = useState(false);

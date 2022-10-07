@@ -85,7 +85,7 @@ class PerformerCard extends PureComponent<IProps> {
       <div
         className={style['model-card']}
         style={{
-          backgroundImage: `url(${performer?.cover || '/static/banner-image.jpg'})`
+          backgroundImage: `url(${performer?.cover || '/banner-image.jpg'})`
         }}
       >
         <div className={style.hovering}>
@@ -98,7 +98,7 @@ class PerformerCard extends PureComponent<IProps> {
             {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
           <div className={style['card-img']}>
-            <Avatar alt="avatar" src={performer?.avatar || '/static/no-avatar.png'} />
+            <Avatar alt="avatar" src={performer?.avatar || '/no-avatar.png'} />
           </div>
           <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
           <Link

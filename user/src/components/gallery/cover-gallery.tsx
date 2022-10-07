@@ -11,7 +11,7 @@ export class CoverGallery extends PureComponent<IProps> {
   render() {
     const { gallery, style } = this.props;
     const url = gallery?.coverPhoto?.thumbnails ? gallery?.coverPhoto?.thumbnails[0]
-      : '/static/no-image.jpg';
+      : '/no-image.jpg';
     return (
       <img
         alt="Cover"

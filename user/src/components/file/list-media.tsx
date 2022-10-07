@@ -43,7 +43,7 @@ export default class UploadList extends PureComponent<IProps> {
                   <span className={style['f-thumb-vid']} aria-hidden onClick={() => this.setState({ isShowPreview: true, previewUrl: file?.url })}>
                     <PlayCircleOutlined />
                   </span>
-                ) : <img alt="img" src="/static/no-image.jpg" width="100%" />}
+                ) : <img alt="img" src="/no-image.jpg" width="100%" />}
             </div>
             <div className={style['f-upload-name']}>
               <Tooltip title={file.name}>{file.name}</Tooltip>

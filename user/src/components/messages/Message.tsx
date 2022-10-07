@@ -34,13 +34,13 @@ export default function Message(props: IProps) {
 
       {data.text && (
         <div className={style['bubble-container']}>
-          {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/static/no-avatar.png'} />}
+          {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/no-avatar.png'} />}
           <div className={style.bubble} title={friendlyTimestamp}>
             {!data.imageUrl && data.text}
             {' '}
             {data.imageUrl && <Image alt="" src={data.imageUrl} preview />}
           </div>
-          {isMine && <Avatar alt="" src={currentUser?.avatar || '/static/no-avatar.png'} className="avatar" />}
+          {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.png'} className="avatar" />}
         </div>
       )}
       {showTimestamp && <div className={style.timestamp}>{friendlyTimestamp}</div>}

@@ -23,7 +23,7 @@ export class PurchaseFeedForm extends PureComponent<IProps> {
     return (
       <div className="confirm-purchase-form">
         <div className="left-col">
-          <Avatar src={feed?.performer?.avatar || '/static/no-avatar.png'} />
+          <Avatar src={feed?.performer?.avatar || '/no-avatar.png'} />
           <div className="p-name">
             {feed?.performer?.name || 'N/A'}
             {' '}
@@ -33,7 +33,7 @@ export class PurchaseFeedForm extends PureComponent<IProps> {
             @
             {feed?.performer?.username || 'n/a'}
           </div>
-          <img className="lock-icon" src="/static/lock-icon.png" alt="lock" />
+          <img className="lock-icon" src="/lock-icon.png" alt="lock" />
         </div>
         <div className="right-col">
           <h2>

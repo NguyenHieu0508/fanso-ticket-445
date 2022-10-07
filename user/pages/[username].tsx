@@ -338,7 +338,7 @@ function PerformerProfile({ performer, error }: IProps) {
           property="og:title"
           content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
         />
-        <meta property="og:image" content={performer?.avatar || '/static/no-avatar.png'} />
+        <meta property="og:image" content={performer?.avatar || '/no-avatar.png'} />
         <meta
           property="og:description"
           content={performer?.bio}
@@ -348,11 +348,11 @@ function PerformerProfile({ performer, error }: IProps) {
           name="twitter:title"
           content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
         />
-        <meta name="twitter:image" content={performer?.avatar || '/static/no-avatar.png'} />
+        <meta name="twitter:image" content={performer?.avatar || '/no-avatar.png'} />
         <meta name="twitter:description" content={performer?.bio} />
       </Head>
       <div className="main-container">
-        <div className={style['top-profile']} style={{ backgroundImage: `url('${performer?.cover || '/static/banner-image.jpg'}')` }}>
+        <div className={style['top-profile']} style={{ backgroundImage: `url('${performer?.cover || '/banner-image.jpg'}')` }}>
           <div className={style['bg-2nd']}>
             <div className={style['top-banner']}>
               <a aria-hidden className={style['arrow-back']} onClick={() => Router.back()}>
@@ -413,8 +413,8 @@ function PerformerProfile({ performer, error }: IProps) {
           <div className={style['fl-col']}>
             <Image
               alt="main-avt"
-              src={performer?.avatar || '/static/no-avatar.png'}
-              fallback="/static/no-avatar.png"
+              src={performer?.avatar || '/no-avatar.png'}
+              fallback="/no-avatar.png"
             />
             {user?._id !== performer?._id && <span className={performer?.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
             <div className={style['m-user-name']}>

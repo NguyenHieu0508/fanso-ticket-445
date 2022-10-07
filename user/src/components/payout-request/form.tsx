@@ -88,18 +88,18 @@ function PayoutRequestForm({
         <Select>
           {/* {settings?.paymentGateway === 'stripe' && (
             <Select.Option value="stripe" key="stripe">
-              <img src="/static/stripe-icon.jpeg" width="30px" alt="stripe" />
+              <img src="/stripe-icon.jpeg" width="30px" alt="stripe" />
               {' '}
               Stripe
             </Select.Option>
           )} */}
           <Select.Option value="banking" key="banking">
-            <img src="/static/banking-ico.png" width="30px" alt="banking" />
+            <img src="/banking-ico.png" width="30px" alt="banking" />
             {' '}
             Banking
           </Select.Option>
           <Select.Option value="paypal" key="paypal">
-            <img src="/static/paypal-ico.png" width="30px" alt="paypal" />
+            <img src="/paypal-ico.png" width="30px" alt="paypal" />
             {' '}
             Paypal
           </Select.Option>

@@ -14,7 +14,7 @@ function StreamingChatUsers({
         {members.length > 0
           && members.map((member) => (
             <div className="user" key={member._id}>
-              <img alt="avt" src={member?.avatar || '/static/no-avatar.png'} />
+              <img alt="avt" src={member?.avatar || '/no-avatar.png'} />
               <span className="username">{member?.name || member?.username || 'N/A'}</span>
             </div>
           ))}

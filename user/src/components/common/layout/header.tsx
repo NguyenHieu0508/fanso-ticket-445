@@ -210,7 +210,7 @@ class Header extends PureComponent<IProps> {
                 ]}
                 {user._id && (
                   <li key="avatar" aria-hidden onClick={() => this.setState({ openProfile: true })}>
-                    {user?.avatar ? <Avatar src={user?.avatar || '/static/no-avatar.png'} /> : <UserIcon />}
+                    {user?.avatar ? <Avatar src={user?.avatar || '/no-avatar.png'} /> : <UserIcon />}
                   </li>
                 )}
               </ul>
@@ -220,7 +220,7 @@ class Header extends PureComponent<IProps> {
             title={(
               <>
                 <div className={style['profile-user']}>
-                  <img className={style.avatar} src={user?.avatar || '/static/no-avatar.png'} alt="avatar" />
+                  <img className={style.avatar} src={user?.avatar || '/no-avatar.png'} alt="avatar" />
                   <span className={style['profile-name']}>
                     <span>
                       {user?.name || 'N/A'}

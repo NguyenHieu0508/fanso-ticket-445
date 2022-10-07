@@ -20,7 +20,7 @@ export class ReportForm extends PureComponent<IProps> {
         <div className="text-center">
           <Avatar
             alt="main-avt"
-            src={performer?.avatar || '/static/no-avatar.png'}
+            src={performer?.avatar || '/no-avatar.png'}
           />
         </div>
         <div className="info-body">

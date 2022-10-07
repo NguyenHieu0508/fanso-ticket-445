@@ -316,7 +316,7 @@ class VideoViewPage extends PureComponent<IProps> {
       videoStats, isLiked, isBookmarked, isSubscribed, isBought, submiting, requesting, activeTab, isFirstLoadComment,
       openSubscriptionModal, subscriptionType
     } = this.state;
-    const thumbUrl = video?.thumbnail?.url || (video?.teaser?.thumbnails && video?.teaser?.thumbnails[0]) || (video?.video?.thumbnails && video?.video?.thumbnails[0]) || '/static/no-image.jpg';
+    const thumbUrl = video?.thumbnail?.url || (video?.teaser?.thumbnails && video?.teaser?.thumbnails[0]) || (video?.video?.thumbnails && video?.video?.thumbnails[0]) || '/no-image.jpg';
     const videoJsOptions = {
       key: video._id,
       autoplay: true,
@@ -506,7 +506,7 @@ class VideoViewPage extends PureComponent<IProps> {
                   <div className="o-w-ner">
                     <Avatar
                       alt="performer avatar"
-                      src={video?.performer?.avatar || '/static/no-avatar.png'}
+                      src={video?.performer?.avatar || '/no-avatar.png'}
                     />
                     <div className="owner-name">
                       <div className="name">

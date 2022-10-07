@@ -44,7 +44,7 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
     return (
       <Layout>
         <Head>
-          <script src="/static/lib/webrtc_adaptor.js" />
+          <script src="/lib/webrtc_adaptor.js" />
         </Head>
         <LoadScripts />
         <div

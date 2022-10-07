@@ -91,7 +91,7 @@ export class PerformerVerificationForm extends PureComponent<IProps> {
                 <ImageUpload accept="image/*" headers={headers} uploadUrl={documentUploadUrl} onUploaded={this.onFileUploaded.bind(this, 'idFile')} />
                 {idImage ? (
                   <Image alt="id-img" src={idImage} style={{ margin: 5, height: '150px' }} />
-                ) : <img src="/static/front-id.png" height="150px" alt="id-img" />}
+                ) : <img src="/front-id.png" height="150px" alt="id-img" />}
               </div>
               <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
                 <ul className={style['list-issued-id']}>
@@ -113,7 +113,7 @@ export class PerformerVerificationForm extends PureComponent<IProps> {
                 <ImageUpload accept="image/*" headers={headers} uploadUrl={documentUploadUrl} onUploaded={this.onFileUploaded.bind(this, 'documentFile')} />
                 {documentImage ? (
                   <Image alt="id-img" src={documentImage} style={{ margin: 5, height: '150px' }} />
-                ) : <img src="/static/holding-id.jpg" height="150px" alt="holding-id" />}
+                ) : <img src="/holding-id.jpg" height="150px" alt="holding-id" />}
               </div>
               <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
                 <ul className={style['list-issued-id']}>

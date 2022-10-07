@@ -77,7 +77,7 @@ class PostDetails extends PureComponent<IProps> {
             property="og:title"
             content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
           />
-          <meta property="og:image" content={performer?.avatar || '/static/no-avatar.png'} />
+          <meta property="og:image" content={performer?.avatar || '/no-avatar.png'} />
           <meta
             property="og:description"
             content={feed?.text}
@@ -87,7 +87,7 @@ class PostDetails extends PureComponent<IProps> {
             name="twitter:title"
             content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
           />
-          <meta name="twitter:image" content={performer?.avatar || '/static/no-avatar.png'} />
+          <meta name="twitter:image" content={performer?.avatar || '/no-avatar.png'} />
           <meta
             name="twitter:description"
             content={feed?.text}

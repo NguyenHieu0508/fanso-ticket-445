@@ -132,7 +132,7 @@ class CommentItem extends PureComponent<IProps> {
     return (
       <div>
         <div className="cmt-item" key={item._id}>
-          <img alt="creator-avt" src={item?.creator?.avatar || '/static/no-avatar.png'} />
+          <img alt="creator-avt" src={item?.creator?.avatar || '/no-avatar.png'} />
           <div className="cmt-content">
             <div className="cmt-user">
               <span>

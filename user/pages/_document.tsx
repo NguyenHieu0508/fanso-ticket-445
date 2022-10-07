@@ -19,7 +19,7 @@ class CustomDocument extends Document {
     return (
       <Html>
         <Head>
-          <link rel="icon" href={settings.favicon || '/static/favicon.ico'} sizes="64x64" />
+          <link rel="icon" href={settings.favicon || '/favicon.ico'} sizes="64x64" />
           <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
           <meta charSet="utf-8" />
         </Head>

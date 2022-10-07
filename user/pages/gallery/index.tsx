@@ -359,7 +359,7 @@ class GalleryViewPage extends PureComponent<IProps> {
                   <div className="o-w-ner">
                     <Avatar
                       alt="performer avatar"
-                      src={gallery?.performer?.avatar || '/static/no-avatar.png'}
+                      src={gallery?.performer?.avatar || '/no-avatar.png'}
                     />
                     <div className="owner-name">
                       <div className="name">

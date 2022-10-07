@@ -48,7 +48,7 @@ export class FormProduct extends PureComponent<IProps> {
     if (product) {
       this.setState({
         isDigitalProduct: product.type === 'digital',
-        previewImageProduct: product?.image || '/static/no-image.jpg',
+        previewImageProduct: product?.image || '/no-image.jpg',
         digitalFileAdded: !!product.digitalFileUrl
       });
     }
@@ -221,7 +221,7 @@ export class FormProduct extends PureComponent<IProps> {
                 beforeUpload={this.beforeUploadDigitalFile.bind(this)}
                 customRequest={() => false}
               >
-                {digitalFileAdded && <img src="/static/file-checked.jpg" alt="check" />}
+                {digitalFileAdded && <img src="/file-checked.jpg" alt="check" />}
                 <FileAddOutlined />
               </Upload>
               {product?.digitalFileUrl && <div className="ant-form-item-explain" style={{ textAlign: 'left' }}><a download target="_blank" href={product?.digitalFileUrl} rel="noreferrer">Click to download</a></div>}
