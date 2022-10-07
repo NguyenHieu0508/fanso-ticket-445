@@ -1,16 +1,13 @@
 /* eslint-disable react/no-did-update-set-state */
 import { authService } from '@services/index';
 import {
-  Button, Col, Form, Input, Layout, message,
-  Row
+  Button, Col, Form, Input, Layout, message, Row
 } from 'antd';
 import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IForgot } from 'src/interfaces';
-
-// import { GoogleReCaptcha } from '@components/common';
 import style from './forgot-password.module.less';
 
 interface IProps {
@@ -21,12 +18,12 @@ interface IProps {
   query: any;
 }
 
-interface IState {
+interface IStates {
   submiting: boolean;
   countTime: number;
 }
 
-class Forgot extends PureComponent<IProps, IState> {
+class Forgot extends PureComponent<IProps, IStates> {
   static authenticate = false;
 
   static layout = 'blank';
@@ -40,12 +37,7 @@ class Forgot extends PureComponent<IProps, IState> {
     countTime: 60
   };
 
-  // static async getInitialProps({ ctx }) {
-  //   const { query } = ctx;
-  //   return { query };
-  // }
-
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps: Readonly<IProps>, prevState: Readonly<IStates>) {
     if (prevState.countTime === 0) {
       this._intervalCountdown && clearInterval(this._intervalCountdown);
       this.setState({ countTime: 60 });
@@ -57,11 +49,6 @@ class Forgot extends PureComponent<IProps, IState> {
   }
 
   handleReset = async (data: IForgot) => {
-    // const { ui } = this.props;
-    // if (!this.recaptchaSuccess && ui.enableGoogleReCaptcha) {
-    //   message.error('Are you a robot?');
-    //   return;
-    // }
     await this.setState({ submiting: true });
     try {
       await authService.resetPassword({
@@ -88,14 +75,6 @@ class Forgot extends PureComponent<IProps, IState> {
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
   };
 
-  async handleVerifyCapcha(resp: any) {
-    if (resp?.data?.success) {
-      this.recaptchaSuccess = true;
-    } else {
-      this.recaptchaSuccess = false;
-    }
-  }
-
   coundown() {
     const { countTime } = this.state;
     this.setState({ countTime: countTime - 1 });
@@ -108,9 +87,7 @@ class Forgot extends PureComponent<IProps, IState> {
       <>
         <Head>
           <title>
-            {ui?.siteName}
-            {' '}
-            | Forgot Password
+            {`${ui?.siteName} | Forgot Password`}
           </title>
         </Head>
         <Layout>
@@ -161,7 +138,6 @@ class Forgot extends PureComponent<IProps, IState> {
                       >
                         <Input placeholder="Enter your email address" />
                       </Form.Item>
-                      {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
                       <Form.Item style={{ textAlign: 'center' }}>
                         <Button
                           type="primary"
@@ -200,7 +176,7 @@ class Forgot extends PureComponent<IProps, IState> {
 }
 
 const mapStatetoProps = (state: any) => ({
-  ui: { ...state.ui }
+  ui: state.ui
 });
 
 export default connect(mapStatetoProps)(Forgot);

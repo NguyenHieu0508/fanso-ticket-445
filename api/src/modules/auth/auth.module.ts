@@ -8,9 +8,7 @@ import { AuthGuard, RoleGuard, LoadUser } from './guards';
 import { RegisterController } from './controllers/register.controller';
 import { LoginController } from './controllers/login.controller';
 import { PasswordController } from './controllers/password.controller';
-
-// performer
-import { PerformerRegisterController } from './controllers/performer-register.controller';
+import { AdminPasswordController } from './controllers/admin-password.controller';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
 import { SettingModule } from '../settings/setting.module';
@@ -35,7 +33,7 @@ import { SettingModule } from '../settings/setting.module';
     RegisterController,
     LoginController,
     PasswordController,
-    PerformerRegisterController
+    AdminPasswordController
   ],
   exports: [
     ...authProviders,

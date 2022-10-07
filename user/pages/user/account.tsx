@@ -1,7 +1,7 @@
 /* eslint-disable react/no-did-update-set-state */
 import { EditOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { UserAccountForm } from '@components/user';
+import UserAccountFormComponent from '@components/user/account-form';
 import { logout } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
@@ -61,26 +61,6 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
   };
 
-  async handleSwitchToPerformer() {
-    const { user, logout: handleLogout } = this.props;
-    if (!user._id) return;
-    if (!window.confirm('By confirm to become a model, your current account will be change immediately!')) return;
-    try {
-      const resp = await authService.userSwitchToPerformer(user._id);
-      message.success(resp?.data?.message || 'Switched account success!');
-      const token = authService.getToken();
-      const socket = this.context;
-      token && socket && await socket.emit('auth/logout', {
-        token
-      });
-      socket && socket.close();
-      handleLogout();
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
-    }
-  }
-
   onFinish(data) {
     const { updateUser: handleUpdateUser } = this.props;
     handleUpdateUser(data);
@@ -136,7 +116,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
         </Head>
         <div className="main-container user-account">
           <PageHeading title="Edit Profile" icon={<EditOutlined />} />
-          <UserAccountForm
+          <UserAccountFormComponent
             onFinish={this.onFinish.bind(this)}
             updating={updating || emailSending}
             user={user}
@@ -147,7 +127,6 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
             }}
             countTime={countTime}
             onVerifyEmail={this.verifyEmail.bind(this)}
-            onSwitchToPerformer={this.handleSwitchToPerformer.bind(this)}
           />
         </div>
       </Layout>

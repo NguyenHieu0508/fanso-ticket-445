@@ -1,3 +1,4 @@
+/* eslint-disable new-cap */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 import {
@@ -13,15 +14,14 @@ import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
 import {
-  StringHelper, EntityNotFoundException, QueueEventService, QueueEvent, getConfig
+  StringHelper, EntityNotFoundException, QueueEventService, getConfig
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
 import { ConfigService } from 'nestjs-config';
 import {
-  STATUS_ACTIVE, ROLE_USER, GENDER_MALE, DELETE_USER_CHANNEL
+  STATUS_ACTIVE, ROLE_USER, GENDER_MALE
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { EVENT, STATUS } from 'src/kernel/constants';
 import { AuthErrorException } from '../exceptions';
 import { AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER } from '../providers/auth.provider';
 import { AuthModel, ForgotModel, VerificationModel } from '../models';
@@ -82,15 +82,12 @@ export class AuthService {
       newVal = this.encryptPassword(newVal, salt);
     }
 
-    // avoid admin update
-    // TODO - should listen via user event?
     let auth = await this.authModel.findOne({
       type: data.type,
       source: data.source,
       sourceId: data.sourceId
     });
     if (!auth) {
-      // eslint-disable-next-line new-cap
       auth = new this.authModel({
         type: data.type,
         source: data.source,
@@ -194,17 +191,13 @@ export class AuthService {
   }
 
   public async getSourceFromJWT(jwtToken: string): Promise<any> {
-    // TODO - check and move to user service?
     const decodded = this.verifyJWT(jwtToken);
     if (!decodded) {
       throw new AuthErrorException();
     }
 
-    // TODO - detect source and get data?
-    // TODO - should cache here?
     if (decodded.source === 'user') {
       const user = await this.userService.findById(decodded.sourceId);
-      // TODO - check activated status here
       return new UserDto(user).toResponse(true);
     }
     if (decodded.source === 'performer') {
@@ -242,10 +235,6 @@ export class AuthService {
       template: 'forgot'
     });
     return true;
-  }
-
-  public async getForgot(token: string): Promise<ForgotModel> {
-    return this.forgotModel.findOne({ token });
   }
 
   public async loginTwitter() {
@@ -545,54 +534,5 @@ export class AuthService {
         }
       })
     );
-  }
-
-  async switchUserAccount(userId: string): Promise<void> {
-    const user = await this.userService.findById(userId);
-    if (!user) {
-      throw new EntityNotFoundException();
-    }
-    const userAuths = await this.authModel.find({
-      sourceId: user._id
-    });
-    if (!userAuths || !userAuths.length) {
-      throw new EntityNotFoundException();
-    }
-    try {
-      const newPerformer = await this.performerService.modelCreate({
-        firstName: user?.firstName,
-        lastName: user?.lastName,
-        name: user?.name,
-        username: user?.username,
-        email: user?.email,
-        verifiedEmail: user?.verifiedEmail || false,
-        phone: user?.phone,
-        avatarId: user?.avatarId,
-        avatarPath: user?.avatarPath,
-        status: STATUS.ACTIVE,
-        gender: user?.gender,
-        country: user?.country,
-        twitterProfile: user?.twitterProfile,
-        googleProfile: user?.googleProfile,
-        googleConnected: user?.googleConnected,
-        twitterConnected: user?.twitterConnected,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-      await user.remove();
-      await this.queueEventService.publish(new QueueEvent({
-        channel: DELETE_USER_CHANNEL,
-        eventName: EVENT.DELETED,
-        data: new UserDto(user)
-      }));
-      await Promise.all(userAuths.map((auth) => {
-        auth.source = 'performer';
-        auth.sourceId = newPerformer._id;
-        return auth.save();
-      }));
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log(e);
-    }
   }
 }

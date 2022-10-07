@@ -78,10 +78,6 @@ export class AuthService extends APIRequest {
       customData: data
     });
   }
-
-  userSwitchToPerformer(userId: string) {
-    return this.post(`/auth/users/${userId}/switch-to-performer`);
-  }
 }
 
 export const authService = new AuthService();

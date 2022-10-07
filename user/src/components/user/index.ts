@@ -1,4 +1,3 @@
-export * from './account-form';
 export * from './avatar-upload';
 export * from './cover-upload';
 export * from './payment-token-history-table';
