@@ -243,7 +243,7 @@ class HomePage extends PureComponent<IProps> {
                   )}
                   <ScrollListFeed
                     items={feeds}
-                    canLoadmore={feeds && feeds.length < totalFeeds}
+                    canLoadMore={feeds && feeds.length < totalFeeds}
                     loading={loadingFeed}
                     onDelete={this.onDeleteFeed.bind(this)}
                     loadMore={this.loadmoreFeeds.bind(this)}

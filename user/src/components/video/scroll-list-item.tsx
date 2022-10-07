@@ -1,35 +1,35 @@
-import { PerformerListVideo } from '@components/video';
 import { Alert, Spin } from 'antd';
-import { PureComponent } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { IVideo } from 'src/interfaces';
 
+import PerformerListVideo from './performer-list';
+
 interface IProps {
   items: IVideo[];
-  canLoadmore: boolean;
+  canLoadMore: boolean;
   loadMore: Function;
   loading: boolean;
   notFoundText?: string;
 }
 
-export class ScrollListVideo extends PureComponent<IProps> {
-  render() {
-    const {
-      items, loadMore, loading, canLoadmore, notFoundText
-    } = this.props;
-    return (
-      <InfiniteScroll
-        dataLength={items.length}
-        hasMore={canLoadmore}
-        loader={null}
-        next={loadMore.bind(this)}
-        endMessage={null}
-        scrollThreshold={0.9}
-      >
-        <PerformerListVideo videos={items} />
-        {!items.length && !loading && <div className="main-container custom"><Alert className="text-center" message={notFoundText || 'No video was found'} type="info" /></div>}
-        {loading && <div className="text-center"><Spin /></div>}
-      </InfiniteScroll>
-    );
-  }
+function ScrollListVideo(props: IProps) {
+  const {
+    items, loadMore, loading, canLoadMore, notFoundText
+  } = props;
+  return (
+    <InfiniteScroll
+      dataLength={items.length}
+      hasMore={canLoadMore}
+      loader={null}
+      next={loadMore.bind(this)}
+      endMessage={null}
+      scrollThreshold={0.9}
+    >
+      <PerformerListVideo videos={items} />
+      {!items.length && !loading && <div className="main-container custom"><Alert className="text-center" message={notFoundText || 'No video was found'} type="info" /></div>}
+      {loading && <div className="text-center"><Spin /></div>}
+    </InfiniteScroll>
+  );
 }
+
+export default ScrollListVideo;

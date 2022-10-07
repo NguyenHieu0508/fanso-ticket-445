@@ -7,7 +7,7 @@ import { PerformerListProduct } from './performer-list-product';
 
 interface IProps {
   items: IProduct[];
-  canLoadmore: boolean;
+  canLoadMore: boolean;
   loadMore: Function;
   loading: boolean;
   notFoundText?: string;
@@ -16,12 +16,12 @@ interface IProps {
 export class ScrollListProduct extends PureComponent<IProps> {
   render() {
     const {
-      items = [], loadMore, canLoadmore = false, loading = false, notFoundText
+      items = [], loadMore, canLoadMore = false, loading = false, notFoundText
     } = this.props;
     return (
       <InfiniteScroll
         dataLength={items.length}
-        hasMore={canLoadmore}
+        hasMore={canLoadMore}
         loader={null}
         next={loadMore.bind(this)}
         endMessage={null}

@@ -3,11 +3,11 @@ import {
   FireOutlined, PictureOutlined, ShopOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
+import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import ScrollListPerformers from '@components/performer/scroll-list';
 import ScrollListFeed from '@components/post/scroll-list';
 import { ScrollListProduct } from '@components/product/scroll-list-item';
-import { ScrollListVideo } from '@components/video/scroll-list-item';
+import ScrollListVideo from '@components/video/scroll-list-item';
 import {
   Layout, message, Tabs
 } from 'antd';
@@ -226,7 +226,7 @@ function FavoriteVideoPage({ ui, user, countries }: IProps) {
                 isGrid
                 items={feeds.map((f) => f.objectInfo)}
                 loading={loading}
-                canLoadmore={totalFeeds > feeds.length}
+                canLoadMore={totalFeeds > feeds.length}
                 onDelete={onDeleteFeed.bind(this)}
                 loadMore={handlePageChange.bind(this, 'feeds')}
                 notFoundText="No bookmarked posts found"
@@ -243,7 +243,7 @@ function FavoriteVideoPage({ ui, user, countries }: IProps) {
               <ScrollListVideo
                 items={videos.map((f) => f.objectInfo)}
                 loading={loading}
-                canLoadmore={totalVideos > videos.length}
+                canLoadMore={totalVideos > videos.length}
                 loadMore={handlePageChange.bind(this, 'videos')}
                 notFoundText="No bookmarked videos found"
               />
@@ -259,7 +259,7 @@ function FavoriteVideoPage({ ui, user, countries }: IProps) {
               <ScrollListGallery
                 items={galleries.map((f) => f.objectInfo)}
                 loading={loading}
-                canLoadmore={totalGalleries > galleries.length}
+                canLoadMore={totalGalleries > galleries.length}
                 loadMore={handlePageChange.bind(this, 'galleries')}
                 notFoundText="No bookmarked galleries found"
               />
@@ -275,7 +275,7 @@ function FavoriteVideoPage({ ui, user, countries }: IProps) {
               <ScrollListProduct
                 loading={loading}
                 items={products.map((p) => p.objectInfo)}
-                canLoadmore={totalProducts > products.length}
+                canLoadMore={totalProducts > products.length}
                 loadMore={handlePageChange.bind(this, 'products')}
                 notFoundText="No bookmarked products found"
               />

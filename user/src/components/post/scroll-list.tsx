@@ -1,6 +1,5 @@
 import { IFeed } from '@interfaces/index';
 import { Alert, Spin } from 'antd';
-import { PureComponent } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 import { FeedGridCard } from './grid-card';
@@ -8,7 +7,7 @@ import FeedCard from './post-card';
 
 interface IProps {
   items: IFeed[];
-  canLoadmore: boolean;
+  canLoadMore: boolean;
   loadMore: Function;
   onDelete: Function;
   loading?: boolean;
@@ -16,56 +15,56 @@ interface IProps {
   notFoundText?: string;
 }
 
-export default class ScrollListFeed extends PureComponent<IProps> {
-  render() {
-    const {
-      items = [],
-      loadMore,
-      onDelete,
-      canLoadmore,
-      loading = false,
-      isGrid = false,
-      notFoundText
-    } = this.props;
-    return (
-      <InfiniteScroll
-        dataLength={items.length}
-        hasMore={canLoadmore}
-        loader={null}
-        next={loadMore.bind(this)}
-        endMessage={null}
-        scrollThreshold={0.8}
-      >
-        <div className={isGrid ? 'grid-view' : 'fixed-scroll'}>
-          {items.length > 0
-            && items.map((item) => {
-              if (isGrid) {
-                return <FeedGridCard feed={item} key={item._id} />;
-              }
-              return (
-                <FeedCard
-                  feed={item}
-                  key={item._id}
-                  onDelete={onDelete.bind(this)}
-                />
-              );
-            })}
+function ScrollListFeed(props: IProps) {
+  const {
+    items = [],
+    loadMore,
+    onDelete,
+    canLoadMore,
+    loading = false,
+    isGrid = false,
+    notFoundText
+  } = props;
+  return (
+    <InfiniteScroll
+      dataLength={items.length}
+      hasMore={canLoadMore}
+      loader={null}
+      next={loadMore.bind(this)}
+      endMessage={null}
+      scrollThreshold={0.8}
+    >
+      <div className={isGrid ? 'grid-view' : 'fixed-scroll'}>
+        {items.length > 0
+          && items.map((item) => {
+            if (isGrid) {
+              return <FeedGridCard feed={item} key={item._id} />;
+            }
+            return (
+              <FeedCard
+                feed={item}
+                key={item._id}
+                onDelete={onDelete.bind(this)}
+              />
+            );
+          })}
+      </div>
+      {!items.length && !loading && (
+        <div className="main-container custom">
+          <Alert
+            className="text-center"
+            message={notFoundText || 'No post was found'}
+            type="info"
+          />
         </div>
-        {!items.length && !loading && (
-          <div className="main-container custom">
-            <Alert
-              className="text-center"
-              message={notFoundText || 'No post was found'}
-              type="info"
-            />
-          </div>
-        )}
-        {loading && (
-          <div className="text-center">
-            <Spin />
-          </div>
-        )}
-      </InfiniteScroll>
-    );
-  }
+      )}
+      {loading && (
+        <div className="text-center">
+          <Spin />
+        </div>
+      )}
+    </InfiniteScroll>
+  );
 }
+
+export default ScrollListFeed;

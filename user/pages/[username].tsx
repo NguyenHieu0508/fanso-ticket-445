@@ -11,7 +11,7 @@ import { PerformerInfo } from '@components/performer/table-info';
 import ScrollListFeed from '@components/post/scroll-list';
 import SearchPostBar from '@components/post/search-bar';
 import { ScrollListProduct } from '@components/product/scroll-list-item';
-import { ScrollListVideo } from '@components/video/scroll-list-item';
+import ScrollListVideo from '@components/video/scroll-list-item';
 import { shortenLargeNumber } from '@lib/index';
 import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
 import { getGalleries, moreGalleries } from '@redux/gallery/actions';
@@ -570,7 +570,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 <ScrollListFeed
                   items={feeds}
                   loading={loadingFeed}
-                  canLoadmore={feeds && feeds.length < totalFeed}
+                  canLoadMore={feeds && feeds.length < totalFeed}
                   loadMore={loadMoreItem}
                   isGrid={isGrid}
                   onDelete={handleDeleteFeed}
@@ -590,7 +590,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 <ScrollListVideo
                   items={videos}
                   loading={loadingVideo}
-                  canLoadmore={videos && videos.length < totalVideos}
+                  canLoadMore={videos && videos.length < totalVideos}
                   loadMore={loadMoreItem}
                 />
               </div>
@@ -608,7 +608,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 <ScrollListGallery
                   items={galleries}
                   loading={loadingGallery}
-                  canLoadmore={galleries && galleries.length < totalGalleries}
+                  canLoadMore={galleries && galleries.length < totalGalleries}
                   loadMore={loadMoreItem}
                 />
               </div>
@@ -625,7 +625,7 @@ function PerformerProfile({ performer, error }: IProps) {
               <ScrollListProduct
                 items={products}
                 loading={loadingPrd}
-                canLoadmore={products && products.length < totalProducts}
+                canLoadMore={products && products.length < totalProducts}
                 loadMore={loadMoreItem}
               />
             </TabPane>
