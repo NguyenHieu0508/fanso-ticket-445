@@ -5,7 +5,7 @@ import { AuthModule } from '../auth/auth.module';
 import { feedProviders, pollProviders, voteProviders } from './providers';
 import { FeedFileService, FeedService } from './services';
 import {
-  PerformerFeedController, FeedFileController, UserFeedController
+  AdminFeedController, PerformerFeedController, UserFeedController
 } from './controllers';
 import {
   ReactionFeedListener, CommentFeedListener, PollFeedListener, UpdatePerformerGenderListener,
@@ -35,7 +35,7 @@ import { FollowModule } from '../follow/follow.module';
     FeedService, FeedFileService,
     ReactionFeedListener, CommentFeedListener, PollFeedListener,
     UpdatePerformerGenderListener, DeletePerformerFeedListener, StreamFeedListener],
-  controllers: [PerformerFeedController, FeedFileController, UserFeedController],
+  controllers: [AdminFeedController, PerformerFeedController, UserFeedController],
   exports: [...feedProviders, FeedService, FeedFileService]
 })
 export class FeedModule { }

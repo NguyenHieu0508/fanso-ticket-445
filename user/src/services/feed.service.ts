@@ -3,45 +3,45 @@ import { APIRequest } from './api-request';
 export class FeedService extends APIRequest {
   search(query?: { [key: string]: any }) {
     return this.get(
-      this.buildUrl('/feeds/performers', query)
+      this.buildUrl('/performer/feeds', query)
     );
   }
 
   userSearch(query?: { [key: string]: any }) {
     return this.get(
-      this.buildUrl('/feeds/users', query)
+      this.buildUrl('/feeds', query)
     );
   }
 
   userHomeFeeds(query?: { [key: string]: any }) {
     return this.get(
-      this.buildUrl('/feeds/users/home-feeds', query)
+      this.buildUrl('/feeds/home-feeds', query)
     );
   }
 
   delete(id: string) {
-    return this.del(`/feeds/performers/${id}`);
+    return this.del(`/performer/feeds/${id}`);
   }
 
   findById(id: string, headers?: { [key: string]: string }) {
-    return this.get(`/feeds/performers/${id}`, headers);
+    return this.get(`/performer/feeds/${id}`, headers);
   }
 
   findOne(id: string, headers?: { [key: string]: string }) {
-    return this.get(`/feeds/users/${id}`, headers);
+    return this.get(`/feeds/${id}`, headers);
   }
 
   update(id: string, payload: any) {
-    return this.put(`/feeds/performers/${id}`, payload);
+    return this.put(`/performer/feeds/${id}`, payload);
   }
 
   create(data) {
-    return this.post('/feeds/performers', data);
+    return this.post('/performer/feeds', data);
   }
 
   uploadPhoto(file: File, payload: any, onProgress?: Function) {
     return this.upload(
-      '/feeds/performers/photo/upload',
+      '/performer/feeds/photo/upload',
       [
         {
           fieldname: 'file',
@@ -57,7 +57,7 @@ export class FeedService extends APIRequest {
 
   uploadThumbnail(file: File, payload: any, onProgress?: Function) {
     return this.upload(
-      '/feeds/performers/thumbnail/upload',
+      '/performer/feeds/thumbnail/upload',
       [
         {
           fieldname: 'file',
@@ -73,7 +73,7 @@ export class FeedService extends APIRequest {
 
   uploadVideo(file: File, payload: any, onProgress?: Function) {
     return this.upload(
-      '/feeds/performers/video/upload',
+      '/performer/feeds/video/upload',
       [
         {
           fieldname: 'file',
@@ -89,7 +89,7 @@ export class FeedService extends APIRequest {
 
   uploadTeaser(file: File, payload: any, onProgress?: Function) {
     return this.upload(
-      '/feeds/performers/teaser/upload',
+      '/performer/feeds/teaser/upload',
       [
         {
           fieldname: 'file',
@@ -104,11 +104,11 @@ export class FeedService extends APIRequest {
   }
 
   addPoll(payload) {
-    return this.post('/feeds/performers/polls', payload);
+    return this.post('/performer/feeds/polls', payload);
   }
 
   votePoll(pollId: string) {
-    return this.post(`/feeds/users/vote/${pollId}`);
+    return this.post(`/feeds/vote/${pollId}`);
   }
 
   getBookmark(payload) {

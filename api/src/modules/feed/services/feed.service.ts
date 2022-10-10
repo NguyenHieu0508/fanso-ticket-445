@@ -133,7 +133,6 @@ export class FeedService {
     if (!FEED_TYPES.includes(payload.type)) {
       throw new InvalidFeedTypeException();
     }
-    // TODO - validate for other
   }
 
   public async populateFeedData(feeds: any, user: UserDto, jwToken?: string) {
@@ -250,7 +249,6 @@ export class FeedService {
   }
 
   public async create(payload: FeedCreatePayload, user: UserDto): Promise<any> {
-    // TODO - validate with the feed type?
     await this._validatePayload(payload);
     const fromSourceId = user.roles && user.roles.includes('admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
     const performer = await this.performerService.findById(fromSourceId);
