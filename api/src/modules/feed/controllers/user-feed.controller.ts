@@ -23,7 +23,7 @@ import { FeedService } from '../services';
 import { FeedSearchRequest } from '../payloads';
 
 @Injectable()
-@Controller('feeds/users')
+@Controller('feeds')
 export class UserFeedController {
   constructor(
     private readonly feedService: FeedService,
@@ -31,7 +31,7 @@ export class UserFeedController {
     private readonly authService: AuthService
   ) {}
 
-  @Get('')
+  @Get('/')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true }))
