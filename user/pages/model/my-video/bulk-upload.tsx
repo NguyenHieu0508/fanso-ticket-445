@@ -34,7 +34,7 @@ class BulkUploadVideo extends PureComponent<IProps> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

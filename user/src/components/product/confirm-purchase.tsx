@@ -1,5 +1,3 @@
-import './product.less';
-
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { IAddress, ICountry, IProduct } from '@interfaces/index';
 import {
@@ -9,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { shippingAddressService } from 'src/services';
 
 import { ShippingAddressForm } from './shipping-address-form';
+import style from './confirm-purchase.module.less';
 
 interface IProps {
   submiting: boolean;
@@ -126,13 +125,13 @@ export function PurchaseProductForm({
               <Select defaultActiveFirstOption onChange={(val: string) => formRef.current.setFieldsValue({ deliveryAddressId: val })}>
                 {addresses.map((a: IAddress) => (
                   <Select.Option value={a._id} key={a._id}>
-                    <div className="address-option">
+                    <div className={style['address-option']}>
                       {a.name}
                       {' '}
                       -
                       {' '}
                       <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
-                      <a aria-hidden className="delete-btn" onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a>
+                      <a aria-hidden className={style['delete-btn']} onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a>
                     </div>
                   </Select.Option>
                 ))}

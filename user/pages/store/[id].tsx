@@ -1,5 +1,3 @@
-import './store.less';
-
 import {
   BookOutlined, DollarOutlined, ShopOutlined
 } from '@ant-design/icons';
@@ -25,6 +23,7 @@ import {
   ICountry,
   IError, IProduct, IUIConfig, IUser
 } from 'src/interfaces';
+import style from './store.module.less';
 
 interface IProps {
   user: IUser;
@@ -48,7 +47,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
 
   static noredirect = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const { query } = ctx;
     try {
       const [product, countries] = await Promise.all([
@@ -207,31 +206,31 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
         </Head>
         <div className="main-container">
           <PageHeading title={product.name || 'N/A'} icon={<ShopOutlined />} />
-          <div className="prod-card">
+          <div className={style['prod-card']}>
             {product && !loading ? (
-              <div className="prod-img">
+              <div className={style['prod-img']}>
                 <Image
                   alt="product-img"
                   src={product?.image || '/empty_product.svg'}
                 />
                 {product.stock && product.type === 'physical' ? (
-                  <span className="prod-stock">
+                  <span className={style['prod-stock']}>
                     {product.stock}
                     {' '}
                     in stock
                   </span>
                 ) : null}
                 {!product.stock && product.type === 'physical' && (
-                  <span className="prod-stock">Out of stock!</span>
+                  <span className={style['prod-stock']}>Out of stock!</span>
                 )}
-                {product.type === 'digital' && <span className="prod-digital">Digital</span>}
+                {product.type === 'digital' && <span className={style['prod-digital']}>Digital</span>}
               </div>
             ) : <div className="text-center"><Spin /></div>}
             {product && (
-              <div className="prod-info">
-                <p className="prod-desc">{product?.description || 'No description yet'}</p>
-                <div className="add-cart">
-                  <p className="prod-price">
+              <div className={style['prod-info']}>
+                <p className={style['prod-desc']}>{product?.description || 'No description yet'}</p>
+                <div className={style['add-cart']}>
+                  <p className={style['prod-price']}>
                     $
                     {product.price.toFixed(2)}
                   </p>

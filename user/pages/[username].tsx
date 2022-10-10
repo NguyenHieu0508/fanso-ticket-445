@@ -11,7 +11,7 @@ import { PerformerInfo } from '@components/performer/table-info';
 import ScrollListFeed from '@components/post/scroll-list';
 import SearchPostBar from '@components/post/search-bar';
 import ScrollListProduct from '@components/product/scroll-list-item';
-import ScrollListVideo from '@components/video/scroll-list-item';
+import { ScrollListVideo } from '@components/video';
 import { shortenLargeNumber } from '@lib/index';
 import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
 import { getGalleries, moreGalleries } from '@redux/gallery/actions';

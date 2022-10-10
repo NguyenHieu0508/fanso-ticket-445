@@ -1,6 +1,3 @@
-/* eslint-disable no-prototype-builtins */
-import './index.less';
-
 import {
   BookOutlined, CalendarOutlined, CommentOutlined,
   EyeOutlined, HourglassOutlined, LikeOutlined, VideoCameraOutlined
@@ -38,6 +35,8 @@ import {
 } from 'src/redux/comment/actions';
 import { getRelated } from 'src/redux/video/actions';
 
+import style from './video.module.less';
+
 const { TabPane } = Tabs;
 
 interface IProps {
@@ -63,7 +62,7 @@ class VideoViewPage extends PureComponent<IProps> {
 
   static noredirect = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const { query } = ctx;
     try {
       const video = (await (
@@ -373,7 +372,7 @@ class VideoViewPage extends PureComponent<IProps> {
         </Head>
         <div className="main-container">
           <PageHeading icon={<VideoCameraOutlined />} title={video.title || 'Video'} />
-          <div className="vid-duration">
+          <div className={style['vid-duration']}>
             <a>
               <HourglassOutlined />
               &nbsp;
@@ -389,11 +388,11 @@ class VideoViewPage extends PureComponent<IProps> {
               {formatDate(video.updatedAt, 'll')}
             </a>
           </div>
-          <div className="vid-player">
+          <div className={style['vid-player']}>
             {((video.isSale && !isBought) || (!video.isSale && !isSubscribed) || video.isSchedule) && (
-              <div className="vid-group">
+              <div className={style['vid-group']}>
                 {video.teaser && video.teaserProcessing && (
-                  <div className="vid-processing">
+                  <div className={style['vid-processing']}>
                     <div className="text-center">
                       <Spin />
                       <br />
@@ -403,11 +402,11 @@ class VideoViewPage extends PureComponent<IProps> {
                 )}
                 {video.teaser && !video.teaserProcessing && <VideoPlayer {...teaserOptions} />}
                 {!video.teaser && (
-                  <div className="video-thumbs">
+                  <div className={style['video-thumbs']}>
                     <img alt="thumbnail" src={thumbUrl} />
                   </div>
                 )}
-                <div className="vid-exl-group">
+                <div className={style['vid-exl-group']}>
                   {/* eslint-disable-next-line no-nested-ternary */}
                   <h3>{(video.isSale && !isBought && !video.isSchedule) ? 'UNLOCK TO VIEW FULL CONTENT' : (!video.isSale && !isSubscribed && !video.isSchedule) ? 'SUBSCRIBE TO VIEW FULL CONTENT' : 'VIDEO IS UPCOMING'}</h3>
                   <div className="text-center">
@@ -422,7 +421,7 @@ class VideoViewPage extends PureComponent<IProps> {
                     {!video.isSale && !isSubscribed && (
                       <div
                         style={{ padding: '0 10px' }}
-                        className="subscription-btn-grp"
+                        className={style['subscription-btn-grp']}
                       >
                         {video?.performer?.isFreeSubscription && (
                           <Button
@@ -480,7 +479,7 @@ class VideoViewPage extends PureComponent<IProps> {
             {((!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule)) && (
               <>
                 {video.processing ? (
-                  <div className="vid-processing">
+                  <div className={style['vid-processing']}>
                     <div className="text-center">
                       <Spin />
                       <br />
@@ -555,7 +554,7 @@ class VideoViewPage extends PureComponent<IProps> {
         </div>
         <div className="main-container">
           {video.tags && video.tags.length > 0 && (
-            <div className="vid-tags">
+            <div className={style['vid-tags']}>
               {video.tags.map((tag) => (
                 <a color="magenta" key={tag} style={{ marginRight: 5 }}>
                   #
@@ -584,12 +583,12 @@ class VideoViewPage extends PureComponent<IProps> {
                     }}
                     as={`/${per?.username || per?._id}`}
                   >
-                    <div key={per._id} className="participant-card">
+                    <div key={per._id} className={style['participant-card']}>
                       <img
                         alt="per_atv"
                         src={per?.avatar || '/no-avatar.png'}
                       />
-                      <div className="participant-info">
+                      <div className={style['participant-info']}>
                         <h4>
                           {per?.name || 'N/A'}
                           &nbsp;
@@ -600,7 +599,7 @@ class VideoViewPage extends PureComponent<IProps> {
                           {per?.username || 'n/a'}
                         </h5>
                         <Tooltip title={per?.bio}>
-                          <div className="p-bio">
+                          <div className={style['p-bio']}>
                             {per?.bio || 'No bio'}
                           </div>
                         </Tooltip>

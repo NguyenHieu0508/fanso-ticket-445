@@ -7,7 +7,7 @@ import {
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
 import Router from 'next/router';
-import { createRef, PureComponent } from 'react';
+import { createRef, useEffect, useRef, useState } from 'react';
 import { IUser } from 'src/interfaces';
 import { ICreateComment } from 'src/interfaces/comment';
 
@@ -25,21 +25,19 @@ interface IProps {
 
 const { TextArea } = Input;
 
-export class CommentForm extends PureComponent<IProps> {
-  formRef: any;
+export function CommentForm(props: IProps) {
+  let formRef: any;
 
-  state = {
-    text: ''
-  };
+  const [text, setText] = useState('')
 
-  componentDidMount() {
-    if (!this.formRef) this.formRef = createRef();
-  }
+  useEffect(() => {
+    if (!formRef) formRef = useRef();
+  }, [])
 
-  onFinish(values: ICreateComment) {
+  const onFinish = (values: ICreateComment) => {
     const {
       onSubmit: handleComment, objectId, objectType, creator
-    } = this.props;
+    } = props;
     const data = values;
     if (!creator || !creator._id) {
       message.error('Please login!');
@@ -53,53 +51,50 @@ export class CommentForm extends PureComponent<IProps> {
     }
     data.objectId = objectId;
     data.objectType = objectType || 'video';
-    this.formRef.resetFields();
+    formRef.resetFields();
     return handleComment(data);
   }
 
-  async onEmojiClick(emoji) {
-    const { creator } = this.props;
+  const onEmojiClick = async (emoji) => {
+    const { creator } = props;
     if (!creator || !creator._id) return;
-    const { text } = this.state;
-    const instance = this.formRef as FormInstance;
+    const instance = formRef as FormInstance;
     instance.setFieldsValue({
       content: `${instance.getFieldValue('content')} ${emoji} `
     });
-    this.setState({ text: `${text} ${emoji} ` });
+    setText(`${text} ${emoji} `)
   }
 
-  render() {
-    const {
-      creator, requesting, isReply, siteName, objectId
-    } = this.props;
-    if (!this.formRef) this.formRef = createRef();
-    return (
-      <Form
-        ref={(ref) => { this.formRef = ref; }}
-        name="comment-form"
-        onFinish={this.onFinish.bind(this)}
-        initialValues={{
-          content: ''
-        }}
-      >
-        <div className={style['comment-form']}>
-          <div className={style['cmt-area']}>
-            <Form.Item
-              name="content"
-            >
-              <TextArea disabled={!creator || !creator._id} maxLength={150} showCount minLength={1} rows={!isReply ? 2 : 1} placeholder={!isReply ? 'Add a comment here' : 'Add a reply here'} />
-            </Form.Item>
-            <Popover key={objectId} className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} siteName={siteName} />} title={null} trigger="click">
-              <div className="grp-emotions">
-                <SmileOutlined />
-              </div>
-            </Popover>
-          </div>
-          <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={requesting}>
-            {!isReply ? <SendOutlined /> : 'Reply'}
-          </Button>
+  const {
+    creator, requesting, isReply, siteName, objectId
+  } = props;
+  if (!formRef) formRef = createRef();
+  return (
+    <Form
+      ref={(ref) => { formRef = ref; }}
+      name="comment-form"
+      onFinish={(val) => onFinish(val)}
+      initialValues={{
+        content: ''
+      }}
+    >
+      <div className={style['comment-form']}>
+        <div className={style['cmt-area']}>
+          <Form.Item
+            name="content"
+          >
+            <TextArea disabled={!creator || !creator._id} maxLength={150} showCount minLength={1} rows={!isReply ? 2 : 1} placeholder={!isReply ? 'Add a comment here' : 'Add a reply here'} />
+          </Form.Item>
+          <Popover key={objectId} className="emotion-popover" content={<Emotions onEmojiClick={(emoji) => onEmojiClick(emoji)} siteName={siteName} />} title={null} trigger="click">
+            <div className="grp-emotions">
+              <SmileOutlined />
+            </div>
+          </Popover>
         </div>
-      </Form>
-    );
-  }
+        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={requesting}>
+          {!isReply ? <SendOutlined /> : 'Reply'}
+        </Button>
+      </div>
+    </Form>
+  );
 }

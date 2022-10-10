@@ -15,7 +15,7 @@ interface IProps {
   updating: boolean;
 }
 
-export function UpdatePaswordForm({ onFinish, updating = false }: IProps) {
+export function UpdatePasswordForm({ onFinish, updating = false }: IProps) {
   return (
     <Form name="nest-messages" className="account-form" onFinish={onFinish.bind(this)} {...layout}>
       <Row>

@@ -1,7 +1,7 @@
 import { performerService } from '@services/performer.service';
 import { Avatar, message, Select } from 'antd';
 import { debounce } from 'lodash';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 
 interface IProps {
   placeholder?: string;
@@ -11,59 +11,52 @@ interface IProps {
   disabled?: boolean;
 }
 
-export class SelectPerformerDropdown extends PureComponent<IProps> {
-  state = {
-    loading: false,
-    data: [] as any
-  };
+export function SelectPerformerDropdown(props: IProps) {
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([] as any);
 
-  loadPerformers = debounce(async (q) => {
+  const loadPerformers = debounce(async (q) => {
     try {
-      this.setState({ loading: true });
+      setLoading(true);
       const resp = await (await performerService.search({ q, limit: 99 })).data;
-      this.setState({
-        data: resp.data,
-        loading: false
-      });
+      setData(resp.data)
+      setLoading(false)
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred');
-      this.setState({ loading: false });
+      setLoading(false)
     }
   }, 500);
 
-  componentDidMount() {
-    this.loadPerformers('');
-  }
+  useEffect(() => {
+    loadPerformers('');
+  }, [])
 
-  render() {
-    const {
-      style, onSelect, defaultValue, disabled
-    } = this.props;
-    const { data, loading } = this.state;
-    return (
-      <Select
-        showSearch
-        defaultValue={defaultValue}
-        placeholder="Type to search model..."
-        style={style}
-        onSearch={this.loadPerformers.bind(this)}
-        onChange={(val) => onSelect(val)}
-        loading={loading}
-        optionFilterProp="children"
-        disabled={disabled}
-      >
-        <Select.Option value="" key="default">
-          All Model
+  const {
+    style, onSelect, defaultValue, disabled
+  } = props;
+  return (
+    <Select
+      showSearch
+      defaultValue={defaultValue}
+      placeholder="Type to search model..."
+      style={style}
+      onSearch={(val) => loadPerformers(val)}
+      onChange={(val) => onSelect(val)}
+      loading={loading}
+      optionFilterProp="children"
+      disabled={disabled}
+    >
+      <Select.Option value="" key="default">
+        All Model
+      </Select.Option>
+      {data && data.length > 0 && data.map((u) => (
+        <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
+          <Avatar size={30} src={u?.avatar || '/no-avatar.png'} />
+          {' '}
+          {`${u?.name || u?.username}`}
         </Select.Option>
-        {data && data.length > 0 && data.map((u) => (
-          <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
-            <Avatar size={30} src={u?.avatar || '/no-avatar.png'} />
-            {' '}
-            {`${u?.name || u?.username}`}
-          </Select.Option>
-        ))}
-      </Select>
-    );
-  }
+      ))}
+    </Select>
+  );
 }

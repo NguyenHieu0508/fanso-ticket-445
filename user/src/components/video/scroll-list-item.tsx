@@ -12,7 +12,7 @@ interface IProps {
   notFoundText?: string;
 }
 
-function ScrollListVideo(props: IProps) {
+export function ScrollListVideo(props: IProps) {
   const {
     items, loadMore, loading, canLoadMore, notFoundText
   } = props;
@@ -31,5 +31,3 @@ function ScrollListVideo(props: IProps) {
     </InfiniteScroll>
   );
 }
-
-export default ScrollListVideo;

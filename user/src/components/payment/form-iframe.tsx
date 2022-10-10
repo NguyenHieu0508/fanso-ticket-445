@@ -1,4 +1,4 @@
-import './index.less';
+import style from './form-iframe.module.less';
 
 interface IProps {
   redirectUrl: string;
@@ -6,7 +6,7 @@ interface IProps {
 
 function PaymentIframeForm({ redirectUrl } : IProps) {
   return (
-    <div className="payment-iframe-form">
+    <div className={style['payment-iframe-form']}>
       <iframe title="Payment check out" src={redirectUrl} />
     </div>
   );

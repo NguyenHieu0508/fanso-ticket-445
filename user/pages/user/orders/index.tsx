@@ -19,9 +19,9 @@ interface IProps {
 class UserOrderPage extends PureComponent<IProps> {
   static authenticate = true;
 
-  // static async getInitialProps({ ctx }) {
-  //   return ctx.query;
-  // }
+  static async getInitialProps(ctx) {
+    return ctx.query;
+  }
 
   state = {
     pagination: {} as any,

@@ -6,8 +6,8 @@ import PageHeading from '@components/common/page-heading';
 import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import ScrollListPerformers from '@components/performer/scroll-list';
 import ScrollListFeed from '@components/post/scroll-list';
-import { ScrollListProduct } from '@components/product/scroll-list-item';
-import ScrollListVideo from '@components/video/scroll-list-item';
+import ScrollListProduct from '@components/product/scroll-list-item';
+import { ScrollListVideo } from '@components/video';
 import {
   Layout, message, Tabs
 } from 'antd';

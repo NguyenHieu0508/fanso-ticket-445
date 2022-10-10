@@ -3,12 +3,12 @@ import {
 } from '@ant-design/icons';
 import Router from 'next/router';
 
-interface Iprops {
+interface IProps {
   title: string;
   icon?: any
 }
 
-function PageHeading({ title, icon }: Iprops) {
+function PageHeading({ title, icon }: IProps) {
   return (
     <div className="page-heading">
       <span aria-hidden onClick={() => Router.back()}>

@@ -1,58 +1,49 @@
 import { Tooltip } from 'antd';
 import Link from 'next/link';
-import { PureComponent } from 'react';
 import { IProduct } from 'src/interfaces';
 
-import style from './product.less';
+import style from './product-card.module.less';
 
 interface IProps {
   product: IProduct;
 }
-interface IStates {
-  isBookMarked: boolean;
-  requesting: boolean;
-}
 
-export class ProductCard extends PureComponent<IProps, IStates> {
-  render() {
-    const { product } = this.props;
-    const image = product?.image || '/no-image.jpg';
-    return (
-      <Link
-        href={{ pathname: '/store', query: { id: product.slug || product._id } }}
-        as={`/store/${product.slug || product._id}`}
-      >
-        <a>
-          <div className="prd-card" style={{ backgroundImage: `url(${image})` }}>
-            <div className="label-wrapper">
-              {product.price > 0 && (
-              <span className="label-wrapper-price">
+export function ProductCard({ product }: IProps) {
+  const image = product?.image || '/no-image.jpg';
+  return (
+    <Link
+      href={{ pathname: '/store/[id]', query: { id: product.slug || product._id } }}
+    >
+      <a>
+        <div className={style['prd-card']} style={{ backgroundImage: `url(${image})` }}>
+          <div className={style['label-wrapper']}>
+            {product.price > 0 && (
+              <span className={style['label-wrapper-price']}>
                 $
                 {product.price.toFixed(2)}
               </span>
-              )}
-              {!product.stock && product.type === 'physical' && (
-              <div className="label-wrapper-digital">Out of stock!</div>
-              )}
-              {product.stock > 0 && product.type === 'physical' && (
-              <div className="label-wrapper-digital">
+            )}
+            {!product.stock && product.type === 'physical' && (
+              <div className={style['label-wrapper-digital']}>Out of stock!</div>
+            )}
+            {product.stock > 0 && product.type === 'physical' && (
+              <div className={style['label-wrapper-digital']}>
                 {product.stock}
                 {' '}
                 in stock
               </div>
-              )}
-              {product.type === 'digital' && (
-              <span className="label-wrapper-digital">Digital</span>
-              )}
-            </div>
-            <Tooltip title={product.name}>
-              <div className="prd-info">
-                {product.name}
-              </div>
-            </Tooltip>
+            )}
+            {product.type === 'digital' && (
+              <span className={style['label-wrapper-digital']}>Digital</span>
+            )}
           </div>
-        </a>
-      </Link>
-    );
-  }
+          <Tooltip title={product.name}>
+            <div className={style['prd-info']}>
+              {product.name}
+            </div>
+          </Tooltip>
+        </div>
+      </a>
+    </Link>
+  );
 }

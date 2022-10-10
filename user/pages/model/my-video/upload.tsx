@@ -1,6 +1,6 @@
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { FormUploadVideo } from '@components/video/form-upload';
+import { FormUploadVideo } from '@components/video';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { Layout, message } from 'antd';

@@ -162,7 +162,7 @@ class AccountSettings extends PureComponent<IProps> {
               />
             </Tabs.TabPane>
             {/* <Tabs.TabPane tab={<span>Change Password</span>} key="password">
-              <UpdatePaswordForm
+              <UpdatePasswordForm
                 onFinish={this.updatePassword.bind(this)}
                 updating={pwUpdating}
               />

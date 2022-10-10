@@ -6,8 +6,6 @@ import {
 } from 'antd';
 import { PureComponent } from 'react';
 
-import style from './index.less';
-
 interface IProps {
   onAddPollDuration: Function;
   openDurationPollModal: boolean;

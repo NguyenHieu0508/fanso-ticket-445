@@ -32,7 +32,7 @@ export class TableListVideo extends PureComponent<IProps> {
         title: 'Thumbnail',
         render(record: any) {
           return (
-            <Link href={{ pathname: '/video', query: { id: record.slug || record._id } }} as={`/video/${record.slug || record._id}`}><a><ThumbnailVideo video={record} /></a></Link>
+            <Link href={{ pathname: '/video/[id]', query: { id: record.slug || record._id } }}><a><ThumbnailVideo video={record} /></a></Link>
           );
         }
       },
@@ -46,7 +46,7 @@ export class TableListVideo extends PureComponent<IProps> {
                 maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
               }}
               >
-                <Link href={{ pathname: '/video', query: { id: record.slug || record._id } }} as={`/video/${record.slug || record._id}`}>
+                <Link href={{ pathname: '/video/[id]', query: { id: record.slug || record._id } }}>
                   <a>{title}</a>
                 </Link>
               </div>

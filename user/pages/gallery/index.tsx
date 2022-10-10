@@ -436,7 +436,7 @@ class GalleryViewPage extends PureComponent<IProps> {
           footer={null}
           onCancel={() => this.setState({ openPurchaseModal: false })}
         >
-          <PurchaseGalleryForm gallery={gallery} submiting={requesting} onFinish={this.purchaseGallery.bind(this)} />
+          <PurchaseGalleryForm gallery={gallery} submitting={requesting} onFinish={this.purchaseGallery.bind(this)} />
         </Modal>
         {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </Layout>

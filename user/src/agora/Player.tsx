@@ -1,4 +1,3 @@
-import './index.less';
 
 import {
   ILocalAudioTrack,
@@ -8,6 +7,7 @@ import {
 } from 'agora-rtc-sdk-ng';
 import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
+import style from './player.module.less';
 
 interface Props {
   tracks: Array<
@@ -51,7 +51,7 @@ export const Player: React.FC<Props> = ({ tracks }: Props) => {
   }, [ref, tracks]);
 
   return (
-    <div className="publisher-player">
+    <div className={style['publisher-player']}>
       <video
         ref={player}
         className="video-js vjs-16-9"

@@ -625,7 +625,7 @@ class FeedCard extends Component<IProps> {
           destroyOnClose
           onCancel={() => this.setState({ openPurchaseModal: false })}
         >
-          <PurchaseFeedForm feed={feed} submiting={requesting} onFinish={this.purchaseFeed.bind(this)} />
+          <PurchaseFeedForm feed={feed} submitting={requesting} onFinish={this.purchaseFeed.bind(this)} />
         </Modal>
         <Modal
           key="report_post"
@@ -636,7 +636,7 @@ class FeedCard extends Component<IProps> {
           destroyOnClose
           onCancel={() => this.setState({ openReportModal: false })}
         >
-          <ReportForm performer={performer} submiting={requesting} onFinish={this.handleReport.bind(this)} />
+          <ReportForm performer={performer} submitting={requesting} onFinish={this.handleReport.bind(this)} />
         </Modal>
         <Modal
           key="subscribe_performer"
