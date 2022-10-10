@@ -14,9 +14,7 @@ import {
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, PageableData } from 'src/kernel';
-import { CurrentUser, Roles } from 'src/modules/auth';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { UserDto } from 'src/modules/user/dtos';
+import { Roles } from 'src/modules/auth';
 import { EarningService } from '../services/earning.service';
 import {
   EarningSearchRequestPayload,
@@ -25,11 +23,11 @@ import {
 import { EarningDto, IEarningStatResponse } from '../dtos/earning.dto';
 
 @Injectable()
-@Controller('earning')
-export class EarningController {
+@Controller('admin/earning')
+export class AdminEarningController {
   constructor(private readonly earningService: EarningService) {}
 
-  @Get('/admin/search')
+  @Get('/search')
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
@@ -37,24 +35,11 @@ export class EarningController {
   async adminSearch(
     @Query() req: EarningSearchRequestPayload
   ): Promise<DataResponse<PageableData<EarningDto>>> {
-    const data = await this.earningService.admminSearch(req);
+    const data = await this.earningService.adminSearch(req);
     return DataResponse.ok(data);
   }
 
-  @Get('/performer/search')
-  @Roles('performer')
-  @UseGuards(RoleGuard)
-  @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
-  async search(
-    @Query() req: EarningSearchRequestPayload,
-    @CurrentUser() user: UserDto
-  ): Promise<DataResponse<PageableData<EarningDto>>> {
-    const data = await this.earningService.search(req, user);
-    return DataResponse.ok(data);
-  }
-
-  @Get('/admin/stats')
+  @Get('/stats')
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
@@ -66,21 +51,7 @@ export class EarningController {
     return DataResponse.ok(data);
   }
 
-  @Get('/performer/stats')
-  @Roles('performer')
-  @UseGuards(RoleGuard)
-  @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
-  async performerStats(
-    @Query() req: EarningSearchRequestPayload,
-    @CurrentUser() user: PerformerDto
-  ): Promise<DataResponse<IEarningStatResponse>> {
-    req.performerId = user._id;
-    const data = await this.earningService.stats(req);
-    return DataResponse.ok(data);
-  }
-
-  @Post('/admin/update-status')
+  @Post('/update-status')
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)

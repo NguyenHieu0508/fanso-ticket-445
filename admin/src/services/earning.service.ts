@@ -3,19 +3,19 @@ import { APIRequest } from './api-request';
 
 export class EarningService extends APIRequest {
   search(query: IEarningSearch) {
-    return this.get(this.buildUrl('/earning/admin/search', query as any));
+    return this.get(this.buildUrl('/admin/earning/search', query as any));
   }
 
   stats(query: IEarningSearch) {
-    return this.get(this.buildUrl('/earning/admin/stats', query as any));
+    return this.get(this.buildUrl('/admin/earning/stats', query as any));
   }
 
   updatePaidStatus(data: IUpdatePaidStatus) {
-    return this.post('/earning/admin/update-status', data);
+    return this.post('/admin/earning/update-status', data);
   }
 
   findById(id: string) {
-    return this.get(`/earning/${id}`);
+    return this.get(`/admin/earning/${id}`);
   }
 }
 

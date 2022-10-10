@@ -27,7 +27,7 @@ export class EarningService {
     private readonly paymentService: PaymentService
   ) {}
 
-  public async admminSearch(
+  public async adminSearch(
     req: EarningSearchRequestPayload
   ): Promise<PageableData<EarningDto>> {
     if (req.fromDate === 'undefined') req.fromDate = null;
