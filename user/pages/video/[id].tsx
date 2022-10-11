@@ -667,7 +667,7 @@ class VideoViewPage extends PureComponent<IProps> {
           <ConfirmSubscriptionPerformerForm
             type={subscriptionType || 'monthly'}
             performer={video?.performer}
-            submiting={submiting}
+            submitting={submiting}
             onFinish={this.subscribe.bind(this)}
           />
         </Modal>

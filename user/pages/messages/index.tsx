@@ -15,11 +15,11 @@ interface IProps {
 class Messages extends PureComponent<IProps> {
   static authenticate = true;
 
-  // static getInitialProps({ ctx }) {
-  //   return {
-  //     query: ctx.query
-  //   };
-  // }
+  static getInitialProps(ctx) {
+    return {
+      query: ctx.query
+    };
+  }
 
   componentWillUnmount() {
     const { resetMessageState: resetStateHandler } = this.props;

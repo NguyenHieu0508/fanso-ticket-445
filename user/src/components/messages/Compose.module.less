@@ -53,34 +53,6 @@
   .grp-file-icon {
     height: 25px;
     width: 28px;
-
-    .avatar-uploader {
-      .ant-upload {
-        width: auto;
-        height: auto;
-        background: transparent;
-        border: none;
-        margin: 0;
-
-        img {
-          display: none;
-          width: 20px !important;
-          height: 20px;
-          object-fit: cover;
-        }
-      }
-    }
-
-    .ant-upload-select.ant-upload-select-picture-card .anticon {
-      position: unset;
-      top: unset;
-      left: unset;
-      color: @grey-color;
-      ;
-      font-size: 22px;
-      padding: 0;
-      background: transparent;
-    }
   }
 
   .grp-send {
@@ -88,7 +60,7 @@
     background: @theme-color;
     padding: 12px 15px;
 
-    .anticon {
+    [class~='anticon'] {
       font-size: 18px;
       color: @white;
       transform: rotate(-45deg);

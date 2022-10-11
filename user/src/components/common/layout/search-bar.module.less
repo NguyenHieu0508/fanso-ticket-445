@@ -5,12 +5,12 @@
   display: flex;
   align-items: center;
   width: 320px;
-  .ant-input-search-button.ant-btn-primary {
+  [class~='ant-btn-primary'] {
     background-color: @theme-color;
     border-color: @theme-color;
     height: 42px;
   }
-  .ant-input-search {
+  :global .ant-input-search {
     .ant-input {
       padding: 5px;
       background-color: @theme-color;
@@ -18,12 +18,12 @@
       height: 30px;
     }
   }
-  .ant-input-group-wrapper {
+  [class~='ant-input-group-wrapper'] {
     border-radius: 5px;
     overflow: hidden;
     background-color: @theme-color;
   }
-  .ant-input-affix-wrapper {
+  [class~='ant-input-affix-wrapper'] {
     background-color: @theme-color;
     border-color: @theme-color;
     box-shadow: none;

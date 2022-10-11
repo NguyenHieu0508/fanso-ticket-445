@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { NextRouter, withRouter } from 'next/router';
-import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig, IUser } from 'src/interfaces';
 
@@ -10,79 +9,77 @@ interface IProps {
   router: NextRouter;
   customId?: string;
 }
-class Footer extends PureComponent<IProps> {
-  render() {
-    const {
-      ui, currentUser, router, customId
-    } = this.props;
-    const menus = ui.menus && ui.menus.length > 0
-      ? ui.menus.filter((m) => m.section === 'footer')
-      : [];
-    return (
-      <div className="main-footer" id={customId || 'main-footer'}>
-        <div className="main-container">
-          <ul>
-            {!currentUser._id ? (
-              <>
-                <li key="login" className={router.pathname === '/' ? 'active' : ''}>
-                  <Link href="/">
-                    <a>Log in</a>
-                  </Link>
-                </li>
-                <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-                  <Link href="/auth/register">
-                    <a>Sign up</a>
-                  </Link>
-                </li>
-              </>
-            ) : (
-              <>
-                <li key="home" className={router.pathname === '/home' ? 'active' : ''}>
-                  <Link href="/home">
-                    <a>Home</a>
-                  </Link>
-                </li>
-                <li key="model" className={router.pathname === '/model' ? 'active' : ''}>
-                  <Link href="/model">
-                    <a>Model</a>
-                  </Link>
-                </li>
-                <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>
-                  <Link href="/contact">
-                    <a>Contact</a>
-                  </Link>
-                </li>
-              </>
-            )}
-            {menus
-              && menus.length > 0
-              && menus.map((item) => (
-                <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
-                  <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
-                    {item.title}
-                  </a>
-                </li>
-              ))}
-          </ul>
-          {/* eslint-disable-next-line react/no-danger */}
-          {ui.footerContent ? <div className="footer-content" dangerouslySetInnerHTML={{ __html: ui.footerContent }} />
-            : (
-              <div className="copyright-text">
-                <span>
-                  <Link href="/home">
-                    <a>{ui?.siteName}</a>
-                  </Link>
-                  {' '}
-                  © Copyright
-                  {' '}
-                  {new Date().getFullYear()}
-                </span>
-              </div>
-            )}
-        </div>
+function Footer(props: IProps) {
+  const {
+    ui, currentUser, router, customId
+  } = props;
+  const menus = ui.menus && ui.menus.length > 0
+    ? ui.menus.filter((m) => m.section === 'footer')
+    : [];
+  return (
+    <div className="main-footer" id={customId || 'main-footer'}>
+      <div className="main-container">
+        <ul>
+          {!currentUser._id ? (
+            <>
+              <li key="login" className={router.pathname === '/' ? 'active' : ''}>
+                <Link href="/">
+                  <a>Log in</a>
+                </Link>
+              </li>
+              <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
+                <Link href="/auth/register">
+                  <a>Sign up</a>
+                </Link>
+              </li>
+            </>
+          ) : (
+            <>
+              <li key="home" className={router.pathname === '/home' ? 'active' : ''}>
+                <Link href="/home">
+                  <a>Home</a>
+                </Link>
+              </li>
+              <li key="model" className={router.pathname === '/model' ? 'active' : ''}>
+                <Link href="/model">
+                  <a>Model</a>
+                </Link>
+              </li>
+              <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>
+                <Link href="/contact">
+                  <a>Contact</a>
+                </Link>
+              </li>
+            </>
+          )}
+          {menus
+            && menus.length > 0
+            && menus.map((item) => (
+              <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
+                <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
+                  {item.title}
+                </a>
+              </li>
+            ))}
+        </ul>
+        {/* eslint-disable-next-line react/no-danger */}
+        {ui.footerContent ? <div className="footer-content" dangerouslySetInnerHTML={{ __html: ui.footerContent }} />
+          : (
+            <div className="copyright-text">
+              <span>
+                <Link href="/home">
+                  <a>{ui?.siteName}</a>
+                </Link>
+                {' '}
+                © Copyright
+                {' '}
+                {new Date().getFullYear()}
+              </span>
+            </div>
+          )}
       </div>
-    );
-  }
+    </div>
+  );
 }
 const mapState = (state: any) => ({
   currentUser: state.user.current,

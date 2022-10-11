@@ -3,6 +3,8 @@ import { getGlobalConfig } from '@services/config';
 import { message, Upload } from 'antd';
 import { PureComponent } from 'react';
 
+import style from './uploadPhoto.module.less';
+
 function beforeUpload(file) {
   const config = getGlobalConfig();
   const isLt5M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
@@ -61,7 +63,7 @@ export class ImageMessageUpload extends PureComponent<IProps, IState> {
         accept={'image/*'}
         name={options.fieldName || 'file'}
         listType="picture-card"
-        className="avatar-uploader"
+        className={style['avatar-uploader']}
         showUploadList={false}
         action={uploadUrl}
         beforeUpload={beforeUpload}

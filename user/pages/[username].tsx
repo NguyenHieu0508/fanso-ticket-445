@@ -709,7 +709,7 @@ function PerformerProfile({ performer, error }: IProps) {
         <ConfirmSubscriptionPerformerForm
           type={subscriptionType || 'monthly'}
           performer={performer}
-          submiting={submiting}
+          submitting={submiting}
           onFinish={subscribe}
         />
       </Modal>

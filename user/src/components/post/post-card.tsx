@@ -698,7 +698,7 @@ class FeedCard extends Component<IProps> {
             <ConfirmSubscriptionPerformerForm
               type={subscriptionType}
               performer={performer}
-              submiting={submiting}
+              submitting={submiting}
               onFinish={this.subscribe.bind(this)}
             />
           )}

@@ -27,7 +27,7 @@ class PostDetails extends PureComponent<IProps> {
 
   static noredirect = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     try {
       const feed = await (await feedService.findOne(ctx.query.id, { Authorization: ctx.token })).data;
       return { feed };

@@ -4,6 +4,7 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 
 import { FeedGridCard } from './grid-card';
 import FeedCard from './post-card';
+import style from './scroll-list.module.less';
 
 interface IProps {
   items: IFeed[];
@@ -34,7 +35,7 @@ function ScrollListFeed(props: IProps) {
       endMessage={null}
       scrollThreshold={0.8}
     >
-      <div className={isGrid ? 'grid-view' : 'fixed-scroll'}>
+      <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
         {items.length > 0
           && items.map((item) => {
             if (isGrid) {

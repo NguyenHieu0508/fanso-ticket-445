@@ -22,10 +22,9 @@ function GalleryCard({ gallery }: GalleryCardIProps) {
   return (
     <Link
       href={{
-        pathname: '/gallery',
+        pathname: '/gallery/[id]',
         query: { id: gallery?.slug || gallery?._id }
       }}
-      as={`/gallery/${gallery?.slug || gallery?._id}`}
     >
       <div
         className={style['gallery-card']}

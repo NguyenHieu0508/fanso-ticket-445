@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
 
-import style from './index.less';
+import style from './grid-card.module.less';
 
 interface IProps {
   feed: IFeed;
@@ -24,21 +24,20 @@ export class FeedGridCard extends PureComponent<IProps> {
       : (feed?.thumbnail?.thumbnails && feed?.thumbnail?.thumbnails[0]) || (images && images[0] && images[0]?.thumbnails && images[0]?.thumbnails[0]) || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0]))
      || '/leaf.jpg';
     return (
-      <div className="feed-grid-card" key={feed._id}>
+      <div className={style['feed-grid-card']} key={feed._id}>
         <Link
-          href={{ pathname: '/post', query: { id: feed.slug || feed._id } }}
-          as={`/post/${feed.slug || feed._id}`}
+          href={{ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }}
         >
-          <div className="card-thumb">
+          <div className={style['card-thumb']}>
             {/* eslint-disable-next-line no-nested-ternary */}
-            <div className="card-bg" style={{ backgroundImage: `url(${thumbUrl})`, filter: !canView ? 'blur(20px)' : 'blur(0px)' }} />
-            <div className="card-middle">
+            <div className={style['card-bg']} style={{ backgroundImage: `url(${thumbUrl})`, filter: !canView ? 'blur(20px)' : 'blur(0px)' }} />
+            <div className={style['card-middle']}>
               {canView ? <UnlockOutlined /> : <LockOutlined />}
               {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
               {(feed.isSale && !feed.isBought) && <Button type="link">Pay now to unlock</Button>}
             </div>
-            <div className="card-bottom">
-              <div className="stats">
+            <div className={style['card-bottom']}>
+              <div className={style.stats}>
                 <a>
                   <HeartOutlined />
                   {' '}
@@ -51,7 +50,7 @@ export class FeedGridCard extends PureComponent<IProps> {
                 </a>
               </div>
               {feed.files && feed.files.length > 0 && (
-                <span className="count-media-item">
+                <span className={style['count-media-item']}>
                   {images.length > 0 && (
                   <span>
                     {images.length > 1 && images.length}

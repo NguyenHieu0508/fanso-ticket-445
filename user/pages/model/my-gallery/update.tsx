@@ -42,7 +42,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

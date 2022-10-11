@@ -1,5 +1,3 @@
-import './search-bar.module.less';
-
 import { searchService } from '@services/index';
 import {
   Input, message
@@ -7,6 +5,8 @@ import {
 import { debounce } from 'lodash';
 import Router from 'next/router';
 import { PureComponent } from 'react';
+
+import style from './search-bar.module.less';
 
 const { Search } = Input;
 interface IProps { }
@@ -66,7 +66,7 @@ class SearchBar extends PureComponent<IProps> {
     } = result;
 
     return (
-      <div className="search-bar">
+      <div className={style['search-bar']}>
         <Search
           placeholder="Type to search here ..."
           onChange={(e) => {
@@ -78,7 +78,7 @@ class SearchBar extends PureComponent<IProps> {
           enterButton
         />
         {!searching && searched && (
-          <ul className="drop-hint">
+          <ul className={style['drop-hint']}>
             <li aria-hidden onClick={() => this.onChangeRoute('performer')}><a>{`${totalPerformer} Models`}</a></li>
             <li aria-hidden onClick={() => this.onChangeRoute('feed')}><a>{`${totalFeed} Posts`}</a></li>
             <li aria-hidden onClick={() => this.onChangeRoute('story')}><a>{`${totalStory} Stories`}</a></li>

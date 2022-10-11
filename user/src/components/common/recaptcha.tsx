@@ -1,5 +1,5 @@
 import { utilsService } from '@services/index';
-import { createRef, PureComponent } from 'react';
+import { createRef, useEffect, useRef } from 'react';
 import ReCAPTCHA from 'react-google-recaptcha';
 import { ISettings } from 'src/interfaces';
 
@@ -8,40 +8,38 @@ interface IProps {
   handleVerify: Function;
 }
 
-export class GoogleReCaptcha extends PureComponent<IProps> {
-  recaptchaRef: any;
+export function GoogleReCaptcha(props: IProps) {
+  let reCaptchaRef: any;
 
-  componentDidMount() {
-    if (!this.recaptchaRef) {
-      this.recaptchaRef = createRef();
+  useEffect(() => {
+    if (!reCaptchaRef) {
+      reCaptchaRef = createRef();
     }
-  }
+  }, []);
 
-  async handleVerifyCapcha(token: string) {
-    const { handleVerify } = this.props;
+  const handleVerifyCaptcha = async (token: string) => {
+    const { handleVerify } = props;
     if (token) {
       const resp = await utilsService.verifyRecaptcha(token);
       handleVerify(resp);
     } else {
       handleVerify({ success: false });
     }
-  }
+  };
 
-  render() {
-    const { settings } = this.props;
-    if (!this.recaptchaRef) {
-      this.recaptchaRef = createRef();
-    }
-    return (
-      <div className="recaptcha-box">
-        {settings?.enableGoogleReCaptcha && (
-        <ReCAPTCHA
-          ref={this.recaptchaRef}
-          sitekey={settings?.googleReCaptchaSiteKey}
-          onChange={this.handleVerifyCapcha.bind(this)}
-        />
-        )}
-      </div>
-    );
+  const { settings } = props;
+  if (!reCaptchaRef) {
+    reCaptchaRef = useRef();
   }
+  return (
+    <div className="recaptcha-box">
+      {settings?.enableGoogleReCaptcha && (
+        <ReCAPTCHA
+          ref={reCaptchaRef}
+          sitekey={settings?.googleReCaptchaSiteKey}
+          onChange={(token) => handleVerifyCaptcha(token)}
+        />
+      )}
+    </div>
+  );
 }

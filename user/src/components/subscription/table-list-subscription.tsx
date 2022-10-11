@@ -36,7 +36,6 @@ export function TableListSubscription({
               pathname: '/[username]',
               query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
             }}
-            as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
           >
             <a>
               <Avatar src={records?.performerInfo?.avatar || '/no-avatar.png'} />
@@ -135,6 +134,7 @@ export function TableListSubscription({
       dataIndex: '_id',
       render(_id, record: ISubscription) {
         return (
+          // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
             {record.status === 'active' && nowIsBefore(record.expiredAt) ? (
               <Button danger onClick={() => cancelSubscription(record)}>

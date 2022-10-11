@@ -1,5 +1,4 @@
 import { Carousel, Image } from 'antd';
-import { PureComponent } from 'react';
 
 interface IProps {
   banners?: any;

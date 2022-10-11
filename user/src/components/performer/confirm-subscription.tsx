@@ -16,13 +16,13 @@ interface IProps {
   type: string;
   performer: IPerformer;
   onFinish: Function;
-  submiting: boolean;
+  submitting: boolean;
 }
 
 export class ConfirmSubscriptionPerformerForm extends PureComponent<IProps> {
   render() {
     const {
-      onFinish, submiting = false, performer, type
+      onFinish, submitting = false, performer, type
     } = this.props;
     return (
       <div className="confirm-purchase-form">
@@ -95,8 +95,8 @@ export class ConfirmSubscriptionPerformerForm extends PureComponent<IProps> {
           </ul>
           <Button
             className="primary"
-            disabled={submiting}
-            loading={submiting}
+            disabled={submitting}
+            loading={submitting}
             onClick={() => onFinish()}
           >
             SUBSCRIBE

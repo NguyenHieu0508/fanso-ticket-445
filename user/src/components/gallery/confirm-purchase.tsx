@@ -11,7 +11,7 @@ export function PurchaseGalleryForm({ gallery, onFinish, submitting }: IProps) {
   const image = gallery?.coverPhoto?.thumbnails[0] || '/no-image.jpg';
 
   return (
-    <div className="text-center" >
+    <div className="text-center">
       <div className="tip-performer">
         <img
           alt="p-avt"

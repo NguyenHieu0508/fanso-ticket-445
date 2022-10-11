@@ -1,7 +1,7 @@
-import './index.less';
-
 import { Image } from 'antd';
 import { IPhotos } from 'src/interfaces';
+
+import style from './photo.module.less';
 
 interface IProps {
   photos: IPhotos[];
@@ -12,7 +12,7 @@ function PhotoPreviewList({
   photos, isBlur
 }: IProps) {
   return (
-    <div className={!isBlur ? 'list-photos' : 'list-photos blur'}>
+    <div className={!isBlur ? style['list-photos'] : `${style['list-photos']} ${style.blur}`}>
       <Image.PreviewGroup>
         {photos.map((item) => (
           <Image

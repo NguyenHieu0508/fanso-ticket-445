@@ -31,10 +31,9 @@ export class TableListGallery extends PureComponent<IProps> {
           return (
             <Link
               href={{
-                pathname: `/gallery/${record?.slug || record?._id}`,
+                pathname: '/gallery/[id]',
                 query: { id: record._id }
               }}
-              as={`/gallery/${record?.slug || record?._id}`}
             >
               <a><CoverGallery gallery={record} /></a>
             </Link>

@@ -182,7 +182,7 @@ class SubscriptionPage extends PureComponent<IProps> {
             <ConfirmSubscriptionPerformerForm
               type={selectedSubscription?.subscriptionType || 'monthly'}
               performer={selectedSubscription?.performerInfo}
-              submiting={submiting}
+              submitting={submiting}
               onFinish={this.subscribe.bind(this)}
             />
           </Modal>

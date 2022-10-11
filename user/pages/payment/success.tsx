@@ -6,7 +6,7 @@ import { userService } from '@services/user.service';
 import { Button, Layout, Result } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect } from 'react';
 import { connect } from 'react-redux';
 import { HomeIcon } from 'src/icons';
 import { IUIConfig, IUser } from 'src/interfaces';
@@ -18,20 +18,9 @@ interface IProps {
   ui: IUIConfig;
 }
 
-class PaymentSuccess extends PureComponent<IProps> {
-  static authenticate = true;
-
-  static noredirect = true;
-
-  componentDidMount() {
-    const { clearCart: clearCartHandler } = this.props;
-    this.updateCurrentUser();
-    setTimeout(() => { clearCartHandler(); }, 1000);
-    localStorage.setItem('cart', JSON.stringify([]));
-  }
-
-  async updateCurrentUser() {
-    const { updateCurrentUser: handleUpdateUser } = this.props;
+function PaymentSuccess(props: IProps) {
+  const updateCurrUser = async () => {
+    const { updateCurrentUser: handleUpdateUser } = props;
     const token = authService.getToken();
     if (token) {
       const user = await userService.me({
@@ -42,40 +31,48 @@ class PaymentSuccess extends PureComponent<IProps> {
       }
       handleUpdateUser(user.data);
     }
-  }
+  };
 
-  render() {
-    const { ui, user } = this.props;
-    return (
-      <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Payment successful
-          </title>
-        </Head>
-        <div className="main-container">
-          <Result
-            status="success"
-            title="Payment Successful"
-            subTitle={`Hi ${user?.name || user?.username || 'there'}, your payment has been successfully processed`}
-            extra={[
-              <Button className="secondary" key="console" onClick={() => Router.push('/home')}>
-                <HomeIcon />
-                BACK HOME
-              </Button>,
-              <Button key="buy" className="primary" onClick={() => Router.push('/user/payment-history')}>
-                <HistoryOutlined />
-                PAYMENT HISTORY
-              </Button>
-            ]}
-          />
-        </div>
-      </Layout>
-    );
-  }
+  useEffect(() => {
+    const { clearCart: clearCartHandler } = props;
+    updateCurrUser();
+    setTimeout(() => { clearCartHandler(); }, 1000);
+    localStorage.setItem('cart', JSON.stringify([]));
+  }, []);
+
+  const { ui, user } = props;
+  return (
+    <Layout>
+      <Head>
+        <title>
+          {ui && ui.siteName}
+          {' '}
+          | Payment successful
+        </title>
+      </Head>
+      <div className="main-container">
+        <Result
+          status="success"
+          title="Payment Successful"
+          subTitle={`Hi ${user?.name || user?.username || 'there'}, your payment has been successfully processed`}
+          extra={[
+            <Button className="secondary" key="console" onClick={() => Router.push('/home')}>
+              <HomeIcon />
+              BACK HOME
+            </Button>,
+            <Button key="buy" className="primary" onClick={() => Router.push('/user/payment-history')}>
+              <HistoryOutlined />
+              PAYMENT HISTORY
+            </Button>
+          ]}
+        />
+      </div>
+    </Layout>
+  );
 }
+
+PaymentSuccess.authenticate = true;
+PaymentSuccess.noredirect = true;
 
 const mapStates = (state: any) => ({
   user: state.user.current,
