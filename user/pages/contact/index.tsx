@@ -1,11 +1,11 @@
 /* eslint-disable react/no-did-update-set-state */
 import '../auth/index.less';
 
+import PageTitle from '@components/common/page-title';
 import { settingService } from '@services/setting.service';
 import {
   Button, Col, Form, Input, Layout, message, Row
 } from 'antd';
-import Head from 'next/head';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 // import { GoogleReCaptcha } from '@components/common';
@@ -97,14 +97,7 @@ class ContactPage extends PureComponent<IProps> {
     const { submiting, countTime } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {' '}
-            {ui?.siteName}
-            {' '}
-            | Contact Us
-          </title>
-        </Head>
+        <PageTitle title="Contact Us" />
         <div className="main-container">
           <div className="login-box">
             <Row>

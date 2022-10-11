@@ -5,6 +5,7 @@ import {
 import { CommentForm, ListComments } from '@components/comment';
 import Loader from '@components/common/base/loader';
 import PageHeading from '@components/common/page-heading';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { VideoPlayer } from '@components/common/video-player';
 import { ConfirmSubscriptionPerformerForm } from '@components/performer';
 import { RelatedListVideo } from '@components/video';
@@ -344,32 +345,7 @@ class VideoViewPage extends PureComponent<IProps> {
 
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui.siteName} | ${video.title}`}
-          </title>
-          <meta name="description" content={video.description} />
-          {/* OG tags */}
-          <meta
-            property="og:title"
-            content={`${ui.siteName} | ${video.title || 'Video'}`}
-          />
-          <meta property="og:image" content={thumbUrl} />
-          <meta
-            property="og:description"
-            content={video.description}
-          />
-          {/* Twitter tags */}
-          <meta
-            name="twitter:title"
-            content={`${ui.siteName} | ${video.title || 'Video'}`}
-          />
-          <meta name="twitter:image" content={thumbUrl} />
-          <meta
-            name="twitter:description"
-            content={video.description}
-          />
-        </Head>
+        <SeoMetaHead item={video} />
         <div className="main-container">
           <PageHeading icon={<VideoCameraOutlined />} title={video.title || 'Video'} />
           <div className={style['vid-duration']}>
