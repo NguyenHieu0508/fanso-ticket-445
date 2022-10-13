@@ -6,7 +6,7 @@ import {
   TwitterShareButton
 } from 'react-share';
 
-import style from './performer.less';
+import style from './share-profile.module.less';
 
 interface IProps {
   performer: IPerformer;
@@ -16,7 +16,7 @@ interface IProps {
 function SocialSharePerformer({ performer, siteName }: IProps) {
   const shareUrl = `${window.location.origin}/${performer?.username || performer?._id}`;
   return (
-    <div className="social-share-btns">
+    <div className={style['social-share-btns']}>
       <FacebookShareButton url={shareUrl} quote={performer?.bio || ''} hashtag={`#${performer?.username} #${performer?.name}`}>
         <FacebookIcon size={40} round />
       </FacebookShareButton>

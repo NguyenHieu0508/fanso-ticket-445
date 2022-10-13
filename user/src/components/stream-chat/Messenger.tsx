@@ -1,8 +1,7 @@
-import style from '@components/messages/Messenger.less';
-
 import { PureComponent } from 'react';
 
 import MessageList from './MessageList';
+import style from './Messenger.module.less';
 
 interface IProps {
   streamId?: string;
@@ -11,7 +10,7 @@ export default class StreamMessenger extends PureComponent<IProps> {
   render() {
     const { streamId } = this.props;
     return (
-      <div className="message-stream">
+      <div className={style['message-stream']}>
         {streamId ? <MessageList /> : <p>Let&apos;s start a conversation</p>}
       </div>
     );

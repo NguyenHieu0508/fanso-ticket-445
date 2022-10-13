@@ -1,5 +1,3 @@
-import style from '@components/messages/MessageList.less';
-
 import {
   deleteMessage,
   deleteMessageSuccess,
@@ -15,6 +13,7 @@ import { Event } from 'src/socket';
 
 import StreamChatCompose from './Compose';
 import Message from './Message';
+import style from './MessageList.module.less';
 
 interface IProps {
   sendMessage: any;
@@ -169,7 +168,7 @@ class MessageList extends PureComponent<IProps> {
     } = this.props;
     return (
       <div
-        className="message-list"
+        className={style['message-list']}
         onScroll={this.handleScroll.bind(this, conversation)}
       >
         <Event event={`message_created_conversation_${conversation._id}`} handler={this.onMessage.bind(this, 'created')} />
@@ -177,7 +176,7 @@ class MessageList extends PureComponent<IProps> {
         {/* <Event event={`user_joined_${conversation._id}`} handler={this.onUserJoined.bind(this)} /> */}
         {conversation && conversation._id && (
           <>
-            <div className="message-list-container" ref={this.messagesRef as any}>
+            <div className={style['message-list-container']} ref={this.messagesRef as any}>
               {fetching && <div className="text-center" style={{ marginTop: '50px' }}><Spin /></div>}
               {this.renderMessages()}
               {!fetching && !items.length && <p className="text-center">Let&apos;s start talking something</p>}

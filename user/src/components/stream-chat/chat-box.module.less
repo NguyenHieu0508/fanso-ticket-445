@@ -11,10 +11,10 @@
   .tablist {
     margin: 0;
   }
-  .ant-tabs > .ant-tabs-nav, .ant-tabs > div > .ant-tabs-nav {
+  [class~='ant-tabs'] > .ant-tabs-nav, .ant-tabs > div > .ant-tabs-nav {
     margin: 0 !important;
   }
-  .ant-tabs-nav-list {
+  :global .ant-tabs-nav-list {
     width: 100%;
     border-top-left-radius: 3px;
     border-top-right-radius: 3px;
@@ -34,14 +34,9 @@
     }
   }
   &.active {
-    .ant-tabs-tab {
+    [class~='ant-tabs-tab'] {
       width: 100%;
     }
-  }
-
-  .tip-box {
-    margin: 3px 0;
-    text-align: center;
   }
 }
 

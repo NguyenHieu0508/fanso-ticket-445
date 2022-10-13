@@ -1,6 +1,3 @@
-// import GiftsStreamBox from '@components/gift/gift-box';
-import style from '@components/messages/Compose.less';
-
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
@@ -10,6 +7,8 @@ import { sendStreamMessage } from '@redux/stream-chat/actions';
 import { Input, message, Popover } from 'antd';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
+
+import style from './Compose.module.less';
 
 const { TextArea } = Input;
 interface IProps {
@@ -81,10 +80,10 @@ class StreamChatCompose extends PureComponent<IProps> {
     const { sendMessageStatus: status } = this.props;
     if (!this._input) this._input = createRef();
     return (
-      <div className="compose stream">
+      <div className={`${style.compose} stream`}>
         <TextArea
           value={text}
-          className="compose-input"
+          className={style['compose-input']}
           placeholder="Enter message here."
           onKeyDown={this.onKeyDown}
           onChange={this.onChange}
@@ -93,20 +92,20 @@ class StreamChatCompose extends PureComponent<IProps> {
           ref={(ref) => (this._input = ref)}
           rows={1}
         />
-        <div className="grp-icons">
-          <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} />} title={null} trigger="click">
-            <div className="grp-emotions">
+        <div className={style['grp-icons']}>
+          <Popover className={style['emotion-popover']} content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} />} title={null} trigger="click">
+            <div className={style['grp-emotions']}>
               <SmileOutlined />
             </div>
           </Popover>
         </div>
-        {/* <div className="grp-icons" style={{ padding: 0 }}>
-          <div className="grp-emotions">
+        {/* <div className={style['grp-icons']} style={{ padding: 0 }}>
+          <div className={style['grp-emotions']}>
             <GiftsStreamBox performerId={conversation.performerId} />
           </div>
         </div> */}
-        <div className="grp-icons" style={{ paddingRight: 0 }}>
-          <div aria-hidden className="grp-send" onClick={this.send.bind(this)}>
+        <div className={style['grp-icons']} style={{ paddingRight: 0 }}>
+          <div aria-hidden className={style['grp-send']} onClick={this.send.bind(this)}>
             <SendOutlined />
           </div>
         </div>

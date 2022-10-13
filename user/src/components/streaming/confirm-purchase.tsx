@@ -1,6 +1,3 @@
-/* eslint-disable no-nested-ternary */
-import '../post/index.less';
-
 import { Button, Form } from 'antd';
 import { PureComponent } from 'react';
 import { IPerformer, IStream } from 'src/interfaces';

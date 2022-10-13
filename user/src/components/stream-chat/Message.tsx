@@ -1,10 +1,9 @@
-/* eslint-disable react/no-danger */
-import style from '@components/messages/Message.less';
-
 import { EllipsisOutlined } from '@ant-design/icons';
 import { Divider, Dropdown, Menu } from 'antd';
 import moment from 'moment';
 import React from 'react';
+
+import style from './Message.module.less';
 
 interface IProps {
   data: any;
@@ -40,24 +39,24 @@ export default function Message(props: IProps) {
     <div
       id={data._id}
       className={[
-        'message',
+        style.message,
         `${startsSequence ? 'start' : ''}`,
         `${endsSequence ? 'end' : ''}`
       ].join(' ')}
     >
       {showTimestamp && (
-        <Divider className="timestamp">{friendlyTimestamp}</Divider>
+        <Divider className={style.timestamp}>{friendlyTimestamp}</Divider>
       )}
       {data.text && !data.isSystem && !isTip && !data.isGift && (
-        <div className={isOwner ? 'bubble-container owner' : 'bubble-container'}>
-          <span className="sender-info">
-            <img alt="" src={data?.senderInfo?.avatar || '/no-avatar.png'} className="avatar" />
+        <div className={isOwner ? `${style['bubble-container']} ${style.owner}` : style['bubble-container']}>
+          <span className={style['sender-info']}>
+            <img alt="" src={data?.senderInfo?.avatar || '/no-avatar.png'} className={style.avatar} />
             <a>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
               :
             </a>
           </span>
-          <div className="bubble" title={friendlyTimestamp}>
+          <div className={style.bubble} title={friendlyTimestamp}>
             {data.text}
           </div>
           {isMine && !data.isDeleted && (
@@ -70,14 +69,14 @@ export default function Message(props: IProps) {
         </div>
       )}
       {data.text && isTip && (
-      <div className="tip-box">
+      <div className={style['tip-box']}>
         <span>
           {data.text}
         </span>
       </div>
       )}
       {data.text && data.isGift && (
-      <div className="tip-box">
+      <div className={style['tip-box']}>
         <span dangerouslySetInnerHTML={{ __html: data.text }} />
       </div>
       )}

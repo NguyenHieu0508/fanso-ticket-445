@@ -5,6 +5,8 @@ import { message } from 'antd';
 import Router from 'next/router';
 import { useDispatch } from 'react-redux';
 
+import style from './stream-list-item.module.less';
+
 type Props = {
   stream: IStream;
   user: IUser;
@@ -43,12 +45,12 @@ export default function StreamListItem({ stream, user }: Props) {
       aria-hidden
       onClick={handleClick}
       key={stream?._id}
-      className="story-per-card"
+      className={style['story-per-card']}
       title={stream?.performerInfo?.name || stream?.performerInfo?.username || 'N/A'}
     >
-      <div className="blink-border" />
-      <img className="per-avatar" alt="avatar" src={stream?.performerInfo?.avatar || '/no-avatar.png'} />
-      <div className="live-tag">LIVE</div>
+      <div className={style['blink-border']} />
+      <img className={style['per-avatar']} alt="avatar" src={stream?.performerInfo?.avatar || '/no-avatar.png'} />
+      <div className={style['live-tag']}>LIVE</div>
     </div>
   );
 }
