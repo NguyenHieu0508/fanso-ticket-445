@@ -60,7 +60,7 @@ function FavoriteVideoPage({ user, countries }: IProps) {
         limit,
         offset: currentPage.feed * limit
       });
-      setFeeds([...feeds, ...resp.data.data]);
+      setFeeds(resp.data.data);
       setTotalFeeds(resp.data.total);
     } catch (error) {
       message.error('Server error');
@@ -80,7 +80,7 @@ function FavoriteVideoPage({ user, countries }: IProps) {
         limit,
         offset: currentPage.video * limit
       });
-      setVideos([...videos, ...resp.data.data]);
+      setVideos(resp.data.data);
       setTotalVideos(resp.data.total);
     } catch (error) {
       message.error('Server error');
@@ -96,7 +96,7 @@ function FavoriteVideoPage({ user, countries }: IProps) {
         limit,
         offset: currentPage.gallery * limit
       });
-      setGalleries([...galleries, ...resp.data.data]);
+      setGalleries(resp.data.data);
       setTotalGalleries(resp.data.total);
     } catch (error) {
       message.error('Server error');
@@ -112,7 +112,7 @@ function FavoriteVideoPage({ user, countries }: IProps) {
         limit,
         offset: currentPage.product * limit
       });
-      setProducts([...products, ...resp.data.data]);
+      setProducts(resp.data.data);
       setTotalProducts(resp.data.total);
     } catch (error) {
       message.error('Server error');
@@ -128,7 +128,7 @@ function FavoriteVideoPage({ user, countries }: IProps) {
         limit,
         offset: currentPage.performer * limit
       });
-      setPerformers([...performers, ...resp.data.data]);
+      setPerformers(resp.data.data);
       setTotalPerformers(resp.data.total);
     } catch (error) {
       message.error('Server error');

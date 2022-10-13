@@ -130,7 +130,7 @@ class GalleryViewPage extends PureComponent<IProps> {
 
   async getPhotos() {
     const { gallery } = this.props;
-    const { offset, photos } = this.state;
+    const { offset } = this.state;
     try {
       await this.setState({ fetching: true });
       const resp = await (await photoService.userSearch({
@@ -138,7 +138,7 @@ class GalleryViewPage extends PureComponent<IProps> {
         limit: 40,
         offset: offset * 40
       })).data;
-      this.setState({ photos: photos.concat(resp.data), total: resp.total });
+      this.setState({ photos: resp.data, total: resp.total });
       // preload image
       resp.data.forEach((img) => {
         setTimeout(() => { new Image().src = img?.photo?.url; }, 1000);
