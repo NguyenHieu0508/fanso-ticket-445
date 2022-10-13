@@ -1,21 +1,25 @@
 @import '../../../style/vars.less';
 
 .per-info {
-  :global .ant-collapse-header {
-    padding: 12px 0;
-    color: @secondary-color;
-    font-family: @primary-font-bold;
+  :global .ant-collapse{
+    [class~='ant-collapse-header'] {
+      padding: 12px 0;
+      color: @secondary-color;
+      font-family: @primary-font-bold;
+    }
+
+    .ant-collapse-content {
+      .ant-collapse-content-box {
+        padding: 0 0 12px;
+      }
+    }
   }
 
-  :global .ant-collapse-content-box {
-    padding: 0 0 12px;
-  }
-
-  :global .ant-collapse-item {
+  [class~='ant-collapse-item'] {
     border: none;
   }
 
-  :global .ant-collapse-borderless {
+  [class~='ant-collapse-borderless'] {
     background-color: transparent;
   }
 

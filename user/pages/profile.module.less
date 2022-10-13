@@ -246,15 +246,16 @@
   .pro-desc {
     margin: 5px 0;
   
-    .ant-descriptions-item {
+    [class~='ant-descriptions-item'] {
       vertical-align: middle;
       padding-bottom: 10px;
     }
   
-    .ant-descriptions-item-container .ant-descriptions-item-label,
-    .ant-descriptions-item-container .ant-descriptions-item-content {
-      align-items: center;
-      font-size: 12px;
+    :global .ant-descriptions-item-container {
+      .ant-descriptions-item-label, .ant-descriptions-item-content {
+        align-items: center;
+        font-size: 12px;
+      }
     }
   
     @media screen and (max-width: @mobile-screen) {
