@@ -20,7 +20,6 @@ import {
   Spin, Tabs, Tooltip
 } from 'antd';
 import Error from 'next/error';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
@@ -453,6 +452,7 @@ class VideoViewPage extends PureComponent<IProps> {
               </div>
             )}
             {((!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule)) && (
+              // eslint-disable-next-line react/jsx-no-useless-fragment
               <>
                 {video.processing ? (
                   <div className={style['vid-processing']}>

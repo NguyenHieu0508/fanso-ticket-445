@@ -1,9 +1,9 @@
 import { BankOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { PerformerBankingForm, PerformerPaypalForm, StripeConnectForm } from '@components/performer';
-import { paymentService, performerService, utilsService } from '@services/index';
+import PageTitle from '@components/common/page-title';
+import { PerformerBankingForm, PerformerPaypalForm } from '@components/performer';
+import { paymentService, performerService } from '@services/index';
 import { Layout, message, Tabs } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
@@ -114,13 +114,7 @@ class BankingSettings extends PureComponent<IProps> {
     } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Banking (to earn)
-          </title>
-        </Head>
+        <PageTitle title="Banking (to earn)" />
         <div className="main-container">
           <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
           <Tabs>

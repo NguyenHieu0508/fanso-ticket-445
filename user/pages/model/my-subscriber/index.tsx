@@ -1,17 +1,15 @@
 import { UserAddOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListSubscription } from '@components/subscription/user-table-list-subscription';
 import { getResponseError } from '@lib/utils';
 import { subscriptionService } from '@services/subscription.service';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { ISubscription, IUIConfig } from 'src/interfaces';
+import { ISubscription } from 'src/interfaces';
 
 interface IProps {
-  ui: IUIConfig;
 }
 interface IStates {
   subscriptionList: ISubscription[];
@@ -93,7 +91,6 @@ class SubscriberPage extends PureComponent<IProps, IStates> {
 
   render() {
     const { subscriptionList, pagination, loading } = this.state;
-    const { ui } = this.props;
     const statuses = [
       {
         key: '',
@@ -128,13 +125,7 @@ class SubscriberPage extends PureComponent<IProps, IStates> {
     ];
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | My Subscribers
-          </title>
-        </Head>
+        <PageTitle title="My Subscribers" />
         <div className="main-container">
           <PageHeading title="My Subscribers" icon={<UserAddOutlined />} />
           <SearchFilter
@@ -158,6 +149,4 @@ class SubscriberPage extends PureComponent<IProps, IStates> {
   }
 }
 
-const mapState = (state: any) => ({ ui: state.ui });
-const mapDispatch = {};
-export default connect(mapState, mapDispatch)(SubscriberPage);
+export default SubscriberPage;

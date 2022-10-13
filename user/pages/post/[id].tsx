@@ -1,8 +1,9 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import FeedCard from '@components/post/post-card';
 import {
   IError,
-  IFeed, IUIConfig, IUser
+  IFeed, IUser
 } from '@interfaces/index';
 import { feedService } from '@services/index';
 import {
@@ -10,14 +11,12 @@ import {
   message
 } from 'antd';
 import Error from 'next/error';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 interface IProps {
   error: IError;
-  ui: IUIConfig;
   feed: IFeed;
   user: IUser;
 }
@@ -53,46 +52,14 @@ class PostDetails extends PureComponent<IProps> {
   }
 
   render() {
-    const { feed, ui, error } = this.props;
+    const { feed, error } = this.props;
     if (error) {
       return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Post was not found'} />;
     }
     const { performer } = feed;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui?.siteName} | ${performer?.name || performer?.username}`}
-          </title>
-          <meta
-            name="keywords"
-            content={`${performer?.name}, ${performer?.username}, ${feed?.text}`}
-          />
-          <meta
-            name="description"
-            content={feed?.text}
-          />
-          {/* OG tags */}
-          <meta
-            property="og:title"
-            content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
-          />
-          <meta property="og:image" content={performer?.avatar || '/no-avatar.png'} />
-          <meta
-            property="og:description"
-            content={feed?.text}
-          />
-          {/* Twitter tags */}
-          <meta
-            name="twitter:title"
-            content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
-          />
-          <meta name="twitter:image" content={performer?.avatar || '/no-avatar.png'} />
-          <meta
-            name="twitter:description"
-            content={feed?.text}
-          />
-        </Head>
+        <SeoMetaHead item={performer} />
         <div className="main-container">
           <div className="page-heading">
             <a aria-hidden onClick={() => Router.back()}>
@@ -110,7 +77,6 @@ class PostDetails extends PureComponent<IProps> {
   }
 }
 const mapStates = (state) => ({
-  ui: { ...state.ui },
   user: state.user.current
 });
 const dispatch = { };

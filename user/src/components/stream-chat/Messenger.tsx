@@ -1,4 +1,4 @@
-import '@components/messages/Messenger.less';
+import style from '@components/messages/Messenger.less';
 
 import { PureComponent } from 'react';
 

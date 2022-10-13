@@ -1,21 +1,20 @@
 import { HistoryOutlined } from '@ant-design/icons';
+import PageTitle from '@components/common/page-title';
 import { clearCart } from '@redux/cart/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import { Button, Layout, Result } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { useEffect } from 'react';
 import { connect } from 'react-redux';
 import { HomeIcon } from 'src/icons';
-import { IUIConfig, IUser } from 'src/interfaces';
+import { IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;
   clearCart: Function;
   updateCurrentUser: Function;
-  ui: IUIConfig;
 }
 
 function PaymentSuccess(props: IProps) {
@@ -40,16 +39,10 @@ function PaymentSuccess(props: IProps) {
     localStorage.setItem('cart', JSON.stringify([]));
   }, []);
 
-  const { ui, user } = props;
+  const { user } = props;
   return (
     <Layout>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | Payment successful
-        </title>
-      </Head>
+      <PageTitle title="Payment successful" />
       <div className="main-container">
         <Result
           status="success"
@@ -75,8 +68,7 @@ PaymentSuccess.authenticate = true;
 PaymentSuccess.noredirect = true;
 
 const mapStates = (state: any) => ({
-  user: state.user.current,
-  ui: state.ui
+  user: state.user.current
 });
 
 const mapDispatch = { clearCart, updateCurrentUser };

@@ -1,4 +1,6 @@
-import { PlusCircleOutlined } from '@ant-design/icons';
+import { FireOutlined, PlusCircleOutlined } from '@ant-design/icons';
+import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import FeedList from '@components/post/table-list';
 import { feedService } from '@services/index';
@@ -6,17 +8,10 @@ import {
   Layout,
   message
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces/index';
 
-interface IProps {
-  ui: IUIConfig;
-}
-
-class PostListing extends PureComponent<IProps> {
+class PostListing extends PureComponent {
   static authenticate = true;
 
   state = {
@@ -91,7 +86,6 @@ class PostListing extends PureComponent<IProps> {
 
   render() {
     const { items, loading, pagination } = this.state;
-    const { ui } = this.props;
     const type = [
       {
         key: '',
@@ -116,16 +110,10 @@ class PostListing extends PureComponent<IProps> {
     ];
     return (
       <Layout>
-        <Head>
-          <title>
-            { ui?.siteName }
-            {' '}
-            | My Posts
-          </title>
-        </Head>
+        <PageTitle title="My Posts" />
         <div className="main-container">
           <div className="page-heading" style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>My Posts</span>
+            <PageHeading title="My Posts" icon={<FireOutlined />} />
             <Link href="/model/my-post/create">
               <a>
                 {' '}
@@ -157,7 +145,5 @@ class PostListing extends PureComponent<IProps> {
     );
   }
 }
-const mapStates = (state) => ({
-  ui: { ...state.ui }
-});
-export default connect(mapStates)(PostListing);
+
+export default PostListing;

@@ -1,15 +1,13 @@
-/* eslint-disable react/no-did-update-set-state */
 import { EditOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import UserAccountFormComponent from '@components/user/account-form';
 import { logout } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces';
 import { IUser } from 'src/interfaces/user';
 import { updateCurrentUserAvatar, updatePassword, updateUser } from 'src/redux/user/actions';
 import { SocketContext } from 'src/socket';
@@ -21,7 +19,6 @@ interface IProps {
   updateCurrentUserAvatar: Function;
   updatePassword: Function;
   updateSuccess: boolean;
-  ui: IUIConfig;
   logout: Function;
 }
 interface IState {
@@ -58,7 +55,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
       return;
     }
     this.setState({ countTime: countTime - 1 });
-    this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
+    this._intervalCountdown = setInterval(this.countDown.bind(this), 1000);
   };
 
   onFinish(data) {
@@ -66,7 +63,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
     handleUpdateUser(data);
   }
 
-  coundown() {
+  countDown() {
     const { countTime } = this.state;
     this.setState({ countTime: countTime - 1 });
   }
@@ -100,20 +97,14 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
   }
 
   render() {
-    const { user, updating, ui } = this.props;
+    const { user, updating } = this.props;
     const { countTime, emailSending } = this.state;
     const uploadHeader = {
       authorization: authService.getToken()
     };
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Edit Profile
-          </title>
-        </Head>
+        <PageTitle title="Edit Profile" />
         <div className="main-container user-account">
           <PageHeading title="Edit Profile" icon={<EditOutlined />} />
           <UserAccountFormComponent
@@ -139,8 +130,7 @@ UserAccountSettingPage.contextType = SocketContext;
 const mapStates = (state) => ({
   user: state.user.current,
   updating: state.user.updating,
-  updateSuccess: state.user.updateSuccess,
-  ui: { ...state.ui }
+  updateSuccess: state.user.updateSuccess
 });
 const mapDispatch = {
   updateUser, updateCurrentUserAvatar, updatePassword, logout

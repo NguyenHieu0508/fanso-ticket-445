@@ -1,18 +1,15 @@
+import PageTitle from '@components/common/page-title';
 import {
   PerformerAccountForm, PerformerSubscriptionForm, PerformerVerificationForm
 } from '@components/performer';
 import {
-  authService, performerService, utilsService
+  authService, performerService
 } from '@services/index';
 import { Layout, message, Tabs } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
-  IBody,
-  ICountry,
   IPerformer,
-  IUIConfig,
   IUtils
 } from 'src/interfaces';
 import {
@@ -28,7 +25,6 @@ interface IProps {
   updatePerformer: Function;
   updating: boolean;
   updateCurrentUserAvatar: Function;
-  ui: IUIConfig;
   updateCurrentUserCover: Function;
   utils: IUtils;
 }
@@ -100,7 +96,7 @@ class AccountSettings extends PureComponent<IProps> {
 
   render() {
     const {
-      currentUser, updating, ui, utils
+      currentUser, updating, utils
     } = this.props;
     const { emailSending, countTime } = this.state;
     const uploadHeaders = {
@@ -108,13 +104,7 @@ class AccountSettings extends PureComponent<IProps> {
     };
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Edit Profile
-          </title>
-        </Head>
+        <PageTitle title="Edit Profile" />
         <div className={`main-container user-account ${style['model-account']}`}>
           {!currentUser.verifiedDocument && (
             <div className="verify-info">
@@ -177,7 +167,6 @@ class AccountSettings extends PureComponent<IProps> {
 const mapStates = (state: any) => ({
   currentUser: state.user.current,
   updating: state.user.updating,
-  ui: { ...state.ui },
   utils: { ...state.utils }
 });
 const mapDispatch = {

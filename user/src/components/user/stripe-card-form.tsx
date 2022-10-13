@@ -37,7 +37,7 @@ function CardForm(props: IProps) {
       return;
     }
     submit(source);
-  }
+  };
 
   return (
     <form onSubmit={(e) => handleSubmit(e)}>

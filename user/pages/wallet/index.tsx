@@ -2,16 +2,13 @@ import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
 import Loader from '@components/common/base/loader';
-import {
-  ISettings,
-  IUIConfig, IUser
-} from '@interfaces/index';
+import PageTitle from '@components/common/page-title';
+import { ISettings, IUser } from '@interfaces/index';
 import { paymentService } from '@services/index';
 import {
   Button,
   Form, Input, InputNumber, Layout, message
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
@@ -20,7 +17,6 @@ import { WalletSvg } from 'src/icons';
 import style from './wallet.module.less';
 
 interface IProps {
-  ui: IUIConfig;
   user: IUser;
   settings: ISettings
 }
@@ -81,19 +77,13 @@ class TokenPackages extends PureComponent<IProps> {
   };
 
   render() {
-    const { ui, user } = this.props;
+    const { user } = this.props;
     const {
       submitting, couponCode, coupon, amount
     } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui?.siteName}
-            {' '}
-            | Wallet
-          </title>
-        </Head>
+        <PageTitle title="Wallet" />
         <div className="main-container">
           <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
             <span aria-hidden onClick={() => Router.back()}>
@@ -168,7 +158,6 @@ class TokenPackages extends PureComponent<IProps> {
 }
 
 const mapStates = (state) => ({
-  ui: { ...state.ui },
   user: { ...state.user.current },
   settings: { ...state.settings }
 });

@@ -1,17 +1,14 @@
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { getResponseError } from '@lib/utils';
 import { payoutRequestService } from '@services/index';
 import { Button, message } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
 import PayoutRequestList from 'src/components/payout-request/table';
 
-interface IProps { }
-
-class PerformerPayoutRequestPage extends PureComponent<IProps> {
+class PerformerPayoutRequestPage extends PureComponent {
   static onlyPerformer = true;
 
   state = {
@@ -72,9 +69,7 @@ class PerformerPayoutRequestPage extends PureComponent<IProps> {
 
     return (
       <>
-        <Head>
-          <title>Payout Requests</title>
-        </Head>
+        <PageTitle title="Payout Requests" />
         <div className="main-container">
           <PageHeading title="Payout Requests" icon={<NotificationOutlined />} />
           <div style={{ margin: '10px 0' }}>
@@ -100,7 +95,4 @@ class PerformerPayoutRequestPage extends PureComponent<IProps> {
   }
 }
 
-const mapStateToProps = (state) => ({
-  ui: state.ui
-});
-export default connect(mapStateToProps)(PerformerPayoutRequestPage);
+export default PerformerPayoutRequestPage;

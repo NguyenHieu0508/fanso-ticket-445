@@ -1,10 +1,9 @@
 /* eslint-disable dot-notation */
-import './index.less';
-
 import {
   ClockCircleOutlined, EditOutlined, EyeOutlined,
   PlayCircleOutlined
 } from '@ant-design/icons';
+import PageTitle from '@components/common/page-title';
 import ChatBox from '@components/stream-chat/chat-box';
 import StreamPriceForm from '@components/streaming/set-price-session';
 import { videoDuration } from '@lib/index';
@@ -17,16 +16,16 @@ import {
   Col, Layout, message, Modal, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
-import Head from 'next/head';
 import Router, { Router as RouterEvent } from 'next/router';
 import React, { createRef, forwardRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
-  IPerformer, IStream,
-  IUIConfig, IUser, StreamSettings
+  IPerformer, IStream, IUser, StreamSettings
 } from 'src/interfaces';
 import { streamService } from 'src/services';
 import { Event, SocketContext } from 'src/socket';
+
+import style from './live.module.less';
 
 const AgoraProvider = dynamic(() => import('src/agora/AgoraProvider'), { ssr: false });
 const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false });
@@ -45,7 +44,6 @@ enum EVENT_NAME {
 }
 
 interface IProps {
-  ui: IUIConfig;
   settings: StreamSettings;
   resetStreamMessage: Function;
   resetAllStreamMessage: Function;
@@ -195,18 +193,14 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
   }
 
   render() {
-    const { user, ui } = this.props;
+    const { user } = this.props;
     const {
       loading, initialized, total, openPriceModal, callTime, activeStream, editting
     } = this.state;
     return (
       <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>
         <Layout>
-          <Head>
-            <title>
-              {`${ui?.siteName} | Live`}
-            </title>
-          </Head>
+          <PageTitle title="Live" />
           <Event
             event={EVENT_NAME.ROOM_INFORMATIOM_CHANGED}
             handler={this.onRoomChange.bind(this)}
@@ -221,7 +215,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
                   conversationId={activeStream?.conversation?._id}
                   sessionId={activeStream?.sessionId}
                 />
-                <p className="stream-duration">
+                <p className={style['stream-duration']}>
                   <span>
                     <ClockCircleOutlined />
                     {' '}
@@ -237,7 +231,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
                     {total}
                   </span>
                 </p>
-                <div className="stream-description">
+                <div className={style['stream-description']}>
                   {!initialized ? (
                     <Button
                       key="start-btn"
@@ -321,7 +315,6 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
 PerformerLivePage.contextType = SocketContext;
 
 const mapStateToProps = (state) => ({
-  ui: { ...state.ui },
   ...state.streaming,
   user: { ...state.user.current },
   activeConversation: { ...state.streamMessage.activeConversation }

@@ -1,24 +1,17 @@
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
-import { IPerformer, IUIConfig } from '@interfaces/index';
 import { productService } from '@services/product.service';
 import {
   Button, Col, Layout,
   message, Row
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
 
-interface IProps {
-  user: IPerformer;
-  ui: IUIConfig;
-}
-
-class Products extends PureComponent<IProps> {
+class Products extends PureComponent {
   static authenticate = true;
 
   static onlyPerformer = true;
@@ -111,7 +104,6 @@ class Products extends PureComponent<IProps> {
 
   render() {
     const { list, searching, pagination } = this.state;
-    const { ui } = this.props;
     const statuses = [
       {
         key: '',
@@ -129,13 +121,7 @@ class Products extends PureComponent<IProps> {
 
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | My Products
-          </title>
-        </Head>
+        <PageTitle title="My Products" />
         <div className="main-container">
           <PageHeading title="My Products" icon={<ShopOutlined />} />
           <div>
@@ -172,7 +158,4 @@ class Products extends PureComponent<IProps> {
   }
 }
 
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-export default connect(mapStates)(Products);
+export default Products;

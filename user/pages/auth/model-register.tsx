@@ -1,19 +1,19 @@
 /* eslint-disable prefer-promise-reject-errors */
 import GoogleLoginButton from '@components/auth/google-login-button';
 import TwitterLoginButton from '@components/auth/twitter-login-button';
+import PageTitle from '@components/common/page-title';
 import { ImageUploadModel } from '@components/file';
 import { loginSocial, registerPerformer } from '@redux/auth/actions';
 import {
   Button, Col, DatePicker, Divider, Form, Input, Layout, message, Row, Select
 } from 'antd';
 import moment from 'moment';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { ICountry, ISettings, IUIConfig } from 'src/interfaces';
-import { authService, utilsService } from 'src/services';
+import { authService } from 'src/services';
 
 import style from './model-register.module.less';
 
@@ -101,18 +101,12 @@ class RegisterPerformer extends PureComponent<IProps> {
 
   render() {
     const {
-      registerPerformerData = { requesting: false }, ui, settings, countries
+      registerPerformerData = { requesting: false }, settings, countries
     } = this.props;
     const { isLoading } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Model Sign Up
-          </title>
-        </Head>
+        <PageTitle title="Model Sign Up" />
         <div className="main-container">
           <div className={`${style['login-box']} ${style['register-box']}`}>
             <div className="text-center">
@@ -400,7 +394,6 @@ class RegisterPerformer extends PureComponent<IProps> {
 }
 
 const mapStatesToProps = (state: any) => ({
-  ui: { ...state.ui },
   settings: { ...state.settings },
   registerPerformerData: { ...state.auth.registerPerformerData },
   countries: state.utils.countries

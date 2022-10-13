@@ -32,13 +32,13 @@ function SeoMetaHead({
       {metaKeywords && <meta name="keywords" content={metaKeywords as string} />}
       {metaDescription && <meta name="description" content={metaDescription} />}
 
-      <meta property="og:title" content={title} key="title" />
+      {title && <meta property="og:title" content={title} key="title" />}
       {imageUrl && <meta property="og:image" content={imageUrl || ''} />}
-      <meta property="og:keywords" content={metaKeywords as string} />
-      <meta property="og:description" content={metaDescription} />
-      <meta name="twitter:title" content={title} />
+      {metaKeywords && <meta property="og:keywords" content={metaKeywords as string} />}
+      {metaDescription && <meta property="og:description" content={metaDescription} />}
+      {title && <meta name="twitter:title" content={title} />}
       {imageUrl && <meta name="twitter:image" content={imageUrl || ''} />}
-      <meta name="twitter:description" content={metaDescription} />
+      {metaDescription && <meta name="twitter:description" content={metaDescription} />}
     </Head>
   );
 }

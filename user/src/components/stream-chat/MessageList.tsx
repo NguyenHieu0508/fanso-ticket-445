@@ -1,4 +1,4 @@
-import '@components/messages/MessageList.less';
+import style from '@components/messages/MessageList.less';
 
 import {
   deleteMessage,

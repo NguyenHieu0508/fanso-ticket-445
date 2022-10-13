@@ -1,19 +1,18 @@
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { FormUploadVideo } from '@components/video/form-upload';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { Layout, message, Spin } from 'antd';
 import moment from 'moment';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, IUIConfig, IVideo } from 'src/interfaces';
+import { IPerformer, IVideo } from 'src/interfaces';
 
 interface IProps {
   id: string;
-  ui: IUIConfig;
   user: IPerformer;
 }
 
@@ -27,7 +26,7 @@ class VideoUpdate extends PureComponent<IProps> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 
@@ -116,16 +115,10 @@ class VideoUpdate extends PureComponent<IProps> {
     const {
       video, uploading, fetching, uploadPercentage
     } = this.state;
-    const { ui, user } = this.props;
+    const { user } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Edit Video
-          </title>
-        </Head>
+        <PageTitle title="Edit Video" />
         <div className="main-container">
           <PageHeading title="Edit Video" icon={<VideoCameraOutlined />} />
           {!fetching && video && (
@@ -145,7 +138,6 @@ class VideoUpdate extends PureComponent<IProps> {
   }
 }
 const mapStates = (state: any) => ({
-  ui: state.ui,
   user: state.user.current
 });
 export default connect(mapStates)(VideoUpdate);

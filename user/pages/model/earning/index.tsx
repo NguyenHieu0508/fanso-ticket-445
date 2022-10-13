@@ -1,24 +1,21 @@
 import { DollarOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { TableListEarning } from '@components/performer/table-earning';
 import { getResponseError } from '@lib/utils';
 import {
   Layout, message, Statistic
 } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
 import { SearchFilter } from 'src/components/common/search-filter';
 import {
-  IEarning, IPerformerStats,
-  IUIConfig
+  IEarning, IPerformerStats
 } from 'src/interfaces';
 import { earningService } from 'src/services';
 
 import style from './earning.module.less';
 
 interface IProps {
-  ui: IUIConfig;
 }
 interface IStates {
   loading: boolean;
@@ -125,14 +122,9 @@ class EarningPage extends PureComponent<IProps, IStates> {
     const {
       loading, earning, pagination, stats
     } = this.state;
-    const { ui } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui?.siteName} | Earnings`}
-          </title>
-        </Head>
+        <PageTitle title="Earnings" />
         <div className="main-container">
           <PageHeading icon={<DollarOutlined />} title="Earnings" />
           <SearchFilter
@@ -186,7 +178,4 @@ class EarningPage extends PureComponent<IProps, IStates> {
   }
 }
 
-const mapStates = (state) => ({
-  ui: { ...state.ui }
-});
-export default connect(mapStates)(EarningPage);
+export default EarningPage;

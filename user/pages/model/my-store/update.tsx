@@ -1,18 +1,16 @@
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { FormProduct } from '@components/product/form-product';
 import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
 import { Layout, message, Spin } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IProduct, IUIConfig } from 'src/interfaces';
+import { IProduct } from 'src/interfaces';
 
 interface IProps {
   id: string;
-  ui: IUIConfig;
 }
 
 interface IFiles {
@@ -107,16 +105,9 @@ class ProductUpdate extends PureComponent<IProps> {
     const {
       product, submiting, fetching, uploadPercentage
     } = this.state;
-    const { ui } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Edit Product
-          </title>
-        </Head>
+        <PageTitle title="Edit Product" />
         <div className="main-container">
           <PageHeading title="Edit Product" icon={<ShopOutlined />} />
           {!fetching && product && (
@@ -135,7 +126,4 @@ class ProductUpdate extends PureComponent<IProps> {
   }
 }
 
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-export default connect(mapStates)(ProductUpdate);
+export default ProductUpdate;

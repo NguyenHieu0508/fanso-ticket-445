@@ -1,13 +1,11 @@
+import PageTitle from '@components/common/page-title';
 import Messenger from '@components/messages/Messenger';
 import { resetMessageState } from '@redux/message/actions';
 import { Layout } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces/';
 
 interface IProps {
-  ui: IUIConfig;
   query: Record<string, string>;
   resetMessageState: Function;
 }
@@ -27,16 +25,10 @@ class Messages extends PureComponent<IProps> {
   }
 
   render() {
-    const { ui, query = {} } = this.props;
+    const { query = {} } = this.props;
     return (
       <>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Messages
-          </title>
-        </Head>
+        <PageTitle title="Messages" />
         <Layout>
           <div className="main-container">
             <Messenger toSource={query.toSource} toId={query.toId} />

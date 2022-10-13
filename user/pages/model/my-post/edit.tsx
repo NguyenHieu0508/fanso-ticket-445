@@ -1,18 +1,16 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import FeedForm from '@components/post/form';
-import { IFeed, IUIConfig } from '@interfaces/index';
+import { IFeed } from '@interfaces/index';
 import { feedService } from '@services/index';
 import {
   Layout
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
 
 interface IProps {
-  ui: IUIConfig;
   feed: IFeed;
 }
 
@@ -21,7 +19,7 @@ class EditPost extends PureComponent<IProps> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     try {
       const feed = await (await feedService.findById(ctx.query.id, { Authorization: ctx.token })).data;
       return { feed };
@@ -38,18 +36,13 @@ class EditPost extends PureComponent<IProps> {
   }
 
   render() {
-    const { feed, ui } = this.props;
+    const { feed } = this.props;
     return (
+      // eslint-disable-next-line react/jsx-no-useless-fragment
       <>
         {feed && (
           <Layout>
-            <Head>
-              <title>
-                {ui?.siteName}
-                {' '}
-                | Edit Post
-              </title>
-            </Head>
+            <PageTitle title="Edit Post" />
             <div className="main-container">
               <PageHeading icon={<ArrowLeftOutlined />} title=" Edit Post" />
               <div>
@@ -62,7 +55,5 @@ class EditPost extends PureComponent<IProps> {
     );
   }
 }
-const mapStates = (state) => ({
-  ui: { ...state.ui }
-});
-export default connect(mapStates)(EditPost);
+
+export default EditPost;

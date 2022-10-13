@@ -1,5 +1,6 @@
 import { PictureOutlined, PlusOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListGallery } from '@components/gallery/table-list';
 import { galleryService } from '@services/gallery.service';
@@ -7,14 +8,10 @@ import {
   Button, Col,
   Layout, message, Row
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces';
 
 interface IProps {
-  ui: IUIConfig;
 }
 
 interface IStates {
@@ -116,7 +113,6 @@ class GalleryListingPage extends PureComponent<IProps, IStates> {
   }
 
   render() {
-    const { ui } = this.props;
     const { galleries, pagination, loading } = this.state;
     const statuses = [
       {
@@ -134,14 +130,7 @@ class GalleryListingPage extends PureComponent<IProps, IStates> {
     ];
     return (
       <Layout>
-        <Head>
-          <title>
-            {' '}
-            {ui && ui.siteName}
-            {' '}
-            | My Galleries
-          </title>
-        </Head>
+        <PageTitle title="My Galleries" />
         <div className="main-container">
           <PageHeading title="My Galleries" icon={<PictureOutlined />} />
           <div>
@@ -178,7 +167,4 @@ class GalleryListingPage extends PureComponent<IProps, IStates> {
   }
 }
 
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-export default connect(mapStates)(GalleryListingPage);
+export default GalleryListingPage;

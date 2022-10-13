@@ -1,25 +1,18 @@
 import { BlockOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SelectUserDropdown } from '@components/user/select-users-dropdown';
 import UsersBlockList from '@components/user/users-block-list';
 import {
   Button, Form, Input,
   Layout, message, Modal
 } from 'antd';
-import Head from 'next/head';
 import React, { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces';
 import { blockService } from 'src/services';
 
 import style from './block-user.module.less';
 
-interface IProps {
-  ui: IUIConfig;
-  className: string;
-}
-
-class blockPage extends PureComponent<IProps> {
+class blockPage extends PureComponent {
   static onlyPerformer = true;
 
   static authenticate = true;
@@ -103,12 +96,9 @@ class blockPage extends PureComponent<IProps> {
     const {
       userBlockedList, totalBlockedUsers, loading, limit, submiting, openBlockModal
     } = this.state;
-    const { ui } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>{`${ui?.siteName} | Blacklist`}</title>
-        </Head>
+        <PageTitle title="Blacklist" />
         <div className="main-container">
           <PageHeading icon={<BlockOutlined />} title="Blacklist" />
           <div className={style['block-user']}>
@@ -180,7 +170,4 @@ class blockPage extends PureComponent<IProps> {
   }
 }
 
-const mapStates = (state) => ({
-  ui: { ...state.ui }
-});
-export default connect(mapStates)(blockPage);
+export default blockPage;

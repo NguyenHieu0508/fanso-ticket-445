@@ -2,6 +2,7 @@ import {
   BookOutlined, DollarOutlined, ShopOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { PurchaseProductForm } from '@components/product/confirm-purchase';
 import { PerformerListProduct } from '@components/product/performer-list-product';
 import { updateBalance } from '@redux/user/actions';
@@ -13,7 +14,6 @@ import {
   Layout, message, Modal, Spin, Tooltip
 } from 'antd';
 import Error from 'next/error';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
@@ -21,13 +21,13 @@ import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import {
   ICountry,
-  IError, IProduct, IUIConfig, IUser
+  IError, IProduct, IUser
 } from 'src/interfaces';
+
 import style from './store.module.less';
 
 interface IProps {
   user: IUser;
-  ui: IUIConfig;
   error: IError;
   updateBalance: Function;
   product: IProduct;
@@ -162,7 +162,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
 
   render() {
     const {
-      ui, product, error, user, countries
+      product, error, user, countries
     } = this.props;
     if (error) {
       return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Product was not found'} />;
@@ -176,34 +176,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
     } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui?.siteName} | ${product?.name || 'Product'}`}
-          </title>
-          <meta name="keywords" content={product?.description} />
-          <meta name="description" content={product?.description} />
-          {/* OG tags */}
-          <meta
-            property="og:title"
-            content={`${ui?.siteName} | ${product?.name || 'Product'}`}
-            key="title"
-          />
-          <meta property="og:image" content={product?.image || '/empty_product.svg'} />
-          <meta
-            property="og:description"
-            content={product?.description}
-          />
-          {/* Twitter tags */}
-          <meta
-            name="twitter:title"
-            content={`${ui.siteName} | ${product.name || 'Product'}`}
-          />
-          <meta name="twitter:image" content={product?.image || '/empty_product.svg'} />
-          <meta
-            name="twitter:description"
-            content={product.description}
-          />
-        </Head>
+        <SeoMetaHead item={product} />
         <div className="main-container">
           <PageHeading title={product.name || 'N/A'} icon={<ShopOutlined />} />
           <div className={style['prod-card']}>
@@ -341,8 +314,7 @@ class ProductViewPage extends PureComponent<IProps, IStates> {
   }
 }
 const mapStates = (state: any) => ({
-  user: state.user.current,
-  ui: { ...state.ui }
+  user: state.user.current
 });
 
 const mapDispatch = { updateBalance };

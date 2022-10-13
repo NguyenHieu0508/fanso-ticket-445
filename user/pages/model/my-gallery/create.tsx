@@ -1,17 +1,16 @@
 import { PictureOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
+import { IPerformer, ISettings } from 'src/interfaces';
 import { galleryService } from 'src/services';
 
 interface IProps {
-  ui: IUIConfig;
   user: IPerformer;
   settings: ISettings;
 }
@@ -55,19 +54,10 @@ class GalleryCreatePage extends PureComponent<IProps, IStates> {
   }
 
   render() {
-    const { ui } = this.props;
     const { submiting } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {' '}
-            {ui && ui.siteName}
-            {' '}
-            | New Gallery
-            {' '}
-          </title>
-        </Head>
+        <PageTitle title="New Gallery" />
         <div className="main-container">
           <PageHeading title="New Gallery" icon={<PictureOutlined />} />
           <FormGallery
@@ -81,7 +71,6 @@ class GalleryCreatePage extends PureComponent<IProps, IStates> {
 }
 
 const mapStates = (state: any) => ({
-  ui: { ...state.ui },
   user: { ...state.user.current },
   settings: { ...state.settings }
 });

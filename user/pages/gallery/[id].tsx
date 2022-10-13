@@ -4,6 +4,7 @@ import {
 } from '@ant-design/icons';
 import Loader from '@components/common/base/loader';
 import PageHeading from '@components/common/page-heading';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
 import GalleryCard from '@components/gallery/gallery-card';
 import { ConfirmSubscriptionPerformerForm } from '@components/performer';
@@ -19,7 +20,6 @@ import {
   Avatar, Button, Col, Layout, message, Modal, Row, Spin, Tabs, Tooltip
 } from 'antd';
 import Error from 'next/error';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
@@ -234,34 +234,7 @@ class GalleryViewPage extends PureComponent<IProps> {
     const thumbUrl = gallery?.coverPhoto?.url || ui?.logo;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui?.siteName} | ${gallery?.title || 'Gallery'}`}
-          </title>
-          <meta name="keywords" content={gallery?.description} />
-          <meta name="description" content={gallery?.description} />
-          {/* OG tags */}
-          <meta
-            property="og:title"
-            content={`${ui?.siteName} | ${gallery?.title || 'Gallery'}`}
-            key="title"
-          />
-          <meta property="og:image" content={thumbUrl} />
-          <meta
-            property="og:description"
-            content={gallery?.description}
-          />
-          {/* Twitter tags */}
-          <meta
-            name="twitter:title"
-            content={`${ui.siteName} | ${gallery.title || 'Gallery'}`}
-          />
-          <meta name="twitter:image" content={thumbUrl} />
-          <meta
-            name="twitter:description"
-            content={gallery.description}
-          />
-        </Head>
+        <SeoMetaHead item={gallery} imageUrl={thumbUrl} />
         <div className="main-container">
           <PageHeading icon={<PictureOutlined />} title={gallery?.title || 'Gallery'} />
           <div className={style['gal-stats']}>

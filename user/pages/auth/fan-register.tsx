@@ -2,12 +2,12 @@
 // import { GoogleReCaptcha } from '@components/common';
 import GoogleLoginButton from '@components/auth/google-login-button';
 import TwitterLoginButton from '@components/auth/twitter-login-button';
+import PageTitle from '@components/common/page-title';
 import { loginSocial, registerFan } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import {
   Button, Col, Divider, Form, Input, Layout, message, Row
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
@@ -71,13 +71,7 @@ class FanRegister extends PureComponent<IProps> {
     const { isLoading } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Sign up
-          </title>
-        </Head>
+        <PageTitle title="Fan Sign Up" />
         <div className="main-container">
           <div className={style['login-box']}>
             <p className="text-center">

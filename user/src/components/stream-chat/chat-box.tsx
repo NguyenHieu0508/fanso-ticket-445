@@ -1,4 +1,4 @@
-import './chat-box.less';
+import style from './chat-box.less';
 
 import StreamMessenger from '@components/stream-chat/Messenger';
 import { getResponseError } from '@lib/utils';

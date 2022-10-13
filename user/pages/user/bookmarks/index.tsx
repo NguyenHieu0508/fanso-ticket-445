@@ -3,6 +3,7 @@ import {
   FireOutlined, PictureOutlined, ShopOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import ScrollListPerformers from '@components/performer/scroll-list';
 import ScrollListFeed from '@components/post/scroll-list';
@@ -11,13 +12,12 @@ import { ScrollListVideo } from '@components/video';
 import {
   Layout, message, Tabs
 } from 'antd';
-import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
 import {
   ICountry,
-  IFeed, IUIConfig, IUser
+  IFeed, IUser
 } from 'src/interfaces';
 import {
   feedService, galleryService, performerService, productService, utilsService,
@@ -27,12 +27,11 @@ import {
 import style from './bookmarks.module.less';
 
 interface IProps {
-  ui: IUIConfig;
   user: IUser;
   countries: ICountry[];
 }
 
-function FavoriteVideoPage({ ui, user, countries }: IProps) {
+function FavoriteVideoPage({ user, countries }: IProps) {
   const [loading, setLoading] = useState(false);
   const [feeds, setFeeds] = useState([]);
   const [totalFeeds, setTotalFeeds] = useState(0);
@@ -199,13 +198,7 @@ function FavoriteVideoPage({ ui, user, countries }: IProps) {
 
   return (
     <Layout>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | Bookmarks
-        </title>
-      </Head>
+      <PageTitle title="Bookmarks" />
       <div className="main-container">
         <PageHeading title="Bookmarks" icon={<BookOutlined />} />
         <div className={style['user-account']}>
@@ -319,7 +312,6 @@ FavoriteVideoPage.getInitialProps = async () => {
 };
 
 const mapState = (state: any) => ({
-  ui: { ...state.ui },
   user: { ...state.user.current }
 });
 export default connect(mapState)(FavoriteVideoPage);

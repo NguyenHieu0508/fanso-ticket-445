@@ -1,5 +1,6 @@
 import { UploadOutlined, VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
 import { videoService } from '@services/video.service';
@@ -7,17 +8,10 @@ import {
   Button, Col,
   Layout, message, Row
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces';
 
-interface IProps {
-  ui: IUIConfig;
-}
-
-class Videos extends PureComponent<IProps> {
+class Videos extends PureComponent {
   static authenticate = true;
 
   static onlyPerformer = true;
@@ -101,7 +95,6 @@ class Videos extends PureComponent<IProps> {
 
   render() {
     const { list, searching, pagination } = this.state;
-    const { ui } = this.props;
     const statuses = [
       {
         key: '',
@@ -119,13 +112,7 @@ class Videos extends PureComponent<IProps> {
 
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui?.siteName}
-            {' '}
-            | My Videos
-          </title>
-        </Head>
+        <PageTitle title="My Videos" />
         <div className="main-container">
           <PageHeading title="My Videos" icon={<VideoCameraOutlined />} />
           <div>
@@ -176,7 +163,5 @@ class Videos extends PureComponent<IProps> {
     );
   }
 }
-const mapStates = (state) => ({
-  ui: state.ui
-});
-export default connect(mapStates)(Videos);
+
+export default Videos;

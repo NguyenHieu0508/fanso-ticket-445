@@ -2,6 +2,7 @@
 import { PictureOutlined } from '@ant-design/icons';
 import Page from '@components/common/layout/page';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
 import { getGlobalConfig } from '@services/config';
@@ -9,18 +10,13 @@ import { photoService } from '@services/index';
 import {
   Layout, message, Spin
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import {
-  IGallery, IUIConfig
-} from 'src/interfaces';
+import { IGallery } from 'src/interfaces';
 import { galleryService } from 'src/services';
 
 interface IProps {
   id: string;
-  ui: IUIConfig;
 }
 
 interface IStates {
@@ -198,22 +194,15 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
   }
 
   render() {
-    const { ui } = this.props;
     const {
       gallery, submiting, loading, filesList, uploading
     } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Update Gallery
-          </title>
-        </Head>
+        <PageTitle title="Update Gallery" />
         <div className="main-container">
           <Page>
-            <PageHeading title="Edit Gallery" icon={<PictureOutlined />} />
+            <PageHeading title="Update Gallery" icon={<PictureOutlined />} />
             {!loading && gallery && (
               <FormGallery
                 gallery={gallery}
@@ -233,7 +222,4 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
   }
 }
 
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-export default connect(mapStates)(GalleryUpdatePage);
+export default GalleryUpdatePage;

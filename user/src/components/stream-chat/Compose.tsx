@@ -1,5 +1,5 @@
 // import GiftsStreamBox from '@components/gift/gift-box';
-import '@components/messages/Compose.less';
+import style from '@components/messages/Compose.less';
 
 import {
   SendOutlined, SmileOutlined

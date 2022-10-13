@@ -1,17 +1,16 @@
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
 import { orderService } from '@services/index';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IUIConfig, IUser } from 'src/interfaces';
+import { IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;
-  ui: IUIConfig;
 }
 
 class ModelOrderPage extends PureComponent<IProps> {
@@ -19,7 +18,7 @@ class ModelOrderPage extends PureComponent<IProps> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 
@@ -90,17 +89,11 @@ class ModelOrderPage extends PureComponent<IProps> {
 
   render() {
     const { list, searching, pagination } = this.state;
-    const { ui, user } = this.props;
+    const { user } = this.props;
 
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | My Orders
-          </title>
-        </Head>
+        <PageTitle title="My Orders" />
         <div className="main-container">
           <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
           <OrderSearchFilter
@@ -121,7 +114,6 @@ class ModelOrderPage extends PureComponent<IProps> {
 }
 
 const mapStates = (state: any) => ({
-  ui: state.ui,
   user: state.user.current
 });
 export default connect(mapStates)(ModelOrderPage);

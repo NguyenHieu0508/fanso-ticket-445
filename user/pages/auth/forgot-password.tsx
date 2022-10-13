@@ -1,13 +1,14 @@
 /* eslint-disable react/no-did-update-set-state */
+import PageTitle from '@components/common/page-title';
 import { authService } from '@services/index';
 import {
   Button, Col, Form, Input, Layout, message, Row
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IForgot } from 'src/interfaces';
+
 import style from './forgot-password.module.less';
 
 interface IProps {
@@ -85,11 +86,7 @@ class Forgot extends PureComponent<IProps, IStates> {
     const { submiting, countTime } = this.state;
     return (
       <>
-        <Head>
-          <title>
-            {`${ui?.siteName} | Forgot Password`}
-          </title>
-        </Head>
+        <PageTitle title="Forgot Password" />
         <Layout>
           <div className="main-container">
             <div className={style['login-box']}>

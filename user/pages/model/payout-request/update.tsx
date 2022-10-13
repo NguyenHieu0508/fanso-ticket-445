@@ -1,21 +1,20 @@
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import PayoutRequestForm from '@components/payout-request/form';
 import { message } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import nextCookie from 'next-cookies';
 import React from 'react';
 import { connect } from 'react-redux';
 import {
-  ISettings, IUIConfig, IUser,
+  ISettings, IUser,
   PayoutRequestInterface
 } from 'src/interfaces';
 import { payoutRequestService } from 'src/services';
 
 interface Props {
   payout: PayoutRequestInterface;
-  ui: IUIConfig;
   settings: ISettings;
   user: IUser;
 }
@@ -34,7 +33,7 @@ class PayoutRequestUpdatePage extends React.PureComponent<Props, States> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     try {
       const {
         query: { data, id }
@@ -120,13 +119,11 @@ class PayoutRequestUpdatePage extends React.PureComponent<Props, States> {
   }
 
   render() {
-    const { payout, ui, settings } = this.props;
+    const { payout, settings } = this.props;
     const { submiting, statsPayout } = this.state;
     return (
       <>
-        <Head>
-          <title>{`${ui?.siteName} | Edit Payout Request`}</title>
-        </Head>
+        <PageTitle title="Edit Payout Request" />
         <div className="main-container">
           <PageHeading title="Edit Payout Request" icon={<NotificationOutlined />} />
           <PayoutRequestForm

@@ -2,23 +2,22 @@ import { HeartOutlined } from '@ant-design/icons';
 import { SearchFilter } from '@components/common';
 import Loader from '@components/common/base/loader';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { ConfirmSubscriptionPerformerForm } from '@components/performer';
 import { TableListSubscription } from '@components/subscription/table-list-subscription';
 import { getResponseError } from '@lib/utils';
 import { paymentService, subscriptionService } from '@services/index';
 import { Layout, message, Modal } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
   ISettings,
-  ISubscription, IUIConfig, IUser
+  ISubscription, IUser
 } from 'src/interfaces';
 
 interface IProps {
   currentUser: IUser;
-  ui: IUIConfig;
   settings: ISettings;
 }
 
@@ -141,16 +140,9 @@ class SubscriptionPage extends PureComponent<IProps> {
     const {
       subscriptionList, pagination, loading, submiting, openSubscriptionModal, selectedSubscription
     } = this.state;
-    const { ui } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | My Subscriptions
-          </title>
-        </Head>
+        <PageTitle title="My Subscriptions" />
         <div className="main-container">
           <PageHeading title="My Subscriptions" icon={<HeartOutlined />} />
           <SearchFilter
@@ -194,7 +186,6 @@ class SubscriptionPage extends PureComponent<IProps> {
 }
 
 const mapState = (state: any) => ({
-  ui: { ...state.ui },
   currentUser: { ...state.user.current },
   settings: { ...state.settings }
 });

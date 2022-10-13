@@ -1,7 +1,5 @@
-/* eslint-disable dot-notation */
-import '../model/live/index.less';
-
 import { ClockCircleOutlined, EyeOutlined } from '@ant-design/icons';
+import PageTitle from '@components/common/page-title';
 import { TipPerformerForm } from '@components/performer';
 import ChatBox from '@components/stream-chat/chat-box';
 import { SubscriberProps } from '@components/streaming/agora/subscriber';
@@ -19,7 +17,6 @@ import {
   Col, Layout, message, Modal, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
-import Head from 'next/head';
 import Router from 'next/router';
 import nextCookie from 'next-cookies';
 import { createRef, forwardRef, PureComponent } from 'react';
@@ -27,7 +24,6 @@ import { connect } from 'react-redux';
 import {
   IPerformer,
   IStream,
-  IUIConfig,
   IUser,
   StreamSettings
 } from 'src/interfaces';
@@ -39,6 +35,8 @@ import {
 } from 'src/services';
 import { IResponse } from 'src/services/api-request';
 import { Event, SocketContext } from 'src/socket';
+
+import style from './details.module.less';
 
 const AgoraProvider = dynamic(() => import('src/agora/AgoraProvider'), {
   ssr: false
@@ -65,7 +63,6 @@ interface IProps {
   loadStreamMessages: Function;
   getStreamConversation: Function;
   activeConversation: any;
-  ui: IUIConfig;
   user: IUser;
   performer: IPerformer;
   stream: IStream;
@@ -345,7 +342,7 @@ class LivePage extends PureComponent<IProps> {
 
   render() {
     const {
-      performer, user, ui, stream: activeStream
+      performer, user, stream: activeStream
     } = this.props;
     const {
       total,
@@ -356,13 +353,7 @@ class LivePage extends PureComponent<IProps> {
     } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui?.siteName || ''} | ${
-              performer?.name || performer?.username
-            } Broadcast`}
-          </title>
-        </Head>
+        <PageTitle title={`${performer?.name || performer?.username} Broadcast`} />
         <Event
           event={STREAM_EVENT.JOIN_BROADCASTER}
           handler={this.subscribeStream.bind(this)}
@@ -381,7 +372,7 @@ class LivePage extends PureComponent<IProps> {
           <div>
             <Row className="main-container">
               <Col md={16} xs={24}>
-                <div className="stream-video">
+                <div className={style['stream-video']}>
                   <ForwardedSubscriber
                     localUId={user?._id}
                     remoteUId={performer?._id}
@@ -390,7 +381,7 @@ class LivePage extends PureComponent<IProps> {
                     onStreamStatusChange={(val) => this.onStreamStatusChange(val)}
                   />
                 </div>
-                <div className="stream-duration">
+                <div className={style['stream-duration']}>
                   <span style={{ marginRight: 5 }}>
                     <ClockCircleOutlined />
                     {' '}
@@ -499,7 +490,6 @@ class LivePage extends PureComponent<IProps> {
 LivePage.contextType = SocketContext;
 
 const mapStateToProps = (state) => ({
-  ui: { ...state.ui },
   ...state.streaming,
   user: { ...state.user.current },
   activeConversation: { ...state.streamMessage.activeConversation }

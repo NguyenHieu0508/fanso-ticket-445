@@ -1,24 +1,23 @@
 import { StopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import {
   PerformerBlockCountriesForm
 } from '@components/performer';
 import { updateUserSuccess } from '@redux/user/actions';
 import {
-  blockService, utilsService
+  blockService
 } from '@services/index';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
   IBlockCountries,
-  ICountry, IPerformer, IUIConfig
+  ICountry, IPerformer
 } from 'src/interfaces';
 
 interface IProps {
   performer: IPerformer;
-  ui: IUIConfig;
   countries: ICountry[];
   updateUserSuccess: Function;
 }
@@ -49,18 +48,12 @@ class BlockCountries extends PureComponent<IProps> {
 
   render() {
     const {
-      performer, ui, countries
+      performer, countries
     } = this.props;
     const { submiting } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Block Countries
-          </title>
-        </Head>
+        <PageTitle title="Block Countries" />
         <div className="main-container user-account">
           <PageHeading title="Block Countries" icon={<StopOutlined />} />
           <PerformerBlockCountriesForm
@@ -77,7 +70,6 @@ class BlockCountries extends PureComponent<IProps> {
 
 const mapStates = (state: any) => ({
   currentUser: state.user.current,
-  ui: { ...state.ui },
   countries: state.utils.countries
 });
 const mapDispatch = {

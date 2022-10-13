@@ -1,9 +1,9 @@
 /* eslint-disable react/no-danger */
+import PageTitle from '@components/common/page-title';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { authService, userService } from '@services/index';
 import { Col, Row } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
@@ -58,13 +58,7 @@ class Dashboard extends PureComponent<IProps> {
     const { loginAs } = this.state;
     return (
       <div className="container">
-        <Head>
-          <title>
-            {ui?.siteName}
-            {' '}
-            | Register
-          </title>
-        </Head>
+        <PageTitle title="Register" />
         <div className="main-container">
           <div className={style['login-box']}>
             <Row>

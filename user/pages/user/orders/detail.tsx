@@ -1,20 +1,18 @@
 import {
-  DeleteOutlined,
   EditOutlined, PlusOutlined, ShoppingCartOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { ShippingAddressForm } from '@components/product/shipping-address-form';
 import {
   Button, Descriptions, Divider, Layout, message, Modal,
   Select, Spin, Tag
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
 import {
   IAddress, ICountry,
-  IOrder, IUIConfig
+  IOrder
 } from 'src/interfaces';
 import { orderService, shippingAddressService, utilsService } from 'src/services';
 
@@ -22,7 +20,6 @@ const { Item } = Descriptions;
 
 interface IProps {
   id: string;
-  ui: IUIConfig;
   countries: ICountry[];
 }
 
@@ -159,17 +156,13 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
   };
 
   render() {
-    const { ui, countries } = this.props;
+    const { countries } = this.props;
     const {
       order, loading, addresses, onEditAddress, submiting, openAddAddressModal
     } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui?.siteName} | #${order?.orderNumber || ''}`}
-          </title>
-        </Head>
+        <PageTitle title={`#${order?.orderNumber || ''}`} />
         <div className="main-container">
           {!loading && order && (
             <div className="main-container">
@@ -197,6 +190,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
                 </Item>
               </Descriptions>
               {order?.productInfo?.type === 'digital' ? (
+                // eslint-disable-next-line react/jsx-no-useless-fragment
                 <>
                   {order?.deliveryStatus === 'delivered' ? (
                     <div style={{ marginBottom: '10px' }}>
@@ -238,27 +232,29 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
                         ))}
                       </Select>
                     )}
-                     &nbsp;&nbsp;
+                    &nbsp;&nbsp;
                     {order?.deliveryStatus === 'processing' && (
-                    <>
-                      {!onEditAddress ? (
-                        <a aria-hidden onClick={() => this.setState({ onEditAddress: true })}>
-                          <EditOutlined />
-                          {' '}
-                          Change
-                        </a>
-                      ) : (
-                        <>
-                          {addresses.length < 10 && (
-                          <a aria-hidden onClick={() => this.setState({ openAddAddressModal: true })}>
-                            <PlusOutlined />
+                      // eslint-disable-next-line react/jsx-no-useless-fragment
+                      <>
+                        {!onEditAddress ? (
+                          <a aria-hidden onClick={() => this.setState({ onEditAddress: true })}>
+                            <EditOutlined />
                             {' '}
-                            Add New Address
+                            Change
                           </a>
-                          )}
-                        </>
-                      )}
-                    </>
+                        ) : (
+                          // eslint-disable-next-line react/jsx-no-useless-fragment
+                          <>
+                            {addresses.length < 10 && (
+                              <a aria-hidden onClick={() => this.setState({ openAddAddressModal: true })}>
+                                <PlusOutlined />
+                                {' '}
+                                Add New Address
+                              </a>
+                            )}
+                          </>
+                        )}
+                      </>
                     )}
                   </div>
                   <div style={{ marginBottom: '10px' }}>
@@ -310,8 +306,4 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
   }
 }
 
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-
-export default connect(mapStates)(OrderDetailPage);
+export default OrderDetailPage;

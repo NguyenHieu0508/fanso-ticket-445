@@ -1,5 +1,6 @@
 import { CreditCardOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import StripeCardForm from '@components/user/stripe-card-form';
 import { getCurrentUser } from '@redux/auth/actions';
 import { paymentService } from '@services/index';
@@ -9,18 +10,14 @@ import {
   Layout,
   message
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import {
-  ISettings, IUIConfig
-} from 'src/interfaces';
+import { ISettings } from 'src/interfaces';
 
 import style from './add-card.module.less';
 
 interface IProps {
-  ui: IUIConfig;
   settings: ISettings;
   getCurrentUser: Function;
 }
@@ -48,25 +45,19 @@ class NewCardPage extends PureComponent<IProps> {
   }
 
   render() {
-    const { ui, settings } = this.props;
+    const { settings } = this.props;
     const { submiting } = this.state;
 
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Add New Card
-          </title>
-        </Head>
+        <PageTitle title="Add New Card" />
         <div className="main-container">
-          <PageHeading title="Add new Card" icon={<CreditCardOutlined />} />
+          <PageHeading title="Add New Card" icon={<CreditCardOutlined />} />
           <div className={style['card-form']}>
             <Elements stripe={loadStripe(settings.stripePublishableKey || '')}>
               <ElementsConsumer>
                 {({ stripe, elements }) => (
-                  <StripeCardForm submit={this.handleAddCard.bind(this)} stripe={stripe} elements={elements} submiting={submiting} />
+                  <StripeCardForm submit={this.handleAddCard.bind(this)} stripe={stripe} elements={elements} submitting={submiting} />
                 )}
               </ElementsConsumer>
 
@@ -79,7 +70,6 @@ class NewCardPage extends PureComponent<IProps> {
 }
 
 const mapState = (state: any) => ({
-  ui: { ...state.ui },
   settings: { ...state.settings }
 });
 const mapDispatch = { getCurrentUser };

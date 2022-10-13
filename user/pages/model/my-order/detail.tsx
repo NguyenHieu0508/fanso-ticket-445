@@ -1,22 +1,20 @@
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { getResponseError } from '@lib/utils';
 import {
   Alert,
   Button,
   Descriptions, Input, Layout, message, Select, Tag
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IOrder, IUIConfig } from 'src/interfaces';
+import { IOrder } from 'src/interfaces';
 import { orderService } from 'src/services';
 
 const { Item } = Descriptions;
 interface IProps {
   id: string;
-  ui: IUIConfig;
 }
 
 interface IStates {
@@ -31,7 +29,7 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
 
   static onlyPerformer = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 
@@ -83,15 +81,10 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
   }
 
   render() {
-    const { ui } = this.props;
     const { order, submiting } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {`${ui.siteName} | ${order?.orderNumber || ''}`}
-          </title>
-        </Head>
+        <PageTitle title={order?.orderNumber} />
         <div className="main-container">
           {order && (
             <div className="main-container">
@@ -189,8 +182,4 @@ class OrderDetailPage extends PureComponent<IProps, IStates> {
   }
 }
 
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-
-export default connect(mapStates)(OrderDetailPage);
+export default OrderDetailPage;

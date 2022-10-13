@@ -1,5 +1,6 @@
 import { UploadOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import VideoUploadList from '@components/file/video-upload-list';
 import { getGlobalConfig } from '@services/config';
 import { videoService } from '@services/video.service';
@@ -7,14 +8,12 @@ import {
   Button, Form, Layout, message, Upload
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
-import Head from 'next/head';
 import Router from 'next/router';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
+import { IPerformer, ISettings } from 'src/interfaces';
 
 interface IProps {
-  ui: IUIConfig;
   user: IPerformer;
   settings: ISettings;
 }
@@ -138,16 +137,9 @@ class BulkUploadVideo extends PureComponent<IProps> {
 
   render() {
     const { uploading, fileList } = this.state;
-    const { ui } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Upload Videos
-          </title>
-        </Head>
+        <PageTitle title="Upload Videos" />
         <div className="main-container">
           <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
           <Form
@@ -194,7 +186,6 @@ class BulkUploadVideo extends PureComponent<IProps> {
   }
 }
 const mapStates = (state: any) => ({
-  ui: state.ui,
   user: state.user.current,
   settings: state.settings
 });

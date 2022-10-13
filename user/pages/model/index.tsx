@@ -1,19 +1,17 @@
-import { PerformerAdvancedFilter } from '@components/common/base/performer-advanced-filter';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import PerformerGridCard from '@components/performer/grid-card';
 import {
   Col, Layout, message,
   Pagination, Row, Spin
 } from 'antd';
-import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
-import { IUIConfig, IUtils } from 'src/interfaces/';
+import { IUtils } from 'src/interfaces/';
 import { performerService } from 'src/services';
 
 interface IProps {
-  ui: IUIConfig;
   utils: IUtils;
 }
 
@@ -57,19 +55,11 @@ function Performers(props: IProps) {
     getPerformers();
   };
 
-  const {
-    ui, utils
-  } = props;
+  const { utils } = props;
 
   return (
     <Layout>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | Models
-        </title>
-      </Head>
+      <PageTitle title="Models" />
       <div className="main-container">
         <PageHeading title="Models" icon={<ModelIcon />} />
         {/* <PerformerAdvancedFilter
@@ -109,7 +99,6 @@ Performers.authenticate = true;
 Performers.noredirect = true;
 
 const mapStates = (state: any) => ({
-  ui: { ...state.ui },
   utils: { ...state.utils }
 });
 

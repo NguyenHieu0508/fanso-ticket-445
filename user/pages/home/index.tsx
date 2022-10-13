@@ -6,12 +6,12 @@ import {
 } from '@ant-design/icons';
 import { Banner } from '@components/common';
 import HomeFooter from '@components/common/layout/footer';
+import PageTitle from '@components/common/page-title';
 import { HomePerformers } from '@components/performer';
 import ScrollListFeed from '@components/post/scroll-list';
 import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
 import {
-  bannerService, feedService, performerService, streamService,
-  utilsService
+  bannerService, feedService, performerService, streamService
 } from '@services/index';
 import {
   Alert, Input,
@@ -19,13 +19,11 @@ import {
 } from 'antd';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
-import Head from 'next/head';
 import Link from 'next/link';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import {
-  IBanner, ICountry, IFeed, ISettings, IStream,
-  IUIConfig, IUser
+  IBanner, ICountry, IFeed, ISettings, IStream, IUser
 } from 'src/interfaces';
 
 import style from './home.module.less';
@@ -36,7 +34,6 @@ interface IProps {
   countries: ICountry[];
   banners: IBanner[];
   streams: IStream[];
-  ui: IUIConfig;
   settings: ISettings;
   user: IUser;
   getFeeds: Function;
@@ -171,7 +168,7 @@ class HomePage extends PureComponent<IProps> {
 
   render() {
     const {
-      ui, feedState, user, settings, banners, countries, streams
+      feedState, user, settings, banners, countries, streams
     } = this.props;
     const { items: feeds, total: totalFeeds, requesting: loadingFeed } = feedState;
     const topBanners = banners && banners.length > 0 && banners.filter((b) => b.position === 'top');
@@ -181,13 +178,7 @@ class HomePage extends PureComponent<IProps> {
     return (
       <Layout>
         <>
-          <Head>
-            <title>
-              {ui && ui.siteName}
-              {' '}
-              | Home
-            </title>
-          </Head>
+          <PageTitle title="Home" />
           <div className="home-page">
             <Banner banners={topBanners} />
             <div className="main-container">
@@ -275,7 +266,6 @@ class HomePage extends PureComponent<IProps> {
 }
 
 const mapStates = (state: any) => ({
-  ui: { ...state.ui },
   user: { ...state.user.current },
   feedState: { ...state.feed.feeds },
   settings: { ...state.settings },

@@ -1,21 +1,32 @@
-/* eslint-disable no-param-reassign */
 import { HistoryOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
-import PaymentTableList from '@components/payment/table-list';
+import PaymentTableList from '@components/user/payment-token-history-table';
 import { getResponseError } from '@lib/utils';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces';
-import { paymentService } from 'src/services';
+import { ITransaction } from 'src/interfaces';
+import { tokenTransctionService } from 'src/services';
 
 interface IProps {
-  ui: IUIConfig;
+}
+interface IStates {
+  loading: boolean;
+  paymentList: ITransaction[];
+  pagination: {
+    total: number;
+    pageSize: number;
+    current: number;
+  };
+  sortBy: string;
+  sort: string;
+  filter: {};
 }
 
-class PaymentHistoryPage extends PureComponent<IProps> {
+class PurchasedItemHistoryPage extends PureComponent<IProps, IStates> {
+  static authenticate = true;
+
   state = {
     loading: true,
     paymentList: [],
@@ -24,7 +35,7 @@ class PaymentHistoryPage extends PureComponent<IProps> {
       pageSize: 10,
       current: 1
     },
-    sortBy: 'updatedAt',
+    sortBy: 'createdAt',
     sort: 'desc',
     filter: {}
   };
@@ -37,7 +48,7 @@ class PaymentHistoryPage extends PureComponent<IProps> {
     const { pagination: paginationVal } = this.state;
     await this.setState({
       pagination: { ...paginationVal, current: pagination.current },
-      sortBy: sorter.field || 'updatedAt',
+      sortBy: sorter.field || 'createdAt',
       // eslint-disable-next-line no-nested-ternary
       sort: sorter.order
         ? sorter.order === 'descend'
@@ -48,10 +59,9 @@ class PaymentHistoryPage extends PureComponent<IProps> {
     this.userSearchTransactions();
   };
 
-  async handleFilter(filter) {
-    const { filter: values } = this.state;
-    await this.setState({ filter: { ...values, ...filter } });
-    this.userSearchTransactions();
+  handleFilter(values) {
+    const { filter } = this.state;
+    this.setState({ filter: { ...filter, ...values } }, () => this.userSearchTransactions());
   }
 
   async userSearchTransactions() {
@@ -59,7 +69,8 @@ class PaymentHistoryPage extends PureComponent<IProps> {
       const {
         filter, sort, sortBy, pagination
       } = this.state;
-      const resp = await paymentService.userSearch({
+      await this.setState({ loading: true });
+      const resp = await tokenTransctionService.userSearch({
         ...filter,
         sort,
         sortBy,
@@ -84,67 +95,62 @@ class PaymentHistoryPage extends PureComponent<IProps> {
     const {
       loading, paymentList, pagination
     } = this.state;
-    const { ui } = this.props;
-    const statuses = [
+    const type = [
       {
         key: '',
-        text: 'All Statuses'
+        text: 'All types'
       },
       {
-        key: 'created',
-        text: 'Created'
+        key: 'feed',
+        text: 'Post'
       },
       {
-        key: 'processing',
-        text: 'Processing'
+        key: 'product',
+        text: 'Product'
       },
       {
-        key: 'require_authentication',
-        text: 'Require authentication'
+        key: 'gallery',
+        text: 'Gallery'
       },
       {
-        key: 'fail',
-        text: 'Fail'
+        key: 'video',
+        text: 'Video'
       },
       {
-        key: 'success',
-        text: 'Success'
+        key: 'tip',
+        text: 'Model Tip'
       },
       {
-        key: 'canceled',
-        text: 'Cancelled'
+        key: 'stream_tip',
+        text: 'Streaming Tip'
+      },
+      {
+        key: 'public_chat',
+        text: 'Paid Streaming'
       }
     ];
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Payment History
-          </title>
-        </Head>
+        <PageTitle title="Wallet Transactions" />
         <div className="main-container">
-          <PageHeading title="Payment History" icon={<HistoryOutlined />} />
+          <PageHeading title="Wallet Transactions" icon={<HistoryOutlined />} />
           <SearchFilter
-            statuses={statuses}
-            onSubmit={this.handleFilter.bind(this)}
+            type={type}
             searchWithPerformer
+            onSubmit={this.handleFilter.bind(this)}
             dateRange
           />
           <PaymentTableList
             dataSource={paymentList}
             pagination={pagination}
             onChange={this.handleTableChange.bind(this)}
-            loading={loading}
             rowKey="_id"
+            loading={loading}
           />
         </div>
       </Layout>
     );
   }
 }
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-export default connect(mapStates)(PaymentHistoryPage);
+
+export default PurchasedItemHistoryPage;

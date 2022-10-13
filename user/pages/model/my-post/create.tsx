@@ -3,12 +3,12 @@ import {
   PictureOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import FeedForm from '@components/post/form';
-import { IPerformer, ISettings, IUIConfig } from '@interfaces/index';
+import { IPerformer, ISettings } from '@interfaces/index';
 import {
   Layout, message
 } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
@@ -16,7 +16,6 @@ import { connect } from 'react-redux';
 import style from './create.module.less';
 
 interface IProps {
-  ui: IUIConfig;
   user: IPerformer;
   settings: ISettings;
 }
@@ -44,17 +43,10 @@ class CreatePost extends PureComponent<IProps> {
   }
 
   render() {
-    const { ui } = this.props;
     const { chosenType, type } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui?.siteName}
-            {' '}
-            | New Post
-          </title>
-        </Head>
+        <PageTitle title="New Post" />
         <div className="main-container">
           <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} />
           <div>
@@ -81,7 +73,6 @@ class CreatePost extends PureComponent<IProps> {
   }
 }
 const mapStates = (state) => ({
-  ui: { ...state.ui },
   user: { ...state.user.current },
   settings: { ...state.settings }
 });

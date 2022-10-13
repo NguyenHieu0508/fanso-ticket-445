@@ -1,27 +1,20 @@
 import { HomeOutlined, PhoneOutlined } from '@ant-design/icons';
+import PageTitle from '@components/common/page-title';
 import { Button, Layout, Result } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { connect } from 'react-redux';
-import { IUIConfig, IUser } from 'src/interfaces';
+import { IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;
-  ui: IUIConfig;
 }
 
 function PaymentCancel(props: IProps) {
-  const { user, ui } = props;
+  const { user } = props;
 
   return (
     <Layout>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | Payment fail
-        </title>
-      </Head>
+      <PageTitle title="Payment fail" />
       <div className="main-container">
         <Result
           status="error"
@@ -47,8 +40,7 @@ PaymentCancel.authenticate = true;
 PaymentCancel.noredirect = true;
 
 const mapStates = (state: any) => ({
-  user: state.user.current,
-  ui: state.ui
+  user: state.user.current
 });
 
 export default connect(mapStates)(PaymentCancel);

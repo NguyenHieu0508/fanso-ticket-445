@@ -1,26 +1,18 @@
 import { CreditCardOutlined, DeleteOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { getResponseError } from '@lib/utils';
 import { paymentService } from '@services/index';
 import {
   Button,
   Layout, message, Spin
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import {
-  IUIConfig
-} from 'src/interfaces';
 
 import style from './card.module.less';
 
-interface IProps {
-  ui: IUIConfig;
-}
-
-function CardsPage({ ui }: IProps) {
+function CardsPage() {
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -61,13 +53,7 @@ function CardsPage({ ui }: IProps) {
 
   return (
     <Layout>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | My Payment Card
-        </title>
-      </Head>
+      <PageTitle title="My Payment Card" />
       <div className="main-container">
         <PageHeading title="My Payment Card" icon={<CreditCardOutlined />} />
         <div className={style['card-list']}>
@@ -109,7 +95,4 @@ function CardsPage({ ui }: IProps) {
 
 CardsPage.authenticate = true;
 
-const mapState = (state: any) => ({
-  ui: { ...state.ui }
-});
-export default connect(mapState)(CardsPage);
+export default CardsPage;

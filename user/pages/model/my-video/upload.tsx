@@ -1,17 +1,16 @@
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { FormUploadVideo } from '@components/video';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { Layout, message } from 'antd';
-import Head from 'next/head';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings, IUIConfig } from 'src/interfaces';
+import { IPerformer, ISettings } from 'src/interfaces';
 
 interface IProps {
-  ui: IUIConfig;
   user: IPerformer;
   settings: ISettings;
 }
@@ -113,16 +112,10 @@ class UploadVideo extends PureComponent<IProps> {
 
   render() {
     const { uploading, uploadPercentage } = this.state;
-    const { ui, user } = this.props;
+    const { user } = this.props;
     return (
       <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Upload Video
-          </title>
-        </Head>
+        <PageTitle title="Upload Video" />
         <div className="main-container">
           <PageHeading title="Upload Video" icon={<VideoCameraOutlined />} />
           <FormUploadVideo
@@ -138,7 +131,6 @@ class UploadVideo extends PureComponent<IProps> {
   }
 }
 const mapStates = (state: any) => ({
-  ui: state.ui,
   user: state.user.current,
   settings: state.settings
 });

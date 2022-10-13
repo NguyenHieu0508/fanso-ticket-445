@@ -1,5 +1,5 @@
 /* eslint-disable react/no-danger */
-import '@components/messages/Message.less';
+import style from '@components/messages/Message.less';
 
 import { EllipsisOutlined } from '@ant-design/icons';
 import { Divider, Dropdown, Menu } from 'antd';
