@@ -4,6 +4,7 @@ import {
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
 import Loader from '@components/common/base/loader';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import { ConfirmSubscriptionPerformerForm, TipPerformerForm } from '@components/performer';
 import ShareButtons from '@components/performer/share-profile';
@@ -22,7 +23,6 @@ import {
   Button, Image, Layout, message, Modal, Popover, Tabs, Tooltip
 } from 'antd';
 import Error from 'next/error';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -324,33 +324,7 @@ function PerformerProfile({ performer, error }: IProps) {
 
   return (
     <Layout>
-      <Head>
-        <title>
-          {`${ui?.siteName} | ${performer?.name || performer?.username}`}
-        </title>
-        <meta
-          name="keywords"
-          content={`${performer?.username}, ${performer?.name}`}
-        />
-        <meta name="description" content={performer?.bio} />
-        <meta property="og:type" content="website" />
-        <meta
-          property="og:title"
-          content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
-        />
-        <meta property="og:image" content={performer?.avatar || '/no-avatar.png'} />
-        <meta
-          property="og:description"
-          content={performer?.bio}
-        />
-        <meta name="twitter:card" content="summary" />
-        <meta
-          name="twitter:title"
-          content={`${ui?.siteName} | ${performer?.name || performer?.username}`}
-        />
-        <meta name="twitter:image" content={performer?.avatar || '/no-avatar.png'} />
-        <meta name="twitter:description" content={performer?.bio} />
-      </Head>
+      <SeoMetaHead item={performer} />
       <div className="main-container">
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer?.cover || '/banner-image.jpg'}')` }}>
           <div className={style['bg-2nd']}>

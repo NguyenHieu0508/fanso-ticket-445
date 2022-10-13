@@ -18,8 +18,8 @@ function SeoMetaHead({
   pageTitle,
   keywords
 }: ISeoMetaHeadProps) {
-  const itemTitle = item?.name || item.title;
-  const title = `${ui.siteName} | ${pageTitle || itemTitle}`;
+  const itemTitle = item?.name || item.title || '';
+  const title = `${ui.siteName} ${itemTitle === '' ? '' : '|'} ${pageTitle || itemTitle}`;
   let metaKeywords = keywords;
   if (Array.isArray(keywords)) metaKeywords = keywords.join(',');
   const metaDescription = truncate(item.description || item.bio || item.name || '', {

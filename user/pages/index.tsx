@@ -2,6 +2,7 @@
 import GoogleLoginButton from '@components/auth/google-login-button';
 import TwitterLoginButton from '@components/auth/twitter-login-button';
 import Loader from '@components/common/base/loader';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { login, loginSocial, loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { authService, userService } from '@services/index';
@@ -9,7 +10,6 @@ import {
   Button, Col, Divider, Form, Input, Layout, message,
   Row
 } from 'antd';
-import Head from 'next/head';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
@@ -136,21 +136,7 @@ class Login extends PureComponent<IProps> {
     const { isLoading } = this.state;
     return (
       <Layout>
-        <Head>
-          <title>{ui && ui.siteName}</title>
-          <meta name="keywords" content={settings && settings.metaKeywords} />
-          <meta name="description" content={settings && settings.metaDescription} />
-          {/* OG tags */}
-          <meta property="og:type" content="website" />
-          <meta property="og:title" content={ui && ui.siteName} />
-          <meta property="og:image" content={ui && ui.logo} />
-          <meta property="og:description" content={settings && settings.metaDescription} />
-          {/* Twitter tags */}
-          <meta name="twitter:card" content="summary" />
-          <meta name="twitter:title" content={ui && ui.siteName} />
-          <meta name="twitter:image" content={ui && ui.logo} />
-          <meta name="twitter:description" content={settings && settings.metaDescription} />
-        </Head>
+        <SeoMetaHead item={settings} />
         <div className="main-container">
           <div className={style['login-box']}>
             <Row>
