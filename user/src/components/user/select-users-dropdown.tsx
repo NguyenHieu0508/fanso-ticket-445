@@ -12,26 +12,26 @@ interface IProps {
 }
 
 export function SelectUserDropdown(props: IProps) {
-  const [loading, setLoading] = useState(false)
-  const [data, setData] = useState([] as any)
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([] as any);
 
   const loadUsers = debounce(async (q) => {
     try {
-      setLoading(true)
+      setLoading(true);
       const resp = await (await userService.search({ q, limit: 99 })).data;
-      setData(resp.data)
-      setLoading(false)
+      setData(resp.data);
+      setLoading(false);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }, 500);
 
   useEffect(() => {
-    loadUsers('')
-  }, [])
+    loadUsers('');
+  }, []);
 
   const {
     style, onSelect, defaultValue, disabled

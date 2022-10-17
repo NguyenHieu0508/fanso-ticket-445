@@ -4,11 +4,11 @@ import PageTitle from '@components/common/page-title';
 import { PerformerBankingForm, PerformerPaypalForm } from '@components/performer';
 import { paymentService, performerService } from '@services/index';
 import { Layout, message, Tabs } from 'antd';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import {
   ICountry,
-  IPerformer, ISettings, IUIConfig
+  IPerformer, ISettings
 } from 'src/interfaces';
 import {
   updatePerformer, updateUserSuccess
@@ -16,83 +16,75 @@ import {
 
 interface IProps {
   user: IPerformer;
-  ui: IUIConfig;
   updatePerformer: Function;
   settings: ISettings;
   countries: ICountry[];
   updateUserSuccess: Function;
 }
-class BankingSettings extends PureComponent<IProps> {
-  static authenticate = true;
+function BankingSettings(props: IProps) {
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [loginUrl, setLoginUrl] = useState('');
+  const [stripeAccount, setStripeAccount] = useState(null);
 
-  static onlyPerformer = true;
-
-  state = {
-    loading: false,
-    submiting: false,
-    loginUrl: '',
-    stripeAccount: null
-  };
-
-  componentDidMount() {
-    const { settings } = this.props;
-    settings.paymentGateway === 'stripe' && this.getAccount();
-  }
-
-  async handleUpdatePaypal(data) {
-    const { user, updateUserSuccess: onUpdateSuccess } = this.props;
+  const getAccount = async () => {
     try {
-      this.setState({ submiting: true });
-      const payload = { key: 'paypal', value: data, performerId: user._id };
-      const resp = await performerService.updatePaymentGateway(user._id, payload);
-      onUpdateSuccess({ ...user, paypalSetting: resp.data });
-      this.setState({ submiting: false });
-      message.success('Paypal account was updated successfully!');
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try againl later');
-      this.setState({ submiting: false });
-    }
-  }
-
-  async handleUpdateBanking(data) {
-    try {
-      this.setState({ submiting: true });
-      const { user, updateUserSuccess: onUpdateSuccess } = this.props;
-      const info = { ...data, performerId: user._id };
-      const resp = await performerService.updateBanking(user._id, info);
-      onUpdateSuccess({ ...user, bankingInformation: resp.data });
-      this.setState({ submiting: false });
-      message.success('Banking account was updated successfully!');
-    } catch (error) {
-      this.setState({ submiting: false });
-      const err = await error;
-      message.error(err?.message || 'An error orccurred, please try again.');
-    }
-  }
-
-  async getAccount() {
-    try {
-      const { user, updatePerformer: handleUpdateStripe } = this.props;
-      await this.setState({ loading: true });
+      const { user, updatePerformer: handleUpdateStripe } = props;
+      setLoading(true);
       const [loginLink, account] = await Promise.all([
         paymentService.loginLink(),
         paymentService.retrieveStripeAccount()
       ]);
-      this.setState({
-        loginUrl: loginLink.data.url,
-        stripeAccount: account.data,
-        loading: false
-      });
+
+      setLoginUrl(loginLink.data.url);
+      setStripeAccount(account.data);
+      setLoading(false);
       handleUpdateStripe({ ...user, stripeAccount: account.data });
     } catch {
-      this.setState({ loading: false });
+      setLoading(false);
     }
-  }
+  };
 
-  async connectAccount() {
+  useEffect(() => {
+    const { settings } = props;
+    settings.paymentGateway === 'stripe' && getAccount();
+  }, []);
+
+  const handleUpdatePaypal = async (data) => {
+    const { user, updateUserSuccess: onUpdateSuccess } = props;
     try {
-      await this.setState({ submiting: true });
+      setSubmitting(true);
+      const payload = { key: 'paypal', value: data, performerId: user._id };
+      const resp = await performerService.updatePaymentGateway(user._id, payload);
+      onUpdateSuccess({ ...user, paypalSetting: resp.data });
+      setSubmitting(false);
+      message.success('Paypal account was updated successfully!');
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occurred, please try again later');
+      setSubmitting(false);
+    }
+  };
+
+  const handleUpdateBanking = async (data) => {
+    try {
+      setSubmitting(true);
+      const { user, updateUserSuccess: onUpdateSuccess } = props;
+      const info = { ...data, performerId: user._id };
+      const resp = await performerService.updateBanking(user._id, info);
+      onUpdateSuccess({ ...user, bankingInformation: resp.data });
+      message.success('Banking account was updated successfully!');
+    } catch (error) {
+      const err = await error;
+      message.error(err?.message || 'An error orccurred, please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const connectAccount = async () => {
+    try {
+      setSubmitting(true);
       const resp = (await paymentService.connectStripeAccount()).data;
       if (resp.url) {
         window.location.href = resp.url;
@@ -101,24 +93,21 @@ class BankingSettings extends PureComponent<IProps> {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later');
     } finally {
-      this.setState({ submiting: false });
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      ui, user, settings, countries
-    } = this.props;
-    const {
-      loading, submiting, loginUrl, stripeAccount
-    } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="Banking (to earn)" />
-        <div className="main-container">
-          <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
-          <Tabs>
-            {/* {settings.paymentGateway === 'stripe' && (
+  const {
+    user, settings, countries
+  } = props;
+
+  return (
+    <Layout>
+      <PageTitle title="Banking (to earn)" />
+      <div className="main-container">
+        <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
+        <Tabs>
+          {/* {settings.paymentGateway === 'stripe' && (
             <Tabs.TabPane
               tab={(
                 <span>
@@ -129,50 +118,51 @@ class BankingSettings extends PureComponent<IProps> {
             >
               <StripeConnectForm
                 stripeAccount={stripeAccount}
-                loading={loading || submiting}
+                loading={loading || submitting}
                 loginUrl={loginUrl}
-                onConnectAccount={this.connectAccount.bind(this)}
+                onConnectAccount={connectAccount}
               />
             </Tabs.TabPane>
             )} */}
-            <Tabs.TabPane
-              tab={(
-                <span>
-                  <img src="/banking-ico.png" alt="banking-icon" height="30px" />
-                </span>
-              )}
-              key="banking"
-            >
-              <PerformerBankingForm
-                onFinish={this.handleUpdateBanking.bind(this)}
-                updating={submiting}
-                user={user}
-                countries={countries}
-              />
-            </Tabs.TabPane>
-            <Tabs.TabPane
-              tab={(
-                <span>
-                  <img src="/paypal-ico.png" alt="paypal-icon" height="30px" />
-                </span>
-              )}
-              key="paypal"
-            >
-              <PerformerPaypalForm
-                onFinish={this.handleUpdatePaypal.bind(this)}
-                updating={submiting}
-                user={user}
-              />
-            </Tabs.TabPane>
-          </Tabs>
-        </div>
-      </Layout>
-    );
-  }
+          <Tabs.TabPane
+            tab={(
+              <span>
+                <img src="/banking-ico.png" alt="banking-icon" height="30px" />
+              </span>
+            )}
+            key="banking"
+          >
+            <PerformerBankingForm
+              onFinish={(data) => handleUpdateBanking(data)}
+              updating={submitting}
+              user={user}
+              countries={countries}
+            />
+          </Tabs.TabPane>
+          <Tabs.TabPane
+            tab={(
+              <span>
+                <img src="/paypal-ico.png" alt="paypal-icon" height="30px" />
+              </span>
+            )}
+            key="paypal"
+          >
+            <PerformerPaypalForm
+              onFinish={(data) => handleUpdatePaypal(data)}
+              updating={submitting}
+              user={user}
+            />
+          </Tabs.TabPane>
+        </Tabs>
+      </div>
+    </Layout>
+  );
 }
 
+BankingSettings.authenticate = true;
+BankingSettings.onlyPerformer = true;
+
 const mapStates = (state: any) => ({
-  ui: state.ui,
   user: state.user.current,
   settings: state.settings,
   countries: state.utils.countries

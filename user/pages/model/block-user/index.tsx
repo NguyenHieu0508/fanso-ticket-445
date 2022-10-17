@@ -7,167 +7,156 @@ import {
   Button, Form, Input,
   Layout, message, Modal
 } from 'antd';
-import React, { PureComponent } from 'react';
+import React, { useEffect, useState } from 'react';
 import { blockService } from 'src/services';
 
 import style from './block-user.module.less';
 
-class blockPage extends PureComponent {
-  static onlyPerformer = true;
+function BlockPage() {
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [limit] = useState(10);
+  const [offset, setOffset] = useState(0);
+  const [blockUserId, setBlockUserId] = useState('');
+  const [userBlockedList, setUserBlockedList] = useState([]);
+  const [totalBlockedUsers, setTotalBlockedUsers] = useState(0);
+  const [openBlockModal, setOpenBlockModal] = useState(false);
 
-  static authenticate = true;
-
-  state = {
-    loading: false,
-    submiting: false,
-    limit: 10,
-    offset: 0,
-    blockUserId: '',
-    userBlockedList: [],
-    totalBlockedUsers: 0,
-    openBlockModal: false
+  const getBlockList = async () => {
+    try {
+      setLoading(true);
+      const resp = await blockService.getBlockListUsers({
+        limit,
+        offset: offset * limit
+      });
+      setUserBlockedList(resp.data.data);
+      setTotalBlockedUsers(resp.data.total);
+    } catch (e) {
+      message.error('An error occurred, please try again later');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  componentDidMount() {
-    this.getBlockList();
-  }
+  useEffect(() => {
+    getBlockList();
+  }, []);
 
-  async handleTabChange(data) {
-    await this.setState({ offset: data.current - 1 });
-    this.getBlockList();
-  }
+  const handleTabChange = async (data) => {
+    await setOffset(data.current - 1);
+    getBlockList();
+  };
 
-  async handleUnblockUser(userId: string) {
+  const handleUnblockUser = async (userId: string) => {
     if (!window.confirm('Are you sure to unblock this user?')) return;
-    const { userBlockedList } = this.state;
     try {
-      await this.setState({ submiting: true });
-      await blockService.unBlockUser(userId);
+      setSubmitting(true);
+      blockService.unBlockUser(userId);
       message.success('Unblocked successfully');
-      this.setState({ submiting: false, userBlockedList: userBlockedList.filter((u) => u.targetId !== userId) });
+      setUserBlockedList(userBlockedList.filter((u) => u.targetId !== userId));
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'An error occurred. Please try again later');
-      this.setState({ submiting: false });
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
-  handleBlockUser = async (data) => {
-    const { blockUserId: targetId } = this.state;
+  const handleBlockUser = async (data) => {
     const { reason } = data;
-    if (!targetId) {
+    if (!blockUserId) {
       message.error('Please select a user');
       return;
     }
 
     try {
-      await this.setState({ submiting: true });
-      await blockService.blockUser({ targetId, target: 'user', reason });
+      setSubmitting(true);
+      await blockService.blockUser({ targetId: blockUserId, target: 'user', reason });
       message.success('User profile is blocked successfully');
-      this.getBlockList();
+      getBlockList();
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'An error occurred, please try again later');
     } finally {
-      this.setState({ submiting: false, openBlockModal: false });
+      setSubmitting(false);
+      setOpenBlockModal(false);
     }
   };
 
-  async getBlockList() {
-    const { limit, offset } = this.state;
-    try {
-      await this.setState({ loading: true });
-      const resp = await blockService.getBlockListUsers({
-        limit,
-        offset: offset * limit
-      });
-      this.setState({
-        loading: false,
-        userBlockedList: resp.data.data,
-        totalBlockedUsers: resp.data.total
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again later');
-      this.setState({ loading: false });
-    }
-  }
-
-  render() {
-    const {
-      userBlockedList, totalBlockedUsers, loading, limit, submiting, openBlockModal
-    } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="Blacklist" />
-        <div className="main-container">
-          <PageHeading icon={<BlockOutlined />} title="Blacklist" />
-          <div className={style['block-user']}>
-            <Button className="" type="primary" onClick={() => this.setState({ openBlockModal: true })}>
-              Wanna block someone, click here!
-            </Button>
-          </div>
-          <div className="users-blocked-list">
-            <UsersBlockList
-              items={userBlockedList}
-              searching={loading}
-              total={totalBlockedUsers}
-              onPaginationChange={this.handleTabChange.bind(this)}
-              pageSize={limit}
-              submiting={submiting}
-              unblockUser={this.handleUnblockUser.bind(this)}
-            />
-          </div>
+  return (
+    <Layout>
+      <PageTitle title="Blacklist" />
+      <div className="main-container">
+        <PageHeading icon={<BlockOutlined />} title="Blacklist" />
+        <div className={style['block-user']}>
+          <Button className="" type="primary" onClick={() => setOpenBlockModal(true)}>
+            Wanna block someone, click here!
+          </Button>
         </div>
-        <Modal
-          centered
-          title="Block user"
-          visible={openBlockModal}
-          onCancel={() => this.setState({ openBlockModal: false })}
-          footer={null}
-          destroyOnClose
+        <div className="users-blocked-list">
+          <UsersBlockList
+            items={userBlockedList}
+            searching={loading}
+            total={totalBlockedUsers}
+            onPaginationChange={(data) => handleTabChange(data)}
+            pageSize={limit}
+            submitting={submitting}
+            unblockUser={(userId) => handleUnblockUser(userId)}
+          />
+        </div>
+      </div>
+      <Modal
+        centered
+        title="Block user"
+        visible={openBlockModal}
+        onCancel={() => setOpenBlockModal(false)}
+        footer={null}
+        destroyOnClose
+      >
+        <Form
+          name="blockForm"
+          onFinish={(data) => handleBlockUser(data)}
+          initialValues={{ reason: '' }}
+          labelCol={{ span: 24 }}
+          wrapperCol={{ span: 24 }}
+          className="account-form"
         >
-          <Form
-            name="blockForm"
-            onFinish={this.handleBlockUser.bind(this)}
-            initialValues={{ reason: '' }}
-            labelCol={{ span: 24 }}
-            wrapperCol={{ span: 24 }}
-            className="account-form"
+          <Form.Item label="Please select user you want to block">
+            <SelectUserDropdown onSelect={(val) => setBlockUserId(val)} />
+          </Form.Item>
+          <Form.Item
+            name="reason"
+            label="Reason"
+            rules={[{ required: true, message: 'Tell us your reason' }]}
           >
-            <Form.Item label="Please select user you want to block">
-              <SelectUserDropdown onSelect={(val) => this.setState({ blockUserId: val })} />
-            </Form.Item>
-            <Form.Item
-              name="reason"
-              label="Reason"
-              rules={[{ required: true, message: 'Tell us your reason' }]}
+            <Input.TextArea
+              placeholder="Enter your reason"
+            />
+          </Form.Item>
+          <Form.Item>
+            <Button
+              className="primary"
+              htmlType="submit"
+              loading={submitting}
+              disabled={submitting}
+              style={{ marginRight: '20px' }}
             >
-              <Input.TextArea
-                placeholder="Enter your reason"
-              />
-            </Form.Item>
-            <Form.Item>
-              <Button
-                className="primary"
-                htmlType="submit"
-                loading={submiting}
-                disabled={submiting}
-                style={{ marginRight: '20px' }}
-              >
-                Submit
-              </Button>
-              <Button
-                className="secondary"
-                onClick={() => this.setState({ openBlockModal: false })}
-              >
-                Close
-              </Button>
-            </Form.Item>
-          </Form>
-        </Modal>
-      </Layout>
-    );
-  }
+              Submit
+            </Button>
+            <Button
+              className="secondary"
+              onClick={() => setOpenBlockModal(false)}
+            >
+              Close
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    </Layout>
+  );
 }
 
-export default blockPage;
+BlockPage.onlyPerformer = true;
+BlockPage.authenticate = true;
+
+export default BlockPage;
