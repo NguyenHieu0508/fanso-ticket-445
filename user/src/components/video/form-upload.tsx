@@ -24,7 +24,7 @@ import {
 import { debounce } from 'lodash';
 import moment from 'moment';
 import Router from 'next/router';
-import { PureComponent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IPerformer, IVideo } from 'src/interfaces/index';
 
 import style from './form-upload.module.less';
@@ -50,21 +50,21 @@ const validateMessages = {
 };
 
 export function FormUploadVideo(props: IProps) {
-  const [previewThumbnail, setPreviewThumbnail] = useState(null)
-  const [previewTeaser, setPreviewTeaser] = useState(null)
-  const [previewVideo, setPreviewVideo] = useState(null)
-  const [selectedThumbnail, setSelectedThumbnail] = useState(null)
-  const [selectedVideo, setSelectedVideo] = useState(null)
-  const [selectedTeaser, setSelectedTeaser] = useState(null)
-  const [isSale, setIsSale] = useState(false)
-  const [isSchedule, setIsSchedule] = useState(false)
-  const [scheduledAt, setScheduledAt] = useState(moment())
-  const [performers, setPerformers] = useState([])
-  const [isShowPreview, setIsShowPreview] = useState(false)
-  const [previewUrl, setPreviewUrl] = useState('')
-  const [previewType, setPreviewType] = useState('')
-  const [removedTeaser, setRemovedTeaser] = useState(false)
-  const [removedThumbnail, setRemovedThumbnail] = useState(false)
+  const [previewThumbnail, setPreviewThumbnail] = useState(null);
+  const [previewTeaser, setPreviewTeaser] = useState(null);
+  const [previewVideo, setPreviewVideo] = useState(null);
+  const [selectedThumbnail, setSelectedThumbnail] = useState(null);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  const [selectedTeaser, setSelectedTeaser] = useState(null);
+  const [isSale, setIsSale] = useState(false);
+  const [isSchedule, setIsSchedule] = useState(false);
+  const [scheduledAt, setScheduledAt] = useState(moment());
+  const [performers, setPerformers] = useState([]);
+  const [isShowPreview, setIsShowPreview] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [previewType, setPreviewType] = useState('');
+  const [removedTeaser, setRemovedTeaser] = useState(false);
+  const [removedThumbnail, setRemovedThumbnail] = useState(false);
 
   const getPerformers = debounce(async (q, performerIds) => {
     try {
@@ -75,8 +75,8 @@ export function FormUploadVideo(props: IProps) {
           limit: 500
         })
       ).data;
-      const performers = resp.data || [];
-      setPerformers(performers)
+      const performersData = resp.data || [];
+      setPerformers(performersData);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred');
@@ -86,29 +86,30 @@ export function FormUploadVideo(props: IProps) {
   useEffect(() => {
     const { video, user } = props;
     if (video) {
-      setPreviewThumbnail(video?.thumbnail)
-      setPreviewVideo(video?.video)
-      setPreviewTeaser(video?.teaser)
-      setIsSale(video.isSale)
-      setIsSchedule(video.isSchedule)
-      setScheduledAt(video.scheduledAt ? moment(video.scheduledAt) : moment())
+      setPreviewThumbnail(video?.thumbnail);
+      setPreviewVideo(video?.video);
+      setPreviewTeaser(video?.teaser);
+      setIsSale(video.isSale);
+      setIsSchedule(video.isSchedule);
+      setScheduledAt(video.scheduledAt ? moment(video.scheduledAt) : moment());
     }
     getPerformers('', video?.participantIds || [user._id]);
-  }, [])
+  }, []);
 
   const handleRemoveFile = async (type: string) => {
     if (!window.confirm('Confirm to remove file!')) return;
     const { video } = props;
     try {
       await videoService.deleteFile(video._id, type);
-      type === 'teaser' && setRemovedTeaser(true)
-      type === 'thumbnail' && setRemovedThumbnail(true)
+      type === 'teaser' && setRemovedTeaser(true);
+      type === 'thumbnail' && setRemovedThumbnail(true);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later');
     }
-  }
+  };
 
+  // eslint-disable-next-line arrow-body-style
   const previewModal = () => {
     return (
       <Modal
@@ -156,7 +157,7 @@ export function FormUploadVideo(props: IProps) {
         message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`);
         return isValid;
       }
-      setSelectedThumbnail(file)
+      setSelectedThumbnail(file);
     }
     if (field === 'teaser') {
       const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
@@ -164,7 +165,7 @@ export function FormUploadVideo(props: IProps) {
         message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`);
         return isValid;
       }
-      setSelectedTeaser(file)
+      setSelectedTeaser(file);
     }
     if (field === 'video') {
       const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000);
@@ -172,10 +173,10 @@ export function FormUploadVideo(props: IProps) {
         message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000}MB or below`);
         return isValid;
       }
-      setSelectedVideo(file)
+      setSelectedVideo(file);
     }
     return beforeUploadHandler(file, field);
-  }
+  };
 
   const {
     video, submit, uploading, uploadPercentage, user
@@ -324,7 +325,7 @@ export function FormUploadVideo(props: IProps) {
               (previewVideo && (
                 <a
                   aria-hidden
-                  onClick={() => { setIsShowPreview(true), setPreviewUrl(previewVideo?.url), setPreviewType('video') }}
+                  onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('video'); }}
                 >
                   {previewVideo?.name || 'Click here to preview'}
                 </a>
@@ -359,7 +360,7 @@ export function FormUploadVideo(props: IProps) {
               (previewTeaser && !removedTeaser && (
                 <a
                   aria-hidden
-                  onClick={() => { setIsShowPreview(true), setPreviewUrl(previewVideo?.url), setPreviewType('teaser') }}
+                  onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('teaser'); }}
                 >
                   {previewTeaser?.name || 'Click here to preview'}
                 </a>
@@ -395,7 +396,7 @@ export function FormUploadVideo(props: IProps) {
               (previewThumbnail && !removedThumbnail && (
                 <a
                   aria-hidden
-                  onClick={() => { setIsShowPreview(true), setPreviewUrl(previewVideo?.url), setPreviewType('thumbnail') }}
+                  onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('thumbnail'); }}
                 >
                   {previewThumbnail?.name || 'Click here to preview'}
                 </a>

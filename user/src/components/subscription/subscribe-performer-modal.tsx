@@ -17,6 +17,7 @@ type Props = {
   onSubscribed?: Function;
 }
 
+// eslint-disable-next-line react/function-component-definition
 export const SubscribePerformerModal: React.FC<Props> = ({ onSubscribed }: Props) => {
   const [performer, setPerformer] = useState<IPerformer>();
   const [loading, setLoading] = useState(false);

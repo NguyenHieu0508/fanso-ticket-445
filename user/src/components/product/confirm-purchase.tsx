@@ -6,8 +6,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { shippingAddressService } from 'src/services';
 
-import { ShippingAddressForm } from './shipping-address-form';
 import style from './confirm-purchase.module.less';
+import { ShippingAddressForm } from './shipping-address-form';
 
 interface IProps {
   submiting: boolean;
@@ -28,7 +28,7 @@ export function PurchaseProductForm({
   const [quantity, setQuantity] = useState(1);
   const [addresses, setAddresses] = useState<any>([]);
   const [isNewAddress, setNewAddress] = useState(false);
-  const [loading, setSubmiting] = useState(false);
+  const [loading, setLoading] = useState(false);
   const formRef = useRef() as any;
 
   const handleChangeQuantity = (q: number) => {
@@ -47,31 +47,31 @@ export function PurchaseProductForm({
 
   const addNewAddress = async (payload: any) => {
     try {
-      setSubmiting(true);
+      setLoading(true);
       const country = countries.find((c) => c.code === payload.country);
       const data = { ...payload, country: country.name };
       const resp = await shippingAddressService.create(data);
       addresses.unshift(resp.data);
-      setSubmiting(false);
+      setLoading(false);
       setNewAddress(false);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later!');
-      setSubmiting(false);
+      setLoading(false);
       setNewAddress(false);
     }
   };
 
   const deleteAddress = async (id) => {
     try {
-      setSubmiting(true);
+      setLoading(true);
       await shippingAddressService.delete(id);
       const index = addresses.findIndex((f) => f._id === id);
       addresses.splice(index, 1);
-      setSubmiting(false);
+      setLoading(false);
       formRef.current.resetFields(['deliveryAddressId']);
     } catch (e) {
-      setSubmiting(false);
+      setLoading(false);
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later!');
     }
@@ -145,6 +145,7 @@ export function PurchaseProductForm({
             rules={[
               { required: true, message: 'Please enter your phone number!' },
               {
+                // eslint-disable-next-line prefer-regex-literals
                 pattern: new RegExp(/^([+]\d{2,4})?\d{9,12}$/g), message: 'Please provide valid digit numbers'
               }
             ]}

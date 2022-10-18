@@ -1,7 +1,6 @@
 import { } from '@ant-design/icons';
 import { IVideo } from '@interfaces/index';
 import { Button } from 'antd';
-import { PureComponent } from 'react';
 
 interface IProps {
   video: IVideo;

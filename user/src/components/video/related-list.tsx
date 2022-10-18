@@ -7,7 +7,7 @@ interface IProps {
   videos: any;
 }
 
-export function RelatedListVideo({ videos }) {
+export function RelatedListVideo({ videos }: IProps) {
   return (
     <Row>
       {videos.length > 0

@@ -9,7 +9,7 @@ import {
   blockService
 } from '@services/index';
 import { Layout, message } from 'antd';
-import { PureComponent } from 'react';
+import { useState } from 'react';
 import { connect } from 'react-redux';
 import {
   IBlockCountries,
@@ -22,51 +22,46 @@ interface IProps {
   updateUserSuccess: Function;
 }
 
-class BlockCountries extends PureComponent<IProps> {
-  static authenticate = true;
+function BlockCountries(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
 
-  static onlyPerformer = true;
-
-  state = {
-    submiting: false
-  };
-
-  async handleUpdateBlockCountries(data: IBlockCountries) {
-    const { performer, updateUserSuccess: onUpdateSuccess } = this.props;
+  const handleUpdateBlockCountries = async (data: IBlockCountries) => {
+    const { performer, updateUserSuccess: onUpdateSuccess } = props;
     try {
-      this.setState({ submiting: true });
+      setSubmitting(true);
       const resp = await blockService.blockCountries(data);
       onUpdateSuccess({ ...performer, blockCountries: resp.data });
-      this.setState({ submiting: false });
       message.success('Changes saved');
     } catch (e) {
       const err = await e;
-      message.error(err?.message || 'Error occurred, please try againl later');
-      this.setState({ submiting: false });
+      message.error(err?.message || 'Error occurred, please try again later');
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      performer, countries
-    } = this.props;
-    const { submiting } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="Block Countries" />
-        <div className="main-container user-account">
-          <PageHeading title="Block Countries" icon={<StopOutlined />} />
-          <PerformerBlockCountriesForm
-            onFinish={this.handleUpdateBlockCountries.bind(this)}
-            updating={submiting}
-            blockCountries={performer?.blockCountries || { countryCodes: [] }}
-            countries={countries}
-          />
-        </div>
-      </Layout>
-    );
-  }
+  const {
+    performer, countries
+  } = props;
+
+  return (
+    <Layout>
+      <PageTitle title="Block Countries" />
+      <div className="main-container user-account">
+        <PageHeading title="Block Countries" icon={<StopOutlined />} />
+        <PerformerBlockCountriesForm
+          onFinish={handleUpdateBlockCountries}
+          updating={submitting}
+          blockCountries={performer?.blockCountries || { countryCodes: [] }}
+          countries={countries}
+        />
+      </div>
+    </Layout>
+  );
 }
+
+BlockCountries.authenticate = true;
+BlockCountries.onlyPerformer = true;
 
 const mapStates = (state: any) => ({
   currentUser: state.user.current,
