@@ -182,7 +182,7 @@ export function PurchaseProductForm({
         </h3>
       </div>
       )}
-      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submiting={loading} onFinish={addNewAddress} countries={countries} />}
+      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submitting={loading} onFinish={addNewAddress} countries={countries} />}
     </>
   );
 }

@@ -11,7 +11,7 @@ import {
   message
 } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useState } from 'react';
 import { connect } from 'react-redux';
 import { ISettings } from 'src/interfaces';
 
@@ -22,17 +22,13 @@ interface IProps {
   getCurrentUser: Function;
 }
 
-class NewCardPage extends PureComponent<IProps> {
-  static authenticate = true;
+function NewCardPage(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
 
-  state = {
-    submiting: false
-  };
-
-  async handleAddCard(source: any) {
-    const { getCurrentUser: handleUpdateCurrentUser } = this.props;
+  const handleAddCard = async (source: any) => {
+    const { getCurrentUser: handleUpdateCurrentUser } = props;
     try {
-      await this.setState({ submiting: true });
+      await setSubmitting(true);
       await paymentService.addStripeCard({ sourceToken: source.id });
       handleUpdateCurrentUser();
       message.success('Payment card added successfully');
@@ -40,34 +36,33 @@ class NewCardPage extends PureComponent<IProps> {
     } catch (error) {
       const e = await error;
       message.error(e?.message || 'An error occurred. Please try again.');
-      this.setState({ submiting: false });
+      setSubmitting(false);
     }
   }
 
-  render() {
-    const { settings } = this.props;
-    const { submiting } = this.state;
+  const { settings } = props;
 
-    return (
-      <Layout>
-        <PageTitle title="Add New Card" />
-        <div className="main-container">
-          <PageHeading title="Add New Card" icon={<CreditCardOutlined />} />
-          <div className={style['card-form']}>
-            <Elements stripe={loadStripe(settings.stripePublishableKey || '')}>
-              <ElementsConsumer>
-                {({ stripe, elements }) => (
-                  <StripeCardForm submit={this.handleAddCard.bind(this)} stripe={stripe} elements={elements} submitting={submiting} />
-                )}
-              </ElementsConsumer>
+  return (
+    <Layout>
+      <PageTitle title="Add New Card" />
+      <div className="main-container">
+        <PageHeading title="Add New Card" icon={<CreditCardOutlined />} />
+        <div className={style['card-form']}>
+          <Elements stripe={loadStripe(settings.stripePublishableKey || '')}>
+            <ElementsConsumer>
+              {({ stripe, elements }) => (
+                <StripeCardForm submit={handleAddCard} stripe={stripe} elements={elements} submitting={submitting} />
+              )}
+            </ElementsConsumer>
 
-            </Elements>
-          </div>
+          </Elements>
         </div>
-      </Layout>
-    );
-  }
+      </div>
+    </Layout>
+  );
 }
+
+NewCardPage.authenticate = true;
 
 const mapState = (state: any) => ({
   settings: { ...state.settings }

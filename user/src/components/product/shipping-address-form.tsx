@@ -8,7 +8,7 @@ import { useRef, useState } from 'react';
 const citystatejson = require('countrycitystatejson');
 
 interface IProps {
-  submiting: boolean;
+  submitting: boolean;
   onFinish: Function;
   countries: ICountry[];
   onCancel: Function;
@@ -20,7 +20,7 @@ const layout = {
 };
 
 export function ShippingAddressForm({
-  submiting, onFinish, countries, onCancel
+  submitting, onFinish, countries, onCancel
 }: IProps) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -220,8 +220,8 @@ export function ShippingAddressForm({
           htmlType="submit"
           className="primary"
           type="primary"
-          loading={submiting}
-          disabled={submiting}
+          loading={submitting}
+          disabled={submitting}
         >
           Save
         </Button>

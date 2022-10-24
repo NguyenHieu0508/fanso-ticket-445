@@ -7,7 +7,7 @@ import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
 import { orderService } from '@services/index';
 import { Layout, message } from 'antd';
-import { PureComponent } from 'react';
+import { useState, useEffect } from 'react';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces';
 
@@ -15,56 +15,22 @@ interface IProps {
   user: IUser;
 }
 
-class UserOrderPage extends PureComponent<IProps> {
-  static authenticate = true;
+function UserOrderPage(props: IProps) {
+  const [pagination, setPagination] = useState({
+    total: 0,
+    pageSize: 10,
+    current: 1
+  });
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([]);
+  const [limit] = useState(10);
+  const [filter, setFilter] = useState({});
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sort, setSort] = useState('desc');
 
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'createdAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    this.search();
-  }
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const { pagination: paginationState } = this.state;
-    const pager = { ...paginationState };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      // eslint-disable-next-line no-nested-ternary
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
+  const search = async (page = 1) => {
     try {
-      const {
-        filter, limit, sort, sortBy, pagination
-      } = this.state;
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await orderService.userSearch({
         ...filter,
         limit,
@@ -72,44 +38,66 @@ class UserOrderPage extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+    } finally {
+      setSearching(false);
     }
   }
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const { user } = this.props;
-    return (
-      <Layout>
-        <PageTitle title="My Orders" />
-        <div className="main-container">
-          <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
-          <OrderSearchFilter
-            onSubmit={this.handleFilter.bind(this)}
-          />
-          <OrderTableList
-            user={user}
-            dataSource={list}
-            rowKey="_id"
-            loading={searching}
-            pagination={pagination}
-            onChange={this.handleTableChange.bind(this)}
-          />
-        </div>
-      </Layout>
-    );
+  useEffect(() => {
+    search();
+  }, [filter]);
+
+  const handleTableChange = (pag, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pag.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'createdAt');
+    setSort(sorter.order
+      ? sorter.order === 'descend'
+        ? 'desc'
+        : 'asc'
+      : 'desc');
+    search(pager.current);
+  };
+
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values })
   }
+
+  const { user } = props;
+  return (
+    <Layout>
+      <PageTitle title="My Orders" />
+      <div className="main-container">
+        <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
+        <OrderSearchFilter
+          onSubmit={handleFilter}
+        />
+        <OrderTableList
+          user={user}
+          dataSource={list}
+          rowKey="_id"
+          loading={searching}
+          pagination={pagination}
+          onChange={handleTableChange}
+        />
+      </div>
+    </Layout>
+  );
+}
+
+UserOrderPage.authenticate = true;
+
+UserOrderPage.getInitialProps = async (ctx) => {
+  return ctx.query;
 }
 
 const mapStates = (state: any) => ({
