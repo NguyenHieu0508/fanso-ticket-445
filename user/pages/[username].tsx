@@ -665,7 +665,7 @@ function PerformerProfile({ performer, error }: IProps) {
       >
         <TipPerformerForm
           performer={performer}
-          submiting={submiting}
+          submitting={submiting}
           onFinish={sendTip}
         />
       </Modal>

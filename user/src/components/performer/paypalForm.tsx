@@ -2,7 +2,6 @@ import {
   Button, Col,
   Form, Input, Row
 } from 'antd';
-import { PureComponent } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 const layout = {
@@ -24,38 +23,37 @@ interface IProps {
   updating?: boolean;
 }
 
-export class PerformerPaypalForm extends PureComponent<IProps> {
-  render() {
-    const { onFinish, user, updating } = this.props;
-    return (
-      <Form
-        {...layout}
-        name="nest-messages"
-        onFinish={onFinish.bind(this)}
-        validateMessages={validateMessages}
-        initialValues={user?.paypalSetting?.value || {
-          email: '',
-          phoneNumber: ''
-        }}
-        labelAlign="left"
-        className="account-form"
-      >
-        <Row>
-          <Col lg={12} xs={24}>
-            <Form.Item
-              name="email"
-              label="Paypal account email"
-              // help="You must upgrade to Business account to receive the payout from Admin"
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item className="text-center">
-              <Button className="secondary" htmlType="submit" disabled={updating} loading={updating}>
-                Submit
-              </Button>
-            </Form.Item>
-          </Col>
-          {/* <Col lg={12} xs={24}>
+export function PerformerPaypalForm(props: IProps) {
+  const { onFinish, user, updating } = props;
+  return (
+    <Form
+      {...layout}
+      name="nest-messages"
+      onFinish={() => onFinish()}
+      validateMessages={validateMessages}
+      initialValues={user?.paypalSetting?.value || {
+        email: '',
+        phoneNumber: ''
+      }}
+      labelAlign="left"
+      className="account-form"
+    >
+      <Row>
+        <Col lg={12} xs={24}>
+          <Form.Item
+            name="email"
+            label="Paypal account email"
+          // help="You must upgrade to Business account to receive the payout from Admin"
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item className="text-center">
+            <Button className="secondary" htmlType="submit" disabled={updating} loading={updating}>
+              Submit
+            </Button>
+          </Form.Item>
+        </Col>
+        {/* <Col lg={12} xs={24}>
             <Form.Item
               name="phoneNumber"
               label="Paypal Phone Number"
@@ -69,8 +67,7 @@ export class PerformerPaypalForm extends PureComponent<IProps> {
               <Input />
             </Form.Item>
           </Col> */}
-        </Row>
-      </Form>
-    );
-  }
+      </Row>
+    </Form>
+  );
 }

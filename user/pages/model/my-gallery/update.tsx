@@ -207,7 +207,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
               <FormGallery
                 gallery={gallery}
                 onFinish={this.onFinish.bind(this)}
-                submiting={submiting || uploading}
+                submitting={submiting || uploading}
                 filesList={filesList}
                 handleBeforeUpload={this.beforeUpload.bind(this)}
                 removePhoto={this.removePhoto.bind(this)}

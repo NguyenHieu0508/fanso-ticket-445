@@ -5,7 +5,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import PaymentTableList from '@components/payment/table-list';
 import { getResponseError } from '@lib/utils';
 import { Layout, message } from 'antd';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { paymentService } from 'src/services';
 
 function PaymentHistoryPage() {
@@ -39,26 +39,27 @@ function PaymentHistoryPage() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    userSearchTransactions()
+    userSearchTransactions();
   }, [filter]);
 
   const handleTableChange = async (pag, filters, sorter) => {
     setPagination({ ...pagination, current: pag.current });
     setSortBy(sorter.field || 'updatedAt');
+    // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order
       ? sorter.order === 'descend'
         ? 'desc'
         : 'asc'
-      : 'desc')
+      : 'desc');
     userSearchTransactions();
   };
 
   const handleFilter = async (values) => {
-    await setFilter({ ...filter, ...values })
-  }
+    await setFilter({ ...filter, ...values });
+  };
 
   const statuses = [
     {

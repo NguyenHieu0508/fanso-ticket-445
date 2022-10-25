@@ -41,7 +41,7 @@ function PurchasedItemHistoryPage() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
     userSearchTransactions();
@@ -50,16 +50,17 @@ function PurchasedItemHistoryPage() {
   const handleTableChange = (pag, filters, sorter) => {
     setPagination({ ...pagination, current: pag.current });
     setSortBy(sorter.field || 'createdAt');
+    // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order
       ? sorter.order === 'descend'
         ? 'desc'
         : 'asc'
-      : 'desc')
+      : 'desc');
     userSearchTransactions();
   };
 
   const handleFilter = (values) => {
-    setFilter({ ...filter, ...values })
+    setFilter({ ...filter, ...values });
   };
 
   const type = [

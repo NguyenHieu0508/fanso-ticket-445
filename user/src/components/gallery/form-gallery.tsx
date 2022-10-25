@@ -9,12 +9,10 @@ import Router from 'next/router';
 import { useState } from 'react';
 import { IGallery } from 'src/interfaces';
 
-import style from './gallery.less';
-
 interface IProps {
   gallery?: IGallery;
   onFinish: Function;
-  submiting: boolean;
+  submitting: boolean;
   filesList?: any[];
   handleBeforeUpload?: Function;
   removePhoto?: Function;
@@ -25,7 +23,7 @@ const { Dragger } = Upload;
 
 function FormGallery({
   onFinish,
-  submiting,
+  submitting,
   filesList,
   handleBeforeUpload,
   removePhoto,
@@ -99,7 +97,7 @@ function FormGallery({
           multiple
           showUploadList={false}
           listType="picture"
-          disabled={submiting}
+          disabled={submitting}
           beforeUpload={handleBeforeUpload && handleBeforeUpload.bind(this)}
         >
           <p className="ant-upload-drag-icon">
@@ -121,8 +119,8 @@ function FormGallery({
         <Button
           className="primary"
           htmlType="submit"
-          loading={submiting}
-          disabled={submiting}
+          loading={submitting}
+          disabled={submitting}
           style={{ marginRight: '20px' }}
         >
           Submit

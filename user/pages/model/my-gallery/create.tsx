@@ -5,7 +5,7 @@ import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
 import { Layout, message } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 import { galleryService } from 'src/services';
@@ -15,21 +15,11 @@ interface IProps {
   settings: ISettings;
 }
 
-interface IStates {
-  submiting: boolean;
-}
+function GalleryCreatePage(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
 
-class GalleryCreatePage extends PureComponent<IProps, IStates> {
-  static authenticate = true;
-
-  static onlyPerformer = true;
-
-  state = {
-    submiting: false
-  };
-
-  componentDidMount() {
-    const { user, settings } = this.props;
+  useEffect(() => {
+    const { user, settings } = props;
     if (!user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
@@ -38,37 +28,38 @@ class GalleryCreatePage extends PureComponent<IProps, IStates> {
     //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
     //   Router.push('/model/banking');
     // }
-  }
+  }, []);
 
-  async onFinish(data) {
+  const onFinish = async (data) => {
     try {
-      await this.setState({ submiting: true });
+      setSubmitting(true);
       const resp = await galleryService.create(data);
       message.success('New gallery created successfully');
       Router.replace(`/model/my-gallery/update?id=${resp.data._id}`);
     } catch (e) {
       message.error(getResponseError(e) || 'An error occurred, please try again!');
     } finally {
-      this.setState({ submiting: false });
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const { submiting } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="New Gallery" />
-        <div className="main-container">
-          <PageHeading title="New Gallery" icon={<PictureOutlined />} />
-          <FormGallery
-            submiting={submiting}
-            onFinish={this.onFinish.bind(this)}
-          />
-        </div>
-      </Layout>
-    );
-  }
+  return (
+    <Layout>
+      <PageTitle title="New Gallery" />
+      <div className="main-container">
+        <PageHeading title="New Gallery" icon={<PictureOutlined />} />
+        <FormGallery
+          submitting={submitting}
+          onFinish={onFinish}
+        />
+      </div>
+    </Layout>
+  );
 }
+
+GalleryCreatePage.authenticate = true;
+
+GalleryCreatePage.onlyPerformer = true;
 
 const mapStates = (state: any) => ({
   user: { ...state.user.current },

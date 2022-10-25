@@ -1,7 +1,7 @@
 import {
   Button, Col, Form, InputNumber, Row, Switch
 } from 'antd';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 const layout = {
@@ -23,38 +23,34 @@ interface IProps {
   updating?: boolean;
 }
 
-export class PerformerSubscriptionForm extends PureComponent<IProps> {
-  state = {
-    isFreeSubscription: false
-  };
+export function PerformerSubscriptionForm(props: IProps) {
+  const [isFreeSubscription, setIsFreeSubscription] = useState(false);
 
-  componentDidMount() {
-    const { user } = this.props;
-    this.setState({ isFreeSubscription: !!user?.isFreeSubscription });
-  }
+  useEffect(() => {
+    const { user } = props;
+    setIsFreeSubscription(!!user?.isFreeSubscription);
+  }, []);
 
-  render() {
-    const { onFinish, user, updating } = this.props;
-    const { isFreeSubscription } = this.state;
-    return (
-      <Form
-        {...layout}
-        name="nest-messages"
-        onFinish={(values) => {
-          onFinish(values);
-        }}
-        validateMessages={validateMessages}
-        initialValues={user}
-        labelAlign="left"
-        className="account-form"
-        scrollToFirstError
-      >
-        <Row>
-          <Col xl={12} md={12} xs={24}>
-            <Form.Item name="isFreeSubscription" valuePropName="checked">
-              <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => this.setState({ isFreeSubscription: val })} />
-            </Form.Item>
-            {isFreeSubscription && (
+  const { onFinish, user, updating } = props;
+  return (
+    <Form
+      {...layout}
+      name="nest-messages"
+      onFinish={(values) => {
+        onFinish(values);
+      }}
+      validateMessages={validateMessages}
+      initialValues={user}
+      labelAlign="left"
+      className="account-form"
+      scrollToFirstError
+    >
+      <Row>
+        <Col xl={12} md={12} xs={24}>
+          <Form.Item name="isFreeSubscription" valuePropName="checked">
+            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subscription" onChange={(val) => setIsFreeSubscription(val)} />
+          </Form.Item>
+          {isFreeSubscription && (
             <Form.Item
               name="durationFreeSubscriptionDays"
               label="Duration (days)"
@@ -63,31 +59,31 @@ export class PerformerSubscriptionForm extends PureComponent<IProps> {
             >
               <InputNumber min={1} />
             </Form.Item>
-            )}
-            <Form.Item
-              name="monthlyPrice"
-              label="Monthly Subscription Price"
-              rules={[{ required: true }]}
-            >
-              <InputNumber min={1} />
-            </Form.Item>
-            <Form.Item
-              name="yearlyPrice"
-              label="Yearly Subscription Price"
-              rules={[{ required: true }]}
-            >
-              <InputNumber min={1} />
-            </Form.Item>
-            <Form.Item
-              key="publicChatPrice"
-              name="publicChatPrice"
-              label="Default Streaming Price"
-              rules={[{ required: true }]}
-            >
-              <InputNumber min={1} />
-            </Form.Item>
-          </Col>
-          {/* <Col xl={12} md={12} xs={24}>
+          )}
+          <Form.Item
+            name="monthlyPrice"
+            label="Monthly Subscription Price"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+          <Form.Item
+            name="yearlyPrice"
+            label="Yearly Subscription Price"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+          <Form.Item
+            key="publicChatPrice"
+            name="publicChatPrice"
+            label="Default Streaming Price"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        {/* <Col xl={12} md={12} xs={24}>
             <Form.Item
               name="privateChatPrice"
               label="Tokens per minute Private Chat"
@@ -111,13 +107,12 @@ export class PerformerSubscriptionForm extends PureComponent<IProps> {
               <InputNumber min={1} />
             </Form.Item>
           </Col> */}
-        </Row>
-        <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-          <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
-            Save Changes
-          </Button>
-        </Form.Item>
-      </Form>
-    );
-  }
+      </Row>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+        <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
+          Save Changes
+        </Button>
+      </Form.Item>
+    </Form>
+  );
 }
