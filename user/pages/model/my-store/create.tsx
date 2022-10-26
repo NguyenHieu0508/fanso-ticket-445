@@ -6,7 +6,7 @@ import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
 import { Layout, message } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 
@@ -20,26 +20,21 @@ interface IProps {
   settings: ISettings;
 }
 
-class CreateProduct extends PureComponent<IProps> {
-  static authenticate = true;
+function CreateProduct(props: IProps) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadPercentage, setUploadPercentage] = useState(0);
 
-  static onlyPerformer = true;
-
-  state = {
-    uploading: false,
-    uploadPercentage: 0
-  };
-
-  _files: {
+  // eslint-disable-next-line prefer-const
+  let _files: {
     image: File;
     digitalFile: File;
   } = {
-      image: null,
-      digitalFile: null
-    };
+    image: null,
+    digitalFile: null
+  };
 
-  componentDidMount() {
-    const { user, settings } = this.props;
+  useEffect(() => {
+    const { user, settings } = props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
@@ -48,47 +43,45 @@ class CreateProduct extends PureComponent<IProps> {
     //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
     //   Router.push('/model/banking');
     // }
-  }
+  }, []);
 
-  onUploading(resp: any) {
-    this.setState({ uploadPercentage: resp.percentage });
-  }
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
+  };
 
-  beforeUpload(file: File, field: string) {
-    this._files[field] = file;
-  }
+  const beforeUpload = (file: File, field: string) => {
+    _files[field] = file;
+  };
 
-  async submit(data: any) {
-    if (!this._files.image) {
+  const submit = async (data: any) => {
+    if (!_files.image) {
       message.error('Please upload product image!');
       return;
     }
-    if (data.type === 'digital' && !this._files.digitalFile) {
+    if (data.type === 'digital' && !_files.digitalFile) {
       message.error('Please select digital file!');
       return;
     }
     if (data.type === 'physical') {
-      this._files.digitalFile = null;
+      _files.digitalFile = null;
     }
 
-    const files = Object.keys(this._files).reduce((tmpFiles, key) => {
-      if (this._files[key]) {
+    const files = Object.keys(_files).reduce((tmpFiles, key) => {
+      if (_files[key]) {
         tmpFiles.push({
           fieldname: key,
-          file: this._files[key] || null
+          file: _files[key] || null
         });
       }
       return tmpFiles;
     }, [] as IFiles[]) as [IFiles];
 
-    await this.setState({
-      uploading: true
-    });
+    setUploading(true);
     try {
       await productService.createProduct(
         files,
         data,
-        this.onUploading.bind(this)
+        onUploading
       );
       message.success('New product was successfully created');
       Router.push('/model/my-store');
@@ -96,30 +89,29 @@ class CreateProduct extends PureComponent<IProps> {
       message.error(
         getResponseError(error) || 'Something went wrong, please try again!'
       );
-      this.setState({
-        uploading: false
-      });
+      setUploading(false);
     }
-  }
+  };
 
-  render() {
-    const { uploading, uploadPercentage } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="New product" />
-        <div className="main-container">
-          <PageHeading title="New Product" icon={<ShopOutlined />} />
-          <FormProduct
-            submit={this.submit.bind(this)}
-            beforeUpload={this.beforeUpload.bind(this)}
-            uploading={uploading}
-            uploadPercentage={uploadPercentage}
-          />
-        </div>
-      </Layout>
-    );
-  }
+  return (
+    <Layout>
+      <PageTitle title="New product" />
+      <div className="main-container">
+        <PageHeading title="New Product" icon={<ShopOutlined />} />
+        <FormProduct
+          submit={submit}
+          beforeUpload={beforeUpload}
+          uploading={uploading}
+          uploadPercentage={uploadPercentage}
+        />
+      </div>
+    </Layout>
+  );
 }
+
+CreateProduct.authenticate = true;
+
+CreateProduct.onlyPerformer = true;
 const mapStates = (state: any) => ({
   user: state.user.current,
   settings: state.settings

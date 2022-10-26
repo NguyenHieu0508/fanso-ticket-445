@@ -8,52 +8,50 @@ import {
   Layout
 } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect } from 'react';
 
 interface IProps {
   feed: IFeed;
 }
 
-class EditPost extends PureComponent<IProps> {
-  static authenticate = true;
-
-  static onlyPerformer = true;
-
-  static async getInitialProps(ctx) {
-    try {
-      const feed = await (await feedService.findById(ctx.query.id, { Authorization: ctx.token })).data;
-      return { feed };
-    } catch (e) {
-      return { ctx };
-    }
-  }
-
-  componentDidMount() {
-    const { feed } = this.props;
+function EditPost(props: IProps) {
+  useEffect(() => {
+    const { feed } = props;
     if (!feed) {
       Router.back();
     }
-  }
+  }, []);
 
-  render() {
-    const { feed } = this.props;
-    return (
-      // eslint-disable-next-line react/jsx-no-useless-fragment
-      <>
-        {feed && (
-          <Layout>
-            <PageTitle title="Edit Post" />
-            <div className="main-container">
-              <PageHeading icon={<ArrowLeftOutlined />} title=" Edit Post" />
-              <div>
-                <FeedForm feed={feed} />
-              </div>
+  const { feed } = props;
+  return (
+    // eslint-disable-next-line react/jsx-no-useless-fragment
+    <>
+      {feed && (
+        <Layout>
+          <PageTitle title="Edit Post" />
+          <div className="main-container">
+            <PageHeading icon={<ArrowLeftOutlined />} title=" Edit Post" />
+            <div>
+              <FeedForm feed={feed} />
             </div>
-          </Layout>
-        )}
-      </>
-    );
-  }
+          </div>
+        </Layout>
+      )}
+    </>
+  );
 }
+
+EditPost.authenticate = true;
+
+EditPost.onlyPerformer = true;
+
+EditPost.getInitialProps = async (ctx) => {
+  try {
+    const feed = await (await feedService.findById(ctx.query.id, { Authorization: ctx.token })).data;
+    return { feed };
+  } catch (e) {
+    return { ctx };
+  }
+};
 
 export default EditPost;

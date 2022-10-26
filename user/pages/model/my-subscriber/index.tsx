@@ -6,147 +6,123 @@ import { TableListSubscription } from '@components/subscription/user-table-list-
 import { getResponseError } from '@lib/utils';
 import { subscriptionService } from '@services/subscription.service';
 import { Layout, message } from 'antd';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { ISubscription } from 'src/interfaces';
 
-interface IProps {
-}
-interface IStates {
-  subscriptionList: ISubscription[];
-  loading: boolean;
-  pagination: {
-    pageSize: number;
-    current: number;
-    total: number;
-  };
-  sort: string;
-  sortBy: string;
-  filter: {};
-}
+function SubscriberPage() {
+  const [subscriptionList, setSubscriptionList] = useState<ISubscription[]>();
+  const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    pageSize: 10,
+    current: 1,
+    total: 0
+  });
+  const [sort, setSort] = useState('desc');
+  const [sortBy, setSortBy] = useState('updatedAt');
+  const [filter, setFilter] = useState({});
 
-class SubscriberPage extends PureComponent<IProps, IStates> {
-  static authenticate = true;
-
-  static onlyPerformer = true;
-
-  constructor(props: IProps) {
-    super(props);
-    this.state = {
-      subscriptionList: [],
-      loading: false,
-      pagination: {
-        pageSize: 10,
-        current: 1,
-        total: 0
-      },
-      sort: 'desc',
-      sortBy: 'updatedAt',
-      filter: {}
-    };
-  }
-
-  componentDidMount() {
-    this.getData();
-  }
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.getData();
-  }
-
-  async handleTabChange(data) {
-    const { pagination } = this.state;
-    await this.setState({
-      pagination: { ...pagination, current: data.current }
-    });
-    this.getData();
-  }
-
-  async getData() {
+  const getData = async (page = 1) => {
     try {
-      const {
-        filter, sort, sortBy, pagination
-      } = this.state;
-      this.setState({ loading: true });
+      setLoading(true);
       const resp = await subscriptionService.search({
         ...filter,
         sort,
         sortBy,
         limit: pagination.pageSize,
-        offset: (pagination.current - 1) * pagination.pageSize
+        offset: (page - 1) * pagination.pageSize
       });
-      this.setState({
-        subscriptionList: resp.data.data,
-        pagination: { ...pagination, total: resp.data.total }
-      });
+      setSubscriptionList(resp.data.data);
+      setPagination({ ...pagination, total: resp.data.total });
     } catch (error) {
       message.error(
         getResponseError(await error) || 'An error occurred. Please try again.'
       );
     } finally {
-      this.setState({ loading: false });
+      setLoading(false);
     }
-  }
+  };
 
-  render() {
-    const { subscriptionList, pagination, loading } = this.state;
-    const statuses = [
-      {
-        key: '',
-        text: 'All Statuses'
-      },
-      {
-        key: 'active',
-        text: 'Active'
-      },
-      {
-        key: 'deactivated',
-        text: 'Inactive'
-      }
-    ];
-    const types = [
-      {
-        key: '',
-        text: 'All Types'
-      },
-      {
-        key: 'free',
-        text: 'Free Subscription'
-      },
-      {
-        key: 'monthly',
-        text: 'Monthly Subscription'
-      },
-      {
-        key: 'yearly',
-        text: 'Yearly Subscription'
-      }
-    ];
-    return (
-      <Layout>
-        <PageTitle title="My Subscribers" />
-        <div className="main-container">
-          <PageHeading title="My Subscribers" icon={<UserAddOutlined />} />
-          <SearchFilter
-            subscriptionTypes={types}
-            statuses={statuses}
-            dateRange
-            onSubmit={this.handleFilter.bind(this)}
+  useEffect(() => {
+    getData();
+  }, [filter]);
+
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values });
+  };
+
+  const handleTabChange = (pag, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pag.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'updatedAt');
+    // eslint-disable-next-line no-nested-ternary
+    setSort(sorter.order
+      ? sorter.order === 'descend'
+        ? 'desc'
+        : 'asc'
+      : 'desc');
+    getData(pager.current);
+  };
+
+  const statuses = [
+    {
+      key: '',
+      text: 'All Statuses'
+    },
+    {
+      key: 'active',
+      text: 'Active'
+    },
+    {
+      key: 'deactivated',
+      text: 'Inactive'
+    }
+  ];
+  const types = [
+    {
+      key: '',
+      text: 'All Types'
+    },
+    {
+      key: 'free',
+      text: 'Free Subscription'
+    },
+    {
+      key: 'monthly',
+      text: 'Monthly Subscription'
+    },
+    {
+      key: 'yearly',
+      text: 'Yearly Subscription'
+    }
+  ];
+  return (
+    <Layout>
+      <PageTitle title="My Subscribers" />
+      <div className="main-container">
+        <PageHeading title="My Subscribers" icon={<UserAddOutlined />} />
+        <SearchFilter
+          subscriptionTypes={types}
+          statuses={statuses}
+          dateRange
+          onSubmit={handleFilter}
+        />
+        <div className="table-responsive">
+          <TableListSubscription
+            dataSource={subscriptionList}
+            pagination={pagination}
+            loading={loading}
+            onChange={handleTabChange}
+            rowKey="_id"
           />
-          <div className="table-responsive">
-            <TableListSubscription
-              dataSource={subscriptionList}
-              pagination={pagination}
-              loading={loading}
-              onChange={this.handleTabChange.bind(this)}
-              rowKey="_id"
-            />
-          </div>
         </div>
-      </Layout>
-    );
-  }
+      </div>
+    </Layout>
+  );
 }
+
+SubscriberPage.authenticate = true;
+
+SubscriberPage.onlyPerformer = true;
 
 export default SubscriberPage;

@@ -31,8 +31,7 @@ export function TableListProduct(props: IProps) {
       render(data, record) {
         return (
           <Link
-            href={{ pathname: '/store', query: { id: record.slug || record._id } }}
-            as={`/store/${record.slug || record._id}`}
+            href={{ pathname: '/store/[id]', query: { id: record.slug || record._id } }}
           >
             <a><ImageProduct product={record} /></a>
           </Link>
@@ -49,7 +48,7 @@ export function TableListProduct(props: IProps) {
               maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
             }}
             >
-              <Link href={{ pathname: '/store', query: { id: record.slug || record._id } }} as={`/store/${record.slug || record._id}`}>
+              <Link href={{ pathname: '/store/[id]', query: { id: record.slug || record._id } }}>
                 <a>{name}</a>
               </Link>
             </div>

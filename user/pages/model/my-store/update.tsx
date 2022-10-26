@@ -6,7 +6,7 @@ import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
 import { Layout, message, Spin } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
 
 interface IProps {
@@ -18,68 +18,63 @@ interface IFiles {
   file: File;
 }
 
-class ProductUpdate extends PureComponent<IProps> {
-  static authenticate = true;
+function ProductUpdate(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [fetching, setFetching] = useState(true);
+  const [product, setProduct] = useState<IProduct>();
+  const [uploadPercentage, setUploadPercentage] = useState(0);
 
-  static onlyPerformer = true;
-
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  state = {
-    submiting: false,
-    fetching: true,
-    product: {} as IProduct,
-    uploadPercentage: 0
-  };
-
-  _files: {
+  // eslint-disable-next-line prefer-const
+  let _files: {
     image: File;
     digitalFile: File;
   } = {
-      image: null,
-      digitalFile: null
-    };
+    image: null,
+    digitalFile: null
+  };
 
-  async componentDidMount() {
+  const search = async () => {
     try {
-      const { id } = this.props;
+      const { id } = props;
       const resp = await productService.findById(id);
-      this.setState({ product: resp.data });
+      setProduct(resp.data);
     } catch (e) {
       const err = await Promise.resolve(e);
       message.error(getResponseError(err) || 'Product not found!');
       Router.back();
     } finally {
-      this.setState({ fetching: false });
+      setFetching(false);
     }
-  }
+  };
 
-  onUploading(resp: any) {
-    if (this._files.image || this._files.digitalFile) {
-      this.setState({ uploadPercentage: resp.percentage });
+  useEffect(() => {
+    search();
+  }, []);
+
+  const onUploading = (resp: any) => {
+    if (_files.image || _files.digitalFile) {
+      setUploadPercentage(resp.percentage);
     }
-  }
+  };
 
-  beforeUpload(file: File, field: string) {
-    this._files[field] = file;
-  }
+  const beforeUpload = (file: File, field: string) => {
+    _files[field] = file;
+  };
 
-  async submit(data: any) {
+  const submit = async (data: any) => {
     try {
-      const { id } = this.props;
-      const files = Object.keys(this._files).reduce((tmpFiles, key) => {
-        if (this._files[key]) {
+      const { id } = props;
+      const files = Object.keys(_files).reduce((tmpFiles, key) => {
+        if (_files[key]) {
           tmpFiles.push({
             fieldname: key,
-            file: this._files[key] || null
+            file: _files[key] || null
           });
         }
         return tmpFiles;
       }, [] as IFiles[]) as [IFiles];
 
-      this.setState({ submiting: true });
+      setSubmitting(true);
 
       const submitData = {
         ...data
@@ -88,42 +83,44 @@ class ProductUpdate extends PureComponent<IProps> {
         id,
         files,
         submitData,
-        this.onUploading.bind(this)
+        onUploading
       );
       message.success('Changes saved.');
-      this.setState({ submiting: false }, () => Router.push('/model/my-store'));
+      Router.push('/model/my-store');
     } catch (e) {
       // TODO - check and show error here
       message.error(
         getResponseError(e) || 'Something went wrong, please try again!'
       );
-      this.setState({ submiting: false });
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      product, submiting, fetching, uploadPercentage
-    } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="Edit Product" />
-        <div className="main-container">
-          <PageHeading title="Edit Product" icon={<ShopOutlined />} />
-          {!fetching && product && (
-            <FormProduct
-              product={product}
-              submit={this.submit.bind(this)}
-              uploading={submiting}
-              beforeUpload={this.beforeUpload.bind(this)}
-              uploadPercentage={uploadPercentage}
-            />
-          )}
-          {fetching && <div className="text-center"><Spin /></div>}
-        </div>
-      </Layout>
-    );
-  }
+  return (
+    <Layout>
+      <PageTitle title="Edit Product" />
+      <div className="main-container">
+        <PageHeading title="Edit Product" icon={<ShopOutlined />} />
+        {!fetching && product && (
+          <FormProduct
+            product={product}
+            submit={submit}
+            uploading={submitting}
+            beforeUpload={beforeUpload}
+            uploadPercentage={uploadPercentage}
+          />
+        )}
+        {fetching && <div className="text-center"><Spin /></div>}
+      </div>
+    </Layout>
+  );
 }
+
+ProductUpdate.authenticate = true;
+
+ProductUpdate.onlyPerformer = true;
+
+ProductUpdate.getInitialProps = async (ctx) => ctx.query;
 
 export default ProductUpdate;
