@@ -9,52 +9,24 @@ import {
   Layout, message, Row
 } from 'antd';
 import Link from 'next/link';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 
-class Videos extends PureComponent {
-  static authenticate = true;
+function Videos() {
+  const [list, setList] = useState([] as any);
+  const [searching, setSearching] = useState(false);
+  const [pagination, setPagination] = useState({
+    pageSize: 10,
+    current: 1,
+    total: 0
+  });
+  const [limit] = useState(10);
+  const [sort, setSort] = useState('desc');
+  const [sortBy, setSortBy] = useState('updatedAt');
+  const [filter, setFilter] = useState({});
 
-  static onlyPerformer = true;
-
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'updatedAt',
-    sort: 'desc'
-  };
-
-  componentDidMount() {
-    this.search();
-  }
-
-  handleTableChange = (pagination, filters, sorter) => {
-    const { pagination: paginationVal } = this.state;
-    const pager = { ...paginationVal };
-    pager.current = pagination.current;
-    this.setState({
-      pagination: pager,
-      sortBy: sorter.field || '',
-      // eslint-disable-next-line no-nested-ternary
-      sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : ''
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
+  const search = async (page = 1) => {
     try {
-      const {
-        filter, limit, sort, sortBy, pagination
-      } = this.state;
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await videoService.search({
         ...filter,
         limit,
@@ -62,106 +34,122 @@ class Videos extends PureComponent {
         sort,
         sortBy
       });
-      await this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      await this.setState({ searching: false });
+    } finally {
+      setSearching(false);
     }
-  }
+  };
 
-  async deleteVideo(id: string) {
+  useEffect(() => {
+    search();
+  }, [filter]);
+
+  const handleTableChange = (pag, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pag.current;
+    setPagination(pager);
+    setSortBy(sorter.field || '');
+    // eslint-disable-next-line no-nested-ternary
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : '');
+    search(pager.current);
+  };
+
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values });
+  };
+
+  const deleteVideo = async (id: string) => {
     // eslint-disable-next-line no-alert
     if (!window.confirm('Are you sure you want to delete this video?')) {
       return false;
     }
     try {
-      const { pagination } = this.state;
       await videoService.delete(id);
-      await this.search(pagination.current);
+      await search(pagination.current);
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
     return undefined;
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const statuses = [
-      {
-        key: '',
-        text: 'Status'
-      },
-      {
-        key: 'active',
-        text: 'Active'
-      },
-      {
-        key: 'inactive',
-        text: 'Inactive'
-      }
-    ];
+  const statuses = [
+    {
+      key: '',
+      text: 'Status'
+    },
+    {
+      key: 'active',
+      text: 'Active'
+    },
+    {
+      key: 'inactive',
+      text: 'Inactive'
+    }
+  ];
 
-    return (
-      <Layout>
-        <PageTitle title="My Videos" />
-        <div className="main-container">
-          <PageHeading title="My Videos" icon={<VideoCameraOutlined />} />
-          <div>
-            <Row>
-              <Col lg={16} xs={24}>
-                <SearchFilter
-                  searchWithKeyword
-                  statuses={statuses}
-                  onSubmit={this.handleFilter.bind(this)}
-                />
-              </Col>
-              <Col lg={8} xs={24} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-                <Button className="primary">
-                  <Link href="/model/my-video/upload">
-                    <a>
-                      {' '}
-                      <UploadOutlined />
-                      {' '}
-                      Upload new
-                    </a>
-                  </Link>
-                </Button>
-                &nbsp;
-                <Button className="secondary">
-                  <Link href="/model/my-video/bulk-upload">
-                    <a>
-                      <UploadOutlined />
-                      {' '}
-                      Bulk upload
-                    </a>
-                  </Link>
-                </Button>
-              </Col>
-            </Row>
-          </div>
-          <div className="table-responsive">
-            <TableListVideo
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-              onDelete={this.deleteVideo.bind(this)}
-            />
-          </div>
+  return (
+    <Layout>
+      <PageTitle title="My Videos" />
+      <div className="main-container">
+        <PageHeading title="My Videos" icon={<VideoCameraOutlined />} />
+        <div>
+          <Row>
+            <Col lg={16} xs={24}>
+              <SearchFilter
+                searchWithKeyword
+                statuses={statuses}
+                onSubmit={handleFilter}
+              />
+            </Col>
+            <Col lg={8} xs={24} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+              <Button className="primary">
+                <Link href="/model/my-video/upload">
+                  <a>
+                    {' '}
+                    <UploadOutlined />
+                    {' '}
+                    Upload new
+                  </a>
+                </Link>
+              </Button>
+              &nbsp;
+              <Button className="secondary">
+                <Link href="/model/my-video/bulk-upload">
+                  <a>
+                    <UploadOutlined />
+                    {' '}
+                    Bulk upload
+                  </a>
+                </Link>
+              </Button>
+            </Col>
+          </Row>
         </div>
-      </Layout>
-    );
-  }
+        <div className="table-responsive">
+          <TableListVideo
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            onDelete={deleteVideo}
+          />
+        </div>
+      </div>
+    </Layout>
+  );
 }
+
+Videos.authenticate = true;
+
+Videos.onlyPerformer = true;
 
 export default Videos;

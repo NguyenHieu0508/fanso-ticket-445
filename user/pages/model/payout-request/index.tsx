@@ -5,94 +5,83 @@ import { getResponseError } from '@lib/utils';
 import { payoutRequestService } from '@services/index';
 import { Button, message } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import PayoutRequestList from 'src/components/payout-request/table';
 
-class PerformerPayoutRequestPage extends PureComponent {
-  static onlyPerformer = true;
+function PerformerPayoutRequestPage() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    pageSize: 10,
+    current: 1,
+    total: 0
+  });
+  const [sort, setSort] = useState('desc');
+  const [sortBy, setSortBy] = useState('updatedAt');
+  const [filter] = useState({});
 
-  state = {
-    items: [],
-    loading: false,
-    pagination: {
-      pageSize: 10,
-      current: 1,
-      total: 0
-    } as any,
-    sort: 'desc',
-    sortBy: 'updatedAt',
-    filter: {}
-  };
-
-  componentDidMount() {
-    this.getData();
-  }
-
-  async handleTabChange(data) {
-    const { pagination } = this.state;
-    await this.setState({
-      pagination: { ...pagination, current: data.current }
-    });
-    this.getData();
-  }
-
-  async getData() {
+  const getData = async (page = 1) => {
     try {
-      const {
-        filter, sort, sortBy, pagination
-      } = this.state;
-      await this.setState({ loading: true });
+      setLoading(true);
       const resp = await payoutRequestService.search({
         ...filter,
         sort,
         sortBy,
         limit: pagination.pageSize,
-        offset: (pagination.current - 1) * pagination.pageSize
+        offset: (page - 1) * pagination.pageSize
       });
-      await this.setState({
-        loading: false,
-        items: resp.data.data,
-        pagination: { ...pagination, total: resp.data.total }
-      });
+      setItems(resp.data.data);
+      setPagination({ ...pagination, total: resp.data.total });
     } catch (error) {
       message.error(
         getResponseError(await error) || 'An error occurred. Please try again.'
       );
-      this.setState({ loading: false });
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      pagination, items, loading
-    } = this.state;
+  useEffect(() => {
+    getData();
+  }, []);
 
-    return (
-      <>
-        <PageTitle title="Payout Requests" />
-        <div className="main-container">
-          <PageHeading title="Payout Requests" icon={<NotificationOutlined />} />
-          <div style={{ margin: '10px 0' }}>
-            <Button
-              type="primary"
-              onClick={() => Router.push('/model/payout-request/create')}
-            >
-              Request a Payout
-            </Button>
-          </div>
-          <div className="table-responsive">
-            <PayoutRequestList
-              payouts={items}
-              searching={loading}
-              total={pagination.total}
-              onChange={this.handleTabChange.bind(this)}
-              pageSize={pagination.pageSize}
-            />
-          </div>
+  const handleTableChange = (pag, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pag.current;
+    setPagination(pager);
+    setSortBy(sorter.field || '');
+    // eslint-disable-next-line no-nested-ternary
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : '');
+    getData(pager.current);
+  };
+
+  return (
+    <>
+      <PageTitle title="Payout Requests" />
+      <div className="main-container">
+        <PageHeading title="Payout Requests" icon={<NotificationOutlined />} />
+        <div style={{ margin: '10px 0' }}>
+          <Button
+            type="primary"
+            onClick={() => Router.push('/model/payout-request/create')}
+          >
+            Request a Payout
+          </Button>
         </div>
-      </>
-    );
-  }
+        <div className="table-responsive">
+          <PayoutRequestList
+            payouts={items}
+            searching={loading}
+            total={pagination.total}
+            onChange={handleTableChange}
+            pageSize={pagination.pageSize}
+          />
+        </div>
+      </div>
+    </>
+  );
 }
+
+PerformerPayoutRequestPage.onlyPerformer = true;
 
 export default PerformerPayoutRequestPage;

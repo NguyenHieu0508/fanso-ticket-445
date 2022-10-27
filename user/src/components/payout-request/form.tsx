@@ -14,7 +14,7 @@ import { ISettings, PayoutRequestInterface } from 'src/interfaces';
 
 interface Props {
   submit: Function;
-  submiting: boolean;
+  submitting: boolean;
   payout: Partial<PayoutRequestInterface>;
   statsPayout: {
     totalEarnedTokens: number;
@@ -25,7 +25,7 @@ interface Props {
 }
 
 function PayoutRequestForm({
-  payout, submit, submiting, statsPayout, settings
+  payout, submit, submitting, statsPayout, settings
 }: Props) {
   const [form] = Form.useForm();
   const {
@@ -108,18 +108,18 @@ function PayoutRequestForm({
       <Form.Item>
         <Button
           className="primary"
-          loading={submiting}
+          loading={submitting}
           htmlType="submit"
-          disabled={['done', 'approved'].includes(status) || submiting}
+          disabled={['done', 'approved'].includes(status) || submitting}
           style={{ margin: '0 5px' }}
         >
           Submit
         </Button>
         <Button
           className="secondary"
-          loading={submiting}
+          loading={submitting}
           htmlType="button"
-          disabled={submiting}
+          disabled={submitting}
           style={{ margin: '0 5px' }}
           onClick={() => Router.back()}
         >

@@ -12,7 +12,6 @@ import {
 } from 'antd';
 import Error from 'next/error';
 import Router from 'next/router';
-import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
 interface IProps {
@@ -21,22 +20,9 @@ interface IProps {
   user: IUser;
 }
 
-class PostDetails extends PureComponent<IProps> {
-  static authenticate = true;
-
-  static noredirect = true;
-
-  static async getInitialProps(ctx) {
-    try {
-      const feed = await (await feedService.findOne(ctx.query.id, { Authorization: ctx.token })).data;
-      return { feed };
-    } catch (e) {
-      return { error: await e };
-    }
-  }
-
-  async onDelete(feed: IFeed) {
-    const { user } = this.props;
+function PostDetails(props: IProps) {
+  const onDelete = async (feed: IFeed) => {
+    const { user } = props;
     if (user._id !== feed.fromSourceId) {
       message.error('Permission denied');
       return;
@@ -49,35 +35,47 @@ class PostDetails extends PureComponent<IProps> {
     } catch {
       message.error('Something went wrong, please try again later');
     }
-  }
+  };
 
-  render() {
-    const { feed, error } = this.props;
-    if (error) {
-      return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Post was not found'} />;
-    }
-    const { performer } = feed;
-    return (
-      <Layout>
-        <SeoMetaHead item={performer} />
-        <div className="main-container">
-          <div className="page-heading">
-            <a aria-hidden onClick={() => Router.back()}>
-              <ArrowLeftOutlined />
-              {' '}
-              Back
-            </a>
-          </div>
-          <div className="main-container custom">
-            <FeedCard feed={feed} onDelete={this.onDelete.bind(this)} />
-          </div>
-        </div>
-      </Layout>
-    );
+  const { feed, error } = props;
+  if (error) {
+    return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Post was not found'} />;
   }
+  const { performer } = feed;
+  return (
+    <Layout>
+      <SeoMetaHead item={performer} />
+      <div className="main-container">
+        <div className="page-heading">
+          <a aria-hidden onClick={() => Router.back()}>
+            <ArrowLeftOutlined />
+            {' '}
+            Back
+          </a>
+        </div>
+        <div className="main-container custom">
+          <FeedCard feed={feed} onDelete={onDelete} />
+        </div>
+      </div>
+    </Layout>
+  );
 }
+
+PostDetails.authenticate = true;
+
+PostDetails.noredirect = true;
+
+PostDetails.getInitialProps = async (ctx) => {
+  try {
+    const feed = await (await feedService.findOne(ctx.query.id, { Authorization: ctx.token })).data;
+    return { feed };
+  } catch (e) {
+    return { error: await e };
+  }
+};
+
 const mapStates = (state) => ({
   user: state.user.current
 });
-const dispatch = { };
+const dispatch = {};
 export default connect(mapStates, dispatch)(PostDetails);

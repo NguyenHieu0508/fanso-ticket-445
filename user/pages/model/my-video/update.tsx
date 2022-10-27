@@ -7,7 +7,7 @@ import { videoService } from '@services/video.service';
 import { Layout, message, Spin } from 'antd';
 import moment from 'moment';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces';
 
@@ -21,55 +21,49 @@ interface IFiles {
   file: File;
 }
 
-class VideoUpdate extends PureComponent<IProps> {
-  static authenticate = true;
+function VideoUpdate(props: IProps) {
+  const [fetching, setFetching] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [uploadPercentage, setUploadPercentage] = useState(0);
+  const [video, setVideo] = useState<IVideo>();
 
-  static onlyPerformer = true;
-
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  state = {
-    fetching: true,
-    uploading: false,
-    uploadPercentage: 0,
-    video: {} as IVideo
-  };
-
-  _files: {
+  // eslint-disable-next-line prefer-const
+  let _files: {
     thumbnail: File;
     teaser: File;
     video: File;
   } = {
-      thumbnail: null,
-      teaser: null,
-      video: null
-    };
+    thumbnail: null,
+    teaser: null,
+    video: null
+  };
 
-  async componentDidMount() {
+  const findVideo = async () => {
     try {
-      const { id } = this.props;
+      const { id } = props;
       const resp = await videoService.findById(id);
-      this.setState({ video: resp.data });
+      setVideo(resp.data);
     } catch (e) {
       message.error('Video not found!');
       Router.back();
     } finally {
-      this.setState({ fetching: false });
+      setFetching(false);
     }
-  }
+  };
 
-  onUploading(resp: any) {
-    this.setState({ uploadPercentage: resp.percentage });
-  }
+  useEffect(() => {
+    findVideo();
+  }, []);
 
-  beforeUpload(file: File, field: string) {
-    this._files[field] = file;
-  }
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
+  };
 
-  async submit(data: any) {
-    const { video } = this.state;
+  const beforeUpload = (file: File, field: string) => {
+    _files[field] = file;
+  };
+
+  const submit = async (data: any) => {
     const submitData = { ...data };
     if ((data.isSale && !data.price) || (data.isSale && data.price < 1)) {
       message.error('Invalid price');
@@ -81,25 +75,23 @@ class VideoUpdate extends PureComponent<IProps> {
     }
     submitData.tags = [...data.tags];
     submitData.participantIds = [...data.participantIds];
-    const files = Object.keys(this._files).reduce((f, key) => {
-      if (this._files[key]) {
+    const files = Object.keys(_files).reduce((f, key) => {
+      if (_files[key]) {
         f.push({
           fieldname: key,
-          file: this._files[key] || null
+          file: _files[key] || null
         });
       }
       return f;
     }, [] as IFiles[]) as [IFiles];
 
-    await this.setState({
-      uploading: true
-    });
+    setUploading(true);
     try {
       await videoService.update(
         video._id,
         files,
         data,
-        this.onUploading.bind(this)
+        onUploading
       );
 
       message.success('Your video has been updated');
@@ -107,36 +99,38 @@ class VideoUpdate extends PureComponent<IProps> {
     } catch (error) {
       message.error(getResponseError(error) || 'An error occurred, please try again!');
     } finally {
-      this.setState({ uploading: false });
+      setUploading(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      video, uploading, fetching, uploadPercentage
-    } = this.state;
-    const { user } = this.props;
-    return (
-      <Layout>
-        <PageTitle title="Edit Video" />
-        <div className="main-container">
-          <PageHeading title="Edit Video" icon={<VideoCameraOutlined />} />
-          {!fetching && video && (
+  const { user } = props;
+  return (
+    <Layout>
+      <PageTitle title="Edit Video" />
+      <div className="main-container">
+        <PageHeading title="Edit Video" icon={<VideoCameraOutlined />} />
+        {!fetching && video && (
           <FormUploadVideo
             user={user}
             video={video}
-            submit={this.submit.bind(this)}
+            submit={submit}
             uploading={uploading}
-            beforeUpload={this.beforeUpload.bind(this)}
+            beforeUpload={beforeUpload}
             uploadPercentage={uploadPercentage}
           />
-          )}
-          {fetching && <div className="text-center"><Spin /></div>}
-        </div>
-      </Layout>
-    );
-  }
+        )}
+        {fetching && <div className="text-center"><Spin /></div>}
+      </div>
+    </Layout>
+  );
 }
+
+VideoUpdate.authenticate = true;
+
+VideoUpdate.onlyPerformer = true;
+
+VideoUpdate.getInitialProps = async (ctx) => ctx.query;
+
 const mapStates = (state: any) => ({
   user: state.user.current
 });

@@ -5,7 +5,7 @@ import PayoutRequestForm from '@components/payout-request/form';
 import { message } from 'antd';
 import Router from 'next/router';
 import nextCookie from 'next-cookies';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import {
   ISettings, IUser,
@@ -13,85 +13,44 @@ import {
 } from 'src/interfaces';
 import { payoutRequestService } from 'src/services';
 
-interface Props {
+interface IProps {
   payout: PayoutRequestInterface;
   settings: ISettings;
   user: IUser;
 }
 
-interface States {
-  submiting: boolean;
-  statsPayout: {
-    totalEarnedTokens: number;
-    previousPaidOutTokens: number;
-    remainingUnpaidTokens: number;
-  }
-}
+function PayoutRequestUpdatePage(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [statsPayout, setStatsPayout] = useState({
+    totalEarnedTokens: 0,
+    previousPaidOutTokens: 0,
+    remainingUnpaidTokens: 0
+  });
 
-class PayoutRequestUpdatePage extends React.PureComponent<Props, States> {
-  static authenticate = true;
-
-  static onlyPerformer = true;
-
-  static async getInitialProps(ctx) {
-    try {
-      const {
-        query: { data, id }
-      } = ctx;
-      if (process.browser && data) {
-        return {
-          payout: JSON.parse(data)
-        };
-      }
-
-      const { token } = nextCookie(ctx);
-      const resp = await payoutRequestService.detail(id, {
-        Authorization: token
-      });
-      return {
-        payout: resp.data
-      };
-    } catch {
-      return {};
-    }
-  }
-
-  constructor(props: Props) {
-    super(props);
-    this.state = {
-      submiting: false,
-      statsPayout: {
-        totalEarnedTokens: 0,
-        previousPaidOutTokens: 0,
-        remainingUnpaidTokens: 0
-      }
-    };
-  }
-
-  componentDidMount() {
-    const { payout } = this.props;
-    if (!payout) {
-      message.error('Could not find payout request');
-      Router.back();
-    }
-    this.calculateStatsPayout();
-  }
-
-  calculateStatsPayout = async () => {
+  const calculateStatsPayout = async () => {
     try {
       const resp = await payoutRequestService.calculate();
-      this.setState({ statsPayout: resp.data });
+      setStatsPayout(resp.data);
     } catch {
       message.error('Something went wrong. Please try to input date again!');
     }
   };
 
-  async submit(data: {
+  useEffect(() => {
+    const { payout } = props;
+    if (!payout) {
+      message.error('Could not find payout request');
+      Router.back();
+    }
+    calculateStatsPayout();
+  }, []);
+
+  const submit = async (data: {
     paymentAccountType: string;
     requestNote: string;
     requestTokens: number;
-  }) {
-    const { payout, user } = this.props;
+  }) => {
+    const { payout, user } = props;
     if (['done', 'approved', 'rejected'].includes(payout.status)) {
       message.error('Please recheck request payout status');
       return;
@@ -101,7 +60,7 @@ class PayoutRequestUpdatePage extends React.PureComponent<Props, States> {
       return;
     }
     try {
-      await this.setState({ submiting: true });
+      setSubmitting(true);
       const body = {
         paymentAccountType: data.paymentAccountType,
         requestTokens: data.requestTokens,
@@ -114,30 +73,54 @@ class PayoutRequestUpdatePage extends React.PureComponent<Props, States> {
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'Error occurred, please try again later');
-      this.setState({ submiting: false });
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const { payout, settings } = this.props;
-    const { submiting, statsPayout } = this.state;
-    return (
-      <>
-        <PageTitle title="Edit Payout Request" />
-        <div className="main-container">
-          <PageHeading title="Edit Payout Request" icon={<NotificationOutlined />} />
-          <PayoutRequestForm
-            statsPayout={statsPayout}
-            payout={payout}
-            submit={this.submit.bind(this)}
-            submiting={submiting}
-            settings={settings}
-          />
-        </div>
-      </>
-    );
-  }
+  const { payout, settings } = props;
+  return (
+    <>
+      <PageTitle title="Edit Payout Request" />
+      <div className="main-container">
+        <PageHeading title="Edit Payout Request" icon={<NotificationOutlined />} />
+        <PayoutRequestForm
+          statsPayout={statsPayout}
+          payout={payout}
+          submit={submit}
+          submitting={submitting}
+          settings={settings}
+        />
+      </div>
+    </>
+  );
 }
+
+PayoutRequestUpdatePage.authenticate = true;
+
+PayoutRequestUpdatePage.onlyPerformer = true;
+
+PayoutRequestUpdatePage.getInitialProps = async (ctx) => {
+  try {
+    const {
+      query: { data, id }
+    } = ctx;
+    if (process.browser && data) {
+      return {
+        payout: JSON.parse(data)
+      };
+    }
+
+    const { token } = nextCookie(ctx);
+    const resp = await payoutRequestService.detail(id, {
+      Authorization: token
+    });
+    return {
+      payout: resp.data
+    };
+  } catch {
+    return {};
+  }
+};
 
 const mapStateToProps = (state) => ({
   ui: state.ui,

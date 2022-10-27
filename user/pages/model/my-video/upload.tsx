@@ -6,7 +6,7 @@ import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { Layout, message } from 'antd';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 
@@ -24,28 +24,23 @@ interface IResponse {
   data: { _id: string };
 }
 
-class UploadVideo extends PureComponent<IProps> {
-  static authenticate = true;
+function UploadVideo(props: IProps) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadPercentage, setUploadPercentage] = useState(0);
 
-  static onlyPerformer = true;
-
-  state = {
-    uploading: false,
-    uploadPercentage: 0
-  };
-
-  _files: {
+  // eslint-disable-next-line prefer-const
+  let _files: {
     thumbnail: File;
     teaser: File;
     video: File;
   } = {
-      thumbnail: null,
-      teaser: null,
-      video: null
-    };
+    thumbnail: null,
+    teaser: null,
+    video: null
+  };
 
-  componentDidMount() {
-    const { user, settings } = this.props;
+  useEffect(() => {
+    const { user, settings } = props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
@@ -54,18 +49,18 @@ class UploadVideo extends PureComponent<IProps> {
     //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
     //   Router.push('/model/banking');
     // }
-  }
+  }, []);
 
-  onUploading(resp: any) {
-    this.setState({ uploadPercentage: resp.percentage });
-  }
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
+  };
 
-  beforeUpload(file: File, field: string) {
-    this._files[field] = file;
-  }
+  const beforeUpload = (file: File, field: string) => {
+    _files[field] = file;
+  };
 
-  async submit(data: any) {
-    if (!this._files.video) {
+  const submit = async (data: any) => {
+    if (!_files.video) {
       message.error('Please select video!');
       return;
     }
@@ -80,24 +75,23 @@ class UploadVideo extends PureComponent<IProps> {
     }
     submitData.tags = [...[], ...data.tags];
     submitData.participantIds = [...[], ...data.participantIds];
-    const files = Object.keys(this._files).reduce((f, key) => {
-      if (this._files[key]) {
+    const files = Object.keys(_files).reduce((f, key) => {
+      if (_files[key]) {
         f.push({
           fieldname: key,
-          file: this._files[key] || null
+          file: _files[key] || null
         });
       }
       return f;
     }, [] as IFiles[]) as [IFiles];
 
-    await this.setState({
-      uploading: true
-    });
+    setUploading(true);
+
     try {
       (await videoService.uploadVideo(
         files,
         data,
-        this.onUploading.bind(this)
+        onUploading
       )) as IResponse;
       message.success('Your video has been uploaded');
       Router.replace('/model/my-video');
@@ -106,30 +100,31 @@ class UploadVideo extends PureComponent<IProps> {
         getResponseError(error) || 'An error occurred, please try again!'
       );
     } finally {
-      this.setState({ uploading: false });
+      setUploading(false);
     }
-  }
+  };
 
-  render() {
-    const { uploading, uploadPercentage } = this.state;
-    const { user } = this.props;
-    return (
-      <Layout>
-        <PageTitle title="Upload Video" />
-        <div className="main-container">
-          <PageHeading title="Upload Video" icon={<VideoCameraOutlined />} />
-          <FormUploadVideo
-            user={user}
-            submit={this.submit.bind(this)}
-            beforeUpload={this.beforeUpload.bind(this)}
-            uploading={uploading}
-            uploadPercentage={uploadPercentage}
-          />
-        </div>
-      </Layout>
-    );
-  }
+  const { user } = props;
+  return (
+    <Layout>
+      <PageTitle title="Upload Video" />
+      <div className="main-container">
+        <PageHeading title="Upload Video" icon={<VideoCameraOutlined />} />
+        <FormUploadVideo
+          user={user}
+          submit={submit}
+          beforeUpload={beforeUpload}
+          uploading={uploading}
+          uploadPercentage={uploadPercentage}
+        />
+      </div>
+    </Layout>
+  );
 }
+
+UploadVideo.authenticate = true;
+
+UploadVideo.onlyPerformer = true;
 const mapStates = (state: any) => ({
   user: state.user.current,
   settings: state.settings

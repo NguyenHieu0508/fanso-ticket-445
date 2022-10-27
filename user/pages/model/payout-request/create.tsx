@@ -4,59 +4,41 @@ import PageTitle from '@components/common/page-title';
 import PayoutRequestForm from '@components/payout-request/form';
 import { message } from 'antd';
 import Router from 'next/router';
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ISettings, IUser } from 'src/interfaces/index';
 import { payoutRequestService } from 'src/services';
 
-interface Props {
+interface IProps {
   user: IUser;
   settings: ISettings
 }
 
-interface States {
-  submiting: boolean;
-  statsPayout: {
-    totalEarnedTokens: number;
-    previousPaidOutTokens: number;
-    remainingUnpaidTokens: number;
-  }
-}
+function PayoutRequestCreatePage(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [statsPayout, setStatsPayout] = useState({
+    totalEarnedTokens: 0,
+    previousPaidOutTokens: 0,
+    remainingUnpaidTokens: 0
+  });
 
-class PayoutRequestCreatePage extends React.PureComponent<Props, States> {
-  static authenticate = true;
-
-  static onlyPerformer = true;
-
-  constructor(props: Props) {
-    super(props);
-    this.state = {
-      submiting: false,
-      statsPayout: {
-        totalEarnedTokens: 0,
-        previousPaidOutTokens: 0,
-        remainingUnpaidTokens: 0
-      }
-    };
-  }
-
-  componentDidMount() {
-    this.calculateStatsPayout();
-  }
-
-  calculateStatsPayout = async () => {
+  const calculateStatsPayout = async () => {
     const resp = await payoutRequestService.calculate();
-    resp?.data && this.setState({ statsPayout: resp.data });
+    resp?.data && setStatsPayout(resp.data);
   };
 
-  async submit(data) {
-    const { user } = this.props;
+  useEffect(() => {
+    calculateStatsPayout();
+  }, []);
+
+  const submit = async (data) => {
+    const { user } = props;
     if (data.requestTokens > user.balance) {
       message.error('Requested amount must be less than or equal your wallet balance');
       return;
     }
     try {
-      await this.setState({ submiting: true });
+      setSubmitting(true);
       const body = { ...data, source: 'performer' };
       await payoutRequestService.create(body);
       message.success('Your payout request was sent!');
@@ -64,34 +46,35 @@ class PayoutRequestCreatePage extends React.PureComponent<Props, States> {
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'Error occurred, please try again later');
-      this.setState({ submiting: false });
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const { submiting, statsPayout } = this.state;
-    const { settings } = this.props;
-    return (
-      <>
-        <PageTitle title="New Payout Request" />
-        <div className="main-container">
-          <PageHeading title="New Payout Request" icon={<NotificationOutlined />} />
-          <PayoutRequestForm
-            payout={{
-              requestNote: '',
-              requestTokens: 1,
-              status: 'pending'
-            }}
-            statsPayout={statsPayout}
-            submit={this.submit.bind(this)}
-            submiting={submiting}
-            settings={settings}
-          />
-        </div>
-      </>
-    );
-  }
+  const { settings } = props;
+  return (
+    <>
+      <PageTitle title="New Payout Request" />
+      <div className="main-container">
+        <PageHeading title="New Payout Request" icon={<NotificationOutlined />} />
+        <PayoutRequestForm
+          payout={{
+            requestNote: '',
+            requestTokens: 1,
+            status: 'pending'
+          }}
+          statsPayout={statsPayout}
+          submit={submit}
+          submitting={submitting}
+          settings={settings}
+        />
+      </div>
+    </>
+  );
 }
+
+PayoutRequestCreatePage.authenticate = true;
+
+PayoutRequestCreatePage.onlyPerformer = true;
 
 const mapStateToProps = (state) => ({
   user: state.user.current,

@@ -7,7 +7,9 @@ import {
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
 import Router from 'next/router';
-import { createRef, useEffect, useRef, useState } from 'react';
+import {
+  useEffect, useRef, useState
+} from 'react';
 import { IUser } from 'src/interfaces';
 import { ICreateComment } from 'src/interfaces/comment';
 
@@ -28,11 +30,11 @@ const { TextArea } = Input;
 export function CommentForm(props: IProps) {
   let formRef: any;
 
-  const [text, setText] = useState('')
+  const [text, setText] = useState('');
 
   useEffect(() => {
     if (!formRef) formRef = useRef();
-  }, [])
+  }, []);
 
   const onFinish = (values: ICreateComment) => {
     const {
@@ -53,7 +55,7 @@ export function CommentForm(props: IProps) {
     data.objectType = objectType || 'video';
     formRef.resetFields();
     return handleComment(data);
-  }
+  };
 
   const onEmojiClick = async (emoji) => {
     const { creator } = props;
@@ -62,13 +64,13 @@ export function CommentForm(props: IProps) {
     instance.setFieldsValue({
       content: `${instance.getFieldValue('content')} ${emoji} `
     });
-    setText(`${text} ${emoji} `)
-  }
+    setText(`${text} ${emoji} `);
+  };
 
   const {
     creator, requesting, isReply, siteName, objectId
   } = props;
-  if (!formRef) formRef = createRef();
+  if (!formRef) formRef = useRef();
   return (
     <Form
       ref={(ref) => { formRef = ref; }}

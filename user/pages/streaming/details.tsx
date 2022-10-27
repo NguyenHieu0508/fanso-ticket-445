@@ -456,7 +456,7 @@ class LivePage extends PureComponent<IProps> {
             >
               <TipPerformerForm
                 performer={performer}
-                submiting={submiting}
+                submitting={submiting}
                 onFinish={this.sendTip.bind(this)}
               />
             </Modal>
