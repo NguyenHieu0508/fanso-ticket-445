@@ -5,18 +5,14 @@ import {
 import { shortenLargeNumber, videoDuration } from '@lib/index';
 import { Button } from 'antd';
 import Link from 'next/link';
-import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
-
 import style from './grid-card.module.less';
 
 interface IProps {
   feed: IFeed;
 }
 
-export class FeedGridCard extends PureComponent<IProps> {
-  render() {
-    const { feed } = this.props;
+export function FeedGridCard ({feed}:IProps) {
     const canView = (!feed.isSale && feed.isSubscribed) || (feed.isSale && feed.isBought);
     const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
     const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
@@ -74,5 +70,5 @@ export class FeedGridCard extends PureComponent<IProps> {
         </Link>
       </div>
     );
-  }
+ 
 }

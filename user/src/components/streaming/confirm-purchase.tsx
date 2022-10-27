@@ -14,11 +14,7 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-export class PurchaseStreamForm extends PureComponent<IProps> {
-  render() {
-    const {
-      onFinish, performer, activeStream, submiting
-    } = this.props;
+export function PurchaseStreamForm ({activeStream,performer,onFinish,submiting} :IProps ) {
     return (
       <div className="text-center">
         <div className="tip-performer">
@@ -48,4 +44,3 @@ export class PurchaseStreamForm extends PureComponent<IProps> {
       </div>
     );
   }
-}

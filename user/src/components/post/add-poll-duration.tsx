@@ -4,26 +4,20 @@ import {
   Col, Modal,
   Row
 } from 'antd';
-import { PureComponent } from 'react';
+import { useState } from 'react';
 
 interface IProps {
   onAddPollDuration: Function;
   openDurationPollModal: boolean;
 }
 
-export default class AddPollDurationForm extends PureComponent<IProps> {
-  state = {
-    limitTime: 7
-  };
+export default function AddPollDurationForm ({onAddPollDuration,openDurationPollModal}:IProps) {
 
-  async onChangePoll(value) {
-    this.setState({ limitTime: value });
+  const [limitTime,setLimitTime] = useState(7)
+
+  const onChangePoll= async(value)=> {
+    setLimitTime( value );
   }
-
-  render() {
-    const { onAddPollDuration, openDurationPollModal = false } = this.props;
-    const { limitTime } = this.state;
-
     return (
       <Modal
         title={`Poll duration - ${!limitTime ? 'No limit' : `${limitTime} days`}`}
@@ -33,22 +27,21 @@ export default class AddPollDurationForm extends PureComponent<IProps> {
       >
         <Row>
           <Col span={4.5}>
-            <Button type={limitTime === 1 ? 'primary' : 'default'} onClick={this.onChangePoll.bind(this, 1)}>1 day</Button>
+            <Button type={limitTime === 1 ? 'primary' : 'default'} onClick={()=>onChangePoll(1)}>1 day</Button>
           </Col>
           <Col span={4.5}>
-            <Button type={limitTime === 3 ? 'primary' : 'default'} onClick={this.onChangePoll.bind(this, 3)}>3 days</Button>
+            <Button type={limitTime === 3 ? 'primary' : 'default'} onClick={()=>onChangePoll(3)}>3 days</Button>
           </Col>
           <Col span={4.5}>
-            <Button type={limitTime === 7 ? 'primary' : 'default'} onClick={this.onChangePoll.bind(this, 7)}>7 days</Button>
+            <Button type={limitTime === 7 ? 'primary' : 'default'} onClick={()=>onChangePoll(7)}>7 days</Button>
           </Col>
           <Col span={4.5}>
-            <Button type={limitTime === 30 ? 'primary' : 'default'} onClick={this.onChangePoll.bind(this, 30)}>30 days</Button>
+            <Button type={limitTime === 30 ? 'primary' : 'default'} onClick={()=>onChangePoll(30)}>30 days</Button>
           </Col>
           <Col span={6}>
-            <Button type={limitTime === 0 ? 'primary' : 'default'} onClick={this.onChangePoll.bind(this, 0)}>No limit</Button>
+            <Button type={limitTime === 0 ? 'primary' : 'default'} onClick={()=>onChangePoll(0)}>No limit</Button>
           </Col>
         </Row>
       </Modal>
     );
   }
-}

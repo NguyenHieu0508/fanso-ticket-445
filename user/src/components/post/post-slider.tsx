@@ -5,17 +5,14 @@ import {
   Carousel, Image,
   Spin
 } from 'antd';
-import { PureComponent } from 'react';
-
 import style from './index.less';
 
 interface IProps {
   feed: IFeed;
 }
 
-export default class FeedSlider extends PureComponent<IProps> {
-  render() {
-    const { feed } = this.props;
+export default function FeedSlider ({feed}:IProps) {
+
     const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
     const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
     const audios = feed.files && feed.files.filter((f) => f.type === 'feed-audio');
@@ -91,4 +88,4 @@ export default class FeedSlider extends PureComponent<IProps> {
       </div>
     );
   }
-}
+
