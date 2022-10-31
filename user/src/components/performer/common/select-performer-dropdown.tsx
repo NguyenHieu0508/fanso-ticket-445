@@ -19,18 +19,18 @@ export function SelectPerformerDropdown(props: IProps) {
     try {
       setLoading(true);
       const resp = await (await performerService.search({ q, limit: 99 })).data;
-      setData(resp.data)
-      setLoading(false)
+      setData(resp.data);
+      setLoading(false);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred');
-      setLoading(false)
+      setLoading(false);
     }
   }, 500);
 
   useEffect(() => {
     loadPerformers('');
-  }, [])
+  }, []);
 
   const {
     style, onSelect, defaultValue, disabled

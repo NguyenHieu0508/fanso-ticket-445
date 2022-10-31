@@ -4,7 +4,7 @@ import { Avatar, message, Tooltip } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { ICountry, IPerformer, IUser } from 'src/interfaces';
@@ -19,20 +19,18 @@ interface IProps {
   onFollow?: Function;
 }
 
-class PerformerCard extends PureComponent<IProps> {
-  state = {
-    isFollowed: false,
-    requesting: false
-  };
+function PerformerCard(props: IProps) {
+  const [isFollowed, setIsFollowed] = useState(false);
+  const [requesting, setRequesting] = useState(false);
 
-  componentDidMount(): void {
-    const { performer } = this.props;
-    this.setState({ isFollowed: !!performer?.isFollowed });
-  }
+  useEffect(() => {
+    const { performer } = props;
+    setIsFollowed(!!performer?.isFollowed);
+  }, []);
 
-  handleJoinStream = (e) => {
+  const handleJoinStream = (e) => {
     e.preventDefault();
-    const { user, performer } = this.props;
+    const { user, performer } = props;
     if (!user._id) {
       message.error('Please log in or register!');
       return;
@@ -51,90 +49,88 @@ class PerformerCard extends PureComponent<IProps> {
     }, `/streaming/${performer?.username || performer?._id}`);
   };
 
-  handleFollow = async () => {
-    const { performer, user, onFollow } = this.props;
-    const { isFollowed, requesting } = this.state;
+  const handleFollow = async () => {
+    const { performer, user, onFollow } = props;
     if (requesting || user.isPerformer) return;
     if (!user._id) {
       message.error('Please log in or register!');
       return;
     }
     try {
-      this.setState({ requesting: true });
+      setRequesting(true);
       if (!isFollowed) {
         await followService.create(performer?._id);
-        this.setState({ isFollowed: true, requesting: false });
+        setIsFollowed(true);
+        setRequesting(false);
       } else {
         await followService.delete(performer?._id);
-        this.setState({ isFollowed: false, requesting: false });
+        setIsFollowed(false);
+        setRequesting(false);
       }
       onFollow && onFollow();
     } catch (e) {
       const error = await e;
       message.error(error.message || 'Error occurred, please try again later');
-      this.setState({ requesting: false });
+      setRequesting(false);
     }
   };
 
-  render() {
-    const { performer, countries, user } = this.props;
-    const { isFollowed } = this.state;
-    const country = countries && countries.length && countries.find((c) => c.code === performer.country);
+  const { performer, countries, user } = props;
+  const country = countries && countries.length && countries.find((c) => c.code === performer.country);
 
-    return (
-      <div
-        className={style['model-card']}
-        style={{
-          backgroundImage: `url(${performer?.cover || '/banner-image.jpg'})`
-        }}
-      >
-        <div className={style.hovering}>
-          {performer?.isFreeSubscription && (
+  return (
+    <div
+      className={style['model-card']}
+      style={{
+        backgroundImage: `url(${performer?.cover || '/banner-image.jpg'})`
+      }}
+    >
+      <div className={style.hovering}>
+        {performer?.isFreeSubscription && (
           <span className={style['card-free']}>Free</span>
-          )}
-          {performer?.live > 0 && <span className={style['live-status']} aria-hidden onClick={this.handleJoinStream.bind(this)}>Live</span>}
+        )}
+        {performer?.live > 0 && <span className={style['live-status']} aria-hidden onClick={(e) => handleJoinStream(e)}>Live</span>}
 
-          <span className={style['card-age']}>
-            {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
-          </span>
-          <div className={style['card-img']}>
-            <Avatar alt="avatar" src={performer?.avatar || '/no-avatar.png'} />
-          </div>
-          <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
-          <Link
-            href={{
-              pathname: '/[username]',
-              query: { username: performer?.username || performer?._id }
-            }}
-            as={`/${performer?.username || performer?._id}`}
-          >
-            <a>
-              <div className={style['model-name']}>
-                <div className={style.name}>
-                  {performer?.name || 'N/A'}
-                  {' '}
-                  {country && (
-                  <img alt="performer-country" className={style['model-country']} src={country?.flag} />
-                  )}
-                  {' '}
-                  {performer?.verifiedAccount && <TickIcon />}
-                </div>
-                <p>
-                  {`@${performer?.username || 'n/a'}`}
-                </p>
-              </div>
-
-            </a>
-          </Link>
-          {!user?.isPerformer && (
-            <a aria-hidden onClick={() => this.handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
-              {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
-            </a>
-          )}
+        <span className={style['card-age']}>
+          {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
+        </span>
+        <div className={style['card-img']}>
+          <Avatar alt="avatar" src={performer?.avatar || '/no-avatar.png'} />
         </div>
+        <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
+        <Link
+          href={{
+            pathname: '/[username]',
+            query: { username: performer?.username || performer?._id }
+          }}
+          as={`/${performer?.username || performer?._id}`}
+        >
+          <a>
+            <div className={style['model-name']}>
+              <div className={style.name}>
+                {performer?.name || 'N/A'}
+                {' '}
+                {country && (
+                  <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+                )}
+                {' '}
+                {performer?.verifiedAccount && <TickIcon />}
+              </div>
+              <p>
+                {`@${performer?.username || 'n/a'}`}
+              </p>
+            </div>
+
+          </a>
+        </Link>
+        {!user?.isPerformer && (
+          <a aria-hidden onClick={() => handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
+            {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
+          </a>
+        )}
       </div>
-    );
-  }
+    </div>
+  );
 }
 
 const mapStateToProps = (state) => ({ user: { ...state.user.current } });

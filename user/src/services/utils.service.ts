@@ -20,6 +20,14 @@ export class UtilsService extends APIRequest {
     return resp.data;
   }
 
+  async statesList(countryCode: string) {
+    return this.get(`/states/${countryCode}`);
+  }
+
+  async citiesList(countryCode: string, state: string) {
+    return this.get(`/cities/${countryCode}/${state}`);
+  }
+
   async languagesList(): Promise<IResponse<ILangguges>> {
     if (this._languages.length) {
       return this._languages;
