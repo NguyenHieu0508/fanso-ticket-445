@@ -1,7 +1,7 @@
 import { PureComponent } from 'react';
 import { FileAddOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Progress } from 'antd';
-import './index.less';
+import style from './index.less';
 
 interface IProps {
   remove: Function;

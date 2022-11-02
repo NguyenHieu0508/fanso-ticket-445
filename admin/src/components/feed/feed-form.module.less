@@ -1,5 +1,17 @@
 @import '../../../style/vars.less';
 
+.feed-form {
+  .feed-input {
+    &:focus {
+      background-color: @light-blue;
+    }
+  }
+
+  .ant-input-number-input-wrap input {
+    height: 30px;
+  }
+}
+
 .f-upload-list {
   display: flex;
   width: 100%;
@@ -78,18 +90,6 @@
   }
 }
 
-.feed-form {
-  .feed-input {
-    &:focus {
-      background-color: @light-blue;
-    }
-  }
-
-  .ant-input-number-input-wrap input {
-    height: 30px;
-  }
-}
-
 .poll-form {
   width: 100%;
   max-width: 320px;
@@ -124,33 +124,10 @@
   }
 
   .form-item-no-pad {
-    .ant-col {
-      padding: 5px 0;
+    [class~='ant-col'] {
+      padding: 5px 0 !important;
     }
   }
-}
-
-.feed-poll {
-  display: flex;
-  background-color: @aliceblue;
-  padding: 5px;
-  border-radius: 3px;
-  justify-content: space-between;
-  cursor: pointer;
-  margin: 3px 0;
-
-  &:hover {
-    opacity: 0.8;
-  }
-}
-
-.total-vote {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  margin-bottom: 15px;
-  font-size: 10px;
-  color: @gray;
 }
 
 .submit-btns {

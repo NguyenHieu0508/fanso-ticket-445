@@ -4,7 +4,7 @@ import { reportService } from '@services/report.service';
 import { message } from 'antd';
 import Head from 'next/head';
 import React, { PureComponent } from 'react';
-import './index.less';
+import style from './index.less';
 
 export default class index extends PureComponent {
   state = {

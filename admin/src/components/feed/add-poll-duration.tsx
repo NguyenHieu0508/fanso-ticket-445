@@ -4,7 +4,7 @@ import {
   Col, Modal
 } from 'antd';
 import { } from '@ant-design/icons';
-import './index.less';
+import style from './add-poll-duration.module.less';
 
 interface IProps {
   onAddPollDuration: Function;

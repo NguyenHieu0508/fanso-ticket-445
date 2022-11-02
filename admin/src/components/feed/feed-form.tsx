@@ -19,7 +19,7 @@ import { SelectPerformerDropdown } from '@components/performer/common/select-per
 import { FormInstance } from 'antd/lib/form';
 import { VideoPlayer } from '@components/common';
 import AddPollDurationForm from './add-poll-duration';
-import './index.less';
+import style from './feed-form.module.less';
 
 const { TextArea } = Input;
 const layout = {
@@ -321,7 +321,7 @@ export default class FormFeed extends PureComponent<IProps> {
       addPoll, openPollDuration, expirePollTime, thumbnail, isShowPreviewTeaser
     } = this.state;
     return (
-      <div className="feed-form">
+      <div className={style['feed-form']}>
         <Form
           {...layout}
           ref={this.formRef}
@@ -355,7 +355,7 @@ export default class FormFeed extends PureComponent<IProps> {
             </Select>
           </Form.Item>
           <Form.Item label="Add description" name="text" rules={[{ required: true, message: 'Please add a description' }]}>
-            <TextArea className="feed-input" rows={3} placeholder="Add a description" allowClear />
+            <TextArea className={style['feed-input']} rows={3} placeholder="Add a description" allowClear />
           </Form.Item>
           {['video', 'photo'].includes(type) && (
           <Form.Item>
@@ -381,28 +381,28 @@ export default class FormFeed extends PureComponent<IProps> {
           )}
           {teaser && (
             <Form.Item label="Teaser">
-              <div className="f-upload-list">
-                <div className="f-upload-item">
+              <div className={style['f-upload-list']}>
+                <div className={style['f-upload-item']}>
                   <div
                     aria-hidden
-                    className="f-upload-thumb"
+                    className={style['f-upload-thumb']}
                     onClick={() => this.setState({ isShowPreviewTeaser: !!teaser })}
                   >
                     <a href={teaser?.url} target="_blank" rel="noreferrer">
-                      <span className="f-thumb-vid">
+                      <span className={style['f-thumb-vid']}>
                         <PlayCircleOutlined />
                       </span>
                     </a>
                   </div>
-                  <div className="f-upload-name">
+                  <div className={style['f-upload-name']}>
                     <Tooltip title={teaser?.name}>{teaser?.name}</Tooltip>
                   </div>
-                  <div className="f-upload-size">
+                  <div className={style['f-upload-size']}>
                     {(teaser.size / (1024 * 1024)).toFixed(2)}
                     {' '}
                     MB
                   </div>
-                  <span className="f-remove">
+                  <span className={style['f-remove']}>
                     <Button type="primary" onClick={() => this.handleDeleteFile('teaser')}>
                       <DeleteOutlined />
                     </Button>
@@ -415,8 +415,8 @@ export default class FormFeed extends PureComponent<IProps> {
           {addPoll
             && (
               <Form.Item label="Add Polls">
-                <div className="poll-form">
-                  <div className="poll-top">
+                <div className={style['poll-form']}>
+                  <div className={style['poll-top']}>
                     {!feed ? (
                       <>
                         <span aria-hidden="true" onClick={() => this.setState({ openPollDuration: true })}>
@@ -437,7 +437,7 @@ export default class FormFeed extends PureComponent<IProps> {
                   </div>
                   <Form.Item
                     name="pollDescription"
-                    className="form-item-no-pad"
+                    className={style['form-item-no-pad']}
                     validateTrigger={['onChange', 'onBlur']}
                     rules={[
                       { required: true, message: 'Please add a question' }
@@ -446,14 +446,14 @@ export default class FormFeed extends PureComponent<IProps> {
                     <Input placeholder="Question" />
                   </Form.Item>
                   {/* eslint-disable-next-line no-nested-ternary */}
-                  <Input disabled={!!feed?._id} className="poll-input" placeholder="Poll 1" value={pollList && pollList.length > 0 && pollList[0]._id ? pollList[0].description : pollList[0] ? pollList[0] : ''} onChange={this.onChangePoll.bind(this, 0)} />
+                  <Input disabled={!!feed?._id} className={style['poll-input']} placeholder="Poll 1" value={pollList && pollList.length > 0 && pollList[0]._id ? pollList[0].description : pollList[0] ? pollList[0] : ''} onChange={this.onChangePoll.bind(this, 0)} />
                   {/* eslint-disable-next-line no-nested-ternary */}
-                  <Input disabled={!!feed?._id || !pollList.length} className="poll-input" placeholder="Poll 2" value={pollList && pollList.length > 1 && pollList[1]._id ? pollList[1].description : pollList[1] ? pollList[1] : ''} onChange={this.onChangePoll.bind(this, 1)} />
+                  <Input disabled={!!feed?._id || !pollList.length} className={style['poll-input']} placeholder="Poll 2" value={pollList && pollList.length > 1 && pollList[1]._id ? pollList[1].description : pollList[1] ? pollList[1] : ''} onChange={this.onChangePoll.bind(this, 1)} />
 
                   {pollList.map((poll, index) => {
                     if (index === 0 || index === 1) return null;
                     // eslint-disable-next-line react/no-array-index-key
-                    return <Input disabled={!!feed?._id} key={`poll_${index}`} placeholder={`Poll ${index + 1}`} value={(poll._id ? poll.description : poll) || ''} className="poll-input" onChange={this.onChangePoll.bind(this, index)} />;
+                    return <Input disabled={!!feed?._id} key={`poll_${index}`} placeholder={`Poll ${index + 1}`} value={(poll._id ? poll.description : poll) || ''} className={style['poll-input']} onChange={this.onChangePoll.bind(this, index)} />;
                   })}
                   {!feed && pollList.length > 1 && (
                   <p style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -521,7 +521,7 @@ export default class FormFeed extends PureComponent<IProps> {
             </Button>
           </div>
           <AddPollDurationForm onAddPollDuration={this.onChangePollDuration.bind(this)} openDurationPollModal={openPollDuration} />
-          <div className="submit-btns">
+          <div className={style['submit-btns']}>
             <Button
               type="primary"
               htmlType="submit"

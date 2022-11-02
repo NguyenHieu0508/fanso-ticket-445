@@ -5,7 +5,7 @@ import {
   Progress, Button, Upload, Tooltip, Image, Modal
 } from 'antd';
 import { VideoPlayer } from '@components/common';
-import '../feed/index.less';
+import style from '../feed/index.less';
 
 interface IProps {
   remove: Function;
@@ -18,7 +18,7 @@ export default class UploadList extends PureComponent<IProps> {
   state = {
     openPreviewModal: false,
     previewVideoUrl: ''
-  }
+  };
 
   beforeUpload(file, fileList) {
     const { onAddMore: handleAddMore } = this.props;

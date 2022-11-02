@@ -32,8 +32,8 @@ import {
 } from '@services/index';
 import Router from 'next/router';
 import moment from 'moment';
-import './index.less';
 import { VideoPlayer } from '@components/common';
+import style from './AccountForm.module.less';
 
 const layout = {
   labelCol: { span: 24 },
@@ -179,7 +179,7 @@ export class AccountForm extends PureComponent<IProps> {
         <Row>
           <Col xs={24} md={24}>
             <div
-              className="top-profile"
+              className={style['top-profile']}
               style={{
                 position: 'relative',
                 marginBottom: 25,
@@ -188,7 +188,7 @@ export class AccountForm extends PureComponent<IProps> {
                   : "url('/banner-image.jpg')"
               }}
             >
-              <div className="avatar-upload">
+              <div className={style['avatar-upload']}>
                 <AvatarUpload
                   headers={uploadHeaders}
                   uploadUrl={performerService.getAvatarUploadUrl(performer?._id)}
@@ -196,7 +196,7 @@ export class AccountForm extends PureComponent<IProps> {
                   image={avatarUrl}
                 />
               </div>
-              <div className="cover-upload">
+              <div className={style['cover-upload']}>
                 <CoverUpload
                   options={{ fieldName: 'cover' }}
                   image={performer?.cover || ''}

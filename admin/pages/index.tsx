@@ -37,7 +37,7 @@ export default class Dashboard extends PureComponent<any> {
       totalActiveSubscribers: 0,
       totalInactiveSubscribers: 0
     }
-  }
+  };
 
   async componentDidMount() {
     const stats = await (await utilsService.statistics()).data;
