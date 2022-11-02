@@ -21,7 +21,7 @@ class PostCreate extends PureComponent<any> {
     submiting: false
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const { query } = ctx;
     if (!query.type) {
       query.type = 'post';

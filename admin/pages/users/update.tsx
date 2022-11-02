@@ -14,7 +14,7 @@ interface IProps {
   countries: ICountry[];
 }
 class UserUpdate extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const resp = await utilsService.countriesList();
     return {
       countries: resp.data,

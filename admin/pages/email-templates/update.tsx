@@ -23,7 +23,7 @@ class EmailTemplateUpdate extends PureComponent<any, any> {
     template: null
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const { query } = ctx;
     return query;
   }

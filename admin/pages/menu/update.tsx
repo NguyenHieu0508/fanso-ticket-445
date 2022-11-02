@@ -18,7 +18,7 @@ class MenuUpdate extends PureComponent<IProps> {
     menu: {} as IMenu
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

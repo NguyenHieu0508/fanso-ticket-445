@@ -24,7 +24,7 @@ interface IStates {
 }
 
 class OrderDetailPage extends PureComponent<IProps, IStates> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

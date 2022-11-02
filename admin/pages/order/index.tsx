@@ -15,7 +15,7 @@ interface IProps {
 class ModelOrderPage extends PureComponent<IProps> {
   static authenticate = true;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

@@ -24,7 +24,7 @@ interface IProps {
 export default class Performers extends PureComponent<IProps> {
   _selectedUser: IPerformer;
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

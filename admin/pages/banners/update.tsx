@@ -18,7 +18,7 @@ class BannerUpdate extends PureComponent<IProps> {
     banner: {} as IBannerUpdate
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

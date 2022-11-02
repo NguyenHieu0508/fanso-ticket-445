@@ -26,7 +26,7 @@ class ProductUpdate extends PureComponent<IProps> {
     uploadPercentage: 0
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

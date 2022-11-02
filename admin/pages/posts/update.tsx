@@ -22,7 +22,7 @@ class PostUpdate extends PureComponent<any> {
     post: null
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const { query } = ctx;
     if (!query.type) {
       query.type = 'post';

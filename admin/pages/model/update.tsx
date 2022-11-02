@@ -31,7 +31,7 @@ interface IProps {
   bodyInfo: IBody;
 }
 class PerformerUpdate extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const [countries, languages, phoneCodes, bodyInfo] = await Promise.all([
       utilsService.countriesList(),
       utilsService.languagesList(),

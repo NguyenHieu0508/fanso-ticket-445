@@ -16,7 +16,7 @@ class FeedUpdate extends PureComponent<IProps> {
       feed: null
     };
 
-    static async getInitialProps({ ctx }) {
+    static async getInitialProps(ctx) {
       return ctx.query;
     }
 

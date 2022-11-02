@@ -19,7 +19,7 @@ class PhotoUpdate extends PureComponent<IProps> {
     photo: {} as IPhotoUpdate
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

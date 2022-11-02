@@ -13,7 +13,7 @@ interface IProps {
 }
 
 class Galleries extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

@@ -19,7 +19,7 @@ class GalleryUpdate extends PureComponent<IProps> {
     gallery: {} as IGalleryUpdate
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

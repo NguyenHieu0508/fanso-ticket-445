@@ -9,6 +9,8 @@
     "lint": "eslint '{pages,src,server}/**/*.ts' --fix && eslint '{pages,src,server}/**/*.tsx' --fix"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-build-classic": "^34.2.0",
+    "@ckeditor/ckeditor5-react": "^5.0.2",
     "@reduxjs/toolkit": "^1.8.5",
     "antd": "^4.23.6",
     "antd-img-crop": "^4.2.4",

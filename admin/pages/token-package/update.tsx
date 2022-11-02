@@ -20,7 +20,7 @@ class TokenUpdate extends PureComponent<IProps> {
     token: {} as ITokenPackage
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

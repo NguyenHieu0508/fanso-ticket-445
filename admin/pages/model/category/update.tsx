@@ -22,7 +22,7 @@ class CategoryUpdate extends PureComponent<any> {
     category: null
   };
 
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

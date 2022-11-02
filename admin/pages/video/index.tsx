@@ -13,7 +13,7 @@ interface IProps {
 }
 
 class Videos extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 

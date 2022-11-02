@@ -34,7 +34,7 @@ interface IStates {
 }
 
 class PayoutDetailPage extends PureComponent<IProps, IStates> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     const [countries] = await Promise.all([
       utilsService.countriesList()
     ]);
