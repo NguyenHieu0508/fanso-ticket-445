@@ -1,7 +1,7 @@
 import React, { PureComponent } from 'react';
 import classnames from 'classnames';
 import Loader from '../base/loader';
-import './page.less';
+import style from './page.module.less';
 
 interface IProps {
   loading?: boolean;
@@ -21,7 +21,7 @@ export default class Page extends PureComponent<IProps> {
     return (
       <div
         className={classnames(className, {
-          contentInner: inner
+          [style.contentInner]: inner
         })}
         style={loading ? loadingStyle : null}
       >

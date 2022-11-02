@@ -1,7 +1,7 @@
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
-import './index.less';
+// import './index.less';
 import Head from 'next/head';
 import { logout } from '@redux/auth/actions';
 import Page from '@components/common/layout/page';

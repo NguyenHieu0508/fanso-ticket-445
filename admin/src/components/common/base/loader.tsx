@@ -1,9 +1,9 @@
 import React from 'react';
 import { Spin } from 'antd';
-import './loader.module.less';
+import style from './loader.module.less';
 
 const Loader = () => (
-  <div className="loader">
+  <div className={style.loader}>
     <Spin size="large" />
   </div>
 );

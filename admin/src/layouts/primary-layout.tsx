@@ -453,14 +453,14 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
           ) : (
             <Sider {...siderProps} />
           )}
-          <div className="container" style={{ paddingTop: fixedHeader ? 72 : 0 }} id="primaryLayout">
+          <div className={style.container} style={{ paddingTop: fixedHeader ? 72 : 0 }} id="primaryLayout">
             <Header {...headerProps} />
-            <Layout.Content className="content" style={{ position: 'relative' }}>
+            <Layout.Content className={style.content} style={{ position: 'relative' }}>
               {routerChange && <Loader />}
               {/* <Bread routeList={newRouteList} /> */}
               {children}
             </Layout.Content>
-            <BackTop className="backTop" target={() => document.querySelector('#primaryLayout') as any} />
+            <BackTop className={style.backTop} target={() => document.querySelector('#primaryLayout') as any} />
           </div>
         </Layout>
       </>

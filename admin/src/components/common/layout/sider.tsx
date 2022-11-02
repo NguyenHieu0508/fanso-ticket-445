@@ -30,19 +30,19 @@ class Sider extends PureComponent<ISiderProps> {
         collapsible
         collapsed={collapsed}
         // onBreakpoint={!isMobile && onCollapseChange}
-        className="slider"
+        className={style.slider}
       >
-        <div className="brand">
+        <div className={style.brand}>
           <Link href="/">
             <a>
-              <div className="logo">
+              <div className={style.logo}>
                 {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
               </div>
             </a>
           </Link>
         </div>
 
-        <div className="menuContainer">
+        <div className={style.menuContainer}>
           <ScrollBar
             options={{
               // Disabled horizontal scrolling, https://github.com/utatti/perfect-scrollbar#options
@@ -58,7 +58,7 @@ class Sider extends PureComponent<ISiderProps> {
           </ScrollBar>
         </div>
         {!collapsed && (
-          <div className="switchTheme">
+          <div className={style.switchTheme}>
             <span>
               v
               {getGlobalConfig().NEXT_PUBLIC_BUILD_VERSION}
