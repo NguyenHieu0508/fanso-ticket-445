@@ -28,6 +28,7 @@
     "next-redux-wrapper": "^7.0.5",
     "path-to-regexp": "^6.2.1",
     "react": "17.0.2",
+    "react-device-detect": "^2.2.2",
     "react-dom": "17.0.2",
     "react-draft-wysiwyg": "^1.15.0",
     "react-helmet": "^6.1.0",
@@ -38,6 +39,7 @@
     "reselect": "^4.1.6",
     "suneditor": "^2.44.3",
     "suneditor-react": "^3.4.1",
+    "video.js": "^7.20.3",
     "xhr2": "^0.2.1"
   },
   "devDependencies": {
