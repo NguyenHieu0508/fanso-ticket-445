@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { getGlobalConfig } from '@services/config';
 import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
-import './sider.less';
+import style from './sider.module.less';
 
 interface ISiderProps {
   collapsed?: boolean;

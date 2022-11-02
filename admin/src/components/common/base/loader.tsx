@@ -1,6 +1,6 @@
 import React from 'react';
 import { Spin } from 'antd';
-import './loader.less';
+import './loader.module.less';
 
 const Loader = () => (
   <div className="loader">

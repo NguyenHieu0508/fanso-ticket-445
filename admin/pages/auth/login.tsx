@@ -6,7 +6,7 @@ import { connect } from 'react-redux';
 import Head from 'next/head';
 import { login } from '@redux/auth/actions';
 import Link from 'next/link';
-import './index.less';
+import style from './login.module.less';
 import { getGlobalConfig } from '@services/config';
 
 const FormItem = Form.Item;
@@ -47,9 +47,9 @@ class Login extends PureComponent<IProps> {
         <Head>
           <title>Log in</title>
         </Head>
-        <div className="form-body">
-          <div className="form">
-            <div className="logo">
+        <div className={style['form-body']}>
+          <div className={style.form}>
+            <div className={style.logo}>
               {ui.logo ? <div><img alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
               <h2>Admin Panel</h2>
             </div>
@@ -100,7 +100,7 @@ class Login extends PureComponent<IProps> {
             </p>
           </div>
         </div>
-        <div className="footer">
+        <div className={style.footer}>
           Version
           {' '}
           {config.NEXT_PUBLIC_BUILD_VERSION}

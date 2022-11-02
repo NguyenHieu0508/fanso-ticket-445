@@ -6,7 +6,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { connect } from 'react-redux';
 import Link from 'next/link';
 import { IUser } from 'src/interfaces';
-import './header.less';
+import style from './header.module.less';
 
 interface IProps {
   collapsed?: boolean;
@@ -40,15 +40,15 @@ class Header extends PureComponent<IProps> {
     );
 
     return (
-      <Layout.Header className="header" id="layoutHeader">
+      <Layout.Header className={style.header} id="layoutHeader">
         <div
           aria-hidden
-          className="button"
+          className={style.button}
           onClick={onCollapseChange.bind(this, !collapsed)}
         >
           {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
         </div>
-        <div className="rightContainer">{rightContent}</div>
+        <div className={style.rightContainer}>{rightContent}</div>
       </Layout.Header>
     );
   }
