@@ -3,8 +3,6 @@ import { formatDate } from '@lib/date';
 import {
   Button, Collapse, Table, Tag
 } from 'antd';
-import { CaretDownOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
 
 interface IProps {
   items: any[];

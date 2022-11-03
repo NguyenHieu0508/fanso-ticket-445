@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
-import { PureComponent, createRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Form, Input, Select, Upload, Button, message, Progress
 } from 'antd';
@@ -34,31 +34,29 @@ function getBase64(img, callback) {
   reader.readAsDataURL(img);
 }
 
-export class FormUploadPhoto extends PureComponent<IProps> {
-  state = {
-    previewImage: '',
-    selectedPerformerId: ''
-  };
+export function FormUploadPhoto(props: IProps) {
+  const [previewImage, setPreviewImage] = useState('');
+  const [selectedPerformerId, setSelectedPerformerId] = useState('');
 
-  formRef: any;
+  let formRef: any;
 
-  componentDidMount() {
-    if (!this.formRef) this.formRef = createRef();
-    const { photo } = this.props;
-    if (photo) this.setState({ selectedPerformerId: photo.performerId });
-  }
+  useEffect(() => {
+    if (!formRef) formRef = useRef();
+    const { photo } = props;
+    if (photo) setSelectedPerformerId(photo.performerId);
+  }, []);
 
-  setFormVal(field: string, val: any) {
-    const instance = this.formRef.current as FormInstance;
+  const setFormVal = (field: string, val: any) => {
+    const instance = formRef.current as FormInstance;
     instance.setFieldsValue({
       [field]: val
     });
-    if (field === 'performerId') this.setState({ selectedPerformerId: val });
-  }
+    if (field === 'performerId') setSelectedPerformerId(val);
+  };
 
-  beforeUpload(file) {
+  const beforeUpload = (file) => {
     const config = getGlobalConfig();
-    const { beforeUpload: handleUpload } = this.props;
+    const { beforeUpload: handleUpload } = props;
     const isMaxSize = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
     if (!isMaxSize) {
       message.error(`Image must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
@@ -66,105 +64,101 @@ export class FormUploadPhoto extends PureComponent<IProps> {
     }
     getBase64(file, (imageUrl) => {
       // eslint-disable-next-line no-param-reassign
-      this.setState({ previewImage: imageUrl });
+      setPreviewImage(imageUrl);
     });
 
     handleUpload(file);
     return true;
-  }
+  };
 
-  render() {
-    if (!this.formRef) this.formRef = createRef();
-    const {
-      photo, submit, uploading, uploadPercentage
-    } = this.props;
-    const { previewImage, selectedPerformerId } = this.state;
-    const havePhoto = !!photo;
-    const config = getGlobalConfig();
-    return (
-      <Form
-        {...layout}
-        onFinish={(data) => {
-          if (!data.performerId) {
-            message.error('Please select model!');
-            return;
-          }
-          if (!data.galleryId) {
-            message.error('Please select gallery!');
-            return;
-          }
-          submit(data);
-        }}
-        onFinishFailed={() => message.error('Please complete the required fields')}
-        name="form-upload"
-        ref={this.formRef}
-        validateMessages={validateMessages}
-        initialValues={
-          photo || ({
-            title: '',
-            description: '',
-            status: 'active',
-            performerId: '',
-            galleryId: ''
-          } as IPhotoCreate)
+  if (!formRef) formRef = useRef();
+  const {
+    photo, submit, uploading, uploadPercentage
+  } = props;
+
+  const havePhoto = !!photo;
+  const config = getGlobalConfig();
+  return (
+    <Form
+      {...layout}
+      onFinish={(data) => {
+        if (!data.performerId) {
+          message.error('Please select model!');
+          return;
         }
-      >
-        <Form.Item name="performerId" label="Performer" rules={[{ required: true }]}>
-          <SelectPerformerDropdown
-            defaultValue={selectedPerformerId || ''}
-            onSelect={(val) => this.setFormVal('performerId', val)}
-          />
-        </Form.Item>
-        <Form.Item name="galleryId" label="Gallery" rules={[{ required: true, message: 'Please select a gallery' }]}>
-          <SelectGalleryDropdown
-            defaultValue={photo && photo.galleryId ? photo.galleryId : ''}
-            onSelect={(val) => this.setFormVal('galleryId', val)}
-            performerId={selectedPerformerId}
-          />
-        </Form.Item>
-        <Form.Item name="title" rules={[{ required: true, message: 'Please input title of photo!' }]} label="Title">
-          <Input placeholder="Enter photo title" />
-        </Form.Item>
-        <Form.Item name="description" label="Description">
-          <Input.TextArea rows={3} />
-        </Form.Item>
-        <Form.Item name="status" label="Status" rules={[{ required: true, message: 'Please select status!' }]}>
-          <Select>
-            <Select.Option key="active" value="active">
-              Active
-            </Select.Option>
-            <Select.Option key="inactive" value="inactive">
-              Inactive
-            </Select.Option>
-          </Select>
-        </Form.Item>
-        <Form.Item help={`Image must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`}>
-          {!havePhoto ? (
-            <>
-              <Upload
-                listType="picture-card"
-                customRequest={() => false}
-                accept={'image/*'}
-                multiple={false}
-                showUploadList={false}
-                disabled={uploading || havePhoto}
-                beforeUpload={(file) => this.beforeUpload(file)}
-              >
-                {previewImage ? <img src={previewImage} alt="file" width="100%" /> : null}
-                <CameraOutlined />
-              </Upload>
-            </>
-          ) : (
-            <ThumbnailPhoto photo={photo} style={{ width: '250px' }} />
-          )}
-          {uploadPercentage ? <Progress percent={uploadPercentage} /> : null}
-        </Form.Item>
-        <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-          <Button type="primary" htmlType="submit" loading={uploading}>
-            {havePhoto ? 'Update' : 'Upload'}
-          </Button>
-        </Form.Item>
-      </Form>
-    );
-  }
+        if (!data.galleryId) {
+          message.error('Please select gallery!');
+          return;
+        }
+        submit(data);
+      }}
+      onFinishFailed={() => message.error('Please complete the required fields')}
+      name="form-upload"
+      ref={formRef}
+      validateMessages={validateMessages}
+      initialValues={
+        photo || ({
+          title: '',
+          description: '',
+          status: 'active',
+          performerId: '',
+          galleryId: ''
+        } as IPhotoCreate)
+      }
+    >
+      <Form.Item name="performerId" label="Performer" rules={[{ required: true }]}>
+        <SelectPerformerDropdown
+          defaultValue={selectedPerformerId || ''}
+          onSelect={(val) => setFormVal('performerId', val)}
+        />
+      </Form.Item>
+      <Form.Item name="galleryId" label="Gallery" rules={[{ required: true, message: 'Please select a gallery' }]}>
+        <SelectGalleryDropdown
+          defaultValue={photo && photo.galleryId ? photo.galleryId : ''}
+          onSelect={(val) => setFormVal('galleryId', val)}
+          performerId={selectedPerformerId}
+        />
+      </Form.Item>
+      <Form.Item name="title" rules={[{ required: true, message: 'Please input title of photo!' }]} label="Title">
+        <Input placeholder="Enter photo title" />
+      </Form.Item>
+      <Form.Item name="description" label="Description">
+        <Input.TextArea rows={3} />
+      </Form.Item>
+      <Form.Item name="status" label="Status" rules={[{ required: true, message: 'Please select status!' }]}>
+        <Select>
+          <Select.Option key="active" value="active">
+            Active
+          </Select.Option>
+          <Select.Option key="inactive" value="inactive">
+            Inactive
+          </Select.Option>
+        </Select>
+      </Form.Item>
+      <Form.Item help={`Image must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`}>
+        {!havePhoto ? (
+          <Upload
+            listType="picture-card"
+            customRequest={() => false}
+            accept={'image/*'}
+            multiple={false}
+            showUploadList={false}
+            disabled={uploading || havePhoto}
+            beforeUpload={(file) => beforeUpload(file)}
+          >
+            {previewImage ? <img src={previewImage} alt="file" width="100%" /> : null}
+            <CameraOutlined />
+          </Upload>
+        ) : (
+          <ThumbnailPhoto photo={photo} style={{ width: '250px' }} />
+        )}
+        {uploadPercentage ? <Progress percent={uploadPercentage} /> : null}
+      </Form.Item>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+        <Button type="primary" htmlType="submit" loading={uploading}>
+          {havePhoto ? 'Update' : 'Upload'}
+        </Button>
+      </Form.Item>
+    </Form>
+  );
 }

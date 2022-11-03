@@ -23,7 +23,7 @@ class Galleries extends PureComponent<IProps> {
     list: [] as any,
     limit: 10,
     filter: {} as any,
-    sortBy: 'createdAt',
+    sortBy: 'updatedAt',
     sort: 'desc'
   };
 
@@ -47,7 +47,7 @@ class Galleries extends PureComponent<IProps> {
     pager.current = pagi.current;
     this.setState({
       pagination: pager,
-      sortBy: sorter.field || 'createdAt',
+      sortBy: sorter.field || 'updatedAt',
       sort: sorter.order
         ? sorter.order === 'descend'
           ? 'desc'

@@ -1,7 +1,7 @@
 import { PureComponent } from 'react';
 import { FileAddOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Progress } from 'antd';
-import style from './index.less';
+import style from './video-upload-list.module.less';
 
 interface IProps {
   remove: Function;
@@ -15,7 +15,7 @@ export default class VideoUploadList extends PureComponent<IProps> {
       <div className="ant-upload-list ant-upload-list-picture">
         {files.map((file) => (
           <div className="ant-upload-list-item ant-upload-list-item-uploading ant-upload-list-item-list-type-picture" key={file.uid}>
-            <div className="ant-upload-list-item-info">
+            <div className={style['ant-upload-list-item-info']}>
               <span className="ant-upload-list-item-thumbnail ant-upload-list-item-file">
                 <FileAddOutlined />
               </span>
@@ -30,11 +30,11 @@ export default class VideoUploadList extends PureComponent<IProps> {
                 </span>
               </span>
               {file.percent !== 100
-                  && (
-                    <a aria-hidden className="ant-upload-list-item-card-actions picture" onClick={remove.bind(this, file)}>
-                      <DeleteOutlined />
-                    </a>
-                  )}
+                && (
+                  <a aria-hidden className={`${style['ant-upload-list-item-card-actions']} picture`} onClick={remove.bind(this, file)}>
+                    <DeleteOutlined />
+                  </a>
+                )}
             </div>
             {file.percent && <Progress percent={Math.round(file.percent)} />}
           </div>
