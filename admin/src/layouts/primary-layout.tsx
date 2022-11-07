@@ -9,7 +9,7 @@ import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
-  FireOutlined, MailOutlined, LinkOutlined, NotificationOutlined
+  FireOutlined, MailOutlined, NotificationOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -433,37 +433,35 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
     };
 
     return (
-      <>
-        <Layout>
-          {isMobile ? (
-            <Drawer
-              maskClosable
-              closable={false}
-              onClose={this.onCollapseChange.bind(this, !collapsed)}
-              visible={!collapsed}
-              placement="left"
-              width={257}
-              style={{
-                padding: 0,
-                height: '100vh'
-              }}
-            >
-              <Sider {...siderProps} />
-            </Drawer>
-          ) : (
+      <Layout>
+        {isMobile ? (
+          <Drawer
+            maskClosable
+            closable={false}
+            onClose={this.onCollapseChange.bind(this, !collapsed)}
+            visible={!collapsed}
+            placement="left"
+            width={257}
+            style={{
+              padding: 0,
+              height: '100vh'
+            }}
+          >
             <Sider {...siderProps} />
-          )}
-          <div className={style.container} style={{ paddingTop: fixedHeader ? 72 : 0 }} id="primaryLayout">
-            <Header {...headerProps} />
-            <Layout.Content className={style.content} style={{ position: 'relative' }}>
-              {routerChange && <Loader />}
-              {/* <Bread routeList={newRouteList} /> */}
-              {children}
-            </Layout.Content>
-            <BackTop className={style.backTop} target={() => document.querySelector('#primaryLayout') as any} />
-          </div>
-        </Layout>
-      </>
+          </Drawer>
+        ) : (
+          <Sider {...siderProps} />
+        )}
+        <div className={style.container} style={{ paddingTop: fixedHeader ? 72 : 0 }} id="primaryLayout">
+          <Header {...headerProps} />
+          <Layout.Content className={style.content} style={{ position: 'relative' }}>
+            {routerChange && <Loader />}
+            {/* <Bread routeList={newRouteList} /> */}
+            {children}
+          </Layout.Content>
+          <BackTop className={style.backTop} target={() => document.querySelector('#primaryLayout') as any} />
+        </div>
+      </Layout>
     );
   }
 }

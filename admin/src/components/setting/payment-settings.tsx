@@ -29,7 +29,7 @@ export class PaymentSettingsForm extends PureComponent<IProps> {
   state = {
     gateway: 'stripe',
     submiting: false
-  }
+  };
 
   componentDidMount(): void {
     const {
@@ -53,7 +53,7 @@ export class PaymentSettingsForm extends PureComponent<IProps> {
       const err = await Promise.resolve(e);
       message.error(err?.message || 'Error occured, please try again later');
     }
-  }
+  };
 
   render() {
     const {

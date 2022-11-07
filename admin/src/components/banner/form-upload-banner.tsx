@@ -9,9 +9,9 @@ import { getGlobalConfig } from '@services/config';
 interface IProps {
   banner: IBannerUpdate;
   submit: Function;
-  beforeUpload: Function;
+  beforeUpload?: Function;
   uploading: boolean;
-  uploadPercentage: number;
+  uploadPercentage?: number;
 }
 
 const layout = {

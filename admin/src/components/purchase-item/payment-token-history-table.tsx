@@ -13,13 +13,13 @@ interface IProps {
   onChange: Function;
 }
 
-const PaymentTableList = ({
+function PaymentTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -178,5 +178,5 @@ const PaymentTableList = ({
       />
     </div>
   );
-};
+}
 export default PaymentTableList;

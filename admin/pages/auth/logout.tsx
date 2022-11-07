@@ -1,7 +1,5 @@
-import { PureComponent } from 'react';
+import { useEffect } from 'react';
 import { connect } from 'react-redux';
-
-// import './index.less';
 import Head from 'next/head';
 import { logout } from '@redux/auth/actions';
 import Page from '@components/common/layout/page';
@@ -11,27 +9,24 @@ interface IProps {
   logout: Function;
 }
 
-class Logout extends PureComponent<IProps> {
-  static authenticate: boolean = false;
-
-  componentDidMount() {
-    const { logout: handleLogout } = this.props;
+function Logout({ logout: handleLogout }: IProps) {
+  useEffect(() => {
     handleLogout();
-  }
+  }, []);
 
-  render() {
-    return (
-      <>
-        <Head>
-          <title>Log out</title>
-        </Head>
-        <Page>
-          <span>Logout...</span>
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>Log out</title>
+      </Head>
+      <Page>
+        <span>Logout...</span>
+      </Page>
+    </>
+  );
 }
+
+Logout.authenticate = false;
 
 const mapStates = (state: any) => ({
   sLogout: state.auth.logout

@@ -1,4 +1,3 @@
-import React, { PureComponent } from 'react';
 import classnames from 'classnames';
 import Loader from '../base/loader';
 import style from './page.module.less';
@@ -9,25 +8,23 @@ interface IProps {
   inner?: boolean;
 }
 
-export default class Page extends PureComponent<IProps> {
-  render() {
-    const {
-      className, children, loading = false, inner = true
-    } = this.props;
-    const loadingStyle = {
-      height: 'calc(100vh - 184px)',
-      overflow: 'hidden'
-    };
-    return (
-      <div
-        className={classnames(className, {
-          [style.contentInner]: inner
-        })}
-        style={loading ? loadingStyle : null}
-      >
-        {loading ? <Loader /> : ''}
-        {children}
-      </div>
-    );
-  }
+export default function Page(props: IProps) {
+  const {
+    className, children, loading = false, inner = true
+  } = props;
+  const loadingStyle = {
+    height: 'calc(100vh - 184px)',
+    overflow: 'hidden'
+  };
+  return (
+    <div
+      className={classnames(className, {
+        [style.contentInner]: inner
+      })}
+      style={loading ? loadingStyle : null}
+    >
+      {loading ? <Loader /> : ''}
+      {children}
+    </div>
+  );
 }

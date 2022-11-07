@@ -1,4 +1,4 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import { Layout, Switch } from 'antd';
 import Link from 'next/link';
 import { getGlobalConfig } from '@services/config';
@@ -16,67 +16,65 @@ interface ISiderProps {
   menus?: any;
 }
 
-class Sider extends PureComponent<ISiderProps> {
-  render() {
-    const {
-      collapsed, theme, isMobile, logo, siteName, onThemeChange, menus
-    } = this.props;
-    return (
-      <Layout.Sider
-        width={256}
-        // theme={theme}
-        breakpoint="lg"
-        trigger={null}
-        collapsible
-        collapsed={collapsed}
-        // onBreakpoint={!isMobile && onCollapseChange}
-        className={style.slider}
-      >
-        <div className={style.brand}>
-          <Link href="/">
-            <a>
-              <div className={style.logo}>
-                {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
-              </div>
-            </a>
-          </Link>
-        </div>
+function Sider(props: ISiderProps) {
+  const {
+    collapsed, theme, isMobile, logo, siteName, onThemeChange, menus
+  } = props;
+  return (
+    <Layout.Sider
+      width={256}
+      // theme={theme}
+      breakpoint="lg"
+      trigger={null}
+      collapsible
+      collapsed={collapsed}
+      // onBreakpoint={!isMobile && onCollapseChange}
+      className={style.slider}
+    >
+      <div className={style.brand}>
+        <Link href="/">
+          <a>
+            <div className={style.logo}>
+              {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
+            </div>
+          </a>
+        </Link>
+      </div>
 
-        <div className={style.menuContainer}>
-          <ScrollBar
-            options={{
-              // Disabled horizontal scrolling, https://github.com/utatti/perfect-scrollbar#options
-              suppressScrollX: true
-            }}
-          >
-            <SiderMenu
-              menus={menus}
-              theme={theme}
-              isMobile={isMobile}
-              // onCollapseChange={onCollapseChange}
-            />
-          </ScrollBar>
+      <div className={style.menuContainer}>
+        <ScrollBar
+          options={{
+            // Disabled horizontal scrolling, https://github.com/utatti/perfect-scrollbar#options
+            suppressScrollX: true
+          }}
+        >
+          <SiderMenu
+            menus={menus}
+            theme={theme}
+            isMobile={isMobile}
+          // onCollapseChange={onCollapseChange}
+          />
+        </ScrollBar>
+      </div>
+      {!collapsed && (
+        <div className={style.switchTheme}>
+          <span>
+            v
+            {getGlobalConfig().NEXT_PUBLIC_BUILD_VERSION}
+          </span>
+          <Switch
+            onChange={onThemeChange && onThemeChange.bind(
+              this,
+              theme === 'dark' ? 'light' : 'dark'
+            )}
+            defaultChecked={theme === 'dark'}
+            checkedChildren="Dark"
+            unCheckedChildren="Light"
+          />
         </div>
-        {!collapsed && (
-          <div className={style.switchTheme}>
-            <span>
-              v
-              {getGlobalConfig().NEXT_PUBLIC_BUILD_VERSION}
-            </span>
-            <Switch
-              onChange={onThemeChange && onThemeChange.bind(
-                this,
-                theme === 'dark' ? 'light' : 'dark'
-              )}
-              defaultChecked={theme === 'dark'}
-              checkedChildren="Dark"
-              unCheckedChildren="Light"
-            />
-          </div>
-        )}
-      </Layout.Sider>
-    );
-  }
+      )}
+    </Layout.Sider>
+  );
 }
 
 export default Sider;

@@ -6,8 +6,8 @@ import { connect } from 'react-redux';
 import Head from 'next/head';
 import { login } from '@redux/auth/actions';
 import Link from 'next/link';
-import style from './login.module.less';
 import { getGlobalConfig } from '@services/config';
+import style from './auth.module.less';
 
 const FormItem = Form.Item;
 
@@ -27,7 +27,7 @@ class Login extends PureComponent<IProps> {
     const { error } = loginAuth;
     if (preProps?.loginAuth?.error !== error && error) {
       const e = await error;
-      message.error(e?.message || 'Error occured, please try again', 5);
+      message.error(e?.message || 'Error occurred, please try again', 5);
     }
   }
 
