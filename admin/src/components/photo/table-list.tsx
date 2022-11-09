@@ -11,11 +11,12 @@ interface IProps {
   loading: boolean;
   pagination: {};
   onChange: Function;
-  deletePhoto?: Function;
+  deletePhoto: Function;
 }
 
-export function TableListPhoto(props: IProps) {
-  const { deletePhoto } = props;
+export function TableListPhoto({
+  dataSource, rowKey, loading, pagination, onChange, deletePhoto
+}: IProps) {
   const columns = [
     {
       title: '',
@@ -108,9 +109,6 @@ export function TableListPhoto(props: IProps) {
       )
     }
   ];
-  const {
-    dataSource, rowKey, loading, pagination, onChange
-  } = props;
   return (
     <Table
       dataSource={dataSource}

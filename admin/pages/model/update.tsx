@@ -210,7 +210,7 @@ class PerformerUpdate extends PureComponent<IProps> {
               </Tabs.TabPane>
               <Tabs.TabPane tab={<span>ID Documents</span>} key="document">
                 <PerformerDocument
-                  submiting={updating}
+                  submitting={updating}
                   onUploaded={this.onUploaded.bind(this)}
                   onFinish={this.submit.bind(this)}
                   performer={performer}
@@ -218,28 +218,28 @@ class PerformerUpdate extends PureComponent<IProps> {
               </Tabs.TabPane>
               <Tabs.TabPane tab={<span>Pricing</span>} key="subscription">
                 <SubscriptionForm
-                  submiting={updating}
+                  submitting={updating}
                   onFinish={this.submit.bind(this)}
                   performer={performer}
                 />
               </Tabs.TabPane>
               <Tabs.TabPane tab={<span>Commission</span>} key="commission">
                 <CommissionSettingForm
-                  submiting={settingUpdating}
+                  submitting={settingUpdating}
                   onFinish={this.updateCommissionSetting.bind(this)}
                   performer={performer}
                 />
               </Tabs.TabPane>
               {/* <Tabs.TabPane tab={<span>CCbill</span>} key="ccbill">
                 <CCbillSettingForm
-                  submiting={settingUpdating}
+                  submitting={settingUpdating}
                   onFinish={this.updatePaymentGatewaySetting.bind(this, 'ccbill')}
-                  ccbillSetting={performer.ccbillSetting}
+                  ccillSetting={performer.ccbillSetting}
                 />
               </Tabs.TabPane> */}
               <Tabs.TabPane tab={<span>Banking</span>} key="banking">
                 <BankingForm
-                  submiting={settingUpdating}
+                  submitting={settingUpdating}
                   onFinish={this.updateBankingSetting.bind(this)}
                   bankingInformation={performer.bankingInformation || null}
                   countries={countries}

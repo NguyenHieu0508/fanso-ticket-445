@@ -1,4 +1,4 @@
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Form, Button, message, InputNumber, Switch, Row, Col
 } from 'antd';
@@ -16,47 +16,41 @@ const validateMessages = {
 interface IProps {
   onFinish: Function;
   performer: IPerformer;
-  submiting?: boolean;
+  submitting: boolean;
 }
 
-export class SubscriptionForm extends PureComponent<IProps> {
-  state = {
-    isFreeSubscription: false
-  }
+export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
+  const [isFreeSubscription, setIsFreeSubscription] = useState(false);
 
-  componentDidMount() {
-    const { performer } = this.props;
-    this.setState({ isFreeSubscription: !!performer?.isFreeSubscription });
-  }
+  useEffect(() => {
+    setIsFreeSubscription(!!performer?.isFreeSubscription);
+  }, []);
 
-  render() {
-    const { performer, onFinish, submiting } = this.props;
-    const { isFreeSubscription } = this.state;
-    return (
-      <Form
-        {...layout}
-        name="form-performer"
-        onFinish={onFinish.bind(this)}
-        onFinishFailed={() => message.error('Please complete the required fields in tab general info')}
-        validateMessages={validateMessages}
-        initialValues={
-          performer || ({
-            isFreeSubscription: false,
-            yearlyPrice: 99.99,
-            monthlyPrice: 9.99,
-            publicChatPrice: 1,
-            groupChatPrice: 1,
-            privateChatPrice: 1,
-            maxParticipantsAllowed: 16
-          })
-        }
-      >
-        <Row>
-          <Col xs={24} md={12}>
-            <Form.Item name="isFreeSubscription" valuePropName="checked">
-              <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subscription" onChange={(val) => this.setState({ isFreeSubscription: val })} />
-            </Form.Item>
-            {isFreeSubscription && (
+  return (
+    <Form
+      {...layout}
+      name="form-performer"
+      onFinish={(data) => onFinish(data)}
+      onFinishFailed={() => message.error('Please complete the required fields in tab general info')}
+      validateMessages={validateMessages}
+      initialValues={
+        performer || ({
+          isFreeSubscription: false,
+          yearlyPrice: 99.99,
+          monthlyPrice: 9.99,
+          publicChatPrice: 1,
+          groupChatPrice: 1,
+          privateChatPrice: 1,
+          maxParticipantsAllowed: 16
+        })
+      }
+    >
+      <Row>
+        <Col xs={24} md={12}>
+          <Form.Item name="isFreeSubscription" valuePropName="checked">
+            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subscription" onChange={(val) => setIsFreeSubscription(val)} />
+          </Form.Item>
+          {isFreeSubscription && (
             <Form.Item
               name="durationFreeSubscriptionDays"
               label="Duration (days)"
@@ -66,34 +60,34 @@ export class SubscriptionForm extends PureComponent<IProps> {
             >
               <InputNumber min={1} />
             </Form.Item>
-            )}
-            <Form.Item
-              key="yearly"
-              name="yearlyPrice"
-              label="Yearly Subscription Price ($)"
-              rules={[{ required: true }]}
-            >
-              <InputNumber min={1} />
-            </Form.Item>
-            <Form.Item
-              key="monthly"
-              name="monthlyPrice"
-              label="Monthly Subscription Price ($)"
-              rules={[{ required: true }]}
-            >
-              <InputNumber min={1} />
-            </Form.Item>
-            <Form.Item
-              key="publicChatPrice"
-              name="publicChatPrice"
-              label="Default Streaming Price (token)"
-              rules={[{ required: true }]}
-            >
-              <InputNumber min={1} />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={12}>
-            {/* <Form.Item
+          )}
+          <Form.Item
+            key="yearly"
+            name="yearlyPrice"
+            label="Yearly Subscription Price ($)"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+          <Form.Item
+            key="monthly"
+            name="monthlyPrice"
+            label="Monthly Subscription Price ($)"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+          <Form.Item
+            key="publicChatPrice"
+            name="publicChatPrice"
+            label="Default Streaming Price (token)"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12}>
+          {/* <Form.Item
               key="groupChatPrice"
               name="groupChatPrice"
               label="Token per minute Group Chat"
@@ -117,14 +111,13 @@ export class SubscriptionForm extends PureComponent<IProps> {
             >
               <InputNumber min={1} />
             </Form.Item> */}
-          </Col>
-        </Row>
-        <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-          <Button type="primary" htmlType="submit" disabled={submiting} loading={submiting}>
-            Submit
-          </Button>
-        </Form.Item>
-      </Form>
-    );
-  }
+        </Col>
+      </Row>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+        <Button type="primary" htmlType="submit" disabled={submitting} loading={submitting}>
+          Submit
+        </Button>
+      </Form.Item>
+    </Form>
+  );
 }
