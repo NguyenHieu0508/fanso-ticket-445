@@ -44,7 +44,14 @@
     "react/state-in-constructor": 0,
     "react/jsx-no-bind": 0,
     "no-shadow": ["error", { "hoist": "never" }],
-    "no-alert": 0
+    "no-alert": 0,
+    "react/require-default-props": [
+      "error", 
+      {
+        "forbidDefaultForRequired": true,        
+        "functions": "defaultArguments"
+      }
+    ]
   },
   "env": {
     "commonjs": true,
