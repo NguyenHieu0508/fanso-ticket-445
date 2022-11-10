@@ -1,4 +1,3 @@
-/* eslint-disable react/destructuring-assignment */
 import {
   Table, Tag, Avatar, Tooltip
 } from 'antd';

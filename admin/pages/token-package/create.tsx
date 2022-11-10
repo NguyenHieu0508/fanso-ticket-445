@@ -37,7 +37,7 @@ class CreateToken extends PureComponent {
             breadcrumbs={[{ title: 'Token Packages', href: '/token' }, { title: 'New token package' }]}
           />
           <Page>
-            <FormTokenPackage onFinish={this.submit.bind(this)} packageToken={null} submiting={submiting} />
+            <FormTokenPackage onFinish={this.submit.bind(this)} packageToken={null} submitting={submiting} />
           </Page>
         </>
       );

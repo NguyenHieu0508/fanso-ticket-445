@@ -7,7 +7,7 @@ import moment from 'moment';
 interface IProps {
   coupon: ICouponUpdate;
   onFinish: Function;
-  submiting: boolean;
+  submitting: boolean;
 }
 
 function disabledDate(current) {
@@ -15,7 +15,7 @@ function disabledDate(current) {
 }
 
 export function FormCoupon(props: IProps) {
-  const { coupon, onFinish, submiting } = props;
+  const { coupon, onFinish, submitting } = props;
   return (
     <Form
       onFinish={(data) => onFinish(data)}
@@ -88,7 +88,7 @@ export function FormCoupon(props: IProps) {
         <DatePicker format="YYYY-MM-DD" disabledDate={disabledDate} />
       </Form.Item>
       <Form.Item className="text-center">
-        <Button type="primary" htmlType="submit" loading={submiting}>
+        <Button type="primary" htmlType="submit" loading={submitting}>
           Submit
         </Button>
       </Form.Item>

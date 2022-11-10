@@ -5,8 +5,7 @@ interface IProps {
   style?: Record<string, string>;
 }
 
-export function CoverGallery(props: IProps) {
-  const { gallery, style } = props;
+export function CoverGallery({ gallery, style }: IProps) {
   const { coverPhoto } = gallery;
   const url = coverPhoto?.thumbnails[0] || '/gallery.png';
   return <img src={url} style={style || { width: 65 }} alt="style" />;

@@ -15,7 +15,7 @@ interface IProps {
   onRenewSubscription: Function;
 }
 
-export const TableListSubscription = ({
+export function TableListSubscription({
   dataSource,
   pagination,
   rowKey,
@@ -23,7 +23,7 @@ export const TableListSubscription = ({
   loading,
   onCancelSubscription,
   onRenewSubscription
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -166,4 +166,4 @@ export const TableListSubscription = ({
       loading={loading}
     />
   );
-};
+}

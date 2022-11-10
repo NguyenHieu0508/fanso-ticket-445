@@ -4,14 +4,13 @@ import { Dropdown, Button, Menu } from 'antd';
 interface IProps {
   onMenuClick: any,
   menuOptions?: any[],
-  buttonStyle?: any,
-  dropdownProps?: any
+  buttonStyle: any,
+  dropdownProps: any
 }
 
-export function DropOption(props: IProps) {
-  const {
-    onMenuClick, menuOptions = [], buttonStyle, dropdownProps
-  } = props;
+export function DropOption({
+  onMenuClick, menuOptions = [], buttonStyle, dropdownProps
+}: IProps) {
   const menu = menuOptions.map((item) => (
     <Menu.Item key={item.key}>{item.name}</Menu.Item>
   ));

@@ -13,11 +13,12 @@ interface IProps {
   loading: boolean;
   pagination: {};
   onChange: Function;
-  deleteGallery?: Function;
+  deleteGallery: Function;
 }
 
-export function TableListGallery(props: IProps) {
-  const { deleteGallery } = props;
+export function TableListGallery({
+  dataSource, rowKey, loading, pagination, onChange, deleteGallery
+}: IProps) {
   const columns = [
     {
       title: '',
@@ -159,9 +160,7 @@ export function TableListGallery(props: IProps) {
       )
     }
   ];
-  const {
-    dataSource, rowKey, loading, pagination, onChange
-  } = props;
+
   return (
     <Table
       dataSource={dataSource}

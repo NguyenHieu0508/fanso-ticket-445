@@ -46,7 +46,7 @@ export function TableListBanner(props: IProps) {
     },
     {
       title: 'Updated On',
-      dataIndex: 'updatedAt',
+      dataIndex: 'createdAt',
       sorter: true,
       render(date: Date) {
         return <span>{formatDate(date)}</span>;

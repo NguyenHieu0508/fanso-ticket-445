@@ -53,7 +53,7 @@ class CouponCreate extends PureComponent {
         </Head>
         <BreadcrumbComponent breadcrumbs={[{ title: 'Coupons', href: '/coupon' }, { title: 'Create new coupon' }]} />
         <Page>
-          <FormCoupon onFinish={this.submit.bind(this)} submiting={submiting} />
+          <FormCoupon onFinish={this.submit.bind(this)} submitting={submiting} />
         </Page>
       </>
     );

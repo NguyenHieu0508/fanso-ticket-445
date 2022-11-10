@@ -13,11 +13,12 @@ interface IProps {
   loading: boolean;
   pagination: {};
   onChange: Function;
-  deleteProduct?: Function;
+  deleteProduct: Function;
 }
 
-export function TableListProduct(props: IProps) {
-  const { deleteProduct } = props;
+export function TableListProduct({
+  dataSource, rowKey, loading, pagination, onChange, deleteProduct
+}: IProps) {
   const columns = [
     {
       title: '',
@@ -132,9 +133,7 @@ export function TableListProduct(props: IProps) {
       )
     }
   ];
-  const {
-    dataSource, rowKey, loading, pagination, onChange
-  } = props;
+
   return (
     <Table
       dataSource={dataSource}

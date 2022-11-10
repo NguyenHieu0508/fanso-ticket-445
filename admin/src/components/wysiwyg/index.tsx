@@ -6,18 +6,20 @@ interface IProps {
   html: string;
 }
 
-const WYSIWYG = ({ onChange, html }: IProps) => (
-  <CKEditor
-    editor={ClassicEditor}
-    config={{
-      removePlugins: ['ImageUpload', 'EasyImage']
-    }}
-    data={html}
-    onChange={(event, editor) => {
-      const data = editor.getData();
-      onChange(data);
-    }}
-  />
-);
+function WYSIWYG({ onChange, html }: IProps) {
+  return (
+    <CKEditor
+      editor={ClassicEditor}
+      config={{
+        removePlugins: ['ImageUpload', 'EasyImage']
+      }}
+      data={html}
+      onChange={(event, editor) => {
+        const data = editor.getData();
+        onChange(data);
+      }}
+    />
+  );
+}
 
 export default WYSIWYG;

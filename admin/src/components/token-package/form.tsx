@@ -10,10 +10,9 @@ const layout = {
 interface IProps {
   packageToken: ITokenPackage;
   onFinish: Function;
-  submiting?: boolean;
+  submitting: boolean;
 }
-export default function FormTokenPackage(props: IProps) {
-  const { submiting, onFinish, packageToken } = props;
+export default function FormTokenPackage({ submitting, onFinish, packageToken }: IProps) {
   return (
     <Form
       {...layout}
@@ -52,7 +51,7 @@ export default function FormTokenPackage(props: IProps) {
         <InputNumber />
       </Form.Item>
       <Form.Item className="text-center">
-        <Button type="primary" htmlType="submit" loading={submiting}>
+        <Button type="primary" htmlType="submit" loading={submitting}>
           Submit
         </Button>
       </Form.Item>

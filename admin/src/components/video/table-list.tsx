@@ -12,7 +12,7 @@ interface IProps {
   loading: boolean;
   pagination: {};
   onChange: Function;
-  deleteVideo?: Function;
+  deleteVideo: Function;
 }
 
 export class TableListVideo extends PureComponent<IProps> {

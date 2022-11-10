@@ -1,4 +1,3 @@
-/* eslint-disable react/destructuring-assignment */
 import { Table, Tag, Avatar } from 'antd';
 import {
   EyeOutlined
@@ -15,13 +14,13 @@ interface IProps {
   onChange: Function;
 }
 
-const OrderTableList = ({
+function OrderTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'Order ID',
@@ -128,5 +127,5 @@ const OrderTableList = ({
       onChange={onChange.bind(this)}
     />
   );
-};
+}
 export default OrderTableList;

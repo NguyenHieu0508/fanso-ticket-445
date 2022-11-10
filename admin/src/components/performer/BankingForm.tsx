@@ -1,4 +1,3 @@
-/* eslint-disable no-template-curly-in-string */
 import {
   Form, Input, Button, Select, message, Row, Col
 } from 'antd';
@@ -16,6 +15,7 @@ const validateMessages = {
     number: 'Not a validate number!'
   },
   number: {
+    // eslint-disable-next-line no-template-curly-in-string
     range: 'Must be between ${min} and ${max}'
   }
 };

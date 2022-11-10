@@ -30,7 +30,7 @@ class BlockCountries extends PureComponent<IProps> {
         return regex.test(c.name);
       })
     });
-  }
+  };
 
   async handleChange(value: boolean, countryCode: string) {
     if (value) {

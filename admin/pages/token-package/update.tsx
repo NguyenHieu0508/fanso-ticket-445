@@ -79,7 +79,7 @@ class TokenUpdate extends PureComponent<IProps> {
             <FormTokenPackage
               packageToken={token}
               onFinish={this.submit.bind(this)}
-              submiting={submiting}
+              submitting={submiting}
             />
           )}
         </Page>

@@ -15,9 +15,9 @@ interface IProps {
     deleteToken : Function;
 }
 
-export const TableListToken = ({
+export function TableListToken({
   dataSource, pagination, rowKey, onChange, loading, deleteToken
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'Name',
@@ -121,4 +121,4 @@ export const TableListToken = ({
       loading={loading}
     />
   );
-};
+}

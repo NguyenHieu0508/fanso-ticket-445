@@ -66,7 +66,7 @@ class CouponUpdate extends PureComponent<IProps> {
           {fetching ? (
             <Loader />
           ) : (
-            <FormCoupon coupon={coupon} onFinish={this.submit.bind(this)} submiting={submiting} />
+            <FormCoupon coupon={coupon} onFinish={this.submit.bind(this)} submitting={submiting} />
           )}
         </Page>
       </>

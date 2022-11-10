@@ -7,7 +7,7 @@ import ImgCrop from 'antd-img-crop';
 import { getGlobalConfig } from '@services/config';
 
 interface IProps {
-  banner: IBannerUpdate;
+  banner?: IBannerUpdate;
   submit: Function;
   beforeUpload?: Function;
   uploading: boolean;
