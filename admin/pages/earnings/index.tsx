@@ -1,6 +1,5 @@
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   message, Statistic, Row, Col
 } from 'antd';
@@ -16,61 +15,23 @@ interface IEarningStatResponse {
   totalNetPrice: number;
 }
 
-interface IProps {
-  sourceId: string;
-  stats: IEarningStatResponse;
-}
+function Earning() {
+  const [pagination, setPagination] = useState({} as any);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([] as any);
+  const [limit] = useState(10);
+  const [filter, setFilter] = useState({} as any);
+  const [sortBy, setSortBy] = useState('updatedAt');
+  const [sort, setSort] = useState('desc');
+  const [statsState, setStatsState] = useState({
+    totalGrossPrice: 0,
+    totalSiteCommission: 0,
+    totalNetPrice: 0
+  } as IEarningStatResponse);
 
-class Earning extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'updatedAt',
-    sort: 'desc',
-    stats: {
-      totalGrossPrice: 0,
-      totalSiteCommission: 0,
-      totalNetPrice: 0
-    } as IEarningStatResponse
-  };
-
-  async componentDidMount() {
-    this.search();
-    this.stats();
-  }
-
-  handleTableChange = async (pagi, filters, sorter) => {
-    const { pagination } = this.state;
-    const pager = { ...pagination };
-    pager.current = pagi.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'updatedAt',
-      sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-    this.stats();
-  }
-
-  async search(page = 1) {
-    const {
-      filter, limit, sort, sortBy, pagination
-    } = this.state;
+  const search = async (page = 1) => {
     try {
-      this.setState({ searching: true });
+      setSearching(true);
       const resp = await earningService.search({
         ...filter,
         limit,
@@ -78,103 +39,114 @@ class Earning extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      this.setState({
-        searching: false,
-        list: resp.data.data.map((item) => {
-          const obj = item;
-          obj.siteEarning = (item.grossPrice - item.netPrice);
-          return obj;
-        }),
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      setList(resp.data.data.map((item) => {
+        const obj = item;
+        obj.siteEarning = (item.grossPrice - item.netPrice);
+        return obj;
+      }));
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+    } finally {
+      setSearching(false);
     }
-  }
+  };
 
-  async stats() {
-    const { filter } = this.state;
+  const stats = async () => {
     try {
       const resp = await earningService.stats({
         ...filter
       });
-      this.setState({
-        stats: resp.data
-      });
+      setStatsState(resp.data);
     } catch (e) {
       message.error('An error occurred, please try again!');
     }
-  }
+  };
 
-  render() {
-    const {
-      list, searching, pagination, stats
-    } = this.state;
-    const type = [
-      {
-        key: '',
-        text: 'All Types'
-      },
-      { key: 'tip', text: 'Tip' },
-      { key: 'feed', text: 'Post' },
-      { key: 'video', text: 'Video' },
-      { key: 'gallery', text: 'Gallery' },
-      { key: 'product', text: 'Product' },
-      { key: 'stream_tip', text: 'Streaming tip' },
-      { key: 'public_chat', text: 'Paid steaming' },
-      {
-        key: 'monthly_subscription',
-        text: 'Monthly Subscription'
-      },
-      {
-        key: 'yearly_subscription',
-        text: 'Yearly Subscription'
-      }
-    ];
+  useEffect(() => {
+    search();
+    stats();
+  }, [filter]);
 
-    return (
-      <>
-        <Head>
-          <title>Earnings Report</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Earnings Report' }]} />
-        <Page>
-          <Row gutter={16} style={{ marginBottom: '10px' }}>
-            <Col span={8}>
-              <Statistic title="Total Earnings" prefix="$" value={stats?.totalGrossPrice || 0} precision={2} />
-            </Col>
-            <Col span={8}>
-              <Statistic title="Platform Earnings" prefix="$" value={stats?.totalSiteCommission || 0} precision={2} />
-            </Col>
-            <Col span={8}>
-              <Statistic title="Models Earnings" prefix="$" value={stats?.totalNetPrice || 0} precision={2} />
-            </Col>
-          </Row>
-          <SearchFilter
-            type={type}
-            onSubmit={this.handleFilter.bind(this)}
-            searchWithPerformer
-            dateRange
+  const handleTableChange = async (pagi, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagi.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'updatedAt');
+    // eslint-disable-next-line no-nested-ternary
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search(pager.current);
+  };
+
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values });
+  };
+
+  const type = [
+    {
+      key: '',
+      text: 'All Types'
+    },
+    { key: 'tip', text: 'Tip' },
+    { key: 'feed', text: 'Post' },
+    { key: 'video', text: 'Video' },
+    { key: 'gallery', text: 'Gallery' },
+    { key: 'product', text: 'Product' },
+    { key: 'stream_tip', text: 'Streaming tip' },
+    { key: 'public_chat', text: 'Paid steaming' },
+    {
+      key: 'monthly_subscription',
+      text: 'Monthly Subscription'
+    },
+    {
+      key: 'yearly_subscription',
+      text: 'Yearly Subscription'
+    }
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Earnings Report</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Earnings Report' }]} />
+      <Page>
+        <Row gutter={16} style={{ marginBottom: '10px' }}>
+          <Col span={8}>
+            <Statistic title="Total Earnings" prefix="$" value={statsState?.totalGrossPrice || 0} precision={2} />
+          </Col>
+          <Col span={8}>
+            <Statistic title="Platform Earnings" prefix="$" value={statsState?.totalSiteCommission || 0} precision={2} />
+          </Col>
+          <Col span={8}>
+            <Statistic title="Models Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
+          </Col>
+        </Row>
+        <SearchFilter
+          type={type}
+          onSubmit={handleFilter}
+          searchWithPerformer
+          dateRange
+        />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListEarning
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
           />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListEarning
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+        </div>
+      </Page>
+    </>
+  );
 }
+
+Earning.getInitialProps = async (ctx) => ctx.query;
 
 export default Earning;

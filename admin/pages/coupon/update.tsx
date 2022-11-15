@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { couponService } from '@services/coupon.service';
@@ -11,67 +11,64 @@ import { FormCoupon } from '@components/coupon/form-coupon';
 interface IProps {
   id: string;
 }
-class CouponUpdate extends PureComponent<IProps> {
-  state = {
-    submiting: false,
-    fetching: true,
-    coupon: {} as ICouponUpdate
-  };
+function CouponUpdate(props: IProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [coupon, setCoupon] = useState({} as ICouponUpdate);
 
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  async componentDidMount() {
-    const { id } = this.props;
+  const findByIdOrCode = async () => {
+    const { id } = props;
     try {
+      setFetching(true);
       const resp = await couponService.findByIdOrCode(id);
-      this.setState({ coupon: resp.data });
+      setCoupon(resp.data);
     } catch (e) {
       message.error('Coupon not found!');
     } finally {
-      this.setState({ fetching: false });
+      setFetching(false);
     }
-  }
+  };
 
-  async submit(data: any) {
-    const { id } = this.props;
+  useEffect(() => {
+    findByIdOrCode();
+  }, []);
+
+  const submit = async (data: any) => {
+    const { id } = props;
     try {
-      this.setState({ submiting: true });
-
+      setSubmitting(true);
       const submitData = {
         ...data
       };
       await couponService.update(id, submitData);
       message.success('Updated successfully');
-      this.setState({ submiting: false });
     } catch (e) {
       // TODO - check and show error here
       message.error('Something went wrong, please try again!');
-      this.setState({ submiting: false });
+    } finally {
+      setSubmitting(false);
     }
-  }
+  };
 
-  render() {
-    const { coupon, submiting, fetching } = this.state;
-    return (
-      <>
-        <Head>
-          <title>Update Coupon</title>
-        </Head>
-        <BreadcrumbComponent
-          breadcrumbs={[{ title: 'Coupon', href: '/coupon' }, { title: coupon.name ? coupon.name : 'Detail coupon' }]}
-        />
-        <Page>
-          {fetching ? (
-            <Loader />
-          ) : (
-            <FormCoupon coupon={coupon} onFinish={this.submit.bind(this)} submitting={submiting} />
-          )}
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>Update Coupon</title>
+      </Head>
+      <BreadcrumbComponent
+        breadcrumbs={[{ title: 'Coupon', href: '/coupon' }, { title: coupon.name ? coupon.name : 'Detail coupon' }]}
+      />
+      <Page>
+        {fetching ? (
+          <Loader />
+        ) : (
+          <FormCoupon coupon={coupon} onFinish={submit} submitting={submitting} />
+        )}
+      </Page>
+    </>
+  );
 }
+
+CouponUpdate.getInitialProps = async (ctx) => ctx.query;
 
 export default CouponUpdate;

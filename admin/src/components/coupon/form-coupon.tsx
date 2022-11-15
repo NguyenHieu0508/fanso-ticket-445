@@ -5,7 +5,7 @@ import { ICouponUpdate } from 'src/interfaces';
 import moment from 'moment';
 
 interface IProps {
-  coupon: ICouponUpdate;
+  coupon?: ICouponUpdate;
   onFinish: Function;
   submitting: boolean;
 }
