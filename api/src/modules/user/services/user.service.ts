@@ -310,15 +310,6 @@ export class UserService {
     await this.userModel.updateOne({ _id: userId }, { $inc: { balance: tokens } });
   }
 
-  public async updateStripeCustomerId(userId: | ObjectId, stripeCustomerId: string) {
-    await this.userModel.updateOne({ _id: userId }, { stripeCustomerId });
-  }
-
-  public async updateStripeCardIds(userId: | ObjectId, cardId: string, isNew = true) {
-    isNew ? await this.userModel.updateOne({ _id: userId }, { $push: { stripeCardIds: cardId } })
-      : await this.userModel.updateOne({ _id: userId }, { $pull: { stripeCardIds: cardId } });
-  }
-
   public async delete(id: string) {
     if (!StringHelper.isObjectId(id)) throw new ForbiddenException();
     const user = await this.userModel.findById(id);

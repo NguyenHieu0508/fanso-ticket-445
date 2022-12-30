@@ -94,12 +94,6 @@ export const userSchema = new mongoose.Schema({
   twitterConnected: {
     type: Boolean,
     default: false
-  },
-  stripeCardIds: [{
-    type: String
-  }],
-  stripeCustomerId: {
-    type: String
   }
 });
 

@@ -6,7 +6,6 @@ import {
   UseGuards,
   Post,
   Body,
-  Get,
   Delete,
   Param
 } from '@nestjs/common';
@@ -24,40 +23,7 @@ export class StripeController {
     private readonly stripeService: StripeService
   ) {}
 
-  @Post('accounts')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('performer')
-  async create(
-    @CurrentUser() user: UserDto
-  ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.createConnectAccount(user);
-    return DataResponse.ok(info);
-  }
-
-  @Get('accounts/me')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('performer')
-  async myAccount(
-    @CurrentUser() user: UserDto
-  ) {
-    const resp = await this.stripeService.retrieveConnectAccount(user._id);
-    return DataResponse.ok(resp);
-  }
-
-  @Get('accounts/me/login-link')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('performer')
-  async loginLink(
-    @CurrentUser() user: UserDto
-  ) {
-    const resp = await this.stripeService.getExpressLoginLink(user);
-    return DataResponse.ok(resp);
-  }
-
-  @Post('user/cards')
+  @Post('/cards')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
@@ -66,29 +32,6 @@ export class StripeController {
     @Body() payload: AuthoriseCardPayload
   ): Promise<DataResponse<any>> {
     const info = await this.stripeService.authoriseCard(user, payload);
-    return DataResponse.ok(info);
-  }
-
-  @Delete('user/cards/:id')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('user')
-  async deleteCard(
-    @CurrentUser() user: UserDto,
-    @Param('id') cardId: string
-  ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.removeCard(user, cardId);
-    return DataResponse.ok(info);
-  }
-
-  @Get('user/cards')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('user')
-  async getCards(
-    @CurrentUser() user: UserDto
-  ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.getListCards(user);
     return DataResponse.ok(info);
   }
 }

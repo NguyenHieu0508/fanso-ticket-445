@@ -5,7 +5,7 @@ import { ICouponResponse } from 'src/modules/coupon/dtos';
 export interface PaymentProduct {
   name?: string;
   description?: string;
-  price?: number | string;
+  price?: number;
   extraInfo?: any;
   productType?: string;
   productId?: ObjectId;
@@ -38,9 +38,7 @@ export class IPaymentResponse {
 
   paymentResponseInfo?: any;
 
-  stripeInvoiceId?: string;
-
-  stripeConfirmUrl?: string;
+  invoiceId?: string;
 
   totalPrice?: number;
 
@@ -49,8 +47,6 @@ export class IPaymentResponse {
   couponInfo?: ICouponResponse;
 
   status?: string;
-
-  liveMode?: boolean;
 
   createdAt: Date;
 
@@ -82,9 +78,7 @@ export class PaymentDto {
 
   paymentResponseInfo?: any;
 
-  stripeInvoiceId?: string;
-
-  stripeConfirmUrl?: string;
+  invoiceId?: string;
 
   totalPrice?: number;
 
@@ -93,8 +87,6 @@ export class PaymentDto {
   couponInfo?: ICouponResponse;
 
   status?: string;
-
-  liveMode?: boolean;
 
   createdAt: Date;
 
@@ -117,13 +109,11 @@ export class PaymentDto {
           'type',
           'products',
           'paymentResponseInfo',
-          'stripeInvoiceId',
-          'stripeConfirmUrl',
+          'invoiceId',
           'status',
           'totalPrice',
           'originalPrice',
           'couponInfo',
-          'liveMode',
           'createdAt',
           'updatedAt'
         ])
@@ -147,15 +137,13 @@ export class PaymentDto {
       originalPrice: this.originalPrice,
       couponInfo: this.couponInfo,
       status: this.status,
-      stripeConfirmUrl: this.stripeConfirmUrl,
-      liveMode: this.liveMode,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
 
     const privateInfo = {
       paymentResponseInfo: this.paymentResponseInfo,
-      stripeInvoiceId: this.stripeInvoiceId
+      invoiceId: this.invoiceId
     };
     if (!includePrivateInfo) {
       return publicInfo;

@@ -13,7 +13,7 @@ interface IProps {
   onChange: Function;
 }
 
-const PaymentTableList = ({
+export const PaymentTableList = ({
   dataSource,
   pagination,
   rowKey,
@@ -124,6 +124,8 @@ const PaymentTableList = ({
       dataIndex: 'paymentGateway',
       render(paymentGateway: string) {
         switch (paymentGateway) {
+          case 'iugu':
+            return <Tag color="pink">Iugu</Tag>;
           case 'stripe':
             return <Tag color="blue">Stripe</Tag>;
           case 'ccbill':
@@ -154,4 +156,3 @@ const PaymentTableList = ({
     </div>
   );
 };
-export default PaymentTableList;

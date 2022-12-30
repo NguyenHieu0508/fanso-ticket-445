@@ -20,17 +20,14 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
 import {
-  PERFORMER_UPDATE_STATUS_CHANNEL, PERFORMER_UPDATE_GENDER_CHANNEL, DELETE_PERFORMER_CHANNEL
+  PERFORMER_UPDATE_STATUS_CHANNEL, DELETE_PERFORMER_CHANNEL
 } from 'src/modules/performer/constants';
 import { MailerService } from 'src/modules/mailer';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
-import { ChangeTokenLogService } from 'src/modules/change-token-logs/services/change-token-log.service';
-import { CHANGE_TOKEN_LOG_SOURCES } from 'src/modules/change-token-logs/constant';
 import { PerformerBlockService } from 'src/modules/block/services';
 import { isObjectId, toObjectId, randomString } from 'src/kernel/helpers/string.helper';
 import { Storage } from 'src/modules/storage/contants';
-import { StripeService } from 'src/modules/payment/services';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import * as moment from 'moment';
 import { omit } from 'lodash';
@@ -65,8 +62,6 @@ export class PerformerService {
     private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerBlockService))
     private readonly performerBlockService: PerformerBlockService,
-    @Inject(forwardRef(() => ChangeTokenLogService))
-    private readonly changeTokenLogService: ChangeTokenLogService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => AuthService))
@@ -79,8 +74,6 @@ export class PerformerService {
     private readonly fileService: FileService,
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService,
-    @Inject(forwardRef(() => StripeService))
-    private readonly stripeService: StripeService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
     private readonly queueEventService: QueueEventService,
@@ -244,9 +237,8 @@ export class PerformerService {
       performer.idVerificationId && this.fileService.findById(performer.idVerificationId),
       performer.welcomeVideoId && this.fileService.findById(performer.welcomeVideoId)
     ]);
-    const [paypalSetting, stripeAccount, blockCountries, bankingInformation, ccbillSetting] = await Promise.all([
+    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
-      this.stripeService.getConnectAccount(performer._id),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
       this.getBankInfo(performer._id),
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' })
@@ -281,7 +273,6 @@ export class PerformerService {
       };
     }
     dto.paypalSetting = paypalSetting;
-    dto.stripeAccount = stripeAccount;
     dto.blockCountries = blockCountries;
     dto.bankingInformation = bankingInformation;
     dto.ccbillSetting = ccbillSetting;
@@ -504,7 +495,6 @@ export class PerformerService {
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(performer._id);
     const oldStatus = performer.status;
-    const oldGender = performer.gender;
     const oldVerifiedDocument = performer.verifiedDocument;
     // const oldBalance = performer.balance;
     // logs change token
@@ -528,19 +518,19 @@ export class PerformerService {
         })
       );
     }
-    // fire event that updated performer gender
-    if (data.gender !== performer.gender) {
-      await this.queueEventService.publish(
-        new QueueEvent({
-          channel: PERFORMER_UPDATE_GENDER_CHANNEL,
-          eventName: EVENT.UPDATED,
-          data: {
-            ...new PerformerDto(newPerformer),
-            oldGender
-          }
-        })
-      );
-    }
+    // // fire event that updated performer gender
+    // if (data.gender !== performer.gender) {
+    //   await this.queueEventService.publish(
+    //     new QueueEvent({
+    //       channel: PERFORMER_UPDATE_GENDER_CHANNEL,
+    //       eventName: EVENT.UPDATED,
+    //       data: {
+    //         ...new PerformerDto(newPerformer),
+    //         oldGender
+    //       }
+    //     })
+    //   );
+    // }
     if (performer.email && performer.email !== newPerformer.email) {
       await this.authService.sendVerificationEmail(newPerformer);
       await this.authService.updateKey({
@@ -598,20 +588,20 @@ export class PerformerService {
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(id);
-    const oldGender = performer.gender;
-    // fire event that updated performer gender
-    if (data.gender !== performer.gender) {
-      await this.queueEventService.publish(
-        new QueueEvent({
-          channel: PERFORMER_UPDATE_GENDER_CHANNEL,
-          eventName: EVENT.UPDATED,
-          data: {
-            ...new PerformerDto(newPerformer),
-            oldGender
-          }
-        })
-      );
-    }
+    // const oldGender = performer.gender;
+    // // fire event that updated performer gender
+    // if (data.gender !== performer.gender) {
+    //   await this.queueEventService.publish(
+    //     new QueueEvent({
+    //       channel: PERFORMER_UPDATE_GENDER_CHANNEL,
+    //       eventName: EVENT.UPDATED,
+    //       data: {
+    //         ...new PerformerDto(newPerformer),
+    //         oldGender
+    //       }
+    //     })
+    //   );
+    // }
     if (performer.email && performer.email !== newPerformer.email) {
       await this.authService.sendVerificationEmail(newPerformer);
       await this.authService.updateKey({

@@ -9,7 +9,7 @@ import { listProducts, moreProduct } from '@redux/product/actions';
 import { moreGalleries, getGalleries } from '@redux/gallery/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
-  performerService, tokenTransctionService, feedService, reactionService, paymentService,
+  performerService, tokenTransctionService, feedService, reactionService,
   utilsService, followService
 } from 'src/services';
 import Head from 'next/head';
@@ -25,10 +25,10 @@ import ScrollListFeed from '@components/post/scroll-list';
 import { ScrollListVideo } from '@components/video/scroll-list-item';
 import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
 import { PerformerInfo } from '@components/performer/table-info';
-import { ConfirmSubscriptionPerformerForm, TipPerformerForm } from '@components/performer';
+import { TipPerformerForm } from '@components/performer';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import ShareButtons from '@components/performer/share-profile';
 import SearchPostBar from '@components/post/search-bar';
-import Loader from '@components/common/base/loader';
 import { VideoPlayer } from '@components/common';
 import {
   IPerformer, IUser, IUIConfig, IFeed, ICountry, ISettings
@@ -60,6 +60,7 @@ interface IProps {
   updateBalance: Function;
   countries: ICountry[];
   settings: ISettings;
+  showSubscribePerformerModal: Function;
 }
 
 const { TabPane } = Tabs;
@@ -85,11 +86,9 @@ class PerformerProfile extends PureComponent<IProps> {
     submiting: false,
     isBookMarked: false,
     requesting: false,
-    openSubscriptionModal: false,
     tab: 'post',
     filter: initialFilter,
     isGrid: false,
-    subscriptionType: 'monthly',
     isFollowed: false
   };
 
@@ -122,8 +121,7 @@ class PerformerProfile extends PureComponent<IProps> {
     }
   }
 
-  // eslint-disable-next-line react/sort-comp
-  handleViewWelcomeVideo() {
+  handleViewWelcomeVideo = () => {
     const { performer } = this.props;
     const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
     if (!notShownWelcomeVideos?.includes(performer._id)) {
@@ -134,7 +132,7 @@ class PerformerProfile extends PureComponent<IProps> {
     this.setState({ showWelcomVideo: false });
   }
 
-  async handleDeleteFeed(feed: IFeed) {
+  handleDeleteFeed = async (feed: IFeed) => {
     const { user, removeFeedSuccess: handleRemoveFeed } = this.props;
     if (user._id !== feed.fromSourceId) {
       message.error('Permission denied');
@@ -179,7 +177,7 @@ class PerformerProfile extends PureComponent<IProps> {
     }
   }
 
-  async handleBookmark() {
+  handleBookmark = async () => {
     const { performer, user } = this.props;
     const { isBookMarked, requesting } = this.state;
     if (requesting || user.isPerformer) return;
@@ -207,7 +205,7 @@ class PerformerProfile extends PureComponent<IProps> {
     }
   }
 
-  async handleFilterSearch(values) {
+  handleFilterSearch = async (values) => {
     const { filter } = this.state;
     await this.setState({ filter: { ...filter, ...values } });
     this.loadItems();
@@ -233,7 +231,7 @@ class PerformerProfile extends PureComponent<IProps> {
     }, `/streaming/${performer?.username || performer?._id}`);
   }
 
-  async loadItems() {
+  loadItems = () => {
     const {
       performer, getGalleries: handleGetGalleries, getVideos: handleGetVids, getFeeds: handleGetFeeds,
       listProducts: handleGetProducts
@@ -274,59 +272,7 @@ class PerformerProfile extends PureComponent<IProps> {
     }
   }
 
-  async subscribe() {
-    const { performer, user, settings } = this.props;
-    const { subscriptionType } = this.state;
-    if (!user._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-      message.error('Please add a payment card');
-      Router.push('/user/cards');
-      return;
-    }
-    try {
-      this.setState({ submiting: true });
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
-        performerId: performer._id,
-        paymentGateway: settings.paymentGateway
-      });
-      if (settings.paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      } else {
-        this.setState({ openSubscriptionModal: false });
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occured, please try again later');
-      this.setState({ openSubscriptionModal: false, submiting: false });
-    }
-  }
-
-  async sendTip(price: number) {
-    const { performer, user, updateBalance: handleUpdateBalance } = this.props;
-    if (user.balance < price) {
-      message.error('You have an insufficient wallet balance. Please top up.');
-      Router.push('/wallet');
-      return;
-    }
-    try {
-      await this.setState({ requesting: true });
-      await tokenTransctionService.sendTip(performer?._id, { performerId: performer?._id, price });
-      message.success('Thank you for the tip');
-      handleUpdateBalance({ token: -price });
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occured, please try again later');
-    } finally {
-      this.setState({ requesting: false, openTipModal: false });
-    }
-  }
-
-  async loadMoreItem() {
+  loadMoreItem = () => {
     const {
       feedPage, videoPage, productPage, itemPerPage, galleryPage,
       tab, filter
@@ -362,7 +308,7 @@ class PerformerProfile extends PureComponent<IProps> {
       }));
     }
     if (tab === 'photo') {
-      await this.setState({
+      this.setState({
         galleryPage: galleryPage + 1
       }, () => {
         getMoreGallery({
@@ -378,6 +324,40 @@ class PerformerProfile extends PureComponent<IProps> {
         ...query,
         offset: (productPage + 1) * itemPerPage
       }));
+    }
+  }
+
+  onSubscribe = (subscriptionType = 'monthly') => {
+    const { performer, user, showSubscribePerformerModal: setShowModal } = this.props;
+    if (!user._id) {
+      message.error('Please log in!');
+      Router.push('/');
+      return;
+    }
+    if (user.isPerformer) return;
+    setShowModal({
+      performer,
+      subscriptionType
+    });
+  }
+
+  sendTip = async (price: number) => {
+    const { performer, user, updateBalance: handleUpdateBalance } = this.props;
+    if (user.balance < price) {
+      message.error('You have an insufficient wallet balance. Please top up.');
+      Router.push('/wallet');
+      return;
+    }
+    try {
+      await this.setState({ requesting: true });
+      await tokenTransctionService.sendTip(performer?._id, { performerId: performer?._id, price });
+      message.success('Thank you for the tip');
+      handleUpdateBalance({ token: -price });
+    } catch (e) {
+      const err = await e;
+      message.error(err.message || 'error occured, please try again later');
+    } finally {
+      this.setState({ requesting: false, openTipModal: false });
     }
   }
 
@@ -406,10 +386,8 @@ class PerformerProfile extends PureComponent<IProps> {
       openTipModal,
       submiting,
       isBookMarked,
-      openSubscriptionModal,
       tab,
       isGrid,
-      subscriptionType,
       isFollowed
     } = this.state;
 
@@ -584,9 +562,7 @@ class PerformerProfile extends PureComponent<IProps> {
                   type="button"
                   className="sub-btn"
                   disabled={(submiting)}
-                  onClick={() => {
-                    this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
-                  }}
+                  onClick={() => this.onSubscribe('monthly')}
                 >
                   SUBSCRIBE FOR
                   {' '}
@@ -602,9 +578,7 @@ class PerformerProfile extends PureComponent<IProps> {
                   type="button"
                   className="sub-btn"
                   disabled={(submiting)}
-                  onClick={() => {
-                    this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
-                  }}
+                  onClick={() => this.onSubscribe('yearly')}
                 >
                   SUBSCRIBE FOR
                   {' '}
@@ -620,9 +594,7 @@ class PerformerProfile extends PureComponent<IProps> {
                   type="button"
                   className="sub-btn"
                   disabled={(submiting)}
-                  onClick={() => {
-                    this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
-                  }}
+                  onClick={() => this.onSubscribe('free')}
                 >
                   SUBSCRIBE FOR FREE FOR
                   {' '}
@@ -783,25 +755,6 @@ class PerformerProfile extends PureComponent<IProps> {
             onFinish={this.sendTip.bind(this)}
           />
         </Modal>
-        <Modal
-          key="subscribe_performer"
-          className="subscription-modal"
-          width={600}
-          centered
-          title={null}
-          visible={openSubscriptionModal}
-          footer={null}
-          onCancel={() => this.setState({ openSubscriptionModal: false })}
-          destroyOnClose
-        >
-          <ConfirmSubscriptionPerformerForm
-            type={subscriptionType || 'monthly'}
-            performer={performer}
-            submiting={submiting}
-            onFinish={this.subscribe.bind(this)}
-          />
-        </Modal>
-        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </Layout>
     );
   }
@@ -827,6 +780,7 @@ const mapDispatch = {
   getGalleries,
   moreGalleries,
   removeFeedSuccess,
-  updateBalance
+  updateBalance,
+  showSubscribePerformerModal
 };
 export default connect(mapStates, mapDispatch)(PerformerProfile);

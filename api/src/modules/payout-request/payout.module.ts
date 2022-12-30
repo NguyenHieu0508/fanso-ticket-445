@@ -10,12 +10,10 @@ import {
   PayoutRequestSearchController
 } from './controllers';
 import { PerformerModule } from '../performer/performer.module';
-import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { SettingModule } from '../settings/setting.module';
 import { EarningModule } from '../earning/earning.module';
 import { UpdatePayoutRequestListener } from './listeners';
-import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
@@ -24,11 +22,9 @@ import { PaymentModule } from '../payment/payment.module';
     // inject user module because we request guard from auth, need to check and fix dependencies if not needed later
     forwardRef(() => AuthModule),
     forwardRef(() => PerformerModule),
-    forwardRef(() => PerformerAssetsModule),
     forwardRef(() => MailerModule),
     forwardRef(() => SettingModule),
-    forwardRef(() => EarningModule),
-    forwardRef(() => PaymentModule)
+    forwardRef(() => EarningModule)
   ],
   providers: [
     ...payoutRequestProviders,

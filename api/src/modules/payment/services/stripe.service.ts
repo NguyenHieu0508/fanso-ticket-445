@@ -1,71 +1,101 @@
 import {
-  Injectable, Inject, forwardRef, HttpException
+  Injectable, Inject, HttpException, forwardRef
 } from '@nestjs/common';
-import { EntityNotFoundException } from 'src/kernel';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { PerformerService } from 'src/modules/performer/services';
 import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
-import { UserService } from 'src/modules/user/services';
-// import { SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
-import * as moment from 'moment';
 import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { PayoutRequestModel } from 'src/modules/payout-request/models/payout-request.model';
-import { STRIPE_ACCOUNT_CONNECT_MODEL_PROVIDER, STRIPE_PRODUCT_MODEL_PROVIDER } from '../providers';
-import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
+import { SUBSCRIPTION_PLAN_MODEL_PROVIDER } from '../providers';
+import { PaymentTransactionModel } from '../models';
 import { AuthoriseCardPayload } from '../payloads/authorise-card.payload';
 import { PAYMENT_TYPE } from '../constants';
-import { StripeProductModel } from '../models/stripe-product-model';
+import { SubscriptionPlanModel } from '../models/subscription-plan.model';
+import { CustomerCardService } from './customer-card.service';
 
 @Injectable()
 export class StripeService {
   constructor(
-    @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService,
-    @Inject(forwardRef(() => PerformerService))
-    private readonly performerService: PerformerService,
-    @Inject(STRIPE_ACCOUNT_CONNECT_MODEL_PROVIDER)
-    private readonly ConnectAccountModel: Model<StripeConnectAccountModel>,
-    @Inject(STRIPE_PRODUCT_MODEL_PROVIDER)
-    private readonly ProductModel: Model<StripeProductModel>,
-    private readonly settingService: SettingService
+    @Inject(forwardRef(() => CustomerCardService))
+    private readonly customerCardService: CustomerCardService,
+    @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
+    private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>
   ) { }
 
-  public async getConnectAccount(sourceId: string | ObjectId) {
-    return this.ConnectAccountModel.findOne({ sourceId });
+  private getCredentials() {
+    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
+    const stripe = new Stripe(secretKey, {
+      apiVersion: '2020-08-27'
+    });
+    return stripe;
+  }
+
+  private checkProduction() {
+    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
+    return secretKey.includes('live');
+  }
+
+  private async retrieveCustomer(user: UserDto) {
+    const stripe = this.getCredentials();
+    const isProduction = this.checkProduction();
+    const query = {
+      source: user.isPerformer ? 'performer' : 'user',
+      sourceId: user._id,
+      paymentGateway: 'stripe',
+      isProduction
+    };
+    let customer = await this.customerCardService.findOneCustomer(query);
+    if (customer) return customer;
+    const data = await stripe.customers.create({
+      email: user.email,
+      name: (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name || user.username,
+      description: `Create customer ${user.name || user.username}`
+    });
+    customer = await this.customerCardService.createCustomer({
+      ...query,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      customerId: data.id,
+      name: data.name,
+      email: data.email
+    });
+    return customer;
   }
 
   public async authoriseCard(user: UserDto, payload: AuthoriseCardPayload) {
+    const {
+      last4Digits, holderName, year, month, brand, token
+    } = payload;
     try {
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
+      const stripe = this.getCredentials();
       // find & update customer Id
-      let customer = user.stripeCustomerId && await stripe.customers.retrieve(user.stripeCustomerId);
-      if (!customer) {
-        customer = await stripe.customers.create({
-          email: user.email,
-          name: (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name || user.username,
-          description: `Create customer ${user.name || user.username}`
-        });
-      }
-      if (!customer) throw new HttpException('Could not retrieve customer on Stripe', 422);
-      await this.userService.updateStripeCustomerId(user._id, customer.id);
-      // add card
-      const card = await stripe.customers.createSource(customer.id, {
-        source: payload.sourceToken
+      const customer = await this.retrieveCustomer(user);
+      const query = {
+        source: user.isPerformer ? 'performer' : 'user',
+        sourceId: user._id,
+        customerId: customer.customerId,
+        paymentGateway: 'stripe',
+        isProduction: this.checkProduction(),
+        last4Digits,
+        year,
+        month,
+        brand
+      };
+      let card = await this.customerCardService.findOneCard(query);
+      if (card) return card;
+      const data = await stripe.customers.createSource(customer.customerId, {
+        source: token
       });
-      card && !user.stripeCardIds.includes(card.id) && await this.userService.updateStripeCardIds(user._id, card.id);
-      const cards = await stripe.customers.listSources(
-        customer.id,
-        { limit: 10 }
-      );
-      return cards;
+      card = await this.customerCardService.createCard({
+        ...query,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        holderName: holderName || (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name,
+        token: data.id
+      });
+      return card;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Authorise card on Stripe error, please try again later', 400);
     }
@@ -73,83 +103,38 @@ export class StripeService {
 
   public async removeCard(user: UserDto, cardId: string) {
     try {
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      let customer = user.stripeCustomerId && await stripe.customers.retrieve(user.stripeCustomerId);
-      if (!customer) {
-        customer = await stripe.customers.create({
-          email: user.email,
-          name: (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name || user.username,
-          description: `Create customer ${user.name || user.username}`
-        });
-      }
-      if (!customer) throw new HttpException('Could not retrieve customer on Stripe', 422);
-      await this.userService.updateStripeCustomerId(user._id, customer.id);
-      // add card
-      const card = await stripe.customers.retrieveSource(customer.id, cardId);
-      if (!card) throw new EntityNotFoundException();
-      card && user.stripeCardIds.includes(card.id) && await this.userService.updateStripeCardIds(user._id, card.id, false);
-      const deleted = await stripe.customers.deleteSource(customer.id, cardId);
+      const stripe = this.getCredentials();
+      const customer = await this.retrieveCustomer(user);
+      const deleted = await stripe.customers.deleteSource(customer.customerId, cardId);
       return deleted;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Remove card on Stripe error, please try again later', 400);
     }
   }
 
-  public async getListCards(user: UserDto) {
+  public async getStripeProduct(performer: PerformerDto, type: string) {
     try {
-      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      // find & update customer Id
-      let customer = user.stripeCustomerId && await stripe.customers.retrieve(user.stripeCustomerId);
-      if (!customer) {
-        customer = await stripe.customers.create({
-          email: user.email,
-          name: (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name || user.username,
-          description: `Create customer ${user.name || user.username}`
-        });
-      }
-      if (!customer) throw new HttpException('Could not retrieve customer on Stripe', 422);
-      await this.userService.updateStripeCustomerId(user._id, customer.id);
-      const cards = await stripe.customers.listSources(
-        customer.id,
-        { limit: 10 }
-      );
-      return cards;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Get list cards on Stripe error, please try again later', 400);
-    }
-  }
-
-  public async getStripeProduct(performer: PerformerDto, productType: string) {
-    try {
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      const performerProduct = await this.ProductModel.findOne({
-        sourceId: performer._id,
-        productType
-      });
-      if (performerProduct) return performerProduct;
+      const stripe = this.getCredentials();
       // eslint-disable-next-line no-nested-ternary
-      const subscriptionType = productType === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 'Monthly subscription' : productType === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 'Yearly subscription' : `Free subscription in ${performer?.durationFreeSubscriptionDays} days`;
-      const stripeProduct = await stripe.products.create({
-        name: `${subscriptionType} ${performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`}`,
-        description: `${productType} ${performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`}`
+      const name = type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 'Monthly subscription' : type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 'Yearly subscription' : `Free subscription in ${performer?.durationFreeSubscriptionDays} days`;
+      // eslint-disable-next-line no-nested-ternary
+      const price = type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? performer.monthlyPrice : type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? performer.yearlyPrice : 0;
+      const plan = await this.subscriptionPlanModel.findOne({
+        performerId: performer._id,
+        subscriptionType: type,
+        // eslint-disable-next-line no-nested-ternary
+        price
       });
-      if (!stripeProduct) throw new HttpException('Stripe configuration error, please try again later', 400);
-      const newProduct = await this.ProductModel.create({
-        source: 'performer',
-        sourceId: performer._id,
-        productType,
-        name: `${subscriptionType} ${performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`}`,
-        description: `${productType} ${performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`}`,
-        stripeProductId: stripeProduct.id,
+      if (plan) return plan;
+      const stripeProduct = await stripe.products.create({
+        name: `${name} ${performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`}`,
+        description: `${name} ${performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`}`
+      });
+      const newProduct = await this.subscriptionPlanModel.create({
+        performerId: performer._id,
+        subscriptionType: type,
+        price,
+        planId: stripeProduct.id,
         metaData: stripeProduct
       });
       return newProduct;
@@ -158,27 +143,22 @@ export class StripeService {
     }
   }
 
-  public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto) {
+  public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string) {
     try {
-      // const connectAccount = await this.ConnectAccountModel.findOne({ sourceId: transaction.performerId });
-      // if (!connectAccount) throw new HttpException('This model hasn\'t connected with Stripe', 404);
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      // const settingCommission = await this.settingService.getKeyValue(SETTING_KEYS.PERFORMER_COMMISSION);
-      // const commission = performer.commissionPercentage || settingCommission;
+      const stripe = this.getCredentials();
       const product = await this.getStripeProduct(performer, transaction.type);
+      const customer = await this.retrieveCustomer(user);
       // monthly subscription will be used once free trial end
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.monthlyPrice : transaction.totalPrice;
       const plan = await stripe.subscriptions.create({
-        customer: user.stripeCustomerId,
+        customer: customer.customerId,
+        default_payment_method: cardId,
         items: [
           {
             price_data: {
               currency: 'usd',
               unit_amount: 100 * price,
-              product: product.stripeProductId,
+              product: product.planId,
               recurring: {
                 interval: 'day',
                 interval_count: transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 365 : 30
@@ -189,10 +169,6 @@ export class StripeService {
         metadata: {
           transactionId: transaction._id.toString()
         },
-        // transfer_data: {
-        //   destination: connectAccount.accountId,
-        //   amount_percent: 100 - commission * 100 // % percentage
-        // },
         trial_period_days: transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.durationFreeSubscriptionDays : 0
       });
       return plan;
@@ -203,10 +179,7 @@ export class StripeService {
 
   public async deleteSubscriptionPlan(subscription: SubscriptionModel) {
     try {
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
+      const stripe = this.getCredentials();
       const plan = await stripe.subscriptions.retrieve(subscription.subscriptionId);
       plan && await stripe.subscriptions.del(plan.id);
       return true;
@@ -215,99 +188,18 @@ export class StripeService {
     }
   }
 
-  public async createConnectAccount(user: UserDto) {
-    try {
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      // create a connected account for model
-      const account = await stripe.accounts.create({
-        type: 'express',
-        capabilities: {
-          transfers: { requested: true }
-        }
-      });
-      let stripeConnectAccount = await this.ConnectAccountModel.findOne({
-        sourceId: user._id
-      });
-      if (!stripeConnectAccount) {
-        stripeConnectAccount = new this.ConnectAccountModel({
-          source: user.isPerformer ? 'performer' : 'user',
-          sourceId: user._id
-        });
-      }
-      stripeConnectAccount.accountId = account.id;
-      await stripeConnectAccount.save();
-      // create an account link
-      const accountLinks = await stripe.accountLinks.create({
-        account: account.id,
-        refresh_url: `${process.env.USER_URL}/model/banking`,
-        return_url: `${process.env.USER_URL}/model/banking`,
-        type: 'account_onboarding'
-      });
-      return accountLinks;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
-    }
-  }
-
-  public async retrieveConnectAccount(sourceId: ObjectId | string) {
-    try {
-      const stripeConnectAccount = await this.ConnectAccountModel.findOne({
-        sourceId
-      });
-      if (!stripeConnectAccount) {
-        throw new HttpException('Please connect to Stripe with your account', 404);
-      }
-      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      const data = await stripe.accounts.retrieve(stripeConnectAccount.accountId);
-      stripeConnectAccount.payoutsEnabled = data.payouts_enabled; // payout status
-      stripeConnectAccount.detailsSubmitted = data.details_submitted;
-      stripeConnectAccount.metaData = data;
-      stripeConnectAccount.createdAt = new Date();
-      stripeConnectAccount.updatedAt = new Date();
-      await stripeConnectAccount.save();
-      return stripeConnectAccount;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Retrieve connected account on Stripe error, please try again later', 400);
-    }
-  }
-
-  public async getExpressLoginLink(user: UserDto) {
-    try {
-      const stripeConnectAccount = await this.ConnectAccountModel.findOne({
-        sourceId: user._id
-      });
-      if (!stripeConnectAccount || !stripeConnectAccount.accountId) return this.createConnectAccount(user);
-      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      const link = await stripe.accounts.createLoginLink(stripeConnectAccount.accountId);
-      return link;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Get Stripe login link error, please try again later', 400);
-    }
-  }
-
   public async createSingleCharge(payload: any) {
     try {
       const {
-        transaction, item, user, stripeCardId
+        transaction, item, user, cardId
       } = payload;
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
+      const stripe = this.getCredentials();
+      const customer = await this.retrieveCustomer(user);
       const charge = await stripe.paymentIntents.create({
         amount: transaction.totalPrice * 100, // convert cents to dollars
         currency: 'usd',
-        customer: user.stripeCustomerId,
-        payment_method: stripeCardId,
+        customer: customer.customerId,
+        payment_method: cardId,
         description: `${user?.name || user?.username} purchase ${transaction.type} ${item.name}`,
         metadata: {
           transactionId: transaction._id.toString() // to track on webhook
@@ -319,32 +211,6 @@ export class StripeService {
       return charge;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Charge error, please try again later', 400);
-    }
-  }
-
-  public async createPayout(request: PayoutRequestModel) {
-    try {
-      const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2020-08-27'
-      });
-      const connectAccount = await this.ConnectAccountModel.findOne({ sourceId: request.sourceId });
-      if (!connectAccount || !connectAccount.accountId) throw new HttpException('Stripe connected account was not found', 404);
-      const account = await stripe.accounts.retrieve(connectAccount.accountId);
-      if (!account || !account.payouts_enabled) throw new HttpException('Could not payout to this account, please check then try again later', 404);
-      // we transfer to model connected account then model payout manual
-      const payout = await stripe.transfers.create({
-        amount: request.requestTokens * (request.tokenConversionRate || 1) * 100,
-        currency: 'usd',
-        description: `Payout via request at ${moment(request.createdAt).format('DD/MM/YYYY HH:mm')}`,
-        metadata: {
-          payoutRequestId: request._id.toString()
-        },
-        destination: account.id
-      });
-      return payout;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Payout error, please try again later', 400);
     }
   }
 }

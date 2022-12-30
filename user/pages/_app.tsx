@@ -19,14 +19,15 @@ import { SETTING_KEYS } from 'src/constants';
 import { pick } from 'lodash';
 import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateSettings } from '@redux/settings/actions';
-import '../style/index.less';
 import { setGlobalConfig } from '@services/config';
+import '../style/index.less';
 
 declare global {
   interface Window {
     ReactSocketIO: any;
     __REDUX_DEVTOOLS_EXTENSION_COMPOSE__: any;
     iframely: any;
+    Iugu: any;
   }
 }
 
@@ -90,7 +91,6 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
       loginPlaceholderImage: settings.loginPlaceholderImage || '',
       menus: settings.menus || [],
       footerContent: settings.footerContent || '',
-      countries: settings.countries || [],
       userBenefit: settings.userBenefit || '',
       modelBenefit: settings.modelBenefit || ''
     })
@@ -98,13 +98,6 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
   store.dispatch(
     updateLiveStreamSettings(
       pick(settings, [
-        SETTING_KEYS.VIEWER_URL,
-        SETTING_KEYS.PUBLISHER_URL,
-        SETTING_KEYS.SUBSCRIBER_URL,
-        SETTING_KEYS.OPTION_FOR_BROADCAST,
-        SETTING_KEYS.OPTION_FOR_PRIVATE,
-        SETTING_KEYS.SECURE_OPTION,
-        SETTING_KEYS.ANT_MEDIA_APPNAME,
         SETTING_KEYS.AGORA_APPID,
         SETTING_KEYS.AGORA_ENABLE
       ])
@@ -123,7 +116,9 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
         SETTING_KEYS.TWITTER_CLIENT_ID,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.META_KEYWORDS,
-        SETTING_KEYS.META_DESCRIPTION
+        SETTING_KEYS.META_DESCRIPTION,
+        SETTING_KEYS.IUGU_ACCOUNT_ID,
+        SETTING_KEYS.IUGU_PRODUCTION_MODE
       ])
     )
   );

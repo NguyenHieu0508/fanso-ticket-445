@@ -9,13 +9,13 @@ interface Iprops {
 }
 
 const PageHeading = ({ title, icon }: Iprops) => (
-  <div className="page-heading">
+  <h2 className="page-heading">
     <span aria-hidden onClick={() => Router.back()}>
       {icon || <ArrowLeftOutlined />}
       {' '}
       {title}
     </span>
-  </div>
+  </h2>
 );
 
 PageHeading.defaultProps = {

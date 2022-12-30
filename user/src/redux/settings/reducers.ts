@@ -10,7 +10,9 @@ const initialState = {
   googleClientId: '',
   tokenConversionRate: 1,
   stripePublishableKey: '',
-  paymentGateway: 'stripe'
+  paymentGateway: 'stripe',
+  iuguProductionMode: false,
+  iuguAccountId: ''
 };
 
 const settingReducers = [

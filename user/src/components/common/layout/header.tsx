@@ -26,7 +26,7 @@ import { addPrivateRequest, accessPrivateRequest } from '@redux/streaming/action
 import { updateUIValue } from 'src/redux/ui/actions';
 import { updateBalance } from '@redux/user/actions';
 import { shortenLargeNumber } from '@lib/number';
-import { SubscribePerformerModal } from 'src/components/subscription/subscribe-performer-modal';
+import { ConfirmSubscriptionPerformerForm } from '@components/subscription/confirm-subscription';
 import './header.less';
 
 interface IProps {
@@ -79,13 +79,6 @@ class Header extends PureComponent<IProps> {
 
   handleMessage = async (event) => {
     event && this.setState({ totalNotReadMessage: event.total });
-  };
-
-  handleSubscribe = (username) => {
-    Router.push(
-      { pathname: '/streaming/details', query: { username } },
-      `/streaming/${username}`
-    );
   };
 
   async handleCountNotificationMessage() {
@@ -383,7 +376,7 @@ class Header extends PureComponent<IProps> {
                     Edit Profile
                   </div>
                 </Link>
-                {config.paymentGateway === 'stripe' && (
+                {['stripe', 'iugu'].includes(config.paymentGateway) && (
                 <Link href="/user/cards" as="/user/cards">
                   <div className={router.pathname === '/user/cards' ? 'menu-item active' : 'menu-item'}>
                     <CreditCardOutlined />
@@ -449,7 +442,7 @@ class Header extends PureComponent<IProps> {
               />
             </div> */}
           </Drawer>
-          <SubscribePerformerModal onSubscribed={this.handleSubscribe} />
+          <ConfirmSubscriptionPerformerForm />
         </div>
       </div>
     );

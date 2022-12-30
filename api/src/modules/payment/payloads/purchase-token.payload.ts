@@ -1,26 +1,23 @@
 import {
+  IsNotEmpty,
   IsNumber,
   IsOptional, IsString
 } from 'class-validator';
 
 export class PurchaseTokenPayload {
   @IsNumber()
-  @IsOptional()
+  @IsNotEmpty()
   amount: number;
 
-  @IsOptional()
   @IsString()
-  couponCode: string
+  @IsOptional()
+  cardId: string;
 
-  @IsOptional()
   @IsString()
-  currency: string
+  @IsOptional()
+  couponCode: string
 
   @IsString()
   @IsOptional()
   paymentGateway: string;
-
-  @IsString()
-  @IsOptional()
-  stripeCardId: string;
 }

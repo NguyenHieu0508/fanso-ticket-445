@@ -61,7 +61,10 @@ export const SETTING_KEYS = {
   AGORA_ENABLE: 'agoraEnable',
   CCBILL_SINGLE_SUB_ACCOUNT_NUMBER: 'ccbillSingleSubAccountNumber',
   CCBILL_RECURRING_SUB_ACCOUNT_NUMBER: 'ccbillRecurringSubAccountNumber',
-  PAYMENT_GATEWAY: 'paymentGateway'
+  PAYMENT_GATEWAY: 'paymentGateway',
+  IUGU_PRODUCTION_MODE: 'iuguProductionMode',
+  IUGU_API_TOKEN: 'iuguApiToken',
+  IUGU_ACCOUNT_ID: 'iuguAccountId'
 };
 
 export const MENU_SECTION = {

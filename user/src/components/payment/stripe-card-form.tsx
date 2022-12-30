@@ -1,0 +1,80 @@
+import {
+  CardElement, useStripe, useElements
+} from '@stripe/react-stripe-js';
+import {
+  message, Button
+} from 'antd';
+
+interface IProps {
+  submit: Function;
+  submiting: boolean;
+}
+
+export function StripeCardForm({
+  submit, submiting
+}: IProps) {
+  const stripe = useStripe();
+  const elements = useElements();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!stripe || !elements || submiting) {
+      return;
+    }
+
+    if (elements == null) {
+      return;
+    }
+    const cardElement = elements.getElement(CardElement);
+    // Use your card Element with other Stripe.js APIs
+    const { error, source } = await stripe.createSource(cardElement, {
+      type: 'card',
+      redirect: {
+        return_url: `${window.location.href}`
+      }
+    });
+    if (error) {
+      // eslint-disable-next-line no-console
+      console.log('[error]', error);
+      message.error(error?.message || 'Invalid card information, please check then try again');
+      return;
+    }
+    submit({
+      ...source.card,
+      token: source.id,
+      year: source.card.exp_year.toString(),
+      month: source.card.exp_month.toString(),
+      holderName: source.card.name,
+      last4Digits: source.card.last4,
+      paymentGateway: 'stripe'
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <img src="/static/payment-cards.png" width="100%" alt="stripe-ico" />
+      <div className="stripe-card-form">
+        <CardElement
+          options={{
+            hidePostalCode: true,
+            style: {
+              base: {
+                fontSize: '16px',
+                color: '#424770',
+                '::placeholder': {
+                  color: '#aab7c4'
+                }
+              },
+              invalid: {
+                color: '#9e2146'
+              }
+            }
+          }}
+        />
+      </div>
+      <Button className="primary" htmlType="submit" disabled={submiting} block>
+        ADD CARD
+      </Button>
+    </form>
+  );
+}
