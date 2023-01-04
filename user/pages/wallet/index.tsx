@@ -14,8 +14,8 @@ import {
 import { connect } from 'react-redux';
 import Router from 'next/router';
 import Loader from '@components/common/base/loader';
-import './index.less';
 import { CardSelector } from '@components/payment';
+import './index.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -113,7 +113,7 @@ class TokenPackages extends PureComponent<IProps> {
             </span>
           </div>
           <div className="purchase-form">
-            <Alert type="warning" style={{ width: '100%' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
+            <Alert type="warning" style={{ width: '100%', textAlign: 'center', marginBottom: 15 }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
             <div className="current-balance">
               <WalletSvg />
               <div className="balance">
@@ -172,7 +172,7 @@ class TokenPackages extends PureComponent<IProps> {
                 </span>
               </Form.Item>
               <Form.Item className="text-center">
-                <Button htmlType="submit" className="primary" disabled={submiting} loading={submiting}>
+                <Button htmlType="submit" style={{ width: 150 }} className="primary" disabled={submiting} loading={submiting}>
                   BUY NOW
                 </Button>
               </Form.Item>
