@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 
 interface P {
   onSelect: Function;
-  defaultValue: string;
+  defaultValue?: string;
 }
 
 function icon(brand: string) {
@@ -69,3 +69,7 @@ export function CardSelector({ onSelect, defaultValue }: P) {
     </Select>
   );
 }
+
+CardSelector.defaultProps = {
+  defaultValue: ''
+};

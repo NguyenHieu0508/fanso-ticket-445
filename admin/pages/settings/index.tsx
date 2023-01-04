@@ -2,7 +2,7 @@
 import Head from 'next/head';
 import { PureComponent, createRef } from 'react';
 import {
-  Form, Menu, message, Button, Input, Select,
+  Form, Menu, message, Button, Input,
   InputNumber, Switch, Checkbox, Radio
 } from 'antd';
 import Page from '@components/common/layout/page';

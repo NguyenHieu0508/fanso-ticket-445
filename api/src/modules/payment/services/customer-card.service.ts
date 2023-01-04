@@ -9,15 +9,12 @@ import { EntityNotFoundException } from 'src/kernel';
 import { PAYMENT_CUSTOMER_MODEL_PROVIDER, PAYMENT_CARD_MODEL_PROVIDER } from '../providers';
 import { PaymentCustomerModel, PaymentCardModel } from '../models';
 import { StripeService } from './stripe.service';
-import { IuguService } from './iugu.service';
 
 @Injectable()
 export class CustomerCardService {
   constructor(
     @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,
-    @Inject(forwardRef(() => IuguService))
-    private readonly iuguService: IuguService,
     @Inject(PAYMENT_CUSTOMER_MODEL_PROVIDER)
     private readonly paymentCustomerModel: Model<PaymentCustomerModel>,
     @Inject(PAYMENT_CARD_MODEL_PROVIDER)
@@ -57,9 +54,6 @@ export class CustomerCardService {
     if (card.paymentGateway === 'stripe') {
       await this.stripeService.removeCard(user, card.token);
     }
-    if (card.paymentGateway === 'iugu') {
-      await this.iuguService.removeCard(user, card.token);
-    }
     if (!card) throw new EntityNotFoundException();
     await card.remove();
     return { deleted: true };
@@ -75,10 +69,6 @@ export class CustomerCardService {
     if (req.paymentGateway === 'stripe') {
       const stripeSecretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
       query.isProduction = stripeSecretKey.includes('live');
-    }
-    if (req.paymentGateway === 'iugu') {
-      const isProduction = SettingService.getValueByKey(SETTING_KEYS.IUGU_PRODUCTION_MODE);
-      query.isProduction = isProduction;
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1

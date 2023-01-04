@@ -14,7 +14,7 @@ import { paymentService } from '@services/index';
 import { getResponseError } from '@lib/utils';
 import { connect } from 'react-redux';
 import Router from 'next/router';
-import { PaymentCard, StripeCardForm, IuguCardForm } from '@components/payment';
+import { PaymentCard, StripeCardForm } from '@components/payment';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import './index.less';
@@ -25,7 +25,7 @@ interface IProps {
   user: IUser;
 }
 
-const CardsPage = ({ ui, settings, user }: IProps) => {
+const CardsPage = ({ ui, settings }: IProps) => {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [fetching, setFetching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
@@ -89,11 +89,6 @@ const CardsPage = ({ ui, settings, user }: IProps) => {
             {settings.paymentGateway === 'stripe' && (
             <Elements stripe={stripePromise}>
               <StripeCardForm submit={handleAddCard} submiting={submiting} />
-            </Elements>
-            )}
-            {settings.paymentGateway === 'iugu' && (
-            <Elements stripe={stripePromise}>
-              <IuguCardForm user={user} submit={handleAddCard} submiting={submiting} settings={settings} />
             </Elements>
             )}
           </div>

@@ -27,7 +27,6 @@ declare global {
     ReactSocketIO: any;
     __REDUX_DEVTOOLS_EXTENSION_COMPOSE__: any;
     iframely: any;
-    Iugu: any;
   }
 }
 
@@ -116,9 +115,7 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
         SETTING_KEYS.TWITTER_CLIENT_ID,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.META_KEYWORDS,
-        SETTING_KEYS.META_DESCRIPTION,
-        SETTING_KEYS.IUGU_ACCOUNT_ID,
-        SETTING_KEYS.IUGU_PRODUCTION_MODE
+        SETTING_KEYS.META_DESCRIPTION
       ])
     )
   );

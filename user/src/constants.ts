@@ -27,9 +27,7 @@ export const SETTING_KEYS = {
   STRIPE_PUBLISHABLE_KEY: 'stripePublishableKey',
   AGORA_APPID: 'agoraAppId',
   AGORA_ENABLE: 'agoraEnable',
-  PAYMENT_GATEWAY: 'paymentGateway',
-  IUGU_PRODUCTION_MODE: 'iuguProductionMode',
-  IUGU_ACCOUNT_ID: 'iuguAccountId'
+  PAYMENT_GATEWAY: 'paymentGateway'
 };
 
 export const MENU_SECTION = {

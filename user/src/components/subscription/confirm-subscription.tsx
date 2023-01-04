@@ -37,7 +37,7 @@ export function ConfirmSubscriptionPerformerForm() {
         return;
       }
       if (user.isPerformer) return;
-      if (['stripe', 'iugu'].includes(settings.paymentGateway) && !cardId) {
+      if (['stripe'].includes(settings.paymentGateway) && !cardId) {
         message.error('Please add a payment card');
         return;
       }
@@ -138,7 +138,7 @@ export function ConfirmSubscriptionPerformerForm() {
               Cancel your subscription at any time
             </li>
           </ul>
-          {['stripe', 'iugu'].includes(settings.paymentGateway) && (
+          {['stripe'].includes(settings.paymentGateway) && (
             <CardSelector defaultValue={cardId} onSelect={(id) => setCardId(id)} />
           )}
           <Button

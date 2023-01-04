@@ -49,13 +49,13 @@ class TokenPackages extends PureComponent<IProps> {
       message.error('Minimum amount must be $2.95 and maximum amount must be 300');
       return;
     }
-    if (['stripe', 'iugu'].includes(settings.paymentGateway) && !cardId) {
+    if (['stripe'].includes(settings.paymentGateway) && !cardId) {
       message.error('Please add a payment card');
       Router.push('/user/cards');
       return;
     }
     try {
-      // this.setState({ submiting: true });
+      this.setState({ submiting: true });
       const resp = await paymentService.addFunds({
         paymentGateway: settings.paymentGateway,
         cardId,
@@ -67,7 +67,7 @@ class TokenPackages extends PureComponent<IProps> {
       }
     } catch (e) {
       const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      message.error(error?.message || 'Error occured, please try again later');
       this.setState({ submiting: false });
     }
   }

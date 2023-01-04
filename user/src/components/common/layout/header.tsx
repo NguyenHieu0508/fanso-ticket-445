@@ -376,7 +376,7 @@ class Header extends PureComponent<IProps> {
                     Edit Profile
                   </div>
                 </Link>
-                {['stripe', 'iugu'].includes(config.paymentGateway) && (
+                {['stripe'].includes(config.paymentGateway) && (
                 <Link href="/user/cards" as="/user/cards">
                   <div className={router.pathname === '/user/cards' ? 'menu-item active' : 'menu-item'}>
                     <CreditCardOutlined />

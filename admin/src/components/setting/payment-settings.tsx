@@ -1,7 +1,7 @@
 /* eslint-disable no-template-curly-in-string */
 import { PureComponent } from 'react';
 import {
-  Form, Input, Button, Select, message, Divider, Switch
+  Form, Input, Button, Select, message, Divider
 } from 'antd';
 import { settingService } from 'src/services/setting.service';
 
@@ -70,9 +70,6 @@ export class PaymentSettingsForm extends PureComponent<IProps> {
     const stripePublishableKey = settings.find((s) => s.key === 'stripePublishableKey');
     const stripeSecretKey = settings.find((s) => s.key === 'stripeSecretKey');
     const paymentGateway = settings.find((s) => s.key === 'paymentGateway');
-    const iuguProductionMode = settings.find((s) => s.key === 'paymentGateway');
-    const iuguAccountId = settings.find((s) => s.key === 'iuguAccountId');
-    const iuguApiToken = settings.find((s) => s.key === 'paymentGateway');
 
     return (
       <Form
@@ -91,10 +88,7 @@ export class PaymentSettingsForm extends PureComponent<IProps> {
           ccbillFlexformId: ccbillFlexformId?.value,
           ccbillSalt: ccbillSalt?.value,
           ccbillDatalinkUsername: ccbillDatalinkUsername?.value,
-          ccbillDatalinkPassword: ccbillDatalinkPassword?.value,
-          iuguProductionMode: iuguProductionMode?.value,
-          iuguAccountId: iuguAccountId?.value,
-          iuguApiToken: iuguApiToken?.value
+          ccbillDatalinkPassword: ccbillDatalinkPassword?.value
         }}
       >
         <Form.Item
@@ -185,34 +179,6 @@ export class PaymentSettingsForm extends PureComponent<IProps> {
               name="ccbillDatalinkPassword"
               rules={[{ required: true }]}
               extra="https://admin.ccbill.com/megamenus/ccbillHome.html#AccountInfo/DataLinkServicesSuite(234)"
-            >
-              <Input />
-            </Form.Item>
-          </>
-        )}
-
-        {gateway === 'iugu' && (
-          <>
-            <Form.Item
-              label="Production Mode"
-              name="iuguProductionMode"
-              valuePropName="checked"
-            >
-              <Switch />
-            </Form.Item>
-            <Form.Item
-              label="Iugu Account Id"
-              name="iuguAccountId"
-              rules={[{ required: true }]}
-              extra="https://alia.iugu.com/settings/account/general_information -> account number after #"
-            >
-              <Input />
-            </Form.Item>
-            <Form.Item
-              label="Api Token"
-              name="iuguApiToken"
-              rules={[{ required: true }]}
-              extra="https://dev.iugu.com/docs/passo-1-token-api"
             >
               <Input />
             </Form.Item>

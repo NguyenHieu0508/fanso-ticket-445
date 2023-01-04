@@ -42,7 +42,6 @@ import {
 import { CCBillService } from './ccbill.service';
 import { StripeService } from './stripe.service';
 import { PaymentDto } from '../dtos';
-import { IuguService } from './iugu.service';
 
 const ccbillCancelUrl = 'https://datalink.ccbill.com/utils/subscriptionManagement.cgi';
 
@@ -61,7 +60,6 @@ export class PaymentService {
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly ccbillService: CCBillService,
     private readonly stripeService: StripeService,
-    private readonly iuguService: IuguService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
     private readonly socketUserService: SocketUserService
@@ -223,39 +221,6 @@ export class PaymentService {
       }
       return new PaymentDto(transaction).toResponse();
     }
-    if (paymentGateway === 'iugu') {
-      if (!cardId) {
-        throw new HttpException('Please add a payment card', 422);
-      }
-      if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
-        await this.queueEventService.publish(
-          new QueueEvent({
-            channel: TRANSACTION_SUCCESS_CHANNEL,
-            eventName: EVENT.CREATED,
-            data: new PaymentDto(transaction)
-          })
-        );
-        await this.socketUserService.emitToUsers(
-          transaction.sourceId,
-          'payment_status_callback',
-          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
-        );
-        return transaction;
-      }
-      const subscription = await this.iuguService.createSubscription(transaction, performer, user, cardId);
-      if (subscription) {
-        transaction.paymentResponseInfo = subscription;
-        transaction.invoiceId = subscription.id as any;
-        await transaction.save();
-        await this.subscriptionService.updateSubscriptionId({
-          userId: transaction.sourceId,
-          performerId: transaction.performerId,
-          transactionId: transaction._id,
-          paymentGateway: 'iugu'
-        }, subscription.id);
-      }
-      return new PaymentDto(transaction).toResponse();
-    }
     return new PaymentDto(transaction).toResponse();
   }
 
@@ -340,21 +305,6 @@ export class PaymentService {
       await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
-    if (paymentGateway === 'iugu') {
-      if (!cardId) {
-        throw new HttpException('Please add a payment card', 422);
-      }
-      const data = await this.iuguService.singleCharge({
-        user,
-        transaction: new PaymentDto(transaction),
-        cardId
-      });
-      transaction.paymentResponseInfo = data;
-      transaction.invoiceId = data.invoice_id;
-      await transaction.save();
-
-      return new PaymentDto(transaction).toResponse();
-    }
     throw new MissingConfigPaymentException();
   }
 
@@ -398,35 +348,6 @@ export class PaymentService {
       return { ok: false };
     }
     const transaction = await this.createCCbillRenewalSubscriptionPaymentTransaction(subscription, payload);
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: TRANSACTION_SUCCESS_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new PaymentDto(transaction)
-      })
-    );
-    return { ok: true };
-  }
-
-  public async bitpaySuccessWebhook(payload: Record<string, any>) {
-    const body = payload.data;
-    const { event } = payload;
-    const transactionId = body.orderId || body.posData;
-    const { status } = body;
-    if (event.name !== 'invoice_completed' || !transactionId || status !== 'complete') {
-      return { ok: false };
-    }
-    const checkForHexRegExp = new RegExp('^[0-9a-fA-F]{24}$');
-    if (!checkForHexRegExp.test(transactionId)) {
-      return { ok: false };
-    }
-    const transaction = await this.TransactionModel.findById(transactionId);
-    if (!transaction) {
-      return { ok: false };
-    }
-    transaction.status = PAYMENT_STATUS.SUCCESS;
-    transaction.paymentResponseInfo = payload;
-    await transaction.save();
     await this.queueEventService.publish(
       new QueueEvent({
         channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -669,122 +590,6 @@ export class PaymentService {
       return { success: true };
     }
     await this.stripeService.deleteSubscriptionPlan(subscription);
-    subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
-    subscription.updatedAt = new Date();
-    await subscription.save();
-    await Promise.all([
-      this.performerService.updateSubscriptionStat(subscription.performerId, -1),
-      this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
-    ]);
-    return { success: true };
-  }
-
-  public async iuguPaymentWebhook(payload: Record<string, any>) {
-    const {
-      id, order_id, status, paid_cents, subscription_id, source
-    } = payload;
-    const transactionId = order_id;
-    const invoiceId = source === 'subscription' ? subscription_id : id;
-    if (!transactionId && !invoiceId) {
-      throw new HttpException('Missing invoiceId or transactionId', 404);
-    }
-    let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
-    if (!transaction) {
-      transaction = invoiceId && await this.TransactionModel.findOne({ invoiceId });
-    }
-    if (!transaction) throw new HttpException('Transaction was not found', 404);
-    let redirectUrl = `/payment/cancel?transactionId=${transaction._id.toString().slice(16, 24)}`;
-    switch (status) {
-      case 'pending':
-        transaction.status = PAYMENT_STATUS.PROCESSING;
-        redirectUrl = '';
-        break;
-      case 'canceled':
-        transaction.status = PAYMENT_STATUS.CANCELED;
-        break;
-      case 'expired':
-        transaction.status = PAYMENT_STATUS.FAIL;
-        break;
-      case 'authorized':
-        transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
-        break;
-      case 'refunded':
-        // TODO revert subscription?
-        transaction.status = PAYMENT_STATUS.REFUNDED;
-        break;
-      case 'paid':
-        // create new record for renewal
-        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          const totalP = paid_cents / 100 || transaction.totalPrice;
-          const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
-          await this.queueEventService.publish(
-            new QueueEvent({
-              channel: TRANSACTION_SUCCESS_CHANNEL,
-              eventName: EVENT.CREATED,
-              data: new PaymentDto(renewalTransaction)
-            })
-          );
-          return { success: true };
-        }
-        transaction.status = PAYMENT_STATUS.SUCCESS;
-        await this.queueEventService.publish(
-          new QueueEvent({
-            channel: TRANSACTION_SUCCESS_CHANNEL,
-            eventName: EVENT.CREATED,
-            data: new PaymentDto(transaction)
-          })
-        );
-        redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
-        break;
-      default: break;
-    }
-    transaction.paymentResponseInfo = payload;
-    transaction.updatedAt = new Date();
-    await transaction.save();
-    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
-    return { success: true };
-  }
-
-  public async iuguSubscriptionWebhook(payload: Record<string, any>) {
-    // const { data } = payload;
-    // const subscriptionId = data?.object?.id;
-    // const transactionId = data?.object?.metadata?.transactionId;
-    // if (!subscriptionId && !transactionId) {
-    //   throw new HttpException('Missing subscriptionId or transactionId', 404);
-    // }
-    // const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
-    // if (!subscription) throw new HttpException('Subscription was not found', 404);
-    // if (data?.object?.status !== 'active') {
-    //   subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
-    //   await subscription.save();
-    // }
-    // const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
-    // if (existedTransaction) {
-    //   existedTransaction.invoiceId = data?.object?.latest_invoice;
-    //   existedTransaction.updatedAt = new Date();
-    //   await existedTransaction.save();
-    // }
-    return { success: true };
-  }
-
-  public async iuguCancelSubscription(id: any, user: UserDto) {
-    const subscription = await this.subscriptionService.findById(id);
-    if (!subscription) {
-      throw new EntityNotFoundException();
-    }
-    if (!user.roles.includes('admin') && `${subscription.userId}` !== `${user._id}`) {
-      throw new ForbiddenException();
-    }
-    if (!subscription.subscriptionId) {
-      subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
-      await subscription.save();
-      await Promise.all([
-        this.performerService.updateSubscriptionStat(subscription.performerId, -1),
-        this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
-      ]);
-      return { success: true };
-    }
-    await this.iuguService.cancelSubscription(subscription);
     subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
     subscription.updatedAt = new Date();
     await subscription.save();

@@ -36,9 +36,7 @@ export class SettingsUpdatedListener {
     if (![
       SETTING_KEYS.PAYMENT_GATEWAY,
       SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
-      SETTING_KEYS.STRIPE_SECRET_KEY,
-      SETTING_KEYS.IUGU_API_TOKEN,
-      SETTING_KEYS.IUGU_PRODUCTION_MODE
+      SETTING_KEYS.STRIPE_SECRET_KEY
     ].includes(key)) {
       return;
     }
