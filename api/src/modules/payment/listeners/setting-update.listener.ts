@@ -3,36 +3,46 @@ import { QueueEvent, QueueEventService } from 'src/kernel';
 import { Model } from 'mongoose';
 import { SETTING_CHANNEL, SETTING_KEYS } from 'src/modules/settings/constants';
 import { SettingDto } from 'src/modules/settings/dtos';
-import { StripeConnectAccountModel, StripeProductModel } from '../models';
-import { STRIPE_ACCOUNT_CONNECT_MODEL_PROVIDER, STRIPE_PRODUCT_MODEL_PROVIDER } from '../providers';
+import { PaymentCardModel, PaymentCustomerModel, SubscriptionPlanModel } from '../models';
+import {
+  PAYMENT_CARD_MODEL_PROVIDER,
+  PAYMENT_CUSTOMER_MODEL_PROVIDER,
+  SUBSCRIPTION_PLAN_MODEL_PROVIDER
+} from '../providers';
 
-const STRIPE_UPDATE_TOPIC = 'STRIPE_UPDATE_TOPIC';
+const PAYMENT_UPDATE_TOPIC = 'STRIPE_UPDATE_TOPIC';
 
 @Injectable()
-export class StripeSettingsUpdatedListener {
+export class SettingsUpdatedListener {
   constructor(
     private readonly queueEventService: QueueEventService,
-    @Inject(STRIPE_ACCOUNT_CONNECT_MODEL_PROVIDER)
-    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
-    @Inject(STRIPE_PRODUCT_MODEL_PROVIDER)
-    private readonly stripeProductModel: Model<StripeProductModel>
+    @Inject(PAYMENT_CARD_MODEL_PROVIDER)
+    private readonly paymentCardModel: Model<PaymentCardModel>,
+    @Inject(PAYMENT_CUSTOMER_MODEL_PROVIDER)
+    private readonly paymentCustomerModel: Model<PaymentCustomerModel>,
+    @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
+    private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>
   ) {
     this.queueEventService.subscribe(
       SETTING_CHANNEL,
-      STRIPE_UPDATE_TOPIC,
-      this.updateUserStripe.bind(this)
+      PAYMENT_UPDATE_TOPIC,
+      this.subscribe.bind(this)
     );
   }
 
-  private async updateUserStripe(event: QueueEvent): Promise<void> {
+  private async subscribe(event: QueueEvent): Promise<void> {
     const { key, value, oldValue } = event.data as SettingDto;
     if (event.eventName !== 'update') return;
-    if (![SETTING_KEYS.STRIPE_PUBLISHABLE_KEY, SETTING_KEYS.STRIPE_SECRET_KEY].includes(key)) {
+    if (![
+      SETTING_KEYS.PAYMENT_GATEWAY,
+      SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
+      SETTING_KEYS.STRIPE_SECRET_KEY
+    ].includes(key)) {
       return;
     }
     if (`${value}` === `${oldValue}`) return;
-    // update stripe info
-    await this.stripeConnectAccountModel.deleteMany({ });
-    await this.stripeProductModel.deleteMany({ });
+    await this.paymentCardModel.deleteMany({});
+    await this.paymentCustomerModel.deleteMany({});
+    await this.subscriptionPlanModel.deleteMany({});
   }
 }

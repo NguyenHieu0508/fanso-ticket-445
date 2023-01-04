@@ -33,7 +33,7 @@ declare global {
 }
 
 function redirectLogin(ctx: any) {
-  if (process.browser) {
+  if (typeof window !== 'undefined') {
     authService.removeToken();
     Router.push('/');
     return;
@@ -92,7 +92,6 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
       loginPlaceholderImage: settings.loginPlaceholderImage || '',
       menus: settings.menus || [],
       footerContent: settings.footerContent || '',
-      countries: settings.countries || [],
       userBenefit: settings.userBenefit || '',
       modelBenefit: settings.modelBenefit || ''
     })
@@ -100,13 +99,6 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
   store.dispatch(
     updateLiveStreamSettings(
       pick(settings, [
-        SETTING_KEYS.VIEWER_URL,
-        SETTING_KEYS.PUBLISHER_URL,
-        SETTING_KEYS.SUBSCRIBER_URL,
-        SETTING_KEYS.OPTION_FOR_BROADCAST,
-        SETTING_KEYS.OPTION_FOR_PRIVATE,
-        SETTING_KEYS.SECURE_OPTION,
-        SETTING_KEYS.ANT_MEDIA_APPNAME,
         SETTING_KEYS.AGORA_APPID,
         SETTING_KEYS.AGORA_ENABLE
       ])

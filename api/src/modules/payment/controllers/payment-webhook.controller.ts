@@ -16,7 +16,7 @@ import { PaymentService } from '../services/payment.service';
 export class PaymentWebhookController {
   constructor(
     private readonly paymentService: PaymentService
-  ) {}
+  ) { }
 
   @Post('/ccbill/callhook')
   @HttpCode(HttpStatus.OK)
@@ -68,16 +68,6 @@ export class PaymentWebhookController {
     if (type.includes('payment_intent')) {
       info = await this.paymentService.stripePaymentWebhook(payload);
     }
-    return DataResponse.ok(info);
-  }
-
-  @Post('/bitpay/callhook')
-  @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
-  async bitpayCallhook(
-    @Body() payload: Record<string, any>
-  ): Promise<DataResponse<any>> {
-    const info = await this.paymentService.bitpaySuccessWebhook(payload);
     return DataResponse.ok(info);
   }
 }

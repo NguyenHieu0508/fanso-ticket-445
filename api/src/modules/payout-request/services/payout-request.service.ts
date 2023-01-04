@@ -19,7 +19,6 @@ import * as moment from 'moment';
 import { EARNING_MODEL_PROVIDER } from 'src/modules/earning/providers/earning.provider';
 import { EarningModel } from 'src/modules/earning/models/earning.model';
 import { UserDto } from 'src/modules/user/dtos';
-import { StripeService } from 'src/modules/payment/services';
 import {
   PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
 } from '../constants';
@@ -48,9 +47,7 @@ export class PayoutRequestService {
     @Inject(forwardRef(() => MailerService))
     private readonly mailService: MailerService,
     @Inject(forwardRef(() => SettingService))
-    private readonly settingService: SettingService,
-    @Inject(forwardRef(() => StripeService))
-    private readonly stripeService: StripeService
+    private readonly settingService: SettingService
   ) { }
 
   public async search(
@@ -120,12 +117,6 @@ export class PayoutRequestService {
     payload: PayoutRequestCreatePayload,
     user: UserDto
   ): Promise<PayoutRequestDto> {
-    if (payload.paymentAccountType === 'stripe') {
-      const stripeConnect = await this.stripeService.getConnectAccount(user._id);
-      if (!stripeConnect || !stripeConnect.payoutsEnabled || !stripeConnect.detailsSubmitted) {
-        throw new HttpException('You have not connect with Stripe yet, please try again later', 422);
-      }
-    }
     if (payload.paymentAccountType === 'paypal') {
       const paypalAccount = await this.performerService.getPaymentSetting(user._id, 'paypal');
       if (!paypalAccount?.value?.email) {
@@ -185,8 +176,7 @@ export class PayoutRequestService {
       this.earningModel.aggregate([
         {
           $match: {
-            performerId: toObjectId(performerId),
-            isToken: true
+            performerId: toObjectId(performerId)
           }
         },
         {
@@ -238,12 +228,6 @@ export class PayoutRequestService {
     }
     if (performer._id.toString() !== payout.sourceId.toString()) {
       throw new ForbiddenException();
-    }
-    if (payload.paymentAccountType === 'stripe') {
-      const stripeConnect = await this.stripeService.getConnectAccount(performer._id);
-      if (!stripeConnect || !stripeConnect.payoutsEnabled || !stripeConnect.detailsSubmitted) {
-        throw new HttpException('You have not connect with Stripe yet, please try again later', 422);
-      }
     }
     if (payload.paymentAccountType === 'paypal') {
       const paypalAccount = await this.performerService.getPaymentSetting(performer._id, 'paypal');
@@ -349,35 +333,6 @@ export class PayoutRequestService {
       }
     };
     await this.queueEventService.publish(event);
-    return request;
-  }
-
-  public async adminStripePayout(
-    id: string | ObjectId
-  ): Promise<any> {
-    const request = await this.payoutRequestModel.findById(id);
-    if (!request) {
-      throw new EntityNotFoundException();
-    }
-    const payout = await this.stripeService.createPayout(request);
-    if (payout) {
-      request.payoutId = payout.id;
-      request.status = STATUSES.DONE;
-      request.updatedAt = new Date();
-      await request.save();
-
-      const oldStatus = request.status;
-
-      const event: QueueEvent = {
-        channel: PAYOUT_REQUEST_CHANEL,
-        eventName: PAYOUT_REQUEST_EVENT.UPDATED,
-        data: {
-          request,
-          oldStatus
-        }
-      };
-      await this.queueEventService.publish(event);
-    }
     return request;
   }
 }

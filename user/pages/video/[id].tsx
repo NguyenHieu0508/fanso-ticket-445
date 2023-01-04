@@ -3,16 +3,14 @@ import {
   EyeOutlined, HourglassOutlined, LikeOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { CommentForm, ListComments } from '@components/comment';
-import Loader from '@components/common/base/loader';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { VideoPlayer } from '@components/common/video-player';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { RelatedListVideo } from '@components/video';
 import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
 import { updateBalance } from '@redux/user/actions';
 import {
-  paymentService,
   reactionService, tokenTransctionService, videoService
 } from '@services/index';
 import {
@@ -55,6 +53,7 @@ interface IProps {
   deleteComment: Function;
   updateBalance: Function;
   settings: ISettings;
+  showSubscribePerformerModal: Function;
 }
 
 class VideoViewPage extends PureComponent<IProps> {
@@ -88,11 +87,8 @@ class VideoViewPage extends PureComponent<IProps> {
     isBought: false,
     isSubscribed: false,
     totalComment: 0,
-    submiting: false,
     requesting: false,
-    activeTab: 'description',
-    openSubscriptionModal: false,
-    subscriptionType: 'monthly'
+    activeTab: 'description'
   };
 
   componentDidMount() {
@@ -119,7 +115,7 @@ class VideoViewPage extends PureComponent<IProps> {
     }
   }
 
-  onShallowRouteChange() {
+  onShallowRouteChange = () => {
     const {
       video, getRelated: handleGetRelated
     } = this.props;
@@ -128,8 +124,7 @@ class VideoViewPage extends PureComponent<IProps> {
       isLiked: video.isLiked,
       isBookmarked: video.isBookmarked,
       isBought: video.isBought,
-      isSubscribed: video.isSubscribed,
-      subscriptionType: video?.performer?.isFreeSubscription ? 'free' : 'monthly'
+      isSubscribed: video.isSubscribed
     });
     handleGetRelated({
       performerId: video.performerId,
@@ -138,7 +133,7 @@ class VideoViewPage extends PureComponent<IProps> {
     });
   }
 
-  onChangeTab(tab: string) {
+  onChangeTab = (tab: string) => {
     this.setState({ activeTab: tab });
     const { isFirstLoadComment, itemPerPage } = this.state;
     const { getComments: handleGetComments, video } = this.props;
@@ -160,7 +155,7 @@ class VideoViewPage extends PureComponent<IProps> {
     }
   }
 
-  async onReaction(action: string) {
+  onReaction = async (action: string) => {
     const { videoStats, isLiked, isBookmarked } = this.state;
     const { video } = this.props;
     try {
@@ -208,7 +203,7 @@ class VideoViewPage extends PureComponent<IProps> {
     }
   }
 
-  async onSubmitComment(values: any) {
+  onSubmitComment(values: any) {
     const { createComment: handleComment } = this.props;
     handleComment(values);
   }
@@ -227,13 +222,13 @@ class VideoViewPage extends PureComponent<IProps> {
     });
   };
 
-  async deleteComment(item) {
+  deleteComment = (item) => {
     const { deleteComment: handleDeleteComment } = this.props;
     if (!window.confirm('Are you sure to remove this comment?')) return;
     handleDeleteComment(item._id);
   }
 
-  async purchaseVideo() {
+  purchaseVideo = async () => {
     const { video, user, updateBalance: handleUpdateBalance } = this.props;
     if (!user._id) {
       message.error('Please log in!');
@@ -256,37 +251,18 @@ class VideoViewPage extends PureComponent<IProps> {
     }
   }
 
-  async subscribe() {
-    try {
-      const { video, user, settings } = this.props;
-      if (!user._id) {
-        message.error('Please log in!');
-        Router.push('/');
-        return;
-      }
-      if (user.isPerformer) {
-        return;
-      }
-      if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-        message.error('Please add a payment card');
-        Router.push('/user/cards');
-        return;
-      }
-      const subscriptionType = video.performer.isFreeSubscription ? 'free' : 'monthly';
-      this.setState({ submiting: true });
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
-        performerId: video.performerId,
-        paymentGateway: settings.paymentGateway
-      });
-      if (settings.paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'Error occurred, please try again later');
-      this.setState({ submiting: false });
+  onSubscribe = (subscriptionType = 'monthly') => {
+    const { video, user, showSubscribePerformerModal: setShowModal } = this.props;
+    if (!user._id) {
+      message.error('Please log in!');
+      Router.push('/');
+      return;
     }
+    if (user.isPerformer) return;
+    setShowModal({
+      performer: video.performer,
+      subscriptionType
+    });
   }
 
   render() {
@@ -312,8 +288,7 @@ class VideoViewPage extends PureComponent<IProps> {
     const comments = commentMapping.hasOwnProperty(video._id) ? commentMapping[video._id].items : [];
     const totalComments = commentMapping.hasOwnProperty(video._id) ? commentMapping[video._id].total : 0;
     const {
-      videoStats, isLiked, isBookmarked, isSubscribed, isBought, submiting, requesting, activeTab, isFirstLoadComment,
-      openSubscriptionModal, subscriptionType
+      videoStats, isLiked, isBookmarked, isSubscribed, isBought, requesting, activeTab, isFirstLoadComment
     } = this.state;
     const thumbUrl = video?.thumbnail?.url || (video?.teaser?.thumbnails && video?.teaser?.thumbnails[0]) || (video?.video?.thumbnails && video?.video?.thumbnails[0]) || '/no-image.jpg';
     const videoJsOptions = {
@@ -401,9 +376,9 @@ class VideoViewPage extends PureComponent<IProps> {
                         {video?.performer?.isFreeSubscription && (
                           <Button
                             className="primary"
-                            disabled={!user || !user._id || (submiting && subscriptionType === 'free')}
+                            disabled={!user._id}
                             onClick={() => {
-                              this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
+                              this.onSubscribe('free')
                             }}
                           >
                             SUBSCRIBE FOR FREE FOR
@@ -416,9 +391,9 @@ class VideoViewPage extends PureComponent<IProps> {
                         {video?.performer?.monthlyPrice && (
                           <Button
                             className="primary"
-                            disabled={!user || !user._id || (submiting && subscriptionType === 'monthly')}
+                            disabled={!user._id}
                             onClick={() => {
-                              this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
+                              this.onSubscribe('monthly')
                             }}
                           >
                             MONTHLY SUBSCRIPTION FOR $
@@ -428,9 +403,9 @@ class VideoViewPage extends PureComponent<IProps> {
                         {video?.performer.yearlyPrice && (
                           <Button
                             className="secondary"
-                            disabled={!user || !user._id || (submiting && subscriptionType === 'yearly')}
+                            disabled={!user._id}
                             onClick={() => {
-                              this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
+                              this.onSubscribe('yearly')
                             }}
                           >
                             YEARLY SUBSCRIPTON FOR $
@@ -630,28 +605,11 @@ class VideoViewPage extends PureComponent<IProps> {
             )}
           </div>
         </div>
-        <Modal
-          key="subscribe_performer"
-          className="subscription-modal"
-          width={600}
-          centered
-          title={null}
-          visible={openSubscriptionModal}
-          footer={null}
-          onCancel={() => this.setState({ openSubscriptionModal: false })}
-        >
-          <ConfirmSubscriptionPerformerForm
-            type={subscriptionType || 'monthly'}
-            performer={video?.performer}
-            submitting={submiting}
-            onFinish={this.subscribe.bind(this)}
-          />
-        </Modal>
-        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </Layout>
     );
   }
 }
+
 const mapStates = (state: any) => {
   const { commentMapping, comment } = state.comment;
   return {
@@ -670,6 +628,7 @@ const mapDispatch = {
   moreComment,
   createComment,
   deleteComment,
-  updateBalance
+  updateBalance,
+  showSubscribePerformerModal
 };
 export default connect(mapStates, mapDispatch)(VideoViewPage);

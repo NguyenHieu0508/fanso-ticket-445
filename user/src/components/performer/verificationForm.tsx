@@ -1,8 +1,7 @@
 import { ImageUpload } from '@components/file';
 import { authService, performerService } from '@services/index';
 import {
-  Button, Col, Form, Image,
-  message, Row
+  Col, Form, Image, message, Row
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
@@ -15,45 +14,32 @@ const layout = {
 };
 
 interface IProps {
-  onFinish: Function;
   user: IPerformer;
-  updating: boolean;
 }
 
 export function PerformerVerificationForm(props: IProps) {
-  let idVerificationFileId: string;
-
-  let documentVerificationFileId: string;
-
   const [idImage, setIdImage] = useState('');
   const [documentImage, setDocumentImage] = useState('');
 
   useEffect(() => {
     const { user } = props;
     if (user.documentVerification) {
-      documentVerificationFileId = user?.documentVerification?._id;
       setDocumentImage(user?.documentVerification?.url);
     }
     if (user.idVerification) {
-      idVerificationFileId = user?.idVerification?._id;
       setIdImage(user?.idVerification?.url);
     }
   }, []);
 
   const onFileUploaded = (type, file) => {
     if (file && type === 'idFile') {
-      idVerificationFileId = file?.response?.data?._id;
       setIdImage(file?.response?.data.url);
     }
     if (file && type === 'documentFile') {
-      documentVerificationFileId = file?.response?.data?._id;
       setDocumentImage(file?.response?.data.url);
     }
-  };
-
-  const {
-    onFinish, updating
-  } = props;
+    message.success('Photo has been uploaded!');
+  }
 
   const documentUploadUrl = performerService.getDocumentUploadUrl();
   const headers = {
@@ -63,15 +49,6 @@ export function PerformerVerificationForm(props: IProps) {
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={(values) => {
-        if (!idVerificationFileId || !documentVerificationFileId) {
-          return message.error('ID documents are required', 5);
-        }
-        const data = { ...values };
-        data.idVerificationId = idVerificationFileId;
-        data.documentVerificationId = documentVerificationFileId;
-        return onFinish(data);
-      }}
       labelAlign="left"
       className="account-form"
     >
@@ -80,16 +57,16 @@ export function PerformerVerificationForm(props: IProps) {
           <Form.Item
             labelCol={{ span: 24 }}
             label="Your government issued ID"
-            className={style['model-photo-verification']}
+            className={style["model-photo-verification"]}
           >
-            <div className={style['document-upload']}>
-              <ImageUpload accept="image/*" headers={headers} uploadUrl={documentUploadUrl} onUploaded={() => onFileUploaded('idFile', documentUploadUrl)} />
+            <div className={style["document-upload"]}>
+              <ImageUpload accept="image/*" headers={headers} uploadUrl={`${documentUploadUrl}/idVerificationId`} onUploaded={(f) => onFileUploaded('idFile', f)} />
               {idImage ? (
-                <Image alt="id-img" src={idImage} style={{ margin: 5, height: '150px' }} />
-              ) : <img src="/front-id.png" height="150px" alt="id-img" />}
+                <Image alt="id-img" src={idImage} style={{ height: '150px' }} />
+              ) : <img src="/static/front-id.png" height="150px" alt="id-img" />}
             </div>
             <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
-              <ul className={style['list-issued-id']}>
+              <ul className={style["list-issued-id"]}>
                 <li>Government-issued ID card</li>
                 <li>National Id card</li>
                 <li>Passport</li>
@@ -102,16 +79,16 @@ export function PerformerVerificationForm(props: IProps) {
           <Form.Item
             labelCol={{ span: 24 }}
             label="Your selfie with your ID and handwritten note"
-            className={style['model-photo-verification']}
+            className="model-photo-verification"
           >
-            <div className={style['document-upload']}>
-              <ImageUpload accept="image/*" headers={headers} uploadUrl={documentUploadUrl} onUploaded={() => onFileUploaded('documentFile', documentUploadUrl)} />
+            <div className={style["document-upload"]}>
+              <ImageUpload accept="image/*" headers={headers} uploadUrl={`${documentUploadUrl}/documentVerificationId`} onUploaded={(f) => onFileUploaded('documentFile', f)} />
               {documentImage ? (
-                <Image alt="id-img" src={documentImage} style={{ margin: 5, height: '150px' }} />
-              ) : <img src="/holding-id.jpg" height="150px" alt="holding-id" />}
+                <Image alt="id-img" src={documentImage} style={{ height: '150px' }} />
+              ) : <img src="/static/holding-id.jpg" height="150px" alt="holding-id" />}
             </div>
             <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
-              <ul className={style['list-issued-id']}>
+              <ul className={style["list-issued-id"]}>
                 <li>
                   On a blank piece of white paper write your name, today&apos;s date and our website address
                   {' '}
@@ -124,11 +101,7 @@ export function PerformerVerificationForm(props: IProps) {
           </Form.Item>
         </Col>
       </Row>
-      <Form.Item className="text-center">
-        <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
-          Submit
-        </Button>
-      </Form.Item>
     </Form>
   );
+
 }

@@ -4,7 +4,6 @@ import { Model } from 'mongoose';
 import {
   PageableData,
   EntityNotFoundException
-  // AgendaService
 } from 'src/kernel';
 import { ObjectId } from 'mongodb';
 import { UserService, UserSearchService } from 'src/modules/user/services';
@@ -12,8 +11,7 @@ import { PerformerService } from 'src/modules/performer/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserSearchRequestPayload } from 'src/modules/user/payloads';
 import { PerformerDto } from 'src/modules/performer/dtos';
-// import { uniq } from 'lodash';
-// import { MailerService } from 'src/modules/mailer';
+import * as moment from 'moment';
 import { SubscriptionModel } from '../models/subscription.model';
 import { SUBSCRIPTION_MODEL_PROVIDER } from '../providers/subscription.provider';
 import {
@@ -26,8 +24,6 @@ import {
   SUBSCRIPTION_TYPE,
   SUBSCRIPTION_STATUS
 } from '../constants';
-
-// const CHECK_EXPIRED_SUBSCRIPTIONS_AND_NOTIFY = 'CHECK_EXPIRED_SUBSCRIPTIONS_AND_NOTIFY';
 
 @Injectable()
 export class SubscriptionService {
@@ -43,19 +39,22 @@ export class SubscriptionService {
   ) {
   }
 
-  public async updateSubscriptionId({ userId, performerId, transactionId }, subscriptionId: string) {
+  public async updateSubscriptionId({
+    userId, performerId, transactionId, paymentGateway = 'stripe'
+  }, subscriptionId: string) {
     let subscription = await this.subscriptionModel.findOne({ userId, performerId });
     if (!subscription) {
       subscription = await this.subscriptionModel.create({
         createdAt: new Date(),
         updatedAt: new Date(),
         expiredAt: new Date(),
-        status: SUBSCRIPTION_STATUS.DEACTIVATED,
+        status: SUBSCRIPTION_STATUS.CREATED,
         userId,
         performerId,
         transactionId
       });
     }
+    subscription.paymentGateway = paymentGateway;
     subscription.subscriptionId = subscriptionId;
     await subscription.save();
   }
@@ -121,7 +120,9 @@ export class SubscriptionService {
   public async adminSearch(
     req: SubscriptionSearchRequestPayload
   ): Promise<PageableData<SubscriptionDto>> {
-    const query = {} as any;
+    const query = {
+      status: { $ne: SUBSCRIPTION_STATUS.CREATED }
+    } as any;
     if (req.userId) {
       query.userId = req.userId;
     }
@@ -138,8 +139,8 @@ export class SubscriptionService {
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
-        $gt: new Date(req.fromDate),
-        $lte: new Date(req.toDate)
+        $gte: moment(req.fromDate).startOf('day').toDate(),
+        $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
     let sort = {
@@ -188,7 +189,9 @@ export class SubscriptionService {
     req: SubscriptionSearchRequestPayload,
     user: UserDto
   ): Promise<PageableData<SubscriptionDto>> {
-    const query = {} as any;
+    const query = {
+      status: { $ne: SUBSCRIPTION_STATUS.CREATED }
+    } as any;
     if (req.performerId) {
       query.performerId = req.performerId;
     } else {
@@ -206,8 +209,8 @@ export class SubscriptionService {
 
     if (req.fromDate && req.toDate) {
       query.createdAt = {
-        $gt: new Date(req.fromDate),
-        $lte: new Date(req.toDate)
+        $gte: moment(req.fromDate).startOf('day').toDate(),
+        $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
 
@@ -259,7 +262,8 @@ export class SubscriptionService {
     user: UserDto
   ): Promise<PageableData<SubscriptionDto>> {
     const query = {
-      userId: user._id
+      userId: user._id,
+      status: { $ne: SUBSCRIPTION_STATUS.CREATED }
     } as any;
     if (req.performerId) {
       query.performerId = req.performerId;
@@ -269,8 +273,8 @@ export class SubscriptionService {
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
-        $gt: new Date(req.fromDate),
-        $lte: new Date(req.toDate)
+        $gte: moment(req.fromDate).startOf('day').toDate(),
+        $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
     let sort = {

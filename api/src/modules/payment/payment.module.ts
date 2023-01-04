@@ -10,13 +10,14 @@ import { paymentProviders } from './providers';
 import { SettingModule } from '../settings/setting.module';
 import { MailerModule } from '../mailer/mailer.module';
 import {
-  CCBillService, PaymentService, PaymentSearchService, BitpayService, StripeService
+  CCBillService, PaymentService, PaymentSearchService,
+  StripeService, CustomerCardService
 } from './services';
 import {
   PaymentController, PaymentSearchController, CancelSubscriptionController, PaymentWebhookController,
-  StripeController
+  StripeController, PaymentCardController
 } from './controllers';
-import { TransactionMailerListener, UpdateUserBalanceListener, StripeSettingsUpdatedListener } from './listeners';
+import { TransactionMailerListener, UpdateUserBalanceListener, SettingsUpdatedListener } from './listeners';
 import { UserModule } from '../user/user.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SocketModule } from '../socket/socket.module';
@@ -38,21 +39,21 @@ import { SocketModule } from '../socket/socket.module';
     ...paymentProviders,
     PaymentService,
     CCBillService,
-    BitpayService,
     StripeService,
     PaymentSearchService,
     TransactionMailerListener,
     UpdateUserBalanceListener,
-    StripeSettingsUpdatedListener
+    SettingsUpdatedListener,
+    CustomerCardService
   ],
   controllers: [
     PaymentController, PaymentSearchController, StripeController,
-    CancelSubscriptionController, PaymentWebhookController
+    CancelSubscriptionController, PaymentWebhookController,
+    PaymentCardController
   ],
   exports: [
     ...paymentProviders,
     PaymentService,
-    StripeService,
     PaymentSearchService
   ]
 })

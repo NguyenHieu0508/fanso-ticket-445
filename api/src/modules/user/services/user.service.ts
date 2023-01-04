@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
@@ -12,8 +13,6 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { AuthService } from 'src/modules/auth/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { ChangeTokenLogService } from 'src/modules/change-token-logs/services/change-token-log.service';
-import { CHANGE_TOKEN_LOG_SOURCES } from 'src/modules/change-token-logs/constant';
 import { omit } from 'lodash';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
@@ -30,8 +29,6 @@ import { UsernameExistedException } from '../exceptions/username-existed.excepti
 @Injectable()
 export class UserService {
   constructor(
-    @Inject(forwardRef(() => ChangeTokenLogService))
-    private readonly changeTokenLogService: ChangeTokenLogService,
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
     @Inject(forwardRef(() => PerformerService))
@@ -140,8 +137,23 @@ export class UserService {
       // eslint-disable-next-line no-param-reassign
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
-    // eslint-disable-next-line no-param-reassign
-    data.username = data.username ? data.username.trim().toLowerCase() : `user${StringHelper.randomString(8, '0123456789')}`;
+    if (data.email) {
+      const countUserEmail = await this.userModel.countDocuments({
+        email: data.email.toLowerCase()
+      });
+      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
+      if (countUserEmail || countPerformerEmail) {
+        data.email = '';
+        data.verifiedEmail = false;
+      }
+    }
+    if (data.username) {
+      const countUserUsername = data.username && await this.findByUsername(data.username);
+      const countPerformerUsername = data.username && await this.performerService.checkExistedEmailorUsername({ username: data.username });
+      if (countUserUsername || countPerformerUsername) {
+        data.username = `user${StringHelper.randomString(8, '0123456789')}`;
+      }
+    }
     data.roles = [ROLE_USER];
     return this.userModel.create(data);
   }
@@ -258,15 +270,6 @@ export class UserService {
     }
     await this.userModel.updateOne({ _id: id }, data);
     const newUser = await this.userModel.findById(id);
-    const oldBalance = user.balance;
-    // logs change token
-    if (oldBalance !== newUser.balance) {
-      await this.changeTokenLogService.detail({
-        source: CHANGE_TOKEN_LOG_SOURCES.USER,
-        sourceId: newUser._id,
-        token: newUser.balance - oldBalance
-      });
-    }
     if (data.email && data.email.toLowerCase() !== user.email) {
       await this.authService.sendVerificationEmail({ _id: user._id, email: data.email.toLowerCase() });
       await this.authService.updateKey({
@@ -283,7 +286,7 @@ export class UserService {
         type: 'username'
       });
     }
-    return user;
+    return newUser;
   }
 
   public async updateVerificationStatus(userId: string | ObjectId): Promise<any> {
@@ -308,15 +311,6 @@ export class UserService {
 
   public async updateBalance(userId: string | ObjectId, tokens: number) {
     await this.userModel.updateOne({ _id: userId }, { $inc: { balance: tokens } });
-  }
-
-  public async updateStripeCustomerId(userId: | ObjectId, stripeCustomerId: string) {
-    await this.userModel.updateOne({ _id: userId }, { stripeCustomerId });
-  }
-
-  public async updateStripeCardIds(userId: | ObjectId, cardId: string, isNew = true) {
-    isNew ? await this.userModel.updateOne({ _id: userId }, { $push: { stripeCardIds: cardId } })
-      : await this.userModel.updateOne({ _id: userId }, { $pull: { stripeCardIds: cardId } });
   }
 
   public async delete(id: string) {

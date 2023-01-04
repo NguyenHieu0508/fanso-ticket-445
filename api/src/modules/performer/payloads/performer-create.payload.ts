@@ -213,12 +213,6 @@ export class PerformerCreatePayload {
   publicChatPrice: number;
 
   @ApiProperty()
-  @IsNumber()
-  @Min(1)
-  @IsOptional()
-  privateChatPrice: number;
-
-  @ApiProperty()
   @IsOptional()
   bankingInfomation?: any;
 

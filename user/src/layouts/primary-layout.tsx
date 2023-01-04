@@ -29,6 +29,11 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
     process.browser && this.handleStateChange();
   }
 
+  componentWillUnmount(): void {
+    Router.events.off('routeChangeStart', async () => this.setState({ routerChange: true }));
+    Router.events.off('routeChangeComplete', async () => this.setState({ routerChange: false }));
+  }
+
   handleStateChange() {
     Router.events.on('routeChangeStart', async () => this.setState({ routerChange: true }));
     Router.events.on('routeChangeComplete', async () => this.setState({ routerChange: false }));

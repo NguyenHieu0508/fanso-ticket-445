@@ -7,8 +7,7 @@ import {
   ValidationPipe,
   UseGuards,
   Post,
-  Body,
-  Param
+  Body
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
@@ -26,7 +25,7 @@ export class PaymentController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
     @Body() payload: SubscribePerformerPayload
@@ -39,7 +38,7 @@ export class PaymentController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseTokens(
     @CurrentUser() user: UserDto,
     @Body() payload: PurchaseTokenPayload

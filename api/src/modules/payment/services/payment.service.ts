@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-nested-ternary */
 import {
   Injectable, Inject, forwardRef, BadRequestException, HttpException, ForbiddenException
@@ -39,7 +40,6 @@ import {
   MissingConfigPaymentException
 } from '../exceptions';
 import { CCBillService } from './ccbill.service';
-import { BitpayService } from './bitpay.service';
 import { StripeService } from './stripe.service';
 import { PaymentDto } from '../dtos';
 
@@ -60,7 +60,6 @@ export class PaymentService {
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly ccbillService: CCBillService,
     private readonly stripeService: StripeService,
-    private readonly bitpayService: BitpayService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
     private readonly socketUserService: SocketUserService
@@ -155,7 +154,7 @@ export class PaymentService {
 
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto) {
     const {
-      type, performerId
+      type, performerId, cardId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
@@ -190,19 +189,20 @@ export class PaymentService {
       });
     }
     if (paymentGateway === 'stripe') {
-      if (!user.stripeCustomerId || !user.stripeCardIds.length) {
+      if (!cardId) {
         throw new HttpException('Please add a payment card', 422);
       }
-      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user);
+      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
       if (plan) {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
-        transaction.stripeInvoiceId = plan.latest_invoice as any;
+        transaction.invoiceId = plan.latest_invoice as any;
         await transaction.save();
         await this.subscriptionService.updateSubscriptionId({
           userId: transaction.sourceId,
           performerId: transaction.performerId,
-          transactionId: transaction._id
+          transactionId: transaction._id,
+          paymentGateway: 'stripe'
         }, plan.id);
       }
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
@@ -251,7 +251,7 @@ export class PaymentService {
 
   public async buyTokens(payload: PurchaseTokenPayload, user: UserDto) {
     const {
-      couponCode, currency, amount
+      couponCode, amount, cardId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const totalPrice = amount;
@@ -289,27 +289,8 @@ export class PaymentService {
         transactionId: transaction._id
       });
     }
-    if (paymentGateway === 'bitpay') {
-      const [bitpayApiToken, bitpayProductionMode] = await Promise.all([
-        this.settingService.getKeyValue(SETTING_KEYS.BITPAY_API_TOKEN),
-        this.settingService.getKeyValue(SETTING_KEYS.BITPAY_PRODUCTION_MODE)
-      ]);
-      if (!bitpayApiToken) {
-        throw new MissingConfigPaymentException();
-      }
-      const resp = await this.bitpayService.createInvoice({
-        bitpayApiToken,
-        bitpayProductionMode,
-        transaction: new PaymentDto(transaction),
-        currency
-      }) as any;
-      if (resp.data && resp.data.data && resp.data.data.url) {
-        return { paymentUrl: resp.data.data.url };
-      }
-      return { paymentUrl: `${process.env.USER_URL}/payment/cancel` };
-    }
     if (paymentGateway === 'stripe') {
-      if (!user.stripeCustomerId || !user.stripeCardIds.length) {
+      if (!cardId) {
         throw new HttpException('Please add a payment card', 422);
       }
       const data = await this.stripeService.createSingleCharge({
@@ -318,12 +299,10 @@ export class PaymentService {
           name: `Wallet - Top up $${amount}`
         },
         user,
-        stripeCardId: user.stripeCardIds[0]
+        cardId
       });
-      if (data) {
-        transaction.stripeInvoiceId = data.id || (data.invoice && data.invoice.toString());
-        await transaction.save();
-      }
+      transaction.invoiceId = data.id || (data.invoice && data.invoice.toString());
+      await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
     throw new MissingConfigPaymentException();
@@ -369,35 +348,6 @@ export class PaymentService {
       return { ok: false };
     }
     const transaction = await this.createCCbillRenewalSubscriptionPaymentTransaction(subscription, payload);
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: TRANSACTION_SUCCESS_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new PaymentDto(transaction)
-      })
-    );
-    return { ok: true };
-  }
-
-  public async bitpaySuccessWebhook(payload: Record<string, any>) {
-    const body = payload.data;
-    const { event } = payload;
-    const transactionId = body.orderId || body.posData;
-    const { status } = body;
-    if (event.name !== 'invoice_completed' || !transactionId || status !== 'complete') {
-      return { ok: false };
-    }
-    const checkForHexRegExp = new RegExp('^[0-9a-fA-F]{24}$');
-    if (!checkForHexRegExp.test(transactionId)) {
-      return { ok: false };
-    }
-    const transaction = await this.TransactionModel.findById(transactionId);
-    if (!transaction) {
-      return { ok: false };
-    }
-    transaction.status = PAYMENT_STATUS.SUCCESS;
-    transaction.paymentResponseInfo = payload;
-    await transaction.save();
     await this.queueEventService.publish(
       new QueueEvent({
         channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -516,7 +466,7 @@ export class PaymentService {
     ]);
   }
 
-  private async stripeCreateRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
+  private async createRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
     const {
       paymentGateway, sourceId, targetId, target, type, originalPrice, products, couponInfo
     } = transaction;
@@ -546,13 +496,12 @@ export class PaymentService {
     }
     const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
     if (!subscription) throw new HttpException('Subscription was not found', 404);
-    if (data?.object?.status !== 'active') {
-      subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
-      await subscription.save();
-    }
+    subscription.status = data?.object?.status !== 'active' ? SUBSCRIPTION_STATUS.DEACTIVATED : SUBSCRIPTION_STATUS.ACTIVE;
+    subscription.updatedAt = new Date();
+    await subscription.save();
     const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
     if (existedTransaction) {
-      existedTransaction.stripeInvoiceId = data?.object?.latest_invoice;
+      existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
       await existedTransaction.save();
     }
@@ -560,7 +509,7 @@ export class PaymentService {
   }
 
   public async stripePaymentWebhook(payload: Record<string, any>) {
-    const { type, data, livemode } = payload;
+    const { type, data } = payload;
     if (type === 'payment_intent.created') return { ok: true };
     const transactionId = data?.object?.metadata?.transactionId;
     const stripeInvoiceId = data?.object?.invoice || data?.object?.id;
@@ -589,13 +538,12 @@ export class PaymentService {
       case 'payment_intent.requires_action':
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
         redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
-        transaction.stripeConfirmUrl = redirectUrl;
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal
         if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          const totalP = data?.object?.amount / 100 || data?.object?.amount_received / 100 || 0;
-          const renewalTransaction = await this.stripeCreateRenewalSubscription(transaction, totalP, payload);
+          const totalP = data?.object?.amount / 100 || data?.object?.amount_received / 100 || transaction.totalPrice;
+          const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
           await this.queueEventService.publish(
             new QueueEvent({
               channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -619,7 +567,6 @@ export class PaymentService {
     }
     transaction.paymentResponseInfo = payload;
     transaction.updatedAt = new Date();
-    transaction.liveMode = livemode;
     await transaction.save();
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
     return { success: true };

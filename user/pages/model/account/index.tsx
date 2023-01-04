@@ -1,4 +1,26 @@
+<<<<<<< HEAD
 import PageTitle from '@components/common/page-title';
+=======
+import Head from 'next/head';
+import { PureComponent } from 'react';
+import { connect } from 'react-redux';
+import { Tabs, message, Layout } from 'antd';
+import {
+  IPerformer,
+  IUIConfig,
+  ICountry,
+  IBody,
+  ISettings
+} from 'src/interfaces';
+import {
+  updatePerformer,
+  updateCurrentUserAvatar,
+  updateCurrentUserCover
+} from 'src/redux/user/actions';
+import {
+  authService, performerService, utilsService
+} from '@services/index';
+>>>>>>> dev
 import {
   PerformerAccountForm, PerformerSubscriptionForm, PerformerVerificationForm
 } from '@components/performer';
@@ -26,7 +48,13 @@ interface IProps {
   updating: boolean;
   updateCurrentUserAvatar: Function;
   updateCurrentUserCover: Function;
+<<<<<<< HEAD
   utils: IUtils;
+=======
+  countries: ICountry[];
+  bodyInfo: IBody;
+  settings: ISettings;
+>>>>>>> dev
 }
 class AccountSettings extends PureComponent<IProps> {
   static authenticate = true;
@@ -96,7 +124,11 @@ class AccountSettings extends PureComponent<IProps> {
 
   render() {
     const {
+<<<<<<< HEAD
       currentUser, updating, utils
+=======
+      currentUser, updating, ui, countries, bodyInfo, settings
+>>>>>>> dev
     } = this.props;
     const { emailSending, countTime } = this.state;
     const uploadHeaders = {
@@ -136,8 +168,6 @@ class AccountSettings extends PureComponent<IProps> {
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>ID Documents</span>} key="verification">
               <PerformerVerificationForm
-                onFinish={this.submit.bind(this)}
-                updating={updating}
                 user={currentUser}
               />
             </Tabs.TabPane>
@@ -149,6 +179,7 @@ class AccountSettings extends PureComponent<IProps> {
                 onFinish={this.submit.bind(this)}
                 updating={updating}
                 user={currentUser}
+                settings={settings}
               />
             </Tabs.TabPane>
             {/* <Tabs.TabPane tab={<span>Change Password</span>} key="password">
@@ -167,7 +198,12 @@ class AccountSettings extends PureComponent<IProps> {
 const mapStates = (state: any) => ({
   currentUser: state.user.current,
   updating: state.user.updating,
+<<<<<<< HEAD
   utils: { ...state.utils }
+=======
+  ui: { ...state.ui },
+  settings: state.settings
+>>>>>>> dev
 });
 const mapDispatch = {
   updatePerformer,

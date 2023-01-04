@@ -1,25 +1,28 @@
-import { CardElement } from '@stripe/react-stripe-js';
 import {
-  message
+  CardElement, useStripe, useElements
+} from '@stripe/react-stripe-js';
+import {
+  message, Button
 } from 'antd';
-
-import style from './stripe-card-form.module.less';
 
 interface IProps {
   submit: Function;
-  submitting: boolean;
-  stripe: any;
-  elements: any;
+  submiting: boolean;
 }
 
-function CardForm(props: IProps) {
-  const {
-    submit, submitting, stripe, elements
-  } = props;
+export function StripeCardForm({
+  submit, submiting
+}: IProps) {
+  const stripe = useStripe();
+  const elements = useElements();
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!stripe || !elements || submitting) {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!stripe || !elements || submiting) {
+      return;
+    }
+
+    if (elements == null) {
       return;
     }
     const cardElement = elements.getElement(CardElement);
@@ -27,7 +30,7 @@ function CardForm(props: IProps) {
     const { error, source } = await stripe.createSource(cardElement, {
       type: 'card',
       redirect: {
-        return_url: `${window.location.origin}/user/payment-history`
+        return_url: `${window.location.href}`
       }
     });
     if (error) {
@@ -36,13 +39,21 @@ function CardForm(props: IProps) {
       message.error(error?.message || 'Invalid card information, please check then try again');
       return;
     }
-    submit(source);
+    submit({
+      ...source.card,
+      token: source.id,
+      year: source.card.exp_year.toString(),
+      month: source.card.exp_month.toString(),
+      holderName: source.card.name,
+      last4Digits: source.card.last4,
+      paymentGateway: 'stripe'
+    });
   };
 
   return (
-    <form onSubmit={(e) => handleSubmit(e)}>
-      <img src="/stripe-card.png" width="100%" alt="stripe-ico" />
-      <div className={style['stripe-card-form']}>
+    <form onSubmit={handleSubmit}>
+      <img src="/static/payment-cards.png" width="100%" alt="stripe-ico" />
+      <div className="stripe-card-form">
         <CardElement
           options={{
             hidePostalCode: true,
@@ -61,11 +72,9 @@ function CardForm(props: IProps) {
           }}
         />
       </div>
-      <button className="ant-btn primary" type="submit" disabled={!stripe || submitting} style={{ width: '100%' }}>
-        SUBMIT
-      </button>
+      <Button className="primary" htmlType="submit" disabled={submiting} block>
+        ADD CARD
+      </Button>
     </form>
   );
 }
-
-export default CardForm;

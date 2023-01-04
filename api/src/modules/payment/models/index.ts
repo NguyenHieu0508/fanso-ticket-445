@@ -1,3 +1,4 @@
 export * from './payment-transaction.model';
-export * from './stripe-connect-account-model';
-export * from './stripe-product-model';
+export * from './payment-customer.model';
+export * from './subscription-plan.model';
+export * from './payment-card.model';

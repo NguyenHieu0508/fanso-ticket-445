@@ -1,13 +1,13 @@
 import { UserAddOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
-import { SearchFilter } from '@components/common/search-filter';
-import { TableListSubscription } from '@components/subscription/user-table-list-subscription';
-import { getResponseError } from '@lib/utils';
+import { PerformerTableListSubscription } from '@components/subscription/performer-table-list-subscription';
+import { ISubscription } from 'src/interfaces';
 import { subscriptionService } from '@services/subscription.service';
+import { getResponseError } from '@lib/utils';
+import { SearchFilter } from '@components/common/search-filter';
 import { Layout, message } from 'antd';
 import { useEffect, useState } from 'react';
-import { ISubscription } from 'src/interfaces';
+import PageTitle from '@components/common/page-title';
 
 function SubscriberPage() {
   const [subscriptionList, setSubscriptionList] = useState<ISubscription[]>();
@@ -108,11 +108,11 @@ function SubscriberPage() {
           onSubmit={handleFilter}
         />
         <div className="table-responsive">
-          <TableListSubscription
+          <PerformerTableListSubscription
             dataSource={subscriptionList}
             pagination={pagination}
             loading={loading}
-            onChange={handleTabChange}
+            onChange={this.handleTabChange.bind(this)}
             rowKey="_id"
           />
         </div>

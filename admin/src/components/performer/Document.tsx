@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Form, Button, Row, Col, Image, Switch
+  Form, Button, Row, Col, Image, Switch, message
 } from 'antd';
 import { IPerformer } from 'src/interfaces';
 import { performerService, authService } from '@services/index';
@@ -12,7 +12,6 @@ const layout = {
 };
 
 interface IProps {
-  onUploaded: Function;
   performer: IPerformer;
   onFinish: Function;
   submitting: boolean;
@@ -22,7 +21,7 @@ export function PerformerDocument(props: IProps) {
   const [idVerificationUrl, setIdVerificationUrl] = useState('');
   const [documentVerificationUrl, setDocumentVerificationUrl] = useState('');
   const {
-    onUploaded, onFinish, submitting, performer
+    onFinish, submitting, performer
   } = props;
 
   useEffect(() => {
@@ -33,6 +32,7 @@ export function PerformerDocument(props: IProps) {
   const uploadHeaders = {
     authorization: authService.getToken()
   };
+
   return (
     <Form {...layout} name="form-performer" onFinish={(data) => onFinish(data)}>
       <Row>
@@ -46,7 +46,6 @@ export function PerformerDocument(props: IProps) {
               headers={uploadHeaders}
               onUploaded={(resp) => {
                 setIdVerificationUrl(resp.response.data.url);
-                onUploaded('idVerificationId', resp);
               }}
             />
             {idVerificationUrl ? (
@@ -64,7 +63,6 @@ export function PerformerDocument(props: IProps) {
               headers={uploadHeaders}
               onUploaded={(resp) => {
                 setDocumentVerificationUrl(resp.response.data.url);
-                onUploaded('documentVerificationId', resp);
               }}
             />
             {documentVerificationUrl ? (

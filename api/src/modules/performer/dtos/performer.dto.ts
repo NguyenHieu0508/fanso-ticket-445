@@ -36,8 +36,6 @@ export interface IPerformerResponse {
   monthlyPrice?: number;
   yearlyPrice?: number;
   publicChatPrice?: number;
-  groupChatPrice?: number;
-  privateChatPrice?: number;
   stats?: {
     likes?: number;
     subscribers?: number;
@@ -64,7 +62,6 @@ export interface IPerformerResponse {
   isOnline?: boolean;
   activateWelcomeVideo?: boolean;
   lastStreamingTime?: Date;
-  maxParticipantsAllowed?: number;
   live?: number;
   streamingStatus?: string;
   twitterConnected?: boolean;
@@ -72,7 +69,6 @@ export interface IPerformerResponse {
   dateOfBirth?: Date;
   bodyType?: string;
   balance?: number;
-  stripeAccount?: any;
   isFollowed?: boolean;
   commissionPercentage?: number;
 }
@@ -168,10 +164,6 @@ export class PerformerDto {
 
   publicChatPrice?: number;
 
-  groupChatPrice?: number;
-
-  privateChatPrice?: number;
-
   stats?: {
     likes?: number;
     subscribers?: number;
@@ -192,8 +184,6 @@ export class PerformerDto {
   ccbillSetting?: any;
 
   paypalSetting?: any;
-
-  stripeAccount?: any;
 
   commissionSetting?: any;
 
@@ -220,8 +210,6 @@ export class PerformerDto {
   isSubscribed?: boolean;
 
   lastStreamingTime?: Date;
-
-  maxParticipantsAllowed?: number;
 
   live?: number;
 
@@ -280,12 +268,9 @@ export class PerformerDto {
         'monthlyPrice',
         'yearlyPrice',
         'publicChatPrice',
-        'groupChatPrice',
-        'privateChatPrice',
         'stats',
         'score',
         'bankingInformation',
-        'stripeAccount',
         'ccbillSetting',
         'paypalSetting',
         'commissionSetting',
@@ -306,7 +291,6 @@ export class PerformerDto {
         'isBookMarked',
         'isSubscribed',
         'lastStreamingTime',
-        'maxParticipantsAllowed',
         'live',
         'streamingStatus',
         'dateOfBirth',
@@ -343,9 +327,6 @@ export class PerformerDto {
       monthlyPrice: this.monthlyPrice,
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
-      groupChatPrice: this.groupChatPrice,
-      privateChatPrice: this.privateChatPrice,
-      maxParticipantsAllowed: this.maxParticipantsAllowed,
       height: this.height,
       weight: this.weight,
       hair: this.hair,
@@ -382,7 +363,6 @@ export class PerformerDto {
       documentVerificationId: this.documentVerificationId,
       documentVerification: this.documentVerification,
       bankingInformation: this.bankingInformation,
-      stripeAccount: this.stripeAccount,
       welcomeVideoId: this.welcomeVideoId,
       paypalSetting: this.paypalSetting,
       createdAt: this.createdAt,
@@ -466,8 +446,6 @@ export class PerformerDto {
       monthlyPrice: this.monthlyPrice,
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
-      groupChatPrice: this.groupChatPrice,
-      privateChatPrice: this.privateChatPrice,
       stats: this.stats,
       score: this.score,
       blockCountries: this.blockCountries,

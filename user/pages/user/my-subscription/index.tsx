@@ -1,24 +1,21 @@
-import { HeartOutlined } from '@ant-design/icons';
-import { SearchFilter } from '@components/common';
-import Loader from '@components/common/base/loader';
+import { PureComponent, useState } from 'react';
+import { message, Layout } from 'antd';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
-import { TableListSubscription } from '@components/subscription/table-list-subscription';
+import { HeartOutlined } from '@ant-design/icons';
+import Head from 'next/head';
+import { UserTableListSubscription } from '@components/subscription/user-table-list-subscription';
+import { ISubscription, IUIConfig, IUser } from 'src/interfaces';
+import { subscriptionService } from '@services/index';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { getResponseError } from '@lib/utils';
-import { paymentService, subscriptionService } from '@services/index';
-import { Layout, message, Modal } from 'antd';
-import Router from 'next/router';
-import { useState, useEffect } from 'react';
 import { connect } from 'react-redux';
-import {
-  ISettings,
-  ISubscription, IUser
-} from 'src/interfaces';
+import { SearchFilter } from '@components/common';
+import PageTitle from '@components/common/page-title';
 
 interface IProps {
-  currentUser: IUser;
-  settings: ISettings;
+  user: IUser;
+  ui: IUIConfig;
+  showSubscribePerformerModal: Function;
 }
 
 function SubscriptionPage(props: IProps) {
@@ -33,8 +30,20 @@ function SubscriptionPage(props: IProps) {
   const [sort, setSort] = useState('desc')
   const [sortBy, setSortBy] = useState('updatedAt')
   const [filter, setFilter] = useState({})
-  const [openSubscriptionModal, setOpenSubscriptionModal] = useState(false)
-  const [selectedSubscription, setSelectedSubscription] = useState(null)
+
+  const handleFilter = async (data) => {
+    const { filter } = this.state;
+    await this.setState({ filter: { ...filter, ...data } });
+    this.handleTabChange({ ...data, current: 1 });
+  }
+
+  const handleTabChange = async (data) => {
+    const { pagination } = this.state;
+    await this.setState({
+      pagination: { ...pagination, current: data.current }
+    });
+    this.getData();
+  }
 
   const getData = async () => {
     try {
@@ -57,20 +66,6 @@ function SubscriptionPage(props: IProps) {
     }
   }
 
-  useEffect(() => {
-    getData();
-  }, [filter]);
-
-  const handleTabChange = async (data) => {
-    setPagination({ ...pagination, current: data.current })
-    getData();
-  }
-
-  const handleFilter = async (data) => {
-    setFilter({ ...filter, ...data });
-    handleTabChange({ ...data, current: 1 });
-  }
-
   const cancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel this subscription!')) return;
     try {
@@ -83,50 +78,19 @@ function SubscriptionPage(props: IProps) {
     }
   }
 
-  const activeSubscription = async (subscription: ISubscription) => {
-    const { currentUser } = props;
+  const activeSubscription = (subscription: ISubscription) => {
+    const { user, showSubscribePerformerModal: setShowModal } = this.props;
     const { performerInfo: performer } = subscription;
-    if (currentUser.isPerformer || !performer) return;
-    setOpenSubscriptionModal(true);
-    setSelectedSubscription(subscription);
-  }
-
-  const subscribe = async () => {
-    const { performerInfo: performer, subscriptionType } = selectedSubscription;
-    const { currentUser, settings } = props;
-    if (!currentUser._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (settings.paymentGateway === 'stripe' && !currentUser.stripeCardIds.length) {
-      message.error('Please add a payment card');
-      Router.push('/user/cards');
-      return;
-    }
-    try {
-      setSubmitting(true);
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
-        performerId: performer._id,
-        paymentGateway: settings.paymentGateway
-      });
-      if (settings.paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      } else {
-        setOpenSubscriptionModal(false);
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occurred, please try again later');
-      setSubmitting(false);
-      setOpenSubscriptionModal(false);
-    }
+    if (user.isPerformer || !performer) return;
+    setShowModal({
+      performer,
+      subscriptionType: subscription.subscriptionType
+    });
   }
 
   return (
     <Layout>
-      <PageTitle title="My Subscriptions" />
+      <PageTitle title='My Subscriptions' />
       <div className="main-container">
         <PageHeading title="My Subscriptions" icon={<HeartOutlined />} />
         <SearchFilter
@@ -134,7 +98,7 @@ function SubscriptionPage(props: IProps) {
           onSubmit={handleFilter}
         />
         <div className="table-responsive">
-          <TableListSubscription
+          <UserTableListSubscription
             dataSource={subscriptionList}
             pagination={pagination}
             loading={loading}
@@ -144,34 +108,19 @@ function SubscriptionPage(props: IProps) {
             activeSubscription={activeSubscription}
           />
         </div>
-        <Modal
-          key="subscribe_performer"
-          className="subscription-modal"
-          width={600}
-          centered
-          title={null}
-          visible={openSubscriptionModal}
-          footer={null}
-          onCancel={() => setOpenSubscriptionModal(false)}
-          destroyOnClose
-        >
-          <ConfirmSubscriptionPerformerForm
-            type={selectedSubscription?.subscriptionType || 'monthly'}
-            performer={selectedSubscription?.performerInfo}
-            submitting={submitting}
-            onFinish={subscribe}
-          />
-        </Modal>
-        {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </div>
     </Layout>
   );
 }
 
-SubscriptionPage.authenticate = true;
+  SubscriptionPage.authenticate = true;
 
-const mapState = (state: any) => ({
-  currentUser: { ...state.user.current },
-  settings: { ...state.settings }
-});
-export default connect(mapState)(SubscriptionPage);
+  const mapState = (state: any) => ({
+    user: { ...state.user.current }
+  });
+
+  const mapDispatch = {
+    showSubscribePerformerModal
+  };
+  
+  export default connect(mapState, mapDispatch)(SubscriptionPage);

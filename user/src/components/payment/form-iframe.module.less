@@ -6,3 +6,44 @@
     min-height: 80vh;
   }
 }
+
+.card-item {
+  width: 30%;
+  max-width: 320px;
+  border-radius: 5px;
+  border: 2px solid @secondary-color;
+  padding: 5px;
+  background-color: @black;
+  position: relative;
+
+  .card-info {
+    padding: 10px;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    color: @white;
+  }
+
+  .card-holder-name {
+    padding: 5px;
+    text-transform: uppercase;
+    color: @white;
+    font-weight: 600;
+  }
+
+  .remove-btn {
+    position: absolute;
+    top: -25px;
+    right: -25px;
+    color: @white;
+    background-color: @black;
+    height: 45px;
+    border: 2px solid @secondary-color;
+    border-radius: 50%;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}

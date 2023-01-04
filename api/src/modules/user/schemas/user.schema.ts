@@ -81,12 +81,6 @@ export const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
-  twitterProfile: {
-    type: mongoose.Schema.Types.Mixed
-  },
-  googleProfile: {
-    type: mongoose.Schema.Types.Mixed
-  },
   googleConnected: {
     type: Boolean,
     default: false
@@ -94,12 +88,6 @@ export const userSchema = new mongoose.Schema({
   twitterConnected: {
     type: Boolean,
     default: false
-  },
-  stripeCardIds: [{
-    type: String
-  }],
-  stripeCustomerId: {
-    type: String
   }
 });
 

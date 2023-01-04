@@ -24,9 +24,6 @@ export interface IUserResponse {
     totalSubscriptions: number;
     following: number;
   }
-  isBlocked?: boolean;
-  stripeCardIds?: string[];
-  stripeCustomerId?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -75,14 +72,6 @@ export class UserDto {
 
   isPerformer?: boolean;
 
-  isBlocked?: boolean;
-
-  stripeCardIds?: string[];
-
-  stripeCustomerId?: string;
-
-  verifiedAccount?: boolean;
-
   createdAt?: Date;
 
   updatedAt?: Date;
@@ -107,15 +96,11 @@ export class UserDto {
           'balance',
           'country',
           'verifiedEmail',
-          'verifiedAccount',
           'isOnline',
           'stats',
           'twitterConnected',
           'googleConnected',
           'isPerformer',
-          'isBlocked',
-          'stripeCardIds',
-          'stripeCustomerId',
           'createdAt',
           'updatedAt'
         ])
@@ -137,15 +122,13 @@ export class UserDto {
       stats: this.stats,
       isPerformer: false,
       country: this.country,
-      isBlocked: this.isBlocked,
-      verifiedAccount: this.verifiedAccount,
-      twitterConnected: this.twitterConnected,
-      googleConnected: this.googleConnected,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
 
     const privateInfo = {
+      twitterConnected: this.twitterConnected,
+      googleConnected: this.googleConnected,
       email: this.email,
       firstName: this.firstName,
       lastName: this.lastName,
@@ -154,9 +137,7 @@ export class UserDto {
       gender: this.gender,
       balance: this.balance,
       roles: this.roles,
-      verifiedEmail: this.verifiedEmail,
-      stripeCardIds: this.stripeCardIds,
-      stripeCustomerId: this.stripeCustomerId
+      verifiedEmail: this.verifiedEmail
     };
 
     if (isAdmin) {

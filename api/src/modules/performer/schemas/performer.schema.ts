@@ -146,21 +146,13 @@ const performerSchema = new mongoose.Schema({
   },
   monthlyPrice: {
     type: Number,
-    default: 1
+    default: 2.95
   },
   yearlyPrice: {
     type: Number,
-    default: 1
+    default: 2.95
   },
   publicChatPrice: {
-    type: Number,
-    default: 1
-  },
-  privateChatPrice: {
-    type: Number,
-    default: 1
-  },
-  groupChatPrice: {
     type: Number,
     default: 1
   },
@@ -233,10 +225,6 @@ const performerSchema = new mongoose.Schema({
     default: Date.now
   },
   lastStreamingTime: Date,
-  maxParticipantsAllowed: {
-    type: Number,
-    default: 1
-  },
   live: {
     type: Number,
     default: 0
@@ -247,15 +235,9 @@ const performerSchema = new mongoose.Schema({
     default: OFFLINE,
     index: true
   },
-  twitterProfile: {
-    type: mongoose.Schema.Types.Mixed
-  },
   twitterConnected: {
     type: Boolean,
     default: false
-  },
-  googleProfile: {
-    type: mongoose.Schema.Types.Mixed
   },
   googleConnected: {
     type: Boolean,

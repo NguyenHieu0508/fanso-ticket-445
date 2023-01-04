@@ -2,55 +2,51 @@ import { Document } from 'mongoose';
 import { ObjectId } from 'mongodb';
 
 export class UserModel extends Document {
-  name?: string;
+  name: string;
 
-  firstName?: string;
+  firstName: string;
 
-  lastName?: string;
+  lastName: string;
 
-  email?: string;
+  email: string;
 
-  phone?: string;
+  phone: string;
 
-  roles?: string[];
+  roles: string[];
 
-  avatarId?: ObjectId;
+  avatarId: ObjectId;
 
-  avatarPath?: string;
+  avatarPath: string;
 
   status: string;
 
-  balance?: number;
+  balance: number;
 
-  username?: string;
+  username: string;
 
-  country?: string;
+  country: string;
 
-  gender?: string;
+  gender: string;
 
-  isOnline?: boolean;
+  isOnline: boolean;
 
-  onlineAt?: Date;
+  onlineAt: Date;
 
-  offlineDat?: Date;
+  offlineDat: Date;
 
   createdAt: Date;
 
   updatedAt: Date;
 
-  verifiedEmail?: boolean;
+  verifiedEmail: boolean;
 
-  twitterProfile?: any;
+  twitterProfile: any;
 
-  twitterConnected?: boolean;
+  twitterConnected: boolean;
 
-  googleProfile?: any;
+  googleProfile: any;
 
-  googleConnected?: boolean;
-
-  stripeCardIds?: string[];
-
-  stripeCustomerId?: string;
+  googleConnected: boolean;
 
   stats: {
     totalSubscriptions: number;

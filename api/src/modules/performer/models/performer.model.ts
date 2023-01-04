@@ -124,27 +124,15 @@ export class PerformerModel extends Document {
 
   lastStreamingTime: Date;
 
-  maxParticipantsAllowed: number;
-
   live: number;
 
   streamingStatus: string;
 
-  twitterProfile: any;
-
   twitterConnected: boolean;
-
-  googleProfile: any;
 
   googleConnected: boolean;
 
-  privateChatPrice: number;
-
   publicChatPrice: number;
-
-  groupChatPrice: number;
-
-  roles: string[];
 
   balance: number;
 

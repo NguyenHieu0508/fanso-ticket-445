@@ -10,7 +10,9 @@ exports.COLLECTION = {
   MENU: 'menus',
   PERFORMER: 'performers',
   PERFORMER_VIDEO: 'performervideos',
-  EMAIL_TEMPLATE: 'emailtemplates'
+  EMAIL_TEMPLATE: 'emailtemplates',
+  PAYMENT: 'paymenttransactions',
+  OAUTH_SOCIALS_LOGIN: 'oauthSocialslogin'
 };
 
 exports.DB = mongoose.connection;

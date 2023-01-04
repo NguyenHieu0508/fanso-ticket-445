@@ -12,7 +12,7 @@ function PageTitle({
   title,
   ui
 }: IPageTitleProps) {
-  const itemTitle = `${truncate(title)} | ${ui.siteName}`;
+  const itemTitle = `${ui.siteName} | ${truncate(title)} `;
 
   return (
     <Head>

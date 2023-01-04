@@ -155,37 +155,37 @@ function GalleryViewPage(props: IProps) {
     }
   };
 
-  const subscribe = async (paymentGateway: string) => {
-    try {
-      const { gallery, user, settings } = props;
-      if (!user._id) {
-        message.error('Please log in!');
-        Router.push('/');
-        return;
-      }
-      if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-        message.error('Please add a payment card');
-        Router.push('/user/cards');
-        return;
-      }
-      setSubmitting(true);
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
-        performerId: gallery.performerId,
-        paymentGateway: settings.paymentGateway
-      });
-      if (paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      } else {
-        setOpenSubscriptionModal(false);
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
-      setOpenSubscriptionModal(false);
-      setSubmitting(false);
-    }
-  };
+  // const subscribe = async (paymentGateway: string) => {
+  //   try {
+  //     const { gallery, user, settings } = props;
+  //     if (!user._id) {
+  //       message.error('Please log in!');
+  //       Router.push('/');
+  //       return;
+  //     }
+  //     if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
+  //       message.error('Please add a payment card');
+  //       Router.push('/user/cards');
+  //       return;
+  //     }
+  //     setSubmitting(true);
+  //     const resp = await paymentService.subscribePerformer({
+  //       type: subscriptionType,
+  //       performerId: gallery.performerId,
+  //       paymentGateway: settings.paymentGateway
+  //     });
+  //     if (paymentGateway === 'ccbill') {
+  //       window.location.href = resp?.data?.paymentUrl;
+  //     } else {
+  //       setOpenSubscriptionModal(false);
+  //     }
+  //   } catch (e) {
+  //     const err = await e;
+  //     message.error(err?.message || 'Error occurred, please try again later');
+  //     setOpenSubscriptionModal(false);
+  //     setSubmitting(false);
+  //   }
+  // };
 
   const {
     ui,
@@ -357,7 +357,7 @@ function GalleryViewPage(props: IProps) {
           </Row>
         </div>
       </div>
-      <Modal
+      {/* <Modal
         key="subscribe_performer"
         className="subscription-modal"
         width={600}
@@ -373,7 +373,7 @@ function GalleryViewPage(props: IProps) {
           submitting={submitting}
           onFinish={(paymentGateway) => subscribe(paymentGateway)}
         />
-      </Modal>
+      </Modal> */}
       <Modal
         centered
         key="purchase_post"

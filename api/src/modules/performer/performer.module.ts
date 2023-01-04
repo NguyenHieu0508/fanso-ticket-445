@@ -16,12 +16,10 @@ import { FileModule } from '../file/file.module';
 import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
 import { ReactionModule } from '../reaction/reaction.module';
 import { MailerModule } from '../mailer/mailer.module';
-import { ChangeTokenLogModule } from '../change-token-logs/change-token-log.module';
 import { BlockModule } from '../block/block.module';
 import {
   PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener
 } from './listeners';
-import { PaymentModule } from '../payment/payment.module';
 import { FollowModule } from '../follow/follow.module';
 
 @Module({
@@ -38,9 +36,7 @@ import { FollowModule } from '../follow/follow.module';
     forwardRef(() => MailerModule),
     forwardRef(() => SettingModule),
     forwardRef(() => ReactionModule),
-    forwardRef(() => ChangeTokenLogModule),
     forwardRef(() => BlockModule),
-    forwardRef(() => PaymentModule),
     forwardRef(() => FollowModule)
   ],
   providers: [

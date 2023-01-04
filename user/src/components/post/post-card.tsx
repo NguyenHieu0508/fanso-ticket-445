@@ -5,9 +5,8 @@ import {
   VideoCameraOutlined
 } from '@ant-design/icons';
 import { CommentForm, ListComments } from '@components/comment';
-import Loader from '@components/common/base/loader';
 import { VideoPlayer } from '@components/common/video-player';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { TipPerformerForm } from '@components/performer/tip-form';
 import { ReportForm } from '@components/report/report-form';
 import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
@@ -17,8 +16,7 @@ import {
 } from '@redux/comment/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
-  feedService, paymentService, reactionService, reportService,
-  tokenTransctionService
+  feedService, reactionService, reportService, tokenTransctionService
 } from '@services/index';
 import {
   Avatar,
@@ -50,6 +48,7 @@ interface IProps {
   comment: any;
   siteName: string;
   settings: ISettings;
+  showSubscribePerformerModal: Function;
 }
 
 class FeedCard extends Component<IProps> {
@@ -67,13 +66,10 @@ class FeedCard extends Component<IProps> {
     openTipModal: false,
     openPurchaseModal: false,
     openTeaser: false,
-    submiting: false,
     polls: [],
     requesting: false,
-    openSubscriptionModal: false,
-    openReportModal: false,
-    subscriptionType: ''
-  };
+    openReportModal: false
+  }
 
   componentDidMount() {
     const { feed } = this.props;
@@ -241,38 +237,19 @@ class FeedCard extends Component<IProps> {
     handleDelete(item._id);
   };
 
-  subscribe = async () => {
-    const { feed, user, settings } = this.props;
-    const { subscriptionType } = this.state;
+  onSubscribe = (subscriptionType = 'monthly') => {
+    const { feed, user, showSubscribePerformerModal: setShowModal } = this.props;
     if (!user._id) {
       message.error('Please log in!');
       Router.push('/');
       return;
     }
     if (user.isPerformer) return;
-    if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-      message.error('Please add payment card');
-      Router.push('/user/cards');
-      return;
-    }
-    try {
-      this.setState({ submiting: true });
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType || 'monthly',
-        performerId: feed.fromSourceId,
-        paymentGateway: settings.paymentGateway
-      });
-      if (settings.paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      } else {
-        this.setState({ openSubscriptionModal: false });
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occurred, please try again later');
-      this.setState({ openSubscriptionModal: false, submiting: false });
-    }
-  };
+    setShowModal({
+      performer: feed.performer,
+      subscriptionType
+    });
+  }
 
   sendTip = async (price) => {
     const { feed, user, updateBalance: handleUpdateBalance } = this.props;
@@ -355,8 +332,8 @@ class FeedCard extends Component<IProps> {
     const totalComments = commentMapping.hasOwnProperty(feed._id) ? commentMapping[feed._id].total : 0;
     const {
       isOpenComment, isLiked, totalComment, totalLike, isHovered, isBought,
-      openTipModal, openPurchaseModal, submiting, polls, isBookMarked,
-      openTeaser, openSubscriptionModal, openReportModal, requesting, subscriptionType
+      openTipModal, openPurchaseModal, polls, isBookMarked,
+      openTeaser, openReportModal, requesting
     } = this.state;
     let canView = (!feed.isSale && feed.isSubscribed)
     || (feed.isSale && isBought)
@@ -487,7 +464,7 @@ class FeedCard extends Component<IProps> {
                     onMouseLeave={() => this.setState({ isHovered: false })}
                     disabled={user.isPerformer}
                     className="secondary"
-                    onClick={() => this.setState({ openSubscriptionModal: true })}
+                    onClick={() => this.onSubscribe(feed.performer.isFreeSubscription ? 'free' : 'monthly')}
                   >
                     Subscribe to unlock
                   </Button>
@@ -639,71 +616,6 @@ class FeedCard extends Component<IProps> {
           <ReportForm performer={performer} submitting={requesting} onFinish={this.handleReport.bind(this)} />
         </Modal>
         <Modal
-          key="subscribe_performer"
-          className="subscription-modal"
-          width={600}
-          centered
-          title={null}
-          visible={openSubscriptionModal}
-          footer={null}
-          destroyOnClose
-          onCancel={() => this.setState({ openSubscriptionModal: false, subscriptionType: '' })}
-        >
-          {!subscriptionType ? (
-            <div
-              className="subscription-btn-grp"
-            >
-              <h2 style={{ paddingTop: 25 }}>SUBSCRIBE TO UNLOCK</h2>
-              {feed?.performer?.isFreeSubscription && (
-              <Button
-                className="primary"
-                disabled={!user || !user._id || (submiting && subscriptionType === 'free')}
-                onClick={() => {
-                  this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
-                }}
-              >
-                SUBSCRIBE FOR FREE FOR
-                {' '}
-                {feed?.performer?.durationFreeSubscriptionDays || 1}
-                {' '}
-                {feed?.performer?.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
-              </Button>
-              )}
-              {feed?.performer?.monthlyPrice && (
-              <Button
-                className="primary"
-                disabled={!user || !user._id || (submiting && subscriptionType === 'monthly')}
-                onClick={() => {
-                  this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
-                }}
-              >
-                MONTHLY SUBSCRIPTION FOR $
-                {(feed?.performer?.monthlyPrice || 0).toFixed(2)}
-              </Button>
-              )}
-              {feed?.performer.yearlyPrice && (
-              <Button
-                className="secondary"
-                disabled={!user || !user._id || (submiting && subscriptionType === 'yearly')}
-                onClick={() => {
-                  this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
-                }}
-              >
-                YEARLY SUBSCRIPTON FOR $
-                {(feed?.performer?.yearlyPrice || 0).toFixed(2)}
-              </Button>
-              )}
-            </div>
-          ) : (
-            <ConfirmSubscriptionPerformerForm
-              type={subscriptionType}
-              performer={performer}
-              submitting={submiting}
-              onFinish={this.subscribe.bind(this)}
-            />
-          )}
-        </Modal>
-        <Modal
           key="teaser_video"
           title="Teaser video"
           visible={openTeaser}
@@ -729,7 +641,6 @@ class FeedCard extends Component<IProps> {
             }}
           />
         </Modal>
-        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </div>
     );
   }
@@ -747,6 +658,6 @@ const mapStates = (state: any) => {
 };
 
 const mapDispatch = {
-  getComments, moreComment, createComment, deleteComment, updateBalance
+  getComments, moreComment, createComment, deleteComment, updateBalance, showSubscribePerformerModal
 };
 export default connect(mapStates, mapDispatch)(FeedCard);

@@ -22,33 +22,7 @@ interface IProps {
   updateUserSuccess: Function;
 }
 function BankingSettings(props: IProps) {
-  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [loginUrl, setLoginUrl] = useState('');
-  const [stripeAccount, setStripeAccount] = useState(null);
-
-  const getAccount = async () => {
-    try {
-      const { user, updatePerformer: handleUpdateStripe } = props;
-      setLoading(true);
-      const [loginLink, account] = await Promise.all([
-        paymentService.loginLink(),
-        paymentService.retrieveStripeAccount()
-      ]);
-
-      setLoginUrl(loginLink.data.url);
-      setStripeAccount(account.data);
-      setLoading(false);
-      handleUpdateStripe({ ...user, stripeAccount: account.data });
-    } catch {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const { settings } = props;
-    settings.paymentGateway === 'stripe' && getAccount();
-  }, []);
 
   const handleUpdatePaypal = async (data) => {
     const { user, updateUserSuccess: onUpdateSuccess } = props;
@@ -57,11 +31,11 @@ function BankingSettings(props: IProps) {
       const payload = { key: 'paypal', value: data, performerId: user._id };
       const resp = await performerService.updatePaymentGateway(user._id, payload);
       onUpdateSuccess({ ...user, paypalSetting: resp.data });
-      setSubmitting(false);
       message.success('Paypal account was updated successfully!');
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later');
+    } finally {
       setSubmitting(false);
     }
   };
@@ -82,23 +56,8 @@ function BankingSettings(props: IProps) {
     }
   };
 
-  const connectAccount = async () => {
-    try {
-      setSubmitting(true);
-      const resp = (await paymentService.connectStripeAccount()).data;
-      if (resp.url) {
-        window.location.href = resp.url;
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const {
-    user, settings, countries
+    user, countries
   } = props;
 
   return (
@@ -107,23 +66,6 @@ function BankingSettings(props: IProps) {
       <div className="main-container">
         <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
         <Tabs>
-          {/* {settings.paymentGateway === 'stripe' && (
-            <Tabs.TabPane
-              tab={(
-                <span>
-                  <img src="/stripe-icon.jpeg" alt="stripe-icon" height="30px" />
-                </span>
-              )}
-              key="stripe"
-            >
-              <StripeConnectForm
-                stripeAccount={stripeAccount}
-                loading={loading || submitting}
-                loginUrl={loginUrl}
-                onConnectAccount={connectAccount}
-              />
-            </Tabs.TabPane>
-            )} */}
           <Tabs.TabPane
             tab={(
               <span>

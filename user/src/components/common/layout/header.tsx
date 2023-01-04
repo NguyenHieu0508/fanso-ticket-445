@@ -2,7 +2,9 @@ import {
   BankOutlined,
   BlockOutlined, BookOutlined,
   CreditCardOutlined,
-  DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined, NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined, ShoppingOutlined, StarOutlined, StopOutlined,
+  DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
+  NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined,
+  ShoppingOutlined, StarOutlined, StopOutlined,
   UserOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
@@ -10,15 +12,13 @@ import { logout } from '@redux/auth/actions';
 import { accessPrivateRequest, addPrivateRequest } from '@redux/streaming/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
-  Avatar,
-  Badge, Divider, Drawer, Layout
+  Avatar, Badge, Divider, Drawer, Layout
 } from 'antd';
 import Link from 'next/link';
 import Router, { Router as RouterEvent, withRouter } from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { Socket } from 'socket.io-client';
-import { SubscribePerformerModal } from 'src/components/subscription/subscribe-performer-modal';
 import {
   HomeIcon, LiveIcon, MessageIcon, ModelIcon, PlusIcon, TickIcon, UserIcon, WalletSvg
 } from 'src/icons';
@@ -31,7 +31,7 @@ import {
   messageService
 } from 'src/services';
 import { Event, SocketContext } from 'src/socket';
-
+import { ConfirmSubscriptionPerformerForm } from '@components/subscription/confirm-subscription';
 import style from './header.module.less';
 
 interface IProps {
@@ -80,13 +80,6 @@ class Header extends PureComponent<IProps> {
 
   handleMessage = async (event) => {
     event && this.setState({ totalNotReadMessage: event.total });
-  };
-
-  handleSubscribe = (username) => {
-    Router.push(
-      { pathname: '/streaming/details', query: { username } },
-      `/streaming/${username}`
-    );
   };
 
   async handleCountNotificationMessage() {
@@ -158,13 +151,13 @@ class Header extends PureComponent<IProps> {
                   // eslint-disable-next-line react/jsx-no-useless-fragment
                   <>
                     {user?.isPerformer && (
-                    <li className={router.pathname === '/model/my-post/create' ? style.active : ''}>
-                      <Link href="/model/my-post/create">
-                        <a>
-                          <PlusIcon />
-                        </a>
-                      </Link>
-                    </li>
+                      <li className={router.pathname === '/model/my-post/create' ? style.active : ''}>
+                        <Link href="/model/my-post/create">
+                          <a>
+                            <PlusIcon />
+                          </a>
+                        </Link>
+                      </li>
                     )}
                   </>
                 )}
@@ -273,45 +266,45 @@ class Header extends PureComponent<IProps> {
             {user.isPerformer && (
               <div className="profile-menu-item">
                 {settings?.agoraEnable && (
-                <Link href={{ pathname: '/model/live' }} as="/model/live">
-                  <div className={router.asPath === '/model/live' ? 'menu-item active' : 'menu-item'}>
-                    <LiveIcon />
-                    {' '}
-                    Go Live
-                  </div>
-                </Link>
+                  <Link href={{ pathname: '/model/live' }} as="/model/live">
+                    <div className={router.asPath === '/model/live' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
+                      <LiveIcon />
+                      {' '}
+                      Go Live
+                    </div>
+                  </Link>
                 )}
                 <Divider />
                 <Link href={{ pathname: '/[username]', query: { username: user.username || user._id } }} as={`/${user.username || user._id}`}>
-                  <div className={router.asPath === `/${user.username || user._id}` ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.asPath === `/${user.username || user._id}` ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <HomeIcon />
                     {' '}
                     My Profile
                   </div>
                 </Link>
                 <Link href="/model/account" as="/model/account">
-                  <div className={router.pathname === '/model/account' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/account' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <UserOutlined />
                     {' '}
                     Edit Profile
                   </div>
                 </Link>
                 <Link href={{ pathname: '/model/block-user' }} as="/model/block-user">
-                  <div className={router.pathname === '/model/block-user' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/block-user' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <BlockOutlined />
                     {' '}
                     Blacklist
                   </div>
                 </Link>
                 <Link href={{ pathname: '/model/block-countries' }} as="/model/block-countries">
-                  <div className={router.pathname === '/model/block-countries' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/block-countries' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <StopOutlined />
                     {' '}
                     Block Countries
                   </div>
                 </Link>
                 <Link href={{ pathname: '/model/banking' }} as="/model/banking">
-                  <div className={router.pathname === '/model/banking' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/banking' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <BankOutlined />
                     {' '}
                     Banking (to earn)
@@ -319,28 +312,28 @@ class Header extends PureComponent<IProps> {
                 </Link>
                 <Divider />
                 <Link href="/model/my-post" as="/model/my-post">
-                  <div className={router.pathname === '/model/my-post' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/my-post' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <FireOutlined />
                     {' '}
                     My Feeds
                   </div>
                 </Link>
                 <Link href="/model/my-video" as="/model/my-video">
-                  <div className={router.pathname === '/model/my-video' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/my-video' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <VideoCameraOutlined />
                     {' '}
                     My Videos
                   </div>
                 </Link>
                 <Link href="/model/my-store" as="/model/my-store">
-                  <div className={router.pathname === '/model/my-store' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/my-store' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <ShoppingOutlined />
                     {' '}
                     My Products
                   </div>
                 </Link>
                 <Link href="/model/my-gallery" as="/model/my-gallery">
-                  <div className={router.pathname === '/model/my-gallery' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/my-gallery' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <PictureOutlined />
                     {' '}
                     My Galleries
@@ -348,21 +341,21 @@ class Header extends PureComponent<IProps> {
                 </Link>
                 <Divider />
                 <Link href={{ pathname: '/model/my-order' }} as="/model/my-order">
-                  <div className={router.pathname === '/model/my-order' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/my-order' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <ShoppingCartOutlined />
                     {' '}
                     Order History
                   </div>
                 </Link>
                 <Link href="/model/earning" as="/model/earning">
-                  <div className={router.pathname === '/model/earning' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/earning' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <DollarOutlined />
                     {' '}
                     Earning History
                   </div>
                 </Link>
                 <Link href="/model/payout-request" as="/model/payout-request">
-                  <div className={router.pathname === '/model/payout-request' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/model/payout-request' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <NotificationOutlined />
                     {' '}
                     Payout Requests
@@ -379,30 +372,30 @@ class Header extends PureComponent<IProps> {
             {!user.isPerformer && (
               <div className="profile-menu-item">
                 <Link href="/user/account" as="/user/account">
-                  <div className={router.pathname === '/user/account' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/account' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <UserOutlined />
                     {' '}
                     Edit Profile
                   </div>
                 </Link>
-                {config.paymentGateway === 'stripe' && (
-                <Link href="/user/cards" as="/user/cards">
-                  <div className={router.pathname === '/user/cards' ? 'menu-item active' : 'menu-item'}>
-                    <CreditCardOutlined />
-                    {' '}
-                    Add Card
-                  </div>
-                </Link>
+                {['stripe'].includes(config.paymentGateway) && (
+                  <Link href="/user/cards" as="/user/cards">
+                    <div className={router.pathname === '/user/cards' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
+                      <CreditCardOutlined />
+                      {' '}
+                      Add Card
+                    </div>
+                  </Link>
                 )}
                 <Link href="/user/bookmarks" as="/user/bookmarks">
-                  <div className={router.pathname === '/user/bookmarks' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/bookmarks' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <BookOutlined />
                     {' '}
                     Bookmarks
                   </div>
                 </Link>
                 <Link href="/user/my-subscription" as="/user/my-subscription">
-                  <div className={router.pathname === '/user/my-subscription' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/my-subscription' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <HeartOutlined />
                     {' '}
                     Subscriptions
@@ -410,21 +403,21 @@ class Header extends PureComponent<IProps> {
                 </Link>
                 <Divider />
                 <Link href="/user/orders" as="/user/orders">
-                  <div className={router.pathname === '/user/orders' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/orders' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <ShoppingCartOutlined />
                     {' '}
                     Order History
                   </div>
                 </Link>
                 <Link href="/user/payment-history" as="/user/payment-history">
-                  <div className={router.pathname === '/user/payment-history' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/payment-history' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <HistoryOutlined />
                     {' '}
                     Payment History
                   </div>
                 </Link>
                 <Link href="/user/wallet-transaction" as="/user/wallet-transaction">
-                  <div className={router.pathname === '/user/wallet-transaction' ? 'menu-item active' : 'menu-item'}>
+                  <div className={router.pathname === '/user/wallet-transaction' ? `${style['menu-item']} ${style['active']}` : style['menu-item']}>
                     <DollarOutlined />
                     {' '}
                     Wallet Transactions
@@ -451,7 +444,7 @@ class Header extends PureComponent<IProps> {
               />
             </div> */}
           </Drawer>
-          <SubscribePerformerModal onSubscribed={this.handleSubscribe} />
+          <ConfirmSubscriptionPerformerForm />
         </div>
       </div>
     );

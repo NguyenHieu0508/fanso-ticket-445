@@ -12,6 +12,10 @@ export class SubscribePerformerPayload {
   @IsNotEmpty()
   performerId: string;
 
+  @IsString()
+  @IsOptional()
+  cardId: string;
+
   @ApiProperty()
   @IsNotEmpty()
   @IsIn(['monthly', 'yearly', 'free'])
@@ -21,9 +25,4 @@ export class SubscribePerformerPayload {
   @IsString()
   @IsOptional()
   paymentGateway: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  stripeCardId: string;
 }

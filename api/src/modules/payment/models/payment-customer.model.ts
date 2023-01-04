@@ -1,20 +1,20 @@
 import { Document } from 'mongoose';
 import { ObjectId } from 'mongodb';
 
-export class StripeProductModel extends Document {
+export class PaymentCustomerModel extends Document {
   source: string;
 
   sourceId: ObjectId;
 
+  paymentGateway: string;
+
+  isProduction: boolean;
+
+  customerId: string;
+
   name: string;
 
-  description: string;
-
-  productType: string;
-
-  stripeProductId: string;
-
-  metaData: any;
+  email: string;
 
   createdAt: Date;
 
