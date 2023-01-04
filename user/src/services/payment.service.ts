@@ -21,24 +21,16 @@ export class PaymentService extends APIRequest {
     return this.post('/stripe/accounts');
   }
 
-  getStripeCards() {
-    return this.get('/stripe/user/cards');
+  getCards(req: any) {
+    return this.get(this.buildUrl('/payment-cards', req));
   }
 
-  addStripeCard(payload) {
-    return this.post('/stripe/user/cards', payload);
+  addCard(gateway: string, payload: any) {
+    return this.post(`/${gateway}/cards`, payload);
   }
 
-  removeStripeCard(id) {
-    return this.del(`/stripe/user/cards/${id}`);
-  }
-
-  retrieveStripeAccount() {
-    return this.get('/stripe/accounts/me');
-  }
-
-  loginLink() {
-    return this.get('/stripe/accounts/me/login-link');
+  removeCard(id: string) {
+    return this.del(`/payment-cards/${id}`);
   }
 }
 

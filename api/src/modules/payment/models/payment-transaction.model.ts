@@ -2,23 +2,23 @@ import { Document } from 'mongoose';
 import { ObjectId } from 'mongodb';
 
 export class PaymentProductModel {
-  name?: string;
+  name: string;
 
-  description?: string;
+  description: string;
 
-  price?: number | string;
+  price: number;
 
-  extraInfo?: any;
+  extraInfo: any;
 
-  productType?: string;
+  productType: string;
 
-  productId?: ObjectId;
+  productId: ObjectId;
 
-  performerId?: ObjectId;
+  performerId: ObjectId;
 
-  quantity?: number;
+  quantity: number;
 
-  tokens?: number;
+  tokens: number;
 }
 
 export class PaymentTransactionModel extends Document {
@@ -47,11 +47,7 @@ export class PaymentTransactionModel extends Document {
 
   paymentResponseInfo: any;
 
-  stripeInvoiceId: string;
-
-  stripeConfirmUrl: string;
-
-  liveMode: boolean;
+  invoiceId: string;
 
   status: string;
 

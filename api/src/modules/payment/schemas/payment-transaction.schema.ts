@@ -55,17 +55,7 @@ export const PaymentTransactionSchema = new Schema({
   paymentResponseInfo: {
     type: Schema.Types.Mixed
   },
-  // latest invoice id
-  stripeInvoiceId: {
-    type: String
-  },
-  stripeConfirmUrl: {
-    type: String
-  },
-  liveMode: {
-    type: Boolean,
-    default: false
-  },
+  invoiceId: String,
   status: {
     type: String,
     index: true

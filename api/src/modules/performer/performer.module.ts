@@ -20,7 +20,6 @@ import { BlockModule } from '../block/block.module';
 import {
   PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener
 } from './listeners';
-import { PaymentModule } from '../payment/payment.module';
 import { FollowModule } from '../follow/follow.module';
 
 @Module({
@@ -38,7 +37,6 @@ import { FollowModule } from '../follow/follow.module';
     forwardRef(() => SettingModule),
     forwardRef(() => ReactionModule),
     forwardRef(() => BlockModule),
-    forwardRef(() => PaymentModule),
     forwardRef(() => FollowModule)
   ],
   providers: [

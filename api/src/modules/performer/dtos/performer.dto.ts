@@ -72,7 +72,6 @@ export interface IPerformerResponse {
   dateOfBirth?: Date;
   bodyType?: string;
   balance?: number;
-  stripeAccount?: any;
   isFollowed?: boolean;
   commissionPercentage?: number;
 }
@@ -193,8 +192,6 @@ export class PerformerDto {
 
   paypalSetting?: any;
 
-  stripeAccount?: any;
-
   commissionSetting?: any;
 
   blockCountries?: any;
@@ -285,7 +282,6 @@ export class PerformerDto {
         'stats',
         'score',
         'bankingInformation',
-        'stripeAccount',
         'ccbillSetting',
         'paypalSetting',
         'commissionSetting',
@@ -382,7 +378,6 @@ export class PerformerDto {
       documentVerificationId: this.documentVerificationId,
       documentVerification: this.documentVerification,
       bankingInformation: this.bankingInformation,
-      stripeAccount: this.stripeAccount,
       welcomeVideoId: this.welcomeVideoId,
       paypalSetting: this.paypalSetting,
       createdAt: this.createdAt,

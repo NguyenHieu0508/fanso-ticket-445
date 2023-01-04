@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-nested-ternary */
 import {
   Injectable, Inject, forwardRef, BadRequestException, HttpException, ForbiddenException
@@ -39,9 +40,9 @@ import {
   MissingConfigPaymentException
 } from '../exceptions';
 import { CCBillService } from './ccbill.service';
-import { BitpayService } from './bitpay.service';
 import { StripeService } from './stripe.service';
 import { PaymentDto } from '../dtos';
+import { IuguService } from './iugu.service';
 
 const ccbillCancelUrl = 'https://datalink.ccbill.com/utils/subscriptionManagement.cgi';
 
@@ -60,7 +61,7 @@ export class PaymentService {
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly ccbillService: CCBillService,
     private readonly stripeService: StripeService,
-    private readonly bitpayService: BitpayService,
+    private readonly iuguService: IuguService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
     private readonly socketUserService: SocketUserService
@@ -155,7 +156,7 @@ export class PaymentService {
 
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto) {
     const {
-      type, performerId
+      type, performerId, cardId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
@@ -190,14 +191,14 @@ export class PaymentService {
       });
     }
     if (paymentGateway === 'stripe') {
-      if (!user.stripeCustomerId || !user.stripeCardIds.length) {
+      if (!cardId) {
         throw new HttpException('Please add a payment card', 422);
       }
-      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user);
+      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
       if (plan) {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
-        transaction.stripeInvoiceId = plan.latest_invoice as any;
+        transaction.invoiceId = plan.latest_invoice as any;
         await transaction.save();
         await this.subscriptionService.updateSubscriptionId({
           userId: transaction.sourceId,
@@ -219,6 +220,39 @@ export class PaymentService {
           'payment_status_callback',
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
         );
+      }
+      return new PaymentDto(transaction).toResponse();
+    }
+    if (paymentGateway === 'iugu') {
+      if (!cardId) {
+        throw new HttpException('Please add a payment card', 422);
+      }
+      if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: TRANSACTION_SUCCESS_CHANNEL,
+            eventName: EVENT.CREATED,
+            data: new PaymentDto(transaction)
+          })
+        );
+        await this.socketUserService.emitToUsers(
+          transaction.sourceId,
+          'payment_status_callback',
+          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
+        );
+        return transaction;
+      }
+      const subscription = await this.iuguService.createSubscription(transaction, performer, user, cardId);
+      if (subscription) {
+        transaction.paymentResponseInfo = subscription;
+        transaction.invoiceId = subscription.id as any;
+        await transaction.save();
+        await this.subscriptionService.updateSubscriptionId({
+          userId: transaction.sourceId,
+          performerId: transaction.performerId,
+          transactionId: transaction._id,
+          paymentGateway: 'iugu'
+        }, subscription.id);
       }
       return new PaymentDto(transaction).toResponse();
     }
@@ -252,7 +286,7 @@ export class PaymentService {
 
   public async buyTokens(payload: PurchaseTokenPayload, user: UserDto) {
     const {
-      couponCode, currency, amount
+      couponCode, amount, cardId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const totalPrice = amount;
@@ -290,27 +324,8 @@ export class PaymentService {
         transactionId: transaction._id
       });
     }
-    if (paymentGateway === 'bitpay') {
-      const [bitpayApiToken, bitpayProductionMode] = await Promise.all([
-        this.settingService.getKeyValue(SETTING_KEYS.BITPAY_API_TOKEN),
-        this.settingService.getKeyValue(SETTING_KEYS.BITPAY_PRODUCTION_MODE)
-      ]);
-      if (!bitpayApiToken) {
-        throw new MissingConfigPaymentException();
-      }
-      const resp = await this.bitpayService.createInvoice({
-        bitpayApiToken,
-        bitpayProductionMode,
-        transaction: new PaymentDto(transaction),
-        currency
-      }) as any;
-      if (resp.data && resp.data.data && resp.data.data.url) {
-        return { paymentUrl: resp.data.data.url };
-      }
-      return { paymentUrl: `${process.env.USER_URL}/payment/cancel` };
-    }
     if (paymentGateway === 'stripe') {
-      if (!user.stripeCustomerId || !user.stripeCardIds.length) {
+      if (!cardId) {
         throw new HttpException('Please add a payment card', 422);
       }
       const data = await this.stripeService.createSingleCharge({
@@ -319,12 +334,25 @@ export class PaymentService {
           name: `Wallet - Top up $${amount}`
         },
         user,
-        stripeCardId: user.stripeCardIds[0]
+        cardId
       });
-      if (data) {
-        transaction.stripeInvoiceId = data.id || (data.invoice && data.invoice.toString());
-        await transaction.save();
+      transaction.invoiceId = data.id || (data.invoice && data.invoice.toString());
+      await transaction.save();
+      return new PaymentDto(transaction).toResponse();
+    }
+    if (paymentGateway === 'iugu') {
+      if (!cardId) {
+        throw new HttpException('Please add a payment card', 422);
       }
+      const data = await this.iuguService.singleCharge({
+        user,
+        transaction: new PaymentDto(transaction),
+        cardId
+      });
+      transaction.paymentResponseInfo = data;
+      transaction.invoiceId = data.invoice_id;
+      await transaction.save();
+
       return new PaymentDto(transaction).toResponse();
     }
     throw new MissingConfigPaymentException();
@@ -517,7 +545,7 @@ export class PaymentService {
     ]);
   }
 
-  private async stripeCreateRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
+  private async createRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
     const {
       paymentGateway, sourceId, targetId, target, type, originalPrice, products, couponInfo
     } = transaction;
@@ -547,13 +575,12 @@ export class PaymentService {
     }
     const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
     if (!subscription) throw new HttpException('Subscription was not found', 404);
-    if (data?.object?.status !== 'active') {
-      subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
-      await subscription.save();
-    }
+    subscription.status = data?.object?.status !== 'active' ? SUBSCRIPTION_STATUS.DEACTIVATED : SUBSCRIPTION_STATUS.ACTIVE;
+    subscription.updatedAt = new Date();
+    await subscription.save();
     const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
     if (existedTransaction) {
-      existedTransaction.stripeInvoiceId = data?.object?.latest_invoice;
+      existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
       await existedTransaction.save();
     }
@@ -561,7 +588,7 @@ export class PaymentService {
   }
 
   public async stripePaymentWebhook(payload: Record<string, any>) {
-    const { type, data, livemode } = payload;
+    const { type, data } = payload;
     if (type === 'payment_intent.created') return { ok: true };
     const transactionId = data?.object?.metadata?.transactionId;
     const stripeInvoiceId = data?.object?.invoice || data?.object?.id;
@@ -590,13 +617,12 @@ export class PaymentService {
       case 'payment_intent.requires_action':
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
         redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
-        transaction.stripeConfirmUrl = redirectUrl;
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal
         if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          const totalP = data?.object?.amount / 100 || data?.object?.amount_received / 100 || 0;
-          const renewalTransaction = await this.stripeCreateRenewalSubscription(transaction, totalP, payload);
+          const totalP = data?.object?.amount / 100 || data?.object?.amount_received / 100 || transaction.totalPrice;
+          const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
           await this.queueEventService.publish(
             new QueueEvent({
               channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -620,7 +646,6 @@ export class PaymentService {
     }
     transaction.paymentResponseInfo = payload;
     transaction.updatedAt = new Date();
-    transaction.liveMode = livemode;
     await transaction.save();
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
     return { success: true };
@@ -644,6 +669,122 @@ export class PaymentService {
       return { success: true };
     }
     await this.stripeService.deleteSubscriptionPlan(subscription);
+    subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
+    subscription.updatedAt = new Date();
+    await subscription.save();
+    await Promise.all([
+      this.performerService.updateSubscriptionStat(subscription.performerId, -1),
+      this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
+    ]);
+    return { success: true };
+  }
+
+  public async iuguPaymentWebhook(payload: Record<string, any>) {
+    const {
+      id, order_id, status, paid_cents, subscription_id, source
+    } = payload;
+    const transactionId = order_id;
+    const invoiceId = source === 'subscription' ? subscription_id : id;
+    if (!transactionId && !invoiceId) {
+      throw new HttpException('Missing invoiceId or transactionId', 404);
+    }
+    let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
+    if (!transaction) {
+      transaction = invoiceId && await this.TransactionModel.findOne({ invoiceId });
+    }
+    if (!transaction) throw new HttpException('Transaction was not found', 404);
+    let redirectUrl = `/payment/cancel?transactionId=${transaction._id.toString().slice(16, 24)}`;
+    switch (status) {
+      case 'pending':
+        transaction.status = PAYMENT_STATUS.PROCESSING;
+        redirectUrl = '';
+        break;
+      case 'canceled':
+        transaction.status = PAYMENT_STATUS.CANCELED;
+        break;
+      case 'expired':
+        transaction.status = PAYMENT_STATUS.FAIL;
+        break;
+      case 'authorized':
+        transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
+        break;
+      case 'refunded':
+        // TODO revert subscription?
+        transaction.status = PAYMENT_STATUS.REFUNDED;
+        break;
+      case 'paid':
+        // create new record for renewal
+        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
+          const totalP = paid_cents / 100 || transaction.totalPrice;
+          const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
+          await this.queueEventService.publish(
+            new QueueEvent({
+              channel: TRANSACTION_SUCCESS_CHANNEL,
+              eventName: EVENT.CREATED,
+              data: new PaymentDto(renewalTransaction)
+            })
+          );
+          return { success: true };
+        }
+        transaction.status = PAYMENT_STATUS.SUCCESS;
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: TRANSACTION_SUCCESS_CHANNEL,
+            eventName: EVENT.CREATED,
+            data: new PaymentDto(transaction)
+          })
+        );
+        redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
+        break;
+      default: break;
+    }
+    transaction.paymentResponseInfo = payload;
+    transaction.updatedAt = new Date();
+    await transaction.save();
+    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
+    return { success: true };
+  }
+
+  public async iuguSubscriptionWebhook(payload: Record<string, any>) {
+    // const { data } = payload;
+    // const subscriptionId = data?.object?.id;
+    // const transactionId = data?.object?.metadata?.transactionId;
+    // if (!subscriptionId && !transactionId) {
+    //   throw new HttpException('Missing subscriptionId or transactionId', 404);
+    // }
+    // const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
+    // if (!subscription) throw new HttpException('Subscription was not found', 404);
+    // if (data?.object?.status !== 'active') {
+    //   subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
+    //   await subscription.save();
+    // }
+    // const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
+    // if (existedTransaction) {
+    //   existedTransaction.invoiceId = data?.object?.latest_invoice;
+    //   existedTransaction.updatedAt = new Date();
+    //   await existedTransaction.save();
+    // }
+    return { success: true };
+  }
+
+  public async iuguCancelSubscription(id: any, user: UserDto) {
+    const subscription = await this.subscriptionService.findById(id);
+    if (!subscription) {
+      throw new EntityNotFoundException();
+    }
+    if (!user.roles.includes('admin') && `${subscription.userId}` !== `${user._id}`) {
+      throw new ForbiddenException();
+    }
+    if (!subscription.subscriptionId) {
+      subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
+      await subscription.save();
+      await Promise.all([
+        this.performerService.updateSubscriptionStat(subscription.performerId, -1),
+        this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
+      ]);
+      return { success: true };
+    }
+    await this.iuguService.cancelSubscription(subscription);
     subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
     subscription.updatedAt = new Date();
     await subscription.save();

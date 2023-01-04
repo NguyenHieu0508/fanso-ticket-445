@@ -1,12 +1,12 @@
 import Head from 'next/head';
 import {
-  Layout, message, InputNumber, Form, Input, Button, Alert
+  Layout, message, InputNumber, Form, Input, Button, Alert, FormInstance
 } from 'antd';
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
 import { WalletSvg } from 'src/icons';
-import { PureComponent } from 'react';
+import { createRef, PureComponent } from 'react';
 import { paymentService } from '@services/index';
 import {
   IUIConfig, IUser, ISettings
@@ -15,6 +15,7 @@ import { connect } from 'react-redux';
 import Router from 'next/router';
 import Loader from '@components/common/base/loader';
 import './index.less';
+import { CardSelector } from '@components/payment';
 
 interface IProps {
   ui: IUIConfig;
@@ -30,6 +31,8 @@ const layout = {
 class TokenPackages extends PureComponent<IProps> {
   static authenticate = true;
 
+  formRef = createRef() as any;
+
   state = {
     submiting: false,
     couponCode: '',
@@ -37,8 +40,8 @@ class TokenPackages extends PureComponent<IProps> {
     amount: 10
   };
 
-  addFund = async ({ amount }) => {
-    const { user, settings } = this.props;
+  addFund = async ({ amount, cardId }) => {
+    const { settings } = this.props;
     const {
       couponCode, coupon
     } = this.state;
@@ -46,15 +49,16 @@ class TokenPackages extends PureComponent<IProps> {
       message.error('Minimum amount must be $2.95 and maximum amount must be 300');
       return;
     }
-    if (settings.paymentGateway === 'stripe' && !user?.stripeCardIds?.length) {
-      message.error('Please add a payment card to complete your purchase');
+    if (['stripe', 'iugu'].includes(settings.paymentGateway) && !cardId) {
+      message.error('Please add a payment card');
       Router.push('/user/cards');
       return;
     }
     try {
-      this.setState({ submiting: true });
+      // this.setState({ submiting: true });
       const resp = await paymentService.addFunds({
         paymentGateway: settings.paymentGateway,
+        cardId,
         amount,
         couponCode: coupon ? couponCode : ''
       });
@@ -81,8 +85,13 @@ class TokenPackages extends PureComponent<IProps> {
     }
   }
 
+  setCardId = (cardId: string) => {
+    const instance = this.formRef.current as FormInstance;
+    instance.setFieldsValue({ cardId });
+  }
+
   render() {
-    const { ui, user } = this.props;
+    const { ui, user, settings } = this.props;
     const {
       submiting, couponCode, coupon, amount
     } = this.state;
@@ -104,6 +113,7 @@ class TokenPackages extends PureComponent<IProps> {
             </span>
           </div>
           <div className="purchase-form">
+            <Alert type="warning" style={{ width: '100%' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
             <div className="current-balance">
               <WalletSvg />
               <div className="balance">
@@ -114,14 +124,14 @@ class TokenPackages extends PureComponent<IProps> {
                 </span>
               </div>
             </div>
-            <Alert type="warning" style={{ width: '100%' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
             <Form
+              ref={this.formRef}
               onFinish={this.addFund}
-              onFinishFailed={() => message.error('Please complete the required fields')}
               name="form-upload"
               scrollToFirstError
               initialValues={{
-                amount: 10
+                amount: 10,
+                cardId: ''
               }}
               {...layout}
             >
@@ -130,7 +140,14 @@ class TokenPackages extends PureComponent<IProps> {
                 label="Enter Amount"
                 rules={[{ required: true, message: 'Amount is required!' }]}
               >
-                <InputNumber onChange={(val) => this.setState({ amount: val })} style={{ width: '100%' }} min={2.95} max={300} />
+                <InputNumber onChange={(val) => this.setState({ amount: val })} style={{ width: '100%' }} min={settings.paymentGateway === 'ccbill' && 2.95} max={settings.paymentGateway === 'ccbill' && 300} />
+              </Form.Item>
+              <Form.Item
+                name="cardId"
+                label="Payment card"
+                rules={[{ required: true, message: 'Please choose your payment card' }]}
+              >
+                <CardSelector onSelect={this.setCardId} />
               </Form.Item>
               <Form.Item help={coupon && (
               <small style={{ color: 'red' }}>

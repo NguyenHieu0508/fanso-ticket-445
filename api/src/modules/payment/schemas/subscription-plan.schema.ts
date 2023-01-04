@@ -1,29 +1,22 @@
 import { Schema } from 'mongoose';
 
-export const StripeProductSchema = new Schema({
-  // model, etc...
-  source: {
+export const SubscriptionPlanSchema = new Schema({
+  performerId: {
+    type: Schema.Types.ObjectId
+  },
+  paymentGateway: {
     type: String,
-    index: true
+    default: 'stripe'
   },
-  sourceId: {
-    type: Schema.Types.ObjectId,
-    index: true
-  },
-  name: {
-    type: String
-  },
-  description: {
-    type: String
-  },
-  productType: {
+  subscriptionType: {
     type: String,
     enum: ['free_subscription', 'monthly_subscription', 'yearly_subscription']
   },
-  stripeProductId: {
-    type: String
+  price: {
+    type: Number,
+    default: 0
   },
-  stripePriceId: {
+  planId: {
     type: String
   },
   metaData: {

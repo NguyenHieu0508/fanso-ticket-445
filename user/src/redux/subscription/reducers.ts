@@ -5,27 +5,29 @@ import { showSubscribePerformerModal, hideSubscribePerformerModal } from './acti
 
 const initialState = {
   showModal: false,
-  subscribingPerformerId: null
+  performer: null,
+  subscriptionType: 'monthy'
 };
 
 const reducers = [
   {
     on: showSubscribePerformerModal,
     reducer(state: any, action: IReduxAction<any>) {
+      const { performer, subscriptionType } = action.payload;
       return {
-        ...state,
         showModal: true,
-        subscribingPerformerId: action.payload
+        performer,
+        subscriptionType
       };
     }
   },
   {
     on: hideSubscribePerformerModal,
-    reducer(state: any) {
+    reducer() {
       return {
-        ...state,
         showModal: false,
-        subscribingPerformerId: null
+        performerId: null,
+        subscriptionType: 'monthly'
       };
     }
   }

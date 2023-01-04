@@ -1,6 +1,8 @@
 export interface IUser {
   _id: string;
   avatar: string;
+  firstName: string;
+  lastName: string;
   name: string;
   email: string;
   username: string;
@@ -15,8 +17,5 @@ export interface IUser {
   dateOfBirth: Date;
   verifiedDocument: boolean;
   balance: number;
-  stripeCardIds: string[];
-  stripeCustomerId: string;
   stats: any;
-  stripeAccount: any;
 }

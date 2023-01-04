@@ -21,4 +21,6 @@ export interface ISettings {
   metaDescription: string;
   agoraEnable: boolean;
   paymentGateway: string;
+  iuguProductionMode: boolean;
+  iuguAccountId: string;
 }

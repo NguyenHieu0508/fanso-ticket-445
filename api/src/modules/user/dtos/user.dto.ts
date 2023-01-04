@@ -25,8 +25,6 @@ export interface IUserResponse {
     following: number;
   }
   isBlocked?: boolean;
-  stripeCardIds?: string[];
-  stripeCustomerId?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -77,10 +75,6 @@ export class UserDto {
 
   isBlocked?: boolean;
 
-  stripeCardIds?: string[];
-
-  stripeCustomerId?: string;
-
   verifiedAccount?: boolean;
 
   createdAt?: Date;
@@ -114,8 +108,6 @@ export class UserDto {
           'googleConnected',
           'isPerformer',
           'isBlocked',
-          'stripeCardIds',
-          'stripeCustomerId',
           'createdAt',
           'updatedAt'
         ])
@@ -154,9 +146,7 @@ export class UserDto {
       gender: this.gender,
       balance: this.balance,
       roles: this.roles,
-      verifiedEmail: this.verifiedEmail,
-      stripeCardIds: this.stripeCardIds,
-      stripeCustomerId: this.stripeCustomerId
+      verifiedEmail: this.verifiedEmail
     };
 
     if (isAdmin) {

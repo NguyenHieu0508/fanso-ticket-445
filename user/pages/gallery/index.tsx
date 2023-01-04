@@ -9,21 +9,20 @@ import { TickIcon } from 'src/icons';
 import { connect } from 'react-redux';
 import Head from 'next/head';
 import {
-  galleryService, paymentService, photoService, tokenTransctionService, reactionService
+  galleryService, photoService, tokenTransctionService, reactionService
 } from '@services/index';
 import { getRelatedGalleries } from '@redux/gallery/actions';
 import { updateBalance } from '@redux/user/actions';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import {
   IGallery, IUser, IUIConfig, ISettings
 } from 'src/interfaces';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
 import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
 import GalleryCard from '@components/gallery/gallery-card';
 import Router from 'next/router';
 import Link from 'next/link';
 import Error from 'next/error';
 import { shortenLargeNumber, formatDate } from '@lib/index';
-import Loader from '@components/common/base/loader';
 import PageHeading from '@components/common/page-heading';
 import PhotoPreviewList from '@components/photo/photo-preview-list';
 import './index.less';
@@ -37,6 +36,7 @@ interface IProps {
   updateBalance: Function;
   relatedGalleries: any;
   settings: ISettings;
+  showSubscribePerformerModal: Function;
 }
 
 class GalleryViewPage extends PureComponent<IProps> {
@@ -67,11 +67,8 @@ class GalleryViewPage extends PureComponent<IProps> {
     photos: [],
     isBought: false,
     isBookmarked: false,
-    submiting: false,
     requesting: false,
-    openPurchaseModal: false,
-    openSubscriptionModal: false,
-    subscriptionType: 'monthly'
+    openPurchaseModal: false
   };
 
   componentDidMount() {
@@ -163,7 +160,7 @@ class GalleryViewPage extends PureComponent<IProps> {
     }
     try {
       await this.setState({ requesting: true });
-      await (await tokenTransctionService.purchaseGallery(gallery._id, { })).data;
+      await (await tokenTransctionService.purchaseGallery(gallery._id, {})).data;
       message.success('Gallery is unlocked!');
       handleUpdateBalance({ token: -gallery.price });
       this.setState({ isBought: true, openPurchaseModal: false, requesting: false });
@@ -174,36 +171,13 @@ class GalleryViewPage extends PureComponent<IProps> {
     }
   }
 
-  async subscribe(paymentGateway: string) {
-    try {
-      const { gallery, user, settings } = this.props;
-      const { subscriptionType } = this.state;
-      if (!user._id) {
-        message.error('Please log in!');
-        Router.push('/');
-        return;
-      }
-      if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-        message.error('Please add a payment card');
-        Router.push('/user/cards');
-        return;
-      }
-      this.setState({ submiting: true });
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
-        performerId: gallery.performerId,
-        paymentGateway: settings.paymentGateway
-      });
-      if (paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      } else {
-        this.setState({ openSubscriptionModal: false });
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
-      this.setState({ openSubscriptionModal: false, submiting: false });
-    }
+  openSubscriptionModal(subscriptionType = 'monthly') {
+    const { showSubscribePerformerModal: setOpenSubscriptionModal, gallery, user } = this.props;
+    if (!user._id || user.isPerformer) return;
+    setOpenSubscriptionModal({
+      subscriptionType,
+      performer: gallery.performer
+    });
   }
 
   render() {
@@ -223,8 +197,8 @@ class GalleryViewPage extends PureComponent<IProps> {
       return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Galley was not found'} />;
     }
     const {
-      fetching, photos, total, isBought, submiting, requesting, openPurchaseModal, openSubscriptionModal,
-      isBookmarked, subscriptionType
+      fetching, photos, total, isBought, requesting, openPurchaseModal,
+      isBookmarked
     } = this.state;
     const canview = (gallery?.isSale && isBought) || (!gallery?.isSale && gallery?.isSubscribed);
     const thumbUrl = gallery?.coverPhoto?.url || ui?.logo;
@@ -278,66 +252,60 @@ class GalleryViewPage extends PureComponent<IProps> {
             {fetching && <div className="text-center"><Spin /></div>}
             {!fetching && total > photos.length && <div className="text-center" style={{ margin: 10 }}><Button type="link" onClick={this.getMorePhotos.bind(this)}>More photos ...</Button></div>}
             {!canview && (
-            <div className="text-center" style={{ margin: '20px 0' }}>
-              {gallery?.isSale && !isBought && (
-              <Button disabled={!user || !user._id || requesting} className="primary" onClick={() => this.setState({ openPurchaseModal: true })}>
-                PAY&nbsp;
-                $
-                {(gallery?.price || 0).toFixed(2)}
-                {' '}
-                TO UNLOCK
-              </Button>
-              )}
-              {!gallery?.isSale && !gallery?.isSubscribed && (
-              <div
-                style={{ padding: '25px 5px' }}
-                className="subscription"
-              >
-                <h3>Subscribe to view full content</h3>
-                  {gallery?.performer?.isFreeSubscription && (
-                  <Button
-                    className="primary"
-                    style={{ marginRight: '15px' }}
-                    disabled={!user || !user._id || (submiting && subscriptionType === 'free')}
-                    onClick={() => {
-                      this.setState({ openSubscriptionModal: true, subscriptionType: 'free' });
-                    }}
-                  >
-                    SUBSCRIBE FOR FREE
+              <div className="text-center" style={{ margin: '20px 0' }}>
+                {gallery?.isSale && !isBought && (
+                  <Button disabled={!user || !user._id || requesting} className="primary" onClick={() => this.setState({ openPurchaseModal: true })}>
+                    PAY&nbsp;
+                    $
+                    {(gallery?.price || 0).toFixed(2)}
                     {' '}
-                    {gallery?.performer?.durationFreeSubscriptionDays || 1}
-                    {' '}
-                    {gallery?.performer?.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
+                    TO UNLOCK
                   </Button>
-                  )}
-                  {gallery?.performer?.monthlyPrice && (
-                  <Button
-                    className="primary"
-                    style={{ marginRight: '15px' }}
-                    disabled={!user || !user._id || (submiting && subscriptionType === 'monthly')}
-                    onClick={() => {
-                      this.setState({ openSubscriptionModal: true, subscriptionType: 'monthly' });
-                    }}
+                )}
+                {!gallery?.isSale && !gallery?.isSubscribed && (
+                  <div
+                    style={{ padding: '25px 5px' }}
+                    className="subscription"
                   >
-                    MONTHLY SUBSCRIPTION FOR $
-                    {(gallery?.performer?.monthlyPrice || 0).toFixed(2)}
-                  </Button>
-                  )}
-                  {gallery?.performer.yearlyPrice && (
-                  <Button
-                    className="secondary"
-                    disabled={!user || !user._id || (submiting && subscriptionType === 'yearly')}
-                    onClick={() => {
-                      this.setState({ openSubscriptionModal: true, subscriptionType: 'yearly' });
-                    }}
-                  >
-                    YEARLY SUBSCRIPTON FOR $
-                    {(gallery?.performer?.yearlyPrice || 0).toFixed(2)}
-                  </Button>
-                  )}
+                    <h3>Subscribe to view full content</h3>
+                    {gallery?.performer?.isFreeSubscription && (
+                      <Button
+                        className="primary"
+                        style={{ marginRight: '15px' }}
+                        disabled={!user._id}
+                        onClick={() => this.openSubscriptionModal('free')}
+                      >
+                        SUBSCRIBE FOR FREE
+                        {' '}
+                        {gallery?.performer?.durationFreeSubscriptionDays || 1}
+                        {' '}
+                        {gallery?.performer?.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
+                      </Button>
+                    )}
+                    {gallery?.performer?.monthlyPrice && (
+                      <Button
+                        className="primary"
+                        style={{ marginRight: '15px' }}
+                        disabled={!user._id}
+                        onClick={() => this.openSubscriptionModal('monthly')}
+                      >
+                        MONTHLY SUBSCRIPTION FOR $
+                        {(gallery?.performer?.monthlyPrice || 0).toFixed(2)}
+                      </Button>
+                    )}
+                    {gallery?.performer.yearlyPrice && (
+                      <Button
+                        className="secondary"
+                        disabled={!user._id}
+                        onClick={() => this.openSubscriptionModal('yearly')}
+                      >
+                        YEARLY SUBSCRIPTON FOR $
+                        {(gallery?.performer?.yearlyPrice || 0).toFixed(2)}
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
-              )}
-            </div>
             )}
           </div>
         </div>
@@ -399,31 +367,14 @@ class GalleryViewPage extends PureComponent<IProps> {
             {!relatedGalleries.requesting && !relatedGalleries.items.length && <p>No gallery was found</p>}
             <Row>
               {!relatedGalleries.requesting && relatedGalleries.items.length > 0
-                  && relatedGalleries.items.map((item: IGallery) => (
-                    <Col xs={12} sm={12} md={6} lg={6} key={item._id}>
-                      <GalleryCard gallery={item} />
-                    </Col>
-                  ))}
+                && relatedGalleries.items.map((item: IGallery) => (
+                  <Col xs={12} sm={12} md={6} lg={6} key={item._id}>
+                    <GalleryCard gallery={item} />
+                  </Col>
+                ))}
             </Row>
           </div>
         </div>
-        <Modal
-          key="subscribe_performer"
-          className="subscription-modal"
-          width={600}
-          centered
-          title={null}
-          visible={openSubscriptionModal}
-          footer={null}
-          onCancel={() => this.setState({ openSubscriptionModal: false })}
-        >
-          <ConfirmSubscriptionPerformerForm
-            type={subscriptionType || 'monthly'}
-            performer={gallery?.performer}
-            submiting={submiting}
-            onFinish={this.subscribe.bind(this)}
-          />
-        </Modal>
         <Modal
           centered
           key="purchase_post"
@@ -434,7 +385,6 @@ class GalleryViewPage extends PureComponent<IProps> {
         >
           <PurchaseGalleryForm gallery={gallery} submiting={requesting} onFinish={this.purchaseGallery.bind(this)} />
         </Modal>
-        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </Layout>
     );
   }
@@ -449,6 +399,7 @@ const mapStates = (state: any) => ({
 
 const mapDispatch = {
   getRelatedGalleries,
-  updateBalance
+  updateBalance,
+  showSubscribePerformerModal
 };
 export default connect(mapStates, mapDispatch)(GalleryViewPage);

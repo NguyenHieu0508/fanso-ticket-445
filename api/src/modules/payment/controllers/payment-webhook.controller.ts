@@ -16,7 +16,7 @@ import { PaymentService } from '../services/payment.service';
 export class PaymentWebhookController {
   constructor(
     private readonly paymentService: PaymentService
-  ) {}
+  ) { }
 
   @Post('/ccbill/callhook')
   @HttpCode(HttpStatus.OK)
@@ -78,6 +78,27 @@ export class PaymentWebhookController {
     @Body() payload: Record<string, any>
   ): Promise<DataResponse<any>> {
     const info = await this.paymentService.bitpaySuccessWebhook(payload);
+    return DataResponse.ok(info);
+  }
+
+  @Post('/iugu/callhook')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async iuguPaymentCallhook(
+    @Body() payload: Record<string, any>
+  ): Promise<DataResponse<any>> {
+    const { event, data } = payload;
+    // event type
+    if (['invoice.status_changed'].includes(event)) {
+      return DataResponse.ok(false);
+    }
+    let info;
+    if (event.includes('subscription')) {
+      info = await this.paymentService.iuguSubscriptionWebhook(payload);
+    }
+    if (event.includes('invoice')) {
+      info = await this.paymentService.iuguPaymentWebhook(data);
+    }
     return DataResponse.ok(info);
   }
 }

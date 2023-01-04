@@ -7,7 +7,6 @@ export * from './block-countries-form';
 export * from './banking-form';
 export * from './stripe-connect-form';
 export * from './verificationForm';
-export * from './confirm-subscription';
 export * from './scroll-list';
 export * from './grid-card';
 export * from './tip-form';

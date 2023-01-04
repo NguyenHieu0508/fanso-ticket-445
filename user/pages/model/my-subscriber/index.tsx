@@ -3,7 +3,7 @@ import { message, Layout } from 'antd';
 import Head from 'next/head';
 import { UserAddOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { TableListSubscription } from '@components/subscription/user-table-list-subscription';
+import { PerformerTableListSubscription } from '@components/subscription/performer-table-list-subscription';
 import { ISubscription, IUIConfig } from 'src/interfaces';
 import { subscriptionService } from '@services/subscription.service';
 import { getResponseError } from '@lib/utils';
@@ -144,7 +144,7 @@ class SubscriberPage extends PureComponent<IProps, IStates> {
             onSubmit={this.handleFilter.bind(this)}
           />
           <div className="table-responsive">
-            <TableListSubscription
+            <PerformerTableListSubscription
               dataSource={subscriptionList}
               pagination={pagination}
               loading={loading}

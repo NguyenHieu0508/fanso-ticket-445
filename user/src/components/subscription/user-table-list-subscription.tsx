@@ -1,6 +1,9 @@
-import { Table, Tag, Avatar } from 'antd';
+import {
+  Table, Tag, Button, Avatar
+} from 'antd';
 import { ISubscription } from 'src/interfaces';
 import { formatDate, nowIsBefore } from '@lib/date';
+import Link from 'next/link';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -8,26 +11,38 @@ interface IProps {
   rowKey: string;
   onChange: any;
   loading: boolean;
+  cancelSubscription: Function;
+  activeSubscription: Function;
 }
 
-export const TableListSubscription = ({
+export const UserTableListSubscription = ({
   dataSource,
   pagination,
   rowKey,
   onChange,
-  loading
+  loading,
+  cancelSubscription,
+  activeSubscription
 }: IProps) => {
   const columns = [
     {
-      title: 'User',
-      dataIndex: 'userInfo',
-      render(data, records) {
+      title: 'Model',
+      dataIndex: 'performerInfo',
+      render(data, records: ISubscription) {
         return (
-          <span>
-            <Avatar src={records?.userInfo?.avatar || '/static/no-avatar.png'} />
-            {' '}
-            {records?.userInfo?.name || records?.userInfo?.username || 'N/A'}
-          </span>
+          <Link
+            href={{
+              pathname: '/model/profile',
+              query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
+            }}
+            as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
+          >
+            <a>
+              <Avatar src={records?.performerInfo?.avatar || '/static/no-avatar.png'} />
+              {' '}
+              {records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}
+            </a>
+          </Link>
         );
       }
     },
@@ -42,16 +57,15 @@ export const TableListSubscription = ({
             return <Tag color="red">Yearly</Tag>;
           case 'free':
             return <Tag color="orange">Free</Tag>;
-          case 'system':
-            return <Tag color="green">System</Tag>;
           default:
-            return <Tag color="#FFCF00">{subscriptionType}</Tag>;
+            return <Tag color="orange">{subscriptionType}</Tag>;
         }
       }
     },
     {
       title: 'Start Date',
       dataIndex: 'createdAt',
+      sorter: true,
       render(date: Date) {
         return <span>{formatDate(date, 'll')}</span>;
       }
@@ -59,6 +73,7 @@ export const TableListSubscription = ({
     {
       title: 'Expiry Date',
       dataIndex: 'expiredAt',
+      sorter: true,
       render(date: Date, record: ISubscription) {
         return <span>{record.status !== 'active' ? formatDate(date, 'll') : ''}</span>;
       }
@@ -66,24 +81,9 @@ export const TableListSubscription = ({
     {
       title: 'Renewal Date',
       dataIndex: 'nextRecurringDate',
+      sorter: true,
       render(date: Date, record: ISubscription) {
-        return <span>{record.status === 'active' && record.subscriptionType !== 'free' && formatDate(date, 'll')}</span>;
-      }
-    },
-    {
-      title: 'PM Gateway',
-      dataIndex: 'paymentGateway',
-      render(paymentGateway: string) {
-        switch (paymentGateway) {
-          case 'stripe':
-            return <Tag color="blue">Stripe</Tag>;
-          case 'paypal':
-            return <Tag color="violet">Paypal</Tag>;
-          case 'ccbill':
-            return <Tag color="orange">CCbill</Tag>;
-          default:
-            return <Tag color="default">{paymentGateway}</Tag>;
-        }
+        return <span>{record.status === 'active' && record.subscriptionId && record.subscriptionType !== 'free' && formatDate(date, 'll')}</span>;
       }
     },
     {
@@ -95,6 +95,22 @@ export const TableListSubscription = ({
       }
     },
     {
+      title: 'PM Gateway',
+      dataIndex: 'paymentGateway',
+      render(paymentGateway: string) {
+        switch (paymentGateway) {
+          case 'iugu':
+            return <Tag color="pink">Iugu</Tag>;
+          case 'stripe':
+            return <Tag color="blue">Stripe</Tag>;
+          case 'ccbill':
+            return <Tag color="orange">CCbill</Tag>;
+          default:
+            return <Tag color="default">{paymentGateway}</Tag>;
+        }
+      }
+    },
+    {
       title: 'Status',
       dataIndex: 'status',
       render(status: string, record: ISubscription) {
@@ -103,12 +119,31 @@ export const TableListSubscription = ({
         }
         switch (status) {
           case 'active':
-            return <Tag color="#00c12c">Active</Tag>;
+            return <Tag color="success">Active</Tag>;
           case 'deactivated':
-            return <Tag color="#FFCF00">Inactive</Tag>;
+            return <Tag color="red">Inactive</Tag>;
           default:
-            return <Tag color="pink">{status}</Tag>;
+            return <Tag color="default">{status}</Tag>;
         }
+      }
+    },
+    {
+      title: 'Action',
+      dataIndex: '_id',
+      render(_id, record: ISubscription) {
+        return (
+          <>
+            {record.status === 'active' && nowIsBefore(record.expiredAt) ? (
+              <Button danger onClick={() => cancelSubscription(record)}>
+                Cancel
+              </Button>
+            ) : (
+              <Button type="primary" onClick={() => activeSubscription(record)}>
+                Activate
+              </Button>
+            )}
+          </>
+        );
       }
     }
   ];

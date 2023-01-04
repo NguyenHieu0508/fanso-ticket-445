@@ -99,6 +99,8 @@ export const TableListSubscription = ({
       dataIndex: 'paymentGateway',
       render(paymentGateway: string) {
         switch (paymentGateway) {
+          case 'iugu':
+            return <Tag color="pink">Iugu</Tag>;
           case 'stripe':
             return <Tag color="blue">Stripe</Tag>;
           case 'ccbill':

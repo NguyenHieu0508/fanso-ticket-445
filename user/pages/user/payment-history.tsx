@@ -7,7 +7,7 @@ import PageHeading from '@components/common/page-heading';
 import { paymentService } from 'src/services';
 import { IUIConfig } from 'src/interfaces';
 import { SearchFilter } from '@components/common/search-filter';
-import PaymentTableList from '@components/payment/table-list';
+import { PaymentTableList } from '@components/payment/table-list';
 import { getResponseError } from '@lib/utils';
 import { connect } from 'react-redux';
 

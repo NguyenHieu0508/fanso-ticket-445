@@ -83,3 +83,36 @@ export interface IOrder {
 
   deliveryAddressId: string;
 }
+
+export interface IPaymentCard {
+  _id: string;
+
+  source: string;
+
+  sourceId: string;
+
+  paymentGateway: string;
+
+  isProduction: boolean;
+
+  customerId: string;
+
+  holderName: string;
+
+  first4Digits: string;
+
+  last4Digits: string;
+
+  brand: string;
+
+  month: string;
+
+  year: string;
+
+  // card id, card token,...
+  token: string;
+
+  createdAt: Date;
+
+  updatedAt: Date;
+}
