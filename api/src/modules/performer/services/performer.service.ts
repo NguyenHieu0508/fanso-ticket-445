@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import {
   Injectable,
   Inject,
@@ -622,9 +623,24 @@ export class PerformerService {
       // eslint-disable-next-line no-param-reassign
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
-    if (!data.username) {
-      // eslint-disable-next-line no-param-reassign
-      data.username = `model${StringHelper.randomString(8, '0123456789')}`;
+    if (payload.username) {
+      const countPerformerUsername = await this.performerModel.countDocuments({
+        username: payload.username
+      });
+      const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: payload.username });
+      if (countPerformerUsername || countUserUsername) {
+        data.username = `model${StringHelper.randomString(8, '0123456789')}`;
+      }
+    }
+    if (payload.email) {
+      const countPerformerEmail = await this.performerModel.countDocuments({
+        email: payload.email
+      });
+      const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
+      if (countPerformerEmail || countUserEmail) {
+        payload.email = '';
+        payload.verifiedEmail = false;
+      }
     }
     return this.performerModel.create(data);
   }

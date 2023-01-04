@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
@@ -136,8 +137,23 @@ export class UserService {
       // eslint-disable-next-line no-param-reassign
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
-    // eslint-disable-next-line no-param-reassign
-    data.username = data.username ? data.username.trim().toLowerCase() : `user${StringHelper.randomString(8, '0123456789')}`;
+    if (data.email) {
+      const countUserEmail = await this.userModel.countDocuments({
+        email: data.email.toLowerCase()
+      });
+      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
+      if (countUserEmail || countPerformerEmail) {
+        data.email = '';
+        data.verifiedEmail = false;
+      }
+    }
+    if (data.username) {
+      const countUserUsername = data.username && await this.findByUsername(data.username);
+      const countPerformerUsername = data.username && await this.performerService.checkExistedEmailorUsername({ username: data.username });
+      if (countUserUsername || countPerformerUsername) {
+        data.username = `user${StringHelper.randomString(8, '0123456789')}`;
+      }
+    }
     data.roles = [ROLE_USER];
     return this.userModel.create(data);
   }

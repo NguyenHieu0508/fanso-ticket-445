@@ -74,32 +74,22 @@ export class PerformerUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  coverId?: string;
+  coverId: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail?: boolean;
+  verifiedEmail: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedAccount?: boolean;
+  verifiedAccount: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedDocument?: boolean;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  idVerificationId: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  documentVerificationId: string;
+  verifiedDocument: boolean;
 
   @ApiProperty()
   @IsString()
@@ -139,11 +129,6 @@ export class PerformerUpdatePayload {
   languages: string[];
 
   @ApiProperty()
-  @IsString()
-  @IsOptional()
-  studioId: string;
-
-  @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
@@ -162,22 +147,22 @@ export class PerformerUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  hair?: string;
+  hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  pubicHair?: string;
+  pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  butt?: string;
+  butt: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  ethnicity?: string;
+  ethnicity: string;
 
   @ApiProperty()
   @IsString()
@@ -222,12 +207,6 @@ export class PerformerUpdatePayload {
   @Min(1)
   @IsOptional()
   publicChatPrice: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @Min(1)
-  @IsOptional()
-  privateChatPrice: number;
 
   @ApiProperty()
   @IsDateString()
@@ -332,22 +311,22 @@ export class SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  hair?: string;
+  hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  pubicHair?: string;
+  pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  butt?: string;
+  butt: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  ethnicity?: string;
+  ethnicity: string;
 
   @ApiProperty()
   @IsString()
@@ -394,18 +373,8 @@ export class SelfUpdatePayload {
   publicChatPrice: number;
 
   @ApiProperty()
-  @IsNumber()
-  @Min(1)
   @IsOptional()
-  privateChatPrice: number;
-
-  @ApiProperty()
-  @IsOptional()
-  bankingInfomation?: any;
-
-  @ApiProperty()
-  @IsOptional()
-  activateWelcomeVideo?: boolean;
+  activateWelcomeVideo: boolean;
 
   @ApiProperty()
   @IsString()

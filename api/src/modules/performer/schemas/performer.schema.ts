@@ -156,14 +156,6 @@ const performerSchema = new mongoose.Schema({
     type: Number,
     default: 1
   },
-  privateChatPrice: {
-    type: Number,
-    default: 1
-  },
-  groupChatPrice: {
-    type: Number,
-    default: 1
-  },
   stats: {
     likes: {
       type: Number,
@@ -233,10 +225,6 @@ const performerSchema = new mongoose.Schema({
     default: Date.now
   },
   lastStreamingTime: Date,
-  maxParticipantsAllowed: {
-    type: Number,
-    default: 1
-  },
   live: {
     type: Number,
     default: 0
@@ -247,15 +235,9 @@ const performerSchema = new mongoose.Schema({
     default: OFFLINE,
     index: true
   },
-  twitterProfile: {
-    type: mongoose.Schema.Types.Mixed
-  },
   twitterConnected: {
     type: Boolean,
     default: false
-  },
-  googleProfile: {
-    type: mongoose.Schema.Types.Mixed
   },
   googleConnected: {
     type: Boolean,

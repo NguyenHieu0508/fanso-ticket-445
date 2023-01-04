@@ -11,10 +11,10 @@ import { authService, userService } from '@services/index';
 import Link from 'next/link';
 import { ISettings, IUIConfig } from 'src/interfaces';
 import Router from 'next/router';
-import { TwitterOutlined, GoogleOutlined } from '@ant-design/icons';
+import { TwitterOutlined } from '@ant-design/icons';
 import Loader from '@components/common/base/loader';
-import './auth/index.less';
 import GoogleLoginButton from '@components/auth/google-login-button';
+import './auth/index.less';
 
 interface IProps {
   loginAuth: any;
@@ -45,17 +45,17 @@ class Login extends PureComponent<IProps> {
     isLoading: true
   };
 
-  async componentDidMount() {
+  componentDidMount() {
     this.redirectLogin();
     this.callbackTwitter();
   }
 
-  async handleLogin(values: any) {
+  handleLogin = (values: any) => {
     const { login: handleLogin } = this.props;
     return handleLogin(values);
   }
 
-  async handleVerifyCapcha(resp: any) {
+  handleVerifyCapcha = (resp: any) => {
     if (resp?.data?.success) {
       this.recaptchaSuccess = true;
     } else {
@@ -63,7 +63,7 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async onGoogleLogin(resp: any) {
+  onGoogleLogin = async (resp: any) => {
     if (!resp?.credential) {
       return;
     }
@@ -71,7 +71,7 @@ class Login extends PureComponent<IProps> {
     const { loginAs } = this.state;
     const payload = { tokenId: resp.credential, role: loginAs };
     try {
-      await this.setState({ isLoading: true });
+      this.setState({ isLoading: true });
       const response = await (await authService.loginGoogle(payload)).data;
       response.token && handleLogin({ token: response.token });
     } catch (e) {
@@ -82,7 +82,7 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async redirectLogin() {
+  redirectLogin = async () => {
     const { loginSuccess: handleLogin, updateCurrentUser: handleUpdateUser } = this.props;
     const token = authService.getToken();
     if (!token || token === 'null') {
@@ -109,7 +109,7 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async callbackTwitter() {
+  callbackTwitter = async () => {
     const { oauth_verifier, loginSocial: handleLogin } = this.props;
     const twitterInfo = authService.getTwitterToken();
     if (!oauth_verifier || !twitterInfo.oauthToken || !twitterInfo.oauthTokenSecret) {
@@ -129,10 +129,10 @@ class Login extends PureComponent<IProps> {
     }
   }
 
-  async loginTwitter() {
+  loginTwitter = async () => {
     const { loginAs } = this.state;
     try {
-      await this.setState({ isLoading: true });
+      this.setState({ isLoading: true });
       const resp = await (await authService.loginTwitter()).data;
       if (resp && resp.url) {
         authService.setTwitterToken({ oauthToken: resp.oauthToken, oauthTokenSecret: resp.oauthTokenSecret }, loginAs);
@@ -196,8 +196,8 @@ class Login extends PureComponent<IProps> {
                     </button>
                     <GoogleLoginButton
                       clientId={settings.googleClientId}
-                      onSuccess={this.onGoogleLogin.bind(this)}
-                      onFailure={this.onGoogleLogin.bind(this)}
+                      onSuccess={this.onGoogleLogin}
+                      onFailure={this.onGoogleLogin}
                     />
                   </div>
                   <Divider>Or</Divider>
@@ -206,7 +206,7 @@ class Login extends PureComponent<IProps> {
                       name="normal_login"
                       className="login-form"
                       initialValues={{ remember: true }}
-                      onFinish={this.handleLogin.bind(this)}
+                      onFinish={this.handleLogin}
                     >
                       <Form.Item
                         name="username"

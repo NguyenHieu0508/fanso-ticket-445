@@ -36,8 +36,6 @@ export interface IPerformerResponse {
   monthlyPrice?: number;
   yearlyPrice?: number;
   publicChatPrice?: number;
-  groupChatPrice?: number;
-  privateChatPrice?: number;
   stats?: {
     likes?: number;
     subscribers?: number;
@@ -64,7 +62,6 @@ export interface IPerformerResponse {
   isOnline?: boolean;
   activateWelcomeVideo?: boolean;
   lastStreamingTime?: Date;
-  maxParticipantsAllowed?: number;
   live?: number;
   streamingStatus?: string;
   twitterConnected?: boolean;
@@ -167,10 +164,6 @@ export class PerformerDto {
 
   publicChatPrice?: number;
 
-  groupChatPrice?: number;
-
-  privateChatPrice?: number;
-
   stats?: {
     likes?: number;
     subscribers?: number;
@@ -217,8 +210,6 @@ export class PerformerDto {
   isSubscribed?: boolean;
 
   lastStreamingTime?: Date;
-
-  maxParticipantsAllowed?: number;
 
   live?: number;
 
@@ -277,8 +268,6 @@ export class PerformerDto {
         'monthlyPrice',
         'yearlyPrice',
         'publicChatPrice',
-        'groupChatPrice',
-        'privateChatPrice',
         'stats',
         'score',
         'bankingInformation',
@@ -302,7 +291,6 @@ export class PerformerDto {
         'isBookMarked',
         'isSubscribed',
         'lastStreamingTime',
-        'maxParticipantsAllowed',
         'live',
         'streamingStatus',
         'dateOfBirth',
@@ -339,9 +327,6 @@ export class PerformerDto {
       monthlyPrice: this.monthlyPrice,
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
-      groupChatPrice: this.groupChatPrice,
-      privateChatPrice: this.privateChatPrice,
-      maxParticipantsAllowed: this.maxParticipantsAllowed,
       height: this.height,
       weight: this.weight,
       hair: this.hair,
@@ -461,8 +446,6 @@ export class PerformerDto {
       monthlyPrice: this.monthlyPrice,
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
-      groupChatPrice: this.groupChatPrice,
-      privateChatPrice: this.privateChatPrice,
       stats: this.stats,
       score: this.score,
       blockCountries: this.blockCountries,

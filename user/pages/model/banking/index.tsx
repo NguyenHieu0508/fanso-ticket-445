@@ -9,8 +9,8 @@ import {
 import {
   updatePerformer, updateUserSuccess
 } from 'src/redux/user/actions';
-import { StripeConnectForm, PerformerPaypalForm, PerformerBankingForm } from '@components/performer';
-import { paymentService, performerService, utilsService } from '@services/index';
+import { PerformerPaypalForm, PerformerBankingForm } from '@components/performer';
+import { performerService, utilsService } from '@services/index';
 import PageHeading from '@components/common/page-heading';
 import '../../user/index.less';
 
@@ -37,15 +37,7 @@ class BankingSettings extends PureComponent<IProps> {
   }
 
   state = {
-    loading: false,
-    submiting: false,
-    loginUrl: '',
-    stripeAccount: null
-  }
-
-  componentDidMount() {
-    const { settings } = this.props;
-    settings.paymentGateway === 'stripe' && this.getAccount();
+    submiting: false
   }
 
   async handleUpdatePaypal(data) {
@@ -80,46 +72,12 @@ class BankingSettings extends PureComponent<IProps> {
     }
   }
 
-  async getAccount() {
-    try {
-      const { user, updatePerformer: handleUpdateStripe } = this.props;
-      await this.setState({ loading: true });
-      const [loginLink, account] = await Promise.all([
-        paymentService.loginLink(),
-        paymentService.retrieveStripeAccount()
-      ]);
-      this.setState({
-        loginUrl: loginLink.data.url,
-        stripeAccount: account.data,
-        loading: false
-      });
-      handleUpdateStripe({ ...user, stripeAccount: account.data });
-    } catch {
-      this.setState({ loading: false });
-    }
-  }
-
-  async connectAccount() {
-    try {
-      await this.setState({ submiting: true });
-      const resp = (await paymentService.connectStripeAccount()).data;
-      if (resp.url) {
-        window.location.href = resp.url;
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
-    } finally {
-      this.setState({ submiting: false });
-    }
-  }
-
   render() {
     const {
-      ui, user, settings, countries
+      ui, user, countries
     } = this.props;
     const {
-      loading, submiting, loginUrl, stripeAccount
+      submiting
     } = this.state;
     return (
       <Layout>
@@ -133,23 +91,6 @@ class BankingSettings extends PureComponent<IProps> {
         <div className="main-container">
           <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
           <Tabs>
-            {/* {settings.paymentGateway === 'stripe' && (
-            <Tabs.TabPane
-              tab={(
-                <span>
-                  <img src="/static/stripe-icon.jpeg" alt="stripe-icon" height="30px" />
-                </span>
-              )}
-              key="stripe"
-            >
-              <StripeConnectForm
-                stripeAccount={stripeAccount}
-                loading={loading || submiting}
-                loginUrl={loginUrl}
-                onConnectAccount={this.connectAccount.bind(this)}
-              />
-            </Tabs.TabPane>
-            )} */}
             <Tabs.TabPane
               tab={(
                 <span>

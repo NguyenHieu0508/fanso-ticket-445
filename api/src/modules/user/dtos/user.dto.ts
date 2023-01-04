@@ -24,7 +24,6 @@ export interface IUserResponse {
     totalSubscriptions: number;
     following: number;
   }
-  isBlocked?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -73,10 +72,6 @@ export class UserDto {
 
   isPerformer?: boolean;
 
-  isBlocked?: boolean;
-
-  verifiedAccount?: boolean;
-
   createdAt?: Date;
 
   updatedAt?: Date;
@@ -101,13 +96,11 @@ export class UserDto {
           'balance',
           'country',
           'verifiedEmail',
-          'verifiedAccount',
           'isOnline',
           'stats',
           'twitterConnected',
           'googleConnected',
           'isPerformer',
-          'isBlocked',
           'createdAt',
           'updatedAt'
         ])
@@ -129,15 +122,13 @@ export class UserDto {
       stats: this.stats,
       isPerformer: false,
       country: this.country,
-      isBlocked: this.isBlocked,
-      verifiedAccount: this.verifiedAccount,
-      twitterConnected: this.twitterConnected,
-      googleConnected: this.googleConnected,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
 
     const privateInfo = {
+      twitterConnected: this.twitterConnected,
+      googleConnected: this.googleConnected,
       email: this.email,
       firstName: this.firstName,
       lastName: this.lastName,

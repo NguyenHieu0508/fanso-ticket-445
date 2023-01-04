@@ -16,15 +16,18 @@ import {
   StringHelper, EntityNotFoundException, QueueEventService, QueueEvent, getConfig
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
-import { ConfigService } from 'nestjs-config';
 import {
   STATUS_ACTIVE, ROLE_USER, GENDER_MALE, DELETE_USER_CHANNEL
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { EVENT, STATUS } from 'src/kernel/constants';
 import { AuthErrorException } from '../exceptions';
-import { AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER } from '../providers/auth.provider';
-import { AuthModel, ForgotModel, VerificationModel } from '../models';
+import {
+  AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER
+} from '../providers/auth.provider';
+import {
+  AuthModel, ForgotModel, VerificationModel, OAuthLoginModel
+} from '../models';
 import { AuthCreateDto, AuthUpdateDto } from '../dtos';
 import { AuthGooglePayload } from '../payloads';
 
@@ -38,6 +41,8 @@ export class AuthService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(OAUTH_LOGIN_MODEL_PROVIDER)
+    private readonly oAuthLoginModel: Model<OAuthLoginModel>,
     @Inject(AUTH_MODEL_PROVIDER)
     private readonly authModel: Model<AuthModel>,
     @Inject(VERIFICATION_MODEL_PROVIDER)
@@ -45,7 +50,6 @@ export class AuthService {
     @Inject(FORGOT_MODEL_PROVIDER)
     private readonly forgotModel: Model<ForgotModel>,
     private readonly mailService: MailerService,
-    private readonly config: ConfigService,
     private readonly queueEventService: QueueEventService
   ) {
   }
@@ -313,76 +317,50 @@ export class AuthService {
             if (!profile || !profile.user_id) {
               return reject(new EntityNotFoundException());
             }
-            const [user, performer] = await Promise.all([
-              _this.userService.findOne({
-                'twitterProfile.user_id': profile.user_id
-              }),
-              _this.performerService.findOne({
-                'twitterProfile.user_id': profile.user_id
-              })
-            ]);
-            if (user) {
-              let authUser = await _this.findBySource({
-                source: 'user',
-                sourceId: user._id
+            const oauthModel = await _this.oAuthLoginModel.findOne({
+              provider: 'twitter',
+              'value.user_id': profile.user_id
+            });
+            if (oauthModel) {
+              const authUser = await this.findBySource({
+                source: role,
+                sourceId: oauthModel.sourceId
               });
-              if (!authUser) {
-                authUser = await _this.create(
-                  new AuthCreateDto({
-                    type: 'username',
-                    source: 'user',
-                    sourceId: user._id,
-                    key: profile.screen_name.trim().toLowerCase()
-                  })
-                );
-              }
-              const token = _this.generateJWT(authUser);
-              return resolver({ token });
+              if (!authUser) throw new AuthErrorException();
+              const token = this.generateJWT(authUser);
+              return { token };
             }
-            if (performer) {
-              let authUser = await _this.findBySource({
-                source: 'performer',
-                sourceId: performer._id
-              });
-              if (!authUser) {
-                authUser = await _this.create(
-                  new AuthCreateDto({
-                    type: 'username',
-                    source: 'performer',
-                    sourceId: performer._id,
-                    key: profile.screen_name.trim().toLowerCase()
-                  })
-                );
-              }
-              const token = _this.generateJWT(authUser);
-              return resolver({ token });
-            }
+            const data = {
+              username: profile.screen_name,
+              name: profile.screen_name,
+              status: STATUS_ACTIVE,
+              gender: GENDER_MALE,
+              twitterConnected: true,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            };
             const newUser = role === 'performer' ? await _this.performerService.modelCreate({
-              username: profile.screen_name.trim().toLowerCase(),
-              status: STATUS_ACTIVE,
-              gender: GENDER_MALE,
-              twitterConnected: true,
-              twitterProfile: profile,
-              createdAt: new Date(),
-              updatedAt: new Date()
+              ...data
             }) : await _this.userService.socialCreate({
-              username: profile.screen_name.trim().toLowerCase(),
-              status: STATUS_ACTIVE,
-              roles: [ROLE_USER],
-              gender: GENDER_MALE,
-              twitterConnected: true,
-              twitterProfile: profile,
-              createdAt: new Date(),
-              updatedAt: new Date()
+              ...data,
+              roles: [ROLE_USER]
             });
             const newAuth = await _this.create(
               new AuthCreateDto({
                 source: role || 'user',
                 sourceId: newUser._id,
                 type: 'username',
-                key: profile.screen_name.trim().toLowerCase()
+                key: profile.screen_name
               })
             );
+            await _this.oAuthLoginModel.create({
+              source: role || 'user',
+              sourceId: newUser._id,
+              provider: 'twitter',
+              value: profile,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
             const token = _this.generateJWT(newAuth);
             return resolver({ token });
           }
@@ -406,73 +384,38 @@ export class AuthService {
     if (!profile.email || !profile.email_verified) {
       throw new AuthErrorException();
     }
-    const [user, performer] = await Promise.all([
-      this.userService.findOne({
-        email: profile.email.toLowerCase()
-      }),
-      this.performerService.findOne({
-        email: profile.email.toLowerCase()
-      })
-    ]);
-    if (user) {
-      let authUser = await this.findBySource({
-        source: 'user',
-        sourceId: user._id
+    const oauthModel = await this.oAuthLoginModel.findOne({
+      provider: 'google',
+      'value.email': profile.email
+    });
+    if (oauthModel) {
+      const authUser = await this.findBySource({
+        source: role,
+        sourceId: oauthModel.sourceId
       });
-      if (!authUser) {
-        authUser = await this.create(
-          new AuthCreateDto({
-            type: 'email',
-            source: 'user',
-            sourceId: user._id,
-            key: profile.email.toLowerCase()
-          })
-        );
-      }
+      if (!authUser) throw new AuthErrorException();
       const token = this.generateJWT(authUser);
       return { token };
     }
-    if (performer) {
-      let authUser = await this.findBySource({
-        source: 'performer',
-        sourceId: performer._id
-      });
-      if (!authUser) {
-        authUser = await this.create(
-          new AuthCreateDto({
-            type: 'email',
-            source: 'performer',
-            sourceId: performer._id,
-            key: profile.email.toLowerCase()
-          })
-        );
-      }
-      const token = this.generateJWT(authUser);
-      return { token };
-    }
+    const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
+    const data = {
+      email: profile.email.toLowerCase(),
+      firstName: profile?.given_name || '',
+      lastName: profile.family_name,
+      username: randomUsername,
+      name: profile.name,
+      avatarPath: profile.picture || null,
+      verifiedEmail: true,
+      status: STATUS_ACTIVE,
+      gender: GENDER_MALE,
+      googleConnected: true
+    };
     const newUser = role === 'user' ? await this.userService.socialCreate({
-      email: profile.email.toLowerCase(),
-      firstName: profile.given_name,
-      lastName: profile.family_name,
-      name: profile.name,
-      avatarPath: profile.picture || null,
-      verifiedEmail: true,
-      status: STATUS_ACTIVE,
-      roles: [ROLE_USER],
-      gender: GENDER_MALE,
-      googleConnected: true,
-      googleProfile: profile
+      ...data,
+      roles: [ROLE_USER]
     }) : await this.performerService.modelCreate({
-      email: profile.email.toLowerCase(),
-      firstName: profile.given_name,
-      lastName: profile.family_name,
-      name: profile.name,
-      avatarPath: profile.picture || null,
-      verifiedEmail: true,
-      status: STATUS_ACTIVE,
-      gender: GENDER_MALE,
-      googleConnected: true,
-      googleProfile: profile
+      ...data,
+      googleConnected: true
     });
     const newAuth = await this.create(
       new AuthCreateDto({
@@ -482,6 +425,22 @@ export class AuthService {
         key: profile.email
       })
     );
+    await this.create(
+      new AuthCreateDto({
+        source: role || 'user',
+        sourceId: newUser._id,
+        type: 'username',
+        key: randomUsername
+      })
+    );
+    await this.oAuthLoginModel.create({
+      source: role || 'user',
+      sourceId: newUser._id,
+      provider: 'google',
+      value: profile,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
     const token = this.generateJWT(newAuth);
     return { token };
   }
