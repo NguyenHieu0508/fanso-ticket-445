@@ -25,8 +25,6 @@ import {
 import { MailerService } from 'src/modules/mailer';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
-import { ChangeTokenLogService } from 'src/modules/change-token-logs/services/change-token-log.service';
-import { CHANGE_TOKEN_LOG_SOURCES } from 'src/modules/change-token-logs/constant';
 import { PerformerBlockService } from 'src/modules/block/services';
 import { isObjectId, toObjectId, randomString } from 'src/kernel/helpers/string.helper';
 import { Storage } from 'src/modules/storage/contants';
@@ -65,8 +63,6 @@ export class PerformerService {
     private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerBlockService))
     private readonly performerBlockService: PerformerBlockService,
-    @Inject(forwardRef(() => ChangeTokenLogService))
-    private readonly changeTokenLogService: ChangeTokenLogService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => AuthService))
@@ -503,15 +499,6 @@ export class PerformerService {
     const oldStatus = performer.status;
     const oldGender = performer.gender;
     const oldVerifiedDocument = performer.verifiedDocument;
-    // const oldBalance = performer.balance;
-    // logs change token
-    // if (oldBalance !== newPerformer.balance) {
-    //   await this.changeTokenLogService.changeTokenLog({
-    //     source: CHANGE_TOKEN_LOG_SOURCES.PERFORMER,
-    //     sourceId: newPerformer._id,
-    //     token: newPerformer.balance - oldBalance
-    //   });
-    // }
     // fire event that updated performer status
     if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
       await this.queueEventService.publish(
