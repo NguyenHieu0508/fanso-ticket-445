@@ -8,7 +8,9 @@ import {
   Get,
   Query,
   forwardRef,
-  Inject
+  Inject,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 import { UserService } from 'src/modules/user/services';
 import { DataResponse } from 'src/kernel';
@@ -40,6 +42,7 @@ export class LoginController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async login(
     @Body() req: LoginByUsernamePayload
   ): Promise<DataResponse<{ token: string }>> {
