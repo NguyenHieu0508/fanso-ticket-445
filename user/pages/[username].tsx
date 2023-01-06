@@ -3,10 +3,9 @@ import {
   HeartOutlined, PictureOutlined, ShoppingOutlined, UsergroupAddOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
-import Loader from '@components/common/base/loader';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import ScrollListGallery from '@components/gallery/scroll-list-gallery';
-import { ConfirmSubscriptionPerformerForm, TipPerformerForm } from '@components/performer';
+import { TipPerformerForm } from '@components/performer';
 import ShareButtons from '@components/performer/share-profile';
 import { PerformerInfo } from '@components/performer/table-info';
 import ScrollListFeed from '@components/post/scroll-list';
@@ -14,7 +13,8 @@ import SearchPostBar from '@components/post/search-bar';
 import ScrollListProduct from '@components/product/scroll-list-item';
 import { ScrollListVideo } from '@components/video';
 import { shortenLargeNumber } from '@lib/index';
-import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
+import { getFeeds, moreFeeds } from '@redux/feed/actions';
+import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { getGalleries, moreGalleries } from '@redux/gallery/actions';
 import { listProducts, moreProduct } from '@redux/product/actions';
 import { updateBalance } from '@redux/user/actions';
@@ -28,14 +28,13 @@ import Router from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  MessageIcon,
-  ShareIcon, TickIcon
+  MessageIcon, ShareIcon, TickIcon
 } from 'src/icons';
 import {
-  ICountry, IError, IFeed, IPerformer, ISettings, IUIConfig, IUser
+  ICountry, IError, IPerformer, ISettings, IUIConfig, IUser
 } from 'src/interfaces';
 import {
-  feedService, followService, paymentService, performerService, reactionService, tokenTransctionService
+  followService, performerService, reactionService, tokenTransctionService
 } from 'src/services';
 
 import style from './profile.module.less';
@@ -64,23 +63,19 @@ function PerformerProfile({ performer, error }: IProps) {
   const productPage = useRef(0);
   const feedPage = useRef(0);
   const galleryPage = useRef(0);
+  const [totalFeeds, setTotalFeeds] = useState(0);
   const [showWelcomVideo, setShowWelcome] = useState(false);
   const [openTipModal, setOpenTipModal] = useState(false);
-  const [openSubscriptionModal, setOpenSubscriptionModal] = useState(false);
-  const [submiting, setSubmiting] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [isBookMarked, setBookmark] = useState(false);
   const [tab, setTab] = useState('post');
   const [filter, setFilter] = useState(initialFilter);
   const [isGrid, setGrid] = useState(false);
   const [isFollowed, setFollow] = useState(false);
-  const [subscriptionType, setSubscriptionType] = useState('monthly');
-
   const user = useSelector((state: any) => state.user.current) as IUser;
   const settings = useSelector((state: any) => state.settings) as ISettings;
   const ui = useSelector((state: any) => state.ui) as IUIConfig;
   const videoState = useSelector((state: any) => state.video.videos) as IReduxList;
-  const feedState = useSelector((state: any) => state.feed.feeds) as IReduxList;
   const productState = useSelector((state: any) => state.product.products) as IReduxList;
   const galleryState = useSelector((state: any) => state.gallery.galleries) as IReduxList;
   const countries = useSelector((state: any) => state.utils.countries) as ICountry[];
@@ -150,24 +145,6 @@ function PerformerProfile({ performer, error }: IProps) {
       localStorage.setItem('notShownWelcomeVideos', JSON.stringify(values));
     }
     setShowWelcome(false);
-  };
-
-  const handleDeleteFeed = async (feed: IFeed) => {
-    if (user._id !== feed.fromSourceId) {
-      message.error('Permission denied');
-      return;
-    }
-    if (!window.confirm('All earnings are related to this post will be refunded. Are you sure to remove?')) {
-      return;
-    }
-    try {
-      await feedService.delete(feed._id);
-      message.success('Deleted post success');
-      dispatch(removeFeedSuccess({ feed }));
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Something went wrong, please try again later');
-    }
   };
 
   const handleFollow = async () => {
@@ -247,38 +224,6 @@ function PerformerProfile({ performer, error }: IProps) {
     }, `/streaming/${performer?.username || performer?._id}`);
   };
 
-  const subscribe = async () => {
-    if (!user._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-      message.error('Please add a payment card');
-      Router.push('/user/cards');
-      return;
-    }
-    try {
-      setSubmiting(true);
-      const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
-        performerId: performer._id,
-        paymentGateway: settings.paymentGateway
-      });
-      if (settings.paymentGateway === 'ccbill') {
-        window.location.href = resp?.data?.paymentUrl;
-      } else {
-        setOpenSubscriptionModal(false);
-      }
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occurred, please try again later');
-      setOpenSubscriptionModal(false);
-    } finally {
-      setSubmiting(false);
-    }
-  };
-
   const sendTip = async (price: number) => {
     if (user.balance < price) {
       message.error('You have an insufficient wallet balance. Please top up.');
@@ -317,7 +262,6 @@ function PerformerProfile({ performer, error }: IProps) {
   if (error) {
     return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Sorry, we can\'t find this page'} />;
   }
-  const { items: feeds = [], total: totalFeed = 0, requesting: loadingFeed } = feedState;
   const { items: videos = [], total: totalVideos = 0, requesting: loadingVideo } = videoState;
   const { items: products = [], total: totalProducts = 0, requesting: loadingPrd } = productState;
   const { items: galleries = [], total: totalGalleries = 0, requesting: loadingGallery } = galleryState;
@@ -464,10 +408,9 @@ function PerformerProfile({ performer, error }: IProps) {
               <button
                 type="button"
                 className={style['sub-btn']}
-                disabled={(submiting)}
+                disabled={(!user._id || user.isPerformer)}
                 onClick={() => {
-                  setOpenSubscriptionModal(true);
-                  setSubscriptionType('monthly');
+                  dispatch(showSubscribePerformerModal('monthly'));
                 }}
               >
                 SUBSCRIBE FOR
@@ -483,10 +426,9 @@ function PerformerProfile({ performer, error }: IProps) {
               <button
                 type="button"
                 className={style['sub-btn']}
-                disabled={(submiting)}
+                disabled={(!user._id || user.isPerformer)}
                 onClick={() => {
-                  setOpenSubscriptionModal(true);
-                  setSubscriptionType('yearly');
+                  dispatch(showSubscribePerformerModal('yearly'));
                 }}
               >
                 SUBSCRIBE FOR
@@ -502,10 +444,9 @@ function PerformerProfile({ performer, error }: IProps) {
               <button
                 type="button"
                 className={style['sub-btn']}
-                disabled={(submiting)}
+                disabled={(!user._id || user.isPerformer)}
                 onClick={() => {
-                  setOpenSubscriptionModal(true);
-                  setSubscriptionType('free');
+                  dispatch(showSubscribePerformerModal('free'));
                 }}
               >
                 SUBSCRIBE FOR FREE FOR
@@ -534,20 +475,17 @@ function PerformerProfile({ performer, error }: IProps) {
             <TabPane tab={<FireOutlined />} key="post">
               <div className="heading-tab">
                 <h4>
-                  {totalFeed > 0 && totalFeed}
+                  {totalFeeds > 0 && totalFeeds}
                   {' '}
-                  {totalFeed > 1 ? 'POSTS' : 'POST'}
+                  {totalFeeds > 1 ? 'POSTS' : 'POST'}
                 </h4>
-                <SearchPostBar searching={loadingFeed} tab={tab} handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
+                <SearchPostBar tab={tab} handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
               </div>
               <div className={isGrid ? 'main-container' : 'main-container custom'}>
                 <ScrollListFeed
-                  items={feeds}
-                  loading={loadingFeed}
-                  canLoadMore={feeds && feeds.length < totalFeed}
-                  loadMore={loadMoreItem}
+                  query={{ performerId: performer?._id }}
+                  getTotal={(t) => setTotalFeeds(t)}
                   isGrid={isGrid}
-                  onDelete={handleDeleteFeed}
                 />
               </div>
             </TabPane>
@@ -558,7 +496,7 @@ function PerformerProfile({ performer, error }: IProps) {
                   {' '}
                   {totalVideos > 1 ? 'VIDEOS' : 'VIDEO'}
                 </h4>
-                <SearchPostBar searching={loadingVideo} tab={tab} handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
+                <SearchPostBar tab={tab} handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
               </div>
               <div className="main-container">
                 <ScrollListVideo
@@ -576,7 +514,7 @@ function PerformerProfile({ performer, error }: IProps) {
                   {' '}
                   {totalGalleries > 1 ? 'GALLERIES' : 'GALLERY'}
                 </h4>
-                <SearchPostBar searching={loadingGallery} tab={tab} handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
+                <SearchPostBar tab={tab} handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
               </div>
               <div className="main-container">
                 <ScrollListGallery
@@ -594,7 +532,7 @@ function PerformerProfile({ performer, error }: IProps) {
                   {' '}
                   {totalProducts > 1 ? 'PRODUCTS' : 'PRODUCT'}
                 </h4>
-                <SearchPostBar searching={loadingPrd} tab={tab} handleSearch={handleFilterSearch} />
+                <SearchPostBar tab={tab} handleSearch={handleFilterSearch} />
               </div>
               <ScrollListProduct
                 items={products}
@@ -665,29 +603,10 @@ function PerformerProfile({ performer, error }: IProps) {
       >
         <TipPerformerForm
           performer={performer}
-          submitting={submiting}
+          submiting={false}
           onFinish={sendTip}
         />
       </Modal>
-      <Modal
-        key="subscribe_performer"
-        className={style['subscription-modal']}
-        width={600}
-        centered
-        title={null}
-        visible={openSubscriptionModal}
-        footer={null}
-        onCancel={() => setOpenTipModal(false)}
-        destroyOnClose
-      >
-        <ConfirmSubscriptionPerformerForm
-          type={subscriptionType || 'monthly'}
-          performer={performer}
-          submitting={submiting}
-          onFinish={subscribe}
-        />
-      </Modal>
-      {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
     </Layout>
   );
 }

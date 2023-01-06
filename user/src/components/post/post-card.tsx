@@ -14,6 +14,7 @@ import {
   createComment, deleteComment,
   getComments, moreComment
 } from '@redux/comment/actions';
+import { removeFeedSuccess } from '@redux/feed/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
   feedService, reactionService, reportService, tokenTransctionService
@@ -30,14 +31,12 @@ import ReactMomentCountDown from 'react-moment-countdown';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IFeed, ISettings, IUser } from 'src/interfaces';
-
 import { PurchaseFeedForm } from './confirm-purchase';
 import style from './post-card.module.less';
 import FeedSlider from './post-slider';
 
 interface IProps {
   feed: IFeed;
-  onDelete?: Function;
   user: IUser;
   updateBalance: Function;
   getComments: Function;
@@ -49,6 +48,7 @@ interface IProps {
   siteName: string;
   settings: ISettings;
   showSubscribePerformerModal: Function;
+  removeFeedSuccess: Function;
 }
 
 class FeedCard extends Component<IProps> {
@@ -321,9 +321,27 @@ class FeedCard extends Component<IProps> {
     }
   };
 
+  handleDeleteFeed = async () => {
+    const { user, removeFeedSuccess: onRemove, feed } = this.props;
+    if (user._id !== feed.fromSourceId) {
+      return;
+    }
+    if (!window.confirm('Are you sure to remove this post?')) {
+      return;
+    }
+    try {
+      await feedService.delete(feed._id);
+      message.success('Removed successfully');
+      onRemove({ feed });
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Something went wrong, please try again later');
+    }
+  };
+
   render() {
     const {
-      feed, user, commentMapping, comment, onDelete: handleDelete, createComment: handleCreateComment, siteName
+      feed, user, commentMapping, comment, createComment: handleCreateComment, siteName
     } = this.props;
     const { performer } = feed;
     const { requesting: commenting } = comment;
@@ -378,7 +396,7 @@ class FeedCard extends Component<IProps> {
           </a>
         </Menu.Item>
         {user._id === feed.fromSourceId && <Divider style={{ margin: '10px 0' }} />}
-        {user._id === feed.fromSourceId && <Menu.Item key={`delete_post_${feed._id}`}><a aria-hidden onClick={handleDelete.bind(this, feed)}>Delete post</a></Menu.Item>}
+        {user._id === feed.fromSourceId && <Menu.Item key={`delete_post_${feed._id}`}><a aria-hidden onClick={this.handleDeleteFeed}>Delete post</a></Menu.Item>}
       </Menu>
     );
     const dropdown = (
@@ -658,6 +676,7 @@ const mapStates = (state: any) => {
 };
 
 const mapDispatch = {
-  getComments, moreComment, createComment, deleteComment, updateBalance, showSubscribePerformerModal
+  getComments, moreComment, createComment, deleteComment, updateBalance,
+   showSubscribePerformerModal, removeFeedSuccess
 };
 export default connect(mapStates, mapDispatch)(FeedCard);

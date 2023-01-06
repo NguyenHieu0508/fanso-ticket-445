@@ -1,37 +1,59 @@
 import { IFeed } from '@interfaces/index';
+import { getResponseError } from '@lib/utils';
+import { feedService } from '@services/feed.service';
 import { Alert, Spin } from 'antd';
+import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
-
 import { FeedGridCard } from './grid-card';
 import FeedCard from './post-card';
 import style from './scroll-list.module.less';
 
 interface IProps {
-  items: IFeed[];
-  canLoadMore: boolean;
-  loadMore: Function;
-  onDelete: Function;
-  loading?: boolean;
+  query?: any;
   isGrid?: boolean;
-  notFoundText?: string;
+  getTotal?: Function;
 }
 
-function ScrollListFeed(props: IProps) {
-  const {
-    items = [],
-    loadMore,
-    onDelete,
-    canLoadMore,
-    loading = false,
-    isGrid = false,
-    notFoundText
-  } = props;
+function ScrollListFeed({ query, isGrid, getTotal }: IProps) {
+  const [fetching, setFetching] = useState(true);
+  const [items, setItems] = useState<IFeed[]>([]);
+  const [total, setTotal] = useState(0);
+  const offset = useRef<number>(0);
+
+  const getItems = async (more = false) => {
+    try {
+      setFetching(true);
+      const resp = await feedService.userSearch({
+        limit: 12,
+        offset: offset.current * 12,
+        ...query
+      });
+      !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
+      setTotal(resp.data.total);
+      getTotal && getTotal(resp.data.total);
+    } catch (e) {
+      getResponseError(await e);
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const getMore = () => {
+    offset.current += 1;
+    getItems(true);
+  };
+
+  useEffect(() => {
+    offset.current = 0;
+    getItems();
+  }, [query]);
+
   return (
     <InfiniteScroll
       dataLength={items.length}
-      hasMore={canLoadMore}
+      hasMore={total > items.length}
       loader={null}
-      next={loadMore.bind(this)}
+      next={getMore}
       endMessage={null}
       scrollThreshold={0.8}
     >
@@ -45,21 +67,20 @@ function ScrollListFeed(props: IProps) {
               <FeedCard
                 feed={item}
                 key={item._id}
-                onDelete={onDelete.bind(this)}
               />
             );
           })}
       </div>
-      {!items.length && !loading && (
+      {!items.length && !fetching && (
         <div className="main-container custom">
           <Alert
             className="text-center"
-            message={notFoundText || 'No post was found'}
+            message={'No post was found'}
             type="info"
           />
         </div>
       )}
-      {loading && (
+      {fetching && (
         <div className="text-center">
           <Spin />
         </div>

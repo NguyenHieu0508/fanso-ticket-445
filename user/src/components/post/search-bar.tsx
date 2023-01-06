@@ -14,7 +14,6 @@ const { RangePicker } = DatePicker;
 
 const { Search } = Input;
 interface IProps {
-  searching: boolean;
   handleSearch: Function;
   handleViewGrid?: Function;
   tab: string;
@@ -64,7 +63,7 @@ export default class SearchFeedBar extends PureComponent<IProps> {
     const {
       q, isGrid, showSearch, showCalendar
     } = this.state;
-    const { searching, tab } = this.props;
+    const { tab } = this.props;
     return (
       <div className={style['search-post-bar']}>
         {showCalendar && <RangePicker onChange={this.searchDateRange.bind(this)} />}
@@ -77,7 +76,6 @@ export default class SearchFeedBar extends PureComponent<IProps> {
             this.onSearch(e);
           }}
           value={q}
-          loading={searching}
           allowClear
           enterButton
         />
