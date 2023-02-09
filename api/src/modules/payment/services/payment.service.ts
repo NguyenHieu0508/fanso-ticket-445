@@ -159,6 +159,15 @@ export class PaymentService {
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
     if (!performer) throw new EntityNotFoundException();
+    if (type === SUBSCRIPTION_TYPE.FREE) {
+      const subscription = await this.subscriptionService.findOneSubscription({
+        userId: user._id,
+        performerId
+      });
+      if (subscription && subscription.usedFreeSubscription) {
+        throw new HttpException('You\'ve subscribed for free already!', 422);
+      }
+    }
     // eslint-disable-next-line no-nested-ternary
     const subscriptionType = type === SUBSCRIPTION_TYPE.FREE ? PAYMENT_TYPE.FREE_SUBSCRIPTION : type === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION;
     const transaction = await this.createSubscriptionPaymentTransaction(performer, subscriptionType, user, paymentGateway);
