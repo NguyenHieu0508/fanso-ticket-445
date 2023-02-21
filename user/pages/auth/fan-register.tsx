@@ -1,24 +1,8 @@
-<<<<<<< HEAD
-import GoogleLoginButton from '@components/auth/google-login-button';
-import TwitterLoginButton from '@components/auth/twitter-login-button';
-import PageTitle from '@components/common/page-title';
-import { loginSocial, registerFan } from '@redux/auth/actions';
-import { authService } from '@services/auth.service';
-import {
-  Button, Col, Divider, Form, Input, Layout, message, Row
-} from 'antd';
-import Link from 'next/link';
-import { useState } from 'react';
-import { connect } from 'react-redux';
-import { ISettings, IUIConfig } from 'src/interfaces';
-
-import style from './fan-register.module.less';
-=======
 /* eslint-disable prefer-promise-reject-errors */
 import {
   Row, Col, Button, Layout, Form, Input, message, Divider
 } from 'antd';
-import { PureComponent } from 'react';
+import { PureComponent, useState } from 'react';
 import Link from 'next/link';
 import { registerFan, loginSocial } from '@redux/auth/actions';
 import { connect } from 'react-redux';
@@ -27,8 +11,7 @@ import { ISettings, IUIConfig } from 'src/interfaces';
 import { TwitterOutlined } from '@ant-design/icons';
 import { authService } from '@services/auth.service';
 import GoogleLoginButton from '@components/auth/google-login-button';
-import './index.less';
->>>>>>> dev
+import style from './index.less';
 
 interface IProps {
   ui: IUIConfig;
@@ -39,37 +22,11 @@ interface IProps {
 }
 
 function FanRegister(props: IProps) {
-  // let recaptchaSuccess = false;
+  const { registerFan: onRegister, ui, registerFanData : { requesting }, settings, } = this.props;
 
   const [isLoading, setIsLoading] = useState(false);
 
-<<<<<<< HEAD
-  const handleFanRegister = (data: any) => {
-    const { registerFan: handleRegister } = props;
-    handleRegister(data);
-  };
-
-  // const handleVerifyCaptcha = (resp: any) => {
-  //   if (resp?.data?.success) {
-  //     recaptchaSuccess = true;
-  //   } else {
-  //     recaptchaSuccess = false;
-  //   }
-  // };
-
   const onGoogleLogin = async (resp: any) => {
-=======
-  state = {
-    isLoading: false
-  };
-
-  handleRegister = (data: any) => {
-    const { registerFan: handleRegister } = this.props;
-    handleRegister(data);
-  };
-
-  onGoogleLogin = async (resp: any) => {
->>>>>>> dev
     if (!resp?.credential) {
       return;
     }
@@ -87,43 +44,7 @@ function FanRegister(props: IProps) {
     }
   };
 
-<<<<<<< HEAD
-  const { ui, registerFanData, settings } = props;
-  const { requesting: submitting } = registerFanData;
-  return (
-    <Layout>
-      <PageTitle title="Fan Sign Up" />
-      <div className="main-container">
-        <div className={style['login-box']}>
-          <p className="text-center">
-            <small>
-              Do not create an account on this page if you are a model. Models must create an account on
-              {' '}
-              <a href="/auth/model-register">this link</a>
-            </small>
-          </p>
-          <Row>
-            <Col xs={24} sm={24} md={6} lg={12}>
-              <div
-                className={`${style['login-content']} ${style.left}`}
-                style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
-              />
-            </Col>
-            <Col xs={24} sm={24} md={18} lg={12}>
-              <div className={`${style['login-content']} ${style.right}`}>
-                <div className={style.title}>Fan Sign Up</div>
-                <p className="text-center">
-                  <small>Sign up to interact with your idols!</small>
-                </p>
-                <div>
-                  <TwitterLoginButton settings={settings} />
-                  <GoogleLoginButton
-                    clientId={settings.googleClientId}
-                    onSuccess={(resp) => onGoogleLogin(resp)}
-                    onFailure={(resp) => onGoogleLogin(resp)}
-                  />
-=======
-  loginTwitter = async () => {
+  const loginTwitter = async () => {
     try {
       await this.setState({ isLoading: true });
       const resp = await (await authService.loginTwitter()).data;
@@ -139,10 +60,6 @@ function FanRegister(props: IProps) {
     }
   }
 
-  render() {
-    const { ui, registerFanData, settings } = this.props;
-    const { requesting: submiting } = registerFanData;
-    const { isLoading } = this.state;
     return (
       <Layout>
         <Head>
@@ -265,8 +182,8 @@ function FanRegister(props: IProps) {
                           type="primary"
                           htmlType="submit"
                           className="login-form-button"
-                          disabled={submiting || isLoading}
-                          loading={submiting || isLoading}
+                          disabled={requesting || isLoading}
+                          loading={requesting || isLoading}
                         >
                           SIGN UP
                         </Button>
@@ -299,7 +216,6 @@ function FanRegister(props: IProps) {
                       </Form.Item>
                     </Form>
                   </div>
->>>>>>> dev
                 </div>
                 <Divider>Or</Divider>
                 <div>
@@ -307,7 +223,7 @@ function FanRegister(props: IProps) {
                     labelCol={{ span: 24 }}
                     name="member_register"
                     initialValues={{ remember: true, gender: 'male' }}
-                    onFinish={(data) => handleFanRegister(data)}
+                    onFinish={(data) => onRegister(data)}
                     scrollToFirstError
                   >
                     <Form.Item
@@ -379,8 +295,8 @@ function FanRegister(props: IProps) {
                         type="primary"
                         htmlType="submit"
                         className={style['login-form-button']}
-                        disabled={submitting || isLoading}
-                        loading={submitting || isLoading}
+                        disabled={requesting || isLoading}
+                        loading={requesting || isLoading}
                       >
                         SIGN UP
                       </Button>
@@ -413,10 +329,10 @@ function FanRegister(props: IProps) {
                     </Form.Item>
                   </Form>
                 </div>
-              </div>
+              
             </Col>
           </Row>
-        </div>
+          </div>
       </div>
     </Layout>
   );
