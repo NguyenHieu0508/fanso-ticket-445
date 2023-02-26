@@ -15,7 +15,7 @@ const nextConfig = {
     ignoreDuringBuilds: true
   },
   poweredByHeader: false,
-  swcMinify: true
+  swcMinify: false
 };
 
 module.exports = withPlugins([

@@ -12,29 +12,29 @@ interface P {
 function icon(brand: string) {
   switch (brand.toLowerCase()) {
     case 'visa':
-      return <img src="/static/visa-ico.png" alt="visa" height="25px" />;
+      return <img src="/visa-ico.png" alt="visa" height="25px" />;
     case 'mastercard':
       return (
-        <img src="/static/mastercard-ico.png" alt="mastercard" height="25px" />
+        <img src="/mastercard-ico.png" alt="mastercard" height="25px" />
       );
     case 'discover':
       return (
-        <img src="/static/discover-ico.png" alt="discover" height="25px" />
+        <img src="/discover-ico.png" alt="discover" height="25px" />
       );
     case 'amex':
       return (
         <img
-          src="/static/american-express-ico.png"
+          src="/american-express-ico.png"
           alt="american-express"
           height="25px"
         />
       );
     case 'hipercard':
       return (
-        <img src="/static/hipercard-ico.png" alt="hipercard" height="25px" />
+        <img src="/hipercard-ico.png" alt="hipercard" height="25px" />
       );
     case 'elo':
-      return <img src="/static/elo-ico.png" alt="elo" height="25px" />;
+      return <img src="/elo-ico.png" alt="elo" height="25px" />;
     default:
       return <span>{brand}</span>;
   }

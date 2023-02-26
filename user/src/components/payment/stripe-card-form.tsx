@@ -52,7 +52,7 @@ export function StripeCardForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <img src="/static/payment-cards.png" width="100%" alt="stripe-ico" />
+      <img src="/payment-cards.png" width="100%" alt="stripe-ico" />
       <div className="stripe-card-form">
         <CardElement
           options={{

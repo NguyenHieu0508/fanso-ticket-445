@@ -13,7 +13,7 @@ const nextConfig = {
     ignoreDuringBuilds: true
   },
   poweredByHeader: false,
-  swcMinify: true,
+  swcMinify: false,
   // compress and minimize optimization set false just for development case only
   compress: true,
   optimization: {

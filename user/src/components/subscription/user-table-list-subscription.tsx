@@ -38,7 +38,7 @@ export const UserTableListSubscription = ({
             as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
           >
             <a>
-              <Avatar src={records?.performerInfo?.avatar || '/static/no-avatar.png'} />
+              <Avatar src={records?.performerInfo?.avatar || '/no-avatar.png'} />
               {' '}
               {records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}
             </a>

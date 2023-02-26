@@ -63,7 +63,7 @@ export function PerformerVerificationForm(props: IProps) {
               <ImageUpload accept="image/*" headers={headers} uploadUrl={`${documentUploadUrl}/idVerificationId`} onUploaded={(f) => onFileUploaded('idFile', f)} />
               {idImage ? (
                 <Image alt="id-img" src={idImage} style={{ height: '150px' }} />
-              ) : <img src="/static/front-id.png" height="150px" alt="id-img" />}
+              ) : <img src="/front-id.png" height="150px" alt="id-img" />}
             </div>
             <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
               <ul className={style["list-issued-id"]}>
@@ -85,7 +85,7 @@ export function PerformerVerificationForm(props: IProps) {
               <ImageUpload accept="image/*" headers={headers} uploadUrl={`${documentUploadUrl}/documentVerificationId`} onUploaded={(f) => onFileUploaded('documentFile', f)} />
               {documentImage ? (
                 <Image alt="id-img" src={documentImage} style={{ height: '150px' }} />
-              ) : <img src="/static/holding-id.jpg" height="150px" alt="holding-id" />}
+              ) : <img src="/holding-id.jpg" height="150px" alt="holding-id" />}
             </div>
             <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
               <ul className={style["list-issued-id"]}>
