@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Layout, BackTop } from 'antd';
 import { connect } from 'react-redux';
@@ -10,7 +10,7 @@ import {
 import './primary-layout.less';
 import { ISettings } from '@interfaces/setting';
 import { loadStripe } from '@stripe/stripe-js';
-import { ConfirmSubscriptionPerformerForm } from 'src/components/performer/confirm-subscription';
+import ConfirmSubscriptionPerformerForm from 'src/components/performer/confirm-subscription';
 
 const Header = dynamic(() => import('@components/common/layout/header'));
 const Footer = dynamic(() => import('@components/common/layout/footer'));
@@ -37,8 +37,10 @@ function PrimaryLayout({
     };
   }, []);
 
+  const stripe = useMemo(() => loadStripe(settings.stripePublishableKey), []);
+
   return (
-    <Elements stripe={loadStripe(settings.stripePublishableKey)}>
+    <Elements stripe={stripe}>
       <Layout>
         <div
           className="container"
