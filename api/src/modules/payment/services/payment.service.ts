@@ -549,7 +549,7 @@ export class PaymentService {
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
         // redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
         transaction.stripeClientSecret = data?.object?.client_secret;
-        await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
+        transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal
