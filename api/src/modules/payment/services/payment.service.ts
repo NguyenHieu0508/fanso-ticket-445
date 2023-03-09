@@ -311,6 +311,7 @@ export class PaymentService {
         cardId
       });
       transaction.invoiceId = data.id || (data.invoice && data.invoice.toString());
+      transaction.stripeClientSecret = data.client_secret;
       await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
@@ -546,7 +547,9 @@ export class PaymentService {
         break;
       case 'payment_intent.requires_action':
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
-        redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
+        // redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
+        transaction.stripeClientSecret = data?.object?.client_secret;
+        await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal

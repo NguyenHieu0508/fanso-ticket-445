@@ -14,7 +14,7 @@ import { CommentForm, ListComments } from '@components/comment';
 import {
   getComments, moreComment, createComment, deleteComment
 } from '@redux/comment/actions';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
+import { setSubscription } from '@redux/subscription/actions';
 import { formatDate, videoDuration, shortenLargeNumber } from '@lib/index';
 import {
   reactionService, feedService, tokenTransctionService, reportService
@@ -45,7 +45,7 @@ interface IProps {
   comment: any;
   siteName: string;
   settings: ISettings;
-  showSubscribePerformerModal: Function;
+  setSubscription: Function;
 }
 
 class FeedCard extends Component<IProps> {
@@ -234,20 +234,6 @@ class FeedCard extends Component<IProps> {
     handleDelete(item._id);
   }
 
-  onSubscribe = (subscriptionType = 'monthly') => {
-    const { feed, user, showSubscribePerformerModal: setShowModal } = this.props;
-    if (!user._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (user.isPerformer) return;
-    setShowModal({
-      performer: feed.performer,
-      subscriptionType
-    });
-  }
-
   sendTip = async (price) => {
     const { feed, user, updateBalance: handleUpdateBalance } = this.props;
     if (user._id === feed?.performer?._id) {
@@ -320,7 +306,8 @@ class FeedCard extends Component<IProps> {
 
   render() {
     const {
-      feed, user, commentMapping, comment, onDelete: handleDelete, createComment: handleCreateComment, siteName
+      feed, user, commentMapping, comment, onDelete: handleDelete, createComment: handleCreateComment, siteName,
+      setSubscription: updateSubscription
     } = this.props;
     const { performer } = feed;
     const { requesting: commenting } = comment;
@@ -461,7 +448,7 @@ class FeedCard extends Component<IProps> {
                     onMouseLeave={() => this.setState({ isHovered: false })}
                     disabled={user.isPerformer}
                     className="secondary"
-                    onClick={() => this.onSubscribe(feed.performer.isFreeSubscription ? 'free' : 'monthly')}
+                    onClick={() => updateSubscription({ showModal: true, performer: feed?.performer, subscriptionType: 'monthly' })}
                   >
                     Subscribe to unlock
                   </Button>
@@ -655,6 +642,6 @@ const mapStates = (state: any) => {
 };
 
 const mapDispatch = {
-  getComments, moreComment, createComment, deleteComment, updateBalance, showSubscribePerformerModal
+  getComments, moreComment, createComment, deleteComment, updateBalance, setSubscription
 };
 export default connect(mapStates, mapDispatch)(FeedCard);

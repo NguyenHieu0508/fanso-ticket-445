@@ -22,7 +22,6 @@ import './index.less';
 interface IProps {
   ui: IUIConfig;
   settings: ISettings;
-  user: IUser;
 }
 
 const CardsPage = ({ ui, settings }: IProps) => {
@@ -64,6 +63,7 @@ const CardsPage = ({ ui, settings }: IProps) => {
   };
 
   useEffect(() => { getCards(); }, []);
+
   const stripePromise = useMemo(() => loadStripe(settings.stripePublishableKey), [settings.stripePublishableKey]);
 
   return (
@@ -115,8 +115,7 @@ CardsPage.authenticate = true;
 
 const mapState = (state: any) => ({
   ui: state.ui,
-  settings: state.settings,
-  user: state.user.current
+  settings: state.settings
 });
 const mapDispatch = {};
 export default connect(mapState, mapDispatch)(CardsPage);
