@@ -4,10 +4,10 @@ import Head from 'next/head';
 import { connect } from 'react-redux';
 
 export interface ISeoMetaHeadProps {
-  item: any;
+  item?: any;
   ui?: IUIConfig;
   imageUrl?: string;
-  pageTitle?: string;
+  pageTitle: string;
   keywords?: string | Array<string>;
 }
 
@@ -18,11 +18,11 @@ function SeoMetaHead({
   pageTitle,
   keywords
 }: ISeoMetaHeadProps) {
-  const itemTitle = item?.name || item.title || '';
-  const title = `${ui.siteName} ${itemTitle === '' ? '' : '|'} ${pageTitle || itemTitle}`;
+  const itemTitle = item?.name || item?.title || pageTitle;
+  const title = `${ui.siteName} ${itemTitle === '' ? '' : '|'} ${itemTitle}`;
   let metaKeywords = keywords;
   if (Array.isArray(keywords)) metaKeywords = keywords.join(',');
-  const metaDescription = truncate(item.description || item.bio || item.name || '', {
+  const metaDescription = truncate(item?.description || item?.bio || item?.name || '', {
     length: 160
   });
 
@@ -31,7 +31,6 @@ function SeoMetaHead({
       <title>{title}</title>
       {metaKeywords && <meta name="keywords" content={metaKeywords as string} />}
       {metaDescription && <meta name="description" content={metaDescription} />}
-
       {title && <meta property="og:title" content={title} key="title" />}
       {imageUrl && <meta property="og:image" content={imageUrl || ''} />}
       {metaKeywords && <meta property="og:keywords" content={metaKeywords as string} />}

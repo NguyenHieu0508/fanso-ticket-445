@@ -15,14 +15,11 @@ import { getResponseError } from '@lib/utils';
 import { connect } from 'react-redux';
 import Router from 'next/router';
 import { PaymentCard, StripeCardForm } from '@components/payment';
-import { loadStripe } from '@stripe/stripe-js';
-import { Elements } from '@stripe/react-stripe-js';
 import './index.less';
 
 interface IProps {
   ui: IUIConfig;
   settings: ISettings;
-  user: IUser;
 }
 
 const CardsPage = ({ ui, settings }: IProps) => {
@@ -64,7 +61,6 @@ const CardsPage = ({ ui, settings }: IProps) => {
   };
 
   useEffect(() => { getCards(); }, []);
-  const stripePromise = useMemo(() => loadStripe(settings.stripePublishableKey), [settings.stripePublishableKey]);
 
   return (
     <Layout>
@@ -87,9 +83,7 @@ const CardsPage = ({ ui, settings }: IProps) => {
         <>
           <div className="card-form">
             {settings.paymentGateway === 'stripe' && (
-            <Elements stripe={stripePromise}>
               <StripeCardForm submit={handleAddCard} submiting={submiting} />
-            </Elements>
             )}
           </div>
           <p className="text-center">You can add up to 10 cards.</p>
@@ -115,8 +109,7 @@ CardsPage.authenticate = true;
 
 const mapState = (state: any) => ({
   ui: state.ui,
-  settings: state.settings,
-  user: state.user.current
+  settings: state.settings
 });
 const mapDispatch = {};
 export default connect(mapState, mapDispatch)(CardsPage);

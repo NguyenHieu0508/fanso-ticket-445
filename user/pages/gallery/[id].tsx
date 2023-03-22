@@ -7,14 +7,13 @@ import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
 import GalleryCard from '@components/gallery/gallery-card';
-import { ConfirmSubscriptionPerformerForm } from '@components/performer';
 import PhotoPreviewList from '@components/photo/photo-preview-list';
 import { formatDate, shortenLargeNumber } from '@lib/index';
+import { setSubscription } from '@redux/subscription/actions';
 import { getRelatedGalleries } from '@redux/gallery/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
-  galleryService, paymentService, photoService, reactionService,
-  tokenTransctionService
+  galleryService, photoService, reactionService, tokenTransctionService
 } from '@services/index';
 import {
   Avatar, Button, Col, Layout, message, Modal, Row, Spin, Tabs, Tooltip
@@ -41,6 +40,7 @@ interface IProps {
   updateBalance: Function;
   relatedGalleries: any;
   settings: ISettings;
+  setSubscription: Function;
 }
 
 function GalleryViewPage(props: IProps) {
@@ -53,8 +53,6 @@ function GalleryViewPage(props: IProps) {
   const [submitting, setSubmitting] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [openPurchaseModal, setOpenPurchaseModal] = useState(false);
-  const [openSubscriptionModal, setOpenSubscriptionModal] = useState(false);
-  const [subscriptionType, setSubscriptionType] = useState('monthly');
 
   const getPhotos = async () => {
     const { gallery } = props;
@@ -155,38 +153,6 @@ function GalleryViewPage(props: IProps) {
     }
   };
 
-  // const subscribe = async (paymentGateway: string) => {
-  //   try {
-  //     const { gallery, user, settings } = props;
-  //     if (!user._id) {
-  //       message.error('Please log in!');
-  //       Router.push('/');
-  //       return;
-  //     }
-  //     if (settings.paymentGateway === 'stripe' && !user.stripeCardIds.length) {
-  //       message.error('Please add a payment card');
-  //       Router.push('/user/cards');
-  //       return;
-  //     }
-  //     setSubmitting(true);
-  //     const resp = await paymentService.subscribePerformer({
-  //       type: subscriptionType,
-  //       performerId: gallery.performerId,
-  //       paymentGateway: settings.paymentGateway
-  //     });
-  //     if (paymentGateway === 'ccbill') {
-  //       window.location.href = resp?.data?.paymentUrl;
-  //     } else {
-  //       setOpenSubscriptionModal(false);
-  //     }
-  //   } catch (e) {
-  //     const err = await e;
-  //     message.error(err?.message || 'Error occurred, please try again later');
-  //     setOpenSubscriptionModal(false);
-  //     setSubmitting(false);
-  //   }
-  // };
-
   const {
     ui,
     error,
@@ -197,7 +163,8 @@ function GalleryViewPage(props: IProps) {
       error: null,
       success: false,
       items: []
-    }
+    },
+    setSubscription: updateSubscription
   } = props;
   if (error) {
     return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Galley was not found'} />;
@@ -248,9 +215,9 @@ function GalleryViewPage(props: IProps) {
                     <Button
                       className="primary"
                       style={{ marginRight: '15px' }}
-                      disabled={!user || !user._id || (submitting && subscriptionType === 'free')}
+                      disabled={!user._id }
                       onClick={() => {
-                        setOpenSubscriptionModal(true); setSubscriptionType('free');
+                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'free' })
                       }}
                     >
                       SUBSCRIBE FOR FREE
@@ -264,9 +231,9 @@ function GalleryViewPage(props: IProps) {
                     <Button
                       className="primary"
                       style={{ marginRight: '15px' }}
-                      disabled={!user || !user._id || (submitting && subscriptionType === 'monthly')}
+                      disabled={!user._id}
                       onClick={() => {
-                        setOpenSubscriptionModal(true); setSubscriptionType('monthly');
+                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'monthly' })
                       }}
                     >
                       MONTHLY SUBSCRIPTION FOR $
@@ -276,9 +243,9 @@ function GalleryViewPage(props: IProps) {
                   {gallery?.performer.yearlyPrice && (
                     <Button
                       className="secondary"
-                      disabled={!user || !user._id || (submitting && subscriptionType === 'yearly')}
+                      disabled={!user._id}
                       onClick={() => {
-                        setOpenSubscriptionModal(true); setSubscriptionType('yearly');
+                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'yearly' })
                       }}
                     >
                       YEARLY SUBSCRIPTON FOR $
@@ -357,23 +324,6 @@ function GalleryViewPage(props: IProps) {
           </Row>
         </div>
       </div>
-      {/* <Modal
-        key="subscribe_performer"
-        className="subscription-modal"
-        width={600}
-        centered
-        title={null}
-        visible={openSubscriptionModal}
-        footer={null}
-        onCancel={() => setOpenSubscriptionModal(false)}
-      >
-        <ConfirmSubscriptionPerformerForm
-          type={subscriptionType || 'monthly'}
-          performer={gallery?.performer}
-          submitting={submitting}
-          onFinish={(paymentGateway) => subscribe(paymentGateway)}
-        />
-      </Modal> */}
       <Modal
         centered
         key="purchase_post"
@@ -418,6 +368,7 @@ const mapStates = (state: any) => ({
 
 const mapDispatch = {
   getRelatedGalleries,
-  updateBalance
+  updateBalance,
+  setSubscription
 };
 export default connect(mapStates, mapDispatch)(GalleryViewPage);

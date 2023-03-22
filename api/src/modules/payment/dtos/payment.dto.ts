@@ -40,6 +40,8 @@ export class IPaymentResponse {
 
   invoiceId?: string;
 
+  stripeClientSecret?: string;
+
   totalPrice?: number;
 
   originalPrice?: number;
@@ -80,6 +82,8 @@ export class PaymentDto {
 
   invoiceId?: string;
 
+  stripeClientSecret?: string;
+
   totalPrice?: number;
 
   originalPrice?: number;
@@ -110,6 +114,7 @@ export class PaymentDto {
           'products',
           'paymentResponseInfo',
           'invoiceId',
+          'stripeClientSecret',
           'status',
           'totalPrice',
           'originalPrice',
@@ -137,6 +142,7 @@ export class PaymentDto {
       originalPrice: this.originalPrice,
       couponInfo: this.couponInfo,
       status: this.status,
+      stripeClientSecret: this.stripeClientSecret,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

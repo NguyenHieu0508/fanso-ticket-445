@@ -4,18 +4,20 @@ import PageHeading from '@components/common/page-heading';
 import { HeartOutlined } from '@ant-design/icons';
 import Head from 'next/head';
 import { UserTableListSubscription } from '@components/subscription/user-table-list-subscription';
-import { ISubscription, IUIConfig, IUser } from 'src/interfaces';
+import {
+  ISubscription, IUIConfig, IUser
+} from 'src/interfaces';
 import { subscriptionService } from '@services/index';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { getResponseError } from '@lib/utils';
 import { connect } from 'react-redux';
 import { SearchFilter } from '@components/common';
 import PageTitle from '@components/common/page-title';
+import { setSubscription } from '@redux/subscription/actions';
 
 interface IProps {
   user: IUser;
   ui: IUIConfig;
-  showSubscribePerformerModal: Function;
+  setSubscription: Function;
 }
 
 function SubscriptionPage(props: IProps) {
@@ -79,13 +81,10 @@ function SubscriptionPage(props: IProps) {
   }
 
   const activeSubscription = (subscription: ISubscription) => {
-    const { user, showSubscribePerformerModal: setShowModal } = this.props;
+    const { user, setSubscription: updateSubscription } = this.props;
     const { performerInfo: performer } = subscription;
     if (user.isPerformer || !performer) return;
-    setShowModal({
-      performer,
-      subscriptionType: subscription.subscriptionType
-    });
+    updateSubscription({ showModal: true, performer, subscriptionType: subscription.subscriptionType });
   }
 
   return (
@@ -113,14 +112,10 @@ function SubscriptionPage(props: IProps) {
   );
 }
 
-  SubscriptionPage.authenticate = true;
-
-  const mapState = (state: any) => ({
-    user: { ...state.user.current }
-  });
-
-  const mapDispatch = {
-    showSubscribePerformerModal
-  };
-  
-  export default connect(mapState, mapDispatch)(SubscriptionPage);
+const mapState = (state: any) => ({
+  ui: { ...state.ui },
+  user: { ...state.user.current },
+  settings: { ...state.settings }
+});
+const mapDispatch = { setSubscription };
+export default connect(mapState, mapDispatch)(SubscriptionPage);

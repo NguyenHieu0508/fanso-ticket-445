@@ -9,7 +9,6 @@ import {
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
 import { logout } from '@redux/auth/actions';
-import { accessPrivateRequest, addPrivateRequest } from '@redux/streaming/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
   Avatar, Badge, Divider, Drawer, Layout
@@ -31,8 +30,7 @@ import {
   messageService
 } from 'src/services';
 import { Event, SocketContext } from 'src/socket';
-import { ConfirmSubscriptionPerformerForm } from '@components/subscription/confirm-subscription';
-import style from './header.module.less';
+import style from './header.less';
 
 interface IProps {
   updateBalance: Function;
@@ -444,7 +442,6 @@ class Header extends PureComponent<IProps> {
               />
             </div> */}
           </Drawer>
-          <ConfirmSubscriptionPerformerForm />
         </div>
       </div>
     );
@@ -460,6 +457,6 @@ const mapState = (state: any) => ({
   ...state.streaming
 });
 const mapDispatch = {
-  logout, addPrivateRequest, accessPrivateRequest, updateBalance
+  logout, updateBalance
 };
 export default withRouter(connect(mapState, mapDispatch)(Header)) as any;

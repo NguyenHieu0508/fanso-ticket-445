@@ -49,6 +49,8 @@ export class PaymentTransactionModel extends Document {
 
   invoiceId: string;
 
+  stripeClientSecret: string;
+
   status: string;
 
   createdAt: Date;

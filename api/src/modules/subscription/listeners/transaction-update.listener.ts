@@ -2,7 +2,7 @@ import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { QueueEventService, QueueEvent } from 'src/kernel';
 import {
-  TRANSACTION_SUCCESS_CHANNEL, PAYMENT_TYPE
+  TRANSACTION_SUCCESS_CHANNEL, PAYMENT_TYPE, PAYMENT_STATUS
 } from 'src/modules/payment/constants';
 import { EVENT } from 'src/kernel/constants';
 import * as moment from 'moment';
@@ -39,8 +39,9 @@ export class TransactionSubscriptionListener {
   public async handleListenSubscription(
     event: QueueEvent
   ): Promise<SubscriptionDto> {
-    if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) return;
+    if (![EVENT.CREATED].includes(event.eventName)) return;
     const transaction = event.data as PaymentDto;
+    if (transaction.status !== PAYMENT_STATUS.SUCCESS) return;
     if (![
       PAYMENT_TYPE.MONTHLY_SUBSCRIPTION,
       PAYMENT_TYPE.YEARLY_SUBSCRIPTION,

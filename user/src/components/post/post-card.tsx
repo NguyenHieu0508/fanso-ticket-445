@@ -5,23 +5,21 @@ import {
   VideoCameraOutlined
 } from '@ant-design/icons';
 import { CommentForm, ListComments } from '@components/comment';
-import { VideoPlayer } from '@components/common/video-player';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
-import { TipPerformerForm } from '@components/performer/tip-form';
-import { ReportForm } from '@components/report/report-form';
-import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
 import {
-  createComment, deleteComment,
-  getComments, moreComment
+  getComments, moreComment, createComment, deleteComment
 } from '@redux/comment/actions';
+import { setSubscription } from '@redux/subscription/actions';
+import { formatDate, videoDuration, shortenLargeNumber } from '@lib/index';
+import { TipPerformerForm } from '@components/performer/tip-form';
+import { VideoPlayer } from '@components/common/video-player';
+import { ReportForm } from '@components/report/report-form';
 import { removeFeedSuccess } from '@redux/feed/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
   feedService, reactionService, reportService, tokenTransctionService
 } from '@services/index';
 import {
-  Avatar,
-  Button, Divider, Dropdown, Menu, message, Modal, Tooltip
+  Avatar, Button, Divider, Dropdown, Menu, message, Modal, Tooltip
 } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
@@ -47,8 +45,8 @@ interface IProps {
   comment: any;
   siteName: string;
   settings: ISettings;
-  showSubscribePerformerModal: Function;
   removeFeedSuccess: Function;
+  setSubscription: Function;
 }
 
 class FeedCard extends Component<IProps> {
@@ -187,6 +185,25 @@ class FeedCard extends Component<IProps> {
     }
   };
 
+  handleDeleteFeed = async () => {
+    const { user, removeFeedSuccess: onRemove, feed } = this.props;
+    if (user._id !== feed.fromSourceId) {
+      return;
+    }
+    if (!window.confirm('Are you sure to remove this post?')) {
+      return;
+    }
+    try {
+      await feedService.delete(feed._id);
+      message.success('Removed successfully');
+      onRemove({ feed });
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Something went wrong, please try again later');
+    }
+  };
+
+
   onOpenComment = () => {
     const { feed, getComments: handleGetComment } = this.props;
     const {
@@ -236,20 +253,6 @@ class FeedCard extends Component<IProps> {
     if (!window.confirm('Are you sure to remove this comment?')) return;
     handleDelete(item._id);
   };
-
-  onSubscribe = (subscriptionType = 'monthly') => {
-    const { feed, user, showSubscribePerformerModal: setShowModal } = this.props;
-    if (!user._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (user.isPerformer) return;
-    setShowModal({
-      performer: feed.performer,
-      subscriptionType
-    });
-  }
 
   sendTip = async (price) => {
     const { feed, user, updateBalance: handleUpdateBalance } = this.props;
@@ -321,27 +324,10 @@ class FeedCard extends Component<IProps> {
     }
   };
 
-  handleDeleteFeed = async () => {
-    const { user, removeFeedSuccess: onRemove, feed } = this.props;
-    if (user._id !== feed.fromSourceId) {
-      return;
-    }
-    if (!window.confirm('Are you sure to remove this post?')) {
-      return;
-    }
-    try {
-      await feedService.delete(feed._id);
-      message.success('Removed successfully');
-      onRemove({ feed });
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Something went wrong, please try again later');
-    }
-  };
-
   render() {
     const {
-      feed, user, commentMapping, comment, createComment: handleCreateComment, siteName
+      feed, user, commentMapping, comment, createComment: handleCreateComment, siteName,
+      setSubscription: updateSubscription
     } = this.props;
     const { performer } = feed;
     const { requesting: commenting } = comment;
@@ -482,7 +468,7 @@ class FeedCard extends Component<IProps> {
                     onMouseLeave={() => this.setState({ isHovered: false })}
                     disabled={user.isPerformer}
                     className="secondary"
-                    onClick={() => this.onSubscribe(feed.performer.isFreeSubscription ? 'free' : 'monthly')}
+                    onClick={() => updateSubscription({ showModal: true, performer: feed?.performer, subscriptionType: 'monthly' })}
                   >
                     Subscribe to unlock
                   </Button>
@@ -676,7 +662,6 @@ const mapStates = (state: any) => {
 };
 
 const mapDispatch = {
-  getComments, moreComment, createComment, deleteComment, updateBalance,
-   showSubscribePerformerModal, removeFeedSuccess
+  getComments, moreComment, createComment, deleteComment, updateBalance, setSubscription, removeFeedSuccess
 };
 export default connect(mapStates, mapDispatch)(FeedCard);

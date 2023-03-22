@@ -159,6 +159,15 @@ export class PaymentService {
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
     if (!performer) throw new EntityNotFoundException();
+    if (type === SUBSCRIPTION_TYPE.FREE) {
+      const subscription = await this.subscriptionService.findOneSubscription({
+        userId: user._id,
+        performerId
+      });
+      if (subscription && subscription.usedFreeSubscription) {
+        throw new HttpException('You\'ve subscribed for free already!', 422);
+      }
+    }
     // eslint-disable-next-line no-nested-ternary
     const subscriptionType = type === SUBSCRIPTION_TYPE.FREE ? PAYMENT_TYPE.FREE_SUBSCRIPTION : type === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION;
     const transaction = await this.createSubscriptionPaymentTransaction(performer, subscriptionType, user, paymentGateway);
@@ -302,6 +311,7 @@ export class PaymentService {
         cardId
       });
       transaction.invoiceId = data.id || (data.invoice && data.invoice.toString());
+      transaction.stripeClientSecret = data.client_secret;
       await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
@@ -537,7 +547,9 @@ export class PaymentService {
         break;
       case 'payment_intent.requires_action':
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
-        redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
+        // redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
+        transaction.stripeClientSecret = data?.object?.client_secret;
+        transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal

@@ -1,20 +1,22 @@
 import {
-  Layout, message, InputNumber, Form, Input, Button, Alert, FormInstance
+  Layout, message, InputNumber, Form, Input, Button, Alert
 } from 'antd';
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
 import { WalletSvg } from 'src/icons';
-import { createRef, PureComponent } from 'react';
+import { useState } from 'react';
 import { paymentService } from '@services/index';
 import Router from 'next/router';
 import Loader from '@components/common/base/loader';
 import { CardSelector } from '@components/payment';
-import { IUser } from '@interfaces/user';
-import { ISettings } from '@interfaces/setting';
-import PageTitle from '@components/common/page-title';
+import {
+  useStripe
+} from '@stripe/react-stripe-js';
+import './index.less';
+import SeoMetaHead from '@components/common/seo-meta-head';
+import { ISettings, IUser } from '@interfaces/index';
 import { connect } from 'react-redux';
-import style from './index.less';
 
 interface IProps {
   user: IUser;
@@ -26,24 +28,16 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-class TokenPackages extends PureComponent<IProps> {
-  static authenticate = true;
+function TokenPackages({ user, settings }: IProps) {
+  const [submiting, setSubmiting] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [coupon, setCoupon] = useState(null);
+  const [amount, setAmount] = useState(10);
+  const stripe = useStripe();
+  const [form] = Form.useForm();
 
-  formRef = createRef() as any;
-
-  state = {
-    submitting: false,
-    couponCode: '',
-    coupon: null,
-    amount: 10
-  };
-
-  addFund = async ({ amount, cardId }) => {
-    const { settings } = this.props;
-    const {
-      couponCode, coupon
-    } = this.state;
-    if ((settings.paymentGateway === 'ccbill' && amount < 2.95) || (settings.paymentGateway === 'ccbill' && amount > 300)) {
+  const addFund = async ({ cardId, amount: value }) => {
+    if ((settings.paymentGateway === 'ccbill' && value < 2.95) || (settings.paymentGateway === 'ccbill' && value > 300)) {
       message.error('Minimum amount must be $2.95 and maximum amount must be 300');
       return;
     }
@@ -53,29 +47,31 @@ class TokenPackages extends PureComponent<IProps> {
       return;
     }
     try {
-      this.setState({ submitting: true });
+      setSubmiting(true);
       const resp = await paymentService.addFunds({
         paymentGateway: settings.paymentGateway,
+        amount: value,
         cardId,
-        amount,
         couponCode: coupon ? couponCode : ''
       });
+      // to confirm 3D secure
+      if (settings.paymentGateway === 'stripe') {
+        resp?.data?.stripeClientSecret && stripe.confirmCardPayment(resp?.data?.stripeClientSecret);
+      }
       if (settings.paymentGateway === 'ccbill') {
         window.location.href = resp?.data?.paymentUrl;
       }
     } catch (e) {
       const error = await e;
-      message.error(error?.message || 'Error occured, please try again later');
-      this.setState({ submiting: false });
+      message.error(error.message || 'Error occured, please try again later');
+      setSubmiting(false);
     }
   };
 
-  applyCoupon = async () => {
-    const { couponCode } = this.state;
-    if (!couponCode) return;
+  const applyCoupon = async (code: string) => {
     try {
-      const resp = await paymentService.applyCoupon(couponCode);
-      this.setState({ coupon: resp.data });
+      const resp = await paymentService.applyCoupon(code);
+      setCoupon(resp.data);
       message.success('Coupon is applied');
     } catch (error) {
       const e = await error;
@@ -83,99 +79,104 @@ class TokenPackages extends PureComponent<IProps> {
     }
   };
 
-  setCardId = (cardId: string) => {
-    const instance = this.formRef.current as FormInstance;
-    instance.setFieldsValue({ cardId });
-  }
+  const setCardId = (cardId: string) => {
+    form.setFieldsValue({ cardId });
+  };
 
-  render() {
-    const { user, settings } = this.props;
-    const {
-      submitting, couponCode, coupon, amount
-    } = this.state;
-    return (
-      <Layout>
-        <PageTitle title="Wallet" />
-        <div className="main-container">
-          <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
-            <span aria-hidden onClick={() => Router.back()}>
-              <ArrowLeftOutlined />
-              {' '}
-              Wallet
-            </span>
-          </div>
-          <div className="purchase-form">
-            <Alert type="warning" style={{ width: '100%' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
-            <div className="current-balance">
-              <WalletSvg />
-              <div className={style.balance}>
-                <b>Current Balance</b>
-                <span className={style.amount}>
-                  $
-                  {(user.balance || 0).toFixed(2)}
-                </span>
-              </div>
-            </div>
-            <Form
-              ref={this.formRef}
-              onFinish={this.addFund}
-              name="form-upload"
-              scrollToFirstError
-              initialValues={{
-                amount: 10,
-                cardId: ''
-              }}
-              {...layout}
-            >
-              <Form.Item
-                name="amount"
-                label="Enter Amount"
-                rules={[{ required: true, message: 'Amount is required!' }]}
-              >
-                <InputNumber onChange={(val) => this.setState({ amount: val })} style={{ width: '100%' }} min={settings.paymentGateway === 'ccbill' && 2.95} max={settings.paymentGateway === 'ccbill' && 300} />
-              </Form.Item>
-              <Form.Item
-                name="cardId"
-                label="Payment card"
-                rules={[{ required: true, message: 'Please choose your payment card' }]}
-              >
-                <CardSelector onSelect={this.setCardId} />
-              </Form.Item>
-              <Form.Item help={coupon && (
-                <small style={{ color: 'red' }}>
-                  Discount
-                  {' '}
-                  {coupon.value * 100}
-                  %
-                </small>
-              )}
-              >
-                <Button.Group className={style['coupon-dc']}>
-                  <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => this.setState({ couponCode: e.target.value })} />
-                  {!coupon ? <Button disabled={!couponCode} onClick={this.applyCoupon.bind(this)}>Apply!</Button>
-                    : <Button type="primary" onClick={() => this.setState({ couponCode: '', coupon: null })}>Use Later!</Button>}
-                </Button.Group>
-              </Form.Item>
-              <Form.Item className={style['total-price']}>
-                Total:
-                <span className={style.amount}>
-                  $
-                  {(amount - (amount * (coupon?.value || 0))).toFixed(2)}
-                </span>
-              </Form.Item>
-              <Form.Item className="text-center">
-                <Button htmlType="submit" className="primary" disabled={submitting} loading={submitting}>
-                  BUY NOW
-                </Button>
-              </Form.Item>
-            </Form>
-          </div>
-          {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+  return (
+    <Layout>
+      <SeoMetaHead pageTitle='Wallet' />
+      <div className="main-container">
+        <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
+          <span aria-hidden onClick={() => Router.back()}>
+            <ArrowLeftOutlined />
+            {' '}
+            Wallet
+          </span>
         </div>
-      </Layout>
-    );
-  }
+        <div className="purchase-form">
+          <div className="current-balance">
+            <WalletSvg />
+            <div className="balance">
+              <b>Current Balance</b>
+              <span className="amount">
+                $
+                {(user.balance || 0).toFixed(2)}
+              </span>
+            </div>
+          </div>
+          <Alert type="warning" style={{ width: '100%', margin: '10px 0' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
+          <Form
+            form={form}
+            onFinish={addFund}
+            onFinishFailed={() => message.error('Please complete the required fields')}
+            name="form-upload"
+            scrollToFirstError
+            initialValues={{
+              amount: 10
+            }}
+            {...layout}
+          >
+            <Form.Item
+              name="amount"
+              label="Enter Amount"
+              rules={[{ required: true, message: 'Amount is required!' }]}
+            >
+              <InputNumber onChange={(val) => setAmount(val)} style={{ width: '100%' }} min={1} max={10000} />
+            </Form.Item>
+            <Form.Item
+              name="cardId"
+              label="Payment card"
+              rules={[{ required: true, message: 'Please choose your payment card' }]}
+            >
+              <CardSelector onSelect={setCardId} />
+            </Form.Item>
+            <Form.Item help={coupon && (
+            <small style={{ color: 'red' }}>
+              Discount
+              {' '}
+              {coupon.value * 100}
+              %
+            </small>
+            )}
+            >
+              <Button.Group className="coupon-dc">
+                <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => setCouponCode(e.target.value)} />
+                {!coupon ? <Button disabled={!couponCode} onClick={() => applyCoupon(couponCode)}>Apply!</Button>
+                  : (
+                    <Button
+                      type="primary"
+                      onClick={() => {
+                        setCoupon(null);
+                        setCouponCode('');
+                      }}
+                    >
+                      Use Later!
+                    </Button>
+                  )}
+              </Button.Group>
+            </Form.Item>
+            <Form.Item className="total-price">
+              Total:
+              <span className="amount">
+                $
+                {(amount - (amount * (coupon?.value || 0))).toFixed(2)}
+              </span>
+            </Form.Item>
+            <Form.Item className="text-center">
+              <Button htmlType="submit" className="primary" disabled={submiting} loading={submiting}>
+                BUY NOW
+              </Button>
+            </Form.Item>
+          </Form>
+        </div>
+        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+      </div>
+    </Layout>
+  );
 }
+
+TokenPackages.authenticate = true;
 
 const mapStates = (state) => ({
   user: { ...state.user.current },

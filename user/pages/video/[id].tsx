@@ -6,7 +6,6 @@ import { CommentForm, ListComments } from '@components/comment';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { VideoPlayer } from '@components/common/video-player';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { RelatedListVideo } from '@components/video';
 import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
 import { updateBalance } from '@redux/user/actions';
@@ -14,8 +13,7 @@ import {
   reactionService, tokenTransctionService, videoService
 } from '@services/index';
 import {
-  Avatar, Button, Layout, message, Modal,
-  Spin, Tabs, Tooltip
+  Avatar, Button, Layout, message, Spin, Tabs, Tooltip
 } from 'antd';
 import Error from 'next/error';
 import Link from 'next/link';
@@ -28,9 +26,9 @@ import {
   IUIConfig, IUser, IVideo
 } from 'src/interfaces';
 import {
-  createComment, deleteComment,
-  getComments, moreComment
+  createComment, deleteComment, getComments, moreComment
 } from 'src/redux/comment/actions';
+import { setSubscription } from '@redux/subscription/actions';
 import { getRelated } from 'src/redux/video/actions';
 
 import style from './video.module.less';
@@ -53,7 +51,7 @@ interface IProps {
   deleteComment: Function;
   updateBalance: Function;
   settings: ISettings;
-  showSubscribePerformerModal: Function;
+  setSubscription: Function;
 }
 
 class VideoViewPage extends PureComponent<IProps> {
@@ -252,14 +250,15 @@ class VideoViewPage extends PureComponent<IProps> {
   }
 
   onSubscribe = (subscriptionType = 'monthly') => {
-    const { video, user, showSubscribePerformerModal: setShowModal } = this.props;
+    const { video, user, setSubscription: updateSubscription } = this.props;
     if (!user._id) {
       message.error('Please log in!');
       Router.push('/');
       return;
     }
     if (user.isPerformer) return;
-    setShowModal({
+    updateSubscription({
+      showModal: true,
       performer: video.performer,
       subscriptionType
     });
@@ -629,6 +628,6 @@ const mapDispatch = {
   createComment,
   deleteComment,
   updateBalance,
-  showSubscribePerformerModal
+  setSubscription
 };
 export default connect(mapStates, mapDispatch)(VideoViewPage);

@@ -31,7 +31,6 @@ export class FeedFileService {
       throw new InvalidFeedTypeException('Invalid video file!');
     }
     await this.fileService.queueProcessVideo(video._id, {
-      size: '640x480',
       count: 1
     });
     return true;
