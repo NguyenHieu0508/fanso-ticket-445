@@ -68,7 +68,7 @@ function HomePage(props: IProps) {
       orientation,
       limit: itemPerPage,
       offset: itemPerPage * feedPage,
-      isHome: !!user.verifiedEmail
+      isHome: true
     });
   };
 
@@ -137,7 +137,7 @@ function HomePage(props: IProps) {
     handleGetMore({
       limit: itemPerPage,
       offset: (feedPage + 1) * itemPerPage,
-      isHome: !!user.verifiedEmail
+      isHome: true
     });
   };
 
