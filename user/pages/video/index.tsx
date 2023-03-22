@@ -13,6 +13,7 @@ import Head from 'next/head';
 import {
   videoService, reactionService, tokenTransctionService
 } from '@services/index';
+import { setSubscription } from '@redux/subscription/actions';
 import {
   getComments, moreComment, createComment, deleteComment
 } from 'src/redux/comment/actions';
@@ -22,7 +23,6 @@ import { RelatedListVideo } from '@components/video';
 import PageHeading from '@components/common/page-heading';
 import { VideoPlayer } from '@components/common/video-player';
 import { ListComments, CommentForm } from '@components/comment';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { videoDuration, shortenLargeNumber, formatDate } from '@lib/index';
 import {
   IVideo, IUser, IUIConfig, IPerformer, ISettings
@@ -50,7 +50,7 @@ interface IProps {
   deleteComment: Function;
   updateBalance: Function;
   settings: ISettings;
-  showSubscribePerformerModal: Function;
+  setSubscription: Function;
 }
 
 class VideoViewPage extends PureComponent<IProps> {
@@ -248,20 +248,6 @@ class VideoViewPage extends PureComponent<IProps> {
     }
   }
 
-  onSubscribe = (subscriptionType = 'monthly') => {
-    const { video, user, showSubscribePerformerModal: setShowModal } = this.props;
-    if (!user._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (user.isPerformer) return;
-    setShowModal({
-      performer: video.performer,
-      subscriptionType
-    });
-  }
-
   render() {
     const {
       user,
@@ -275,7 +261,8 @@ class VideoViewPage extends PureComponent<IProps> {
         items: []
       },
       commentMapping,
-      comment
+      comment,
+      setSubscription: updateSubscription
     } = this.props;
     if (error) {
       return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Video was not found'} />;
@@ -398,8 +385,10 @@ class VideoViewPage extends PureComponent<IProps> {
                       {video?.performer?.isFreeSubscription && (
                       <Button
                         className="primary"
-                        disabled={!user._id || user.isPerformer}
-                        onClick={() => this.onSubscribe('free')}
+                        disabled={!user._id}
+                        onClick={() => {
+                          updateSubscription({ showModal: true, performer: video?.performer, subscriptionType: 'free' });
+                        }}
                       >
                         SUBSCRIBE FOR FREE FOR
                         {' '}
@@ -411,8 +400,10 @@ class VideoViewPage extends PureComponent<IProps> {
                       {video?.performer?.monthlyPrice && (
                       <Button
                         className="primary"
-                        disabled={!user._id || user.isPerformer}
-                        onClick={() => this.onSubscribe('monthly')}
+                        disabled={!user || !user._id}
+                        onClick={() => {
+                          updateSubscription({ showModal: true, performer: video?.performer, subscriptionType: 'monthly' });
+                        }}
                       >
                         MONTHLY SUBSCRIPTION FOR $
                         {(video?.performer?.monthlyPrice || 0).toFixed(2)}
@@ -421,8 +412,10 @@ class VideoViewPage extends PureComponent<IProps> {
                       {video?.performer.yearlyPrice && (
                       <Button
                         className="secondary"
-                        disabled={!user._id || user.isPerformer}
-                        onClick={() => this.onSubscribe('yearly')}
+                        disabled={!user._id}
+                        onClick={() => {
+                          updateSubscription({ showModal: true, performer: video?.performer, subscriptionType: 'yearly' });
+                        }}
                       >
                         YEARLY SUBSCRIPTON FOR $
                         {(video?.performer?.yearlyPrice || 0).toFixed(2)}
@@ -644,6 +637,6 @@ const mapDispatch = {
   createComment,
   deleteComment,
   updateBalance,
-  showSubscribePerformerModal
+  setSubscription
 };
 export default connect(mapStates, mapDispatch)(VideoViewPage);

@@ -13,10 +13,10 @@ import {
 } from '@services/index';
 import { getRelatedGalleries } from '@redux/gallery/actions';
 import { updateBalance } from '@redux/user/actions';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import {
-  IGallery, IUser, IUIConfig, ISettings
+  IGallery, IUser, IUIConfig
 } from 'src/interfaces';
+import { setSubscription } from '@redux/subscription/actions';
 import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
 import GalleryCard from '@components/gallery/gallery-card';
 import Router from 'next/router';
@@ -35,8 +35,7 @@ interface IProps {
   getRelatedGalleries: Function;
   updateBalance: Function;
   relatedGalleries: any;
-  settings: ISettings;
-  showSubscribePerformerModal: Function;
+  setSubscription: Function;
 }
 
 class GalleryViewPage extends PureComponent<IProps> {
@@ -171,15 +170,6 @@ class GalleryViewPage extends PureComponent<IProps> {
     }
   }
 
-  openSubscriptionModal(subscriptionType = 'monthly') {
-    const { showSubscribePerformerModal: setOpenSubscriptionModal, gallery, user } = this.props;
-    if (!user._id || user.isPerformer) return;
-    setOpenSubscriptionModal({
-      subscriptionType,
-      performer: gallery.performer
-    });
-  }
-
   render() {
     const {
       ui,
@@ -191,7 +181,8 @@ class GalleryViewPage extends PureComponent<IProps> {
         error: null,
         success: false,
         items: []
-      }
+      },
+      setSubscription: updateSubscription
     } = this.props;
     if (error) {
       return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Galley was not found'} />;
@@ -252,60 +243,64 @@ class GalleryViewPage extends PureComponent<IProps> {
             {fetching && <div className="text-center"><Spin /></div>}
             {!fetching && total > photos.length && <div className="text-center" style={{ margin: 10 }}><Button type="link" onClick={this.getMorePhotos.bind(this)}>More photos ...</Button></div>}
             {!canview && (
-              <div className="text-center" style={{ margin: '20px 0' }}>
-                {gallery?.isSale && !isBought && (
-                  <Button disabled={!user || !user._id || requesting} className="primary" onClick={() => this.setState({ openPurchaseModal: true })}>
-                    PAY&nbsp;
-                    $
-                    {(gallery?.price || 0).toFixed(2)}
+            <div className="text-center" style={{ margin: '20px 0' }}>
+              {gallery?.isSale && !isBought && (
+              <Button disabled={!user || !user._id || requesting} className="primary" onClick={() => this.setState({ openPurchaseModal: true })}>
+                PAY&nbsp;
+                $
+                {(gallery?.price || 0).toFixed(2)}
+                {' '}
+                TO UNLOCK
+              </Button>
+              )}
+              {!gallery?.isSale && !gallery?.isSubscribed && (
+              <div
+                style={{ padding: '25px 5px' }}
+                className="subscription"
+              >
+                <h3>Subscribe to view full content</h3>
+                  {gallery?.performer?.isFreeSubscription && (
+                  <Button
+                    className="primary"
+                    style={{ marginRight: '15px' }}
+                    disabled={!user._id}
+                    onClick={() => {
+                      updateSubscription({ showModal: true, subscriptionType: 'free', performer: gallery?.performer });
+                    }}
+                  >
+                    SUBSCRIBE FOR FREE
                     {' '}
                     TO UNLOCK
                   </Button>
-                )}
-                {!gallery?.isSale && !gallery?.isSubscribed && (
-                  <div
-                    style={{ padding: '25px 5px' }}
-                    className="subscription"
+                  )}
+                  {gallery?.performer?.monthlyPrice && (
+                  <Button
+                    className="primary"
+                    style={{ marginRight: '15px' }}
+                    disabled={!user._id}
+                    onClick={() => {
+                      updateSubscription({ showModal: true, subscriptionType: 'monthly', performer: gallery?.performer });
+                    }}
                   >
-                    <h3>Subscribe to view full content</h3>
-                    {gallery?.performer?.isFreeSubscription && (
-                      <Button
-                        className="primary"
-                        style={{ marginRight: '15px' }}
-                        disabled={!user._id}
-                        onClick={() => this.openSubscriptionModal('free')}
-                      >
-                        SUBSCRIBE FOR FREE
-                        {' '}
-                        {gallery?.performer?.durationFreeSubscriptionDays || 1}
-                        {' '}
-                        {gallery?.performer?.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
-                      </Button>
-                    )}
-                    {gallery?.performer?.monthlyPrice && (
-                      <Button
-                        className="primary"
-                        style={{ marginRight: '15px' }}
-                        disabled={!user._id}
-                        onClick={() => this.openSubscriptionModal('monthly')}
-                      >
-                        MONTHLY SUBSCRIPTION FOR $
-                        {(gallery?.performer?.monthlyPrice || 0).toFixed(2)}
-                      </Button>
-                    )}
-                    {gallery?.performer.yearlyPrice && (
-                      <Button
-                        className="secondary"
-                        disabled={!user._id}
-                        onClick={() => this.openSubscriptionModal('yearly')}
-                      >
-                        YEARLY SUBSCRIPTON FOR $
-                        {(gallery?.performer?.yearlyPrice || 0).toFixed(2)}
-                      </Button>
-                    )}
-                  </div>
-                )}
+                    MONTHLY SUBSCRIPTION FOR $
+                    {(gallery?.performer?.monthlyPrice || 0).toFixed(2)}
+                  </Button>
+                  )}
+                  {gallery?.performer.yearlyPrice && (
+                  <Button
+                    className="secondary"
+                    disabled={!user._id}
+                    onClick={() => {
+                      updateSubscription({ showModal: true, subscriptionType: 'yearly', performer: gallery?.performer });
+                    }}
+                  >
+                    YEARLY SUBSCRIPTON FOR $
+                    {(gallery?.performer?.yearlyPrice || 0).toFixed(2)}
+                  </Button>
+                  )}
               </div>
+              )}
+            </div>
             )}
           </div>
         </div>
@@ -400,6 +395,6 @@ const mapStates = (state: any) => ({
 const mapDispatch = {
   getRelatedGalleries,
   updateBalance,
-  showSubscribePerformerModal
+  setSubscription
 };
 export default connect(mapStates, mapDispatch)(GalleryViewPage);

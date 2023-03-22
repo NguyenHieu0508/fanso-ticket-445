@@ -26,19 +26,14 @@ import { addPrivateRequest, accessPrivateRequest } from '@redux/streaming/action
 import { updateUIValue } from 'src/redux/ui/actions';
 import { updateBalance } from '@redux/user/actions';
 import { shortenLargeNumber } from '@lib/number';
-import { ConfirmSubscriptionPerformerForm } from '@components/subscription/confirm-subscription';
 import './header.less';
 
 interface IProps {
   updateBalance: Function;
-  updateUIValue: Function;
   user: IUser;
   logout: Function;
   router: any;
   ui: IUIConfig;
-  privateRequests: any;
-  addPrivateRequest: Function;
-  accessPrivateRequest: Function;
   settings: StreamSettings;
   config: ISettings;
 }
@@ -442,7 +437,6 @@ class Header extends PureComponent<IProps> {
               />
             </div> */}
           </Drawer>
-          <ConfirmSubscriptionPerformerForm />
         </div>
       </div>
     );

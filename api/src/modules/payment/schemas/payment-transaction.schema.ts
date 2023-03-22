@@ -56,6 +56,7 @@ export const PaymentTransactionSchema = new Schema({
     type: Schema.Types.Mixed
   },
   invoiceId: String,
+  stripeClientSecret: String,
   status: {
     type: String,
     index: true

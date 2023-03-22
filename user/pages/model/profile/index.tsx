@@ -5,6 +5,7 @@ import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { getVideos, moreVideo } from '@redux/video/actions';
 import { getFeeds, moreFeeds, removeFeedSuccess } from '@redux/feed/actions';
+import { setSubscription } from '@redux/subscription/actions';
 import { listProducts, moreProduct } from '@redux/product/actions';
 import { moreGalleries, getGalleries } from '@redux/gallery/actions';
 import { updateBalance } from '@redux/user/actions';
@@ -26,7 +27,6 @@ import { ScrollListVideo } from '@components/video/scroll-list-item';
 import { ScrollListGallery } from '@components/gallery/scroll-list-gallery';
 import { PerformerInfo } from '@components/performer/table-info';
 import { TipPerformerForm } from '@components/performer';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import ShareButtons from '@components/performer/share-profile';
 import SearchPostBar from '@components/post/search-bar';
 import { VideoPlayer } from '@components/common';
@@ -60,7 +60,7 @@ interface IProps {
   updateBalance: Function;
   countries: ICountry[];
   settings: ISettings;
-  showSubscribePerformerModal: Function;
+  setSubscription: Function;
 }
 
 const { TabPane } = Tabs;
@@ -327,20 +327,6 @@ class PerformerProfile extends PureComponent<IProps> {
     }
   }
 
-  onSubscribe = (subscriptionType = 'monthly') => {
-    const { performer, user, showSubscribePerformerModal: setShowModal } = this.props;
-    if (!user._id) {
-      message.error('Please log in!');
-      Router.push('/');
-      return;
-    }
-    if (user.isPerformer) return;
-    setShowModal({
-      performer,
-      subscriptionType
-    });
-  }
-
   sendTip = async (price: number) => {
     const { performer, user, updateBalance: handleUpdateBalance } = this.props;
     if (user.balance < price) {
@@ -372,7 +358,8 @@ class PerformerProfile extends PureComponent<IProps> {
       productState,
       galleryState,
       countries,
-      settings
+      settings,
+      setSubscription: updateSubscription
     } = this.props;
     if (error) {
       return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Sorry, we can\'t find this page'} />;
@@ -562,7 +549,9 @@ class PerformerProfile extends PureComponent<IProps> {
                   type="button"
                   className="sub-btn"
                   disabled={(submiting)}
-                  onClick={() => this.onSubscribe('monthly')}
+                  onClick={() => {
+                    updateSubscription({ showModal: true, performer, subscriptionType: 'monthly' });
+                  }}
                 >
                   SUBSCRIBE FOR
                   {' '}
@@ -578,7 +567,9 @@ class PerformerProfile extends PureComponent<IProps> {
                   type="button"
                   className="sub-btn"
                   disabled={(submiting)}
-                  onClick={() => this.onSubscribe('yearly')}
+                  onClick={() => {
+                    updateSubscription({ showModal: true, performer, subscriptionType: 'yearly' });
+                  }}
                 >
                   SUBSCRIBE FOR
                   {' '}
@@ -594,7 +585,9 @@ class PerformerProfile extends PureComponent<IProps> {
                   type="button"
                   className="sub-btn"
                   disabled={(submiting)}
-                  onClick={() => this.onSubscribe('free')}
+                  onClick={() => {
+                    updateSubscription({ showModal: true, performer, subscriptionType: 'free' });
+                  }}
                 >
                   SUBSCRIBE FOR FREE FOR
                   {' '}
@@ -781,6 +774,6 @@ const mapDispatch = {
   moreGalleries,
   removeFeedSuccess,
   updateBalance,
-  showSubscribePerformerModal
+  setSubscription
 };
 export default connect(mapStates, mapDispatch)(PerformerProfile);
