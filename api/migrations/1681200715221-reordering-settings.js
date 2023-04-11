@@ -1,0 +1,99 @@
+const {
+  DB, COLLECTION
+} = require('./lib');
+
+async function reorderSettings(group, arrayKeys = []) {
+  const settings = await DB.collection(COLLECTION.SETTING).find({ group }).toArray();
+  let tmp = 0;
+  await settings.reduce(async (lp, setting) => {
+    await lp;
+    const index = arrayKeys.indexOf(setting.keys);
+    let ordering = index;
+    if (index === -1) {
+      ordering = arrayKeys.length + tmp;
+      tmp += 1;
+    }
+
+    await DB.collection(COLLECTION.SETTING).updateOne({ _id: setting._id }, {
+      $set: {
+        ordering
+      }
+    });
+  }, Promise.resolve());
+}
+
+module.exports.up = async function up(next) {
+  // general tab
+  await reorderSettings('general', [
+    'siteName',
+    'logoUrl',
+    'favicon',
+    'requireEmailVerification',
+    'userBenefit',
+    'modelBenefit',
+    'footerContent',
+    'loginPlaceholderImage',
+    'maintenanceMode',
+    'performerVerifyNumber'
+  ]);
+
+  // email tab
+  await reorderSettings('general', [
+    'adminEmail',
+    'senderEmail'
+  ]);
+
+  // smtp
+  // custom
+  await reorderSettings('custom', [
+    'homeTitle',
+    'homeMetaKeywords',
+    'homeMetaDescription',
+    'headerScript',
+    'afterBodyScript'
+  ]);
+
+  await reorderSettings('agora', [
+    'agoraEnable',
+    'agoraAppId',
+    'agoraCertificate'
+  ]);
+
+  // socials
+  await DB.collection(COLLECTION.SETTING).insertOne({
+    key: 'googleHr',
+    value: null,
+    name: 'Google Login',
+    description: 'Provide login info for Google',
+    public: false,
+    group: 'socials',
+    editable: true,
+    type: 'hr',
+    autoload: false
+  });
+  await DB.collection(COLLECTION.SETTING).insertOne({
+    key: 'twiterHr',
+    value: null,
+    name: 'Twitter Login',
+    description: 'Provide login info for Twitter',
+    public: false,
+    group: 'socials',
+    editable: true,
+    type: 'hr',
+    autoload: false
+  });
+  await reorderSettings('socials', [
+    'googleHr',
+    'googleClientId',
+    'googleClientSecret',
+    'twiterHr',
+    'twitterClientId',
+    'twitterClientSecret'
+  ]);
+
+  next();
+};
+
+module.exports.down = function down(next) {
+  next();
+};

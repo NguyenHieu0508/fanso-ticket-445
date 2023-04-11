@@ -108,10 +108,38 @@ export class SettingService {
   }
 
   // get public and visible settings
-  async getPublicSettings(): Promise<Map<string, any>> {
+  async getPublicSettings(): Promise<Record<string, any>> {
     const menus = await this.getPublicMenus();
     SettingService._publicSettingsCache.menus = menus && menus.length ? menus : [];
     return SettingService._publicSettingsCache;
+  }
+
+  async getAutoloadPublicSettingsForUser(): Promise<Record<string, any>> {
+    const menus = await this.getPublicMenus();
+    const autoloadSettings = {
+      menus
+    } as any;
+    return Object.keys(SettingService._settingCache).reduce((settings, key) => {
+      const results = settings;
+      if (SettingService._settingCache[key].autoload && SettingService._publicSettingsCache[key]) {
+        results[key] = SettingService._settingCache[key].value;
+      }
+      return results;
+    }, autoloadSettings);
+  }
+
+  getPublicValueByKey(key: string) {
+    return {
+      value: SettingService._publicSettingsCache[key]?.value || null
+    };
+  }
+
+  getPublicValueByKeys(keys: string[]) {
+    return keys.reduce((lp, key) => {
+      const results = lp;
+      results[key] = SettingService._publicSettingsCache[key];
+      return results;
+    }, {} as any);
   }
 
   async getCommissionSettings() {
@@ -119,7 +147,16 @@ export class SettingService {
   }
 
   async getPublicMenus() {
-    return this.menuService.getPublicMenus();
+    const items = await this.menuService.getPublicMenus();
+    return items.map((item) => ({
+      title: item.title,
+      path: item.path,
+      internal: item.internal,
+      help: item.help,
+      section: item.section,
+      ordering: item.ordering,
+      isNewTab: item.isNewTab
+    }));
   }
 
   /**
@@ -130,7 +167,8 @@ export class SettingService {
     if (group) {
       query.group = group;
     }
-    const settings = await this.settingModel.find(query).sort('createdAt').lean();
+    // custom sort odering
+    const settings = await this.settingModel.find(query).sort({ ordering: 'asc' });
     return settings.map((s) => new SettingDto(s));
   }
 

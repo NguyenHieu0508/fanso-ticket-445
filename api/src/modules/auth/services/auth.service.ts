@@ -242,8 +242,8 @@ export class AuthService {
   }
 
   public async loginTwitter() {
-    const twitterClientId = await SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
-    const twitterClientSecret = await SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
+    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
+    const twitterClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
     const _twitterConsumerKey = twitterClientId || process.env.TWITTER_CLIENT_ID;
     const _twitterConsumerSecret = twitterClientSecret || process.env.TWITTER_CLIENT_SECRET;
     const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
@@ -278,8 +278,8 @@ export class AuthService {
     const {
       oauthToken, oauthTokenSecret, oauth_verifier, role
     } = req;
-    const twitterClientId = await SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
-    const twitterClientSecret = await SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
+    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
+    const twitterClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
     const _twitterConsumerKey = twitterClientId || process.env.TWITTER_CLIENT_ID;
     const _twitterConsumerSecret = twitterClientSecret || process.env.TWITTER_CLIENT_SECRET;
     const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
@@ -299,7 +299,7 @@ export class AuthService {
           oauthToken,
           oauthTokenSecret,
           oauth_verifier,
-          async (error, oauthAccessToken, oauthAccessTokenSecret, profile) => {
+          async (error, _oauthAccessToken, _oauthAccessTokenSecret, profile) => {
             if (error) {
               return reject(new HttpException(error?.message || 'Twitter Authentication Error', 403));
             }
@@ -461,7 +461,7 @@ export class AuthService {
       }));
     }
     const verificationLink = new URL(`auth/email-verification?token=${token}`, getConfig('app').baseUrl).href;
-    const siteName = await SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
+    const siteName = SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
     await this.mailService.send({
       to: source.email,
       subject: 'Verify your email address',

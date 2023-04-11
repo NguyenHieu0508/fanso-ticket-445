@@ -23,6 +23,8 @@ export const SettingSchema = new Schema({
   meta: {
     type: Schema.Types.Mixed
   },
+  ordering: Number,
+  autoload: Boolean,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
