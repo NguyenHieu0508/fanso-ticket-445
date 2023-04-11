@@ -46,8 +46,6 @@ function EmailTemplateUpdate({ id }: IProps) {
   const getItem = async () => {
     try {
       const resp = await emailTemplateService.findById(id);
-      console.log('resp', resp);
-
       _content.current = resp.data.content;
       setTemplate(resp.data);
     } catch (e) {
