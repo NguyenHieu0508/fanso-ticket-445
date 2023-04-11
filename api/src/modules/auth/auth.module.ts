@@ -11,7 +11,6 @@ import { PasswordController } from './controllers/password.controller';
 import { AdminPasswordController } from './controllers/admin-password.controller';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
-import { SettingModule } from '../settings/setting.module';
 
 @Module({
   imports: [
@@ -19,8 +18,7 @@ import { SettingModule } from '../settings/setting.module';
     forwardRef(() => PerformerModule),
     forwardRef(() => UserModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => FileModule),
-    forwardRef(() => SettingModule)
+    forwardRef(() => FileModule)
   ],
   providers: [
     ...authProviders,
