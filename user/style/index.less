@@ -1,8 +1,6 @@
-@import './videojs.less';
 @import './vars.less';
 @import './global.less';
 @import './responsive.less';
-@import './dark-mode.less';
 
 html {
   scroll-behavior: smooth;
@@ -13,7 +11,7 @@ html {
 }
 
 &::-webkit-scrollbar {
-  width: 2px;
+  width: 4px;
   height: 2px;
 }
 
@@ -22,7 +20,6 @@ body {
   color: @black;
   font-size: 14px;
   line-height: 23px;
-  font-family: @primary-font, @secondary-font, sans-serif !important;
 }
 
 button {
@@ -39,5 +36,16 @@ a {
   text-decoration: none;
   &:hover {
     opacity: 0.8;
+  }
+}
+
+
+@media screen and (max-width: @mobile-screen) {
+  textarea:focus,
+  input:focus {
+    font-size: 16px !important;
+    &:placeholder-shown {
+      font-size: 14px !important;
+    }
   }
 }

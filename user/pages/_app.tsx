@@ -23,6 +23,9 @@ import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
+import localFont from 'next/font/local';
+
+const myFont = localFont({ src: '../style/fonts/MerriweatherSans-VariableFont-wght.ttf' });
 
 async function auth(
   ctx: NextPageContext,
@@ -64,8 +67,8 @@ async function loadUser(token, store) {
     // TODO - check permission
     store.dispatch(loginSuccess());
     store.dispatch(updateCurrentUser(user.data));
-  // eslint-disable-next-line no-empty
-  } catch {}
+    // eslint-disable-next-line no-empty
+  } catch { }
 }
 
 async function updateSettingsStore(store, settings) {
@@ -130,12 +133,14 @@ function Application({
   const { store, props } = wrapper.useWrappedStore(rest);
   return (
     <Provider store={store}>
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </Head>
       <Socket>
         <BaseLayout layout={layout} maintenance={false}>
-          <Head>
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-          </Head>
-          <Component {...props.pageProps} />
+          <main className={myFont.className}>
+            <Component {...props.pageProps} />
+          </main>
         </BaseLayout>
       </Socket>
     </Provider>
