@@ -1,61 +1,29 @@
+/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import Link from 'next/link';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Table, message, Tag, Breadcrumb, Dropdown, Menu, Button
+  message, Breadcrumb
 } from 'antd';
 import {
-  HomeOutlined, DownOutlined, EditOutlined, DeleteOutlined
+  HomeOutlined
 } from '@ant-design/icons';
 import Page from '@components/common/layout/page';
 import { postService } from '@services/post.service';
-import { formatDate } from '@lib/date';
 import { SearchFilter } from '@components/common/search-filter';
-import getConfig from 'next/config';
+import { TableListPost } from '@components/post/table-list';
 
-interface IProps {}
+function Posts() {
+  const [pagination, setPagination] = useState({} as any);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([] as any);
+  const limit = 10;
+  const [filter, setFilter] = useState({} as any);
+  const [sortBy, setSortBy] = useState('ordering');
+  const [sort, setSort] = useState('asc');
 
-class Posts extends PureComponent<IProps> {
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [],
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'ordering',
-    sort: 'asc'
-  };
-
-  componentDidMount() {
-    this.search();
-  }
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || '',
-      // eslint-disable-next-line no-nested-ternary
-      sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : ''
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    const {
-      filter, limit, sortBy, pagination,
-      sort
-    } = this.state;
-
+  const search = async (page = 1) => {
     try {
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await postService.search({
         ...filter,
         limit,
@@ -63,169 +31,83 @@ class Posts extends PureComponent<IProps> {
         sortBy,
         sort
       });
-      this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total
-        }
+      setSearching(false);
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+      setSearching(false);
     }
-  }
+  };
 
-  async deletePost(id: string) {
-    const { pagination } = this.state;
+  const handleTableChange = (pagi, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagi.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'ordering');
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+
+    search(pager.current);
+  };
+
+  const handleFilter = (values) => {
+    setFilter({
+      ...filter,
+      ...values
+    });
+    search();
+  };
+
+  const deletePost = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this post?')) {
       return;
     }
     try {
       await postService.delete(id);
-      await this.search(pagination.current);
+      await search(pagination.current);
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const columns = [
-      {
-        title: 'Title',
-        dataIndex: 'title',
-        render(data, record) {
-          return (
-            <>
-              <Link
-                href={{
-                  pathname: '/posts/update',
-                  query: {
-                    id: record._id
-                  }
-                }}
-              >
-                <a style={{ fontWeight: 'bold' }}>{record.title}</a>
-              </Link>
-            </>
-          );
-        }
-      },
-      {
-        title: 'Link',
-        dataIndex: 'link',
-        render(data, record) {
-          const { publicRuntimeConfig: config } = getConfig();
-          return (
-            <>
-              <a href={`${config.SITE_URL}/page/${record.slug}`} target="_blank" rel="noreferrer">
-                {`${config.SITE_URL}/page/${record.slug}`}
-              </a>
-            </>
-          );
-        }
-      },
-      // {
-      //   title: 'Ordering',
-      //   dataIndex: 'ordering',
-      //   sorter: true,
-      //   render(ordering: number) {
-      //     return <span>{ordering}</span>;
-      //   }
-      // },
-      {
-        title: 'Status',
-        dataIndex: 'status',
-        render(status: string) {
-          return (
-            <Tag color={status === 'published' ? 'green' : 'default'} key={status}>
-              {status === 'published' ? 'Active' : 'Inactive'}
-            </Tag>
-          );
-        }
-      },
-      {
-        title: 'Updated On',
-        dataIndex: 'updatedAt',
-        sorter: true,
-        render(date: Date) {
-          return <span>{formatDate(date)}</span>;
-        }
-      },
-      {
-        title: 'Action',
-        dataIndex: '_id',
-        render: (id: string) => (
-          <Dropdown
-            overlay={(
-              <Menu>
-                <Menu.Item key="edit">
-                  <Link
-                    href={{
-                      pathname: '/posts/update',
-                      query: { id }
-                    }}
-                    as={`/posts/update?id=${id}`}
-                  >
-                    <a>
-                      <EditOutlined />
-                      {' '}
-                      Update
-                    </a>
-                  </Link>
-                </Menu.Item>
-                <Menu.Item key="delete" onClick={this.deletePost.bind(this, id)}>
-                  <span>
-                    <DeleteOutlined />
-                    {' '}
-                    Delete
-                  </span>
-                </Menu.Item>
-              </Menu>
-              )}
-          >
-            <Button>
-              Actions
-              {' '}
-              <DownOutlined />
-            </Button>
-          </Dropdown>
-        )
-      }
-    ];
-    return (
-      <>
-        <Head>
-          <title>Posts</title>
-        </Head>
-        <div style={{ marginBottom: '16px' }}>
-          <Breadcrumb>
-            <Breadcrumb.Item href="/">
-              <HomeOutlined />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>Posts</Breadcrumb.Item>
-          </Breadcrumb>
+  useEffect(() => {
+    search();
+  }, []);
+
+  return (
+    <>
+      <Head>
+        <title>Posts</title>
+      </Head>
+      <div style={{ marginBottom: '16px' }}>
+        <Breadcrumb>
+          <Breadcrumb.Item href="/">
+            <HomeOutlined />
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>Posts</Breadcrumb.Item>
+        </Breadcrumb>
+      </div>
+      <Page>
+        <SearchFilter onSubmit={handleFilter} />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListPost
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            deletePost={deletePost}
+          />
         </div>
-        <Page>
-          <SearchFilter onSubmit={this.handleFilter.bind(this)} />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <Table
-              dataSource={list}
-              columns={columns}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+      </Page>
+    </>
+  );
 }
 
 export default Posts;
