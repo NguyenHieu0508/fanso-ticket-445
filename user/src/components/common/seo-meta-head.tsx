@@ -1,29 +1,40 @@
-import { IUIConfig } from '@interfaces/ui-config';
 import { truncate } from 'lodash';
 import Head from 'next/head';
-import { connect } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 
 export interface ISeoMetaHeadProps {
   item?: any;
-  ui?: IUIConfig;
   imageUrl?: string;
-  pageTitle: string;
+  pageTitle?: string;
   keywords?: string | Array<string>;
+  description?: string;
+  metaTitle?: string;
 }
 
+const mapStates = (state: any) => ({
+  ui: state.ui
+});
+
+const connector = connect(mapStates);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
 function SeoMetaHead({
-  item,
   ui,
-  imageUrl,
-  pageTitle,
-  keywords
-}: ISeoMetaHeadProps) {
-  const itemTitle = item?.name || item?.title || pageTitle;
-  const title = `${ui.siteName} ${itemTitle === '' ? '' : '|'} ${itemTitle}`;
+  item = null,
+  imageUrl = '',
+  pageTitle = '',
+  keywords = '',
+  description = '',
+  metaTitle = ''
+}: PropsFromRedux & ISeoMetaHeadProps) {
+  const itemTitle = item?.title || item?.name || item?.username;
+  const title = pageTitle || `${itemTitle} | ${ui.siteName}`;
+  const mTitle = metaTitle || title;
   let metaKeywords = keywords;
   if (Array.isArray(keywords)) metaKeywords = keywords.join(',');
-  const metaDescription = truncate(item?.description || item?.bio || item?.name || '', {
-    length: 160
+  const metaDescription = truncate(description || item?.description || item?.bio || item?.name || '', {
+    length: 200
   });
 
   return (
@@ -31,26 +42,16 @@ function SeoMetaHead({
       <title>{title}</title>
       {metaKeywords && <meta name="keywords" content={metaKeywords as string} />}
       {metaDescription && <meta name="description" content={metaDescription} />}
-      {title && <meta property="og:title" content={title} key="title" />}
+
+      <meta property="og:title" content={mTitle || title} key="title" />
       {imageUrl && <meta property="og:image" content={imageUrl || ''} />}
-      {metaKeywords && <meta property="og:keywords" content={metaKeywords as string} />}
-      {metaDescription && <meta property="og:description" content={metaDescription} />}
-      {title && <meta name="twitter:title" content={title} />}
+      <meta property="og:keywords" content={metaKeywords as string} />
+      <meta property="og:description" content={metaDescription} />
+      <meta name="twitter:title" content={mTitle || title} />
       {imageUrl && <meta name="twitter:image" content={imageUrl || ''} />}
-      {metaDescription && <meta name="twitter:description" content={metaDescription} />}
+      <meta name="twitter:description" content={metaDescription} />
     </Head>
   );
 }
 
-SeoMetaHead.defaultProps = {
-  imageUrl: null,
-  pageTitle: null,
-  ui: null,
-  keywords: ''
-};
-
-const mapStates = (state: any) => ({
-  ui: state.ui
-});
-
-export default connect(mapStates)(SeoMetaHead);
+export default connector(SeoMetaHead);
