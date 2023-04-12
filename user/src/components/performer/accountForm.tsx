@@ -1,4 +1,3 @@
-/* eslint-disable no-template-curly-in-string */
 import {
   GoogleOutlined,
   TwitterOutlined, UploadOutlined
@@ -6,7 +5,6 @@ import {
 import { VideoPlayer } from '@components/common';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
-import { getGlobalConfig } from '@services/config';
 import {
   Button, Checkbox, Col, DatePicker,
   Form, Input, message, Modal,
@@ -20,6 +18,7 @@ import {
 } from 'src/interfaces';
 
 import style from './accountFrom.module.less';
+import getConfig from 'next/config';
 
 const { Option } = Select;
 
@@ -96,9 +95,10 @@ export class PerformerAccountForm extends PureComponent<IProps> {
   };
 
   beforeUploadVideo = (file) => {
-    const isValid = file.size / 1024 / 1024 < (getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_TEASER || 200}MB or below`);
       return false;
     }
     this.setState({ previewVideoName: file.name });
@@ -124,6 +124,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
     const {
       isUploadingVideo, uploadVideoPercentage, previewVideoUrl, previewVideoName, isShowPreview
     } = this.state;
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Form
         {...layout}
@@ -525,12 +526,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
               <div className="ant-form-item-explain" style={{ textAlign: 'left' }}>
                 {((previewVideoUrl || previewVideoName) && <a aria-hidden onClick={() => this.setState({ isShowPreview: true })}>{previewVideoName || previewVideoUrl || 'Click here to preview'}</a>)
                   || (
-                    <a>
-                      Intro video is
-                      {' '}
-                      {getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200}
-                      MB or below
-                    </a>
+                    <a>{`Intro video is ${config.MAX_SIZE_TEASER || 200} MB or below`}</a>
                   )}
               </div>
               {uploadVideoPercentage ? (

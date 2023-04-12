@@ -1,13 +1,13 @@
 import { FileAddOutlined, FileDoneOutlined, LoadingOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
 import { message, Upload } from 'antd';
+import getConfig from 'next/config';
 import { PureComponent } from 'react';
 
 function beforeUpload(file) {
-  const config = getGlobalConfig();
-  const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+  const { publicRuntimeConfig: config } = getConfig();
+  const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
   if (!isLt2M) {
-    message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+    message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
   }
   return isLt2M;
 }

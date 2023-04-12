@@ -1,15 +1,14 @@
-/* eslint-disable no-param-reassign */
 import { PictureOutlined } from '@ant-design/icons';
 import Page from '@components/common/layout/page';
 import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
-import { getGlobalConfig } from '@services/config';
 import { photoService } from '@services/index';
 import {
   Layout, message, Spin
 } from 'antd';
+import getConfig from 'next/config';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { IGallery } from 'src/interfaces';
@@ -177,10 +176,10 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
   }
 
   async beforeUpload(file, files) {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
 
-    if (file.size / 1024 / 1024 > (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5)) {
-      message.error(`${file.name} is over ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB`);
+    if (file.size / 1024 / 1024 > (config.MAX_SIZE_IMAGE || 5)) {
+      message.error(`${file.name} is over ${config.MAX_SIZE_IMAGE || 5}MB`);
       return false;
     }
     getBase64(file, (imageUrl) => {

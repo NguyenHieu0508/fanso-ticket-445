@@ -7,7 +7,7 @@ import { loadUIValue } from '@redux/ui/actions';
 import {
   Elements
 } from '@stripe/react-stripe-js';
-import './primary-layout.less';
+import './primary-layout.module.less';
 import { ISettings } from '@interfaces/setting';
 import { loadStripe } from '@stripe/stripe-js';
 import ConfirmSubscriptionPerformerForm from 'src/components/performer/confirm-subscription';

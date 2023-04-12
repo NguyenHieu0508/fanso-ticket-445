@@ -30,7 +30,7 @@ import {
   messageService
 } from 'src/services';
 import { Event, SocketContext } from 'src/socket';
-import style from './header.less';
+import style from './header.module.less';
 
 interface IProps {
   updateBalance: Function;

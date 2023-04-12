@@ -1,11 +1,11 @@
 import { authService } from '@services/auth.service';
-import { getGlobalConfig } from '@services/config';
 import { Children, Component } from 'react';
 import { connect } from 'react-redux';
 import SocketIO from 'socket.io-client';
 
 import { SocketContext } from './SocketContext';
 import { debug, warning } from './utils';
+import getConfig from 'next/config';
 
 interface ISocketProps {
   uri?: string;
@@ -49,8 +49,8 @@ class Socket extends Component<ISocketProps> {
     if (!process.browser || !token) {
       return;
     }
-    const config = getGlobalConfig();
-    const { uri = config.NEXT_PUBLIC_SOCKET_ENDPOINT } = this.props;
+    const { publicRuntimeConfig: config } = getConfig();
+    const { uri = config.SOCKET_ENDPOINT } = this.props;
     const options = {
       transports: ['websocket', 'polling', 'long-polling'],
       query: token ? `token=${token}` : ''

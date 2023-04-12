@@ -15,10 +15,10 @@ import Router from 'next/router';
 import moment from 'moment';
 import { formatDate } from '@lib/date';
 import { Emotions } from '@components/messages/emotions';
-import { getGlobalConfig } from '@services/config';
 import { VideoPlayer } from '@components/common';
 import AddPollDurationForm from './add-poll-duration';
 import './index.less';
+import getConfig from 'next/config';
 
 const { TextArea } = Input;
 
@@ -153,19 +153,19 @@ export default class FeedForm extends PureComponent<IProps> {
   }
 
   beforeUpload = async (file, listFile) => {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     const { fileList, fileIds } = this.state;
     if (file.type.includes('image')) {
-      const valid = (file.size / 1024 / 1024) < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_IMAGE || 5);
       if (!valid) {
-        message.error(`Image ${file.name} must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+        message.error(`Image ${file.name} must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
         return false;
       }
     }
     if (file.type.includes('video')) {
-      const valid = (file.size / 1024 / 1024) < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_TEASER || 200);
       if (!valid) {
-        message.error(`Video ${file.name} must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB!`);
+        message.error(`Video ${file.name} must be smaller than ${config.MAX_SIZE_TEASER || 200}MB!`);
         return false;
       }
     }
@@ -213,10 +213,10 @@ export default class FeedForm extends PureComponent<IProps> {
     if (!file) {
       return;
     }
-    const config = getGlobalConfig();
-    const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isLt2M) {
-      message.error(`Image is too large please provide an image ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`);
+      message.error(`Image is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
       return;
     }
     const reader = new FileReader();
@@ -240,10 +240,10 @@ export default class FeedForm extends PureComponent<IProps> {
     if (!file) {
       return;
     }
-    const config = getGlobalConfig();
-    const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
     if (!isLt2M) {
-      message.error(`Teaser is too large please provide an video ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`);
+      message.error(`Teaser is too large please provide an video ${config.MAX_SIZE_TEASER || 200}MB or below`);
       return;
     }
     this.setState({ teaser: file });

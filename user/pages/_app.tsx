@@ -1,50 +1,28 @@
 import '../style/index.less';
 
 import BaseLayout from '@layouts/base-layout';
+import { redirectLogin } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateSettings } from '@redux/settings/actions';
 import { wrapper } from '@redux/store';
 import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
-import { updateUtils } from '@redux/utils/actions';
-import { setGlobalConfig } from '@services/config';
+import { APIRequest } from '@services/api-request';
 import {
-  authService, settingService, userService,
-  utilsService
+  authService, settingService, userService, utilsService
 } from '@services/index';
 import { pick } from 'lodash';
 import { NextPageContext } from 'next';
 import App from 'next/app';
+import getConfig from 'next/config';
 import Head from 'next/head';
-import Router from 'next/router';
 import nextCookie from 'next-cookies';
-import { Store } from 'redux';
+import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
-
-declare global {
-  interface Window {
-    ReactSocketIO: any;
-    __REDUX_DEVTOOLS_EXTENSION_COMPOSE__: any;
-    iframely: any;
-  }
-}
-
-function redirectLogin(ctx: any) {
-  if (typeof window !== 'undefined') {
-    authService.removeToken();
-    Router.push('/');
-    return;
-  }
-
-  // fix for production build
-  ctx.res.clearCookie && ctx.res.clearCookie('token');
-  ctx.res.clearCookie && ctx.res.clearCookie('role');
-  ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/' });
-  ctx.res.end && ctx.res.end();
-}
+import { updateUtils } from '@redux/utils/actions';
 
 async function auth(
   ctx: NextPageContext,
@@ -63,10 +41,6 @@ async function auth(
       const user = await userService.me({
         Authorization: token
       });
-      if (!user.data || !user.data._id) {
-        redirectLogin(ctx);
-        return;
-      }
       if (!user.data.isPerformer && onlyPerformer) {
         redirectLogin(ctx);
         return;
@@ -75,15 +49,26 @@ async function auth(
       store.dispatch(updateCurrentUser(user.data));
       return;
     }
-
     !noredirect && redirectLogin(ctx);
   } catch (e) {
     redirectLogin(ctx);
   }
 }
 
-async function updateSettingsStore(ctx: NextPageContext, settings) {
-  const { store } = ctx;
+async function loadUser(token, store) {
+  try {
+    authService.setToken(token);
+    const user = await userService.me({
+      Authorization: token
+    });
+    // TODO - check permission
+    store.dispatch(loginSuccess());
+    store.dispatch(updateCurrentUser(user.data));
+  // eslint-disable-next-line no-empty
+  } catch {}
+}
+
+async function updateSettingsStore(store, settings) {
   store.dispatch(
     updateUIValue({
       logo: settings.logoUrl || '',
@@ -132,108 +117,81 @@ async function updateSettingsStore(ctx: NextPageContext, settings) {
   );
 }
 
-interface AppComponent extends NextPageContext {
-  layout: string;
-}
+type IApplication = {
+  Component: any;
+  pageProps: any;
+};
 
-interface IApp {
-  store: Store;
-  layout: string;
-  Component: AppComponent;
-  settings: any;
-  config: any;
-}
-
-const publicConfig = {} as any;
-class Application extends App<IApp> {
-  // TODO - consider if we need to use get static props in children component instead?
-  // or check in render?
-  public static getInitialProps = wrapper.getInitialAppProps((store) => async (context) => {
-    const { Component, ctx } = context;
-    // load configuration from ENV and put to config
-    if (typeof window === 'undefined') {
-      // eslint-disable-next-line global-require
-      const dotenv = require('dotenv');
-      const myEnv = dotenv.config().parsed;
-
-      // publish to server config with app
-      setGlobalConfig(myEnv);
-
-      // load public config and api-endpoint?
-      Object.keys(myEnv).forEach((key) => {
-        if (key.indexOf('NEXT_PUBLIC_') === 0) {
-          publicConfig[key] = myEnv[key];
-        }
-      });
-    }
-
-    // won't check auth for un-authenticated page such as login, register
-    // use static field in the component
-    const { noredirect, onlyPerformer, authenticate } = Component as any;
-    if (authenticate !== false) {
-      await auth(ctx, store, noredirect, onlyPerformer);
-    }
-    const { token } = nextCookie(ctx);
-    (ctx as any).token = token || '';
-    // server side to load settings, once time only
-    let settings = {};
-    if (typeof window === 'undefined') {
-      const [setting, countries, bodyInfo, languages, phoneCodes] = await Promise.all([
-        settingService.all('all', true),
-        utilsService.countriesList(),
-        utilsService.bodyInfo(),
-        utilsService.languagesList(),
-        utilsService.phoneCodesList()
-      ]);
-      settings = {
-        ...setting.data,
-        countries: countries || [],
-        languages: languages || [],
-        phoneCodes: phoneCodes || [],
-        bodyInfo
-      };
-      await updateSettingsStore(ctx, settings);
-    }
-    // Wait for all page actions to dispatch
-    const pageProps = {
-      // https://nextjs.org/docs/advanced-features/custom-app#caveats
-      ...(await App.getInitialProps(context)).pageProps
-    };
-
-    // Stop the saga if on server
-    if (typeof window === 'undefined') {
-      store.dispatch(END);
-      await (store as any).sagaTask.toPromise();
-    }
-
-    return {
-      settings,
-      pageProps,
-      config: publicConfig
-    };
-  });
-
-  constructor(props) {
-    super(props);
-    setGlobalConfig(this.props.config);
-  }
-
-  render() {
-    const {
-      Component, pageProps, settings
-    } = this.props;
-    const { layout } = Component;
-    return (
+function Application({
+  Component,
+  ...rest
+}: IApplication) {
+  const { layout } = Component;
+  const { store, props } = wrapper.useWrappedStore(rest);
+  return (
+    <Provider store={store}>
       <Socket>
-        <BaseLayout layout={layout} maintenance={settings.maintenanceMode}>
+        <BaseLayout layout={layout} maintenance={false}>
           <Head>
             <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
           </Head>
-          <Component {...pageProps} />
+          <Component {...props.pageProps} />
         </BaseLayout>
       </Socket>
-    );
-  }
+    </Provider>
+  );
 }
 
-export default wrapper.withRedux(Application);
+Application.getInitialProps = wrapper.getInitialAppProps((store) => async (context) => {
+  const { Component, ctx } = context;
+
+  // NOTE - do not move this line to condition above, will theor error
+  if (typeof window === 'undefined') {
+    const { serverRuntimeConfig } = getConfig();
+    APIRequest.API_ENDPOINT = serverRuntimeConfig.API_ENDPOINT;
+
+    // server side to load settings, once time only
+    const [setting, countries, bodyInfo, languages, phoneCodes] = await Promise.all([
+      settingService.all('all', true),
+      utilsService.countriesList(),
+      utilsService.bodyInfo(),
+      utilsService.languagesList(),
+      utilsService.phoneCodesList()
+    ]);
+    await updateSettingsStore(store, {
+      ...setting.data,
+      countries: countries || [],
+      languages: languages || [],
+      phoneCodes: phoneCodes || [],
+      bodyInfo
+    });
+  }
+
+  // won't check auth for un-authenticated page such as login, register
+  // use static field in the component
+  const { noredirect, authenticate, onlyPerformer } = Component as any;
+  const { token } = nextCookie(ctx);
+  (context as any).token = token || '';
+  if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
+  else if (token) {
+    // load user if needed
+    await loadUser(token, store);
+  }
+  // Wait for all page actions to dispatch
+  const pageProps = {
+    // https://nextjs.org/docs/advanced-features/custom-app#caveats
+    ...(await App.getInitialProps(context)).pageProps
+  };
+
+  // Stop the saga if on server
+  if (typeof window === 'undefined') {
+    store.dispatch(END);
+    await (store as any).sagaTask.toPromise();
+  }
+
+  return {
+    pageProps
+  };
+});
+
+export default Application;

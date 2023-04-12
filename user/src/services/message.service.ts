@@ -1,5 +1,4 @@
 import { APIRequest } from './api-request';
-import { getGlobalConfig } from './config';
 
 export class MessageService extends APIRequest {
   getConversations(query?: Record<string, any>) {
@@ -35,8 +34,8 @@ export class MessageService extends APIRequest {
   }
 
   getMessageUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/messages/private/file`;
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/messages/private/file', endpoint).href;
   }
 
   getConversationByStreamId(streamId: string) {

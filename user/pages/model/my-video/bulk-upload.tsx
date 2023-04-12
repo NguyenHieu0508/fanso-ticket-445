@@ -2,12 +2,12 @@ import { UploadOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import VideoUploadList from '@components/file/video-upload-list';
-import { getGlobalConfig } from '@services/config';
 import { videoService } from '@services/video.service';
 import {
   Button, Form, Layout, message, Upload
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
+import getConfig from 'next/config';
 import Router from 'next/router';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
@@ -71,15 +71,15 @@ class BulkUploadVideo extends PureComponent<IProps> {
   }
 
   beforeUpload(file, listFile) {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
 
-    if (file.size / 1024 / 1024 > (config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000)) {
-      message.error(`${file.name} is over ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000}MB`);
+    if (file.size / 1024 / 1024 > (config.MAX_SIZE_VIDEO || 2000)) {
+      message.error(`${file.name} is over ${config.MAX_SIZE_VIDEO || 2000}MB`);
       return false;
     }
     const { fileList } = this.state;
     this.setState({
-      fileList: [...fileList, ...listFile.filter((f) => f.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000))]
+      fileList: [...fileList, ...listFile.filter((f) => f.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000))]
     });
     return true;
   }

@@ -1,7 +1,6 @@
 import { IPerformer } from 'src/interfaces';
 
 import { APIRequest, IResponse } from './api-request';
-import { getGlobalConfig } from './config';
 
 export class PerformerService extends APIRequest {
   search(query?: { [key: string]: any }) {
@@ -21,23 +20,23 @@ export class PerformerService extends APIRequest {
   }
 
   getAvatarUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/performers/avatar/upload`;
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/performers/avatar/upload', endpoint).href;
   }
 
   getCoverUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/performers/cover/upload`;
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/performers/cover/upload', endpoint).href;
   }
 
   getVideoUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/performers/welcome-video/upload`;
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/performers/welcome-video/upload', endpoint).href;
   }
 
   getDocumentUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/performers/documents/upload`;
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/performers/documents/upload', endpoint).href;
   }
 
   updateMe(id: string, payload: any) {

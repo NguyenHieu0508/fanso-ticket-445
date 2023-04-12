@@ -1,5 +1,4 @@
-/* eslint-disable react/destructuring-assignment */
-import './performer.less';
+import './performer.module.less';
 import {
   Button, Avatar, message, Modal
 } from 'antd';

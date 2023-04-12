@@ -1,5 +1,4 @@
 import { CameraOutlined, FileAddOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
 import {
   Button,
   Col,
@@ -13,6 +12,7 @@ import {
   Upload
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
+import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
 import { IProduct } from 'src/interfaces';
 
@@ -63,13 +63,13 @@ export function FormProduct(props: IProps) {
   }
 
   const beforeUploadThumb = (file) => {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     const reader = new FileReader();
     reader.addEventListener('load', () => setPreviewImageProduct(reader.result));
     reader.readAsDataURL(file);
-    const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
     beforeUpload && beforeUpload(file, 'image');
@@ -77,10 +77,10 @@ export function FormProduct(props: IProps) {
   }
 
   const beforeUploadDigitalFile = (file) => {
-    const config = getGlobalConfig();
-    const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
     setDigitalFileAdded(true)
