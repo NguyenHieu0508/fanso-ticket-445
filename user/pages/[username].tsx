@@ -14,9 +14,9 @@ import ScrollListProduct from '@components/product/scroll-list-item';
 import { ScrollListVideo } from '@components/video';
 import { shortenLargeNumber } from '@lib/index';
 import { getFeeds, moreFeeds } from '@redux/feed/actions';
-import { showSubscribePerformerModal } from '@redux/subscription/actions';
 import { getGalleries, moreGalleries } from '@redux/gallery/actions';
 import { listProducts, moreProduct } from '@redux/product/actions';
+import { setSubscription } from '@redux/subscription/actions';
 import { updateBalance } from '@redux/user/actions';
 import { getVideos, moreVideo } from '@redux/video/actions';
 import {
@@ -410,7 +410,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 className={style['sub-btn']}
                 disabled={(!user._id || user.isPerformer)}
                 onClick={() => {
-                  dispatch(showSubscribePerformerModal('monthly'));
+                  dispatch(setSubscription({ showModal: true, performer, subscriptionType: 'monthly' }));
                 }}
               >
                 SUBSCRIBE FOR
@@ -428,7 +428,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 className={style['sub-btn']}
                 disabled={(!user._id || user.isPerformer)}
                 onClick={() => {
-                  dispatch(showSubscribePerformerModal('yearly'));
+                  dispatch(setSubscription({ showModal: true, performer, subscriptionType: 'yearly' }));
                 }}
               >
                 SUBSCRIBE FOR
@@ -446,7 +446,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 className={style['sub-btn']}
                 disabled={(!user._id || user.isPerformer)}
                 onClick={() => {
-                  dispatch(showSubscribePerformerModal('free'));
+                  dispatch(setSubscription({ showModal: true, performer, subscriptionType: 'free' }));
                 }}
               >
                 SUBSCRIBE FOR FREE FOR

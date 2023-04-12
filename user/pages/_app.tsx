@@ -8,6 +8,7 @@ import { wrapper } from '@redux/store';
 import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
+import { updateUtils } from '@redux/utils/actions';
 import { APIRequest } from '@services/api-request';
 import {
   authService, settingService, userService, utilsService
@@ -22,7 +23,6 @@ import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
-import { updateUtils } from '@redux/utils/actions';
 
 async function auth(
   ctx: NextPageContext,
@@ -133,7 +133,7 @@ function Application({
       <Socket>
         <BaseLayout layout={layout} maintenance={false}>
           <Head>
-            <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
           </Head>
           <Component {...props.pageProps} />
         </BaseLayout>

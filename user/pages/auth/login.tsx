@@ -1,17 +1,16 @@
-import Loader from '@components/common/base/loader';
+import LoginForm from '@components/auth/login-form';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { settingService } from '@services/setting.service';
-import { Col, Divider, Layout, Row } from 'antd';
+import {
+  Col, Divider, Layout, Row
+} from 'antd';
+import dynamic from 'next/dynamic';
+import { connect, ConnectedProps } from 'react-redux';
 
 import style from './auth.module.less';
-import { ConnectedProps, connect } from 'react-redux';
 
-import { useState } from 'react';
-import LoginForm from '@components/auth/login-form';
-import dynamic from 'next/dynamic';
-
-const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'));
-const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'));
+const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
+const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
 
 export async function getServerSideProps() {
   // TODO - handle login and redirect login is here
@@ -40,7 +39,7 @@ export async function getServerSideProps() {
       loginPlaceholderImage: meta.loginPlaceholderImage
     }
   };
-};
+}
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -66,8 +65,6 @@ function Login({
   logo,
   siteName
 }: Props) {
-  const [loading, setLoading] = useState(false);
-
   return (
     <Layout>
       <SeoMetaHead
@@ -103,7 +100,6 @@ function Login({
           </Row>
         </div>
       </div>
-      {loading && <Loader />}
     </Layout>
   );
 }

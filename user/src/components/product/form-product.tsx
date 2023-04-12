@@ -37,20 +37,20 @@ export function FormProduct(props: IProps) {
   const {
     product, submit, uploading, uploadPercentage, beforeUpload
   } = props;
-  const [previewImageProduct, setPreviewImageProduct] = useState(null)
-  const [isDigitalProduct, setIsDigitalProduct] = useState(false)
-  const [digitalFileAdded, setDigitalFileAdded] = useState(false)
+  const [previewImageProduct, setPreviewImageProduct] = useState(null);
+  const [isDigitalProduct, setIsDigitalProduct] = useState(false);
+  const [digitalFileAdded, setDigitalFileAdded] = useState(false);
 
   let formRef: any;
 
   useEffect(() => {
     if (!formRef) formRef = useRef();
     if (product) {
-      setIsDigitalProduct(product?.type === 'digital')
-      setPreviewImageProduct(product?.image || '/no-image.jpg')
-      setDigitalFileAdded(!!product?.digitalFileUrl)
+      setIsDigitalProduct(product?.type === 'digital');
+      setPreviewImageProduct(product?.image || '/no-image.jpg');
+      setDigitalFileAdded(!!product?.digitalFileUrl);
     }
-  }, [])
+  }, []);
 
   const setFormVal = (field: string, val: any) => {
     const instance = formRef.current as FormInstance;
@@ -58,9 +58,9 @@ export function FormProduct(props: IProps) {
       [field]: val
     });
     if (field === 'type') {
-      setIsDigitalProduct(val === 'digital')
+      setIsDigitalProduct(val === 'digital');
     }
-  }
+  };
 
   const beforeUploadThumb = (file) => {
     const { publicRuntimeConfig: config } = getConfig();
@@ -74,7 +74,7 @@ export function FormProduct(props: IProps) {
     }
     beforeUpload && beforeUpload(file, 'image');
     return isValid;
-  }
+  };
 
   const beforeUploadDigitalFile = (file) => {
     const { publicRuntimeConfig: config } = getConfig();
@@ -83,10 +83,10 @@ export function FormProduct(props: IProps) {
       message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
-    setDigitalFileAdded(true)
+    setDigitalFileAdded(true);
     beforeUpload && beforeUpload(file, 'digitalFile');
     return isValid;
-  }
+  };
 
   if (!formRef) formRef = useRef();
   const haveProduct = !!product;

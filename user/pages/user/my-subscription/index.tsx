@@ -1,18 +1,18 @@
-import { PureComponent, useState } from 'react';
-import { message, Layout } from 'antd';
-import PageHeading from '@components/common/page-heading';
 import { HeartOutlined } from '@ant-design/icons';
-import Head from 'next/head';
+import { SearchFilter } from '@components/common';
+import PageHeading from '@components/common/page-heading';
+import PageTitle from '@components/common/page-title';
 import { UserTableListSubscription } from '@components/subscription/user-table-list-subscription';
+import { getResponseError } from '@lib/utils';
+import { setSubscription } from '@redux/subscription/actions';
+import { subscriptionService } from '@services/index';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { PureComponent, useState } from 'react';
+import { connect } from 'react-redux';
 import {
   ISubscription, IUIConfig, IUser
 } from 'src/interfaces';
-import { subscriptionService } from '@services/index';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
-import { SearchFilter } from '@components/common';
-import PageTitle from '@components/common/page-title';
-import { setSubscription } from '@redux/subscription/actions';
 
 interface IProps {
   user: IUser;
@@ -29,15 +29,15 @@ function SubscriptionPage(props: IProps) {
     current: 1,
     total: 0
   });
-  const [sort, setSort] = useState('desc')
-  const [sortBy, setSortBy] = useState('updatedAt')
-  const [filter, setFilter] = useState({})
+  const [sort, setSort] = useState('desc');
+  const [sortBy, setSortBy] = useState('updatedAt');
+  const [filter, setFilter] = useState({});
 
   const handleFilter = async (data) => {
     const { filter } = this.state;
     await this.setState({ filter: { ...filter, ...data } });
     this.handleTabChange({ ...data, current: 1 });
-  }
+  };
 
   const handleTabChange = async (data) => {
     const { pagination } = this.state;
@@ -45,7 +45,7 @@ function SubscriptionPage(props: IProps) {
       pagination: { ...pagination, current: data.current }
     });
     this.getData();
-  }
+  };
 
   const getData = async () => {
     try {
@@ -66,7 +66,7 @@ function SubscriptionPage(props: IProps) {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const cancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel this subscription!')) return;
@@ -78,18 +78,18 @@ function SubscriptionPage(props: IProps) {
       const error = await e;
       message.error(error?.message || 'Error occurred, please try again later');
     }
-  }
+  };
 
   const activeSubscription = (subscription: ISubscription) => {
     const { user, setSubscription: updateSubscription } = this.props;
     const { performerInfo: performer } = subscription;
     if (user.isPerformer || !performer) return;
     updateSubscription({ showModal: true, performer, subscriptionType: subscription.subscriptionType });
-  }
+  };
 
   return (
     <Layout>
-      <PageTitle title='My Subscriptions' />
+      <PageTitle title="My Subscriptions" />
       <div className="main-container">
         <PageHeading title="My Subscriptions" icon={<HeartOutlined />} />
         <SearchFilter

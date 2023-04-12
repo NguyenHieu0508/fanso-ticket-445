@@ -1,11 +1,13 @@
-import { Button, Divider, Form, Input } from 'antd';
-
-import style from './login-form.module.less';
-import { ConnectedProps, connect } from 'react-redux';
 import { login, loginSocial, loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
-import { useState } from 'react';
+import {
+  Button, Divider, Form, Input
+} from 'antd';
 import Link from 'next/link';
+import { useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
+
+import style from './login-form.module.less';
 
 const mapStatesToProps = (state: any) => ({
   loginAuth: { ...state.auth.loginAuth },

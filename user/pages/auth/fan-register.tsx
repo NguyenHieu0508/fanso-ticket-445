@@ -1,16 +1,18 @@
 /* eslint-disable prefer-promise-reject-errors */
-import {
-  Row, Col, Button, Layout, Form, Input, message, Divider
-} from 'antd';
-import { PureComponent, useState } from 'react';
-import Link from 'next/link';
-import { registerFan, loginSocial } from '@redux/auth/actions';
-import { connect } from 'react-redux';
-import Head from 'next/head';
-import { ISettings, IUIConfig } from 'src/interfaces';
 import { TwitterOutlined } from '@ant-design/icons';
-import { authService } from '@services/auth.service';
 import GoogleLoginButton from '@components/auth/google-login-button';
+import { loginSocial, registerFan } from '@redux/auth/actions';
+import { authService } from '@services/auth.service';
+import {
+  Button, Col, Divider,
+  Form, Input, Layout, message, Row
+} from 'antd';
+import Head from 'next/head';
+import Link from 'next/link';
+import { PureComponent, useState } from 'react';
+import { connect } from 'react-redux';
+import { ISettings, IUIConfig } from 'src/interfaces';
+
 import style from './index.less';
 
 interface IProps {
@@ -22,7 +24,9 @@ interface IProps {
 }
 
 function FanRegister(props: IProps) {
-  const { registerFan: onRegister, ui, registerFanData : { requesting }, settings, } = this.props;
+  const {
+    registerFan: onRegister, ui, registerFanData: { requesting }, settings
+  } = this.props;
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -58,66 +62,66 @@ function FanRegister(props: IProps) {
     } finally {
       this.setState({ isLoading: false });
     }
-  }
+  };
 
-    return (
-      <Layout>
-        <Head>
-          <title>
-            {ui && ui.siteName}
-            {' '}
-            | Sign up
-          </title>
-        </Head>
-        <div className="main-container">
-          <div className="login-box">
-            <p className="text-center">
-              <small>
-                Do not create an account on this page if you are a model. Models must create an account on
-                {' '}
-                <a href="/auth/model-register">this link</a>
-              </small>
-            </p>
-            <Row>
-              <Col xs={24} sm={24} md={6} lg={12}>
-                <div
-                  className="login-content left"
-                  style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
-                />
-              </Col>
-              <Col xs={24} sm={24} md={18} lg={12}>
-                <div className="login-content right">
-                  <div className="title">Fan Sign Up</div>
-                  <p className="text-center">
-                    <small>Sign up to interact with your idols!</small>
-                  </p>
-                  <div className="social-login">
-                    <button
-                      type="button"
-                      disabled={!settings.twitterClientId}
-                      onClick={() => this.loginTwitter()}
-                      className="twitter-button"
-                    >
-                      <TwitterOutlined />
-                      {' '}
-                      SIGN UP WITH TWITTER
+  return (
+    <Layout>
+      <Head>
+        <title>
+          {ui && ui.siteName}
+          {' '}
+          | Sign up
+        </title>
+      </Head>
+      <div className="main-container">
+        <div className="login-box">
+          <p className="text-center">
+            <small>
+              Do not create an account on this page if you are a model. Models must create an account on
+              {' '}
+              <a href="/auth/model-register">this link</a>
+            </small>
+          </p>
+          <Row>
+            <Col xs={24} sm={24} md={6} lg={12}>
+              <div
+                className="login-content left"
+                style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
+              />
+            </Col>
+            <Col xs={24} sm={24} md={18} lg={12}>
+              <div className="login-content right">
+                <div className="title">Fan Sign Up</div>
+                <p className="text-center">
+                  <small>Sign up to interact with your idols!</small>
+                </p>
+                <div className="social-login">
+                  <button
+                    type="button"
+                    disabled={!settings.twitterClientId}
+                    onClick={() => this.loginTwitter()}
+                    className="twitter-button"
+                  >
+                    <TwitterOutlined />
+                    {' '}
+                    SIGN UP WITH TWITTER
                     </button>
-                    <GoogleLoginButton
-                      clientId={settings.googleClientId}
-                      onSuccess={this.onGoogleLogin.bind(this)}
-                      onFailure={this.onGoogleLogin.bind(this)}
-                    />
-                  </div>
-                  <Divider>Or</Divider>
-                  <div className="login-form">
-                    <Form
-                      labelCol={{ span: 24 }}
-                      name="member_register"
-                      initialValues={{ remember: true, gender: 'male' }}
-                      onFinish={this.handleRegister.bind(this)}
-                      scrollToFirstError
-                    >
-                      <Form.Item
+                  <GoogleLoginButton
+                    clientId={settings.googleClientId}
+                    onSuccess={this.onGoogleLogin.bind(this)}
+                    onFailure={this.onGoogleLogin.bind(this)}
+                  />
+                </div>
+                <Divider>Or</Divider>
+                <div className="login-form">
+                  <Form
+                    labelCol={{ span: 24 }}
+                    name="member_register"
+                    initialValues={{ remember: true, gender: 'male' }}
+                    onFinish={this.handleRegister.bind(this)}
+                    scrollToFirstError
+                  >
+                    <Form.Item
                         name="firstName"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
@@ -132,7 +136,7 @@ function FanRegister(props: IProps) {
                       >
                         <Input placeholder="First name" />
                       </Form.Item>
-                      <Form.Item
+                    <Form.Item
                         name="lastName"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
@@ -147,7 +151,7 @@ function FanRegister(props: IProps) {
                       >
                         <Input placeholder="Last name" />
                       </Form.Item>
-                      <Form.Item
+                    <Form.Item
                         name="email"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
@@ -163,7 +167,7 @@ function FanRegister(props: IProps) {
                       >
                         <Input placeholder="Email address" />
                       </Form.Item>
-                      <Form.Item
+                    <Form.Item
                         name="password"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
@@ -177,7 +181,7 @@ function FanRegister(props: IProps) {
                       >
                         <Input.Password placeholder="Password" />
                       </Form.Item>
-                      <Form.Item style={{ textAlign: 'center' }}>
+                    <Form.Item style={{ textAlign: 'center' }}>
                         <Button
                           type="primary"
                           htmlType="submit"
@@ -214,22 +218,22 @@ function FanRegister(props: IProps) {
                           </Link>
                         </p>
                       </Form.Item>
-                    </Form>
-                  </div>
+                  </Form>
                 </div>
-                <Divider>Or</Divider>
-                <div>
-                  <Form
-                    labelCol={{ span: 24 }}
-                    name="member_register"
-                    initialValues={{ remember: true, gender: 'male' }}
-                    onFinish={(data) => onRegister(data)}
-                    scrollToFirstError
-                  >
-                    <Form.Item
-                      name="firstName"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[
+              </div>
+              <Divider>Or</Divider>
+              <div>
+                <Form
+                  labelCol={{ span: 24 }}
+                  name="member_register"
+                  initialValues={{ remember: true, gender: 'male' }}
+                  onFinish={(data) => onRegister(data)}
+                  scrollToFirstError
+                >
+                  <Form.Item
+                    name="firstName"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
                         { required: true, message: 'Please input your name!' },
                         {
                           // eslint-disable-next-line prefer-regex-literals
@@ -239,13 +243,13 @@ function FanRegister(props: IProps) {
                           message: 'First name can not contain number and special character'
                         }
                       ]}
-                    >
-                      <Input className={style['register-input']} placeholder="First name" />
-                    </Form.Item>
-                    <Form.Item
-                      name="lastName"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[
+                  >
+                    <Input className={style['register-input']} placeholder="First name" />
+                  </Form.Item>
+                  <Form.Item
+                    name="lastName"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
                         { required: true, message: 'Please input your name!' },
                         {
                           // eslint-disable-next-line prefer-regex-literals
@@ -255,13 +259,13 @@ function FanRegister(props: IProps) {
                           message: 'Last name can not contain number and special character'
                         }
                       ]}
-                    >
-                      <Input className={style['register-input']} placeholder="Last name" />
-                    </Form.Item>
-                    <Form.Item
-                      name="email"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[
+                  >
+                    <Input className={style['register-input']} placeholder="Last name" />
+                  </Form.Item>
+                  <Form.Item
+                    name="email"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
                         {
                           type: 'email',
                           message: 'Invalid email address!'
@@ -271,13 +275,13 @@ function FanRegister(props: IProps) {
                           message: 'Please input your email address!'
                         }
                       ]}
-                    >
-                      <Input className={style['register-input']} placeholder="Email address" />
-                    </Form.Item>
-                    <Form.Item
-                      name="password"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[
+                  >
+                    <Input className={style['register-input']} placeholder="Email address" />
+                  </Form.Item>
+                  <Form.Item
+                    name="password"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
                         {
                           // eslint-disable-next-line prefer-regex-literals
                           pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
@@ -286,12 +290,12 @@ function FanRegister(props: IProps) {
                         },
                         { required: true, message: 'Please enter your password!' }
                       ]}
-                    >
-                      <Input.Password className={style['register-input']} placeholder="Password" />
-                    </Form.Item>
-                    {/* <GoogleReCaptcha ui={ui} handleVerify={(resp) => handleVerifyCaptcha(resp)} /> */}
-                    <Form.Item style={{ textAlign: 'center' }}>
-                      <Button
+                  >
+                    <Input.Password className={style['register-input']} placeholder="Password" />
+                  </Form.Item>
+                  {/* <GoogleReCaptcha ui={ui} handleVerify={(resp) => handleVerifyCaptcha(resp)} /> */}
+                  <Form.Item style={{ textAlign: 'center' }}>
+                    <Button
                         type="primary"
                         htmlType="submit"
                         className={style['login-form-button']}
@@ -300,7 +304,7 @@ function FanRegister(props: IProps) {
                       >
                         SIGN UP
                       </Button>
-                      <p>
+                    <p>
                         By signing up you agree to our
                         {' '}
                         <a href="/page/terms-of-service" target="_blank">
@@ -314,25 +318,25 @@ function FanRegister(props: IProps) {
                         </a>
                         , and confirm that you are at least 18 years old.
                       </p>
-                      <p>
+                    <p>
                         Have an account already?
                         <Link href="/">
                           <a> Log in here.</a>
                         </Link>
                       </p>
-                      <p>
+                    <p>
                         Are you a model?
                         <Link href="/auth/model-register">
                           <a> Sign up here.</a>
                         </Link>
                       </p>
-                    </Form.Item>
-                  </Form>
-                </div>
-              
+                  </Form.Item>
+                </Form>
+              </div>
+
             </Col>
           </Row>
-          </div>
+        </div>
       </div>
     </Layout>
   );

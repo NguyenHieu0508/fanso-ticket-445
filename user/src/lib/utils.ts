@@ -92,7 +92,6 @@ export function getResponseError(data: any) {
   return typeof data.message === 'string' ? data.message : 'Bad request!';
 }
 
-
 export function redirect404(ctx = null) {
   if (typeof window !== 'undefined') {
     Router.push('/404');

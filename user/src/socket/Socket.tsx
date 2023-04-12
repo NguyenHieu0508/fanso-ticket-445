@@ -1,11 +1,11 @@
 import { authService } from '@services/auth.service';
+import getConfig from 'next/config';
 import { Children, Component } from 'react';
 import { connect } from 'react-redux';
 import SocketIO from 'socket.io-client';
 
 import { SocketContext } from './SocketContext';
 import { debug, warning } from './utils';
-import getConfig from 'next/config';
 
 interface ISocketProps {
   uri?: string;

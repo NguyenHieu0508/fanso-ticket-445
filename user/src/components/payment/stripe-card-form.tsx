@@ -1,8 +1,10 @@
 import {
-  CardElement, useStripe, useElements
+  CardElement, useElements,
+  useStripe
 } from '@stripe/react-stripe-js';
 import {
-  message, Button
+  Button,
+  message
 } from 'antd';
 
 interface IProps {

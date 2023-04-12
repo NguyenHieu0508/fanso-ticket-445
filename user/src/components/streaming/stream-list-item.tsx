@@ -1,10 +1,11 @@
 import { IStream } from '@interfaces/stream';
 import { IUser } from '@interfaces/user';
+import { setSubscription } from '@redux/subscription/actions';
 import { message } from 'antd';
 import Router from 'next/router';
 import { useDispatch } from 'react-redux';
+
 import style from './stream-list-item.module.less';
-import { setSubscription } from '@redux/subscription/actions';
 
 type Props = {
   stream: IStream;

@@ -22,12 +22,12 @@ import {
 } from 'antd';
 import { debounce } from 'lodash';
 import moment from 'moment';
+import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { IPerformer, IVideo } from 'src/interfaces/index';
 
 import style from './form-upload.module.less';
-import getConfig from 'next/config';
 
 interface IProps {
   user: IPerformer;

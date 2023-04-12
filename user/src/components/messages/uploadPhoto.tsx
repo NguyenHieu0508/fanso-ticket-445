@@ -1,9 +1,9 @@
 import { LoadingOutlined, PaperClipOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
+import getConfig from 'next/config';
 import { PureComponent } from 'react';
 
 import style from './uploadPhoto.module.less';
-import getConfig from 'next/config';
 
 function beforeUpload(file) {
   const { publicRuntimeConfig: config } = getConfig();

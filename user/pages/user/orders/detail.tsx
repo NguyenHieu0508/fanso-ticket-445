@@ -9,7 +9,7 @@ import {
   Select, Spin, Tag
 } from 'antd';
 import Router from 'next/router';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   IAddress, ICountry,
   IOrder
@@ -46,7 +46,7 @@ function OrderDetailPage(props: IProps) {
 
   const getAddresses = async () => {
     const resp = await shippingAddressService.search({ limit: 10 });
-    setAddresses(resp?.data?.data || [])
+    setAddresses(resp?.data?.data || []);
   };
 
   useEffect(() => {
@@ -88,13 +88,13 @@ function OrderDetailPage(props: IProps) {
       const data = { ...payload, country: country.name };
       const resp = await shippingAddressService.create(data);
       setOpenAddAddressModal(false);
-      setAddresses([...[resp.data], ...addresses])
+      setAddresses([...[resp.data], ...addresses]);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later!');
       setOpenAddAddressModal(false);
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   };
 
@@ -275,6 +275,6 @@ OrderDetailPage.getInitialProps = async (ctx) => {
   } catch (e) {
     return { error: await e };
   }
-}
+};
 
 export default OrderDetailPage;

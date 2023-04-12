@@ -11,6 +11,7 @@ import {
   Popover, Progress, Row, Select, Upload
 } from 'antd';
 import moment from 'moment';
+import getConfig from 'next/config';
 import { PureComponent } from 'react';
 import {
   IBody,
@@ -18,7 +19,6 @@ import {
 } from 'src/interfaces';
 
 import style from './accountFrom.module.less';
-import getConfig from 'next/config';
 
 const { Option } = Select;
 

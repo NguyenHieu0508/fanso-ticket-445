@@ -1,24 +1,27 @@
 /* eslint-disable no-await-in-loop */
-import { PureComponent } from 'react';
-import {
-  Upload, message, Button, Tooltip, Select, Modal, Image, Radio,
-  Input, Form, InputNumber, Progress, Popover, Row, Col
-} from 'antd';
-import {
-  BarChartOutlined, PictureOutlined, VideoCameraAddOutlined,
-  PlayCircleOutlined, SmileOutlined, DeleteOutlined
-} from '@ant-design/icons';
-import UploadList from '@components/file/list-media';
-import { IFeed } from 'src/interfaces';
-import { feedService } from '@services/index';
-import Router from 'next/router';
-import moment from 'moment';
-import { formatDate } from '@lib/date';
-import { Emotions } from '@components/messages/emotions';
-import { VideoPlayer } from '@components/common';
-import AddPollDurationForm from './add-poll-duration';
 import './index.less';
+
+import {
+  BarChartOutlined, DeleteOutlined,
+  PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined
+} from '@ant-design/icons';
+import { VideoPlayer } from '@components/common';
+import UploadList from '@components/file/list-media';
+import { Emotions } from '@components/messages/emotions';
+import { formatDate } from '@lib/date';
+import { feedService } from '@services/index';
+import {
+  Button, Col,
+  Form, Image, Input, InputNumber, message, Modal, Popover, Progress, Radio,
+  Row, Select, Tooltip, Upload
+} from 'antd';
+import moment from 'moment';
 import getConfig from 'next/config';
+import Router from 'next/router';
+import { PureComponent } from 'react';
+import { IFeed } from 'src/interfaces';
+
+import AddPollDurationForm from './add-poll-duration';
 
 const { TextArea } = Input;
 
@@ -88,7 +91,7 @@ export default class FeedForm extends PureComponent<IProps> {
       this.setState({ teaser: null });
       this.teaserId = null;
     }
-  }
+  };
 
   onUploading = (file, resp: any) => {
     // eslint-disable-next-line no-param-reassign
@@ -96,7 +99,7 @@ export default class FeedForm extends PureComponent<IProps> {
     // eslint-disable-next-line no-param-reassign
     if (file.percent === 100) file.status = 'done';
     this.forceUpdate();
-  }
+  };
 
   onAddPoll = () => {
     const { addPoll } = this.state;
@@ -105,7 +108,7 @@ export default class FeedForm extends PureComponent<IProps> {
       this.pollIds = [];
       this.setState({ pollList: [] });
     }
-  }
+  };
 
   onChangePoll = async (index, e) => {
     const { value } = e.target;
@@ -114,7 +117,7 @@ export default class FeedForm extends PureComponent<IProps> {
       newItems[index] = value;
       return { pollList: newItems };
     });
-  }
+  };
 
   onsubmit = async (feed, values) => {
     const { type } = this.props;
@@ -127,22 +130,22 @@ export default class FeedForm extends PureComponent<IProps> {
       message.success('Something went wrong, please try again later');
       this.setState({ uploading: false });
     }
-  }
+  };
 
   onChangePollDuration = (numberDays) => {
     const date = !numberDays ? moment().endOf('day').add(99, 'years') : moment().endOf('day').add(numberDays, 'days');
     this.setState({ openPollDuration: false, expiredPollAt: date, expirePollTime: numberDays });
-  }
+  };
 
   onClearPolls = () => {
     this.setState({ pollList: [] });
     this.pollIds = [];
-  }
+  };
 
   onEmojiClick = (emoji) => {
     const { text } = this.state;
     this.setState({ text: `${text} ${emoji} ` });
-  }
+  };
 
   remove = async (file) => {
     const { fileList, fileIds } = this.state;
@@ -150,7 +153,7 @@ export default class FeedForm extends PureComponent<IProps> {
       fileList: fileList.filter((f) => f?._id !== file?._id || f?.uid !== file?.uid),
       fileIds: fileIds.filter((id) => id !== file?._id)
     });
-  }
+  };
 
   beforeUpload = async (file, listFile) => {
     const { publicRuntimeConfig: config } = getConfig();
@@ -207,7 +210,7 @@ export default class FeedForm extends PureComponent<IProps> {
       this.setState({ uploading: false, fileIds: newFileIds });
     }
     return true;
-  }
+  };
 
   beforeUploadThumbnail = async (file) => {
     if (!file) {
@@ -234,7 +237,7 @@ export default class FeedForm extends PureComponent<IProps> {
     } finally {
       this.setState({ uploading: false });
     }
-  }
+  };
 
   beforeUploadteaser = async (file) => {
     if (!file) {
@@ -259,7 +262,7 @@ export default class FeedForm extends PureComponent<IProps> {
     } finally {
       this.setState({ uploading: false });
     }
-  }
+  };
 
   submit = async (payload: any) => {
     const { feed, type } = this.props;
@@ -318,7 +321,7 @@ export default class FeedForm extends PureComponent<IProps> {
     } else {
       this.onsubmit(feed, formValues);
     }
-  }
+  };
 
   render() {
     const { feed, type, discard } = this.props;

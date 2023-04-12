@@ -29,7 +29,7 @@ const nextConfig = {
     MAX_SIZE_TEASER: 200,
     MAX_SIZE_VIDEO: 2000
   },
-  async rewrites() {
+  rewrites() {
     return [
       {
         // default landing page is login page

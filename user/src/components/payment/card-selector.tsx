@@ -1,7 +1,7 @@
 import { IPaymentCard } from '@interfaces/payment';
 import { paymentService } from '@services/payment.service';
-import { useEffect, useState } from 'react';
 import { Select } from 'antd';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 interface P {

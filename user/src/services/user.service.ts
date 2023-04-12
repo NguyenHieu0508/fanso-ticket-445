@@ -14,7 +14,7 @@ export class UserService extends APIRequest {
     if (userId) {
       return new URL(`/users/${userId}/avatar/upload`, endpoint).href;
     }
-    return new URL(`/users/avatar/upload`, endpoint).href;
+    return new URL('/users/avatar/upload', endpoint).href;
   }
 
   search(query?: { [key: string]: any }) {

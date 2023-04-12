@@ -36,7 +36,7 @@ export class SearchFilter extends PureComponent<IProps> {
     isFree: '',
     fromDate: '',
     toDate: ''
-  }
+  };
 
   render() {
     const {

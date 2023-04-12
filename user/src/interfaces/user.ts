@@ -15,7 +15,6 @@ export interface IUser {
   googleConnected: boolean;
   cover: string;
   dateOfBirth: Date;
-  verifiedDocument: boolean;
   balance: number;
   stats: any;
 }

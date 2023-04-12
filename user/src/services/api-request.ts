@@ -1,9 +1,8 @@
 import { isUrl } from '@lib/string';
 import fetch from 'isomorphic-unfetch';
 import cookie from 'js-cookie';
-import Router from 'next/router';
-
 import getConfig from 'next/config';
+import Router from 'next/router';
 
 export interface IResponse<T> {
   status: number;

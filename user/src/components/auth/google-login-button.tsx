@@ -1,14 +1,13 @@
 import { GoogleOutlined } from '@ant-design/icons';
 import useGoogleLogin from '@lib/hook/use-google-login';
-import { Typography, message } from 'antd';
-import React, { useEffect, useState } from 'react';
+import { loginSocial } from '@redux/auth/actions';
+import { authService } from '@services/auth.service';
+import { settingService } from '@services/setting.service';
+import { message, Typography } from 'antd';
+import { useEffect, useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
 
 import style from './google-login-button.module.less';
-import { settingService } from '@services/setting.service';
-import { authService } from '@services/auth.service';
-import { ConnectedProps, connect } from 'react-redux';
-
-import { loginSocial } from '@redux/auth/actions';
 
 const { Text } = Typography;
 
@@ -29,7 +28,8 @@ function GoogleLoginButton({
   handleLogin
 }: Props) {
   const [clientId, setClientId] = useState(null);
-  let signIn, loaded, renderButtonSignIn;
+  let signIn; let loaded; let
+    renderButtonSignIn;
 
   const [clickedOnGoogleLoginButton, setClicked] = useState(false);
 
@@ -48,7 +48,7 @@ function GoogleLoginButton({
     } finally {
       this.setState({ isLoading: false });
     }
-  }
+  };
 
   const loginWithGoogle = () => {
     setClicked(true);

@@ -1,14 +1,13 @@
 import { TwitterOutlined } from '@ant-design/icons';
+import { showError } from '@lib/utils';
+import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
+import { settingService } from '@services/setting.service';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
 
 import style from './twitter-login-button.module.less';
-import { showError } from '@lib/utils';
-import { settingService } from '@services/setting.service';
-
-import { loginSocial } from '@redux/auth/actions';
-import { ConnectedProps, connect } from 'react-redux';
-import { useRouter } from 'next/router';
 
 const mapDispatchToProps = {
   handleLogin: loginSocial
@@ -39,7 +38,7 @@ function TwitterLoginButton({
         window.location.href = resp.url;
       }
     } catch (e) {
-      showError(e)
+      showError(e);
     } finally {
       setLoading(false);
     }
@@ -67,7 +66,7 @@ function TwitterLoginButton({
     } catch (e) {
       showError(e);
     }
-  }
+  };
 
   useEffect(() => {
     loadKey();

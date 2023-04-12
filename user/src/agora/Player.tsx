@@ -1,4 +1,3 @@
-
 import {
   ILocalAudioTrack,
   ILocalVideoTrack,
@@ -7,6 +6,7 @@ import {
 } from 'agora-rtc-sdk-ng';
 import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
+
 import style from './player.module.less';
 
 interface Props {

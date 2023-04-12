@@ -1,7 +1,7 @@
 import { Spin } from 'antd';
 import { IComment, IUser } from 'src/interfaces/index';
-import CommentItem from './comment-item';
 
+import CommentItem from './comment-item';
 import style from './list-comments.module.less';
 
 interface IProps {

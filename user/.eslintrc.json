@@ -57,14 +57,7 @@
     "simple-import-sort/exports": "error",
     "import/first": "error",
     "import/newline-after-import": "error",
-    "import/no-duplicates": "error",
-    "react/require-default-props": [
-      "error", 
-      {
-        "forbidDefaultForRequired": true,        
-        "functions": "defaultArguments"
-      }
-    ]
+    "import/no-duplicates": "error"
   },
   "env": {
     "commonjs": true,

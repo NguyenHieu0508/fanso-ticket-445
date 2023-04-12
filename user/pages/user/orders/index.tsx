@@ -7,7 +7,7 @@ import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
 import { orderService } from '@services/index';
 import { Layout, message } from 'antd';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces';
 
@@ -49,7 +49,7 @@ function UserOrderPage(props: IProps) {
     } finally {
       setSearching(false);
     }
-  }
+  };
 
   useEffect(() => {
     search();
@@ -69,8 +69,8 @@ function UserOrderPage(props: IProps) {
   };
 
   const handleFilter = (values) => {
-    setFilter({ ...filter, ...values })
-  }
+    setFilter({ ...filter, ...values });
+  };
 
   const { user } = props;
   return (
@@ -96,9 +96,7 @@ function UserOrderPage(props: IProps) {
 
 UserOrderPage.authenticate = true;
 
-UserOrderPage.getInitialProps = async (ctx) => {
-  return ctx.query;
-}
+UserOrderPage.getInitialProps = async (ctx) => ctx.query;
 
 const mapStates = (state: any) => ({
   user: { ...state.user.current }

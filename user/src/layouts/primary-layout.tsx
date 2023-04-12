@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { Layout, BackTop } from 'antd';
-import { connect } from 'react-redux';
-import { Router } from 'next/router';
+import './primary-layout.module.less';
+
+import { ISettings } from '@interfaces/setting';
 import { loadUIValue } from '@redux/ui/actions';
 import {
   Elements
 } from '@stripe/react-stripe-js';
-import './primary-layout.module.less';
-import { ISettings } from '@interfaces/setting';
 import { loadStripe } from '@stripe/stripe-js';
+import { BackTop, Layout } from 'antd';
+import dynamic from 'next/dynamic';
+import { Router } from 'next/router';
+import { useEffect, useMemo, useState } from 'react';
+import { connect } from 'react-redux';
 import ConfirmSubscriptionPerformerForm from 'src/components/performer/confirm-subscription';
 
 const Header = dynamic(() => import('@components/common/layout/header'));
