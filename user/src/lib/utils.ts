@@ -1,4 +1,5 @@
 import { authService } from '@services/auth.service';
+import { userService } from '@services/user.service';
 import { message } from 'antd';
 import {
   cloneDeep
@@ -120,6 +121,18 @@ export function redirectLogin(ctx) {
   ctx.res.end && ctx.res.end();
 }
 
+export function redirectTo(pathname, ctx = null) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    window.location.href = pathname;
+    return;
+  }
+
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
+  ctx.res.end && ctx.res.end();
+}
+
+
 export function getImageBase64(img, callback) {
   const reader = new FileReader();
   reader.addEventListener('load', () => callback(reader.result));
@@ -129,4 +142,25 @@ export function getImageBase64(img, callback) {
 export async function showError(e) {
   const error = await e;
   message.error(error?.message || 'Something went wrong, please try again later');
+}
+
+export async function handleLoggedInRedirect(ctx) {
+  try {
+    if (typeof window === 'undefined' && ctx.req.cookies.token) {
+      const user = await userService.me({
+        Authorization: ctx.req.cookies.token
+      });
+      if (user.data.isPerformer) redirectTo(`/${user.data.username}`, ctx);
+      else redirectTo('/home', ctx);
+    } else if (authService.getToken()) {
+      const user = await userService.me();
+      if (user.data.isPerformer) redirectTo(`/${user.data.username}`, ctx);
+      else redirectTo('/home', ctx);
+    }
+  } catch {
+    if (typeof window === 'undefined') {
+      ctx.res.clearCookie && ctx.res.clearCookie('token');
+      ctx.res.clearCookie && ctx.res.clearCookie('role');
+    }
+  }
 }
