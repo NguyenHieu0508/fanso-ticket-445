@@ -6,8 +6,8 @@ import { connect } from 'react-redux';
 import Head from 'next/head';
 import { login } from '@redux/auth/actions';
 import Link from 'next/link';
-import { getGlobalConfig } from '@services/config';
 import style from './auth.module.less';
+import getConfig from 'next/config';
 
 const FormItem = Form.Item;
 
@@ -41,7 +41,7 @@ class Login extends PureComponent<IProps> {
     const {
       loginAuth = { requesting: false, error: null, success: false }
     } = this.props;
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Layout>
         <Head>
@@ -101,13 +101,7 @@ class Login extends PureComponent<IProps> {
           </div>
         </div>
         <div className={style.footer}>
-          Version
-          {' '}
-          {config.NEXT_PUBLIC_BUILD_VERSION}
-          {' '}
-          - Copy right
-          {' '}
-          {new Date().getFullYear()}
+        {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
         </div>
       </Layout>
     );

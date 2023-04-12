@@ -1,10 +1,10 @@
 import React from 'react';
 import { Layout, Switch } from 'antd';
 import Link from 'next/link';
-import { getGlobalConfig } from '@services/config';
 import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
 import style from './sider.module.less';
+import getConfig from 'next/config';
 
 interface ISiderProps {
   collapsed?: boolean;
@@ -20,6 +20,7 @@ function Sider(props: ISiderProps) {
   const {
     collapsed, theme, isMobile, logo, siteName, onThemeChange, menus
   } = props;
+  const { publicRuntimeConfig: config } = getConfig();
   return (
     <Layout.Sider
       width={256}
@@ -60,7 +61,7 @@ function Sider(props: ISiderProps) {
         <div className={style.switchTheme}>
           <span>
             v
-            {getGlobalConfig().NEXT_PUBLIC_BUILD_VERSION}
+            {config.BUILD_VERSION}
           </span>
           <Switch
             onChange={onThemeChange && onThemeChange.bind(

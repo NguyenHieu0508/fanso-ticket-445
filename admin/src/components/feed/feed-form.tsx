@@ -13,7 +13,6 @@ import {
 import UploadList from '@components/file/list-media';
 import { IFeed } from 'src/interfaces';
 import { feedService } from '@services/index';
-import { getGlobalConfig } from '@services/config';
 import Router from 'next/router';
 import moment from 'moment';
 import { formatDate } from '@lib/date';
@@ -22,6 +21,7 @@ import { FormInstance } from 'antd/lib/form';
 import { VideoPlayer } from '@components/common';
 import AddPollDurationForm from './add-poll-duration';
 import style from './feed-form.module.less';
+import getConfig from 'next/config';
 
 const { TextArea } = Input;
 const layout = {
@@ -152,18 +152,18 @@ export default function FormFeed(props: IProps) {
   };
 
   const beforeUpload = async (file, listFile) => {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     if (file.type.includes('image')) {
-      const valid = (file.size / 1024 / 1024) < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_IMAGE || 5);
       if (!valid) {
-        message.error(`Image ${file.name} must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+        message.error(`Image ${file.name} must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
         return false;
       }
     }
     if (file.type.includes('video')) {
-      const valid = (file.size / 1024 / 1024) < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_TEASER || 200);
       if (!valid) {
-        message.error(`Video ${file.name} must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB!`);
+        message.error(`Video ${file.name} must be smaller than ${config.MAX_SIZE_TEASER || 200}MB!`);
         return false;
       }
     }
@@ -210,10 +210,10 @@ export default function FormFeed(props: IProps) {
     if (!file) {
       return;
     }
-    const config = getGlobalConfig();
-    const valid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const { publicRuntimeConfig: config } = getConfig();
+    const valid = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!valid) {
-      message.error(`Thumbnail must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB`);
+      message.error(`Thumbnail must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB`);
       return;
     }
     const reader = new FileReader();
@@ -237,10 +237,10 @@ export default function FormFeed(props: IProps) {
     if (!file) {
       return;
     }
-    const config = getGlobalConfig();
-    const valid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+    const { publicRuntimeConfig: config } = getConfig();
+    const valid = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
     if (!valid) {
-      message.error(`Teaser must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB`);
+      message.error(`Teaser must be smaller than ${config.MAX_SIZE_TEASER || 200}MB`);
       return;
     }
     setTeaser(file);

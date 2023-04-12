@@ -9,7 +9,7 @@ import { SelectPerformerDropdown } from '@components/performer/common/select-per
 import { FormInstance } from 'antd/lib/form';
 import { ThumbnailPhoto } from '@components/photo/thumbnail-photo';
 import { SelectGalleryDropdown } from '@components/gallery/common/select-gallery-dropdown';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
 
 interface IProps {
   photo?: IPhotoUpdate;
@@ -55,11 +55,11 @@ export function FormUploadPhoto(props: IProps) {
   };
 
   const beforeUpload = (file) => {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     const { beforeUpload: handleUpload } = props;
-    const isMaxSize = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const isMaxSize = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isMaxSize) {
-      message.error(`Image must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+      message.error(`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
       return false;
     }
     getBase64(file, (imageUrl) => {
@@ -77,7 +77,7 @@ export function FormUploadPhoto(props: IProps) {
   } = props;
 
   const havePhoto = !!photo;
-  const config = getGlobalConfig();
+  const { publicRuntimeConfig: config } = getConfig();
   return (
     <Form
       {...layout}
@@ -135,7 +135,7 @@ export function FormUploadPhoto(props: IProps) {
           </Select.Option>
         </Select>
       </Form.Item>
-      <Form.Item help={`Image must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`}>
+      <Form.Item help={`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`}>
         {!havePhoto ? (
           <Upload
             listType="picture-card"

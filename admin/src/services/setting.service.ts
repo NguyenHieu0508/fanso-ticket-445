@@ -1,6 +1,6 @@
 import { ISetting } from 'src/interfaces';
 import { APIRequest, IResponse } from './api-request';
-import { getGlobalConfig } from './config';
+import getConfig from 'next/config';
 
 export class SettingService extends APIRequest {
   private _settings = {} as any;
@@ -24,8 +24,8 @@ export class SettingService extends APIRequest {
   }
 
   getFileUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/settings/files/upload`;
+    const { publicRuntimeConfig: config } = getConfig();
+    return `${config.API_ENDPOINT}/admin/settings/files/upload`;
   }
 
   verifyMailer() {

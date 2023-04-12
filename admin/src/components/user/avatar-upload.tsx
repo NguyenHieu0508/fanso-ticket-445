@@ -2,8 +2,8 @@ import { PureComponent } from 'react';
 import { Upload, message } from 'antd';
 import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
-import { getGlobalConfig } from '@services/config';
 import style from './index.less';
+import getConfig from 'next/config';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -75,11 +75,11 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
   };
 
   beforeUpload(file) {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     const { onBeforeUpload } = this.props;
-    const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isLt2M) {
-      message.error(`Avatar must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+      message.error(`Avatar must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
       return false;
     }
     onBeforeUpload && onBeforeUpload(file);

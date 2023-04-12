@@ -7,8 +7,8 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { authService } from '@services/auth.service';
 import Router from 'next/router';
-import { getGlobalConfig } from '@services/config';
 import style from './auth.module.less';
+import getConfig from 'next/config';
 
 const FormItem = Form.Item;
 
@@ -18,6 +18,7 @@ interface IProps {
 
 function ForgotPassword({ ui }: IProps) {
   const [submitting, setSubmitting] = useState(false);
+  const { publicRuntimeConfig: config } = getConfig();
 
   const handleReset = async (data) => {
     try {
@@ -34,7 +35,6 @@ function ForgotPassword({ ui }: IProps) {
     }
   };
 
-  const config = getGlobalConfig();
   return (
     <Layout>
       <Head>
@@ -80,13 +80,7 @@ function ForgotPassword({ ui }: IProps) {
         </div>
       </div>
       <div className={style.footer}>
-        Version
-        {' '}
-        {config.NEXT_PUBLIC_BUILD_VERSION}
-        {' '}
-        - Copy right
-        {' '}
-        {new Date().getFullYear()}
+        {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
       </div>
     </Layout>
   );

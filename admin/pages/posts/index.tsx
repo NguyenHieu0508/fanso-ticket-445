@@ -11,7 +11,7 @@ import Page from '@components/common/layout/page';
 import { postService } from '@services/post.service';
 import { formatDate } from '@lib/date';
 import { SearchFilter } from '@components/common/search-filter';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
 
 interface IProps {}
 
@@ -118,11 +118,11 @@ class Posts extends PureComponent<IProps> {
         title: 'Link',
         dataIndex: 'link',
         render(data, record) {
-          const config = getGlobalConfig();
+          const { publicRuntimeConfig: config } = getConfig();
           return (
             <>
-              <a href={`${config.NEXT_PUBLIC_SITE_URL}/page/${record.slug}`} target="_blank" rel="noreferrer">
-                {`${config.NEXT_PUBLIC_SITE_URL}/page/${record.slug}`}
+              <a href={`${config.SITE_URL}/page/${record.slug}`} target="_blank" rel="noreferrer">
+                {`${config.SITE_URL}/page/${record.slug}`}
               </a>
             </>
           );

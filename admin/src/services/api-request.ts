@@ -2,7 +2,7 @@ import fetch from 'isomorphic-unfetch';
 import Router from 'next/router';
 import cookie from 'js-cookie';
 import { isUrl } from '@lib/string';
-import { getGlobalConfig } from './config';
+import getConfig from 'next/config';
 
 export interface IResponse<T> {
   status: number;
@@ -13,6 +13,8 @@ export const TOKEN = 'token';
 
 export abstract class APIRequest {
   static token: string = '';
+
+  static API_ENDPOINT: string = null;
 
   setAuthHeaderToken(token: string) {
     APIRequest.token = token;
@@ -58,6 +60,14 @@ export abstract class APIRequest {
     throw response.clone().json();
   }
 
+  getBaseApiEndpoint() {
+    const { API_ENDPOINT } = APIRequest;
+    if (API_ENDPOINT) return API_ENDPOINT;
+
+    const { publicRuntimeConfig } = getConfig();
+    return publicRuntimeConfig.API_ENDPOINT;
+  }
+
   request(
     url: string,
     method?: string,
@@ -71,8 +81,8 @@ export abstract class APIRequest {
       Authorization: APIRequest.token || cookie.get(TOKEN) || null,
       ...headers || {}
     };
-    const config = getGlobalConfig();
-    return fetch(isUrl(url) ? url : `${config.API_ENDPOINT || config.NEXT_PUBLIC_API_ENDPOINT}${url}`, {
+    const { publicRuntimeConfig: config } = getConfig();
+    return fetch(isUrl(url) ? url : `${config.API_ENDPOINT || config.API_ENDPOINT}${url}`, {
       method: verb,
       headers: updatedHeader,
       body: body ? JSON.stringify(body) : null
@@ -129,8 +139,8 @@ export abstract class APIRequest {
       method: 'POST'
     }
   ) {
-    const config = getGlobalConfig();
-    const uploadUrl = isUrl(url) ? url : `${config.API_ENDPOINT || config.NEXT_PUBLIC_API_ENDPOINT}${url}`;
+    const { publicRuntimeConfig: config } = getConfig();
+    const uploadUrl = isUrl(url) ? url : new URL(url, config.API_ENDPOINT).href;
     return new Promise((resolve, reject) => {
       const req = new XMLHttpRequest();
 

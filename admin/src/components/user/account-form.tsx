@@ -5,7 +5,7 @@ import {
 } from 'antd';
 import { IUser, ICountry } from 'src/interfaces';
 import { AvatarUpload } from '@components/user/avatar-upload';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
 
 const layout = {
   labelCol: { span: 24 },
@@ -45,7 +45,7 @@ export class AccountForm extends PureComponent<IProps> {
     const {
       uploadHeaders, avatarUploadUrl, beforeUpload, onAvatarUploaded
     } = options;
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Form
         {...layout}
@@ -220,7 +220,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item
               label="Avatar"
-              help={`Avatar must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`}
+              help={`Avatar must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`}
             >
               <AvatarUpload
                 headers={uploadHeaders}

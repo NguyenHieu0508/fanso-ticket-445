@@ -7,11 +7,12 @@ import {
 import { IVideo } from 'src/interfaces';
 import { CameraOutlined, VideoCameraAddOutlined, FileAddOutlined } from '@ant-design/icons';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
-import { performerService, getGlobalConfig, videoService } from '@services/index';
+import { performerService, videoService } from '@services/index';
 import { FormInstance } from 'antd/lib/form';
 import moment from 'moment';
 import { debounce } from 'lodash';
 import { VideoPlayer } from '@components/common';
+import getConfig from 'next/config';
 
 interface IProps {
   video?: IVideo;
@@ -141,14 +142,15 @@ export class FormUploadVideo extends PureComponent<IProps> {
 
   beforeUpload(file: File, field: string) {
     const { beforeUpload: beforeUploadHandler } = this.props;
-    let maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_FILE || 100;
+    const { publicRuntimeConfig: config } = getConfig();
+    let maxSize = config.MAX_SIZE_FILE || 100;
     switch (field) {
       case 'thumbnail':
-        maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_IMAGE || 5;
+        maxSize = config.MAX_SIZE_IMAGE || 5;
         break;
-      case 'teaser': maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200;
+      case 'teaser': maxSize = config.MAX_SIZE_TEASER || 200;
         break;
-      case 'video': maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048;
+      case 'video': maxSize = config.MAX_SIZE_VIDEO || 2048;
         break;
       default: break;
     }
@@ -175,6 +177,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
       selectedTeaser, selectedThumbnail, selectedVideo, isSaleVideo, performers, firstLoadPerformer,
       removedTeaser, removedThumbnail
     } = this.state;
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Form
         {...layout}
@@ -304,7 +307,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 </a>
                 ))
                 || (selectedVideo && <a>{selectedVideo.name}</a>)
-                || `Video file is ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048}MB or below`
+                || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
               }
             >
               <Upload
@@ -336,7 +339,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   </a>
                 ))
                   || (selectedTeaser && <a>{selectedTeaser.name}</a>)
-                  || `Teaser is ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`
+                  || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
                 }
             >
               <Upload
@@ -369,7 +372,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   </a>
                 ))
                   || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
-                  || `Thumbnail is ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`
+                  || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
                 }
             >
               <Upload

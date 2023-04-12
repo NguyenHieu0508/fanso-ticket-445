@@ -27,13 +27,13 @@ import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
   authService,
-  performerService,
-  getGlobalConfig
+  performerService
 } from '@services/index';
 import Router from 'next/router';
 import moment from 'moment';
 import { VideoPlayer } from '@components/common';
 import style from './AccountForm.module.less';
+import getConfig from 'next/config';
 
 const layout = {
   labelCol: { span: 24 },
@@ -104,12 +104,13 @@ export class AccountForm extends PureComponent<IProps> {
   };
 
   beforeUploadVideo = (file) => {
+    const { publicRuntimeConfig: config } = getConfig();
     const isValid = file.size / 1024 / 1024
-      < (getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      < (config.MAX_SIZE_TEASER || 200);
     if (!isValid) {
       message.error(
         `File is too large please provide an file ${
-          getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200
+          config.MAX_SIZE_TEASER || 200
         }MB or below`
       );
       return false;
@@ -611,7 +612,7 @@ export class AccountForm extends PureComponent<IProps> {
                   )) || (
                     <a>
                       Intro video is $
-                      {getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200}
+                      {config.MAX_SIZE_TEASER || 200}
                       MB or below
                     </a>
                   )}

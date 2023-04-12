@@ -1,5 +1,5 @@
+import getConfig from 'next/config';
 import { APIRequest } from './api-request';
-import { getGlobalConfig } from './config';
 
 export class PerformerService extends APIRequest {
   create(payload: any) {
@@ -23,18 +23,18 @@ export class PerformerService extends APIRequest {
   }
 
   getUploadDocumentUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/documents/upload`;
+    const { publicRuntimeConfig: config } = getConfig();
+    return `${config.API_ENDPOINT}/admin/performers/documents/upload`;
   }
 
   getAvatarUploadUrl(performerId: string) {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/${performerId}/avatar/upload`;
+    const { publicRuntimeConfig: config } = getConfig();
+    return `${config.API_ENDPOINT}/admin/performers/${performerId}/avatar/upload`;
   }
 
   getCoverUploadUrl(performerId: string) {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/${performerId}/cover/upload`;
+    const { publicRuntimeConfig: config } = getConfig();
+    return `${config.API_ENDPOINT}/admin/performers/${performerId}/cover/upload`;
   }
 
   uploadAvatar(file: File, performerId: string) {
@@ -50,8 +50,8 @@ export class PerformerService extends APIRequest {
   }
 
   getWelcomeVideoUploadUrl(performerId: string) {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/${performerId}/welcome-video/upload`;
+    const { publicRuntimeConfig: config } = getConfig();
+    return `${config.API_ENDPOINT}/admin/performers/${performerId}/welcome-video/upload`;
   }
 
   updatePaymentGatewaySetting(id: string, payload: any) {

@@ -4,7 +4,7 @@ import {
 import { IBannerUpdate, IBannerCreate } from 'src/interfaces';
 import { LoadingOutlined, UploadOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
 
 interface IProps {
   banner?: IBannerUpdate;
@@ -45,10 +45,10 @@ export function FormUploadBanner(props: IProps) {
   };
 
   const beforeUpload = (file) => {
-    const config = getGlobalConfig();
-    const isMaxSize = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isMaxSize = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isMaxSize) {
-      message.error(`Image must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+      message.error(`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
     }
     return isMaxSize;
   };

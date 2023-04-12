@@ -8,11 +8,12 @@ import { PureComponent } from 'react';
 import { ICountry, IPayoutRequest } from 'src/interfaces';
 import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
-import { payoutRequestService, getGlobalConfig, utilsService } from 'src/services';
+import { payoutRequestService, utilsService } from 'src/services';
 import Router from 'next/router';
 import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
 import style from './detail.module.less';
+import getConfig from 'next/config';
 
 const { Content } = Layout;
 
@@ -138,7 +139,7 @@ class PayoutDetailPage extends PureComponent<IProps, IStates> {
     } = this.state;
     const paymentAccountInfo = request?.paymentAccountInfo;
     const country = countries && countries.find((c) => c.code === paymentAccountInfo?.country);
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Layout>
         <Head>
@@ -217,7 +218,7 @@ class PayoutDetailPage extends PureComponent<IProps, IStates> {
                       Amount: $
                       {(request.requestTokens || 0).toFixed(2)}
                     </p>
-                    <form action={config.NEXT_PUBLIC_PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
+                    <form action={config.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
                       <input type="hidden" name="cmd" value="_xclick" />
                       <input type="hidden" name="return" value={window.location.href} />
                       <input type="hidden" name="cancel_return" value={window.location.href} />
