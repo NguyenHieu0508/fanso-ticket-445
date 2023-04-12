@@ -30,9 +30,14 @@ export class SettingDto {
 
   extra: string;
 
+  autoload: boolean;
+
+  ordering: number;
+
   constructor(data?: Partial<SettingDto>) {
     data && Object.assign(this, pick(data, [
-      '_id', 'key', 'value', 'oldValue', 'name', 'description', 'type', 'visible', 'public', 'meta', 'createdAt', 'updatedAt', 'extra'
+      '_id', 'key', 'value', 'oldValue', 'name', 'description', 'type', 'visible', 'public', 'meta', 'createdAt', 'updatedAt', 'extra',
+      'autoload', 'ordering'
     ]));
   }
 
