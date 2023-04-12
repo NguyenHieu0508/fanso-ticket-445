@@ -59,8 +59,9 @@ function LoginForm({
             href={{
               pathname: '/auth/forgot-password'
             }}
+            className={style['sub-text']}
           >
-            <a className={style['sub-text']}>Forgot password?</a>
+            Forgot password?
           </Link>
         </p>
         {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
@@ -77,7 +78,7 @@ function LoginForm({
           <p style={{ fontSize: 11 }}>
             Visit
             {' '}
-            <a href="/page/help">Help Center</a>
+            <Link href="/page/help">Help Center</Link>
             {' '}
             for any help if you are not able to login with your
             existing
@@ -90,7 +91,7 @@ function LoginForm({
           <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>
           <p>
             <Link href="/auth/register">
-              <a>{`Sign up for ${siteName}`}</a>
+              {`Sign up for ${siteName}`}
             </Link>
           </p>
         </Form.Item>

@@ -5,6 +5,7 @@ import {
   cloneDeep
 } from 'lodash';
 import Router from 'next/router';
+import { NextPageContext } from 'next/types';
 import * as pathToRegexp from 'path-to-regexp';
 
 /**
@@ -107,15 +108,16 @@ export function redirect404(ctx = null) {
   return {};
 }
 
-export function redirectLogin(ctx) {
+export function redirectLogin(ctx: NextPageContext) {
   if (typeof window !== 'undefined') {
     authService.removeToken();
     Router.push('/auth/login');
     return;
   }
-
-  ctx.res.clearCookie && ctx.res.clearCookie('token');
-  ctx.res.clearCookie && ctx.res.clearCookie('role');
+  // fix for production build
+  ctx.res.setHeader && ctx.res.setHeader(
+    'Set-Cookie', ['token=deleted; Max-Age=0']
+  );
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
 }
@@ -130,7 +132,6 @@ export function redirectTo(pathname, ctx = null) {
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
   ctx.res.end && ctx.res.end();
 }
-
 
 export function getImageBase64(img, callback) {
   const reader = new FileReader();

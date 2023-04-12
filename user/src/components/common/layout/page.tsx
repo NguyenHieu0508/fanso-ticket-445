@@ -8,6 +8,7 @@ interface IProps {
   loading?: boolean;
   className?: string;
   inner?: boolean;
+  children: any;
 }
 
 export default function Page(props: IProps) {
@@ -23,7 +24,6 @@ export default function Page(props: IProps) {
       className={classnames(className, {
         contentInner: inner
       })}
-      style={loading ? loadingStyle : null}
     >
       {loading && <Loader />}
       {children}

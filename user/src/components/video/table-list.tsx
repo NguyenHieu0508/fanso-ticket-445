@@ -30,7 +30,7 @@ export function TableListVideo(props: IProps) {
       title: 'Thumbnail',
       render(record: any) {
         return (
-          <Link href={{ pathname: '/video/[id]', query: { id: record.slug || record._id } }}><a><ThumbnailVideo video={record} /></a></Link>
+          <Link href={{ pathname: '/video/[id]', query: { id: record.slug || record._id } }}><ThumbnailVideo video={record} /></Link>
         );
       }
     },
@@ -45,7 +45,7 @@ export function TableListVideo(props: IProps) {
             }}
             >
               <Link href={{ pathname: '/video/[id]', query: { id: record.slug || record._id } }}>
-                <a>{title}</a>
+              {title}
               </Link>
             </div>
           </Tooltip>
@@ -113,9 +113,7 @@ export function TableListVideo(props: IProps) {
               }}
               as={`/model/my-video/update?id=${id}`}
             >
-              <a>
                 <EditOutlined />
-              </a>
             </Link>
           </Button>
           <Button onClick={() => onDelete(id)} className="danger">

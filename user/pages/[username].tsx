@@ -344,7 +344,7 @@ function PerformerProfile({ performer, error }: IProps) {
                 )}
                 &nbsp;
                 {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</a>}
-                {user?._id === performer?._id && <Link href="/model/account"><a><EditOutlined className="primary-color" /></a></Link>}
+                {user?._id === performer?._id && <Link href="/model/account"><EditOutlined className="primary-color" /></Link>}
               </h4>
               <h5 style={{ textTransform: 'none' }}>
                 @

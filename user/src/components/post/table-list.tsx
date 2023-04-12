@@ -44,31 +44,29 @@ function FeedList({
             }}
             as={`/post/${record.slug || record._id}`}
           >
-            <a style={{ fontSize: 16 }}>
-              {record.type === 'photo' && (
-                <span>
-                  {images.length || 1}
-                  {' '}
-                  <FileImageOutlined />
-                  {' '}
-                </span>
-              )}
-              {record.type === 'video' && (
-                <span>
-                  <VideoCameraOutlined />
-                </span>
-              )}
-              {record.type === 'audio' && (
-                <span>
-                  <AudioOutlined />
-                </span>
-              )}
-              {record.type === 'text' && (
-                <span>
-                  Aa
-                </span>
-              )}
-            </a>
+            {record.type === 'photo' && (
+            <span>
+              {images.length || 1}
+              {' '}
+              <FileImageOutlined />
+              {' '}
+            </span>
+            )}
+            {record.type === 'video' && (
+            <span>
+              <VideoCameraOutlined />
+            </span>
+            )}
+            {record.type === 'audio' && (
+            <span>
+              <AudioOutlined />
+            </span>
+            )}
+            {record.type === 'text' && (
+            <span>
+              Aa
+            </span>
+            )}
           </Link>
         );
       }
@@ -118,9 +116,7 @@ function FeedList({
             key="edit"
             href={{ pathname: '/model/my-post/edit', query: { id: record._id } }}
           >
-            <a>
-              <EditOutlined />
-            </a>
+            <EditOutlined />
           </Link>
         </Button>,
         <Button

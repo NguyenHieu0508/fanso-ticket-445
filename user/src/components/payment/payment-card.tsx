@@ -1,5 +1,3 @@
-import './index.less';
-
 import { DeleteOutlined } from '@ant-design/icons';
 import { IPaymentCard } from '@interfaces/payment';
 import { paymentService } from '@services/payment.service';

@@ -1,106 +1,44 @@
 import { authService } from '@services/auth.service';
 import getConfig from 'next/config';
-import { Children, Component } from 'react';
-import { connect } from 'react-redux';
+import {
+  ReactNode, useEffect, useMemo, useRef, useState
+} from 'react';
+import { connect, ConnectedProps } from 'react-redux';
 import SocketIO from 'socket.io-client';
 
 import { SocketContext } from './SocketContext';
-import { debug, warning } from './utils';
 
-interface ISocketProps {
-  uri?: string;
-  children: any;
-  loggedIn: boolean;
+type ISocketProps = {
+  children: ReactNode;
 }
 
-class Socket extends Component<ISocketProps> {
-  socket;
+const mapStates = (state: any) => ({
+  loggedIn: state.auth.loggedIn
+});
 
-  constructor(props) {
-    super(props);
-    this.connect();
-  }
+const connector = connect(mapStates);
 
-  shouldComponentUpdate(nextProps: any) {
-    const { loggedIn } = this.props;
-    if (nextProps.loggedIn !== loggedIn) {
-      this.connect();
-    }
-    return true;
-  }
+type PropsFromRedux = ConnectedProps<typeof connector>;
 
-  componentWillUnmount() {
-    this.socket && this.socket.close();
-  }
+function Socket({
+  children,
+  loggedIn
+}: ISocketProps & PropsFromRedux) {
+  // support 1 connection right now only
+  const socket = useRef<any>(null);
 
-  login() {
-    if (!this.socket) {
-      return false;
-    }
+  const [socketState, setSocketState] = useState(null);
+  const [socketStatus, setSocketStatus] = useState('initialized');
+
+  const login = () => {
+    if (!socket) return false;
 
     const token = authService.getToken();
-    return this.socket.emit('auth/login', {
-      token
-    });
-  }
+    return socket.current.emit('auth/login', { token });
+  };
 
-  connect() {
+  const connectSocket = () => {
     const token = authService.getToken();
-    if (!process.browser || !token) {
-      return;
-    }
-    const { publicRuntimeConfig: config } = getConfig();
-    const { uri = config.SOCKET_ENDPOINT } = this.props;
-    const options = {
-      transports: ['websocket', 'polling', 'long-polling'],
-      query: token ? `token=${token}` : ''
-    };
-    this.socket = SocketIO(uri, this.mergeOptions(options));
-
-    this.socket.status = 'initialized';
-
-    this.socket.on('connect', () => {
-      this.socket.status = 'connected';
-      if (token) {
-        this.login();
-      }
-      debug('connected');
-    });
-
-    this.socket.on('disconnect', () => {
-      this.socket.status = 'disconnected';
-      debug('disconnect');
-    });
-
-    this.socket.on('error', (err) => {
-      this.socket.status = 'failed';
-      warning('error', err);
-    });
-
-    this.socket.on('reconnect', (data) => {
-      this.socket.status = 'connected';
-      if (token) {
-        this.login();
-      }
-      debug('reconnect', data);
-    });
-
-    this.socket.on('reconnect_attempt', () => {
-      debug('reconnect_attempt');
-    });
-
-    this.socket.on('reconnecting', () => {
-      this.socket.status = 'reconnecting';
-      debug('reconnecting');
-    });
-
-    this.socket.on('reconnect_failed', (error) => {
-      this.socket.status = 'failed';
-      warning('reconnect_failed', error);
-    });
-  }
-
-  mergeOptions(options = {}) {
     const defaultOptions = {
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -110,21 +48,81 @@ class Socket extends Component<ISocketProps> {
       transports: ['websocket', 'polling', 'long-polling'],
       rejectUnauthorized: true
     };
-    return { ...defaultOptions, ...options };
-  }
+    const options = {
+      ...defaultOptions,
+      opts: {
+        query: token ? `token=${token}` : ''
+      },
+      query: token ? `token=${token}` : ''
+    } as any;
+    const { publicRuntimeConfig: config } = getConfig();
+    const socketUrl = (config.SOCKET_ENDPOINT || config.API_ENDPOINT) as string;
+    socket.current = SocketIO(socketUrl, options);
+    setSocketState(socket.current);
 
-  render() {
-    const { children } = this.props;
-    return (
-      <SocketContext.Provider value={this.socket}>
-        {Children.only(children)}
-      </SocketContext.Provider>
-    );
-  }
+    socket.current.status = 'initialized';
+    setSocketStatus('initialized');
+
+    socket.current.on('connect', () => {
+      socket.current.status = 'connected';
+      setSocketStatus('connected');
+    });
+
+    socket.current.on('disconnect', () => {
+      socket.current.status = 'disconnected';
+      setSocketStatus('disconnect');
+    });
+
+    socket.current.on('error', () => {
+      socket.current.status = 'failed';
+      setSocketStatus('failed');
+    });
+
+    socket.current.on('reconnect', () => {
+      socket.current.status = 'connected';
+      login();
+      setSocketStatus('connected');
+    });
+
+    socket.current.on('reconnecting', () => {
+      socket.current.status = 'reconnecting';
+      setSocketStatus('reconnecting');
+    });
+
+    socket.current.on('reconnect_failed', () => {
+      socket.current.status = 'failed';
+      setSocketStatus('failed');
+    });
+  };
+
+  const getSocket = () => socket.current;
+
+  const connected = () => socketStatus === 'connected';
+
+  const socketValue = useMemo(() => ({
+    socket: socketState,
+    getSocket,
+    socketStatus,
+    connected
+  }), [socketState, socketStatus]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!loggedIn) return;
+    // connect
+    connectSocket();
+
+    // eslint-disable-next-line consistent-return
+    return () => {
+      if (socket.current?.readyState) socket.current.close();
+    };
+  }, [loggedIn]);
+
+  return (
+    <SocketContext.Provider value={socketValue}>
+      {children}
+    </SocketContext.Provider>
+  );
 }
 
-const mapStates = (state: any) => ({
-  loggedIn: state.auth.loggedIn
-});
-
-export default connect(mapStates, null)(Socket);
+export default connector(Socket);

@@ -1,68 +1,30 @@
 /* eslint-disable prefer-promise-reject-errors */
-import { TwitterOutlined } from '@ant-design/icons';
-import GoogleLoginButton from '@components/auth/google-login-button';
 import { loginSocial, registerFan } from '@redux/auth/actions';
-import { authService } from '@services/auth.service';
 import {
   Button, Col, Divider,
-  Form, Input, Layout, message, Row
+  Form, Input, Layout, Row
 } from 'antd';
+import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import Link from 'next/link';
-import { PureComponent, useState } from 'react';
 import { connect } from 'react-redux';
-import { ISettings, IUIConfig } from 'src/interfaces';
+import { IUIConfig } from 'src/interfaces';
 
 import style from './index.less';
 
+const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
+const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
+
 interface IProps {
   ui: IUIConfig;
-  settings: ISettings;
   registerFan: Function;
   registerFanData: any;
-  loginSocial: Function;
 }
 
 function FanRegister(props: IProps) {
   const {
-    registerFan: onRegister, ui, registerFanData: { requesting }, settings
-  } = this.props;
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  const onGoogleLogin = async (resp: any) => {
-    if (!resp?.credential) {
-      return;
-    }
-    const { loginSocial: handleLogin } = props;
-    const payload = { tokenId: resp.credential, role: 'user' };
-    try {
-      setIsLoading(true);
-      const response = await (await authService.loginGoogle(payload)).data;
-      response.token && handleLogin({ token: response.token });
-    } catch (e) {
-      const error = await e;
-      message.error(error && error.message ? error.message : 'Google login authenticated fail');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const loginTwitter = async () => {
-    try {
-      await this.setState({ isLoading: true });
-      const resp = await (await authService.loginTwitter()).data;
-      if (resp && resp.url) {
-        authService.setTwitterToken({ oauthToken: resp.oauthToken, oauthTokenSecret: resp.oauthTokenSecret }, 'user');
-        window.location.href = resp.url;
-      }
-    } catch (e) {
-      const error = await e;
-      message.error(error?.message || 'Something went wrong, please try again later');
-    } finally {
-      this.setState({ isLoading: false });
-    }
-  };
+    registerFan: onRegister, ui, registerFanData: { requesting }
+  } = props;
 
   return (
     <Layout>
@@ -95,22 +57,9 @@ function FanRegister(props: IProps) {
                 <p className="text-center">
                   <small>Sign up to interact with your idols!</small>
                 </p>
-                <div className="social-login">
-                  <button
-                    type="button"
-                    disabled={!settings.twitterClientId}
-                    onClick={() => this.loginTwitter()}
-                    className="twitter-button"
-                  >
-                    <TwitterOutlined />
-                    {' '}
-                    SIGN UP WITH TWITTER
-                    </button>
-                  <GoogleLoginButton
-                    clientId={settings.googleClientId}
-                    onSuccess={this.onGoogleLogin.bind(this)}
-                    onFailure={this.onGoogleLogin.bind(this)}
-                  />
+                <div className={style['social-login']}>
+                  <TwitterLoginButton />
+                  <GoogleLoginButton />
                 </div>
                 <Divider>Or</Divider>
                 <div className="login-form">
@@ -118,154 +67,45 @@ function FanRegister(props: IProps) {
                     labelCol={{ span: 24 }}
                     name="member_register"
                     initialValues={{ remember: true, gender: 'male' }}
-                    onFinish={this.handleRegister.bind(this)}
+                    onFinish={(data) => onRegister(data)}
                     scrollToFirstError
                   >
                     <Form.Item
-                        name="firstName"
-                        validateTrigger={['onChange', 'onBlur']}
-                        rules={[
-                          { required: true, message: 'Please input your name!' },
-                          {
-                            pattern: new RegExp(
-                              /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                            ),
-                            message: 'First name can not contain number and special character'
-                          }
-                        ]}
-                      >
-                        <Input placeholder="First name" />
-                      </Form.Item>
-                    <Form.Item
-                        name="lastName"
-                        validateTrigger={['onChange', 'onBlur']}
-                        rules={[
-                          { required: true, message: 'Please input your name!' },
-                          {
-                            pattern: new RegExp(
-                              /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                            ),
-                            message: 'Last name can not contain number and special character'
-                          }
-                        ]}
-                      >
-                        <Input placeholder="Last name" />
-                      </Form.Item>
-                    <Form.Item
-                        name="email"
-                        validateTrigger={['onChange', 'onBlur']}
-                        rules={[
-                          {
-                            type: 'email',
-                            message: 'Invalid email address!'
-                          },
-                          {
-                            required: true,
-                            message: 'Please input your email address!'
-                          }
-                        ]}
-                      >
-                        <Input placeholder="Email address" />
-                      </Form.Item>
-                    <Form.Item
-                        name="password"
-                        validateTrigger={['onChange', 'onBlur']}
-                        rules={[
-                          {
-                            pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
-                            message:
-                              'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-                          },
-                          { required: true, message: 'Please enter your password!' }
-                        ]}
-                      >
-                        <Input.Password placeholder="Password" />
-                      </Form.Item>
-                    <Form.Item style={{ textAlign: 'center' }}>
-                        <Button
-                          type="primary"
-                          htmlType="submit"
-                          className="login-form-button"
-                          disabled={requesting || isLoading}
-                          loading={requesting || isLoading}
-                        >
-                          SIGN UP
-                        </Button>
-                        <p>
-                          By signing up you agree to our
-                          {' '}
-                          <a href="/page/terms-of-service" target="_blank">
-                            Terms of Service
-                          </a>
-                          {' '}
-                          and
-                          {' '}
-                          <a href="/page/privacy-policy" target="_blank">
-                            Privacy Policy
-                          </a>
-                          , and confirm that you are at least 18 years old.
-                        </p>
-                        <p>
-                          Have an account already?
-                          <Link href="/">
-                            <a> Log in here.</a>
-                          </Link>
-                        </p>
-                        <p>
-                          Are you a model?
-                          <Link href="/auth/model-register">
-                            <a> Sign up here.</a>
-                          </Link>
-                        </p>
-                      </Form.Item>
-                  </Form>
-                </div>
-              </div>
-              <Divider>Or</Divider>
-              <div>
-                <Form
-                  labelCol={{ span: 24 }}
-                  name="member_register"
-                  initialValues={{ remember: true, gender: 'male' }}
-                  onFinish={(data) => onRegister(data)}
-                  scrollToFirstError
-                >
-                  <Form.Item
-                    name="firstName"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
+                      name="firstName"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[
                         { required: true, message: 'Please input your name!' },
                         {
-                          // eslint-disable-next-line prefer-regex-literals
+                        // eslint-disable-next-line prefer-regex-literals
                           pattern: new RegExp(
                             /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
                           ),
                           message: 'First name can not contain number and special character'
                         }
                       ]}
-                  >
-                    <Input className={style['register-input']} placeholder="First name" />
-                  </Form.Item>
-                  <Form.Item
-                    name="lastName"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
+                    >
+                      <Input className={style['register-input']} placeholder="First name" />
+                    </Form.Item>
+                    <Form.Item
+                      name="lastName"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[
                         { required: true, message: 'Please input your name!' },
                         {
-                          // eslint-disable-next-line prefer-regex-literals
+                        // eslint-disable-next-line prefer-regex-literals
                           pattern: new RegExp(
                             /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
                           ),
                           message: 'Last name can not contain number and special character'
                         }
                       ]}
-                  >
-                    <Input className={style['register-input']} placeholder="Last name" />
-                  </Form.Item>
-                  <Form.Item
-                    name="email"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
+                    >
+                      <Input className={style['register-input']} placeholder="Last name" />
+                    </Form.Item>
+                    <Form.Item
+                      name="email"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[
                         {
                           type: 'email',
                           message: 'Invalid email address!'
@@ -275,36 +115,36 @@ function FanRegister(props: IProps) {
                           message: 'Please input your email address!'
                         }
                       ]}
-                  >
-                    <Input className={style['register-input']} placeholder="Email address" />
-                  </Form.Item>
-                  <Form.Item
-                    name="password"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
+                    >
+                      <Input className={style['register-input']} placeholder="Email address" />
+                    </Form.Item>
+                    <Form.Item
+                      name="password"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[
                         {
-                          // eslint-disable-next-line prefer-regex-literals
+                        // eslint-disable-next-line prefer-regex-literals
                           pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
                           message:
                             'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                         },
                         { required: true, message: 'Please enter your password!' }
                       ]}
-                  >
-                    <Input.Password className={style['register-input']} placeholder="Password" />
-                  </Form.Item>
-                  {/* <GoogleReCaptcha ui={ui} handleVerify={(resp) => handleVerifyCaptcha(resp)} /> */}
-                  <Form.Item style={{ textAlign: 'center' }}>
-                    <Button
+                    >
+                      <Input.Password className={style['register-input']} placeholder="Password" />
+                    </Form.Item>
+                    {/* <GoogleReCaptcha ui={ui} handleVerify={(resp) => handleVerifyCaptcha(resp)} /> */}
+                    <Form.Item style={{ textAlign: 'center' }}>
+                      <Button
                         type="primary"
                         htmlType="submit"
                         className={style['login-form-button']}
-                        disabled={requesting || isLoading}
-                        loading={requesting || isLoading}
+                        disabled={requesting}
+                        loading={requesting}
                       >
                         SIGN UP
                       </Button>
-                    <p>
+                      <p>
                         By signing up you agree to our
                         {' '}
                         <a href="/page/terms-of-service" target="_blank">
@@ -318,22 +158,22 @@ function FanRegister(props: IProps) {
                         </a>
                         , and confirm that you are at least 18 years old.
                       </p>
-                    <p>
+                      <p>
                         Have an account already?
                         <Link href="/">
-                          <a> Log in here.</a>
+                          Log in here.
                         </Link>
                       </p>
-                    <p>
+                      <p>
                         Are you a model?
                         <Link href="/auth/model-register">
-                          <a> Sign up here.</a>
+                          Sign up here.
                         </Link>
                       </p>
-                  </Form.Item>
-                </Form>
+                    </Form.Item>
+                  </Form>
+                </div>
               </div>
-
             </Col>
           </Row>
         </div>

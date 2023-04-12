@@ -195,23 +195,21 @@ function ProductViewPage(props: IProps) {
                 }}
                 as={`/model/${product?.performer?.username || product?.performer?._id}`}
               >
-                <a>
-                  <Avatar
-                    alt="performer avatar"
-                    src={product?.performer?.avatar || '/no-avatar.png'}
-                  />
-                  <div className="owner-name">
-                    <div className="name">
-                      {product?.performer?.name || 'N/A'}
-                      {' '}
-                      {product?.performer?.verifiedAccount && <TickIcon />}
-                    </div>
-                    <small>
-                      @
-                      {product?.performer?.username || 'n/a'}
-                    </small>
+                <Avatar
+                  alt="performer avatar"
+                  src={product?.performer?.avatar || '/no-avatar.png'}
+                />
+                <div className="owner-name">
+                  <div className="name">
+                    {product?.performer?.name || 'N/A'}
+                    {' '}
+                    {product?.performer?.verifiedAccount && <TickIcon />}
                   </div>
-                </a>
+                  <small>
+                    @
+                    {product?.performer?.username || 'n/a'}
+                  </small>
+                </div>
               </Link>
             </div>
             <div className="act-btns">

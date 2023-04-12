@@ -30,9 +30,7 @@ function OrderTableList({
       render(orderNumber, record) {
         return (
           <Link href={{ pathname: user.isPerformer ? '/model/my-order/detail' : '/user/orders/detail', query: { id: record._id } }}>
-            <a>
-              {orderNumber || 'N/A'}
-            </a>
+            {orderNumber || 'N/A'}
           </Link>
         );
       }
@@ -49,7 +47,7 @@ function OrderTableList({
             }}
             >
               <Link href={{ pathname: '/store', query: { id: product?.slug || product?._id } }} as={`/store/${product?.slug || product?._id}`}>
-                <a>{product?.name}</a>
+                {product?.name}
               </Link>
             </div>
           </Tooltip>
@@ -101,11 +99,9 @@ function OrderTableList({
       render(id: string) {
         return (
           <Link href={{ pathname: user.isPerformer ? '/model/my-order/detail' : '/user/orders/detail', query: { id } }}>
-            <a>
-              <EyeOutlined />
-              {' '}
-              view
-            </a>
+            <EyeOutlined />
+            {' '}
+            view
           </Link>
         );
       }

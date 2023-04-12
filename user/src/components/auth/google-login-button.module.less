@@ -1,54 +1,29 @@
-@import '../../../style/vars.less';
+@import '../../../style/default.less';
 
 .google-button {
-  // width: 100%;
-  // margin: 5px 0;
-  // display: flex;
-  // align-items: center;
-  // justify-content: center;
-  // font-size: 15px !important;
-  // border-radius: 25px !important;
-  // outline: none;
-
-  // div {
-  //   &:first-child {
-  //     margin-right: 0 !important;
-  //   }
-  // }
-
-  // &:hover {
-  //   opacity: 0.6;
-  // }
-  margin: 5px 0;
+  height: 48px;
   background-color: @highlight-color;
   color: @white;
-  border: none;
-  padding: 12px;
+  padding: 5px 12px;
   border-radius: 25px;
-  cursor: pointer;
   width: 100%;
-  outline: none;
+  font-weight: 600;
 
   :global .anticon {
     font-size: 18px;
     margin-right: 5px;
   }
+}
 
-  &:disabled {
-    opacity: 0.6;
-    pointer-events: none;
+.btn-google-login-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  :global .ant-typography {
+    font-size: 12px;
   }
-
-  .btn-google-login-box {
+  .btn-google-login {
     display: flex;
-    flex-direction: column;
     justify-content: center;
-    span.ant-typography {
-      font-size: 12px;
-    }
-    .btn-google-login {
-      display: flex;
-      justify-content: center;
-    }
   }
 }

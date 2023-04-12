@@ -1,6 +1,4 @@
 /* eslint-disable prefer-promise-reject-errors */
-import GoogleLoginButton from '@components/auth/google-login-button';
-import TwitterLoginButton from '@components/auth/twitter-login-button';
 import PageTitle from '@components/common/page-title';
 import { ImageUploadModel } from '@components/file';
 import { loginSocial, registerPerformer } from '@redux/auth/actions';
@@ -8,14 +6,17 @@ import {
   Button, Col, DatePicker, Divider, Form, Input, Layout, message, Row, Select
 } from 'antd';
 import moment from 'moment';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { ICountry, ISettings, IUIConfig } from 'src/interfaces';
-import { authService } from 'src/services';
 
 import style from './model-register.module.less';
+
+const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
+const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
 
 const { Option } = Select;
 
@@ -73,24 +74,6 @@ class RegisterPerformer extends PureComponent<IProps> {
     }
   };
 
-  async onGoogleLogin(resp: any) {
-    if (!resp?.credential) {
-      return;
-    }
-    const { loginSocial: handleLogin } = this.props;
-    const payload = { tokenId: resp.credential, role: 'performer' };
-    try {
-      await this.setState({ isLoading: true });
-      const response = await (await authService.loginGoogle(payload)).data;
-      response.token && handleLogin({ token: response.token });
-    } catch (e) {
-      const error = await e;
-      message.error(error && error.message ? error.message : 'Google login authenticated fail');
-    } finally {
-      this.setState({ isLoading: false });
-    }
-  }
-
   register = (values: any) => {
     const data = values;
     const { registerPerformer: registerPerformerHandler } = this.props;
@@ -104,7 +87,7 @@ class RegisterPerformer extends PureComponent<IProps> {
 
   render() {
     const {
-      registerPerformerData = { requesting: false }, settings, countries
+      registerPerformerData = { requesting: false }, countries
     } = this.props;
     const { isLoading } = this.state;
     return (
@@ -119,12 +102,8 @@ class RegisterPerformer extends PureComponent<IProps> {
               <small>Sign up to make money and interact with your fans!</small>
             </p>
             <div className={style['social-login']}>
-              <TwitterLoginButton settings={settings} />
-              <GoogleLoginButton
-                clientId={settings.googleClientId}
-                onSuccess={this.onGoogleLogin.bind(this)}
-                onFailure={this.onGoogleLogin.bind(this)}
-              />
+              <TwitterLoginButton />
+              <GoogleLoginButton />
             </div>
             <Divider>Or</Divider>
             <Form
@@ -378,13 +357,13 @@ class RegisterPerformer extends PureComponent<IProps> {
                 <p>
                   Have an account already?
                   <Link href="/">
-                    <a> Log in here.</a>
+                    Log in here.
                   </Link>
                 </p>
                 <p>
                   Are you a fan?
                   <Link href="/auth/fan-register">
-                    <a> Sign up here.</a>
+                    Sign up here.
                   </Link>
                 </p>
               </Form.Item>

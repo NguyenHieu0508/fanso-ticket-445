@@ -140,9 +140,7 @@ class Header extends PureComponent<IProps> {
                 {user._id && (
                   <li className={router.pathname === '/home' ? style.active : ''}>
                     <Link href="/home">
-                      <a>
-                        <HomeIcon />
-                      </a>
+                      <HomeIcon />
                     </Link>
                   </li>
                 )}
@@ -152,9 +150,7 @@ class Header extends PureComponent<IProps> {
                     {user?.isPerformer && (
                       <li className={router.pathname === '/model/my-post/create' ? style.active : ''}>
                         <Link href="/model/my-post/create">
-                          <a>
-                            <PlusIcon />
-                          </a>
+                          <PlusIcon />
                         </Link>
                       </li>
                     )}
@@ -163,40 +159,36 @@ class Header extends PureComponent<IProps> {
                 {user._id && !user.isPerformer && (
                   <li key="model" className={router.pathname === '/model' ? style.active : ''}>
                     <Link href="/model">
-                      <a>
-                        <ModelIcon />
-                      </a>
+                      <ModelIcon />
                     </Link>
                   </li>
                 )}
                 {user._id && (
                   <li key="messenger" className={router.pathname === '/messages' ? style.active : ''}>
                     <Link href="/messages">
-                      <a>
-                        <MessageIcon />
-                        <Badge
-                          className={style['cart-total']}
-                          count={totalNotReadMessage}
-                          showZero
-                        />
-                      </a>
+                      <MessageIcon />
+                      <Badge
+                        className={style['cart-total']}
+                        count={totalNotReadMessage}
+                        showZero
+                      />
                     </Link>
                   </li>
                 )}
                 {!user._id && [
                   <li key="logo" className="logo-nav">
                     <Link href="/home">
-                      <a>{ui.logo ? <img src={ui.logo} alt="logo" /> : `${ui.siteName}`}</a>
+                      {ui.logo ? <img src={ui.logo} alt="logo" /> : `${ui.siteName}`}
                     </Link>
                   </li>,
                   <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
                     <Link href="/">
-                      <a>Log In</a>
+                      Log In
                     </Link>
                   </li>,
                   <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
                     <Link href="/auth/register">
-                      <a>Sign Up</a>
+                      Sign Up
                     </Link>
                   </li>
                 ]}
@@ -235,21 +227,17 @@ class Header extends PureComponent<IProps> {
                   </a>
                   {user.isPerformer ? (
                     <Link href="/model/my-subscriber">
-                      <a>
-                        <StarOutlined />
-                        Subscribers
-                        {' '}
-                        {shortenLargeNumber(user?.stats?.subscribers || 0)}
-                      </a>
+                      <StarOutlined />
+                      Subscribers
+                      {' '}
+                      {shortenLargeNumber(user?.stats?.subscribers || 0)}
                     </Link>
                   ) : (
                     <Link href="/user/my-subscription">
-                      <a>
-                        <HeartOutlined />
-                        Subscription
-                        {' '}
-                        {shortenLargeNumber(user?.stats?.totalSubscriptions || 0)}
-                      </a>
+                      <HeartOutlined />
+                      Subscription
+                      {' '}
+                      {shortenLargeNumber(user?.stats?.totalSubscriptions || 0)}
                     </Link>
                   )}
                 </div>

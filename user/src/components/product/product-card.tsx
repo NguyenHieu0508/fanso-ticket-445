@@ -14,36 +14,34 @@ export function ProductCard({ product }: IProps) {
     <Link
       href={{ pathname: '/store/[id]', query: { id: product.slug || product._id } }}
     >
-      <a>
-        <div className={style['prd-card']} style={{ backgroundImage: `url(${image})` }}>
-          <div className={style['label-wrapper']}>
-            {product.price > 0 && (
-              <span className={style['label-wrapper-price']}>
-                $
-                {product.price.toFixed(2)}
-              </span>
-            )}
-            {!product.stock && product.type === 'physical' && (
-              <div className={style['label-wrapper-digital']}>Out of stock!</div>
-            )}
-            {product.stock > 0 && product.type === 'physical' && (
-              <div className={style['label-wrapper-digital']}>
-                {product.stock}
-                {' '}
-                in stock
-              </div>
-            )}
-            {product.type === 'digital' && (
-              <span className={style['label-wrapper-digital']}>Digital</span>
-            )}
+      <div className={style['prd-card']} style={{ backgroundImage: `url(${image})` }}>
+        <div className={style['label-wrapper']}>
+          {product.price > 0 && (
+          <span className={style['label-wrapper-price']}>
+            $
+            {product.price.toFixed(2)}
+          </span>
+          )}
+          {!product.stock && product.type === 'physical' && (
+          <div className={style['label-wrapper-digital']}>Out of stock!</div>
+          )}
+          {product.stock > 0 && product.type === 'physical' && (
+          <div className={style['label-wrapper-digital']}>
+            {product.stock}
+            {' '}
+            in stock
           </div>
-          <Tooltip title={product.name}>
-            <div className={style['prd-info']}>
-              {product.name}
-            </div>
-          </Tooltip>
+          )}
+          {product.type === 'digital' && (
+          <span className={style['label-wrapper-digital']}>Digital</span>
+          )}
         </div>
-      </a>
+        <Tooltip title={product.name}>
+          <div className={style['prd-info']}>
+            {product.name}
+          </div>
+        </Tooltip>
+      </div>
     </Link>
   );
 }

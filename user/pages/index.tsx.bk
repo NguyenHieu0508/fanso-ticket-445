@@ -188,8 +188,9 @@ class Login extends PureComponent<IProps> {
                           href={{
                             pathname: '/auth/forgot-password'
                           }}
+                          className={style['sub-text']}
                         >
-                          <a className={style['sub-text']}>Forgot password?</a>
+                         Forgot password?
                         </Link>
                       </p>
                       {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}

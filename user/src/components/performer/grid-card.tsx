@@ -78,16 +78,13 @@ function PerformerGridCard({ performer, user, countries }: IProps) {
         }}
         as={`/${performer?.username || performer?._id}`}
       >
-        <a>
-          <div className={style['model-name']}>
-            {country && (
-              <img alt="performer-country" className={style['model-country']} src={country?.flag} />
-            )}
-            {performer?.name || performer?.username || 'N/A'}
-            {performer?.verifiedAccount && <TickIcon />}
-          </div>
-
-        </a>
+        <div className={style['model-name']}>
+          {country && (
+          <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+          )}
+          {performer?.name || performer?.username || 'N/A'}
+          {performer?.verifiedAccount && <TickIcon />}
+        </div>
       </Link>
     </div>
   );

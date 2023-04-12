@@ -33,7 +33,7 @@ export function TableListGallery(props: IProps) {
               query: { id: record._id }
             }}
           >
-            <a><CoverGallery gallery={record} /></a>
+            <CoverGallery gallery={record} />
           </Link>
         );
       }
@@ -54,7 +54,7 @@ export function TableListGallery(props: IProps) {
               }}
               as={`/gallery/${record?.slug || record?._id}`}
             >
-              <a>{title}</a>
+              {title}
             </Link>
           </div>
         );
@@ -110,9 +110,7 @@ export function TableListGallery(props: IProps) {
                 query: { id: record._id }
               }}
             >
-              <a>
                 <EditOutlined />
-              </a>
             </Link>
           </Button>
           <Button

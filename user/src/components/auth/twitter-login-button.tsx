@@ -1,92 +1,65 @@
 import { TwitterOutlined } from '@ant-design/icons';
-import { showError } from '@lib/utils';
 import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
-import { settingService } from '@services/setting.service';
+import { Button, message } from 'antd';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import { connect, ConnectedProps } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import style from './twitter-login-button.module.less';
 
-const mapDispatchToProps = {
-  handleLogin: loginSocial
-};
-
-const connector = connect(null, mapDispatchToProps);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-type Props = {
-  loginAs?: string;
-} & PropsFromRedux;
-
-function TwitterLoginButton({
-  loginAs = 'user',
-  handleLogin
-}: Props) {
-  const [loading, setLoading] = useState(false);
-  const [clientId, setClientId] = useState(null);
+const TwitterLoginButton = () => {
+  const { twitterClientId = '', twitterEnabled = true } = useSelector((state: any) => state.settings);
+  const dispatch = useDispatch();
   const router = useRouter();
+
+  const callbackTwitter = async () => {
+    const twitterInfo = authService.getTwitterToken();
+    if (!router?.query?.oauth_verifier || !twitterInfo.oauthToken || !twitterInfo.oauthTokenSecret) {
+      return;
+    }
+    try {
+      const auth = await authService.callbackLoginTwitter({
+        oauth_verifier: router?.query?.oauth_verifier,
+        oauthToken: twitterInfo.oauthToken,
+        oauthTokenSecret: twitterInfo.oauthTokenSecret,
+        role: twitterInfo.role || 'user'
+      });
+      dispatch(loginSocial({ token: auth.data.token }));
+    } catch (e) {
+      const error = await e;
+      message.error(error?.message || 'Twitter authentication login fail');
+    }
+  };
 
   const loginTwitter = async () => {
     try {
-      setLoading(true);
-      const resp = (await authService.loginTwitter()).data;
+      const resp = await (await authService.loginTwitter()).data;
       if (resp && resp.url) {
         authService.setTwitterToken({ oauthToken: resp.oauthToken, oauthTokenSecret: resp.oauthTokenSecret }, 'user');
         window.location.href = resp.url;
       }
     } catch (e) {
-      showError(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadKey = async () => {
-    const key = await settingService.valueByKeys(['twitterClientId']);
-    if (key.twitterClientId) setClientId(key.twitterClientId);
-  };
-
-  const callbackTwitter = async () => {
-    try {
-      const { oauth_verifier } = router.query;
-      const twitterInfo = authService.getTwitterToken();
-      if (!oauth_verifier || !twitterInfo.oauthToken || !twitterInfo.oauthTokenSecret) {
-        return;
-      }
-      const auth = await authService.callbackLoginTwitter({
-        oauth_verifier,
-        oauthToken: twitterInfo.oauthToken,
-        oauthTokenSecret: twitterInfo.oauthTokenSecret,
-        role: twitterInfo.role || 'user'
-      });
-      auth.data?.token && handleLogin({ token: auth.data.token });
-    } catch (e) {
-      showError(e);
+      const error = await e;
+      message.error(error?.message || 'Twitter authentication login fail');
     }
   };
 
   useEffect(() => {
-    loadKey();
     callbackTwitter();
   }, []);
 
-  if (!clientId) return null;
-
   return (
-    <button
-      type="button"
-      disabled={!clientId || loading}
-      onClick={loginTwitter}
+    <Button
+      disabled={!twitterClientId || !twitterEnabled}
+      onClick={() => loginTwitter()}
       className={style['twitter-button']}
     >
       <TwitterOutlined />
       {' '}
       LOG IN / SIGN UP WITH TWITTER
-    </button>
+    </Button>
   );
-}
+};
 
-export default connector(TwitterLoginButton);
+export default TwitterLoginButton;

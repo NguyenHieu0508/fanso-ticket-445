@@ -69,23 +69,20 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           }}
           as={`/${performer?.username || performer?._id}`}
         >
-          <a>
-            <div className={style['model-name']}>
-              <div className={style.name}>
-                {performer?.name || 'N/A'}
-                {' '}
-                {country && (
-                  <img alt="performer-country" className={style['model-country']} src={country?.flag} />
-                )}
-                {' '}
-                {performer?.verifiedAccount && <TickIcon />}
-              </div>
-              <p>
-                {`@${performer?.username || 'n/a'}`}
-              </p>
+          <div className={style['model-name']}>
+            <div className={style.name}>
+              {performer?.name || 'N/A'}
+              {' '}
+              {country && (
+              <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+              )}
+              {' '}
+              {performer?.verifiedAccount && <TickIcon />}
             </div>
-
-          </a>
+            <p>
+              {`@${performer?.username || 'n/a'}`}
+            </p>
+          </div>
         </Link>
         {!user?.isPerformer && (
         <FollowButton performer={performer} onFollow={onFollow} />

@@ -18,7 +18,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: `**.${DOMAIN}`
+        hostname: `**.${process.env.DOMAIN}`
       }
     ],
     domains: ['localhost']
@@ -29,8 +29,8 @@ const nextConfig = {
         // default landing page is login page
         source: '/',
         destination: '/auth/login'
-      },
-    ]
+      }
+    ];
   },
   optimizeFonts: true,
   experimental: { scrollRestoration: true },

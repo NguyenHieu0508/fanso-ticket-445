@@ -1,14 +1,14 @@
 import PageTitle from '@components/common/page-title';
+import { handleLoggedInRedirect } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
 import { Col, Row } from 'antd';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ConnectedProps, connect } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 
 import style from './auth.module.less';
-import { handleLoggedInRedirect } from '@lib/utils';
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -104,10 +104,8 @@ function Register({
                             <li>(Deduct 5% when gained from affiliates)</li>
                           </ul>
                         )}
-                      <Link href="/auth/model-register">
-                        <a className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
-                          MODEL SIGN UP
-                        </a>
+                      <Link href="/auth/model-register" className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
+                        MODEL SIGN UP
                       </Link>
                     </div>
                   ) : (
@@ -124,10 +122,8 @@ function Register({
                           <li>Favorite your video for future viewing</li>
                         </ul>
                       )}
-                      <Link href="/auth/fan-register">
-                        <a className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
-                          FAN SIGN UP
-                        </a>
+                      <Link href="/auth/fan-register" className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
+                        FAN SIGN UP
                       </Link>
                     </div>
                   )}
@@ -135,7 +131,7 @@ function Register({
                 <p className="text-center">
                   Have an account already?
                   <Link href="/">
-                    <a> Log in here.</a>
+                    Log in here.
                   </Link>
                 </p>
               </div>

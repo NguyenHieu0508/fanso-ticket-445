@@ -91,9 +91,7 @@ function PaymentTableList({
             }}
             as={as}
           >
-            <a style={{ textTransform: 'uppercase', fontWeight: 600 }}>
-              {record._id.slice(16, 24)}
-            </a>
+            {record._id.slice(16, 24)}
           </Link>
         );
       }

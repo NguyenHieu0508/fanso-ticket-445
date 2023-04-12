@@ -35,9 +35,7 @@ function PayoutRequestList({
           }}
           as={`/model/payout-request/update?id=${record._id}`}
         >
-          <a>
-            {id.slice(16, 24).toUpperCase()}
-          </a>
+          {id.slice(16, 24).toUpperCase()}
         </Link>
       )
     },
@@ -115,7 +113,7 @@ function PayoutRequestList({
           }}
           as={`/model/payout-request/update?id=${request._id}`}
         >
-          <a>{request.status === 'pending' ? 'Edit' : 'View details'}</a>
+          {request.status === 'pending' ? 'Edit' : 'View details'}
         </Link>
       )
     }

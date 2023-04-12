@@ -116,7 +116,7 @@ function Products() {
             <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
               <Button className="secondary">
                 <Link href="/model/my-store/create">
-                  <a>New Product</a>
+                  New Product
                 </Link>
               </Button>
             </Col>

@@ -268,24 +268,22 @@ function GalleryViewPage(props: IProps) {
               }}
               as={`/${gallery?.performer?.username || gallery?.performer?._id}`}
             >
-              <a>
-                <div className="o-w-ner">
-                  <Avatar
-                    alt="performer avatar"
-                    src={gallery?.performer?.avatar || '/no-avatar.png'}
-                  />
-                  <div className="owner-name">
-                    <div className="name">
-                      {gallery?.performer?.name || 'N/A'}
-                      {gallery?.performer?.verifiedAccount && <TickIcon />}
-                    </div>
-                    <small>
-                      @
-                      {gallery?.performer?.username || 'n/a'}
-                    </small>
+              <div className="o-w-ner">
+                <Avatar
+                  alt="performer avatar"
+                  src={gallery?.performer?.avatar || '/no-avatar.png'}
+                />
+                <div className="owner-name">
+                  <div className="name">
+                    {gallery?.performer?.name || 'N/A'}
+                    {gallery?.performer?.verifiedAccount && <TickIcon />}
                   </div>
+                  <small>
+                    @
+                    {gallery?.performer?.username || 'n/a'}
+                  </small>
                 </div>
-              </a>
+              </div>
             </Link>
             <div className="act-btns">
               <Tooltip title={isBookmarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>

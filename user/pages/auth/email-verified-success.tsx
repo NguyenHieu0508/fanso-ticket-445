@@ -14,7 +14,7 @@ function EmailVerifiedSuccess() {
           <p>
             Your email has been verified,
             <Link href="/">
-              <a> click here to login</a>
+              click here to login
             </Link>
           </p>
         </div>

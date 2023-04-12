@@ -1,46 +1,17 @@
 import LoginForm from '@components/auth/login-form';
 import SeoMetaHead from '@components/common/seo-meta-head';
+import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
   Col, Divider, Layout, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
-import { handleLoggedInRedirect } from '@lib/utils';
 
 import style from './auth.module.less';
 
 const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
 const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
-
-export async function getServerSideProps() {
-  // TODO - handle login and redirect login is here
-  // something like this
-  /**
-   * user.data.isPerformer
-        ? Router.push(
-          { pathname: '/[username]', query: { username: user?.data?.username || user?.data?._id } },
-          `/${user?.data?.username || user?.data?._id}`
-        )
-        : Router.push('/home');
-   */
-
-  const meta = await settingService.valueByKeys([
-    'homeTitle',
-    'homeMetaKeywords',
-    'homeMetaDescription',
-    'loginPlaceholderImage'
-  ]);
-
-  return {
-    props: {
-      title: meta.homeTitle,
-      metaKeywords: meta.homeMetaKeywords,
-      metaDescription: meta.homeMetaDescription,
-      loginPlaceholderImage: meta.loginPlaceholderImage
-    }
-  };
-}
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,

@@ -12,7 +12,7 @@ interface IProps {
   loading: boolean;
   pagination: {};
   onChange: Function;
-  deleteProduct?: Function;
+  deleteProduct: Function;
 }
 
 export function TableListProduct(props: IProps) {
@@ -33,7 +33,7 @@ export function TableListProduct(props: IProps) {
           <Link
             href={{ pathname: '/store/[id]', query: { id: record.slug || record._id } }}
           >
-            <a><ImageProduct product={record} /></a>
+            <ImageProduct product={record} />
           </Link>
         );
       }
@@ -49,7 +49,7 @@ export function TableListProduct(props: IProps) {
             }}
             >
               <Link href={{ pathname: '/store/[id]', query: { id: record.slug || record._id } }}>
-                <a>{name}</a>
+                {name}
               </Link>
             </div>
           </Tooltip>
@@ -126,9 +126,7 @@ export function TableListProduct(props: IProps) {
               }}
               as={`/model/my-store/update?id=${id}`}
             >
-              <a>
-                <EditOutlined />
-              </a>
+              <EditOutlined />
             </Link>
           </Button>
           <Button

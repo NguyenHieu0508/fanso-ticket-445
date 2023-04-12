@@ -457,24 +457,22 @@ class VideoViewPage extends PureComponent<IProps> {
                 }}
                 as={`/${video?.performer?.username || video?.performer?._id}`}
               >
-                <a>
-                  <div className="o-w-ner">
-                    <Avatar
-                      alt="performer avatar"
-                      src={video?.performer?.avatar || '/no-avatar.png'}
-                    />
-                    <div className="owner-name">
-                      <div className="name">
-                        {video?.performer?.name || 'N/A'}
-                        {video?.performer?.verifiedAccount && <TickIcon />}
-                      </div>
-                      <small>
-                        @
-                        {video?.performer?.username || 'n/a'}
-                      </small>
+                <div className="o-w-ner">
+                  <Avatar
+                    alt="performer avatar"
+                    src={video?.performer?.avatar || '/no-avatar.png'}
+                  />
+                  <div className="owner-name">
+                    <div className="name">
+                      {video?.performer?.name || 'N/A'}
+                      {video?.performer?.verifiedAccount && <TickIcon />}
                     </div>
+                    <small>
+                      @
+                      {video?.performer?.username || 'n/a'}
+                    </small>
                   </div>
-                </a>
+                </div>
               </Link>
               <div className="act-btns">
                 <button

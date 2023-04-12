@@ -150,13 +150,13 @@ class Forgot extends PureComponent<IProps, IStates> {
                         <p>
                           Have an account already?
                           <Link href="/">
-                            <a> Log in here.</a>
+                            Log in here.
                           </Link>
                         </p>
                         <p>
                           Don&apos;t have an account yet?
                           <Link href="/auth/register">
-                            <a> Sign up here.</a>
+                            Sign up here.
                           </Link>
                         </p>
                       </Form.Item>

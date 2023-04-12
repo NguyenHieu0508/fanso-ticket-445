@@ -101,12 +101,9 @@ function PostListing() {
         <div className="page-heading" style={{ display: 'flex', justifyContent: 'space-between' }}>
           <PageHeading title="My Posts" icon={<FireOutlined />} />
           <Link href="/model/my-post/create">
-            <a>
-              {' '}
-              <PlusCircleOutlined />
-              {' '}
-              New Post
-            </a>
+            <PlusCircleOutlined />
+            {' '}
+            New Post
           </Link>
         </div>
         <div style={{ marginBottom: 25 }}>

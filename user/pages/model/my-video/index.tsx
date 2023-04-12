@@ -112,22 +112,17 @@ function Videos() {
             <Col lg={8} xs={24} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
               <Button className="primary">
                 <Link href="/model/my-video/upload">
-                  <a>
-                    {' '}
-                    <UploadOutlined />
-                    {' '}
-                    Upload new
-                  </a>
+                  <UploadOutlined />
+                  {' '}
+                  Upload new
                 </Link>
               </Button>
               &nbsp;
               <Button className="secondary">
                 <Link href="/model/my-video/bulk-upload">
-                  <a>
-                    <UploadOutlined />
-                    {' '}
-                    Bulk upload
-                  </a>
+                  <UploadOutlined />
+                  {' '}
+                  Bulk upload
                 </Link>
               </Button>
             </Col>

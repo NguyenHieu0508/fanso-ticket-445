@@ -17,15 +17,15 @@ import { pick } from 'lodash';
 import { NextPageContext } from 'next';
 import App from 'next/app';
 import getConfig from 'next/config';
+import localFont from 'next/font/local';
 import Head from 'next/head';
 import nextCookie from 'next-cookies';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
-import localFont from 'next/font/local';
 
-const myFont = localFont({ src: '../style/fonts/MerriweatherSans-VariableFont-wght.ttf' });
+const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
 async function auth(
   ctx: NextPageContext,

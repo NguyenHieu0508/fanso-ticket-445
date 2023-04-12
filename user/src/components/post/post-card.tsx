@@ -363,17 +363,13 @@ class FeedCard extends Component<IProps> {
       <Menu key={`menu_${feed._id}`}>
         <Menu.Item key={`post_detail_${feed._id}`}>
           <Link href={{ pathname: '/post', query: { id: feed.slug || feed._id } }} as={`/post/${feed.slug || feed._id}`}>
-            <a>
-              Details
-            </a>
+            Details
           </Link>
         </Menu.Item>
         {user._id === feed.fromSourceId && (
           <Menu.Item key={`edit_post_${feed._id}`}>
             <Link href={{ pathname: '/model/my-post/edit', query: { id: feed._id } }}>
-              <a>
-                Edit post
-              </a>
+              Edit post
             </Link>
           </Menu.Item>
         )}

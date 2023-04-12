@@ -1,47 +1,49 @@
-import { PureComponent } from 'react';
+import { Router } from 'next/router';
+import { useContext, useEffect } from 'react';
 
 import { SocketContext } from './SocketContext';
-import { warning } from './utils';
 
-interface IEventProps {
+type IEventProps = {
   event: string;
   handler: Function;
+  handleRouterChange?: boolean;
 }
 
-class Event extends PureComponent<IEventProps> {
-  constructor(props) {
-    super(props);
-  }
+export function Event({
+  event,
+  handler,
+  handleRouterChange = false
+}: IEventProps) {
+  if (typeof window === 'undefined') return null;
 
-  componentDidMount() {
-    const { event, handler } = this.props;
-    const socket = this.context;
+  const { getSocket, socketStatus, connected } = useContext(SocketContext);
 
-    if (!socket) {
-      warning('Socket IO connection has not been established.');
-      return;
-    }
+  const _handleRouteChangeComplete = () => {
+    const socket = getSocket();
+    handleRouterChange && socket?.on(event, handler);
+  };
 
-    socket.on(event, handler);
-  }
+  const handleOffSocket = () => {
+    const socket = getSocket();
+    socket?.off(event, handler);
+    Router.events.off('routeChangeComplete', _handleRouteChangeComplete);
+  };
 
-  componentWillUnmount() {
-    const { event } = this.props;
-    const socket = this.context;
+  useEffect(() => {
+    if (!connected()) return handleOffSocket();
 
-    if (!socket) {
-      warning('Socket IO connection has not been established.');
-      return;
-    }
+    const socket = getSocket();
+    Router.events.on('routeChangeComplete', _handleRouteChangeComplete);
+    socket?.on(event, handler);
 
-    socket.off(event);
-  }
+    return handleOffSocket;
+  }, [socketStatus]);
 
-  render() {
-    return false;
-  }
+  return null;
 }
 
-Event.contextType = SocketContext;
+Event.defaultProps = {
+  handleRouterChange: false
+};
 
 export default Event;

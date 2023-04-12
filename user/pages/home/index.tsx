@@ -98,7 +98,7 @@ function HomePage(props: IProps) {
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
-              {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/model/account' : '/user/account'}><a><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></a></Link>}
+              {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/model/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               {streams?.length > 0 && (
               <div className={style['visit-history']}>
                 <div className={style['top-story']}>
@@ -119,10 +119,10 @@ function HomePage(props: IProps) {
                   type="warning"
                   message={(
                     <Link href="/model">
-                          <SearchOutlined />
-                          {' '}
-                          Find someone to follow
-                        </Link>
+                      <SearchOutlined />
+                      {' '}
+                      Find someone to follow
+                    </Link>
                       )}
                 />
               </div>

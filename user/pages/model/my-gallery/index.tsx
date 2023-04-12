@@ -102,11 +102,9 @@ function GalleryListingPage() {
             <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
               <Button className="secondary">
                 <Link href="/model/my-gallery/create">
-                  <a>
-                    <PlusOutlined />
-                    {' '}
-                    Create New
-                  </a>
+                  <PlusOutlined />
+                  {' '}
+                  Create New
                 </Link>
               </Button>
             </Col>

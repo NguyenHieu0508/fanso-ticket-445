@@ -24,12 +24,12 @@ function Footer(props: IProps) {
             <>
               <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
                 <Link href="/">
-                  <a>Log in</a>
+                  Log in
                 </Link>
               </li>
               <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
                 <Link href="/auth/register">
-                  <a>Sign up</a>
+                  Sign up
                 </Link>
               </li>
             </>
@@ -37,17 +37,17 @@ function Footer(props: IProps) {
             <>
               <li key="home" className={router.pathname === '/home' ? 'active' : ''}>
                 <Link href="/home">
-                  <a>Home</a>
+                  Home
                 </Link>
               </li>
               <li key="model" className={router.pathname === '/model' ? 'active' : ''}>
                 <Link href="/model">
-                  <a>Model</a>
+                  Model
                 </Link>
               </li>
               <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>
                 <Link href="/contact">
-                  <a>Contact</a>
+                  Contact
                 </Link>
               </li>
             </>
@@ -68,7 +68,7 @@ function Footer(props: IProps) {
             <div className="copyright-text">
               <span>
                 <Link href="/home">
-                  <a>{ui?.siteName}</a>
+                  {ui?.siteName}
                 </Link>
                 {' '}
                 © Copyright
@@ -81,6 +81,11 @@ function Footer(props: IProps) {
     </div>
   );
 }
+
+Footer.defaultProps = {
+  customId: ''
+};
+
 const mapState = (state: any) => ({
   currentUser: state.user.current,
   ui: { ...state.ui }
