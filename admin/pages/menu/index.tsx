@@ -1,6 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useState, useEffect } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { menuService } from '@services/menu.service';
@@ -8,46 +8,18 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListMenu } from '@components/menu/table-list';
 import { BreadcrumbComponent } from '@components/common';
 
-interface IProps { }
+function Menus() {
+  const [pagination, setPagination] = useState({} as any);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([] as any);
+  const limit = 10;
+  const [filter, setFilter] = useState({} as any);
+  const [sortBy, setSortBy] = useState('ordering');
+  const [sort, setSort] = useState('asc');
 
-class Menus extends PureComponent<IProps> {
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'ordering',
-    sort: 'asc'
-  };
-
-  async componentDidMount() {
-    this.search();
-  }
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    const {
-      filter, limit, sort, sortBy, pagination
-    } = this.state;
+  const search = async (page = 1) => {
     try {
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await menuService.search({
         ...filter,
         limit,
@@ -55,62 +27,76 @@ class Menus extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      setSearching(false);
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+      setSearching(false);
     }
-  }
+  };
 
-  async deleteMenu(id: string) {
-    const { pagination } = this.state;
+  const handleFilter = (values) => {
+    setFilter({
+      ...filter,
+      ...values
+    });
+    search();
+  };
+
+  const handleTableChange = (pagi, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagi.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'createdAt');
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search();
+  };
+
+  const deleteMenu = async (id: string) => {
     if (!window.confirm('Are you sure to delete this menu?')) {
       return;
     }
     try {
       await menuService.delete(id);
       message.success('Deleted successfully');
-      await this.search(pagination.current);
+      await search(pagination.current);
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
+  useEffect(() => {
+    search();
+  }, []);
 
-    return (
-      <>
-        <Head>
-          <title>Menu Options</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Menu Options' }]} />
-        <Page>
-          <SearchFilter onSubmit={this.handleFilter.bind(this)} />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListMenu
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-              deleteMenu={this.deleteMenu.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>Menu Options</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Menu Options' }]} />
+      <Page>
+        <SearchFilter onSubmit={handleFilter} />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListMenu
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            deleteMenu={deleteMenu}
+          />
+        </div>
+      </Page>
+    </>
+  );
 }
 
 export default Menus;
