@@ -37,7 +37,10 @@ function ConfirmSubscriptionPerformerForm() {
     try {
       if (!user._id) {
         message.error('Please log in!');
-        Router.push('/');
+        Router.push({
+          pathname: '/auth/login',
+          href: '/'
+        });
         return;
       }
       if (paymentGateway === 'stripe' && !user.stripeCardIds.length) {

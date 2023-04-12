@@ -22,7 +22,7 @@ function Footer(props: IProps) {
         <ul>
           {!currentUser._id ? (
             <>
-              <li key="login" className={router.pathname === '/' ? 'active' : ''}>
+              <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
                 <Link href="/">
                   <a>Log in</a>
                 </Link>

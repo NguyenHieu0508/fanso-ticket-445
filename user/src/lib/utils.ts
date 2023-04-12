@@ -1,4 +1,5 @@
 import { authService } from '@services/auth.service';
+import { message } from 'antd';
 import {
   cloneDeep
 } from 'lodash';
@@ -123,4 +124,9 @@ export function getImageBase64(img, callback) {
   const reader = new FileReader();
   reader.addEventListener('load', () => callback(reader.result));
   reader.readAsDataURL(img);
+}
+
+export async function showError(e) {
+  const error = await e;
+  message.error(error?.message || 'Something went wrong, please try again later');
 }

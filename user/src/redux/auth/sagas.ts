@@ -83,7 +83,10 @@ const authSagas = [
         const payload = data.payload as IFanRegister;
         const resp = (yield authService.register(payload)).data;
         message.success(resp?.message || 'Sign up success!', 10);
-        Router.push('/');
+        Router.push({
+          pathname: '/auth/login',
+          href: '/'
+        });
         yield put(registerFanSuccess(resp));
       } catch (e) {
         const error = yield Promise.resolve(e);
@@ -118,7 +121,10 @@ const authSagas = [
     on: logout,
     * worker() {
       yield authService.removeToken();
-      Router.replace('/');
+      Router.replace({
+        pathname: '/auth/login',
+        href: '/'
+      });
     }
   },
   {

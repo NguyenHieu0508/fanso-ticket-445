@@ -27,7 +27,7 @@ function PaymentTableList({
       dataIndex: '_id',
       key: 'id',
       render(data, record) {
-        let url = '/';
+        let url = '/auth/login';
         let as = '/';
         let query = {};
         switch (record.target) {

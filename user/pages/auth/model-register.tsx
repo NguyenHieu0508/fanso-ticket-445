@@ -57,7 +57,10 @@ class RegisterPerformer extends PureComponent<IProps> {
         </div>,
         15
       );
-      Router.push('/');
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
     }
   }
 

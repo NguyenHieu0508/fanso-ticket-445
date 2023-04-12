@@ -230,7 +230,10 @@ class VideoViewPage extends PureComponent<IProps> {
     const { video, user, updateBalance: handleUpdateBalance } = this.props;
     if (!user._id) {
       message.error('Please log in!');
-      Router.push('/');
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
       return;
     }
     if (user.isPerformer) {
@@ -253,7 +256,10 @@ class VideoViewPage extends PureComponent<IProps> {
     const { video, user, setSubscription: updateSubscription } = this.props;
     if (!user._id) {
       message.error('Please log in!');
-      Router.push('/');
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
       return;
     }
     if (user.isPerformer) return;

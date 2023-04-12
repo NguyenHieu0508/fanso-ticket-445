@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 import GoogleLoginButton from '@components/auth/google-login-button';
 import TwitterLoginButton from '@components/auth/twitter-login-button';
 import Loader from '@components/common/base/loader';

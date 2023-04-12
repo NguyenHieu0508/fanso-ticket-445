@@ -28,6 +28,15 @@ const nextConfig = {
     MAX_SIZE_FILE: 100,
     MAX_SIZE_TEASER: 200,
     MAX_SIZE_VIDEO: 2000
+  },
+  async rewrites() {
+    return [
+      {
+        // default landing page is login page
+        source: '/',
+        destination: '/auth/login'
+      },
+    ]
   }
 };
 

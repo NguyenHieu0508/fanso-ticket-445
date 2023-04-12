@@ -188,7 +188,7 @@ class Header extends PureComponent<IProps> {
                       <a>{ui.logo ? <img src={ui.logo} alt="logo" /> : `${ui.siteName}`}</a>
                     </Link>
                   </li>,
-                  <li key="login" className={router.pathname === '/' ? 'active' : ''}>
+                  <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
                     <Link href="/">
                       <a>Log In</a>
                     </Link>

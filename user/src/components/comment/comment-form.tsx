@@ -43,7 +43,10 @@ export function CommentForm(props: IProps) {
     const data = values;
     if (!creator || !creator._id) {
       message.error('Please login!');
-      return Router.push('/');
+      return Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
     }
     if (!data.content) {
       return message.error('Please add a comment!');
