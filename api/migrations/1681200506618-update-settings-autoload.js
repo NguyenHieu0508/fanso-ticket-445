@@ -25,7 +25,9 @@ module.exports.up = async function up(next) {
         'headerScript',
         'afterBodyScript',
         'agoraEnable',
-        'agoraAppId'
+        'agoraAppId',
+        'twitterClientId',
+        'googleClientId'
       ]
     }
   }, {

@@ -6,6 +6,7 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
+import { handleLoggedInRedirect } from '@lib/utils';
 
 import style from './auth.module.less';
 
@@ -107,5 +108,23 @@ function Login({
 Login.authenticate = false;
 
 Login.layout = 'blank';
+
+Login.getInitialProps = async (ctx) => {
+  await handleLoggedInRedirect(ctx);
+
+  const meta = await settingService.valueByKeys([
+    'homeTitle',
+    'homeMetaKeywords',
+    'homeMetaDescription',
+    'loginPlaceholderImage'
+  ]);
+
+  return {
+    title: meta.homeTitle,
+    metaKeywords: meta.homeMetaKeywords,
+    metaDescription: meta.homeMetaDescription,
+    loginPlaceholderImage: meta.loginPlaceholderImage
+  };
+};
 
 export default Login;
