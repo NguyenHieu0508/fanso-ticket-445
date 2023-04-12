@@ -1,56 +1,43 @@
 import PageTitle from '@components/common/page-title';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
-import { authService, userService } from '@services/index';
+import { settingService } from '@services/index';
 import { Col, Row } from 'antd';
 import Link from 'next/link';
-import Router from 'next/router';
-import { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces';
+import { useState } from 'react';
+import { ConnectedProps, connect } from 'react-redux';
 
 import style from './auth.module.less';
+import { handleLoggedInRedirect } from '@lib/utils';
 
-interface IProps {
-  ui: IUIConfig;
-  loginSuccess: Function;
-  updateCurrentUser: Function;
-}
-function Dashboard(props: IProps) {
+const mapStatesToProps = (state: any) => ({
+  logo: state.ui.logo,
+  siteName: state.ui.siteName
+});
+
+const mapDispatch = { loginSuccess, updateCurrentUser };
+
+const connector = connect(mapStatesToProps, mapDispatch);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
+type IProps = {
+  loginPlaceholderImage: string;
+  modelBenefit: string;
+  userBenefit: string;
+} & PropsFromRedux;
+
+function Register({
+  loginPlaceholderImage,
+  modelBenefit,
+  userBenefit
+}: IProps) {
   const [loginAs, setLoginAs] = useState('user');
-
-  useEffect(() => {
-    const checking = async () => {
-      const {
-        loginSuccess: loginSuccessHandler,
-        updateCurrentUser: updateCurrentUserHandler
-      } = props;
-      const token = authService.getToken();
-      if (!token || token === 'null') {
-        return;
-      }
-      authService.setToken(token);
-      const user = await userService.me({
-        Authorization: token
-      });
-
-      // TODO - check permission
-      if (!user.data._id) {
-        return;
-      }
-      loginSuccessHandler();
-      updateCurrentUserHandler(user.data);
-      Router.push('/home');
-    };
-
-    checking();
-  }, []);
 
   const handleSwitch = (value) => {
     setLoginAs(value);
   };
 
-  const { ui } = props;
   return (
     <div className="container">
       <PageTitle title="Register" />
@@ -65,7 +52,7 @@ function Dashboard(props: IProps) {
             >
               <div
                 className={`${style['login-content']} ${style.left} ${style.fixed}`}
-                style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui.loginPlaceholderImage})` } : null}
+                style={loginPlaceholderImage ? { backgroundImage: `url(${loginPlaceholderImage})` } : null}
               />
             </Col>
             <Col
@@ -100,8 +87,8 @@ function Dashboard(props: IProps) {
                   </h3>
                   {loginAs === 'performer' ? (
                     <div>
-                      {ui && ui.modelBenefit
-                        ? <div dangerouslySetInnerHTML={{ __html: ui.modelBenefit }} />
+                      {modelBenefit
+                        ? <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
                         : (
                           <ul>
                             <li>Lightning fast uploading</li>
@@ -125,7 +112,7 @@ function Dashboard(props: IProps) {
                     </div>
                   ) : (
                     <div>
-                      {ui && ui.userBenefit ? <div dangerouslySetInnerHTML={{ __html: ui.userBenefit }} /> : (
+                      {userBenefit ? <div dangerouslySetInnerHTML={{ __html: userBenefit }} /> : (
                         <ul>
                           <li>View exclusive content</li>
                           <li>Monthly and Yearly subscriptions</li>
@@ -160,13 +147,22 @@ function Dashboard(props: IProps) {
   );
 }
 
-Dashboard.layout = 'blank';
-Dashboard.authenticate = false;
+Register.layout = 'blank';
+Register.authenticate = false;
+Register.getServerSideProps = async (ctx) => {
+  await handleLoggedInRedirect(ctx);
 
-const mapStatesToProps = (state: any) => ({
-  ui: { ...state.ui }
-});
+  const meta = await settingService.valueByKeys([
+    'loginPlaceholderImage',
+    'modelBenefit',
+    'userBenefit'
+  ]);
 
-const mapDispatch = { loginSuccess, updateCurrentUser };
+  return {
+    userBenefit: meta.userBenefit,
+    modelBenefit: meta.modelBenefit,
+    loginPlaceholderImage: meta.loginPlaceholderImage
+  };
+};
 
-export default connect(mapStatesToProps, mapDispatch)(Dashboard);
+export default connector(Register);

@@ -1,6 +1,10 @@
+import { authService } from '@services/auth.service';
+import { userService } from '@services/user.service';
+import { message } from 'antd';
 import {
   cloneDeep
 } from 'lodash';
+import Router from 'next/router';
 import * as pathToRegexp from 'path-to-regexp';
 
 /**
@@ -87,4 +91,75 @@ export function getResponseError(data: any) {
 
   // TODO - parse for langauge or others
   return typeof data.message === 'string' ? data.message : 'Bad request!';
+}
+
+export function redirect404(ctx = null) {
+  if (typeof window !== 'undefined') {
+    Router.push('/404');
+    return {};
+  }
+
+  if (!ctx) return {};
+
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/404' });
+  ctx.res.end && ctx.res.end();
+  // getInitialProps should not return undefined
+  return {};
+}
+
+export function redirectLogin(ctx) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    Router.push('/auth/login');
+    return;
+  }
+
+  ctx.res.clearCookie && ctx.res.clearCookie('token');
+  ctx.res.clearCookie && ctx.res.clearCookie('role');
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
+  ctx.res.end && ctx.res.end();
+}
+
+export function redirectTo(pathname, ctx = null) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    window.location.href = pathname;
+    return;
+  }
+
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
+  ctx.res.end && ctx.res.end();
+}
+
+
+export function getImageBase64(img, callback) {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+}
+
+export async function showError(e) {
+  const error = await e;
+  message.error(error?.message || 'Something went wrong, please try again later');
+}
+
+export async function handleLoggedInRedirect(ctx) {
+  try {
+    if (typeof window === 'undefined' && ctx.req.cookies.token) {
+      const user = await userService.me({
+        Authorization: ctx.req.cookies.token
+      });
+      if (user.data.isPerformer) redirectTo(`/${user.data.username}`, ctx);
+      else redirectTo('/home', ctx);
+    } else if (authService.getToken()) {
+      const user = await userService.me();
+      if (user.data.isPerformer) redirectTo(`/${user.data.username}`, ctx);
+      else redirectTo('/home', ctx);
+    }
+  } catch {
+    if (typeof window === 'undefined') {
+      ctx.res.clearCookie && ctx.res.clearCookie('token');
+      ctx.res.clearCookie && ctx.res.clearCookie('role');
+    }
+  }
 }

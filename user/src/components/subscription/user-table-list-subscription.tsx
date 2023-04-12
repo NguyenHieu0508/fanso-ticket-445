@@ -1,9 +1,10 @@
-import {
-  Table, Tag, Button, Avatar
-} from 'antd';
-import { ISubscription } from 'src/interfaces';
 import { formatDate, nowIsBefore } from '@lib/date';
+import {
+  Avatar,
+  Button, Table, Tag
+} from 'antd';
 import Link from 'next/link';
+import { ISubscription } from 'src/interfaces';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -15,7 +16,7 @@ interface IProps {
   activeSubscription: Function;
 }
 
-export const UserTableListSubscription = ({
+export function UserTableListSubscription({
   dataSource,
   pagination,
   rowKey,
@@ -23,7 +24,7 @@ export const UserTableListSubscription = ({
   loading,
   cancelSubscription,
   activeSubscription
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'Model',

@@ -29,38 +29,38 @@ interface IProps {
 }
 
 function CommentItem(props: IProps) {
-  const [isLiked, setIsLiked] = useState(false)
-  const [isOpenComment, setIsOpenComment] = useState(false)
-  const [isFirstLoadComment, setIsFirstLoadComment] = useState(true)
-  const [itemPerPage, setItemPerPage] = useState(10)
-  const [commentPage, setCommentPage] = useState(0)
-  const [isReply, setIsReply] = useState(false)
-  const [totalReply, setTotalReply] = useState(0)
-  const [totalLike, setTotalLike] = useState(0)
+  const [isLiked, setIsLiked] = useState(false);
+  const [isOpenComment, setIsOpenComment] = useState(false);
+  const [isFirstLoadComment, setIsFirstLoadComment] = useState(true);
+  const [itemPerPage, setItemPerPage] = useState(10);
+  const [commentPage, setCommentPage] = useState(0);
+  const [isReply, setIsReply] = useState(false);
+  const [totalReply, setTotalReply] = useState(0);
+  const [totalLike, setTotalLike] = useState(0);
 
   useEffect(() => {
     const { item } = props;
     if (item) {
-      setIsLiked(!!item.isLiked)
-      setTotalLike(item.totalLike || 0)
-      setTotalReply(item.totalReply ? item.totalReply : 0)
+      setIsLiked(!!item.isLiked);
+      setTotalLike(item.totalLike || 0);
+      setTotalReply(item.totalReply ? item.totalReply : 0);
     }
-  }, [])
+  }, []);
 
   const handleComment = async (values) => {
     const { createComment: handleCreate } = props;
     handleCreate(values);
-    await setIsReply(false)
-    await setIsOpenComment(false)
-    await setTotalReply(totalReply + 1)
+    await setIsReply(false);
+    await setIsOpenComment(false);
+    await setTotalReply(totalReply + 1);
     onOpenComment();
-  }
+  };
 
   const onOpenComment = async () => {
     const { item, getComments: handleGetComment } = props;
-    setIsOpenComment(!isOpenComment)
+    setIsOpenComment(!isOpenComment);
     if (isFirstLoadComment) {
-      setIsFirstLoadComment(false)
+      setIsFirstLoadComment(false);
       handleGetComment({
         objectId: item._id,
         objectType: 'comment',
@@ -68,7 +68,7 @@ function CommentItem(props: IProps) {
         offset: commentPage
       });
     }
-  }
+  };
 
   const onLikeComment = async (comment) => {
     try {
@@ -78,39 +78,39 @@ function CommentItem(props: IProps) {
           action: 'like',
           objectType: 'comment'
         });
-        setIsLiked(true)
-        setTotalLike(totalLike + 1)
+        setIsLiked(true);
+        setTotalLike(totalLike + 1);
       } else {
         await reactionService.delete({
           objectId: comment._id,
           action: 'like',
           objectType: 'comment'
         });
-        setIsLiked(false)
-        setTotalLike(totalLike - 1)
+        setIsLiked(false);
+        setTotalLike(totalLike - 1);
       }
     } catch (e) {
       const error = await e;
       message.error(error.message || 'Error occurred, please try again later');
     }
-  }
+  };
 
   const moreComment = async () => {
     const { item, moreComment: handleLoadMore } = props;
-    await setCommentPage(commentPage + 1)
+    await setCommentPage(commentPage + 1);
     handleLoadMore({
       limit: itemPerPage,
       objectType: 'comment',
       offset: (commentPage + 1) * itemPerPage,
       objectId: item._id
     });
-  }
+  };
 
   const deleteComment = async (item) => {
     const { deleteComment: handleDelete } = props;
     if (!window.confirm('Are you sure to remove this comment?')) return;
     handleDelete(item._id);
-  }
+  };
 
   const {
     item, user, canReply, onDelete, commentMapping, comment, siteName

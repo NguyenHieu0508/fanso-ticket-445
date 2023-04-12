@@ -5,15 +5,16 @@ import {
   VideoCameraOutlined
 } from '@ant-design/icons';
 import { CommentForm, ListComments } from '@components/comment';
-import {
-  getComments, moreComment, createComment, deleteComment
-} from '@redux/comment/actions';
-import { setSubscription } from '@redux/subscription/actions';
-import { formatDate, videoDuration, shortenLargeNumber } from '@lib/index';
-import { TipPerformerForm } from '@components/performer/tip-form';
 import { VideoPlayer } from '@components/common/video-player';
+import { TipPerformerForm } from '@components/performer/tip-form';
 import { ReportForm } from '@components/report/report-form';
+import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
+import {
+  createComment, deleteComment,
+  getComments, moreComment
+} from '@redux/comment/actions';
 import { removeFeedSuccess } from '@redux/feed/actions';
+import { setSubscription } from '@redux/subscription/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
   feedService, reactionService, reportService, tokenTransctionService
@@ -29,6 +30,7 @@ import ReactMomentCountDown from 'react-moment-countdown';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IFeed, ISettings, IUser } from 'src/interfaces';
+
 import { PurchaseFeedForm } from './confirm-purchase';
 import style from './post-card.module.less';
 import FeedSlider from './post-slider';
@@ -67,7 +69,7 @@ class FeedCard extends Component<IProps> {
     polls: [],
     requesting: false,
     openReportModal: false
-  }
+  };
 
   componentDidMount() {
     const { feed } = this.props;
@@ -202,7 +204,6 @@ class FeedCard extends Component<IProps> {
       message.error(err?.message || 'Something went wrong, please try again later');
     }
   };
-
 
   onOpenComment = () => {
     const { feed, getComments: handleGetComment } = this.props;

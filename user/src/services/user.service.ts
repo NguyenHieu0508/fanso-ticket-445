@@ -1,5 +1,4 @@
 import { APIRequest } from './api-request';
-import { getGlobalConfig } from './config';
 
 export class UserService extends APIRequest {
   me(headers?: { [key: string]: string }): Promise<any> {
@@ -11,11 +10,11 @@ export class UserService extends APIRequest {
   }
 
   getAvatarUploadUrl(userId?: string) {
-    const config = getGlobalConfig();
+    const endpoint = this.getBaseApiEndpoint();
     if (userId) {
-      return `${config.NEXT_PUBLIC_API_ENDPOINT}/users/${userId}/avatar/upload`;
+      return new URL(`/users/${userId}/avatar/upload`, endpoint).href;
     }
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/users/avatar/upload`;
+    return new URL('/users/avatar/upload', endpoint).href;
   }
 
   search(query?: { [key: string]: any }) {

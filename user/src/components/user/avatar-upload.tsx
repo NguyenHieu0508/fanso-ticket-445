@@ -1,7 +1,7 @@
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
 import { message, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
+import getConfig from 'next/config';
 import { PureComponent } from 'react';
 
 function getBase64(img, callback) {
@@ -15,10 +15,10 @@ function beforeUpload(file) {
   // if (!isJpgOrPng) {
   //   message.error("You can only upload JPG/PNG file!");
   // }
-  const config = getGlobalConfig();
-  const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+  const { publicRuntimeConfig: config } = getConfig();
+  const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
   if (!isLt2M) {
-    message.error(`Avatar must be less than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB`);
+    message.error(`Avatar must be less than ${config.MAX_SIZE_IMAGE || 5}MB`);
   }
   return isLt2M;
 }

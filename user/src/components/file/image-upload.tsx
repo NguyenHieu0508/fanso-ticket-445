@@ -1,6 +1,6 @@
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
 import { message, Upload } from 'antd';
+import getConfig from 'next/config';
 import { PureComponent } from 'react';
 
 function getBase64(img, callback) {
@@ -10,10 +10,10 @@ function getBase64(img, callback) {
 }
 
 function beforeUpload(file, uploadImmediately = true) {
-  const config = getGlobalConfig();
-  const isLt5M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+  const { publicRuntimeConfig: config } = getConfig();
+  const isLt5M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
   if (!isLt5M) {
-    message.error(`Image is too large please provide an image ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`);
+    message.error(`Image is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
   }
   return uploadImmediately;
 }

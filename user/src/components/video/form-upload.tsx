@@ -3,7 +3,6 @@ import {
   FileDoneOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
-import { getGlobalConfig } from '@services/config';
 import { performerService, videoService } from '@services/index';
 import {
   Avatar,
@@ -23,6 +22,7 @@ import {
 } from 'antd';
 import { debounce } from 'lodash';
 import moment from 'moment';
+import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { IPerformer, IVideo } from 'src/interfaces/index';
@@ -150,27 +150,27 @@ export function FormUploadVideo(props: IProps) {
 
   const beforeUpload = (file: File, field: string) => {
     const { beforeUpload: beforeUploadHandler } = props;
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     if (field === 'thumbnail') {
-      const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+      const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
       if (!isValid) {
-        message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`);
+        message.error(`File is too large please provide an file ${config.MAX_SIZE_IMAGE || 5}MB or below`);
         return isValid;
       }
       setSelectedThumbnail(file);
     }
     if (field === 'teaser') {
-      const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
       if (!isValid) {
-        message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`);
+        message.error(`File is too large please provide an file ${config.MAX_SIZE_TEASER || 200}MB or below`);
         return isValid;
       }
       setSelectedTeaser(file);
     }
     if (field === 'video') {
-      const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000);
+      const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000);
       if (!isValid) {
-        message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000}MB or below`);
+        message.error(`File is too large please provide an file ${config.MAX_SIZE_VIDEO || 2000}MB or below`);
         return isValid;
       }
       setSelectedVideo(file);
@@ -181,7 +181,7 @@ export function FormUploadVideo(props: IProps) {
   const {
     video, submit, uploading, uploadPercentage, user
   } = props;
-  const config = getGlobalConfig();
+  const { publicRuntimeConfig: config } = getConfig();
 
   return (
     <Form
@@ -331,7 +331,7 @@ export function FormUploadVideo(props: IProps) {
                 </a>
               ))
               || (selectedVideo && <a>{selectedVideo.name}</a>)
-              || `Video file is ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048}MB or below`
+              || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
             }
           >
             <Upload
@@ -366,7 +366,7 @@ export function FormUploadVideo(props: IProps) {
                 </a>
               ))
               || (selectedTeaser && <a>{selectedTeaser.name}</a>)
-              || `Teaser is ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`
+              || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
             }
           >
             <Upload
@@ -402,7 +402,7 @@ export function FormUploadVideo(props: IProps) {
                 </a>
               ))
               || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
-              || `Thumbnail is ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`
+              || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
             }
           >
             <Upload

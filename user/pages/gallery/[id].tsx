@@ -9,8 +9,8 @@ import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
 import GalleryCard from '@components/gallery/gallery-card';
 import PhotoPreviewList from '@components/photo/photo-preview-list';
 import { formatDate, shortenLargeNumber } from '@lib/index';
-import { setSubscription } from '@redux/subscription/actions';
 import { getRelatedGalleries } from '@redux/gallery/actions';
+import { setSubscription } from '@redux/subscription/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
   galleryService, photoService, reactionService, tokenTransctionService
@@ -215,9 +215,9 @@ function GalleryViewPage(props: IProps) {
                     <Button
                       className="primary"
                       style={{ marginRight: '15px' }}
-                      disabled={!user._id }
+                      disabled={!user._id}
                       onClick={() => {
-                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'free' })
+                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'free' });
                       }}
                     >
                       SUBSCRIBE FOR FREE
@@ -233,7 +233,7 @@ function GalleryViewPage(props: IProps) {
                       style={{ marginRight: '15px' }}
                       disabled={!user._id}
                       onClick={() => {
-                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'monthly' })
+                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'monthly' });
                       }}
                     >
                       MONTHLY SUBSCRIPTION FOR $
@@ -245,7 +245,7 @@ function GalleryViewPage(props: IProps) {
                       className="secondary"
                       disabled={!user._id}
                       onClick={() => {
-                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'yearly' })
+                        updateSubscription({ showModal: true, performer: gallery?.performer, subscriptionType: 'yearly' });
                       }}
                     >
                       YEARLY SUBSCRIPTON FOR $

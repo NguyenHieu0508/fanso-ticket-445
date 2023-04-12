@@ -1,5 +1,4 @@
 import { CameraOutlined, FileAddOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
 import {
   Button,
   Col,
@@ -13,6 +12,7 @@ import {
   Upload
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
+import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
 import { IProduct } from 'src/interfaces';
 
@@ -37,20 +37,20 @@ export function FormProduct(props: IProps) {
   const {
     product, submit, uploading, uploadPercentage, beforeUpload
   } = props;
-  const [previewImageProduct, setPreviewImageProduct] = useState(null)
-  const [isDigitalProduct, setIsDigitalProduct] = useState(false)
-  const [digitalFileAdded, setDigitalFileAdded] = useState(false)
+  const [previewImageProduct, setPreviewImageProduct] = useState(null);
+  const [isDigitalProduct, setIsDigitalProduct] = useState(false);
+  const [digitalFileAdded, setDigitalFileAdded] = useState(false);
 
   let formRef: any;
 
   useEffect(() => {
     if (!formRef) formRef = useRef();
     if (product) {
-      setIsDigitalProduct(product?.type === 'digital')
-      setPreviewImageProduct(product?.image || '/no-image.jpg')
-      setDigitalFileAdded(!!product?.digitalFileUrl)
+      setIsDigitalProduct(product?.type === 'digital');
+      setPreviewImageProduct(product?.image || '/no-image.jpg');
+      setDigitalFileAdded(!!product?.digitalFileUrl);
     }
-  }, [])
+  }, []);
 
   const setFormVal = (field: string, val: any) => {
     const instance = formRef.current as FormInstance;
@@ -58,35 +58,35 @@ export function FormProduct(props: IProps) {
       [field]: val
     });
     if (field === 'type') {
-      setIsDigitalProduct(val === 'digital')
+      setIsDigitalProduct(val === 'digital');
     }
-  }
+  };
 
   const beforeUploadThumb = (file) => {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     const reader = new FileReader();
     reader.addEventListener('load', () => setPreviewImageProduct(reader.result));
     reader.readAsDataURL(file);
-    const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
     beforeUpload && beforeUpload(file, 'image');
     return isValid;
-  }
+  };
 
   const beforeUploadDigitalFile = (file) => {
-    const config = getGlobalConfig();
-    const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
-    setDigitalFileAdded(true)
+    setDigitalFileAdded(true);
     beforeUpload && beforeUpload(file, 'digitalFile');
     return isValid;
-  }
+  };
 
   if (!formRef) formRef = useRef();
   const haveProduct = !!product;

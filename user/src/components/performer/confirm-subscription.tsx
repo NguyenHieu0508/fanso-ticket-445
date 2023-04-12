@@ -1,22 +1,23 @@
-/* eslint-disable react/destructuring-assignment */
-import './performer.less';
-import {
-  Button, Avatar, message, Modal
-} from 'antd';
-import { IPerformer, ITransaction, IUser } from 'src/interfaces';
+import './performer.module.less';
+
 import {
   CheckSquareOutlined
 } from '@ant-design/icons';
-import { TickIcon } from 'src/icons';
-import { useDispatch, useSelector } from 'react-redux';
-import Router from 'next/router';
+import Loader from '@components/common/base/loader';
+import { CardSelector } from '@components/payment';
+import { setSubscription } from '@redux/subscription/actions';
 import { paymentService } from '@services/payment.service';
+import { useStripe } from '@stripe/react-stripe-js';
+import {
+  Avatar, Button, message, Modal
+} from 'antd';
+import Router from 'next/router';
 import {
   memo, useContext, useEffect, useState
 } from 'react';
-import { setSubscription } from '@redux/subscription/actions';
-import Loader from '@components/common/base/loader';
-import { useStripe } from '@stripe/react-stripe-js';
+import { useDispatch, useSelector } from 'react-redux';
+import { TickIcon } from 'src/icons';
+import { IPerformer, ITransaction, IUser } from 'src/interfaces';
 import { SocketContext } from 'src/socket';
 
 interface IProps {
@@ -30,6 +31,7 @@ function ConfirmSubscriptionPerformerForm() {
   const user = useSelector((state: any) => state.user.current) as IUser;
   const paymentGateway = useSelector((state: any) => state.settings.paymentGateway) || 'stripe';
   const [submiting, setSubmiting] = useState(false);
+  const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
   const stripe = useStripe();
   const socket = useContext(SocketContext);
@@ -38,10 +40,13 @@ function ConfirmSubscriptionPerformerForm() {
     try {
       if (!user._id) {
         message.error('Please log in!');
-        Router.push('/');
+        Router.push({
+          pathname: '/auth/login',
+          href: '/'
+        });
         return;
       }
-      if (paymentGateway === 'stripe' && !user.stripeCardIds.length) {
+      if (paymentGateway === 'stripe' && !cardId) {
         message.error('Please add a payment card');
         Router.push('/user/cards');
         return;
@@ -155,6 +160,7 @@ function ConfirmSubscriptionPerformerForm() {
                 Cancel your subscription at any time
               </li>
             </ul>
+            <CardSelector onSelect={(id: string) => setCardId(id)} />
             <Button
               className="primary"
               disabled={submiting}

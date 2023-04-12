@@ -1,28 +1,29 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  message, Layout, Spin
-} from 'antd';
+import './index.less';
+
 import { CreditCardOutlined } from '@ant-design/icons';
+import { PaymentCard, StripeCardForm } from '@components/payment';
+import { getResponseError } from '@lib/utils';
+import { paymentService } from '@services/index';
+import {
+  Layout, message, Spin
+} from 'antd';
 import Head from 'next/head';
+import Router from 'next/router';
+import { useEffect, useMemo, useState } from 'react';
+import { connect } from 'react-redux';
 import {
   IPaymentCard,
   ISettings,
   IUIConfig,
   IUser
 } from 'src/interfaces';
-import { paymentService } from '@services/index';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
-import Router from 'next/router';
-import { PaymentCard, StripeCardForm } from '@components/payment';
-import './index.less';
 
 interface IProps {
   ui: IUIConfig;
   settings: ISettings;
 }
 
-const CardsPage = ({ ui, settings }: IProps) => {
+function CardsPage({ ui, settings }: IProps) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [fetching, setFetching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
@@ -103,7 +104,7 @@ const CardsPage = ({ ui, settings }: IProps) => {
       </div>
     </Layout>
   );
-};
+}
 
 CardsPage.authenticate = true;
 

@@ -1,10 +1,11 @@
 import { IStream } from '@interfaces/stream';
 import { IUser } from '@interfaces/user';
+import { setSubscription } from '@redux/subscription/actions';
 import { message } from 'antd';
 import Router from 'next/router';
 import { useDispatch } from 'react-redux';
+
 import style from './stream-list-item.module.less';
-import { setSubscription } from '@redux/subscription/actions';
 
 type Props = {
   stream: IStream;
@@ -16,7 +17,10 @@ export default function StreamListItem({ stream, user }: Props) {
   const handleClick = () => {
     if (!user._id) {
       message.error('Please log in or register!', 5);
-      Router.push('/');
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
       return;
     }
     if (user.isPerformer) return;

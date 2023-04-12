@@ -1,18 +1,18 @@
 import Link from 'next/link';
-import { NextRouter, withRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import { connect } from 'react-redux';
 import { IUIConfig, IUser } from 'src/interfaces';
 
 interface IProps {
   currentUser: IUser;
   ui: IUIConfig;
-  router: NextRouter;
   customId?: string;
 }
 function Footer(props: IProps) {
   const {
-    ui, currentUser, router, customId
+    ui, currentUser, customId
   } = props;
+  const router = useRouter();
   const menus = ui.menus && ui.menus.length > 0
     ? ui.menus.filter((m) => m.section === 'footer')
     : [];
@@ -22,7 +22,7 @@ function Footer(props: IProps) {
         <ul>
           {!currentUser._id ? (
             <>
-              <li key="login" className={router.pathname === '/' ? 'active' : ''}>
+              <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
                 <Link href="/">
                   <a>Log in</a>
                 </Link>
@@ -85,4 +85,4 @@ const mapState = (state: any) => ({
   currentUser: state.user.current,
   ui: { ...state.ui }
 });
-export default withRouter(connect(mapState)(Footer)) as any;
+export default connect(mapState)(Footer);

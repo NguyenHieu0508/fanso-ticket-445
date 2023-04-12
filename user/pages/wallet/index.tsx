@@ -1,22 +1,24 @@
-import {
-  Layout, message, InputNumber, Form, Input, Button, Alert
-} from 'antd';
+import './index.less';
+
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
-import { WalletSvg } from 'src/icons';
-import { useState } from 'react';
-import { paymentService } from '@services/index';
-import Router from 'next/router';
 import Loader from '@components/common/base/loader';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { CardSelector } from '@components/payment';
+import { ISettings, IUser } from '@interfaces/index';
+import { paymentService } from '@services/index';
 import {
   useStripe
 } from '@stripe/react-stripe-js';
-import './index.less';
-import SeoMetaHead from '@components/common/seo-meta-head';
-import { ISettings, IUser } from '@interfaces/index';
+import {
+  Alert,
+  Button, Form, Input, InputNumber, Layout, message
+} from 'antd';
+import Router from 'next/router';
+import { useState } from 'react';
 import { connect } from 'react-redux';
+import { WalletSvg } from 'src/icons';
 
 interface IProps {
   user: IUser;
@@ -85,7 +87,7 @@ function TokenPackages({ user, settings }: IProps) {
 
   return (
     <Layout>
-      <SeoMetaHead pageTitle='Wallet' />
+      <SeoMetaHead pageTitle="Wallet" />
       <div className="main-container">
         <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
           <span aria-hidden onClick={() => Router.back()}>

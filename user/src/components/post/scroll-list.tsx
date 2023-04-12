@@ -4,6 +4,7 @@ import { feedService } from '@services/feed.service';
 import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
+
 import { FeedGridCard } from './grid-card';
 import FeedCard from './post-card';
 import style from './scroll-list.module.less';
@@ -75,7 +76,7 @@ function ScrollListFeed({ query, isGrid, getTotal }: IProps) {
         <div className="main-container custom">
           <Alert
             className="text-center"
-            message={'No post was found'}
+            message="No post was found"
             type="info"
           />
         </div>

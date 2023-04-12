@@ -8,6 +8,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { VideoPlayer } from '@components/common/video-player';
 import { RelatedListVideo } from '@components/video';
 import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
+import { setSubscription } from '@redux/subscription/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
   reactionService, tokenTransctionService, videoService
@@ -28,7 +29,6 @@ import {
 import {
   createComment, deleteComment, getComments, moreComment
 } from 'src/redux/comment/actions';
-import { setSubscription } from '@redux/subscription/actions';
 import { getRelated } from 'src/redux/video/actions';
 
 import style from './video.module.less';
@@ -129,7 +129,7 @@ class VideoViewPage extends PureComponent<IProps> {
       excludedId: video._id,
       limit: 24
     });
-  }
+  };
 
   onChangeTab = (tab: string) => {
     this.setState({ activeTab: tab });
@@ -151,7 +151,7 @@ class VideoViewPage extends PureComponent<IProps> {
         }
       );
     }
-  }
+  };
 
   onReaction = async (action: string) => {
     const { videoStats, isLiked, isBookmarked } = this.state;
@@ -199,7 +199,7 @@ class VideoViewPage extends PureComponent<IProps> {
       const error = await e;
       message.error(error.message || 'Error occurred, please try again later');
     }
-  }
+  };
 
   onSubmitComment(values: any) {
     const { createComment: handleComment } = this.props;
@@ -224,13 +224,16 @@ class VideoViewPage extends PureComponent<IProps> {
     const { deleteComment: handleDeleteComment } = this.props;
     if (!window.confirm('Are you sure to remove this comment?')) return;
     handleDeleteComment(item._id);
-  }
+  };
 
   purchaseVideo = async () => {
     const { video, user, updateBalance: handleUpdateBalance } = this.props;
     if (!user._id) {
       message.error('Please log in!');
-      Router.push('/');
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
       return;
     }
     if (user.isPerformer) {
@@ -247,13 +250,16 @@ class VideoViewPage extends PureComponent<IProps> {
       this.setState({ requesting: false });
       message.error(error.message || 'Error occurred, please try again later');
     }
-  }
+  };
 
   onSubscribe = (subscriptionType = 'monthly') => {
     const { video, user, setSubscription: updateSubscription } = this.props;
     if (!user._id) {
       message.error('Please log in!');
-      Router.push('/');
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
       return;
     }
     if (user.isPerformer) return;
@@ -262,7 +268,7 @@ class VideoViewPage extends PureComponent<IProps> {
       performer: video.performer,
       subscriptionType
     });
-  }
+  };
 
   render() {
     const {
@@ -377,7 +383,7 @@ class VideoViewPage extends PureComponent<IProps> {
                             className="primary"
                             disabled={!user._id}
                             onClick={() => {
-                              this.onSubscribe('free')
+                              this.onSubscribe('free');
                             }}
                           >
                             SUBSCRIBE FOR FREE FOR
@@ -392,7 +398,7 @@ class VideoViewPage extends PureComponent<IProps> {
                             className="primary"
                             disabled={!user._id}
                             onClick={() => {
-                              this.onSubscribe('monthly')
+                              this.onSubscribe('monthly');
                             }}
                           >
                             MONTHLY SUBSCRIPTION FOR $
@@ -404,7 +410,7 @@ class VideoViewPage extends PureComponent<IProps> {
                             className="secondary"
                             disabled={!user._id}
                             onClick={() => {
-                              this.onSubscribe('yearly')
+                              this.onSubscribe('yearly');
                             }}
                           >
                             YEARLY SUBSCRIPTON FOR $

@@ -1,26 +1,54 @@
 import { GoogleOutlined } from '@ant-design/icons';
 import useGoogleLogin from '@lib/hook/use-google-login';
-import { Typography } from 'antd';
-import React, { useEffect, useState } from 'react';
+import { loginSocial } from '@redux/auth/actions';
+import { authService } from '@services/auth.service';
+import { settingService } from '@services/setting.service';
+import { message, Typography } from 'antd';
+import { useEffect, useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
 
 import style from './google-login-button.module.less';
 
 const { Text } = Typography;
 
-interface IProps {
-  clientId: string;
-  onSuccess: Function;
-  onFailure: Function;
-}
-function GoogleLoginButton({ clientId, onSuccess, onFailure }: IProps) {
-  const { signIn, loaded, renderButtonSignIn } = useGoogleLogin({
-    clientId,
-    onSuccess,
-    onFailure,
-    onScriptLoadFailure: onFailure
-  });
+const mapDispatchToProps = {
+  handleLogin: loginSocial
+};
+
+const connector = connect(null, mapDispatchToProps);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
+type Props = {
+  loginAs?: string;
+} & PropsFromRedux;
+
+function GoogleLoginButton({
+  loginAs = 'user',
+  handleLogin
+}: Props) {
+  const [clientId, setClientId] = useState(null);
+  let signIn; let loaded; let
+    renderButtonSignIn;
 
   const [clickedOnGoogleLoginButton, setClicked] = useState(false);
+
+  const onGoogleLogin = async (resp: any) => {
+    if (!resp?.credential) {
+      return;
+    }
+    const payload = { tokenId: resp.credential, role: loginAs };
+    try {
+      await this.setState({ isLoading: true });
+      const response = (await authService.loginGoogle(payload)).data;
+      response.token && handleLogin({ token: response.token });
+    } catch (e) {
+      const error = await e;
+      message.error(error?.message || 'Google authentication login fail');
+    } finally {
+      this.setState({ isLoading: false });
+    }
+  };
 
   const loginWithGoogle = () => {
     setClicked(true);
@@ -32,6 +60,28 @@ function GoogleLoginButton({ clientId, onSuccess, onFailure }: IProps) {
       renderButtonSignIn();
     }
   }, [clickedOnGoogleLoginButton]);
+
+  const loadKey = async () => {
+    const key = await settingService.valueByKeys(['googleClientId']);
+    if (key.googleClientId) {
+      const loginVal = useGoogleLogin({
+        clientId: key.googleClientId,
+        onSuccess: onGoogleLogin,
+        onFailure: onGoogleLogin,
+        onScriptLoadFailure: onGoogleLogin
+      });
+      signIn = loginVal.signIn;
+      loaded = loginVal.loaded;
+      renderButtonSignIn = loginVal.renderButtonSignIn;
+      setClientId(key.googleClientId);
+    }
+  };
+
+  useEffect(() => {
+    loadKey();
+  }, []);
+
+  if (!clientId) return null;
 
   return (
     <>
@@ -52,4 +102,4 @@ function GoogleLoginButton({ clientId, onSuccess, onFailure }: IProps) {
   );
 }
 
-export default GoogleLoginButton;
+export default connector(GoogleLoginButton);
