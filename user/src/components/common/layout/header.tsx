@@ -67,7 +67,7 @@ class Header extends PureComponent<IProps> {
   componentWillUnmount() {
     RouterEvent.events.off('routeChangeStart', this.handleChangeRoute);
     const token = authService.getToken();
-    const socket = this.context as Socket;
+    const { socket } = this.context as any;
     token && socket && socket.emit('auth/logout', { token });
   }
 
@@ -104,7 +104,7 @@ class Header extends PureComponent<IProps> {
   async beforeLogout() {
     const { logout: handleLogout } = this.props;
     const token = authService.getToken();
-    const socket = this.context as Socket;
+    const { socket } = this.context as any;
     token && socket && socket.emit('auth/logout', {
       token
     });

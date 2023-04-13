@@ -25,7 +25,7 @@ export default function usePublisher({ uid, conversationId, sessionId }: Props) 
   const [tracks, setTracks] = useState([]);
   const { client, appConfiguration, config } = useAgora();
   const { agoraAppId } = appConfiguration;
-  const socket = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
   const localTracks = useRef<LocalTracks>({
     videoTrack: null,
     audioTrack: null

@@ -27,7 +27,7 @@ export default function Publisher({
   const [tracks, setTracks] = useState([]);
   const { client, appConfiguration } = useAgora();
   const { agoraAppId } = appConfiguration;
-  const socket = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
   const localTracks = useRef<LocalTracks>({ videoTrack: null, audioTrack: null });
   const clientRef = useRef<any>();
   const publish = async () => {

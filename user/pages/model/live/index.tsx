@@ -136,7 +136,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
 
   async joinPublicRoom(payload: any) {
     const { getStreamConversation: dispatchGetStreamConversation } = this.props;
-    const socket = this.context as any;
+    const { socket } = this.context as any;
     try {
       await this.setState({ loading: true });
       const resp = await (await streamService.goLive(payload)).data;
@@ -161,7 +161,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
 
   leavePublicRoom() {
     const { activeConversation, resetStreamMessage: reset } = this.props;
-    const socket = this.context as any;
+    const { socket } = this.context as any;
     const conversation = { ...activeConversation.data };
     if (socket && conversation && conversation._id) {
       socket && socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: conversation._id });

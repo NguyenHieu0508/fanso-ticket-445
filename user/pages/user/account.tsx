@@ -10,7 +10,6 @@ import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces/user';
 import { updateCurrentUserAvatar, updatePassword, updateUser } from 'src/redux/user/actions';
-import { SocketContext } from 'src/socket';
 
 interface IProps {
   user: IUser;
@@ -124,8 +123,6 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
     );
   }
 }
-
-UserAccountSettingPage.contextType = SocketContext;
 
 const mapStates = (state) => ({
   user: state.user.current,

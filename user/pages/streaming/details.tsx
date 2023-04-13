@@ -241,7 +241,7 @@ class LivePage extends PureComponent<IProps> {
       stream
     } = this.props;
 
-    const socket = this.context as any;
+    const { socket } = this.context as any;
 
     try {
       if (!purchased) {
@@ -273,7 +273,7 @@ class LivePage extends PureComponent<IProps> {
   }
 
   leavePublicRoom() {
-    const socket = this.context as any;
+    const { socket } = this.context as any;
     const {
       activeConversation,
       resetStreamMessage: dispatchResetStreamMessage

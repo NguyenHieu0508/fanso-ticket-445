@@ -5,7 +5,7 @@ import { getResponseError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
 import { Carousel, message, Tooltip } from 'antd';
 import { chunk } from 'lodash';
-import dynamic from 'next/dist/next-server/lib/dynamic';
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IPerformer } from 'src/interfaces';

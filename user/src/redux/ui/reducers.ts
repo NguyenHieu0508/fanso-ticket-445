@@ -4,15 +4,10 @@ import { merge } from 'lodash';
 import { loadUIValue, updateUIValue } from './actions';
 
 const initialState = {
-  theme: 'light',
   siteName: '',
   logo: '',
   menus: [],
-  favicon: '/favicon.ico',
-  loginPlaceholderImage: '',
-  footerContent: '',
-  modelBenefit: '',
-  userBenefit: ''
+  favicon: '/favicon.ico'
 };
 
 const uiReducers = [

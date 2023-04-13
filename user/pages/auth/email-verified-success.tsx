@@ -1,7 +1,6 @@
 import PageTitle from '@components/common/page-title';
 import { Layout } from 'antd';
 import Link from 'next/link';
-import { SocketContext } from 'src/socket';
 
 import style from './email-verified-success.module.less';
 
@@ -24,7 +23,5 @@ function EmailVerifiedSuccess() {
 }
 EmailVerifiedSuccess.authenticate = true;
 EmailVerifiedSuccess.noredirect = true;
-
-EmailVerifiedSuccess.contextType = SocketContext;
 
 export default EmailVerifiedSuccess;

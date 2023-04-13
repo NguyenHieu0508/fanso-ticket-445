@@ -34,7 +34,7 @@ function ConfirmSubscriptionPerformerForm() {
   const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
   const stripe = useStripe();
-  const socket = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
 
   const subscribe = async () => {
     try {
