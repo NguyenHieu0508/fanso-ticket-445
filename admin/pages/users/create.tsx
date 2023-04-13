@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useState, useRef } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { ICountry } from 'src/interfaces';
@@ -13,25 +13,15 @@ interface IProps {
   countries: ICountry[];
 }
 
-class UserCreate extends PureComponent<IProps> {
-  static async getInitialProps() {
-    const resp = await utilsService.countriesList();
-    return {
-      countries: resp.data
-    };
-  }
+function UserCreate({ countries }: IProps) {
+  const [creating, setCreating] = useState(false);
+  let _avatar: File;
 
-  state = {
-    creating: false
+  const onBeforeUpload = (file) => {
+    _avatar = file;
   };
 
-  _avatar: File;
-
-  onBeforeUpload = async (file) => {
-    this._avatar = file;
-  }
-
-  async submit(data: any) {
+  const submit = async (data: any) => {
     try {
       if (data.password !== data.rePassword) {
         message.error('Confirm password is mismatched!');
@@ -43,11 +33,11 @@ class UserCreate extends PureComponent<IProps> {
         return;
       }
 
-      this.setState({ creating: true });
+      setCreating(true);
       const resp = await userService.create(data);
       message.success('Created successfully');
-      if (this._avatar) {
-        await userService.uploadAvatarUser(this._avatar, resp.data._id);
+      if (_avatar) {
+        await userService.uploadAvatarUser(_avatar, resp.data._id);
       }
       Router.push(
         {
@@ -59,31 +49,34 @@ class UserCreate extends PureComponent<IProps> {
       const err = (await Promise.resolve(e)) || {};
       message.error(getResponseError(err) || 'An error occurred, please try again!');
     } finally {
-      this.setState({ creating: false });
+      setCreating(false);
     }
-  }
+  };
 
-  render() {
-    const { creating } = this.state;
-    const { countries } = this.props;
-    return (
-      <>
-        <Head>
-          <title>Create user</title>
-        </Head>
-        <Page>
-          <AccountForm
-            onFinish={this.submit.bind(this)}
-            updating={creating}
-            options={{
-              beforeUpload: this.onBeforeUpload.bind(this)
-            }}
-            countries={countries}
-          />
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>Create user</title>
+      </Head>
+      <Page>
+        <AccountForm
+          onFinish={submit}
+          updating={creating}
+          options={{
+            beforeUpload: onBeforeUpload.bind(this)
+          }}
+          countries={countries}
+        />
+      </Page>
+    </>
+  );
 }
+
+UserCreate.getInitialProps = async () => {
+  const resp = await utilsService.countriesList();
+  return {
+    countries: resp.data
+  };
+};
 
 export default UserCreate;

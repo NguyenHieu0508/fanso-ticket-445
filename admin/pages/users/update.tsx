@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useState, useEffect } from 'react';
 import { Tabs, message } from 'antd';
 import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/user/account-form';
@@ -13,111 +13,107 @@ interface IProps {
   id: string;
   countries: ICountry[];
 }
-class UserUpdate extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    const resp = await utilsService.countriesList();
-    return {
-      countries: resp.data,
-      ...ctx.query
-    };
-  }
 
-  state = {
-    pwUpdating: false,
-    updating: false,
-    fetching: false,
-    user: {} as IUser
-  };
+function UserUpdate({ id, countries }: IProps) {
+  const [pwUpdating, setPwUpdating] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [user, setUser] = useState({} as IUser);
 
-  async componentDidMount() {
-    const { id } = this.props;
+  const updateUser = async () => {
     try {
-      this.setState({ fetching: true });
+      setFetching(true);
       const resp = await userService.findById(id);
-      this.setState({ user: resp.data });
+      setUser(resp.data);
     } catch (e) {
       message.error('Error while fecting user!');
     } finally {
-      this.setState({ fetching: false });
+      setFetching(false);
     }
-  }
+  };
 
-  onAvatarUploaded() {
+  const onAvatarUploaded = () => {
     // TODO - check with current user if needed?
     message.success('Avatar has been updated!');
     // this.props.updateCurrentUserAvatar(data.base64);
-  }
+  };
 
-  async submit(data: any) {
-    const { id } = this.props;
+  const submit = async (data: any) => {
     try {
-      this.setState({ updating: true });
+      setUpdating(true);
       const updated = await userService.update(id, data);
-      this.setState({ user: updated.data });
+      setUser(updated.data);
       message.success('Updated successfully');
     } catch (e) {
       // TODO - exact error message
       const error = await e;
       message.error(error && (error.message || 'An error occurred, please try again!'));
     } finally {
-      this.setState({ updating: false });
+      setUpdating(false);
     }
-  }
+  };
 
-  async updatePassword(data: any) {
-    const { id } = this.props;
+  const updatePassword = async (data: any) => {
     try {
-      this.setState({ pwUpdating: true });
+      setPwUpdating(true);
+
       await authService.updatePassword(data.password, id, 'user');
       message.success('Password has been updated!');
     } catch (e) {
       message.error('An error occurred, please try again!');
     } finally {
-      this.setState({ pwUpdating: false });
+      setPwUpdating(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      pwUpdating, user, updating, fetching
-    } = this.state;
-    const { countries } = this.props;
-    const uploadHeaders = {
-      authorization: authService.getToken()
-    };
-    return (
-      <>
-        <Head>
-          <title>User update</title>
-        </Head>
-        <Page>
-          {fetching ? (
-            <Loader />
-          ) : (
-            <Tabs defaultActiveKey="basic" tabPosition="top">
-              <Tabs.TabPane tab={<span>Basic information</span>} key="basic">
-                <AccountForm
-                  onFinish={this.submit.bind(this)}
-                  user={user}
-                  updating={updating}
-                  options={{
-                    uploadHeaders,
-                    avatarUploadUrl: userService.getAvatarUploadUrl(user._id),
-                    onAvatarUploaded: this.onAvatarUploaded.bind(this),
-                    avatarUrl: user?.avatar
-                  }}
-                  countries={countries}
-                />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={<span>Change password</span>} key="password">
-                <UpdatePaswordForm onFinish={this.updatePassword.bind(this)} updating={pwUpdating} />
-              </Tabs.TabPane>
-            </Tabs>
-          )}
-        </Page>
-      </>
-    );
-  }
+  useEffect(() => {
+    updateUser();
+  }, []);
+
+  const uploadHeaders = {
+    authorization: authService.getToken()
+  };
+
+  return (
+    <>
+      <Head>
+        <title>User update</title>
+      </Head>
+      <Page>
+        {fetching ? (
+          <Loader />
+        ) : (
+          <Tabs defaultActiveKey="basic" tabPosition="top">
+            <Tabs.TabPane tab={<span>Basic information</span>} key="basic">
+              <AccountForm
+                onFinish={submit}
+                user={user}
+                updating={updating}
+                options={{
+                  uploadHeaders,
+                  avatarUploadUrl: userService.getAvatarUploadUrl(user._id),
+                  onAvatarUploaded: onAvatarUploaded.bind(this),
+                  avatarUrl: user?.avatar
+                }}
+                countries={countries}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>Change password</span>} key="password">
+              <UpdatePaswordForm onFinish={updatePassword} updating={pwUpdating} />
+            </Tabs.TabPane>
+          </Tabs>
+        )}
+      </Page>
+    </>
+  );
 }
+
+UserUpdate.getInitialProps = async (ctx) => {
+  const resp = await utilsService.countriesList();
+  return {
+    countries: resp.data,
+    ...ctx.query
+  };
+};
 
 export default UserUpdate;
