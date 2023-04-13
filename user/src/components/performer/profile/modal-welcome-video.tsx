@@ -1,0 +1,73 @@
+import { VideoPlayer } from '@components/common';
+import { IPerformer } from '@interfaces/performer';
+import { Button, Modal } from 'antd';
+import { useState } from 'react';
+
+type Props = {
+  performer: IPerformer
+};
+
+function ModalWelcomeVideo({
+  performer
+}: Props) {
+  const [show, setShow] = useState(false);
+
+  const handleViewWelcomeVideo = () => {
+    const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
+    if (!notShownWelcomeVideos?.includes(performer._id)) {
+      const Ids = JSON.parse(notShownWelcomeVideos || '[]');
+      const values = Array.isArray(Ids) ? Ids.concat([performer._id]) : [performer._id];
+      localStorage.setItem('notShownWelcomeVideos', JSON.stringify(values));
+    }
+    setShow(false);
+  };
+
+  // TODO - check useEffect for above, since I dont see this logic, it doesn't need anymore?
+
+  if (!show || !performer.welcomeVideoPath || !performer.activateWelcomeVideo) return null;
+  return (
+    <Modal
+      key="welcome-video"
+      className="welcome-video"
+      destroyOnClose
+      closable={false}
+      maskClosable={false}
+      width={767}
+      open
+      title={null}
+      centered
+      onCancel={() => setShow(false)}
+      footer={[
+        <Button
+          key="close"
+          className="secondary"
+          onClick={() => setShow(false)}
+        >
+          Close
+        </Button>,
+        <Button
+          key="not-show"
+          className="primary"
+          onClick={() => handleViewWelcomeVideo()}
+        >
+          Don&apos;t show this again
+        </Button>
+      ]}
+    >
+      <VideoPlayer {...{
+        key: `${performer._id}`,
+        controls: true,
+        playsinline: true,
+        sources: [
+          {
+            src: performer.welcomeVideoPath,
+            type: 'video/mp4'
+          }
+        ]
+      }}
+      />
+    </Modal>
+  );
+}
+
+export default ModalWelcomeVideo;

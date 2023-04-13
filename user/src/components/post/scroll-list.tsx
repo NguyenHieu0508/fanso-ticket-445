@@ -15,7 +15,11 @@ interface IProps {
   getTotal?: Function;
 }
 
-function ScrollListFeed({ query, isGrid, getTotal }: IProps) {
+function ScrollListFeed({
+  query = {},
+  isGrid = false,
+  getTotal = () => {}
+}: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);

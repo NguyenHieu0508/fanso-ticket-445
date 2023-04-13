@@ -26,8 +26,11 @@ interface IProps {
   showModal: boolean;
 }
 
-function ConfirmSubscriptionPerformerForm() {
-  const { subscriptionType, performer, showModal } = useSelector((state: any) => state.subscription) as IProps;
+function ConfirmSubscriptionPerformerForm({
+  subscriptionType,
+  performer,
+  showModal
+}: IProps) {
   const user = useSelector((state: any) => state.user.current) as IUser;
   const paymentGateway = useSelector((state: any) => state.settings.paymentGateway) || 'stripe';
   const [submiting, setSubmiting] = useState(false);

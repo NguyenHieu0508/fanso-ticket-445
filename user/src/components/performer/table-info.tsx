@@ -1,20 +1,35 @@
 import { formatDate } from '@lib/date';
+import { utilsService } from '@services/utils.service';
 import { Collapse, Descriptions } from 'antd';
-import { ICountry, IPerformer } from 'src/interfaces';
+import { useEffect, useMemo, useState } from 'react';
+import { IPerformer } from 'src/interfaces';
 
 import style from './table-info.module.less';
 
-interface IProps {
+type IProps = {
   performer: IPerformer;
-  countries: ICountry[];
 }
 
-export function PerformerInfo(props: IProps) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const detectURLs = (str: string) => {
-    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
-    return str.match(urlRegex);
+export function PerformerInfo({
+  performer
+}: IProps) {
+  const [countries, setCountries] = useState([]);
+  const country = useMemo(() => {
+    const defaultName = { name: 'N/A' };
+    if (!countries.length) return defaultName;
+    const res = countries.find((c) => c.code === performer?.country);
+    return res || defaultName;
+  }, [countries, performer.country]);
+
+  const loadCountries = async () => {
+    const resp = await utilsService.countriesList();
+    setCountries(resp);
   };
+
+  // const detectURLs = (str: string) => {
+  //   const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
+  //   return str.match(urlRegex);
+  // };
 
   const replaceURLs = (str: string) => {
     if (!str) return 'No bio yet';
@@ -31,8 +46,9 @@ export function PerformerInfo(props: IProps) {
     return result;
   };
 
-  const { performer, countries = [] } = props;
-  const country = countries.length && countries.find((c) => c.code === performer?.country);
+  useEffect(() => {
+    loadCountries();
+  }, []);
 
   return (
     <div className={style['per-info']}>
@@ -42,7 +58,7 @@ export function PerformerInfo(props: IProps) {
             <>
               <img alt="flag" src={country?.flag} width="25px" />
               &nbsp;
-              {country?.name}
+              {country.name}
             </>
           ) : 'BIOGRAPHY'}
           key="1"
@@ -75,3 +91,5 @@ export function PerformerInfo(props: IProps) {
     </div>
   );
 }
+
+export default PerformerInfo;

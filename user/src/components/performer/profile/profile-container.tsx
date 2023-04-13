@@ -1,0 +1,147 @@
+import {
+  ArrowLeftOutlined, EditOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined
+} from '@ant-design/icons';
+import StatsRow from '@components/performer/profile/stats-row';
+import { IPerformer } from '@interfaces/performer';
+import {
+  Image, Layout, message, Tabs
+} from 'antd';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { connect, ConnectedProps } from 'react-redux';
+import { TickIcon } from 'src/icons';
+
+import { PerformerInfo } from '../table-info';
+import GalleryTab from './gallery-tab';
+import PostTab from './post-tab';
+import ProductTab from './product-tab';
+import style from './profile.module.less';
+import SubscribeButtons from './subscribe-buttons';
+import UserActionsGroup from './user-actions-group';
+import VideoTab from './video-tab';
+
+const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
+
+const { TabPane } = Tabs;
+
+const mapStates = (state: any) => ({
+  loggedIn: state.auth.loggedIn,
+  user: state.user.current
+});
+
+const connector = connect(mapStates);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
+type IProps = {
+  performer: IPerformer;
+} & PropsFromRedux;
+
+function ProfileContainer({
+  performer,
+  user
+}: IProps) {
+  const router = useRouter();
+
+  const onTabClick = (t) => {
+    // setFilter(initialFilter);
+    // setGrid(false);
+    // setTab(t);
+  };
+
+  // TODO - move to other component
+  const handleJoinStream = () => {
+    if (!user._id) {
+      message.error('Please log in or register!');
+      return;
+    }
+    if (user.isPerformer) return;
+    if (!performer?.isSubscribed) {
+      message.error('Please subscribe to this model!');
+      return;
+    }
+    router.push({
+      pathname: '/streaming/details',
+      query: {
+        performer: JSON.stringify(performer),
+        username: performer?.username || performer?._id
+      }
+    }, `/streaming/${performer?.username || performer?._id}`);
+  };
+
+  return (
+    <Layout>
+      <div className="main-container">
+        <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
+          <div className={style['bg-2nd']}>
+            <div className={style['top-banner']}>
+              <a aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
+                <ArrowLeftOutlined />
+              </a>
+              <StatsRow performer={performer} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={style['main-profile']}>
+        <div className="main-container">
+          <div className={style['fl-col']}>
+            <Image
+              alt="main-avt"
+              src={performer.avatar || '/no-avatar.png'}
+              fallback="/no-avatar.png"
+            />
+            {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+            <div className={style['m-user-name']}>
+              <h4>
+                {performer.name || 'N/A'}
+                &nbsp;
+                {performer.verifiedAccount && (
+                  <TickIcon />
+                )}
+                &nbsp;
+                {performer.live > 0 && user?._id !== performer._id && <a aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</a>}
+                {user?._id === performer._id && <Link href="/model/account"><EditOutlined className="primary-color" /></Link>}
+              </h4>
+              <h5 style={{ textTransform: 'none' }}>
+                {`@${performer.username || 'n/a'}`}
+              </h5>
+            </div>
+          </div>
+          <UserActionsGroup performer={performer} />
+          <div className={user.isPerformer ? `mar-0 ${style['pro-desc']}` : style['pro-desc']}>
+            <PerformerInfo performer={performer} />
+          </div>
+          <SubscribeButtons performer={performer} />
+        </div>
+      </div>
+      <div style={{ marginTop: '20px' }} />
+      <div className="main-container">
+        <div className={style['model-content']}>
+          <Tabs
+            defaultActiveKey="post"
+            size="large"
+            onTabClick={(t: string) => onTabClick(t)}
+          >
+            <TabPane tab={<FireOutlined />} key="post">
+              <PostTab performer={performer} />
+            </TabPane>
+            <TabPane tab={<VideoCameraOutlined />} key="video">
+              <VideoTab performer={performer} />
+            </TabPane>
+            <TabPane tab={<PictureOutlined />} key="photo">
+              <GalleryTab performer={performer} />
+            </TabPane>
+            <TabPane tab={<ShoppingOutlined />} key="store">
+              <ProductTab performer={performer} />
+            </TabPane>
+          </Tabs>
+        </div>
+      </div>
+      <ModalWelcomeVideo performer={performer} />
+    </Layout>
+  );
+}
+
+export default connector(ProfileContainer);

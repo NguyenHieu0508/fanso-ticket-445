@@ -11,7 +11,6 @@ import dynamic from 'next/dynamic';
 import { Router } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import { connect } from 'react-redux';
-import ConfirmSubscriptionPerformerForm from 'src/components/performer/confirm-subscription';
 
 const Header = dynamic(() => import('@components/common/layout/header'));
 const Footer = dynamic(() => import('@components/common/layout/footer'));
@@ -57,7 +56,6 @@ function PrimaryLayout({
           <BackTop className="backTop" />
           <Footer />
         </div>
-        <ConfirmSubscriptionPerformerForm />
       </Layout>
     </Elements>
   );

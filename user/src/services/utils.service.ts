@@ -11,7 +11,7 @@ export class UtilsService extends APIRequest {
 
   private _bodyInfo = null;
 
-  async countriesList(): Promise<IResponse<ICountry>> {
+  async countriesList(): Promise<ICountry[]> {
     if (this._countries.length) {
       return this._countries;
     }

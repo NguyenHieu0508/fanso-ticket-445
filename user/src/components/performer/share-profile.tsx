@@ -1,4 +1,5 @@
 import { IPerformer } from '@interfaces/index';
+import { connect, ConnectedProps } from 'react-redux';
 import {
   FacebookIcon,
   FacebookShareButton,
@@ -8,10 +9,17 @@ import {
 
 import style from './share-profile.module.less';
 
-interface IProps {
+const mapStates = (state: any) => ({
+  siteName: state.ui.siteName
+});
+
+const connector = connect(mapStates);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
+type IProps = {
   performer: IPerformer;
-  siteName: string;
-}
+} & PropsFromRedux
 
 function SocialSharePerformer({ performer, siteName }: IProps) {
   const shareUrl = `${window.location.origin}/${performer?.username || performer?._id}`;
@@ -27,4 +35,4 @@ function SocialSharePerformer({ performer, siteName }: IProps) {
   );
 }
 
-export default SocialSharePerformer;
+export default connector(SocialSharePerformer);
