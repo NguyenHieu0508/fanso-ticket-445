@@ -28,6 +28,7 @@
     "next-cookies": "^2.0.3",
     "next-redux-saga": "^4.1.2",
     "next-redux-wrapper": "^8.0.0",
+    "nextjs-google-analytics": "^2.3.3",
     "path-to-regexp": "^6.2.1",
     "react": "^18.2.0",
     "react-device-detect": "^2.2.2",
@@ -40,7 +41,6 @@
     "redux-actions": "^3.0.0",
     "redux-saga": "^1.2.1",
     "reselect": "^4.1.6",
-    "sharp": "^0.32.0",
     "socket.io-client": "^4.5.2",
     "video.js": "^8.0.4"
   },
