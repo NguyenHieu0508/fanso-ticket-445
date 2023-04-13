@@ -294,7 +294,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
                 centered
                 key="update_stream"
                 title="Update stream information"
-                visible={openPriceModal}
+                open={openPriceModal}
                 footer={null}
                 onCancel={() => this.setState({ openPriceModal: false })}
               >

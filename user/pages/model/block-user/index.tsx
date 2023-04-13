@@ -108,7 +108,7 @@ function BlockPage() {
       <Modal
         centered
         title="Block user"
-        visible={openBlockModal}
+        open={openBlockModal}
         onCancel={() => setOpenBlockModal(false)}
         footer={null}
         destroyOnClose

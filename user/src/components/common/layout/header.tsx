@@ -245,7 +245,7 @@ class Header extends PureComponent<IProps> {
             )}
             closable
             onClose={() => this.setState({ openProfile: false })}
-            visible={openProfile}
+            open={openProfile}
             key="profile-drawer"
             className={ui.theme === 'light' ? style['profile-drawer'] : 'profile-drawer dark'}
             width={280}

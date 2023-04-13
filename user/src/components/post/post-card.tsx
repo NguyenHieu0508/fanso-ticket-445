@@ -586,7 +586,7 @@ class FeedCard extends Component<IProps> {
           className="tip-modal"
           title={null}
           width={600}
-          visible={openTipModal}
+          open={openTipModal}
           onOk={() => this.setState({ openTipModal: false })}
           footer={null}
           onCancel={() => this.setState({ openTipModal: false })}
@@ -597,7 +597,7 @@ class FeedCard extends Component<IProps> {
           key="purchase_post"
           className="purchase-modal"
           title={null}
-          visible={openPurchaseModal}
+          open={openPurchaseModal}
           footer={null}
           width={600}
           destroyOnClose
@@ -609,7 +609,7 @@ class FeedCard extends Component<IProps> {
           key="report_post"
           className="subscription-modal"
           title={null}
-          visible={openReportModal}
+          open={openReportModal}
           footer={null}
           destroyOnClose
           onCancel={() => this.setState({ openReportModal: false })}
@@ -619,7 +619,7 @@ class FeedCard extends Component<IProps> {
         <Modal
           key="teaser_video"
           title="Teaser video"
-          visible={openTeaser}
+          open={openTeaser}
           footer={null}
           onCancel={() => this.setState({ openTeaser: false })}
           width={650}

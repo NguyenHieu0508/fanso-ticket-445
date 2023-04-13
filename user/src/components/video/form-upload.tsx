@@ -117,7 +117,7 @@ export function FormUploadVideo(props: IProps) {
         footer={null}
         onOk={() => setIsShowPreview(false)}
         onCancel={() => setIsShowPreview(false)}
-        visible={isShowPreview}
+        open={isShowPreview}
         destroyOnClose
       >
         {['teaser', 'video'].includes(previewType) && (

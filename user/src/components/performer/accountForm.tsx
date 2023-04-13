@@ -568,7 +568,7 @@ export class PerformerAccountForm extends PureComponent<IProps> {
           footer={null}
           onOk={() => this.setState({ isShowPreview: false })}
           onCancel={() => this.setState({ isShowPreview: false })}
-          visible={isShowPreview}
+          open={isShowPreview}
           destroyOnClose
           centered
         >

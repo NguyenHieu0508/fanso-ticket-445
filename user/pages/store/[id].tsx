@@ -241,7 +241,7 @@ function ProductViewPage(props: IProps) {
         key="purchase-product"
         width={660}
         title={null}
-        visible={openPurchaseModal}
+        open={openPurchaseModal}
         onOk={() => setOpenPurchaseModal(false)}
         footer={null}
         onCancel={() => setOpenPurchaseModal(false)}

@@ -326,7 +326,7 @@ function GalleryViewPage(props: IProps) {
         centered
         key="purchase_post"
         title={null}
-        visible={openPurchaseModal}
+        open={openPurchaseModal}
         footer={null}
         onCancel={() => setOpenPurchaseModal(false)}
       >

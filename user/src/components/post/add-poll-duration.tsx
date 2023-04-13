@@ -20,7 +20,7 @@ export default function AddPollDurationForm({ onAddPollDuration, openDurationPol
   return (
     <Modal
       title={`Poll duration - ${!limitTime ? 'No limit' : `${limitTime} days`}`}
-      visible={openDurationPollModal}
+      open={openDurationPollModal}
       onCancel={() => onAddPollDuration(7)}
       onOk={() => onAddPollDuration(limitTime)}
     >

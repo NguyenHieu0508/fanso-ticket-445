@@ -88,7 +88,7 @@ function ConfirmSubscriptionPerformerForm() {
         centered
         maskClosable={false}
         title={null}
-        visible={showModal}
+        open={showModal}
         footer={null}
         onCancel={() => dispatch(setSubscription({ showModal: false }))}
       >

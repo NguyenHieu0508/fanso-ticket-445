@@ -566,7 +566,7 @@ export default class FeedForm extends PureComponent<IProps> {
           footer={null}
           onOk={() => this.setState({ isShowPreviewTeaser: false })}
           onCancel={() => this.setState({ isShowPreviewTeaser: false })}
-          visible={isShowPreviewTeaser}
+          open={isShowPreviewTeaser}
           destroyOnClose
         >
           <VideoPlayer

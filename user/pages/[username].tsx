@@ -555,7 +555,7 @@ function PerformerProfile({ performer, error }: IProps) {
             closable={false}
             maskClosable={false}
             width={767}
-            visible={showWelcomVideo}
+            open={showWelcomVideo}
             title={null}
             centered
             onCancel={() => setShowWelcome(false)}
@@ -593,7 +593,7 @@ function PerformerProfile({ performer, error }: IProps) {
       <Modal
         key="tip_performer"
         className={style['subscription-modal']}
-        visible={openTipModal}
+        open={openTipModal}
         centered
         onOk={() => setOpenTipModal(false)}
         footer={null}

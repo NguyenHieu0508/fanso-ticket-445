@@ -162,7 +162,7 @@ class Compose extends PureComponent<IProps> {
           className="subscription-modal"
           title={null}
           width={600}
-          visible={openTipModal}
+          open={openTipModal}
           onOk={() => this.setState({ openTipModal: false })}
           footer={null}
           onCancel={() => this.setState({ openTipModal: false })}

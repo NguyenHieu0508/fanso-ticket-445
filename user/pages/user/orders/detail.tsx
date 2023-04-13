@@ -242,7 +242,7 @@ function OrderDetailPage(props: IProps) {
         key="add-new-address"
         width={660}
         title={null}
-        visible={openAddAddressModal}
+        open={openAddAddressModal}
         onOk={() => setOpenAddAddressModal(false)}
         footer={null}
         onCancel={() => setOpenAddAddressModal(false)}

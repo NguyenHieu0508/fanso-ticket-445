@@ -448,7 +448,7 @@ class LivePage extends PureComponent<IProps> {
               key="tip"
               centered
               title={null}
-              visible={openTipModal}
+              open={openTipModal}
               onOk={() => this.setState({ openTipModal: false })}
               footer={null}
               onCancel={() => this.setState({ openTipModal: false })}
@@ -466,7 +466,7 @@ class LivePage extends PureComponent<IProps> {
               title={`Join ${
                 performer?.name || performer?.username || 'N/A'
               } live chat`}
-              visible={openPurchaseModal}
+              open={openPurchaseModal}
               footer={null}
               destroyOnClose
               closable={false}
