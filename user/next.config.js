@@ -38,17 +38,16 @@ const nextConfig = {
   swcMinify: true,
   serverRuntimeConfig: {
     // Will only be available on the server side
-    API_ENDPOINT: process.env.API_ENDPOINT
-    // todo - should add private api for server side?
+    API_ENDPOINT: process.env.API_SERVER_ENDPOINT || process.env.API_ENDPOINT
   },
   publicRuntimeConfig: {
     // Will be available on both server and client
-    API_ENDPOINT: process.env.PUBLIC_API_ENDPOINT,
-    SOCKET_ENDPOINT: process.env.SOCKET_ENDPOINT || process.env.PUBLIC_API_ENDPOINT,
-    MAX_SIZE_IMAGE: process.env.MAX_SIZE_IMAGE || 1000,
-    MAX_SIZE_FILE: process.env.MAX_SIZE_FILE || 1000,
-    MAX_SIZE_TEASER: process.env.MAX_SIZE_TEASER || 2000,
-    MAX_SIZE_VIDEO: process.env.MAX_SIZE_VIDEO || 5000
+    API_ENDPOINT: process.env.API_ENDPOINT,
+    SOCKET_ENDPOINT: process.env.SOCKET_ENDPOINT || process.env.API_ENDPOINT,
+    MAX_SIZE_IMAGE: process.env.MAX_SIZE_IMAGE || 5,
+    MAX_SIZE_FILE: process.env.MAX_SIZE_FILE || 100,
+    MAX_SIZE_TEASER: process.env.MAX_SIZE_TEASER || 200,
+    MAX_SIZE_VIDEO: process.env.MAX_SIZE_VIDEO || 2000
   }
 };
 
