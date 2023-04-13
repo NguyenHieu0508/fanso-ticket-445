@@ -20,6 +20,7 @@ import getConfig from 'next/config';
 import localFont from 'next/font/local';
 import Head from 'next/head';
 import nextCookie from 'next-cookies';
+import { GoogleAnalytics } from 'nextjs-google-analytics';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
@@ -105,7 +106,8 @@ async function updateSettingsStore(store, settings) {
         SETTING_KEYS.TWITTER_CLIENT_ID,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.META_KEYWORDS,
-        SETTING_KEYS.META_DESCRIPTION
+        SETTING_KEYS.META_DESCRIPTION,
+        'gaCode'
       ])
     )
   );
@@ -131,11 +133,14 @@ function Application({
 }: IApplication) {
   const { layout } = Component;
   const { store, props } = wrapper.useWrappedStore(rest);
+  const state = store.getState();
+  const ga = state.settings?.gaCode;
   return (
     <Provider store={store}>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
+      {ga && <GoogleAnalytics trackPageViews gaMeasurementId={ga} />}
       <Socket>
         <BaseLayout layout={layout} maintenance={false}>
           <main className={myFont.className}>
