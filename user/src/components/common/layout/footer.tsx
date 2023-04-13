@@ -1,21 +1,42 @@
+import { settingService } from '@services/setting.service';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { connect } from 'react-redux';
-import { IUIConfig, IUser } from 'src/interfaces';
+import { useEffect, useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
 
-interface IProps {
-  currentUser: IUser;
-  ui: IUIConfig;
+const mapStates = (state: any) => ({
+  siteName: state.ui.siteName,
+  currentUser: state.user.current,
+  menus: state.ui.menus
+});
+
+const connector = connect(mapStates);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
+type IProps = {
   customId?: string;
-}
-function Footer(props: IProps) {
-  const {
-    ui, currentUser, customId
-  } = props;
+} & PropsFromRedux;
+function Footer({
+  customId = null,
+  siteName,
+  currentUser = null,
+  menus = []
+}: IProps) {
+  const [content, setContent] = useState(null);
+
   const router = useRouter();
-  const menus = ui.menus && ui.menus.length > 0
-    ? ui.menus.filter((m) => m.section === 'footer')
-    : [];
+  const footerMenus = menus?.filter((m) => m.section === 'footer');
+
+  const loadContent = async () => {
+    const resp = await settingService.valueByKeys(['footerContent']);
+    setContent(resp.footerContent);
+  };
+
+  useEffect(() => {
+    loadContent();
+  }, []);
+
   return (
     <div className="main-footer" id={customId || 'main-footer'}>
       <div className="main-container">
@@ -52,28 +73,23 @@ function Footer(props: IProps) {
               </li>
             </>
           )}
-          {menus
-            && menus.length > 0
-            && menus.map((item) => (
-              <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
-                <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
-                  {item.title}
-                </a>
-              </li>
-            ))}
+          {footerMenus.map((item) => (
+            <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
+              <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
+                {item.title}
+              </a>
+            </li>
+          ))}
         </ul>
         {/* eslint-disable-next-line react/no-danger */}
-        {ui.footerContent ? <div className="footer-content" dangerouslySetInnerHTML={{ __html: ui.footerContent }} />
+        {content ? <div className="footer-content" dangerouslySetInnerHTML={{ __html: content }} />
           : (
             <div className="copyright-text">
               <span>
                 <Link href="/home">
-                  {ui?.siteName}
+                  {siteName || 'Home'}
                 </Link>
-                {' '}
-                © Copyright
-                {' '}
-                {new Date().getFullYear()}
+                {`© Copyright ${new Date().getFullYear()}`}
               </span>
             </div>
           )}
@@ -82,12 +98,4 @@ function Footer(props: IProps) {
   );
 }
 
-Footer.defaultProps = {
-  customId: ''
-};
-
-const mapState = (state: any) => ({
-  currentUser: state.user.current,
-  ui: { ...state.ui }
-});
-export default connect(mapState)(Footer);
+export default connector(Footer);

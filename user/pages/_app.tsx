@@ -78,11 +78,8 @@ async function updateSettingsStore(store, settings) {
       logo: settings.logoUrl || '',
       siteName: settings.siteName || '',
       favicon: settings.favicon || '',
-      loginPlaceholderImage: settings.loginPlaceholderImage || '',
       menus: settings.menus || [],
-      footerContent: settings.footerContent || '',
-      userBenefit: settings.userBenefit || '',
-      modelBenefit: settings.modelBenefit || ''
+      footerContent: settings.footerContent || ''
     })
   );
   store.dispatch(
@@ -102,11 +99,6 @@ async function updateSettingsStore(store, settings) {
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
         SETTING_KEYS.GOOGLE_RECAPTCHA_SITE_KEY,
         SETTING_KEYS.ENABLE_GOOGLE_RECAPTCHA,
-        SETTING_KEYS.GOOGLE_CLIENT_ID,
-        SETTING_KEYS.TWITTER_CLIENT_ID,
-        SETTING_KEYS.PAYMENT_GATEWAY,
-        SETTING_KEYS.META_KEYWORDS,
-        SETTING_KEYS.META_DESCRIPTION,
         'gaCode'
       ])
     )
