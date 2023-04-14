@@ -10,7 +10,7 @@ import FeedCard from './post-card';
 import style from './scroll-list.module.less';
 
 interface IProps {
-  query?: any;
+  query: any;
   isGrid?: boolean;
   getTotal?: Function;
 }
@@ -93,5 +93,10 @@ function ScrollListFeed({
     </InfiniteScroll>
   );
 }
+
+ScrollListFeed.defaultProps = {
+  isGrid: false,
+  getTotal: () => {}
+};
 
 export default ScrollListFeed;

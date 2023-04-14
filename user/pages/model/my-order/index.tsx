@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
 import { orderService } from '@services/index';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces';
@@ -66,7 +66,7 @@ function ModelOrderPage(props: IProps) {
   const { user } = props;
 
   return (
-    <Layout>
+    <>
       <PageTitle title="My Orders" />
       <div className="main-container">
         <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
@@ -82,7 +82,7 @@ function ModelOrderPage(props: IProps) {
           onChange={handleTableChange}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

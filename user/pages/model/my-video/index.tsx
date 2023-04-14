@@ -5,8 +5,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
 import { videoService } from '@services/video.service';
 import {
-  Button, Col,
-  Layout, message, Row
+  Button, Col, message, Row
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -96,7 +95,7 @@ function Videos() {
   ];
 
   return (
-    <Layout>
+    <>
       <PageTitle title="My Videos" />
       <div className="main-container">
         <PageHeading title="My Videos" icon={<VideoCameraOutlined />} />
@@ -139,7 +138,7 @@ function Videos() {
           />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { TableListEarning } from '@components/performer/table-earning';
 import { getResponseError } from '@lib/utils';
 import {
-  Layout, message, Statistic
+  message, Statistic
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { SearchFilter } from 'src/components/common/search-filter';
@@ -80,7 +80,7 @@ function EarningPage() {
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Earnings" />
       <div className="main-container">
         <PageHeading icon={<DollarOutlined />} title="Earnings" />
@@ -130,7 +130,7 @@ function EarningPage() {
           />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

@@ -267,7 +267,7 @@ function PerformerProfile({ performer, error }: IProps) {
   const { items: galleries = [], total: totalGalleries = 0, requesting: loadingGallery } = galleryState;
 
   return (
-    <Layout>
+    <>
       <SeoMetaHead item={performer} />
       <div className="main-container">
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer?.cover || '/banner-image.jpg'}')` }}>
@@ -607,7 +607,7 @@ function PerformerProfile({ performer, error }: IProps) {
           onFinish={sendTip}
         />
       </Modal>
-    </Layout>
+    </>
   );
 }
 

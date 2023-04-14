@@ -12,8 +12,7 @@ import {
   useStripe
 } from '@stripe/react-stripe-js';
 import {
-  Alert,
-  Button, Form, Input, InputNumber, Layout, message
+  Alert, Button, Form, Input, InputNumber, message
 } from 'antd';
 import Router from 'next/router';
 import { useState } from 'react';
@@ -86,7 +85,7 @@ function TokenPackages({ user, settings }: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <SeoMetaHead pageTitle="Wallet" />
       <div className="main-container">
         <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
@@ -174,7 +173,7 @@ function TokenPackages({ user, settings }: IProps) {
         </div>
         {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </div>
-    </Layout>
+    </>
   );
 }
 

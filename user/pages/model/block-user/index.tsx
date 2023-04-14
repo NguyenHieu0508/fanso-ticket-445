@@ -84,7 +84,7 @@ function BlockPage() {
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Blacklist" />
       <div className="main-container">
         <PageHeading icon={<BlockOutlined />} title="Blacklist" />
@@ -152,7 +152,7 @@ function BlockPage() {
           </Form.Item>
         </Form>
       </Modal>
-    </Layout>
+    </>
   );
 }
 

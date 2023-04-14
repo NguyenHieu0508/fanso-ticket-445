@@ -2,13 +2,13 @@ import { BankOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import { PerformerBankingForm, PerformerPaypalForm } from '@components/performer';
-import { paymentService, performerService } from '@services/index';
-import { Layout, message, Tabs } from 'antd';
-import { useEffect, useState } from 'react';
+import { performerService } from '@services/index';
+import { message, Tabs } from 'antd';
+import { useState } from 'react';
 import { connect } from 'react-redux';
 import {
   ICountry,
-  IPerformer, ISettings
+  IPerformer
 } from 'src/interfaces';
 import {
   updatePerformer, updateUserSuccess
@@ -16,8 +16,6 @@ import {
 
 interface IProps {
   user: IPerformer;
-  updatePerformer: Function;
-  settings: ISettings;
   countries: ICountry[];
   updateUserSuccess: Function;
 }
@@ -61,7 +59,7 @@ function BankingSettings(props: IProps) {
   } = props;
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Banking (to earn)" />
       <div className="main-container">
         <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
@@ -97,7 +95,7 @@ function BankingSettings(props: IProps) {
           </Tabs.TabPane>
         </Tabs>
       </div>
-    </Layout>
+    </>
   );
 }
 

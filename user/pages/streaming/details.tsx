@@ -13,8 +13,7 @@ import {
 } from '@redux/stream-chat/actions';
 import { updateBalance } from '@redux/user/actions';
 import {
-  Button, Card,
-  Col, Layout, message, Modal, Row
+  Button, Card, Col, message, Modal, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
@@ -352,7 +351,7 @@ class LivePage extends PureComponent<IProps> {
       openTipModal
     } = this.state;
     return (
-      <Layout>
+      <>
         <PageTitle title={`${performer?.name || performer?.username} Broadcast`} />
         <Event
           event={STREAM_EVENT.JOIN_BROADCASTER}
@@ -456,7 +455,7 @@ class LivePage extends PureComponent<IProps> {
             >
               <TipPerformerForm
                 performer={performer}
-                submitting={submiting}
+                submiting={submiting}
                 onFinish={this.sendTip.bind(this)}
               />
             </Modal>
@@ -482,7 +481,7 @@ class LivePage extends PureComponent<IProps> {
             </Modal>
           </div>
         </AgoraProvider>
-      </Layout>
+      </>
     );
   }
 }

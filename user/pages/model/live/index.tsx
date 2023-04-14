@@ -12,8 +12,7 @@ import {
   resetStreamMessage
 } from '@redux/stream-chat/actions';
 import {
-  Button, Card,
-  Col, Layout, message, Modal, Row
+  Button, Card, Col, message, Modal, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Router, { Router as RouterEvent } from 'next/router';
@@ -199,7 +198,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
     } = this.state;
     return (
       <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>
-        <Layout>
+        <>
           <PageTitle title="Live" />
           <Event
             event={EVENT_NAME.ROOM_INFORMATIOM_CHANGED}
@@ -306,7 +305,7 @@ class PerformerLivePage extends PureComponent<IProps, IStates> {
               </Modal>
             </Row>
           </div>
-        </Layout>
+        </>
       </AgoraProvider>
     );
   }

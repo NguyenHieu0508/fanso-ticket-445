@@ -2,21 +2,17 @@
 import PageTitle from '@components/common/page-title';
 import { authService } from '@services/index';
 import {
-  Button, Col, Form, Input, Layout, message, Row
+  Button, Col, Form, Input, message, Row
 } from 'antd';
 import Link from 'next/link';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IForgot } from 'src/interfaces';
+import { IForgot, IUIConfig } from 'src/interfaces';
 
 import style from './forgot-password.module.less';
 
 interface IProps {
-  auth: any;
-  ui: any;
-  forgot: Function;
-  forgotData: any;
-  query: any;
+  ui: IUIConfig;
 }
 
 interface IStates {
@@ -30,8 +26,6 @@ class Forgot extends PureComponent<IProps, IStates> {
   static layout = 'blank';
 
   _intervalCountdown: any;
-
-  recaptchaSuccess = false;
 
   state = {
     submiting: false,
@@ -50,7 +44,7 @@ class Forgot extends PureComponent<IProps, IStates> {
   }
 
   handleReset = async (data: IForgot) => {
-    await this.setState({ submiting: true });
+    this.setState({ submiting: true });
     try {
       await authService.resetPassword({
         ...data
@@ -87,86 +81,84 @@ class Forgot extends PureComponent<IProps, IStates> {
     return (
       <>
         <PageTitle title="Forgot Password" />
-        <Layout>
-          <div className="main-container">
-            <div className={style['login-box']}>
-              <Row>
-                <Col
-                  xs={24}
-                  sm={24}
-                  md={6}
-                  lg={12}
-                  className={`${style['login-content']} ${style.left} ${style.fixed}`}
-                  style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui?.loginPlaceholderImage})` } : null}
-                />
-                <Col
-                  xs={24}
-                  sm={24}
-                  md={18}
-                  lg={12}
-                  className={`${style['login-content']} ${style.right}`}
-                  style={{ paddingTop: '80px' }}
+        <div className="main-container">
+          <div className={style['login-box']}>
+            <Row>
+              <Col
+                xs={24}
+                sm={24}
+                md={6}
+                lg={12}
+                className={`${style['login-content']} ${style.left} ${style.fixed}`}
+                style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui?.loginPlaceholderImage})` } : null}
+              />
+              <Col
+                xs={24}
+                sm={24}
+                md={18}
+                lg={12}
+                className={`${style['login-content']} ${style.right}`}
+                style={{ paddingTop: '80px' }}
+              >
+                {ui.logo && <div className={style['login-logo']}><a href="/"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
+                <h3
+                  style={{
+                    fontSize: 30,
+                    textAlign: 'center'
+                  }}
                 >
-                  {ui.logo && <div className={style['login-logo']}><a href="/"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
-                  <h3
-                    style={{
-                      fontSize: 30,
-                      textAlign: 'center'
-                    }}
-                  >
-                    Reset password
-                  </h3>
-                  <div>
-                    <Form name="login-form" onFinish={this.handleReset.bind(this)}>
-                      <Form.Item
-                        hasFeedback
-                        name="email"
-                        validateTrigger={['onChange', 'onBlur']}
-                        rules={[
-                          {
-                            type: 'email',
-                            message: 'Invalid email format'
-                          },
-                          {
-                            required: true,
-                            message: 'Please enter your E-mail!'
-                          }
-                        ]}
+                  Reset password
+                </h3>
+                <div>
+                  <Form name="login-form" onFinish={this.handleReset.bind(this)}>
+                    <Form.Item
+                      hasFeedback
+                      name="email"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[
+                        {
+                          type: 'email',
+                          message: 'Invalid email format'
+                        },
+                        {
+                          required: true,
+                          message: 'Please enter your E-mail!'
+                        }
+                      ]}
+                    >
+                      <Input placeholder="Enter your email address" />
+                    </Form.Item>
+                    <Form.Item style={{ textAlign: 'center' }}>
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        className={style['login-form-button']}
+                        disabled={submiting || countTime < 60}
+                        loading={submiting || countTime < 60}
                       >
-                        <Input placeholder="Enter your email address" />
-                      </Form.Item>
-                      <Form.Item style={{ textAlign: 'center' }}>
-                        <Button
-                          type="primary"
-                          htmlType="submit"
-                          className={style['login-form-button']}
-                          disabled={submiting || countTime < 60}
-                          loading={submiting || countTime < 60}
-                        >
-                          {countTime < 60 ? 'Resend in' : 'Send'}
-                          {' '}
-                          {countTime < 60 && `${countTime}s`}
-                        </Button>
-                        <p>
-                          Have an account already?
-                          <Link href="/">
-                            Log in here.
-                          </Link>
-                        </p>
-                        <p>
-                          Don&apos;t have an account yet?
-                          <Link href="/auth/register">
-                            Sign up here.
-                          </Link>
-                        </p>
-                      </Form.Item>
-                    </Form>
-                  </div>
-                </Col>
-              </Row>
-            </div>
+                        {countTime < 60 ? 'Resend in' : 'Send'}
+                        {' '}
+                        {countTime < 60 && `${countTime}s`}
+                      </Button>
+                      <p>
+                        Have an account already?
+                        <Link href="/">
+                          Log in here.
+                        </Link>
+                      </p>
+                      <p>
+                        Don&apos;t have an account yet?
+                        <Link href="/auth/register">
+                          Sign up here.
+                        </Link>
+                      </p>
+                    </Form.Item>
+                  </Form>
+                </div>
+              </Col>
+            </Row>
           </div>
-        </Layout>
+        </div>
       </>
     );
   }

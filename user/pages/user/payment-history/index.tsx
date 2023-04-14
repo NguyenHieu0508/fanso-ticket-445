@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import PaymentTableList from '@components/payment/table-list';
 import { getResponseError } from '@lib/utils';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { paymentService } from 'src/services';
 
@@ -92,7 +92,7 @@ function PaymentHistoryPage() {
     }
   ];
   return (
-    <Layout>
+    <>
       <PageTitle title="Payment History" />
       <div className="main-container">
         <PageHeading title="Payment History" icon={<HistoryOutlined />} />
@@ -110,7 +110,7 @@ function PaymentHistoryPage() {
           rowKey="_id"
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

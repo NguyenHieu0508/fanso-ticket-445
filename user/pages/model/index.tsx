@@ -2,7 +2,7 @@ import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import PerformerGridCard from '@components/performer/grid-card';
 import {
-  Col, Layout, message,
+  Col, message,
   Pagination, Row, Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
@@ -42,23 +42,21 @@ function Performers(props: IProps) {
 
   useEffect(() => {
     getPerformers();
-  }, []);
+  }, [filter, offset]);
 
   const handleFilter = async (values: any) => {
-    await setOffset(0);
-    await setFilter({ ...filter, ...values });
-    getPerformers();
+    setOffset(0);
+    setFilter({ ...filter, ...values });
   };
 
   const pageChanged = async (page: number) => {
-    await setOffset(page - 1);
-    getPerformers();
+    setOffset(page - 1);
   };
 
   const { utils } = props;
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Models" />
       <div className="main-container">
         <PageHeading title="Models" icon={<ModelIcon />} />
@@ -90,7 +88,7 @@ function Performers(props: IProps) {
           />
         ) : null}
       </div>
-    </Layout>
+    </>
   );
 }
 

@@ -5,7 +5,7 @@ import UserAccountFormComponent from '@components/user/account-form';
 import { logout } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces/user';
@@ -17,9 +17,8 @@ interface IProps {
   updateUser: Function;
   updateCurrentUserAvatar: Function;
   updatePassword: Function;
-  updateSuccess: boolean;
-  logout: Function;
 }
+
 interface IState {
   emailSending: boolean;
   countTime: number;
@@ -102,7 +101,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
       authorization: authService.getToken()
     };
     return (
-      <Layout>
+      <>
         <PageTitle title="Edit Profile" />
         <div className="main-container user-account">
           <PageHeading title="Edit Profile" icon={<EditOutlined />} />
@@ -119,7 +118,7 @@ class UserAccountSettingPage extends PureComponent<IProps, IState> {
             onVerifyEmail={this.verifyEmail.bind(this)}
           />
         </div>
-      </Layout>
+      </>
     );
   }
 }

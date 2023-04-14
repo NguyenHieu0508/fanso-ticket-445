@@ -4,11 +4,10 @@ import '../auth/index.less';
 import PageTitle from '@components/common/page-title';
 import { settingService } from '@services/setting.service';
 import {
-  Button, Col, Form, Input, Layout, message, Row
+  Button, Col, Form, Input, message, Row
 } from 'antd';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
-// import { GoogleReCaptcha } from '@components/common';
 import { IUIConfig } from 'src/interfaces';
 
 const { TextArea } = Input;
@@ -25,8 +24,6 @@ class ContactPage extends PureComponent<IProps> {
   _intervalCountdown: any;
 
   formRef: any;
-
-  recaptchaSuccess = false;
 
   state = {
     submiting: false,
@@ -59,22 +56,9 @@ class ContactPage extends PureComponent<IProps> {
     this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
   };
 
-  handleVerifyCapcha(resp: any) {
-    if (resp?.data?.success) {
-      this.recaptchaSuccess = true;
-    } else {
-      this.recaptchaSuccess = false;
-    }
-  }
-
   async onFinish(values) {
-    // const { ui } = this.props;
-    // if (!this.recaptchaSuccess && ui.enableGoogleReCaptcha) {
-    //   message.error('Are you a robot?', 10);
-    //   return;
-    // }
     try {
-      await this.setState({ submiting: true });
+      this.setState({ submiting: true });
       await settingService.contact(values);
       message.success('Thank you for contact us, we will reply within 48hrs.');
       this.handleCountdown();
@@ -96,7 +80,7 @@ class ContactPage extends PureComponent<IProps> {
     const { ui } = this.props;
     const { submiting, countTime } = this.state;
     return (
-      <Layout>
+      <>
         <PageTitle title="Contact Us" />
         <div className="main-container">
           <div className="login-box">
@@ -183,7 +167,7 @@ class ContactPage extends PureComponent<IProps> {
             </Row>
           </div>
         </div>
-      </Layout>
+      </>
     );
   }
 }

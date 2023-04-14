@@ -3,7 +3,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
-  Col, Divider, Layout, Row
+  Col, Divider, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
@@ -38,7 +38,7 @@ function Login({
   siteName
 }: Props) {
   return (
-    <Layout>
+    <>
       <SeoMetaHead
         pageTitle={title || 'Login'}
         keywords={metaKeywords}
@@ -72,7 +72,7 @@ function Login({
           </Row>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 
@@ -82,20 +82,28 @@ Login.layout = 'blank';
 
 Login.getInitialProps = async (ctx) => {
   await handleLoggedInRedirect(ctx);
+  try {
+    const meta = await settingService.valueByKeys([
+      'homeTitle',
+      'homeMetaKeywords',
+      'homeMetaDescription',
+      'loginPlaceholderImage'
+    ]);
 
-  const meta = await settingService.valueByKeys([
-    'homeTitle',
-    'homeMetaKeywords',
-    'homeMetaDescription',
-    'loginPlaceholderImage'
-  ]);
-
-  return {
-    title: meta.homeTitle,
-    metaKeywords: meta.homeMetaKeywords,
-    metaDescription: meta.homeMetaDescription,
-    loginPlaceholderImage: meta.loginPlaceholderImage
-  };
+    return {
+      title: meta?.homeTitle,
+      metaKeywords: meta?.homeMetaKeywords,
+      metaDescription: meta?.homeMetaDescription,
+      loginPlaceholderImage: meta?.loginPlaceholderImage
+    };
+  } catch {
+    return {
+      title: '',
+      metaKeywords: '',
+      metaDescription: '',
+      loginPlaceholderImage: ''
+    };
+  }
 };
 
 export default Login;

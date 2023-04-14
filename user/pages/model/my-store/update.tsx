@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { FormProduct } from '@components/product/form-product';
 import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
-import { Layout, message, Spin } from 'antd';
+import { message, Spin } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
@@ -98,7 +98,7 @@ function ProductUpdate(props: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Edit Product" />
       <div className="main-container">
         <PageHeading title="Edit Product" icon={<ShopOutlined />} />
@@ -113,7 +113,7 @@ function ProductUpdate(props: IProps) {
         )}
         {fetching && <div className="text-center"><Spin /></div>}
       </div>
-    </Layout>
+    </>
   );
 }
 

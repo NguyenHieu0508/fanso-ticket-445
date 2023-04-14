@@ -1,6 +1,6 @@
 import { HomeOutlined, PhoneOutlined } from '@ant-design/icons';
 import PageTitle from '@components/common/page-title';
-import { Button, Layout, Result } from 'antd';
+import { Button, Result } from 'antd';
 import Router from 'next/router';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces';
@@ -13,7 +13,7 @@ function PaymentCancel(props: IProps) {
   const { user } = props;
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Payment fail" />
       <div className="main-container">
         <Result
@@ -32,7 +32,7 @@ function PaymentCancel(props: IProps) {
           ]}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

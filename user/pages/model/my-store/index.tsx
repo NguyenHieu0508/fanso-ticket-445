@@ -5,8 +5,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
 import { productService } from '@services/product.service';
 import {
-  Button, Col, Layout,
-  message, Row
+  Button, Col, message, Row
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -100,7 +99,7 @@ function Products() {
   ];
 
   return (
-    <Layout>
+    <>
       <PageTitle title="My Products" />
       <div className="main-container">
         <PageHeading title="My Products" icon={<ShopOutlined />} />
@@ -133,7 +132,7 @@ function Products() {
           />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

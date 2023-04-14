@@ -5,7 +5,7 @@ import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import { ShippingAddressForm } from '@components/product/shipping-address-form';
 import {
-  Button, Descriptions, Divider, Layout, message, Modal,
+  Button, Descriptions, Divider, message, Modal,
   Select, Spin, Tag
 } from 'antd';
 import Router from 'next/router';
@@ -35,8 +35,8 @@ function OrderDetailPage(props: IProps) {
     try {
       const { id } = props;
       setLoading(true);
-      const order = await orderService.findById(id);
-      setOrder(order?.data);
+      const resp = await orderService.findById(id);
+      setOrder(resp?.data);
       setLoading(false);
     } catch (e) {
       message.error('Can not find order!');
@@ -116,7 +116,7 @@ function OrderDetailPage(props: IProps) {
   const { countries } = props;
 
   return (
-    <Layout>
+    <>
       <PageTitle title={`#${order?.orderNumber || ''}`} />
       <div className="main-container">
         {!loading && order && (
@@ -256,7 +256,7 @@ function OrderDetailPage(props: IProps) {
           countries={countries}
         />
       </Modal>
-    </Layout>
+    </>
   );
 }
 
@@ -270,7 +270,7 @@ OrderDetailPage.getInitialProps = async (ctx) => {
     ]);
     return {
       id: query.id,
-      countries: countries.data
+      countries
     };
   } catch (e) {
     return { error: await e };

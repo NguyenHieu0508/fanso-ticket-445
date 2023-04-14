@@ -3,9 +3,7 @@ import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import { getResponseError } from '@lib/utils';
 import {
-  Alert,
-  Button,
-  Descriptions, Input, Layout, message, Select, Tag
+  Alert, Button, Descriptions, Input, message, Select, Tag
 } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
@@ -58,7 +56,7 @@ function OrderDetailPage(props: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title={order?.orderNumber} />
       <div className="main-container">
         {order && (
@@ -150,7 +148,7 @@ function OrderDetailPage(props: IProps) {
           </div>
         )}
       </div>
-    </Layout>
+    </>
   );
 }
 

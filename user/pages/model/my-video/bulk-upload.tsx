@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import VideoUploadList from '@components/file/video-upload-list';
 import { videoService } from '@services/video.service';
 import {
-  Button, Form, Layout, message, Upload
+  Button, Form, message, Upload
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
 import getConfig from 'next/config';
@@ -42,19 +42,14 @@ class BulkUploadVideo extends PureComponent<IProps> {
     fileList: []
   };
 
-  formRef: any;
+  formRef = createRef() as any;
 
   componentDidMount() {
-    if (!this.formRef) this.formRef = createRef();
-    const { user, settings } = this.props;
+    const { user } = this.props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }
-    // if (settings.paymentGateway === 'stripe' && !user?.stripeAccount?.payoutsEnabled) {
-    //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
-    //   Router.push('/model/banking');
-    // }
   }
 
   onUploading(file, resp: any) {
@@ -138,7 +133,7 @@ class BulkUploadVideo extends PureComponent<IProps> {
   render() {
     const { uploading, fileList } = this.state;
     return (
-      <Layout>
+      <>
         <PageTitle title="Upload Videos" />
         <div className="main-container">
           <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
@@ -181,7 +176,7 @@ class BulkUploadVideo extends PureComponent<IProps> {
             </Form.Item>
           </Form>
         </div>
-      </Layout>
+      </>
     );
   }
 }

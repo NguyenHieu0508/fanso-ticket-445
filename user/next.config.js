@@ -23,15 +23,15 @@ const nextConfig = {
     ],
     domains: ['localhost']
   },
-  rewrites() {
-    return [
-      {
-        // default landing page is login page
-        source: '/',
-        destination: '/auth/login'
-      }
-    ];
-  },
+  // rewrites() {
+  //   return [
+  //     {
+  //       // default landing page is login page
+  //       source: '/',
+  //       destination: '/auth/login'
+  //     }
+  //   ];
+  // },
   optimizeFonts: true,
   experimental: { scrollRestoration: true },
   poweredByHeader: false,

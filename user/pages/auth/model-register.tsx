@@ -3,7 +3,7 @@ import PageTitle from '@components/common/page-title';
 import { ImageUploadModel } from '@components/file';
 import { loginSocial, registerPerformer } from '@redux/auth/actions';
 import {
-  Button, Col, DatePicker, Divider, Form, Input, Layout, message, Row, Select
+  Button, Col, DatePicker, Divider, Form, Input, message, Row, Select
 } from 'antd';
 import moment from 'moment';
 import dynamic from 'next/dynamic';
@@ -11,7 +11,7 @@ import Link from 'next/link';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { ICountry, ISettings, IUIConfig } from 'src/interfaces';
+import { ICountry, IUIConfig } from 'src/interfaces';
 
 import style from './model-register.module.less';
 
@@ -21,11 +21,9 @@ const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-bu
 const { Option } = Select;
 
 interface IProps {
-  loginSocial: Function;
   registerPerformerData: any;
   registerPerformer: Function;
   ui: IUIConfig;
-  settings: ISettings;
   countries: ICountry[];
 }
 
@@ -53,7 +51,7 @@ class RegisterPerformer extends PureComponent<IProps> {
           <h4>{`Thank you for applying to be an ${ui?.siteName || 'Fanso'} creator!`}</h4>
           <p>
             {registerPerformerData?.data?.message
-            || 'Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
+              || 'Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
           </p>
         </div>,
         15
@@ -91,7 +89,7 @@ class RegisterPerformer extends PureComponent<IProps> {
     } = this.props;
     const { isLoading } = this.state;
     return (
-      <Layout>
+      <>
         <PageTitle title="Model Sign Up" />
         <div className="main-container">
           <div className={`${style['login-box']} ${style['register-box']}`}>
@@ -370,7 +368,7 @@ class RegisterPerformer extends PureComponent<IProps> {
             </Form>
           </div>
         </div>
-      </Layout>
+      </>
     );
   }
 }

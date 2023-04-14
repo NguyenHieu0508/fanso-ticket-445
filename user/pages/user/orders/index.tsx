@@ -6,7 +6,7 @@ import PageTitle from '@components/common/page-title';
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
 import { orderService } from '@services/index';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { IUser } from 'src/interfaces';
@@ -60,6 +60,7 @@ function UserOrderPage(props: IProps) {
     pager.current = pag.current;
     setPagination(pager);
     setSortBy(sorter.field || 'createdAt');
+    // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order
       ? sorter.order === 'descend'
         ? 'desc'
@@ -74,7 +75,7 @@ function UserOrderPage(props: IProps) {
 
   const { user } = props;
   return (
-    <Layout>
+    <>
       <PageTitle title="My Orders" />
       <div className="main-container">
         <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
@@ -90,7 +91,7 @@ function UserOrderPage(props: IProps) {
           onChange={handleTableChange}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

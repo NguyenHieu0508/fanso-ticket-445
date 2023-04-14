@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { FormUploadVideo } from '@components/video/form-upload';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
-import { Layout, message, Spin } from 'antd';
+import { message, Spin } from 'antd';
 import moment from 'moment';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
@@ -105,7 +105,7 @@ function VideoUpdate(props: IProps) {
 
   const { user } = props;
   return (
-    <Layout>
+    <>
       <PageTitle title="Edit Video" />
       <div className="main-container">
         <PageHeading title="Edit Video" icon={<VideoCameraOutlined />} />
@@ -121,7 +121,7 @@ function VideoUpdate(props: IProps) {
         )}
         {fetching && <div className="text-center"><Spin /></div>}
       </div>
-    </Layout>
+    </>
   );
 }
 

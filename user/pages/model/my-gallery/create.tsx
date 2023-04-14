@@ -44,7 +44,7 @@ function GalleryCreatePage(props: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title="New Gallery" />
       <div className="main-container">
         <PageHeading title="New Gallery" icon={<PictureOutlined />} />
@@ -53,7 +53,7 @@ function GalleryCreatePage(props: IProps) {
           onFinish={onFinish}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

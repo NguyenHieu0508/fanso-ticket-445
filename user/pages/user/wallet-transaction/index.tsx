@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
 import PaymentTableList from '@components/user/payment-token-history-table';
 import { getResponseError } from '@lib/utils';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { ITransaction } from 'src/interfaces';
 import { tokenTransctionService } from 'src/services';
@@ -98,7 +98,7 @@ function PurchasedItemHistoryPage() {
     }
   ];
   return (
-    <Layout>
+    <>
       <PageTitle title="Wallet Transactions" />
       <div className="main-container">
         <PageHeading title="Wallet Transactions" icon={<HistoryOutlined />} />
@@ -116,7 +116,7 @@ function PurchasedItemHistoryPage() {
           loading={loading}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

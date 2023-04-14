@@ -2,9 +2,8 @@ import { ReadOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import { IPostResponse } from '@interfaces/post';
 import { postService } from '@services/post.service';
-import { Layout } from 'antd';
 import Head from 'next/head';
-import Router from 'next/router';
+import Script from 'next/script';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
@@ -12,6 +11,13 @@ interface IProps {
   ui: any;
   post: IPostResponse;
 }
+
+declare global {
+  interface Window {
+    iframely: any;
+  }
+}
+
 class PostDetail extends PureComponent<IProps> {
   static authenticate = true;
 
@@ -23,10 +29,6 @@ class PostDetail extends PureComponent<IProps> {
       const post = await (await postService.findById(query.id)).data;
       return { post };
     } catch (e) {
-      if (process.browser) {
-        return Router.replace('/404');
-      }
-
       ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/404' });
       ctx.res.end && ctx.res.end();
       return {};
@@ -53,12 +55,12 @@ class PostDetail extends PureComponent<IProps> {
   render() {
     const { ui, post } = this.props;
     return (
-      <Layout>
+      <>
         <Head>
           <title>
             {`${ui?.siteName} | ${post?.title || ''}`}
           </title>
-          <script charSet="utf-8" src="//cdn.iframe.ly/embed.js?api_key=7c5c0f5ad6ebf92379ec3e" />
+          <Script src="//cdn.iframe.ly/embed.js?api_key=7c5c0f5ad6ebf92379ec3e" />
         </Head>
         <div className="main-container">
           <div className="page-container">
@@ -71,7 +73,7 @@ class PostDetail extends PureComponent<IProps> {
 
           </div>
         </div>
-      </Layout>
+      </>
     );
   }
 }

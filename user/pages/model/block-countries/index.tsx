@@ -45,7 +45,7 @@ function BlockCountries(props: IProps) {
   } = props;
 
   return (
-    <Layout>
+    <>
       <PageTitle title="Block Countries" />
       <div className="main-container user-account">
         <PageHeading title="Block Countries" icon={<StopOutlined />} />
@@ -56,7 +56,7 @@ function BlockCountries(props: IProps) {
           countries={countries}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

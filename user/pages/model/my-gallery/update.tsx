@@ -6,7 +6,7 @@ import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
 import { photoService } from '@services/index';
 import {
-  Layout, message, Spin
+  message, Spin
 } from 'antd';
 import getConfig from 'next/config';
 import Router from 'next/router';
@@ -197,7 +197,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
       gallery, submiting, loading, filesList, uploading
     } = this.state;
     return (
-      <Layout>
+      <>
         <PageTitle title="Update Gallery" />
         <div className="main-container">
           <Page>
@@ -216,7 +216,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
             {loading && <div className="text-center"><Spin /></div>}
           </Page>
         </div>
-      </Layout>
+      </>
     );
   }
 }

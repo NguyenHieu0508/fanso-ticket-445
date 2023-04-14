@@ -6,21 +6,20 @@ import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import ScrollListPerformers from '@components/performer/scroll-list';
-import ScrollListFeed from '@components/post/scroll-list';
+// import ScrollListFeed from '@components/post/scroll-list';
 import ScrollListProduct from '@components/product/scroll-list-item';
 import { ScrollListVideo } from '@components/video';
 import {
-  Layout, message, Tabs
+  message, Tabs
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
 import {
-  ICountry,
-  IFeed, IUser
+  ICountry, IUser
 } from 'src/interfaces';
 import {
-  feedService, galleryService, performerService, productService, utilsService,
+  feedService, galleryService, performerService, productService,
   videoService
 } from 'src/services';
 
@@ -183,21 +182,8 @@ function FavoriteVideoPage({ user, countries }: IProps) {
     loadData(key);
   };
 
-  const onDeleteFeed = async (feed: IFeed) => {
-    if (user._id !== feed.fromSourceId) return;
-    if (!window.confirm('All earnings related to this post will be refunded. Are you sure to remove it?')) return;
-    try {
-      await feedService.delete(feed._id);
-      feeds.filter((f) => f._id !== feed._id);
-      message.success('Post deleted successfully');
-    } catch (e) {
-      const error = await e;
-      message.error(error?.message || 'Something went wrong, please try again later');
-    }
-  };
-
   return (
-    <Layout>
+    <>
       <PageTitle title="Bookmarks" />
       <div className="main-container">
         <PageHeading title="Bookmarks" icon={<BookOutlined />} />
@@ -215,15 +201,15 @@ function FavoriteVideoPage({ user, countries }: IProps) {
                   {totalFeeds > 1 ? 'POSTS' : 'POST'}
                 </h4>
               </div>
-              <ScrollListFeed
+              {/* <ScrollListFeed
                 isGrid
-                items={feeds.map((f) => f.objectInfo)}
+                items={feeds.map((f) => f?.objectInfo)}
                 loading={loading}
                 canLoadMore={totalFeeds > feeds.length}
                 onDelete={onDeleteFeed.bind(this)}
                 loadMore={handlePageChange.bind(this, 'feeds')}
                 notFoundText="No bookmarked posts found"
-              />
+              /> */}
             </Tabs.TabPane>
             <Tabs.TabPane tab={<VideoCameraOutlined />} key="videos">
               <div className={style['heading-tab']}>
@@ -296,22 +282,14 @@ function FavoriteVideoPage({ user, countries }: IProps) {
           </Tabs>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 
 FavoriteVideoPage.authenticate = true;
 
-FavoriteVideoPage.getInitialProps = async () => {
-  const [countries] = await Promise.all([
-    utilsService.countriesList()
-  ]);
-  return {
-    countries: countries?.data || []
-  };
-};
-
 const mapState = (state: any) => ({
-  user: { ...state.user.current }
+  user: { ...state.user.current },
+  countries: state.utils.countries
 });
 export default connect(mapState)(FavoriteVideoPage);

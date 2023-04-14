@@ -4,7 +4,7 @@ import { clearCart } from '@redux/cart/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
-import { Button, Layout, Result } from 'antd';
+import { Button, Result } from 'antd';
 import Router from 'next/router';
 import { useEffect } from 'react';
 import { connect } from 'react-redux';
@@ -41,7 +41,7 @@ function PaymentSuccess(props: IProps) {
 
   const { user } = props;
   return (
-    <Layout>
+    <>
       <PageTitle title="Payment successful" />
       <div className="main-container">
         <Result
@@ -60,7 +60,7 @@ function PaymentSuccess(props: IProps) {
           ]}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

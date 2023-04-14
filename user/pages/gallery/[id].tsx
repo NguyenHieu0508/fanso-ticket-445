@@ -1,8 +1,6 @@
 import {
-  BookOutlined,
-  CalendarOutlined, EyeOutlined, PictureOutlined
+  BookOutlined, CalendarOutlined, EyeOutlined, PictureOutlined
 } from '@ant-design/icons';
-import Loader from '@components/common/base/loader';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
@@ -16,7 +14,7 @@ import {
   galleryService, photoService, reactionService, tokenTransctionService
 } from '@services/index';
 import {
-  Avatar, Button, Col, Layout, message, Modal, Row, Spin, Tabs, Tooltip
+  Avatar, Button, Col, message, Modal, Row, Spin, Tabs, Tooltip
 } from 'antd';
 import Error from 'next/error';
 import Link from 'next/link';
@@ -25,8 +23,7 @@ import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import {
-  IGallery, ISettings,
-  IUIConfig, IUser
+  IGallery, IUIConfig, IUser
 } from 'src/interfaces';
 
 import style from './gallery.module.less';
@@ -39,23 +36,35 @@ interface IProps {
   getRelatedGalleries: Function;
   updateBalance: Function;
   relatedGalleries: any;
-  settings: ISettings;
   setSubscription: Function;
 }
 
 function GalleryViewPage(props: IProps) {
+  const {
+    ui,
+    error,
+    gallery,
+    user,
+    relatedGalleries = {
+      requesting: false,
+      error: null,
+      success: false,
+      items: []
+    },
+    setSubscription: updateSubscription,
+    updateBalance: handleUpdateBalance,
+    getRelatedGalleries: getRelatedHandler
+  } = props;
   const [offset, setOffset] = useState(0);
   const [total, setTotal] = useState(0);
   const [fetching, setFetching] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [isBought, setIsBought] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [openPurchaseModal, setOpenPurchaseModal] = useState(false);
 
   const getPhotos = async () => {
-    const { gallery } = props;
     try {
       setFetching(true);
       const resp = await (await photoService.userSearch({
@@ -79,7 +88,6 @@ function GalleryViewPage(props: IProps) {
   };
 
   const handleUpdateState = () => {
-    const { gallery, getRelatedGalleries: getRelatedHandler } = props;
     setIsBought(gallery.isBought);
     setIsBookmarked(gallery.isBookMarked);
     setPhotos([]);
@@ -94,10 +102,9 @@ function GalleryViewPage(props: IProps) {
 
   useEffect(() => {
     handleUpdateState();
-  }, [props.gallery?._id]);
+  }, [gallery?._id]);
 
   const handleBookmark = async () => {
-    const { gallery } = props;
     try {
       setRequesting(true);
       if (!isBookmarked) {
@@ -118,8 +125,8 @@ function GalleryViewPage(props: IProps) {
         setRequesting(false);
       }
     } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occurred, please try again later');
+      const err = await e;
+      message.error(err.message || 'Error occurred, please try again later');
     } finally {
       setRequesting(false);
     }
@@ -131,7 +138,6 @@ function GalleryViewPage(props: IProps) {
   };
 
   const purchaseGallery = async () => {
-    const { gallery, user, updateBalance: handleUpdateBalance } = props;
     if (user?.balance < gallery.price) {
       message.error('You have an insufficient token balance. Please top up.');
       Router.push('/wallet');
@@ -146,26 +152,13 @@ function GalleryViewPage(props: IProps) {
       setOpenPurchaseModal(false);
       setRequesting(false);
     } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occurred, please try again later');
+      const err = await e;
+      message.error(err.message || 'Error occurred, please try again later');
     } finally {
       setRequesting(false);
     }
   };
 
-  const {
-    ui,
-    error,
-    gallery,
-    user,
-    relatedGalleries = {
-      requesting: false,
-      error: null,
-      success: false,
-      items: []
-    },
-    setSubscription: updateSubscription
-  } = props;
   if (error) {
     return <Error statusCode={error?.statusCode || 404} title={error?.message || 'Galley was not found'} />;
   }
@@ -173,7 +166,7 @@ function GalleryViewPage(props: IProps) {
   const canView = (gallery?.isSale && isBought) || (!gallery?.isSale && gallery?.isSubscribed);
   const thumbUrl = gallery?.coverPhoto?.url || ui?.logo;
   return (
-    <Layout>
+    <>
       <SeoMetaHead item={gallery} imageUrl={thumbUrl} />
       <div className="main-container">
         <PageHeading icon={<PictureOutlined />} title={gallery?.title || 'Gallery'} />
@@ -332,8 +325,7 @@ function GalleryViewPage(props: IProps) {
       >
         <PurchaseGalleryForm gallery={gallery} submitting={requesting} onFinish={purchaseGallery} />
       </Modal>
-      {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
-    </Layout>
+    </>
   );
 }
 

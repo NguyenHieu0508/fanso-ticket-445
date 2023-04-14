@@ -7,7 +7,6 @@ import {
 } from '@interfaces/index';
 import { feedService } from '@services/index';
 import {
-  Layout,
   message
 } from 'antd';
 import Error from 'next/error';
@@ -43,7 +42,7 @@ function PostDetails(props: IProps) {
   }
   const { performer } = feed;
   return (
-    <Layout>
+    <>
       <SeoMetaHead item={performer} />
       <div className="main-container">
         <div className="page-heading">
@@ -57,7 +56,7 @@ function PostDetails(props: IProps) {
           <FeedCard feed={feed} onDelete={onDelete} />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

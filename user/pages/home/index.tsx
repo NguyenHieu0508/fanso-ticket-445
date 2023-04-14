@@ -47,6 +47,7 @@ function HomePage(props: IProps) {
   const [totalFeeds, setTotalFeeds] = useState(0);
 
   const handleScroll = () => {
+    if (typeof window === 'undefined') return;
     const footer = document.getElementById('main-footer');
     if (isInViewport(footer)) {
       setShowFooter(false);
@@ -101,10 +102,10 @@ function HomePage(props: IProps) {
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/model/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               {streams?.length > 0 && (
               <div className={style['visit-history']}>
-                <div className={style['top-story']}>
-                  <a>Live Videos</a>
-                  <a href="/model"><small>View all</small></a>
-                </div>
+                <h2 className={style['top-story']}>
+                  <span>Live Videos</span>
+                  <Link href="/model"><small>View all</small></Link>
+                </h2>
                 <div className={style['story-list']}>
                   {streams.length > 0 && streams.map((s) => (
                     <StreamListItem stream={s} user={user} key={s._id} />
@@ -164,7 +165,5 @@ const mapStates = (state: any) => ({
   settings: { ...state.settings }
 });
 
-const mapDispatch = {
-
-};
+const mapDispatch = {};
 export default connect(mapStates, mapDispatch)(HomePage);

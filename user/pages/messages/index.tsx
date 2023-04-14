@@ -1,7 +1,6 @@
 import PageTitle from '@components/common/page-title';
 import Messenger from '@components/messages/Messenger';
 import { resetMessageState } from '@redux/message/actions';
-import { Layout } from 'antd';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 
@@ -29,18 +28,16 @@ class Messages extends PureComponent<IProps> {
     return (
       <>
         <PageTitle title="Messages" />
-        <Layout>
-          <div className="main-container">
-            <Messenger toSource={query.toSource} toId={query.toId} />
-          </div>
-        </Layout>
+        <div className="main-container">
+          <Messenger toSource={query.toSource} toId={query.toId} />
+        </div>
       </>
     );
   }
 }
 
 const mapStates = (state: any) => ({
-  ui: { ...state.ui }
+
 });
 
 const mapDispatch = { resetMessageState };

@@ -5,8 +5,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListGallery } from '@components/gallery/table-list';
 import { galleryService } from '@services/gallery.service';
 import {
-  Button, Col,
-  Layout, message, Row
+  Button, Col, message, Row
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -90,7 +89,7 @@ function GalleryListingPage() {
     }
   ];
   return (
-    <Layout>
+    <>
       <PageTitle title="My Galleries" />
       <div className="main-container">
         <PageHeading title="My Galleries" icon={<PictureOutlined />} />
@@ -121,7 +120,7 @@ function GalleryListingPage() {
           />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

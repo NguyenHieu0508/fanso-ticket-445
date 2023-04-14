@@ -6,54 +6,35 @@ import { UserTableListSubscription } from '@components/subscription/user-table-l
 import { getResponseError } from '@lib/utils';
 import { setSubscription } from '@redux/subscription/actions';
 import { subscriptionService } from '@services/index';
-import { Layout, message } from 'antd';
-import Head from 'next/head';
-import { PureComponent, useState } from 'react';
+import { message } from 'antd';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import {
-  ISubscription, IUIConfig, IUser
+  ISubscription, IUser
 } from 'src/interfaces';
 
 interface IProps {
   user: IUser;
-  ui: IUIConfig;
   setSubscription: Function;
 }
 
 function SubscriptionPage(props: IProps) {
   const [subscriptionList, setSubscriptionList] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [pagination, setPagination] = useState({
     pageSize: 10,
     current: 1,
     total: 0
   });
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
-
-  const handleFilter = async (data) => {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...data } });
-    this.handleTabChange({ ...data, current: 1 });
-  };
-
-  const handleTabChange = async (data) => {
-    const { pagination } = this.state;
-    await this.setState({
-      pagination: { ...pagination, current: data.current }
-    });
-    this.getData();
-  };
 
   const getData = async () => {
     try {
       setLoading(true);
       const resp = await subscriptionService.userSearch({
         ...filter,
-        sort,
-        sortBy,
+        sort: 'desc',
+        sortBy: 'updatedAt',
         limit: pagination.pageSize,
         offset: (pagination.current - 1) * pagination.pageSize
       });
@@ -68,6 +49,19 @@ function SubscriptionPage(props: IProps) {
     }
   };
 
+  const handleTabChange = async (data) => {
+    setPagination((p) => ({ ...p, current: data.current }));
+  };
+
+  const handleFilter = async (data) => {
+    setFilter((f) => ({ ...f, ...data }));
+    handleTabChange((d) => ({ ...d, current: 1 }));
+  };
+
+  useEffect(() => {
+    getData();
+  }, [pagination, filter]);
+
   const cancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel this subscription!')) return;
     try {
@@ -81,14 +75,14 @@ function SubscriptionPage(props: IProps) {
   };
 
   const activeSubscription = (subscription: ISubscription) => {
-    const { user, setSubscription: updateSubscription } = this.props;
+    const { user, setSubscription: updateSubscription } = props;
     const { performerInfo: performer } = subscription;
     if (user.isPerformer || !performer) return;
     updateSubscription({ showModal: true, performer, subscriptionType: subscription.subscriptionType });
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title="My Subscriptions" />
       <div className="main-container">
         <PageHeading title="My Subscriptions" icon={<HeartOutlined />} />
@@ -108,14 +102,12 @@ function SubscriptionPage(props: IProps) {
           />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 
 const mapState = (state: any) => ({
-  ui: { ...state.ui },
-  user: { ...state.user.current },
-  settings: { ...state.settings }
+  user: { ...state.user.current }
 });
 const mapDispatch = { setSubscription };
 export default connect(mapState, mapDispatch)(SubscriptionPage);

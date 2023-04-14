@@ -10,8 +10,7 @@ import {
   productService, reactionService, tokenTransctionService, utilsService
 } from '@services/index';
 import {
-  Avatar, Button, Image,
-  Layout, message, Modal, Spin, Tooltip
+  Avatar, Button, Image, message, Modal, Spin, Tooltip
 } from 'antd';
 import Error from 'next/error';
 import Link from 'next/link';
@@ -123,7 +122,7 @@ function ProductViewPage(props: IProps) {
   }
 
   return (
-    <Layout>
+    <>
       <SeoMetaHead item={product} />
       <div className="main-container">
         <PageHeading title={product.name || 'N/A'} icon={<ShopOutlined />} />
@@ -255,7 +254,7 @@ function ProductViewPage(props: IProps) {
           onFinish={purchaseProduct}
         />
       </Modal>
-    </Layout>
+    </>
   );
 }
 
@@ -274,7 +273,7 @@ ProductViewPage.getInitialProps = async (ctx) => {
     ]);
     return {
       product: product.data,
-      countries: countries.data
+      countries
     };
   } catch (e) {
     return { error: await e };

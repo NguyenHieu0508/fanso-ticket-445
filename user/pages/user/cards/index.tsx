@@ -5,17 +5,16 @@ import { PaymentCard, StripeCardForm } from '@components/payment';
 import { getResponseError } from '@lib/utils';
 import { paymentService } from '@services/index';
 import {
-  Layout, message, Spin
+  message, Spin
 } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import {
   IPaymentCard,
   ISettings,
-  IUIConfig,
-  IUser
+  IUIConfig
 } from 'src/interfaces';
 
 interface IProps {
@@ -64,7 +63,7 @@ function CardsPage({ ui, settings }: IProps) {
   useEffect(() => { getCards(); }, []);
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>
           {ui && ui.siteName}
@@ -102,7 +101,7 @@ function CardsPage({ ui, settings }: IProps) {
           )}
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

@@ -2,7 +2,7 @@
 import { loginSocial, registerFan } from '@redux/auth/actions';
 import {
   Button, Col, Divider,
-  Form, Input, Layout, Row
+  Form, Input, Row
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
@@ -27,7 +27,7 @@ function FanRegister(props: IProps) {
   } = props;
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>
           {ui && ui.siteName}
@@ -178,7 +178,7 @@ function FanRegister(props: IProps) {
           </Row>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

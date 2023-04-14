@@ -2,6 +2,7 @@ import {
   Button, Col, Form, InputNumber, Row, Switch
 } from 'antd';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 
 const layout = {
@@ -21,14 +22,13 @@ interface IProps {
   onFinish: Function;
   user: IPerformer;
   updating: boolean;
-  settings: ISettings;
 }
 
 export function PerformerSubscriptionForm({
-  onFinish, user, updating, settings
+  onFinish, user, updating
 }: IProps) {
   const [isFreeSubscription, setIsFreeSubscription] = useState(false);
-
+  const { paymentGateway } = useSelector((state: any) => state.settings) as ISettings;
   useEffect(() => {
     setIsFreeSubscription(!!user?.isFreeSubscription);
   }, []);
@@ -49,7 +49,7 @@ export function PerformerSubscriptionForm({
       <Row>
         <Col xl={12} md={12} xs={24}>
           <Form.Item name="isFreeSubscription" valuePropName="checked">
-            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => this.setState({ isFreeSubscription: val })} />
+            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => setIsFreeSubscription(val)} />
           </Form.Item>
           {isFreeSubscription && (
           <Form.Item
@@ -66,14 +66,14 @@ export function PerformerSubscriptionForm({
             label="Monthly Subscription Price"
             rules={[{ required: true }]}
           >
-            <InputNumber min={settings.paymentGateway === 'ccbill' ? 2.95 : 1} max={settings.paymentGateway === 'ccbill' ? 300 : 10000} />
+            <InputNumber min={paymentGateway === 'ccbill' ? 2.95 : 1} max={paymentGateway === 'ccbill' ? 300 : 10000} />
           </Form.Item>
           <Form.Item
             name="yearlyPrice"
             label="Yearly Subscription Price"
             rules={[{ required: true }]}
           >
-            <InputNumber min={settings.paymentGateway === 'ccbill' ? 2.95 : 1} max={settings.paymentGateway === 'ccbill' ? 300 : 10000} />
+            <InputNumber min={paymentGateway === 'ccbill' ? 2.95 : 1} max={paymentGateway === 'ccbill' ? 300 : 10000} />
           </Form.Item>
           <Form.Item
             key="publicChatPrice"

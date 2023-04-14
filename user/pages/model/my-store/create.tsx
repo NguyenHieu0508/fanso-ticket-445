@@ -4,7 +4,7 @@ import PageTitle from '@components/common/page-title';
 import { FormProduct } from '@components/product/form-product';
 import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
@@ -94,7 +94,7 @@ function CreateProduct(props: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <PageTitle title="New product" />
       <div className="main-container">
         <PageHeading title="New Product" icon={<ShopOutlined />} />
@@ -105,7 +105,7 @@ function CreateProduct(props: IProps) {
           uploadPercentage={uploadPercentage}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 

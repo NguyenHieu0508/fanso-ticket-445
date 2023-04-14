@@ -5,7 +5,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { PerformerTableListSubscription } from '@components/subscription/performer-table-list-subscription';
 import { getResponseError } from '@lib/utils';
 import { subscriptionService } from '@services/subscription.service';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { ISubscription } from 'src/interfaces';
 
@@ -97,7 +97,7 @@ function SubscriberPage() {
     }
   ];
   return (
-    <Layout>
+    <>
       <PageTitle title="My Subscribers" />
       <div className="main-container">
         <PageHeading title="My Subscribers" icon={<UserAddOutlined />} />
@@ -112,12 +112,12 @@ function SubscriberPage() {
             dataSource={subscriptionList}
             pagination={pagination}
             loading={loading}
-            onChange={this.handleTabChange.bind(this)}
+            onChange={handleTabChange}
             rowKey="_id"
           />
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
 

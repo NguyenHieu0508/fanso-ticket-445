@@ -3,12 +3,6 @@
 .input-f-desc {
   position: relative;
 
-  .feed-input {
-    &:focus {
-      background-color: @placeholder-input;
-    }
-  }
-
   .grp-emotions {
     z-index: 1;
     position: absolute;
@@ -16,7 +10,7 @@
     top: unset;
     right: 5px;
 
-    [class~='anticon'] {
+    :global .anticon {
       font-size: 22px;
       color: @theme-color;
     }
@@ -28,7 +22,7 @@
     bottom: 5px;
     right: 35px;
 
-    .anticon {
+   :global .anticon {
       font-size: 22px;
       color: @theme-color;
     }

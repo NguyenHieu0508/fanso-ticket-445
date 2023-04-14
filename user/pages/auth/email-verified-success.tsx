@@ -8,7 +8,7 @@ function EmailVerifiedSuccess() {
   return (
     <>
       <PageTitle title="Email Verification" />
-      <Layout>
+      <>
         <div className={style['email-verify-success']}>
           <p>
             Your email has been verified,
@@ -17,7 +17,7 @@ function EmailVerifiedSuccess() {
             </Link>
           </p>
         </div>
-      </Layout>
+      </>
     </>
   );
 }

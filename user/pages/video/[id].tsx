@@ -1,3 +1,4 @@
+/* eslint-disable no-prototype-builtins */
 import {
   BookOutlined, CalendarOutlined, CommentOutlined,
   EyeOutlined, HourglassOutlined, LikeOutlined, VideoCameraOutlined
@@ -14,7 +15,7 @@ import {
   reactionService, tokenTransctionService, videoService
 } from '@services/index';
 import {
-  Avatar, Button, Layout, message, Spin, Tabs, Tooltip
+  Avatar, Button, message, Spin, Tabs, Tooltip
 } from 'antd';
 import Error from 'next/error';
 import Link from 'next/link';
@@ -323,7 +324,7 @@ class VideoViewPage extends PureComponent<IProps> {
     };
 
     return (
-      <Layout>
+      <>
         <SeoMetaHead item={video} />
         <div className="main-container">
           <PageHeading icon={<VideoCameraOutlined />} title={video.title || 'Video'} />
@@ -608,7 +609,7 @@ class VideoViewPage extends PureComponent<IProps> {
             )}
           </div>
         </div>
-      </Layout>
+      </>
     );
   }
 }

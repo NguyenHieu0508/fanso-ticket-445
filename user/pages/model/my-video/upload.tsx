@@ -4,15 +4,14 @@ import PageTitle from '@components/common/page-title';
 import { FormUploadVideo } from '@components/video';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings } from 'src/interfaces';
+import { IPerformer } from 'src/interfaces';
 
 interface IProps {
   user: IPerformer;
-  settings: ISettings;
 }
 
 interface IFiles {
@@ -40,15 +39,11 @@ function UploadVideo(props: IProps) {
   };
 
   useEffect(() => {
-    const { user, settings } = props;
+    const { user } = props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }
-    // if (settings.paymentGateway === 'stripe' && !user?.stripeAccount?.payoutsEnabled) {
-    //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
-    //   Router.push('/model/banking');
-    // }
   }, []);
 
   const onUploading = (resp: any) => {
@@ -106,7 +101,7 @@ function UploadVideo(props: IProps) {
 
   const { user } = props;
   return (
-    <Layout>
+    <>
       <PageTitle title="Upload Video" />
       <div className="main-container">
         <PageHeading title="Upload Video" icon={<VideoCameraOutlined />} />
@@ -118,15 +113,14 @@ function UploadVideo(props: IProps) {
           uploadPercentage={uploadPercentage}
         />
       </div>
-    </Layout>
+    </>
   );
 }
 
 UploadVideo.authenticate = true;
-
 UploadVideo.onlyPerformer = true;
+
 const mapStates = (state: any) => ({
-  user: state.user.current,
-  settings: state.settings
+  user: state.user.current
 });
 export default connect(mapStates)(UploadVideo);
