@@ -168,7 +168,7 @@ function UserActionsGroup({
         </Button>
       </Popover>
 
-      <ModalTip performer={performer} open={openTipModal} />
+      <ModalTip performer={performer} open={openTipModal} onClose={() => setOpenTipModal(false)} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { tokenTransctionService } from '@services/token-transaction.service';
 import { userService } from '@services/user.service';
 import { Button, message, Modal } from 'antd';
 import { useRouter } from 'next/router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
 import { TipPerformerForm } from '../tip-form';
@@ -26,15 +26,16 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 type Props = {
   performer: IPerformer;
   open?: boolean;
+  onClose?: Function;
 } & PropsFromRedux;
 
 function ModalTip({
   performer,
   loggedIn,
   hdUpdateBalance,
-  open = true
+  open = true,
+  onClose = () => {}
 }: Props) {
-  const [show, setShow] = useState(open);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -61,22 +62,23 @@ function ModalTip({
       showError(e);
     } finally {
       setLoading(false);
-      setShow(false);
+      onClose();
     }
   };
 
-  if (!show) return null;
+  if (!open) return null;
   return (
     <Modal
       key="tip_performer"
       className={style['subscription-modal']}
       open
       centered
-      onOk={() => setShow(false)}
+      onOk={() => onClose()}
       footer={null}
       width={600}
       title={null}
-      onCancel={() => setShow(false)}
+      onCancel={() => onClose()}
+      destroyOnClose
     >
       <TipPerformerForm
         performer={performer}

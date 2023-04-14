@@ -1,4 +1,3 @@
-import ScrollListFeed from '@components/post/scroll-list';
 import SearchPostBar from '@components/post/search-bar';
 import { ScrollListVideo } from '@components/video';
 import { IPerformer } from '@interfaces/performer';

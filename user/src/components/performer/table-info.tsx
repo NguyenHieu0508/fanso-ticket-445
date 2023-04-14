@@ -46,6 +46,16 @@ export function PerformerInfo({
     return result;
   };
 
+  const renderCountry = () => {
+    if (!performer.country || !country?.flag) return 'BIOGRAPHY';
+
+    return <>
+      <img alt="flag" src={country.flag} width="25px" />
+        &nbsp;
+        {country.name}
+      </>;
+  };
+
   useEffect(() => {
     loadCountries();
   }, []);
@@ -54,13 +64,7 @@ export function PerformerInfo({
     <div className={style['per-info']}>
       <Collapse defaultActiveKey={['1']} bordered={false} accordion>
         <Collapse.Panel
-          header={performer?.country ? (
-            <>
-              <img alt="flag" src={country?.flag} width="25px" />
-              &nbsp;
-              {country.name}
-            </>
-          ) : 'BIOGRAPHY'}
+          header={renderCountry()}
           key="1"
         >
           <p

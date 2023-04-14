@@ -12,14 +12,16 @@ import { useRouter } from 'next/router';
 import { connect, ConnectedProps } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
-import { PerformerInfo } from '../table-info';
-import GalleryTab from './gallery-tab';
-import PostTab from './post-tab';
-import ProductTab from './product-tab';
 import style from './profile.module.less';
-import SubscribeButtons from './subscribe-buttons';
-import UserActionsGroup from './user-actions-group';
-import VideoTab from './video-tab';
+import { PerformerInfo } from '../table-info';
+
+
+const GalleryTab = dynamic(() => import('./gallery-tab'));
+const PostTab = dynamic(() => import('./post-tab'));
+const ProductTab = dynamic(() => import('./product-tab'));
+const SubscribeButtons = dynamic(() => import('./subscribe-buttons'));
+const UserActionsGroup = dynamic(() => import('./user-actions-group'));
+const VideoTab = dynamic(() => import('./video-tab'));
 
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
 
