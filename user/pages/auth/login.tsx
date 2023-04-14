@@ -60,8 +60,17 @@ function Login({
             </Col>
             <Col xs={24} sm={24} md={12} lg={12}>
               <div className={`${style['content-right']}`}>
-                <div className="text-center">
-                  <a href="/auth/login">{logo ? <img alt="logo" src={logo} height="80px" /> : siteName}</a>
+                <div className={style.logo}>
+                  <a href="/auth/login">
+                    {logo ? (
+                      <ImageWithFallback
+                        options={{
+                          alt: 'logo'
+                        }}
+                        src={logo}
+                      />
+                    ) : siteName}
+                  </a>
                 </div>
                 <p className="text-center">
                   <small>Sign up to make money and interact with your fans!</small>

@@ -1,106 +1,95 @@
 /* eslint-disable react/no-did-update-set-state */
 import PageTitle from '@components/common/page-title';
-import { authService } from '@services/index';
+import { authService, settingService } from '@services/index';
 import {
   Button, Col, Form, Input, message, Row
 } from 'antd';
 import Link from 'next/link';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IForgot, IUIConfig } from 'src/interfaces';
+import { useRef, useState } from 'react';
+import { IForgot } from 'src/interfaces';
 
+import { ImageWithFallback } from '@components/common';
+import { getResponseError } from '@lib/utils';
+import { useSelector } from 'react-redux';
 import style from './forgot-password.module.less';
 
 interface IProps {
-  ui: IUIConfig;
+  loginPlaceholderImage: string;
 }
 
-interface IStates {
-  submiting: boolean;
-  countTime: number;
-}
+function Forgot({ loginPlaceholderImage }: IProps) {
+  const { logo, siteName } = useSelector((state: any) => state.ui);
+  const [submiting, setSubmiting] = useState(false);
+  const [countTime, setCountTime] = useState(60);
+  const _intervalCountdown = useRef() as any;
 
-class Forgot extends PureComponent<IProps, IStates> {
-  static authenticate = false;
-
-  static layout = 'blank';
-
-  _intervalCountdown: any;
-
-  state = {
-    submiting: false,
-    countTime: 60
+  const handleCountdown = async () => {
+    if (countTime === 0) {
+      _intervalCountdown.current && clearInterval(_intervalCountdown.current);
+      setCountTime(60);
+      return;
+    }
+    setCountTime((c) => c - 1);
+    _intervalCountdown.current = setInterval(() => handleCountdown(), 1000);
   };
 
-  componentDidUpdate(prevProps: Readonly<IProps>, prevState: Readonly<IStates>) {
-    if (prevState.countTime === 0) {
-      this._intervalCountdown && clearInterval(this._intervalCountdown);
-      this.setState({ countTime: 60 });
-    }
-  }
-
-  componentWillUnmount() {
-    this._intervalCountdown && clearInterval(this._intervalCountdown);
-  }
-
-  handleReset = async (data: IForgot) => {
-    this.setState({ submiting: true });
+  const handleReset = async (data: IForgot) => {
     try {
+      setSubmiting(true);
       await authService.resetPassword({
         ...data
       });
       message.success('An email has been sent to you to reset your password');
-      this.handleCountdown();
+      handleCountdown();
     } catch (e) {
       const error = await e;
-      message.error(error?.message || 'Error occurred, please try again later');
+      message.error(getResponseError(error));
     } finally {
-      this.setState({ submiting: false });
+      setSubmiting(false);
     }
   };
 
-  handleCountdown = async () => {
-    const { countTime } = this.state;
-    if (countTime === 0) {
-      clearInterval(this._intervalCountdown);
-      this.setState({ countTime: 60 });
-      return;
-    }
-    this.setState({ countTime: countTime - 1 });
-    this._intervalCountdown = setInterval(this.coundown.bind(this), 1000);
-  };
-
-  coundown() {
-    const { countTime } = this.state;
-    this.setState({ countTime: countTime - 1 });
-  }
-
-  render() {
-    const { ui } = this.props;
-    const { submiting, countTime } = this.state;
-    return (
-      <>
-        <PageTitle title="Forgot Password" />
-        <div className="main-container">
-          <div className={style['login-box']}>
-            <Row>
-              <Col
-                xs={24}
-                sm={24}
-                md={6}
-                lg={12}
-                className={`${style['login-content']} ${style.left}`}
-                style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui?.loginPlaceholderImage})` } : null}
-              />
-              <Col
-                xs={24}
-                sm={24}
-                md={18}
-                lg={12}
-                className={`${style['login-content']} ${style.right}`}
-                style={{ paddingTop: '80px' }}
-              >
-                {ui.logo && <div className={style['login-logo']}><a href="/auth/login"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
+  return (
+    <>
+      <PageTitle title="Forgot Password" />
+      <div className="main-container">
+        <div className={style['login-box']}>
+          <Row>
+            <Col
+              xs={24}
+              sm={24}
+              md={6}
+              lg={12}
+            >
+              <div className={`${style['content-left']}`}>
+                <ImageWithFallback
+                  options={{
+                    alt: 'welcome-placeholder'
+                  }}
+                  src={loginPlaceholderImage || '/auth-img.png'}
+                  fallbackSrc="/auth-img.png"
+                />
+              </div>
+            </Col>
+            <Col
+              xs={24}
+              sm={24}
+              md={18}
+              lg={12}
+            >
+              <div className={style['content-right']}>
+                <div className={style.logo}>
+                  <a href="/auth/login">
+                    {logo ? (
+                      <ImageWithFallback
+                        options={{
+                          alt: 'logo'
+                        }}
+                        src={logo}
+                      />
+                    ) : siteName}
+                  </a>
+                </div>
                 <h3
                   style={{
                     fontSize: 30,
@@ -109,63 +98,78 @@ class Forgot extends PureComponent<IProps, IStates> {
                 >
                   Reset password
                 </h3>
-                <div>
-                  <Form name="login-form" onFinish={this.handleReset.bind(this)}>
-                    <Form.Item
-                      hasFeedback
-                      name="email"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[
-                        {
-                          type: 'email',
-                          message: 'Invalid email format'
-                        },
-                        {
-                          required: true,
-                          message: 'Please enter your E-mail!'
-                        }
-                      ]}
+                <Form name="forgot-form" onFinish={handleReset}>
+                  <Form.Item
+                    hasFeedback
+                    name="email"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+                        type: 'email',
+                        message: 'Invalid email format'
+                      },
+                      {
+                        required: true,
+                        message: 'Please enter your E-mail!'
+                      }
+                    ]}
+                  >
+                    <Input placeholder="Enter your email address" />
+                  </Form.Item>
+                  <Form.Item style={{ textAlign: 'center' }}>
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      className={style['form-button']}
+                      disabled={submiting || countTime < 60}
+                      loading={submiting || countTime < 60}
                     >
-                      <Input placeholder="Enter your email address" />
-                    </Form.Item>
-                    <Form.Item style={{ textAlign: 'center' }}>
-                      <Button
-                        type="primary"
-                        htmlType="submit"
-                        className={style['login-form-button']}
-                        disabled={submiting || countTime < 60}
-                        loading={submiting || countTime < 60}
-                      >
-                        {countTime < 60 ? 'Resend in' : 'Send'}
-                        {' '}
-                        {countTime < 60 && `${countTime}s`}
-                      </Button>
-                      <p>
-                        Have an account already?
-                        <Link href="/auth/login">
-                          Log in here.
-                        </Link>
-                      </p>
-                      <p>
-                        Don&apos;t have an account yet?
-                        <Link href="/auth/register">
-                          Sign up here.
-                        </Link>
-                      </p>
-                    </Form.Item>
-                  </Form>
-                </div>
-              </Col>
-            </Row>
-          </div>
+                      {countTime < 60 ? 'Resend in' : 'Send'}
+                      &nbsp;
+                      {countTime < 60 && `${countTime}s`}
+                    </Button>
+                    <p>
+                      Have an account already?
+                      &nbsp;
+                      <Link href="/auth/login">
+                        Log in here.
+                      </Link>
+                    </p>
+                    <p>
+                      Don&apos;t have an account yet?
+                      &nbsp;
+                      <Link href="/auth/register">
+                        Sign up here.
+                      </Link>
+                    </p>
+                  </Form.Item>
+                </Form>
+              </div>
+            </Col>
+          </Row>
         </div>
-      </>
-    );
-  }
+      </div>
+    </>
+  );
 }
 
-const mapStatetoProps = (state: any) => ({
-  ui: state.ui
-});
+Forgot.authenticate = false;
 
-export default connect(mapStatetoProps)(Forgot);
+Forgot.layout = 'blank';
+
+Forgot.getInitialProps = async () => {
+  try {
+    const meta = await settingService.valueByKeys([
+      'loginPlaceholderImage'
+    ]);
+    return {
+      loginPlaceholderImage: meta?.loginPlaceholderImage
+    };
+  } catch {
+    return {
+      loginPlaceholderImage: ''
+    };
+  }
+};
+
+export default Forgot;
