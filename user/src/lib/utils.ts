@@ -1,12 +1,11 @@
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import { message } from 'antd';
-import {
-  cloneDeep
-} from 'lodash';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 import * as pathToRegexp from 'path-to-regexp';
+
+const cloneDeep = require('lodash/cloneDeep');
 
 /**
  * Convert an array to a tree-structured array.
@@ -159,8 +158,14 @@ export async function handleLoggedInRedirect(ctx) {
     }
   } catch {
     if (typeof window === 'undefined') {
-      ctx.res.clearCookie && ctx.res.clearCookie('token');
-      ctx.res.clearCookie && ctx.res.clearCookie('role');
+      // fix for production build
+      ctx.res.setHeader && ctx.res.setHeader(
+        'Set-Cookie', ['token=deleted; Max-Age=0']
+      );
+      ctx.res.setHeader && ctx.res.setHeader(
+        'Set-Cookie', ['role=deleted; Max-Age=0']
+      );
+      ctx.res.end && ctx.res.end();
     }
   }
 }

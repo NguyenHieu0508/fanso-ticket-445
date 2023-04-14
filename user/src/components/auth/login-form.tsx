@@ -1,10 +1,8 @@
-import { login, loginSocial, loginSuccess } from '@redux/auth/actions';
-import { updateCurrentUser } from '@redux/user/actions';
+import { login } from '@redux/auth/actions';
 import {
   Button, Divider, Form, Input
 } from 'antd';
 import Link from 'next/link';
-import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
 import style from './login-form.module.less';
@@ -30,8 +28,6 @@ function LoginForm({
   siteName,
   handleLogin
 }: PropsFromRedux) {
-  const [loading, setLoading] = useState(false);
-
   return (
     <div className={style['login-form']}>
       <Form
@@ -43,16 +39,16 @@ function LoginForm({
         <Form.Item
           name="username"
           validateTrigger={['onChange', 'onBlur']}
-          rules={[{ required: true, message: 'Email or Username is missing' }]}
+          rules={[{ required: true, message: 'Email/Username is missing' }]}
         >
-          <Input className={style['login-input']} disabled={loginAuth.requesting || loading} placeholder="Email or Username" />
+          <Input className={style['login-input']} disabled={loginAuth.requesting} placeholder="Email or Username" />
         </Form.Item>
         <Form.Item
           name="password"
           validateTrigger={['onChange', 'onBlur']}
           rules={[{ required: true, message: 'Please enter your password!' }]}
         >
-          <Input.Password className={style['login-input']} disabled={loginAuth.requesting || loading} placeholder="Password" />
+          <Input.Password className={style['login-input']} disabled={loginAuth.requesting} placeholder="Password" />
         </Form.Item>
         <p style={{ padding: '0 20px' }}>
           <Link
@@ -64,14 +60,13 @@ function LoginForm({
             Forgot password?
           </Link>
         </p>
-        {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
         <Form.Item style={{ textAlign: 'center' }}>
           <Button
-            disabled={loginAuth.requesting || loading}
-            loading={loginAuth.requesting || loading}
+            disabled={loginAuth.requesting}
+            loading={loginAuth.requesting}
             type="primary"
             htmlType="submit"
-            className={style['login-form-button']}
+            className={style['form-button']}
           >
             LOG IN
           </Button>

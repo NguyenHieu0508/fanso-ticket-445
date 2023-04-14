@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
+import style from './footer.module.less';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,
@@ -12,18 +13,19 @@ const mapStates = (state: any) => ({
 
 const connector = connect(mapStates);
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
+export type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type IProps = {
   customId?: string;
 } & PropsFromRedux;
+
 function Footer({
-  customId = null,
+  customId = '',
   siteName,
   currentUser = null,
   menus = []
 }: IProps) {
-  const [content, setContent] = useState(null);
+  const [content, setContent] = useState('');
 
   const router = useRouter();
   const footerMenus = menus?.filter((m) => m.section === 'footer').map((m) => {
@@ -95,13 +97,13 @@ function Footer({
   }, []);
 
   return (
-    <div className="main-footer" id={customId || 'main-footer'}>
+    <div className={style['main-footer']} id={customId || 'main-footer'}>
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}
-        {content ? <div className="footer-content" dangerouslySetInnerHTML={{ __html: content }} />
+        {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} />
           : (
-            <div className="copyright-text">
+            <div className={style['copyright-text']}>
               <span>
                 <Link href="/home">
                   {siteName || 'Home'}
@@ -114,5 +116,9 @@ function Footer({
     </div>
   );
 }
+
+Footer.defaultProps = {
+  customId: ''
+};
 
 export default connector(Footer);

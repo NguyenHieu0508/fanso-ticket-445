@@ -8,10 +8,10 @@ import {
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
 
-import style from './auth.module.less';
+import { ImageWithFallback } from '@components/common';
+import style from './login.module.less';
 
-const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
-const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -48,23 +48,25 @@ function Login({
         <div className={style['login-box']}>
           <Row>
             <Col xs={24} sm={24} md={12} lg={12}>
-              <div
-                className={`${style['login-content']} ${style.left}`}
-                style={loginPlaceholderImage ? { backgroundImage: `url(${loginPlaceholderImage})` } : null}
-              />
+              <div className={`${style['content-left']}`}>
+                <ImageWithFallback
+                  options={{
+                    alt: 'welcome-placeholder'
+                  }}
+                  src={loginPlaceholderImage || '/auth-img.png'}
+                  fallbackSrc="/auth-img.png"
+                />
+              </div>
             </Col>
             <Col xs={24} sm={24} md={12} lg={12}>
-              <div className={`${style['login-content']} ${style.right}`}>
-                <div className={style['login-logo']}>
-                  <a href="/">{logo ? <img alt="logo" src={logo} height="80px" /> : siteName}</a>
+              <div className={`${style['content-right']}`}>
+                <div className="text-center">
+                  <a href="/auth/login">{logo ? <img alt="logo" src={logo} height="80px" /> : siteName}</a>
                 </div>
                 <p className="text-center">
                   <small>Sign up to make money and interact with your fans!</small>
                 </p>
-                <div className={style['social-login']}>
-                  <TwitterLoginButton />
-                  <GoogleLoginButton />
-                </div>
+                <SocialLoginGroup />
                 <Divider>Or</Divider>
                 <LoginForm />
               </div>

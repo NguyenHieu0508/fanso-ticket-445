@@ -43,7 +43,7 @@ export const AgoraProvider: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    if (!process.browser) return;
+    if (!typeof window !== 'undefined') return;
 
     Router.events.on('routeChangeStart', onbeforeunload);
     window.addEventListener('beforeunload', onbeforeunload);

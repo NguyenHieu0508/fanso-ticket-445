@@ -10,10 +10,9 @@ import Link from 'next/link';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
 
-import style from './index.less';
+import style from './fan-register.module.less';
 
-const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
-const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
 
 interface IProps {
   ui: IUIConfig;
@@ -53,14 +52,11 @@ function FanRegister(props: IProps) {
             </Col>
             <Col xs={24} sm={24} md={18} lg={12}>
               <div className="login-content right">
-                <div className="title">Fan Sign Up</div>
+                <div className={style.title}>Fan Sign Up</div>
                 <p className="text-center">
                   <small>Sign up to interact with your idols!</small>
                 </p>
-                <div className={style['social-login']}>
-                  <TwitterLoginButton />
-                  <GoogleLoginButton />
-                </div>
+                <SocialLoginGroup />
                 <Divider>Or</Divider>
                 <div className="login-form">
                   <Form
@@ -160,7 +156,7 @@ function FanRegister(props: IProps) {
                       </p>
                       <p>
                         Have an account already?
-                        <Link href="/">
+                        <Link href="/auth/login">
                           Log in here.
                         </Link>
                       </p>

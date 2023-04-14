@@ -1,6 +1,5 @@
 import { blockService } from '@services/index';
-import { PureComponent } from 'react';
-
+import { useEffect, useState } from 'react';
 import BlankLayout from './blank-layout';
 import GEOLayout from './geoBlocked-layout';
 import MaintenaceLayout from './maintenance-layout';
@@ -21,36 +20,30 @@ const LayoutMap = {
   blank: BlankLayout
 };
 
-export default class BaseLayout extends PureComponent<DefaultProps> {
-  state = {
-    geoBlocked: false
-  };
+export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
+  const [geoBlocked, setGeoBlocked] = useState(false);
 
-  componentDidMount() {
-    process.env.NODE_ENV === 'production' && document.addEventListener('contextmenu', (event) => event.preventDefault());
-    this.clientCheckBlockByIp();
-  }
-
-  componentWillUnmount() {
-    process.env.NODE_ENV === 'production' && document.removeEventListener('contextmenu', (event) => event.preventDefault());
-  }
-
-  async clientCheckBlockByIp() {
-    const checkBlock = await blockService.checkCountryBlock();
-    if (checkBlock?.data?.blocked) {
-      this.setState({ geoBlocked: true });
+  const clientCheckBlockByIp = async () => {
+    try {
+      const checkBlock = await blockService.checkCountryBlock();
+      if (checkBlock?.data?.blocked) {
+        setGeoBlocked(true);
+      }
+    } catch (e) {
+      console.log(e);
     }
-  }
+  };
+  useEffect(() => {
+    process.env.NODE_ENV === 'production' && document.addEventListener('contextmenu', (event) => event.preventDefault());
+    clientCheckBlockByIp();
+    return () => {
+      process.env.NODE_ENV === 'production' && document.removeEventListener('contextmenu', (event) => event.preventDefault());
+    };
+  }, []);
 
-  render() {
-    const {
-      children, layout, maintenance = false
-    } = this.props;
-    const { geoBlocked } = this.state;
-    // eslint-disable-next-line no-nested-ternary
-    const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
-    return (
-      <Container>{children}</Container>
-    );
-  }
+  // eslint-disable-next-line no-nested-ternary
+  const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
+  return (
+    <Container>{children}</Container>
+  );
 }

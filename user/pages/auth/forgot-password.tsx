@@ -89,7 +89,7 @@ class Forgot extends PureComponent<IProps, IStates> {
                 sm={24}
                 md={6}
                 lg={12}
-                className={`${style['login-content']} ${style.left} ${style.fixed}`}
+                className={`${style['login-content']} ${style.left}`}
                 style={ui.loginPlaceholderImage ? { backgroundImage: `url(${ui?.loginPlaceholderImage})` } : null}
               />
               <Col
@@ -100,7 +100,7 @@ class Forgot extends PureComponent<IProps, IStates> {
                 className={`${style['login-content']} ${style.right}`}
                 style={{ paddingTop: '80px' }}
               >
-                {ui.logo && <div className={style['login-logo']}><a href="/"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
+                {ui.logo && <div className={style['login-logo']}><a href="/auth/login"><img alt="logo" src={ui.logo} height="80px" /></a></div>}
                 <h3
                   style={{
                     fontSize: 30,
@@ -142,7 +142,7 @@ class Forgot extends PureComponent<IProps, IStates> {
                       </Button>
                       <p>
                         Have an account already?
-                        <Link href="/">
+                        <Link href="/auth/login">
                           Log in here.
                         </Link>
                       </p>

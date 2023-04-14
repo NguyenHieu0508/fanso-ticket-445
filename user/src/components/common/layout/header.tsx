@@ -17,7 +17,6 @@ import Link from 'next/link';
 import Router, { Router as RouterEvent, withRouter } from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { Socket } from 'socket.io-client';
 import {
   HomeIcon, LiveIcon, MessageIcon, ModelIcon, PlusIcon, TickIcon, UserIcon, WalletSvg
 } from 'src/icons';

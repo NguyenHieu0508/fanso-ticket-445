@@ -14,7 +14,7 @@ const uiReducers = [
   {
     on: updateUIValue,
     reducer(state: any, data: any) {
-      if (process.browser) {
+      if (typeof window !== 'undefined') {
         Object.keys(data.payload).forEach(
           (key) => localStorage && localStorage.setItem(key, data.payload[key])
         );
@@ -29,7 +29,7 @@ const uiReducers = [
     on: loadUIValue,
     reducer(state: any) {
       const newVal = {};
-      if (process.browser) {
+      if (typeof window !== 'undefined') {
         Object.keys(initialState).forEach((key) => {
           const val = localStorage.getItem(key);
           if (val) {

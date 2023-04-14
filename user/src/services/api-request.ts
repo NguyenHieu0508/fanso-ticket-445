@@ -1,8 +1,8 @@
-import { isUrl } from '@lib/string';
 import fetch from 'isomorphic-unfetch';
-import cookie from 'js-cookie';
-import getConfig from 'next/config';
 import Router from 'next/router';
+import cookie from 'js-cookie';
+import { isUrl } from '@lib/string';
+import getConfig from 'next/config';
 
 export interface IResponse<T> {
   status: number;
@@ -47,7 +47,7 @@ export abstract class APIRequest {
     }
 
     if (response.status === 401) {
-      if (process.browser) {
+      if (typeof window !== 'undefined') {
         Router.push('/login');
       }
 
@@ -79,10 +79,10 @@ export abstract class APIRequest {
       'Content-Type': 'application/json',
       // TODO - check me
       Authorization: APIRequest.token || cookie.get(TOKEN) || null,
-      ...headers || {}
+      ...(headers || {})
     };
-    const endpoint = this.getBaseApiEndpoint();
-    return fetch(isUrl(url) ? url : new URL(url, endpoint).href, {
+    const baseApiEndpoint = this.getBaseApiEndpoint();
+    return fetch(isUrl(url) ? url : `${baseApiEndpoint}${url}`, {
       method: verb,
       headers: updatedHeader,
       body: body ? JSON.stringify(body) : null
@@ -105,7 +105,7 @@ export abstract class APIRequest {
         return `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`;
       })
       .join('&');
-    return `${baseUrl}?${queryString}`;
+    return `${baseUrl}?${encodeURI(queryString)}`;
   }
 
   get(url: string, headers?: { [key: string]: string }) {
@@ -139,8 +139,8 @@ export abstract class APIRequest {
       method: 'POST'
     }
   ) {
-    const endpoint = this.getBaseApiEndpoint();
-    const uploadUrl = isUrl(url) ? url : new URL(url, endpoint).href;
+    const baseApiEndpoint = this.getBaseApiEndpoint();
+    const uploadUrl = isUrl(url) ? url : `${baseApiEndpoint}${url}`;
     return new Promise((resolve, reject) => {
       const req = new XMLHttpRequest();
 

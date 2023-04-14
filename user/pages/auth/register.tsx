@@ -3,12 +3,13 @@ import { handleLoggedInRedirect } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
-import { Col, Row } from 'antd';
+import { Button, Col, Row } from 'antd';
 import Link from 'next/link';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
-import style from './auth.module.less';
+import { ImageWithFallback } from '@components/common';
+import style from './register.module.less';
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -39,10 +40,10 @@ function Register({
   };
 
   return (
-    <div className="container">
+    <>
       <PageTitle title="Register" />
       <div className="main-container">
-        <div className={style['login-box']}>
+        <div className={style['welcome-box']}>
           <Row>
             <Col
               xs={24}
@@ -50,10 +51,15 @@ function Register({
               md={8}
               lg={12}
             >
-              <div
-                className={`${style['login-content']} ${style.left} ${style.fixed}`}
-                style={loginPlaceholderImage ? { backgroundImage: `url(${loginPlaceholderImage})` } : null}
-              />
+              <div className={`${style['content-left']}`}>
+                <ImageWithFallback
+                  options={{
+                    alt: 'welcome-placeholder'
+                  }}
+                  src={loginPlaceholderImage || '/auth-img.png'}
+                  fallbackSrc="/auth-img.png"
+                />
+              </div>
             </Col>
             <Col
               xs={24}
@@ -61,25 +67,22 @@ function Register({
               md={16}
               lg={12}
             >
-              <div className={`${style['login-content']} ${style.right} ${style.custom}`}>
+              <div className={`${style['content-right']}`}>
                 <div className={style['switch-btn']}>
-                  <button
-                    type="button"
-                    className={loginAs === 'user' ? style.active : ''}
+                  <Button
+                    type={loginAs === 'user' ? 'primary' : 'default'}
                     onClick={() => handleSwitch('user')}
-                    style={{ marginRight: '20px' }}
                   >
                     Fan Signup
-                  </button>
-                  <button
-                    type="button"
-                    className={loginAs === 'performer' ? style.active : ''}
+                  </Button>
+                  <Button
+                    type={loginAs === 'performer' ? 'primary' : 'default'}
                     onClick={() => handleSwitch('performer')}
                   >
                     Model Signup
-                  </button>
+                  </Button>
                 </div>
-                <div className={style['welcome-box']}>
+                <div className={style['welcome-content']}>
                   <h3>
                     {loginAs === 'user' ? 'Fan' : 'Model'}
                     {' '}
@@ -104,8 +107,8 @@ function Register({
                             <li>(Deduct 5% when gained from affiliates)</li>
                           </ul>
                         )}
-                      <Link href="/auth/model-register" className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
-                        MODEL SIGN UP
+                      <Link href="/auth/model-register">
+                        <Button type="primary">MODEL SIGN UP</Button>
                       </Link>
                     </div>
                   ) : (
@@ -122,15 +125,16 @@ function Register({
                           <li>Favorite your video for future viewing</li>
                         </ul>
                       )}
-                      <Link href="/auth/fan-register" className={`${style['signUp-btn']} btn-primary ant-btn ant-btn-primary ant-btn-lg`}>
-                        FAN SIGN UP
+                      <Link href="/auth/fan-register">
+                        <Button type="primary">FAN SIGN UP</Button>
                       </Link>
                     </div>
                   )}
                 </div>
                 <p className="text-center">
                   Have an account already?
-                  <Link href="/">
+                  {' '}
+                  <Link href="/auth/login">
                     Log in here.
                   </Link>
                 </p>
@@ -139,26 +143,34 @@ function Register({
           </Row>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
 Register.layout = 'blank';
 Register.authenticate = false;
-Register.getServerSideProps = async (ctx) => {
+
+Register.getInitialProps = async (ctx) => {
   await handleLoggedInRedirect(ctx);
+  try {
+    const meta = await settingService.valueByKeys([
+      'loginPlaceholderImage',
+      'modelBenefit',
+      'userBenefit'
+    ]);
 
-  const meta = await settingService.valueByKeys([
-    'loginPlaceholderImage',
-    'modelBenefit',
-    'userBenefit'
-  ]);
-
-  return {
-    userBenefit: meta.userBenefit,
-    modelBenefit: meta.modelBenefit,
-    loginPlaceholderImage: meta.loginPlaceholderImage
-  };
+    return {
+      userBenefit: meta?.userBenefit,
+      modelBenefit: meta?.modelBenefit,
+      loginPlaceholderImage: meta?.loginPlaceholderImage
+    };
+  } catch {
+    return {
+      userBenefit: '',
+      modelBenefit: '',
+      loginPlaceholderImage: ''
+    };
+  }
 };
 
 export default connector(Register);

@@ -3,7 +3,8 @@ import PageTitle from '@components/common/page-title';
 import { ImageUploadModel } from '@components/file';
 import { loginSocial, registerPerformer } from '@redux/auth/actions';
 import {
-  Button, Col, DatePicker, Divider, Form, Input, message, Row, Select
+  Button, Col, DatePicker, Divider, Form, Input, message, Row, Select,
+  Skeleton
 } from 'antd';
 import moment from 'moment';
 import dynamic from 'next/dynamic';
@@ -15,8 +16,10 @@ import { ICountry, IUIConfig } from 'src/interfaces';
 
 import style from './model-register.module.less';
 
-const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
-const GoogleLoginButton = dynamic(() => import('@components/auth/google-login-button'), { ssr: false });
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
+  ssr: false,
+  loading: () => <Skeleton.Node />
+});
 
 const { Option } = Select;
 
@@ -92,17 +95,12 @@ class RegisterPerformer extends PureComponent<IProps> {
       <>
         <PageTitle title="Model Sign Up" />
         <div className="main-container">
-          <div className={`${style['login-box']} ${style['register-box']}`}>
-            <div className="text-center">
-              <span className={style.title}>Model Sign Up</span>
-            </div>
+          <div className={`${style['register-box']}`}>
+            <h2 className={style.title}>Model Sign Up</h2>
             <p className="text-center">
               <small>Sign up to make money and interact with your fans!</small>
             </p>
-            <div className={style['social-login']}>
-              <TwitterLoginButton />
-              <GoogleLoginButton />
-            </div>
+            <SocialLoginGroup />
             <Divider>Or</Divider>
             <Form
               name="member_register"
@@ -333,7 +331,7 @@ class RegisterPerformer extends PureComponent<IProps> {
                   htmlType="submit"
                   disabled={registerPerformerData.requesting || isLoading}
                   loading={registerPerformerData.requesting || isLoading}
-                  className={style['login-form-button']}
+                  className={style['form-button']}
                   style={{ maxWidth: 300 }}
                 >
                   CREATE YOUR ACCOUNT
@@ -354,7 +352,7 @@ class RegisterPerformer extends PureComponent<IProps> {
                 </p>
                 <p>
                   Have an account already?
-                  <Link href="/">
+                  <Link href="/auth/login">
                     Log in here.
                   </Link>
                 </p>

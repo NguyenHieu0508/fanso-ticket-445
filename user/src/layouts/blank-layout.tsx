@@ -1,15 +1,14 @@
-import './primary-layout.module.less';
-
 import { loadUIValue } from '@redux/ui/actions';
-import { BackTop, Layout } from 'antd';
+import { FloatButton, Layout } from 'antd';
 import dynamic from 'next/dynamic';
 import { Router } from 'next/router';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces/ui-config';
+import style from './primary-layout.module.less';
 
-const Footer = dynamic(() => import('@components/common/layout/footer'));
-const Loader = dynamic(() => import('@components/common/base/loader'));
+const Footer = dynamic(() => import('@components/common/layout/footer'), { ssr: false });
+const Loader = dynamic(() => import('@components/common/base/loader'), { ssr: false });
 
 interface DefaultProps {
   children: any;
@@ -24,8 +23,8 @@ class BlankLayout extends PureComponent<DefaultProps> {
 
   componentDidMount() {
     const { loadUIValue: handleLoadUI } = this.props;
-    process.browser && handleLoadUI();
-    process.browser && this.handleStateChange();
+    handleLoadUI();
+    this.handleStateChange();
   }
 
   handleStateChange() {
@@ -47,10 +46,10 @@ class BlankLayout extends PureComponent<DefaultProps> {
     return (
       <Layout>
         <div className={ui?.theme === 'dark' ? 'container dark' : 'container'} id="primaryLayout">
-          <Layout className="content" style={{ position: 'relative' }}>
+          <Layout className="content">
             {routerChange && <Loader />}
             {children}
-            <BackTop className="backTop" />
+            <FloatButton.BackTop className={style.backTop} />
             <Footer />
           </Layout>
         </div>

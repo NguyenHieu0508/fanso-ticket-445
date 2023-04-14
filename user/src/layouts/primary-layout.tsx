@@ -1,20 +1,19 @@
-import './primary-layout.module.less';
-
 import { ISettings } from '@interfaces/setting';
 import { loadUIValue } from '@redux/ui/actions';
 import {
   Elements
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { BackTop, Layout } from 'antd';
+import { FloatButton, Layout } from 'antd';
 import dynamic from 'next/dynamic';
 import { Router } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import { connect } from 'react-redux';
+import style from './primary-layout.module.less';
 
-const Header = dynamic(() => import('@components/common/layout/header'));
-const Footer = dynamic(() => import('@components/common/layout/footer'));
-const Loader = dynamic(() => import('@components/common/base/loader'));
+const Header = dynamic(() => import('@components/common/layout/header'), { ssr: false });
+const Footer = dynamic(() => import('@components/common/layout/footer'), { ssr: false });
+const Loader = dynamic(() => import('@components/common/base/loader'), { ssr: false });
 
 interface DefaultProps {
   loadUIValue: Function;
@@ -37,7 +36,7 @@ function PrimaryLayout({
     };
   }, []);
 
-  const stripe = useMemo(() => loadStripe(settings.stripePublishableKey), []);
+  const stripe = useMemo(() => loadStripe(settings?.stripePublishableKey || ''), []);
 
   return (
     <Elements stripe={stripe}>
@@ -53,7 +52,7 @@ function PrimaryLayout({
             {routerChange && <Loader />}
             {children}
           </Layout.Content>
-          <BackTop className="backTop" />
+          <FloatButton.BackTop className={style.backTop} />
           <Footer />
         </div>
       </Layout>
