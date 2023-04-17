@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { connect } from 'react-redux';
 import style from './primary-layout.module.less';
 
-const Header = dynamic(() => import('@components/common/layout/header'), { ssr: false });
+const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
 const Footer = dynamic(() => import('@components/common/layout/footer'), { ssr: false });
 const Loader = dynamic(() => import('@components/common/base/loader'), { ssr: false });
 

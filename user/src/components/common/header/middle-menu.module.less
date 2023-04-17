@@ -1,0 +1,101 @@
+@import '../../../../style/vars.less';
+
+.nav-bar {
+  padding: 2px 5px;
+  width: 70%;
+}
+
+.nav-icons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+
+  li {
+    padding: 2px 15px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    font-size: 15px;
+    font-weight: 600;
+
+    [class~='ant-badge-count'] {
+      background: @theme-color;
+      font-size: 11px;
+      box-shadow: none;
+      padding: 0 5px;
+      line-height: 20px;
+      min-width: 20px;
+      height: 20px;
+
+      @media (max-width: @mobile-screen) {
+        span {
+          font-size: 11px;
+        }
+      }
+    }
+
+    &:hover {
+      .ant-badge-count {
+        background: @primary-color;
+      }
+
+      a {
+        color: @primary-color;
+      }
+
+      border-color: @primary-color;
+    }
+
+    a {
+      color: @grey-color;
+      font-weight: 600;
+    }
+
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+
+    [class~='anticon'] {
+      font-size: 25px;
+    }
+
+    .cart-total {
+      position: absolute;
+      top: 0;
+      right: 5px;
+    }
+
+    .ant-menu.ant-menu-light {
+      background-color: @primary-color;
+    }
+
+    .username {
+      margin-right: 8px;
+      color: @white;
+    }
+
+    &.logo-nav {
+      padding: 0;
+      width: 81%;
+
+      img {
+        height: 35px;
+      }
+    }
+  }
+
+  .right-menu {
+    padding: 7px 0;
+
+    .ant-menu-submenu-title {
+      padding: 0;
+    }
+  }
+
+  .active {
+    color: @primary-color;
+    border-bottom: 2px solid;
+  }
+}

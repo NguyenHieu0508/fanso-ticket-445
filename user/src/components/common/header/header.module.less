@@ -1,0 +1,153 @@
+@import '../../../../style/vars.less';
+
+.main-header {
+  border-bottom: 1px solid @light-grey;
+  background-color: @white;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: 100vw;
+  z-index: 999;
+}
+
+.header {
+  padding: 0;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  z-index: 9;
+  align-items: center;
+  background-color: transparent;
+  height: unset;
+  line-height: unset;
+
+  .nav-bar {
+    padding: 2px 5px;
+    width: 100%;
+  }
+
+  .button {
+    // width: 72px;
+    // height: 72px;
+    // line-height: 72px;
+    text-align: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: @transition-ease-in;
+
+    &:hover {
+      color: @primary-color;
+      background-color: @hover-color;
+    }
+  }
+}
+
+.iconButton {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 24px;
+  cursor: pointer;
+  .background-hover();
+
+  &:hover {
+    .iconFont {
+      color: @primary-color;
+    }
+  }
+
+  &+.iconButton {
+    margin-left: 8px;
+  }
+
+  .iconFont {
+    color: #b2b0c7;
+    font-size: 24px;
+  }
+}
+
+.notification {
+  padding: 24px 0;
+  width: 320px;
+
+  .notificationItem {
+    transition: all 0.3s;
+    padding: 12px 24px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: @hover-color;
+    }
+  }
+
+  .clearButton {
+    text-align: center;
+    height: 48px;
+    line-height: 48px;
+    cursor: pointer;
+    .background-hover();
+  }
+}
+
+.notificationPopover {
+  :global {
+    .ant-popover-inner-content {
+      padding: 0;
+    }
+
+    .ant-popover-arrow {
+      display: none;
+    }
+
+    .ant-list-item-content {
+      flex: 0;
+      margin-left: 16px;
+    }
+  }
+}
+
+
+@media (max-width: @tablet-screen) {
+  .nav-bar {
+    .nav-icons {
+      .logo-nav {
+        width: 75%;
+      }
+    }
+  }
+}
+
+@media (max-width: @mobile-screen) {
+  .nav-bar {
+    .nav-icons {
+      width: 100%;
+      justify-content: space-between;
+
+      li {
+        font-size: 14px;
+        padding: 2px 12px;
+
+        span {
+          font-size: 25px;
+        }
+
+        .cart-total {
+          top: -2px;
+          right: 2px;
+        }
+      }
+
+      .logo-nav {
+        width: 50%;
+
+        img {
+          height: 23px;
+          width: auto;
+        }
+      }
+    }
+  }
+}
