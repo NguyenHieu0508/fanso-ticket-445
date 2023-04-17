@@ -18,7 +18,7 @@ function ForgotPasswordForm() {
   const { logo, siteName } = useSelector((state: any) => state.ui);
   const [submiting, setSubmiting] = useState(false);
 
-  const numCountdown = 5;
+  const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
   const handleReset = async (data: IForgot) => {
