@@ -1,0 +1,176 @@
+import {
+  Button, Col, Divider,
+  Form, Input, Row, Skeleton, message
+} from 'antd';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { showError } from '@lib/utils';
+import { useState } from 'react';
+import useSettings from 'src/hooks/use-settings';
+import { authService } from '@services/auth.service';
+import { useRouter } from 'next/router';
+import style from './fan-register-form.module.less';
+
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
+  ssr: false
+});
+
+function FanRegisterForm() {
+  const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
+  const [requesting, setRequesting] = useState(false);
+  const router = useRouter();
+
+  const onRegister = async (values) => {
+    try {
+      setRequesting(true);
+      const resp = (await authService.register(values)).data;
+      message.success(resp?.message || 'Sign up success!', 10);
+      router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
+      setRequesting(false);
+    } catch (e) {
+      showError(e);
+      setRequesting(false);
+    }
+  };
+
+  if (loading) return <Skeleton.Node />;
+
+  return (
+    <div className={style['login-box']}>
+      <p className="text-center">
+        <small>
+          Do not create an account on this page if you are a model. Models must create an account on
+          {' '}
+          <a href="/auth/model-register">this link</a>
+        </small>
+      </p>
+      <Row>
+        <Col xs={24} sm={24} md={6} lg={12}>
+          <div
+            className="login-content left"
+            style={settings?.loginPlaceholderImage ? { backgroundImage: `url(${settings.loginPlaceholderImage})` } : null}
+          />
+        </Col>
+        <Col xs={24} sm={24} md={18} lg={12}>
+          <div className="login-content right">
+            <div className={style.title}>Fan Sign Up</div>
+            <p className="text-center">
+              <small>Sign up to interact with your idols!</small>
+            </p>
+            <SocialLoginGroup />
+            <Divider>Or</Divider>
+            <div className="login-form">
+              <Form
+                labelCol={{ span: 24 }}
+                name="member_register"
+                initialValues={{ remember: true, gender: 'male' }}
+                onFinish={onRegister}
+                scrollToFirstError
+              >
+                <Form.Item
+                  name="firstName"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    { required: true, message: 'Please input your name!' },
+                    {
+                      pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
+                      message: 'First name can not contain number and special character'
+                    }
+                  ]}
+                >
+                  <Input className={style['register-input']} placeholder="First name" />
+                </Form.Item>
+                <Form.Item
+                  name="lastName"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    { required: true, message: 'Please input your name!' },
+                    {
+                      pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
+                      message: 'Last name can not contain number and special character'
+                    }
+                  ]}
+                >
+                  <Input className={style['register-input']} placeholder="Last name" />
+                </Form.Item>
+                <Form.Item
+                  name="email"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    {
+                      type: 'email',
+                      message: 'Invalid email address!'
+                    },
+                    {
+                      required: true,
+                      message: 'Please input your email address!'
+                    }
+                  ]}
+                >
+                  <Input className={style['register-input']} placeholder="Email address" />
+                </Form.Item>
+                <Form.Item
+                  name="password"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    {
+                      pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                      message:
+                        'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                    },
+                    { required: true, message: 'Please enter your password!' }
+                  ]}
+                >
+                  <Input.Password className={style['register-input']} placeholder="Password" />
+                </Form.Item>
+                {/* <GoogleReCaptcha ui={ui} handleVerify={(resp) => handleVerifyCaptcha(resp)} /> */}
+                <Form.Item style={{ textAlign: 'center' }}>
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    className={style['login-form-button']}
+                    disabled={requesting}
+                    loading={requesting}
+                  >
+                    SIGN UP
+                  </Button>
+                  <p>
+                    By signing up you agree to our
+                    {' '}
+                    <a href="/page/terms-of-service" target="_blank">
+                      Terms of Service
+                    </a>
+                    {' '}
+                    and
+                    {' '}
+                    <a href="/page/privacy-policy" target="_blank">
+                      Privacy Policy
+                    </a>
+                    , and confirm that you are at least 18 years old.
+                  </p>
+                  <p>
+                    Have an account already?
+                    <Link href="/auth/login">
+                      Log in here.
+                    </Link>
+                  </p>
+                  <p>
+                    Are you a model?
+                    <Link href="/auth/model-register">
+                      Sign up here.
+                    </Link>
+                  </p>
+                </Form.Item>
+              </Form>
+            </div>
+          </div>
+        </Col>
+      </Row>
+    </div>
+  );
+}
+
+export default FanRegisterForm;

@@ -5,19 +5,15 @@ import style from './email-verified-success.module.less';
 
 function EmailVerifiedSuccess() {
   return (
-    <>
+    <div className={style['email-verify-success']}>
       <PageTitle title="Email Verification" />
-      <>
-        <div className={style['email-verify-success']}>
-          <p>
-            Your email has been verified,
-            <Link href="/auth/login">
-              click here to login
-            </Link>
-          </p>
-        </div>
-      </>
-    </>
+      <p>
+        Your email has been verified,
+        <Link href="/auth/login">
+          click here to login
+        </Link>
+      </p>
+    </div>
   );
 }
 EmailVerifiedSuccess.authenticate = true;

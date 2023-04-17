@@ -138,9 +138,9 @@ export function getImageBase64(img, callback) {
   reader.readAsDataURL(img);
 }
 
-export async function showError(e) {
+export async function showError(e, text = 'Something went wrong, please try again later') {
   const error = await e;
-  message.error(error?.message || 'Something went wrong, please try again later');
+  message.error(error?.message || text);
 }
 
 export async function handleLoggedInRedirect(ctx) {

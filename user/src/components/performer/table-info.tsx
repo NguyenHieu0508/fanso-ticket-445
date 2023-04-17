@@ -1,9 +1,9 @@
 import { formatDate } from '@lib/date';
-import { utilsService } from '@services/utils.service';
 import { Collapse, Descriptions } from 'antd';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { IPerformer } from 'src/interfaces';
 
+import useCountries from 'src/hooks/use-countries';
 import style from './table-info.module.less';
 
 type IProps = {
@@ -13,18 +13,13 @@ type IProps = {
 export function PerformerInfo({
   performer
 }: IProps) {
-  const [countries, setCountries] = useState([]);
+  const countries = useCountries();
   const country = useMemo(() => {
     const defaultName = { name: 'N/A' };
     if (!countries.length) return defaultName;
     const res = countries.find((c) => c.code === performer?.country);
     return res || defaultName;
   }, [countries, performer.country]);
-
-  const loadCountries = async () => {
-    const resp = await utilsService.countriesList();
-    setCountries(resp);
-  };
 
   // const detectURLs = (str: string) => {
   //   const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
@@ -49,16 +44,14 @@ export function PerformerInfo({
   const renderCountry = () => {
     if (!performer.country || !country?.flag) return 'BIOGRAPHY';
 
-    return <>
-      <img alt="flag" src={country.flag} width="25px" />
+    return (
+      <>
+        <img alt="flag" src={country.flag} width="25px" />
         &nbsp;
         {country.name}
-      </>;
+      </>
+    );
   };
-
-  useEffect(() => {
-    loadCountries();
-  }, []);
 
   return (
     <div className={style['per-info']}>

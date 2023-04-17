@@ -15,21 +15,6 @@ export const { loginSocial } = createAsyncAction(
   'LOGINSOCIAL'
 );
 
-export const { registerFan, registerFanSuccess, registerFanFail } = createAsyncAction(
-  'registerFan',
-  'REGISTERFAN'
-);
-
-export const { registerPerformer, registerPerformerSuccess, registerPerformerFail } = createAsyncAction(
-  'registerPerformer',
-  'REGISTERPERFORMER'
-);
-
-export const { forgot, forgotSuccess, forgotFail } = createAsyncAction(
-  'forgot',
-  'FORGOT'
-);
-
 export const logout = createAction('logout');
 
 export const getCurrentUser = createAction('getCurrentUser');
