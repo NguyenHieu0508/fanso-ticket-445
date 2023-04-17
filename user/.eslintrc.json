@@ -1,6 +1,9 @@
 {
   "extends": ["airbnb"],
-  "plugins": ["@typescript-eslint"],
+  "plugins": [
+    "@typescript-eslint",
+    "simple-import-sort"
+  ],
   "parser": "@typescript-eslint/parser",
   "rules": {
     "no-unused-vars": "off",
@@ -44,7 +47,19 @@
     "react/state-in-constructor": 0,
     "react/jsx-no-bind": 0,
     "no-shadow": ["error", { "hoist": "never" }],
-    "no-alert": 0
+    "no-alert": 0,
+    "simple-import-sort/imports": "error",
+    "simple-import-sort/exports": "error",
+    "import/first": "error",
+    "import/newline-after-import": "error",
+    "import/no-duplicates": "error",
+    "react/require-default-props": [
+      "error",
+      {
+        "forbidDefaultForRequired": true,
+        "functions": "defaultArguments"
+      }
+    ]
   },
   "env": {
     "commonjs": true,
