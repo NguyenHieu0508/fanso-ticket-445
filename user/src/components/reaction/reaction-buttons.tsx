@@ -2,32 +2,34 @@ import BookmarkButon from './bookmark-button';
 import CommentButton from './comment-button';
 import LikeButton from './like-button';
 
-type Stats = {
+type Props = {
+  isLiked?: boolean;
   totalLike?: number;
+  isBookmarked?: boolean;
   totalBookmark?: number;
   totalComment?: number;
   onCommentClick?: Function;
   activeComment?: boolean;
-};
-
-type Props = {
-  stats?: Stats,
   objectType: string;
   objectId: string;
 };
 
 function ReactionButtons({
-  stats,
+  objectType,
+  objectId,
+  isLiked = false,
+  totalLike = 0,
+  totalBookmark = 0,
+  totalComment = 0,
   onCommentClick = () => {},
   activeComment = false,
-  objectType,
-  objectId
+  isBookmarked = false
 }: Props) {
   return (
     <div className="act-btns">
-      <LikeButton objectType={objectType} objectId={objectId}  />
-      <BookmarkButon objectType={objectType} objectId={objectId} />
-      <CommentButton />
+      <LikeButton objectType={objectType} objectId={objectId} liked={isLiked} totalLike={totalLike} />
+      <BookmarkButon objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
+      <CommentButton onClick={onCommentClick} active={activeComment} totalComment={totalComment} />
     </div>
   );
 }

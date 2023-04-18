@@ -1,12 +1,8 @@
-import { redirect404 } from '@lib/utils';
-import { videoService } from '@services/video.service';
-
 import {
-  BookOutlined, CalendarOutlined, CommentOutlined,
-  EyeOutlined, HourglassOutlined, LikeOutlined, VideoCameraOutlined
+  CalendarOutlined,
+  EyeOutlined, HourglassOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 
-import SeoMetaHead from '@components/common/seo-meta-head';
 import PageHeading from '@components/common/page-heading';
 import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';
@@ -17,10 +13,12 @@ import { Avatar, Tabs, Tooltip } from 'antd';
 import { TickIcon } from 'src/icons';
 import { IPerformer } from '@interfaces/performer';
 import VideoDetailPlayer from './video-player';
-import style from './video.module.less';
 import ReactionButtons from '@components/reaction/reaction-buttons';
-import { CommentForm, ListComments } from '@components/comment';
-import { RelatedListVideo } from '../related-list';
+import CommentWrapper from '@components/comment/comment-wrapper';
+import RelatedVideos from './related-videos';
+import { useState } from 'react';
+
+import style from './video.module.less';
 
 const { TabPane } = Tabs;
 
@@ -31,6 +29,8 @@ type Props = {
 function VideoDetailsWrapper({
   video
 }: Props) {
+  const [activeTab, setActiveTab] = useState('description');
+
   return (
     <>
       <div className="main-container">
@@ -83,7 +83,12 @@ function VideoDetailsWrapper({
             <ReactionButtons
               objectId={video._id}
               objectType="video"
-              stats={video.stats}
+              totalLike={video.stats.likes}
+              isLiked={video.isLiked}
+              isBookmarked={video.isBookmarked}
+              totalComment={video.stats.comments}
+              onCommentClick={() => setActiveTab('comment')}
+              activeComment={activeTab === 'comment'}
             />
           </div>
         </div>
@@ -102,7 +107,7 @@ function VideoDetailsWrapper({
         <Tabs
           defaultActiveKey="description"
           activeKey={activeTab}
-          onChange={(tab) => this.onChangeTab(tab)}
+          onChange={(tab) => setActiveTab(tab)}
           className="custom"
         >
           <TabPane tab="Description" key="description">
@@ -151,43 +156,12 @@ function VideoDetailsWrapper({
             tab="Comments"
             key="comment"
           >
-            <CommentForm
-              creator={user}
-              onSubmit={this.onSubmitComment.bind(this)}
-              objectId={video._id}
-              requesting={commenting}
-              objectType="video"
-              siteName={ui?.siteName}
-            />
-
-            <ListComments
-              key={`list_comments_${comments.length}`}
-              requesting={fetchingComment}
-              comments={comments}
-              total={totalComments}
-              onDelete={this.deleteComment.bind(this)}
-              user={user}
-              canReply
-            />
-
-            {comments.length < totalComments && (
-              <p className="text-center">
-                <a aria-hidden onClick={this.loadMoreComment.bind(this)}>
-                  More comments
-                </a>
-              </p>
-            )}
+            <CommentWrapper objectId={video._id} objectType="video" />
           </TabPane>
         </Tabs>
         <div className="related-items">
           <h4 className="ttl-1">You may also like</h4>
-          {relatedVideos.requesting && <div className="text-center"><Spin /></div>}
-          {relatedVideos.items.length > 0 && !relatedVideos.requesting && (
-            <RelatedListVideo videos={relatedVideos.items} />
-          )}
-          {!relatedVideos.items.length && !relatedVideos.requesting && (
-            <p>No video was found</p>
-          )}
+          <RelatedVideos videoId={video._id} />
         </div>
       </div>
     </>
