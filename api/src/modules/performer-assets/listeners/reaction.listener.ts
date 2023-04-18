@@ -37,7 +37,7 @@ export class ReactionAssetsListener {
             event.eventName === EVENT.CREATED ? 1 : -1
           );
           break;
-        case REACTION.BOOK_MARK:
+        case REACTION.BOOKMARK:
           await this.videoService.increaseFavourite(
             objectId,
             event.eventName === EVENT.CREATED ? 1 : -1
@@ -54,7 +54,7 @@ export class ReactionAssetsListener {
             event.eventName === EVENT.CREATED ? 1 : -1
           );
           break;
-        case REACTION.BOOK_MARK:
+        case REACTION.BOOKMARK:
           await this.galleryService.updateBookmarkStats(
             objectId,
             event.eventName === EVENT.CREATED ? 1 : -1
@@ -71,7 +71,7 @@ export class ReactionAssetsListener {
             event.eventName === EVENT.CREATED ? 1 : -1
           );
           break;
-        case REACTION.BOOK_MARK:
+        case REACTION.BOOKMARK:
           await this.productService.updateBookmarkStats(
             objectId,
             event.eventName === EVENT.CREATED ? 1 : -1

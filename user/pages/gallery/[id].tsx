@@ -110,7 +110,7 @@ function GalleryViewPage(props: IProps) {
       if (!isBookmarked) {
         await reactionService.create({
           objectId: gallery._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'gallery'
         });
         setIsBookmarked(true);
@@ -118,7 +118,7 @@ function GalleryViewPage(props: IProps) {
       } else {
         await reactionService.delete({
           objectId: gallery._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'gallery'
         });
         setIsBookmarked(false);

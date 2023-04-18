@@ -177,7 +177,7 @@ export class FeedService {
       const feed = new FeedDto(f);
       const like = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.LIKE);
       feed.isLiked = !!like;
-      const bookmarked = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.BOOK_MARK);
+      const bookmarked = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.BOOKMARK);
       feed.isBookMarked = !!bookmarked;
       const subscription = subscriptions.find((s) => `${s.performerId}` === `${f.fromSourceId}`);
       feed.isSubscribed = subscription && moment().isBefore(subscription.expiredAt);

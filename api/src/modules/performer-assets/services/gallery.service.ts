@@ -175,7 +175,7 @@ export class GalleryService {
     galleries.forEach((g) => {
       const performer = performers.find((p) => p._id.toString() === g.performerId.toString());
       g.performer = performer ? new PerformerDto(performer).toPublicDetailsResponse() : null;
-      const bookmarked = reactions.find((l) => l.objectId.toString() === g._id.toString() && l.action === REACTION.BOOK_MARK);
+      const bookmarked = reactions.find((l) => l.objectId.toString() === g._id.toString() && l.action === REACTION.BOOKMARK);
       g.isBookMarked = !!bookmarked;
       if (g.coverPhotoId) {
         const coverPhoto = coverPhotos.find(
@@ -231,7 +231,7 @@ export class GalleryService {
         } : null;
       }
     }
-    const bookmark = user && await this.reactionService.checkExisting(dto._id, user._id, REACTION.BOOK_MARK, REACTION_TYPE.GALLERY);
+    const bookmark = user && await this.reactionService.checkExisting(dto._id, user._id, REACTION.BOOKMARK, REACTION_TYPE.GALLERY);
     dto.isBookMarked = !!bookmark;
     const subscription = user && await this.subscriptionService.findOneSubscription({
       performerId: dto.performerId,

@@ -21,7 +21,7 @@ export class ReactionCreatePayload {
   @IsIn([
     REACTION.LIKE,
     REACTION.FAVOURITE,
-    REACTION.BOOK_MARK
+    REACTION.BOOKMARK
   ])
   action: string;
 

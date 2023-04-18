@@ -151,7 +151,7 @@ export class ReactionService {
   public async getListProduct(req: ReactionSearchRequestPayload, user: UserDto) {
     const query = {
       objectType: REACTION_TYPE.PRODUCT,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -195,7 +195,7 @@ export class ReactionService {
   public async getListVideo(req: ReactionSearchRequestPayload, user: UserDto) {
     const query = {
       objectType: REACTION_TYPE.VIDEO,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -233,7 +233,7 @@ export class ReactionService {
   public async getListGallery(req: ReactionSearchRequestPayload, user: UserDto, jwToken: string) {
     const query = {
       objectType: REACTION_TYPE.GALLERY,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -272,7 +272,7 @@ export class ReactionService {
   public async getListPerformer(req: ReactionSearchRequestPayload, user: UserDto) {
     const query = {
       objectType: REACTION_TYPE.PERFORMER,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -309,7 +309,7 @@ export class ReactionService {
   public async getListFeeds(req: ReactionSearchRequestPayload, user: UserDto, jwToken: string) {
     const query = {
       objectType: REACTION_TYPE.FEED,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;

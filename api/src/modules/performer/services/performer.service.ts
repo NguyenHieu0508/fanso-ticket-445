@@ -168,7 +168,7 @@ export class PerformerService {
       );
       if (isBlockedByPerformer) throw new HttpException('You has been blocked by this model', 403);
       isBookMarked = await this.reactionService.findOneQuery({
-        objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOK_MARK
+        objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOKMARK
       });
       const [subscription, following] = await Promise.all([
         this.subscriptionService.findOneSubscription({

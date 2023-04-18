@@ -1,18 +1,13 @@
 /* eslint-disable no-prototype-builtins */
 import {
   BookOutlined, CommentOutlined, DollarOutlined, FileImageOutlined, FlagOutlined,
-  HeartOutlined, LockOutlined, MoreOutlined, UnlockOutlined,
+  LockOutlined, MoreOutlined, UnlockOutlined,
   VideoCameraOutlined
 } from '@ant-design/icons';
-import { CommentForm, ListComments } from '@components/comment';
 import { VideoPlayer } from '@components/common/video-player';
 import { TipPerformerForm } from '@components/performer/tip-form';
 import { ReportForm } from '@components/report/report-form';
 import { formatDate, shortenLargeNumber, videoDuration } from '@lib/index';
-import {
-  createComment, deleteComment,
-  getComments, moreComment
-} from '@redux/comment/actions';
 import { removeFeedSuccess } from '@redux/feed/actions';
 import { setSubscription } from '@redux/subscription/actions';
 import { updateBalance } from '@redux/user/actions';
@@ -34,17 +29,13 @@ import { IFeed, ISettings, IUser } from 'src/interfaces';
 import { PurchaseFeedForm } from './confirm-purchase';
 import style from './post-card.module.less';
 import FeedSlider from './post-slider';
+import CommentWrapper from '@components/comment/comment-wrapper';
+import LikeButton from '@components/reaction/like-button';
 
 interface IProps {
   feed: IFeed;
   user: IUser;
   updateBalance: Function;
-  getComments: Function;
-  moreComment: Function;
-  createComment: Function;
-  deleteComment: Function;
-  commentMapping: any;
-  comment: any;
   siteName: string;
   settings: ISettings;
   removeFeedSuccess: Function;
@@ -59,9 +50,7 @@ class FeedCard extends Component<IProps> {
     isBought: false,
     totalLike: 0,
     totalComment: 0,
-    isFirstLoadComment: true,
     itemPerPage: 10,
-    commentPage: 0,
     isHovered: false,
     openTipModal: false,
     openPurchaseModal: false,
@@ -85,16 +74,6 @@ class FeedCard extends Component<IProps> {
     }
   }
 
-  componentDidUpdate(prevProps) {
-    const { feed, commentMapping, comment } = this.props;
-    const { totalComment } = this.state;
-    if ((!prevProps.comment.data && comment.data && comment.data.objectId === feed._id)
-      || (prevProps.commentMapping[feed._id] && totalComment !== commentMapping[feed._id].total)) {
-      // eslint-disable-next-line react/no-did-update-set-state
-      this.setState({ totalComment: commentMapping[feed._id].total });
-    }
-  }
-
   handleJoinStream = () => {
     const { user, feed } = this.props;
     if (!user._id) {
@@ -115,34 +94,6 @@ class FeedCard extends Component<IProps> {
     }, `/streaming/${feed?.performer?.username || feed?.performer?._id}`);
   };
 
-  handleLike = async () => {
-    const { feed } = this.props;
-    const { isLiked, totalLike, requesting } = this.state;
-    if (requesting) return;
-    try {
-      await this.setState({ requesting: true });
-      if (!isLiked) {
-        await reactionService.create({
-          objectId: feed._id,
-          action: 'like',
-          objectType: 'feed'
-        });
-        this.setState({ isLiked: true, totalLike: totalLike + 1, requesting: false });
-      } else {
-        await reactionService.delete({
-          objectId: feed._id,
-          action: 'like',
-          objectType: 'feed'
-        });
-        this.setState({ isLiked: false, totalLike: totalLike - 1, requesting: false });
-      }
-    } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occurred, please try again later');
-      this.setState({ requesting: false });
-    }
-  };
-
   handleBookmark = async () => {
     const { feed, user } = this.props;
     const { isBookMarked, requesting } = this.state;
@@ -152,14 +103,14 @@ class FeedCard extends Component<IProps> {
       if (!isBookMarked) {
         await reactionService.create({
           objectId: feed._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'feed'
         });
         this.setState({ isBookMarked: true, requesting: false });
       } else {
         await reactionService.delete({
           objectId: feed._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'feed'
         });
         this.setState({ isBookMarked: false, requesting: false });
@@ -206,19 +157,8 @@ class FeedCard extends Component<IProps> {
   };
 
   onOpenComment = () => {
-    const { feed, getComments: handleGetComment } = this.props;
-    const {
-      isOpenComment, isFirstLoadComment, itemPerPage, commentPage
-    } = this.state;
+    const { isOpenComment } = this.state;
     this.setState({ isOpenComment: !isOpenComment });
-    if (isFirstLoadComment) {
-      this.setState({ isFirstLoadComment: false });
-      handleGetComment({
-        objectId: feed._id,
-        limit: itemPerPage,
-        offset: commentPage
-      });
-    }
   };
 
   copyLink = () => {
@@ -234,25 +174,6 @@ class FeedCard extends Component<IProps> {
     document.execCommand('copy');
     document.body.removeChild(el);
     message.success('Copied to clipboard');
-  };
-
-  moreComment = async () => {
-    const { feed, moreComment: handleLoadMore } = this.props;
-    const { commentPage, itemPerPage } = this.state;
-    this.setState({
-      commentPage: commentPage + 1
-    });
-    handleLoadMore({
-      limit: itemPerPage,
-      offset: (commentPage + 1) * itemPerPage,
-      objectId: feed._id
-    });
-  };
-
-  deleteComment = (item) => {
-    const { deleteComment: handleDelete } = this.props;
-    if (!window.confirm('Are you sure to remove this comment?')) return;
-    handleDelete(item._id);
   };
 
   sendTip = async (price) => {
@@ -327,14 +248,10 @@ class FeedCard extends Component<IProps> {
 
   render() {
     const {
-      feed, user, commentMapping, comment, createComment: handleCreateComment, siteName,
+      feed, user, siteName,
       setSubscription: updateSubscription
     } = this.props;
     const { performer } = feed;
-    const { requesting: commenting } = comment;
-    const fetchingComment = commentMapping.hasOwnProperty(feed._id) ? commentMapping[feed._id].requesting : false;
-    const comments = commentMapping.hasOwnProperty(feed._id) ? commentMapping[feed._id].items : [];
-    const totalComments = commentMapping.hasOwnProperty(feed._id) ? commentMapping[feed._id].total : 0;
     const {
       isOpenComment, isLiked, totalComment, totalLike, isHovered, isBought,
       openTipModal, openPurchaseModal, polls, isBookMarked,
@@ -531,11 +448,7 @@ class FeedCard extends Component<IProps> {
         <div className="feed-bottom">
           <div className={style['feed-actions']}>
             <div className={style['action-item']}>
-              <span aria-hidden className={isLiked ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={this.handleLike.bind(this)}>
-                <HeartOutlined />
-                {' '}
-                {shortenLargeNumber(totalLike)}
-              </span>
+              <LikeButton objectId={feed._id} objectType="feed" totalLike={totalLike} liked={isLiked} />
               <span aria-hidden className={isOpenComment ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={this.onOpenComment.bind(this)}>
                 <CommentOutlined />
                 {' '}
@@ -560,24 +473,7 @@ class FeedCard extends Component<IProps> {
           </div>
           {isOpenComment && (
             <div className="feed-comment">
-              <CommentForm
-                creator={user}
-                onSubmit={handleCreateComment.bind(this)}
-                objectId={feed._id}
-                objectType="feed"
-                requesting={commenting}
-                siteName={siteName}
-              />
-              <ListComments
-                key={`list_comments_${feed._id}_${comments.length}`}
-                requesting={fetchingComment}
-                comments={comments}
-                total={totalComments}
-                onDelete={this.deleteComment.bind(this)}
-                user={user}
-                canReply
-              />
-              {comments.length < totalComments && <p className="text-center"><a aria-hidden onClick={this.moreComment.bind(this)}>More comments...</a></p>}
+              <CommentWrapper objectId={feed._id} objectType="feed" />
             </div>
           )}
         </div>
@@ -648,17 +544,14 @@ class FeedCard extends Component<IProps> {
 }
 
 const mapStates = (state: any) => {
-  const { commentMapping, comment } = state.comment;
   return {
     siteName: state.ui.siteName,
     user: state.user.current,
-    commentMapping,
-    comment,
     settings: state.settings
   };
 };
 
 const mapDispatch = {
-  getComments, moreComment, createComment, deleteComment, updateBalance, setSubscription, removeFeedSuccess
+  updateBalance, setSubscription, removeFeedSuccess
 };
 export default connect(mapStates, mapDispatch)(FeedCard);

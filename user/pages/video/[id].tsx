@@ -33,6 +33,7 @@ import {
 import { getRelated } from 'src/redux/video/actions';
 
 import style from './video.module.less';
+import CommentWrapper from '@components/comment/comment-wrapper';
 
 const { TabPane } = Tabs;
 
@@ -65,7 +66,7 @@ class VideoViewPage extends PureComponent<IProps> {
     try {
       const video = (await (
         await videoService.findOne(query.id, {
-          Authorization: ctx.token
+          Authorization: '' //ctx.token
         })
       ).data);
       return { video };
@@ -177,7 +178,7 @@ class VideoViewPage extends PureComponent<IProps> {
         });
         message.success(!isLiked ? 'Liked' : 'Unliked');
       }
-      if (action === 'book_mark') {
+      if (action === 'bookmark') {
         !isBookmarked ? await reactionService.create({
           objectId: video._id,
           action,
@@ -488,7 +489,7 @@ class VideoViewPage extends PureComponent<IProps> {
                 <button
                   type="button"
                   className={isBookmarked ? 'react-btn active' : 'react-btn'}
-                  onClick={this.onReaction.bind(this, 'book_mark')}
+                  onClick={this.onReaction.bind(this, 'bookmark')}
                 >
                   {shortenLargeNumber(videoStats.bookmarks || 0)}
                   {' '}
@@ -570,32 +571,7 @@ class VideoViewPage extends PureComponent<IProps> {
               tab="Comments"
               key="comment"
             >
-              <CommentForm
-                creator={user}
-                onSubmit={this.onSubmitComment.bind(this)}
-                objectId={video._id}
-                requesting={commenting}
-                objectType="video"
-                siteName={ui?.siteName}
-              />
-
-              <ListComments
-                key={`list_comments_${comments.length}`}
-                requesting={fetchingComment}
-                comments={comments}
-                total={totalComments}
-                onDelete={this.deleteComment.bind(this)}
-                user={user}
-                canReply
-              />
-
-              {comments.length < totalComments && (
-                <p className="text-center">
-                  <a aria-hidden onClick={this.loadMoreComment.bind(this)}>
-                    More comments
-                  </a>
-                </p>
-              )}
+              <CommentWrapper objectId={video._id} objectType="video" />
             </TabPane>
           </Tabs>
           <div className="related-items">

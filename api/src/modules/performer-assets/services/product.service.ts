@@ -209,7 +209,7 @@ export class ProductService {
       product.imageId ? this.fileService.findById(product.imageId) : null,
       product.digitalFileId ? this.fileService.findById(product.digitalFileId) : null
     ]);
-    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOK_MARK, REACTION_TYPE.PRODUCT);
+    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOKMARK, REACTION_TYPE.PRODUCT);
     const dto = new ProductDto(product);
     dto.isBookMarked = !!bookmark;
     dto.image = image ? image.getUrl() : null;
@@ -238,7 +238,7 @@ export class ProductService {
       this.performerService.findById(product.performerId),
       product.imageId ? this.fileService.findById(product.imageId) : null
     ]);
-    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOK_MARK, REACTION_TYPE.PRODUCT);
+    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOKMARK, REACTION_TYPE.PRODUCT);
     const dto = new ProductDto(product);
     dto.isBookMarked = !!bookmark;
     dto.image = image ? image.getUrl() : null;

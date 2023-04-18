@@ -1,124 +1,43 @@
-/* eslint-disable no-prototype-builtins */
-import { CaretUpOutlined, HeartOutlined, MoreOutlined } from '@ant-design/icons';
-import { CommentForm, ListComments } from '@components/comment';
-import {
-  createComment, deleteComment,
-  getComments, moreComment
-} from '@redux/comment/actions';
-import { reactionService } from '@services/index';
-import { Dropdown, Menu, message } from 'antd';
+import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
+import { CommentForm } from '@components/comment';
+import { Dropdown, Menu } from 'antd';
 import moment from 'moment';
-import { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
+import { useRef, useState } from 'react';
 import { IComment, IUser } from 'src/interfaces/index';
 
 import style from './comment-item.module.less';
+import { useSelector } from 'react-redux';
+import ListComments from './list-comments';
+import LikeButton from '@components/reaction/like-button';
 
 interface IProps {
   item: IComment;
-  comment: any;
   onDelete?: Function;
   user?: IUser;
   canReply?: boolean;
-  getComments: Function;
-  moreComment: Function;
-  createComment: Function;
-  deleteComment: Function;
-  commentMapping: any;
-  siteName: string;
 }
 
-function CommentItem(props: IProps) {
-  const [isLiked, setIsLiked] = useState(false);
+function CommentItem({
+  item,
+  onDelete = () => {},
+  canReply = true
+}: IProps) {
+  const [totalReply, setTotalReply] = useState(item.totalReply);
   const [isOpenComment, setIsOpenComment] = useState(false);
-  const [isFirstLoadComment, setIsFirstLoadComment] = useState(true);
-  const [itemPerPage, setItemPerPage] = useState(10);
-  const [commentPage, setCommentPage] = useState(0);
   const [isReply, setIsReply] = useState(false);
-  const [totalReply, setTotalReply] = useState(0);
-  const [totalLike, setTotalLike] = useState(0);
+  const listRef = useRef(null);
 
-  useEffect(() => {
-    const { item } = props;
-    if (item) {
-      setIsLiked(!!item.isLiked);
-      setTotalLike(item.totalLike || 0);
-      setTotalReply(item.totalReply ? item.totalReply : 0);
-    }
-  }, []);
+  const user = useSelector((state: any) => state.user.current);
 
-  const handleComment = async (values) => {
-    const { createComment: handleCreate } = props;
-    handleCreate(values);
-    await setIsReply(false);
-    await setIsOpenComment(false);
-    await setTotalReply(totalReply + 1);
-    onOpenComment();
-  };
-
-  const onOpenComment = async () => {
-    const { item, getComments: handleGetComment } = props;
+  const onOpenComment = () => {
     setIsOpenComment(!isOpenComment);
-    if (isFirstLoadComment) {
-      setIsFirstLoadComment(false);
-      handleGetComment({
-        objectId: item._id,
-        objectType: 'comment',
-        limit: itemPerPage,
-        offset: commentPage
-      });
-    }
   };
 
-  const onLikeComment = async (comment) => {
-    try {
-      if (!isLiked) {
-        await reactionService.create({
-          objectId: comment._id,
-          action: 'like',
-          objectType: 'comment'
-        });
-        setIsLiked(true);
-        setTotalLike(totalLike + 1);
-      } else {
-        await reactionService.delete({
-          objectId: comment._id,
-          action: 'like',
-          objectType: 'comment'
-        });
-        setIsLiked(false);
-        setTotalLike(totalLike - 1);
-      }
-    } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occurred, please try again later');
-    }
+  const onNewComment = (val) => {
+    listRef.current?.appendNew(val);
+    setTotalReply(totalReply + 1);
   };
 
-  const moreComment = async () => {
-    const { item, moreComment: handleLoadMore } = props;
-    await setCommentPage(commentPage + 1);
-    handleLoadMore({
-      limit: itemPerPage,
-      objectType: 'comment',
-      offset: (commentPage + 1) * itemPerPage,
-      objectId: item._id
-    });
-  };
-
-  const deleteComment = async (item) => {
-    const { deleteComment: handleDelete } = props;
-    if (!window.confirm('Are you sure to remove this comment?')) return;
-    handleDelete(item._id);
-  };
-
-  const {
-    item, user, canReply, onDelete, commentMapping, comment, siteName
-  } = props;
-  const { requesting: commenting } = comment;
-  const fetchingComment = commentMapping.hasOwnProperty(item._id) ? commentMapping[item._id].requesting : false;
-  const comments = commentMapping.hasOwnProperty(item._id) ? commentMapping[item._id].items : [];
-  const totalComments = commentMapping.hasOwnProperty(item._id) ? commentMapping[item._id].total : 0;
   return (
     <div>
       <div className={style['cmt-item']} key={item._id}>
@@ -148,23 +67,16 @@ function CommentItem(props: IProps) {
           </div>
           <p className={style['cmt-text']}>{item.content}</p>
           <div className={style['cmt-action']}>
-            <a aria-hidden className={isLiked ? `${style['cmt-like']} ${style.active}` : style['cmt-like']} onClick={() => onLikeComment(item)}>
-              <HeartOutlined />
-              {' '}
-              {totalLike > 0 && totalLike}
-            </a>
+            <LikeButton objectId={item._id} objectType="comment" totalLike={item.totalLike || 0} />
             {canReply && <a aria-hidden className={!isReply ? style['cmt-reply'] : `${style['cmt-reply']} ${style.active}`} onClick={() => setIsReply(!isReply)}>Reply</a>}
           </div>
           <div className={isReply ? `${style['reply-bl-form']} ${style.active}` : style['reply-bl-form']}>
             <div className="feed-comment">
               <CommentForm
-                creator={user}
-                onSubmit={(val) => handleComment(val)}
+                onSuccess={onNewComment}
                 objectId={item._id}
                 objectType="comment"
-                requesting={commenting}
                 isReply
-                siteName={siteName}
               />
             </div>
           </div>
@@ -174,9 +86,7 @@ function CommentItem(props: IProps) {
                 {' '}
                 <CaretUpOutlined rotate={!isOpenComment ? 180 : 0} />
                 {' '}
-                {!isOpenComment ? 'View' : 'Hide'}
-                {' '}
-                reply
+                {!isOpenComment ? 'View reply' : 'Hide reply'}
               </a>
             </div>
           )}
@@ -184,34 +94,16 @@ function CommentItem(props: IProps) {
       </div>
       {isOpenComment && (
         <div className={style['reply-bl-list']}>
-          <div>
-            <ListComments
-              key={`list_comments_${item._id}_${comments.length}`}
-              requesting={fetchingComment}
-              comments={comments}
-              total={totalComments}
-              onDelete={(item) => deleteComment(item)}
-              user={user}
-              canReply={false}
-            />
-            {comments.length < totalComments && <p className="text-center"><a aria-hidden onClick={() => moreComment()}>more...</a></p>}
-          </div>
+          <ListComments
+            key={`comments_${item._id}`}
+            objectId={item._id}
+            objectType='comment'
+            ref={listRef}
+          />
         </div>
       )}
     </div>
   );
 }
 
-const mapStates = (state: any) => {
-  const { commentMapping, comment } = state.comment;
-  return {
-    commentMapping,
-    comment,
-    siteName: state.ui.siteName
-  };
-};
-
-const mapDispatch = {
-  getComments, moreComment, createComment, deleteComment
-};
-export default connect(mapStates, mapDispatch)(CommentItem);
+export default CommentItem;

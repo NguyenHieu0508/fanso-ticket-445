@@ -6,77 +6,79 @@ import {
   Button, Form, Input, message, Popover
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
-import Router from 'next/router';
-import {
-  useEffect, useRef, useState
+import {useRef, useState
 } from 'react';
-import { IUser } from 'src/interfaces';
 import { ICreateComment } from 'src/interfaces/comment';
 
 import style from './comment-form.module.less';
+import { useSelector } from 'react-redux';
+import { showError } from '@lib/utils';
+import { commentService } from '@services/comment.service';
 
-interface IProps {
+type Props = {
   objectId: string;
-  objectType?: string;
-  onSubmit: Function;
-  creator: IUser;
-  requesting: boolean;
+  objectType: string;
+  onSuccess?: Function;
   isReply?: boolean;
-  siteName?: string;
+  canReply?: boolean;
 }
 
 const { TextArea } = Input;
 
-export function CommentForm(props: IProps) {
-  let formRef: any;
-
+export function CommentForm({
+  objectId,
+  objectType,
+  isReply = false,
+  onSuccess = () => {}
+}: Props) {
+  const formRef = useRef(null);
   const [text, setText] = useState('');
+  const [submiting, setSubmitting] = useState(false);
+  const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
+  const siteName = useSelector((state: any) => state.settings.siteName);
 
-  useEffect(() => {
-    if (!formRef) formRef = useRef();
-  }, []);
-
-  const onFinish = (values: ICreateComment) => {
-    const {
-      onSubmit: handleComment, objectId, objectType, creator
-    } = props;
-    const data = values;
-    if (!creator || !creator._id) {
-      message.error('Please login!');
-      return Router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+  const onFinish = async (values: ICreateComment) => {
+    try {
+      const data = { ...values };
+      if (!loggedIn) {
+        return message.error('Please login!');
+        // return Router.push({
+        //   pathname: '/auth/login',
+        //   href: '/'
+        // });
+      }
+      if (!data.content) {
+        return message.error('Please add a comment!');
+      }
+      if (data.content.length > 150) {
+        return message.error('Comment is over 150 characters');
+      }
+      setSubmitting(true);
+      data.objectId = objectId;
+      data.objectType = objectType || 'video';
+      const res = await commentService.create(data);
+      formRef.current.resetFields();
+      onSuccess(res.data);
+      setSubmitting(false);
+      message.success('Commented successfully');
+    } catch (e) {
+      showError(e);
+      setSubmitting(false);
     }
-    if (!data.content) {
-      return message.error('Please add a comment!');
-    }
-    if (data.content.length > 150) {
-      return message.error('Comment is over 150 characters');
-    }
-    data.objectId = objectId;
-    data.objectType = objectType || 'video';
-    formRef.resetFields();
-    return handleComment(data);
   };
 
   const onEmojiClick = async (emoji) => {
-    const { creator } = props;
-    if (!creator || !creator._id) return;
-    const instance = formRef as FormInstance;
+    if (!loggedIn) return;
+    const instance = formRef.current as FormInstance;
     instance.setFieldsValue({
       content: `${instance.getFieldValue('content')} ${emoji} `
     });
     setText(`${text} ${emoji} `);
   };
 
-  const {
-    creator, requesting, isReply, siteName, objectId
-  } = props;
-  if (!formRef) formRef = useRef();
   return (
     <Form
-      ref={(ref) => { formRef = ref; }}
+      ref={formRef}
       name="comment-form"
       onFinish={(val) => onFinish(val)}
       initialValues={{
@@ -88,15 +90,30 @@ export function CommentForm(props: IProps) {
           <Form.Item
             name="content"
           >
-            <TextArea disabled={!creator || !creator._id} maxLength={150} showCount minLength={1} rows={!isReply ? 2 : 1} placeholder={!isReply ? 'Add a comment here' : 'Add a reply here'} />
+            <TextArea
+              disabled={!loggedIn}
+              maxLength={150}
+              showCount
+              minLength={1}
+              rows={!isReply ? 2 : 1}
+              placeholder={!isReply ? 'Add a comment here' : 'Add a reply here'}
+            />
           </Form.Item>
-          <Popover key={objectId} className="emotion-popover" content={<Emotions onEmojiClick={(emoji) => onEmojiClick(emoji)} siteName={siteName} />} title={null} trigger="click">
+          <Popover
+            key={objectId}
+            className="emotion-popover"
+            content={(
+              <Emotions onEmojiClick={(emoji) => onEmojiClick(emoji)} siteName={siteName} />
+            )}
+            title={null}
+            trigger="click"
+          >
             <div className="grp-emotions">
               <SmileOutlined />
             </div>
           </Popover>
         </div>
-        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={requesting}>
+        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={!loggedIn || submiting}>
           {!isReply ? <SendOutlined /> : 'Reply'}
         </Button>
       </div>

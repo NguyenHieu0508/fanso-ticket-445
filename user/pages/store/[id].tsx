@@ -72,14 +72,14 @@ function ProductViewPage(props: IProps) {
       if (!isBookmarked) {
         await reactionService.create({
           objectId: product._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'product'
         });
         setIsBookmarked(true);
       } else {
         await reactionService.delete({
           objectId: product._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'product'
         });
         setIsBookmarked(false);

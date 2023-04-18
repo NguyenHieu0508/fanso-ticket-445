@@ -346,7 +346,7 @@ export class VideoService {
     const teaserFile = files.find((f) => `${f._id}` === `${dto.teaserId}`);
     const videoFile = files.find((f) => `${f._id}` === `${dto.fileId}`);
     dto.isLiked = !!reactions.filter((r) => r.action === REACTION.LIKE).length;
-    dto.isBookmarked = !!reactions.filter((r) => r.action === REACTION.BOOK_MARK).length;
+    dto.isBookmarked = !!reactions.filter((r) => r.action === REACTION.BOOKMARK).length;
     dto.performer = performer ? new PerformerDto(performer).toPublicDetailsResponse() : null;
     // TODO check video for sale or subscriber
     if (!dto.isSale) {

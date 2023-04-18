@@ -89,7 +89,7 @@ function UserActionsGroup({
         await reactionService.create({
           objectId: performer._id,
           // TODO - change me
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'performer'
         });
         setBookmarked(true);
@@ -100,7 +100,7 @@ function UserActionsGroup({
       } else {
         await reactionService.delete({
           objectId: performer._id,
-          action: 'book_mark',
+          action: 'bookmark',
           objectType: 'performer'
         });
         setBookmarked(false);

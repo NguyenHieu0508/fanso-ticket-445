@@ -1,7 +1,7 @@
 export const REACTION = {
   LIKE: 'like',
   FAVOURITE: 'favourite',
-  BOOK_MARK: 'book_mark'
+  BOOKMARK: 'bookmark'
 };
 
 export const REACTION_TYPE = {
