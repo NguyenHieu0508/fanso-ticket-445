@@ -4,7 +4,6 @@ import { combineReducers } from 'redux';
 import auth from './auth/reducers';
 import cart from './cart/reducers';
 import feed from './feed/reducers';
-import gallery from './gallery/reducers';
 import message from './message/reducers';
 import performer from './performer/reducers';
 import product from './product/reducers';
@@ -24,7 +23,6 @@ const reducers = merge(
   user,
   auth,
   performer,
-  gallery,
   video,
   product,
   cart,

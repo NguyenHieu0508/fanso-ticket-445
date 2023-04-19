@@ -1,19 +1,13 @@
 import ScrollListGallery from '@components/gallery/scroll-list-gallery';
 import SearchPostBar from '@components/post/search-bar';
 import { IPerformer } from '@interfaces/performer';
-import { getGalleries, moreGalleries } from '@redux/gallery/actions';
+import { showError } from '@lib/utils';
+import { galleryService } from '@services/gallery.service';
 import { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 
 type Props = {
   performer: IPerformer
 };
-
-interface IReduxList {
-  items: any;
-  total: number;
-  requesting: boolean;
-}
 
 function GalleryTab({
   performer
@@ -25,29 +19,50 @@ function GalleryTab({
   };
   const [isGrid, setGrid] = useState(false);
   const [filter, setFilter] = useState(initialFilter);
-  const dispatch = useDispatch();
-  const galleryState = useSelector((state: any) => state.gallery.galleries) as IReduxList;
-  const currentPage = useRef(0);
-
-  const { items = [], total = 0, requesting } = galleryState;
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState({
+    items: [],
+    total: 0
+  });
+  const dataRef = useRef([]);
+  const offset = useRef(0);
 
   const limit = 12;
 
-  const loadItems = (newFilters = {}) => {
-    const query = {
-      limit,
-      offset: 0,
-      performerId: performer?._id,
-      q: filter.q || '',
-      fromDate: filter.fromDate || '',
-      toDate: filter.toDate || '',
-      ...newFilters
-    };
-    dispatch(getGalleries(query));
+  const loadItems = async (newFilters = {}) => {
+    try {
+      setLoading(true);
+      const query = {
+        limit,
+        offset: offset.current,
+        performerId: performer?._id,
+        q: filter.q || '',
+        fromDate: filter.fromDate || '',
+        toDate: filter.toDate || '',
+        ...newFilters
+      };
+      const resp = await galleryService.userSearch(query);
+      const newData = [
+        ...dataRef.current,
+        ...resp.data.data
+      ];
+      dataRef.current = newData;
+      setData({
+        items: newData,
+        total: resp.data.total
+      });
+      setLoading(false);
+    } catch (e) {
+      showError(e);
+      setLoading(false);
+    }
   };
 
   const handleFilterSearch = (values) => {
     const newFilters = { ...filter, ...values };
+    dataRef.current = [];
+    offset.current = 0;
+
     setFilter(newFilters);
     loadItems(newFilters);
   };
@@ -60,29 +75,29 @@ function GalleryTab({
       fromDate: filter.fromDate || '',
       toDate: filter.toDate || ''
     };
-    currentPage.current += 1;
-    dispatch(moreGalleries({ ...query, offset: currentPage.current * limit }));
+    offset.current *= limit;
+    loadItems(query);
   };
 
   useEffect(() => {
     loadItems();
-  }, []);
+  }, [performer._id]);
 
   return (
     <>
       <div className="heading-tab">
         <h4>
-          {total > 0 && total}
+          {data.total > 0 && data.total}
           {' '}
-          {total > 1 ? 'GALLERIES' : 'GALLERY'}
+          {data.total > 1 ? 'GALLERIES' : 'GALLERY'}
         </h4>
         <SearchPostBar tab="photo" handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
       </div>
       <div className="main-container">
         <ScrollListGallery
-          items={items}
-          loading={requesting}
-          canLoadMore={items.length < total}
+          items={data.items}
+          loading={loading}
+          canLoadMore={data.items.length < data.total}
           loadMore={loadMore}
         />
       </div>

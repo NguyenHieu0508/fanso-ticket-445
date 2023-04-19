@@ -2,7 +2,6 @@ import { all, spawn } from 'redux-saga/effects';
 
 import authSagas from './auth/sagas';
 import feedSagas from './feed/sagas';
-import gallerySagas from './gallery/sagas';
 import messageSagas from './message/sagas';
 import performerSagas from './performer/sagas';
 import productSagas from './product/sagas';
@@ -18,7 +17,6 @@ function* rootSaga() {
       ...performerSagas,
       ...videoSagas,
       ...productSagas,
-      ...gallerySagas,
       ...messageSagas,
       ...feedSagas,
       ...streamChatSagas
