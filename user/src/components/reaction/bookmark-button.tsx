@@ -4,7 +4,7 @@ import {
   BookOutlined
 } from '@ant-design/icons';
 import { reactionService } from '@services/reaction.service';
-import { message } from 'antd';
+import { Tooltip, message } from 'antd';
 import { showError } from '@lib/utils';
 
 type Props = {
@@ -49,16 +49,18 @@ function BookmarkButon({
   };
 
   return (
-    <button
-      type="button"
-      className={isBookmarked ? 'react-btn active' : 'react-btn'}
-      onClick={onReaction}
-      disabled={loading}
-    >
-      {shortenLargeNumber(total)}
-      {' '}
-      <BookOutlined />
-    </button>
+    <Tooltip title={isBookmarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>
+      <button
+        type="button"
+        className={isBookmarked ? 'react-btn active' : 'react-btn'}
+        onClick={onReaction}
+        disabled={loading}
+      >
+        {shortenLargeNumber(total)}
+        {' '}
+        <BookOutlined />
+      </button>
+    </Tooltip>
   );
 }
 

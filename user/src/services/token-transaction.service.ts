@@ -17,7 +17,7 @@ export class TokenTransctionService extends APIRequest {
     return this.post(`/wallet/charges/video/${id}`, payload);
   }
 
-  purchaseGallery(id, payload) {
+  purchaseGallery(id, payload = {}) {
     return this.post(`/wallet/charges/gallery/${id}`, payload);
   }
 
