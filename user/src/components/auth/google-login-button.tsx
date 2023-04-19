@@ -1,5 +1,5 @@
 import { GoogleOutlined } from '@ant-design/icons';
-import useGoogleLogin from '@lib/hook/use-google-login';
+import useGoogleLogin from 'src/hooks/use-google-login';
 import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { Button, message, Typography } from 'antd';
