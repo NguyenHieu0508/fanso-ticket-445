@@ -1,9 +1,8 @@
 import SearchPostBar from '@components/post/search-bar';
 import ScrollListProduct from '@components/product/scroll-list-item';
 import { IPerformer } from '@interfaces/performer';
-import { listProducts, moreProduct } from '@redux/product/actions';
+import { productService } from '@services/product.service';
 import { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 
 type Props = {
   performer: IPerformer
@@ -25,15 +24,18 @@ function ProductTab({
   };
   const [isGrid, setGrid] = useState(false);
   const [filter, setFilter] = useState(initialFilter);
-  const dispatch = useDispatch();
-  const productState = useSelector((state: any) => state.product.products) as IReduxList;
-  const currentPage = useRef(0);
+  const [loading, setLoading] = useState(false);
 
-  const { items = [], total = 0, requesting } = productState;
+  const [data, setData] = useState({
+    items: [],
+    total: 0
+  });
+  const dataRef = useRef([]);
+  const offset = useRef(0);
 
   const limit = 12;
 
-  const loadItems = (newFilters = {}) => {
+  const loadItems = async (newFilters = {}) => {
     const query = {
       limit,
       offset: 0,
@@ -43,11 +45,24 @@ function ProductTab({
       toDate: filter.toDate || '',
       ...newFilters
     };
-    dispatch(listProducts(query));
+    const resp = await productService.userSearch(query);
+      const newData = [
+        ...dataRef.current,
+        ...resp.data.data
+      ];
+      dataRef.current = newData;
+      setData({
+        items: newData,
+        total: resp.data.total
+      });
+      setLoading(false);
   };
 
   const handleFilterSearch = (values) => {
     const newFilters = { ...filter, ...values };
+    dataRef.current = [];
+    offset.current = 0;
+
     setFilter(newFilters);
     loadItems(newFilters);
   };
@@ -60,29 +75,29 @@ function ProductTab({
       fromDate: filter.fromDate || '',
       toDate: filter.toDate || ''
     };
-    currentPage.current += 1;
-    dispatch(moreProduct({ ...query, offset: currentPage.current * limit }));
+    offset.current *= limit;
+    loadItems(query);
   };
 
   useEffect(() => {
     loadItems();
-  }, []);
+  }, [performer._id]);
 
   return (
     <>
       <div className="heading-tab">
         <h4>
-          {total > 0 && total}
+          {data.total > 0 && data.total}
           {' '}
-          {total > 1 ? 'PRODUCTS' : 'PRODUCTS'}
+          {data.total > 1 ? 'PRODUCTS' : 'PRODUCTS'}
         </h4>
         <SearchPostBar tab="store" handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
       </div>
       <div className="main-container">
         <ScrollListProduct
-          items={items}
-          loading={requesting}
-          canLoadMore={items.length < total}
+          items={data.items}
+          loading={loading}
+          canLoadMore={data.items.length < data.total}
           loadMore={loadMore}
         />
       </div>

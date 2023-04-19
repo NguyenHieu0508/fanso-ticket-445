@@ -4,7 +4,6 @@ import authSagas from './auth/sagas';
 import feedSagas from './feed/sagas';
 import messageSagas from './message/sagas';
 import performerSagas from './performer/sagas';
-import productSagas from './product/sagas';
 import streamChatSagas from './stream-chat/sagas';
 import userSagas from './user/sagas';
 import videoSagas from './video/sagas';
@@ -16,7 +15,6 @@ function* rootSaga() {
       ...userSagas,
       ...performerSagas,
       ...videoSagas,
-      ...productSagas,
       ...messageSagas,
       ...feedSagas,
       ...streamChatSagas

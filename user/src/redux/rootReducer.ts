@@ -6,7 +6,6 @@ import cart from './cart/reducers';
 import feed from './feed/reducers';
 import message from './message/reducers';
 import performer from './performer/reducers';
-import product from './product/reducers';
 // load reducer here
 import settings from './settings/reducers';
 import conversation from './stream-chat/reducers';
@@ -24,7 +23,6 @@ const reducers = merge(
   auth,
   performer,
   video,
-  product,
   cart,
   message,
   feed,
