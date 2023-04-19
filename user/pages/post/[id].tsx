@@ -12,6 +12,7 @@ import {
 import Error from 'next/error';
 import Router from 'next/router';
 import { connect } from 'react-redux';
+import nextCookie from 'next-cookies';
 
 interface IProps {
   error: IError;
@@ -66,7 +67,8 @@ PostDetails.noredirect = true;
 
 PostDetails.getInitialProps = async (ctx) => {
   try {
-    const feed = await (await feedService.findOne(ctx.query.id, { Authorization: ctx.token })).data;
+    const { token } = nextCookie(ctx);
+    const feed = await (await feedService.findOne(ctx.query.id, { Authorization: token })).data;
     return { feed };
   } catch (e) {
     return { error: await e };

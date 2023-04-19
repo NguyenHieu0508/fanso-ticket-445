@@ -22,6 +22,7 @@ import {
   ICountry,
   IError, IProduct, IUser
 } from 'src/interfaces';
+import nextCookie from 'next-cookies';
 
 import style from './store.module.less';
 
@@ -263,11 +264,12 @@ ProductViewPage.authenticate = true;
 ProductViewPage.noredirect = true;
 
 ProductViewPage.getInitialProps = async (ctx) => {
-  const { query } = ctx;
   try {
+    const { query } = ctx;
+    const { token } = nextCookie(ctx);
     const [product, countries] = await Promise.all([
       productService.userView(query.id, {
-        Authorization: ctx.token
+        Authorization: token
       }),
       utilsService.countriesList()
     ]);

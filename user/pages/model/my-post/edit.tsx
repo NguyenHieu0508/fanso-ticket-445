@@ -6,6 +6,7 @@ import { IFeed } from '@interfaces/index';
 import { feedService } from '@services/index';
 import Router from 'next/router';
 import { useEffect } from 'react';
+import nextCookie from 'next-cookies';
 
 interface IProps {
   feed: IFeed;
@@ -39,7 +40,8 @@ EditPost.onlyPerformer = true;
 
 EditPost.getInitialProps = async (ctx) => {
   try {
-    const feed = await (await feedService.findById(ctx.query.id, { Authorization: ctx.token })).data;
+    const { token } = nextCookie(ctx);
+    const feed = await (await feedService.findById(ctx.query.id, { Authorization: token })).data;
     return { feed };
   } catch (e) {
     return { ctx };

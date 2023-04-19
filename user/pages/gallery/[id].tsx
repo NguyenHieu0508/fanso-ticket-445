@@ -6,7 +6,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { PurchaseGalleryForm } from '@components/gallery/confirm-purchase';
 import GalleryCard from '@components/gallery/gallery-card';
 import PhotoPreviewList from '@components/photo/photo-preview-list';
-import { formatDate, shortenLargeNumber } from '@lib/index';
+import { formatDate, redirect404, shortenLargeNumber } from '@lib/index';
 import { getRelatedGalleries } from '@redux/gallery/actions';
 import { setSubscription } from '@redux/subscription/actions';
 import { updateBalance } from '@redux/user/actions';
@@ -25,6 +25,7 @@ import { TickIcon } from 'src/icons';
 import {
   IGallery, IUIConfig, IUser
 } from 'src/interfaces';
+import nextCookie from 'next-cookies';
 
 import style from './gallery.module.less';
 
@@ -334,18 +335,17 @@ GalleryViewPage.authenticate = true;
 GalleryViewPage.noredirect = true;
 
 GalleryViewPage.getInitialProps = async (ctx) => {
-  const { query } = ctx;
   try {
-    const gallery = (await (
-      await galleryService.userViewDetails(query.id, {
-        Authorization: ctx.token
-      })
-    ).data) as IGallery;
+    const { id } = ctx.query;
+    const { token } = nextCookie(ctx);
+    const res = await galleryService.userViewDetails(id, {
+      Authorization: token
+    });
     return {
-      gallery
+      gallery: res.data
     };
   } catch (e) {
-    return { error: await e };
+    return redirect404(ctx);
   }
 };
 
