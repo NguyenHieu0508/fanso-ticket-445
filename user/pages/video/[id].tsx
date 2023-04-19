@@ -1,14 +1,7 @@
 import { redirect404 } from '@lib/utils';
 import { videoService } from '@services/video.service';
 
-import {
-  BookOutlined, CalendarOutlined, CommentOutlined,
-  EyeOutlined, HourglassOutlined, LikeOutlined, VideoCameraOutlined
-} from '@ant-design/icons';
-
 import SeoMetaHead from '@components/common/seo-meta-head';
-import PageHeading from '@components/common/page-heading';
-import style from './video.module.less';
 import VideoDetailsWrapper from '@components/video/details/video-details-wrapper';
 import { IVideo } from '@interfaces/video';
 

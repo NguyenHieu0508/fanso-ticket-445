@@ -8,9 +8,7 @@ import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';
 import { shortenLargeNumber } from '@lib/number';
 import { videoDuration } from '@lib/duration';
-import Link from 'next/link';
-import { Avatar, Tabs, Tooltip } from 'antd';
-import { TickIcon } from 'src/icons';
+import { Tabs, Tooltip } from 'antd';
 import { IPerformer } from '@interfaces/performer';
 import VideoDetailPlayer from './video-player';
 import ReactionButtons from '@components/reaction/reaction-buttons';
@@ -19,6 +17,7 @@ import RelatedVideos from './related-videos';
 import { useState } from 'react';
 
 import style from './video.module.less';
+import PerformerAvatar from '@components/performer/performer-avatar';
 
 const { TabPane } = Tabs;
 
@@ -56,30 +55,7 @@ function VideoDetailsWrapper({
       <div className="vid-split">
         <div className="main-container">
           <div className="vid-act">
-            <Link
-              href={{
-                pathname: '/[username]',
-                query: { username: video?.performer?.username || video?.performer?._id }
-              }}
-              as={`/${video?.performer?.username || video?.performer?._id}`}
-            >
-              <div className="o-w-ner">
-                <Avatar
-                  alt="performer avatar"
-                  src={video?.performer?.avatar || '/no-avatar.png'}
-                />
-                <div className="owner-name">
-                  <div className="name">
-                    {video?.performer?.name || 'N/A'}
-                    {video?.performer?.verifiedAccount && <TickIcon />}
-                  </div>
-                  <small>
-                    @
-                    {video?.performer?.username || 'n/a'}
-                  </small>
-                </div>
-              </div>
-            </Link>
+            <PerformerAvatar performer={video.performer} />
             <ReactionButtons
               objectId={video._id}
               objectType="video"
@@ -114,40 +90,8 @@ function VideoDetailsWrapper({
             <p>{video.description || 'No description...'}</p>
           </TabPane>
           <TabPane tab="Participants" key="participants">
-            {video.participants && video.participants.length > 0 ? (
-              video.participants.map((per: IPerformer) => (
-                <Link
-                  key={per._id}
-                  href={{
-                    pathname: '/[username]',
-                    query: { username: per?.username || per?._id }
-                  }}
-                  as={`/${per?.username || per?._id}`}
-                >
-                  <div key={per._id} className={style['participant-card']}>
-                    <img
-                      alt="per_atv"
-                      src={per?.avatar || '/no-avatar.png'}
-                    />
-                    <div className={style['participant-info']}>
-                      <h4>
-                        {per?.name || 'N/A'}
-                        &nbsp;
-                        {per?.verifiedAccount && <TickIcon />}
-                      </h4>
-                      <h5>
-                        @
-                        {per?.username || 'n/a'}
-                      </h5>
-                      <Tooltip title={per?.bio}>
-                        <div className={style['p-bio']}>
-                          {per?.bio || 'No bio'}
-                        </div>
-                      </Tooltip>
-                    </div>
-                  </div>
-                </Link>
-              ))
+            {video.participants?.length > 0 ? (
+              video.participants.map((per: IPerformer) => <PerformerAvatar performer={per} />)
             ) : (
               <p>No profile was found.</p>
             )}
