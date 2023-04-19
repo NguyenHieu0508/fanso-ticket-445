@@ -8,7 +8,7 @@ import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';
 import { shortenLargeNumber } from '@lib/number';
 import { videoDuration } from '@lib/duration';
-import { Tabs, Tooltip } from 'antd';
+import { Tabs } from 'antd';
 import { IPerformer } from '@interfaces/performer';
 import VideoDetailPlayer from './video-player';
 import ReactionButtons from '@components/reaction/reaction-buttons';
@@ -16,7 +16,7 @@ import CommentWrapper from '@components/comment/comment-wrapper';
 import RelatedVideos from './related-videos';
 import { useState } from 'react';
 
-import style from './video.module.less';
+import style from './video-details-wrapper.module.less';
 import PerformerAvatar from '@components/performer/performer-avatar';
 
 const { TabPane } = Tabs;

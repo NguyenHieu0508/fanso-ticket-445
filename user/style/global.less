@@ -35,6 +35,7 @@
 .ant-layout-content {
   min-height: 100vh;
   padding: 42px 0 0;
+
   @media screen and (max-width: @mobile-screen) {
     padding: 45px 0 0;
   }
@@ -754,6 +755,7 @@
   .o-w-ner {
     display: flex;
     cursor: pointer;
+    color: @primary-color;
 
     .owner-name {
       display: inline-flex;
@@ -786,7 +788,7 @@
       border: none;
       margin-left: 5px;
       border-radius: 3px;
-      padding: 5px 13px;
+      padding: 10px 13px;
       outline: none;
       cursor: pointer;
 
@@ -803,6 +805,7 @@
   position: absolute;
   right: 10px;
   top: 15px;
+  z-index: 2;
 
   .anticon {
     font-size: 22px;

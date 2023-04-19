@@ -19,7 +19,7 @@ interface IProps {
 
 function CommentItem({
   item,
-  onDelete = () => {},
+  onDelete = () => { },
   canReply = true
 }: IProps) {
   const [totalReply, setTotalReply] = useState(item.totalReply);
@@ -42,11 +42,11 @@ function CommentItem({
     <div>
       <div className={style['cmt-item']} key={item._id}>
         <img alt="creator-avt" src={item?.creator?.avatar || '/no-avatar.png'} />
-        <div className={style['cmt-content']}>
-          <div className={style['cmt-user']}>
+        <div className='cmt-content'>
+          <div className='cmt-user'>
             <span>
               <span>{item?.creator?.name || item?.creator?.username || 'N/A'}</span>
-              <span className={style['cmt-time']}>{moment(item.createdAt).fromNow()}</span>
+              <span className='cmt-time'>{moment(item.createdAt).fromNow()}</span>
             </span>
             {user._id === item.createdBy && (
               <Dropdown overlay={(
@@ -65,10 +65,10 @@ function CommentItem({
               </Dropdown>
             )}
           </div>
-          <p className={style['cmt-text']}>{item.content}</p>
-          <div className={style['cmt-action']}>
+          <p className='cmt-text'>{item.content}</p>
+          <div className='cmt-action'>
             <LikeButton objectId={item._id} objectType="comment" totalLike={item.totalLike || 0} />
-            {canReply && <a aria-hidden className={!isReply ? style['cmt-reply'] : `${style['cmt-reply']} ${style.active}`} onClick={() => setIsReply(!isReply)}>Reply</a>}
+            {canReply && <a aria-hidden className={!isReply ? 'cmt-reply' : 'cmt-reply active'} onClick={() => setIsReply(!isReply)}>Reply</a>}
           </div>
           <div className={isReply ? `${style['reply-bl-form']} ${style.active}` : style['reply-bl-form']}>
             <div className="feed-comment">

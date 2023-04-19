@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { showError } from '@lib/utils';
 
-const SubscribeButtons = dynamic(() => import('../../performer/profile/subscribe-buttons'));
+const VideoSubscribeButtons = dynamic(() => import('../../video/details/subscribe-button'));
 
 type Props = {
   video: IVideo
@@ -84,8 +84,8 @@ function VideoDetailPlayer({
     };
 
     if (!video.teaser) {
-      return  (
-        <div className={style['video-thumbs']}>
+      return (
+        <div className='video-thumbs'>
           <img alt="thumbnail" src={thumbUrl} />
         </div>
       );
@@ -93,7 +93,7 @@ function VideoDetailPlayer({
 
     if (video.teaserProcessing) {
       return (
-        <div className={style['vid-processing']}>
+        <div className='vid-processing'>
           <div className="text-center">
             <Spin />
             <br />
@@ -120,35 +120,35 @@ function VideoDetailPlayer({
 
   return (
     <div className={style['vid-player']}>
-      <div className={style['vid-group']}>
+      <div className='vid-group'>
         {renderTeaser()}
-        <div className={style['vid-exl-group']}>
+        <div className='vid-exl-group'>
           {/* eslint-disable-next-line no-nested-ternary */}
           <h3>{(video.isSale && !isBought && !video.isSchedule) ? 'UNLOCK TO VIEW FULL CONTENT' : (!video.isSale && !isSubscribed && !video.isSchedule) ? 'SUBSCRIBE TO VIEW FULL CONTENT' : 'VIDEO IS UPCOMING'}</h3>
           <div className="text-center">
             {video.isSale && !isBought && (
-            <Button block className="primary" loading={requesting} disabled={requesting} onClick={purchaseVideo}>
-              PAY $
-              {video.price.toFixed(2)}
-              {' '}
-              TO UNLOCK
-            </Button>
+              <Button block className="primary" loading={requesting} disabled={requesting} onClick={purchaseVideo}>
+                PAY $
+                {video.price.toFixed(2)}
+                {' '}
+                TO UNLOCK
+              </Button>
             )}
             {!video.isSale && !isSubscribed && (
-            <div
-              style={{ padding: '0 10px' }}
-              className={style['subscription-btn-grp']}
-            >
-              <SubscribeButtons performer={video.performer} />
-            </div>
+              <div
+                style={{ padding: '0 10px' }}
+                className='subscription-btn-grp'
+              >
+                <VideoSubscribeButtons performer={video.performer} />
+              </div>
             )}
           </div>
           {video.isSchedule && (
-          <h4 style={{ marginTop: 15 }}>
-            Main video will be premiered on
-            {' '}
-            {formatDate(video.scheduledAt, 'll')}
-          </h4>
+            <h4 style={{ marginTop: 15 }}>
+              Main video will be premiered on
+              {' '}
+              {formatDate(video.scheduledAt, 'll')}
+            </h4>
           )}
         </div>
       </div>

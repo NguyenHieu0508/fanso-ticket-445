@@ -4,22 +4,26 @@
   display: flex;
   margin-bottom: 10px;
   padding: 5px;
+
   img {
     width: 30px;
     height: 30px;
     object-fit: cover;
     border-radius: 50%;
   }
-  .cmt-content {
+
+  :global .cmt-content {
     display: flex;
     width: 100%;
     flex-direction: column;
     padding: 0 10px;
+
     .cmt-user {
       font-size: 13px;
       font-weight: 600;
       display: flex;
       justify-content: space-between;
+
       .cmt-time {
         color: @dark-grey;
         font-size: 10px;
@@ -27,25 +31,36 @@
         margin-left: 20px;
       }
     }
+
     .cmt-action {
+      margin-bottom: 5px;
+
+      .react-btn {
+        cursor: pointer;
+      }
+
       .cmt-reply {
         font-size: 13px;
         color: @dark-grey;
         margin-left: 15px;
+
         &.active {
           color: @primary-color;
         }
       }
+
       .cmt-like {
         color: @dark-grey;
+
         &.active {
-          color:  @primary-color;
+          color: @primary-color;
         }
       }
     }
+
     .cmt-text {
       color: @dark-grey;
-      margin-bottom: 5px;
+      margin: 0 0 5px;
       white-space: pre-line;
     }
   }
@@ -54,15 +69,18 @@
 .reply-bl-form {
   display: none;
   transition: all 0.3s ease-in-out;
+
   .feed-comment {
     .comment-form .cmt-user {
       display: none;
     }
+
     .comment-form .cmt-area .ant-input {
       background: @light-grey;
       height: 40px;
     }
   }
+
   &.active {
     display: block;
   }

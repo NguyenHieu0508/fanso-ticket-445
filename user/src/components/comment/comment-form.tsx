@@ -6,7 +6,8 @@ import {
   Button, Form, Input, message, Popover
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
-import {useRef, useState
+import {
+  useRef, useState
 } from 'react';
 import { ICreateComment } from 'src/interfaces/comment';
 
@@ -29,7 +30,7 @@ export function CommentForm({
   objectId,
   objectType,
   isReply = false,
-  onSuccess = () => {}
+  onSuccess = () => { }
 }: Props) {
   const formRef = useRef(null);
   const [text, setText] = useState('');
@@ -86,7 +87,7 @@ export function CommentForm({
       }}
     >
       <div className={style['comment-form']}>
-        <div className={style['cmt-area']}>
+        <div className='cmt-area'>
           <Form.Item
             name="content"
           >
