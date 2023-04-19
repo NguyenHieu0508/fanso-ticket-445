@@ -65,22 +65,13 @@ export class AdminUserController {
 
     if (payload.password) {
       // generate auth if have pw, otherwise will create random and send to user email?
-      await Promise.all([
-        payload.email && this.authService.create({
-          type: 'email',
-          value: payload.password,
-          source: 'user',
-          key: payload.email,
-          sourceId: user._id
-        }),
-        payload.username && this.authService.create({
-          type: 'username',
-          value: payload.password,
-          source: 'user',
-          key: payload.username,
-          sourceId: user._id
-        })
-      ]);
+      await this.authService.createAuthPassword({
+        type: 'email',
+        value: payload.password,
+        source: 'user',
+        key: payload.email,
+        sourceId: user._id
+      });
     }
 
     return DataResponse.ok(new UserDto(user).toResponse(true));

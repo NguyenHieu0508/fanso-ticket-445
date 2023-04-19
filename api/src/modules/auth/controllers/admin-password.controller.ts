@@ -23,7 +23,7 @@ export class AdminPasswordController {
   public async updateUserPassword(
     @Body() payload: PasswordUserChangePayload
   ): Promise<DataResponse<boolean>> {
-    await this.authService.update(
+    await this.authService.updateAuthPassword(
       new AuthUpdateDto({
         source: payload.source || 'user',
         sourceId: payload.userId as any,

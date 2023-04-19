@@ -11,8 +11,7 @@ export const AuthSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    default: 'email',
-    index: true
+    default: 'password'
   },
   key: {
     type: String,

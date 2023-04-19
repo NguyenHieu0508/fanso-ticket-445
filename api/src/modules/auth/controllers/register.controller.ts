@@ -51,23 +51,14 @@ export class RegisterController {
       status: STATUS_ACTIVE,
       roles: ROLE_USER
     });
-    await Promise.all([
-      req.email && this.authService.create(new AuthCreateDto({
-        source: 'user',
-        sourceId: user._id,
-        type: 'email',
-        value: req.password,
-        key: req.email
-      })),
-      req.username && this.authService.create(new AuthCreateDto({
-        source: 'user',
-        sourceId: user._id,
-        type: 'username',
-        value: req.password,
-        key: req.username
-      }))
-    ]);
-    // if require for email verification, we will send verification email
+    await this.authService.createAuthPassword(new AuthCreateDto({
+      source: 'user',
+      sourceId: user._id,
+      type: 'password',
+      value: req.password,
+      key: req.email
+    }));
+    // always send email verification
     user.email && await this.authService.sendVerificationEmail(user);
     return DataResponse.ok({
       message: 'Please check your inbox and verify your email address'
@@ -118,23 +109,15 @@ export class RegisterController {
         documentVerificationId: files?.documentVerification?._id as any
       });
 
-      // create auth, email notification, etc...
-      await Promise.all([
-        performer.email && this.authService.create({
+      if (payload.password) {
+        await this.authService.createAuthPassword({
           source: 'performer',
           sourceId: performer._id,
-          type: 'email',
+          type: 'password',
           key: performer.email,
           value: payload.password
-        }),
-        performer.username && this.authService.create({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'username',
-          key: performer.username,
-          value: payload.password
-        })
-      ]);
+        });
+      }
       performer.email && await this.authService.sendVerificationEmail(performer);
       return DataResponse.ok({ message: `Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to ${performer.email || 'your email address'} with the status update.` });
     } catch (e) {

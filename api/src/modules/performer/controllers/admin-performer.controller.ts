@@ -80,21 +80,12 @@ export class AdminPerformerController {
     const performer = await this.performerService.create(payload, currentUser);
 
     if (password) {
-      performer.email && await this.authService.create(
+      await this.authService.createAuthPassword(
         new AuthCreateDto({
           source: 'performer',
           sourceId: performer._id,
           type: 'email',
           key: performer.email,
-          value: password
-        })
-      );
-      performer.username && await this.authService.create(
-        new AuthCreateDto({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'username',
-          key: performer.username,
           value: password
         })
       );

@@ -19,9 +19,7 @@ import {
   STATUS_INACTIVE
 } from 'src/modules/user/constants';
 import { PerformerService } from 'src/modules/performer/services';
-import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { isEmail } from 'src/kernel/helpers/string.helper';
 import { AuthGooglePayload, LoginByUsernamePayload } from '../payloads';
 import { AuthService } from '../services';
 import {
@@ -46,53 +44,47 @@ export class LoginController {
   public async login(
     @Body() req: LoginByUsernamePayload
   ): Promise<DataResponse<{ token: string }>> {
-    const query = isEmail(req.username) ? { email: req.username.toLowerCase() } : { username: req.username };
-    const [user, performer] = await Promise.all([
-      this.userService.findOne(query),
-      this.performerService.findOne(query)
-    ]);
-    if (!user && !performer) {
-      throw new HttpException('This account is not found, please sign up', 404);
+    const query = {
+      $or: [{
+        email: req.username.toLowerCase()
+      }, {
+        username: req.username.toLowerCase()
+      }]
+    };
+
+    let user = await this.userService.findOne(query);
+    if (!user) {
+      user = await this.performerService.findOne(query) as any;
     }
-    if ((user && user.status === STATUS_INACTIVE) || (performer && performer.status === PERFORMER_STATUSES.INACTIVE)) {
-      throw new AccountInactiveException();
+
+    if (!user) {
+      throw new HttpException('This account is not found. Please sign up', 404);
     }
-    const [authUser, authPerformer] = await Promise.all([
-      user && this.authService.findBySource({
-        source: 'user',
-        sourceId: user._id
-      }),
-      performer && this.authService.findBySource({
-        source: 'performer',
-        sourceId: performer._id
-      })
-    ]);
-    if (!authUser && !authPerformer) {
-      throw new HttpException('This account is not found, please sign up', 404);
+    const authPassword = await this.authService.findBySource({
+      sourceId: user._id,
+      type: 'password'
+    });
+    if (!authPassword) {
+      throw new HttpException('This account is not found. Please sign up', 404);
     }
-    if (authUser && !this.authService.verifyPassword(req.password, authUser)) {
-      throw new PasswordIncorrectException();
-    }
-    if (authPerformer && !this.authService.verifyPassword(req.password, authPerformer)) {
-      throw new PasswordIncorrectException();
-    }
-    const requireEmailVerification = SettingService.getValueByKey(
-      SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION
-    );
-    if (
-      (requireEmailVerification && user && !user.verifiedEmail && !user?.roles?.includes('admin'))
-      || (requireEmailVerification && performer && !performer.verifiedEmail)
-    ) {
+
+    const requireEmailVerification = SettingService.getValueByKey(SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION);
+    if (requireEmailVerification && !user.verifiedEmail) {
       throw new EmailNotVerifiedException();
     }
-    let token = null;
-    // auth token expired in 7d
-    if (authUser) {
-      token = this.authService.generateJWT(authUser, { expiresIn: 60 * 60 * 24 * 7 });
+
+    // allow model to login
+    // if (performer && !performer.verifiedDocument) {
+    //   throw new HttpException('Please wait for admin to verify your account, or you can contact admin by send message in contact page', 403);
+    // }
+    if (user.status === STATUS_INACTIVE) {
+      throw new AccountInactiveException();
     }
-    if (!authUser && authPerformer) {
-      token = this.authService.generateJWT(authPerformer, { expiresIn: 60 * 60 * 24 * 7 });
+    if (!this.authService.verifyPassword(req.password, authPassword)) {
+      throw new PasswordIncorrectException();
     }
+
+    const token = req.remember ? this.authService.generateJWT(authPassword, { expiresIn: 60 * 60 * 24 * 365 }) : this.authService.generateJWT(authPassword, { expiresIn: 60 * 60 * 24 * 1 });
 
     return DataResponse.ok({ token });
   }

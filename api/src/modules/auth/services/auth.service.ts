@@ -1,6 +1,3 @@
-/* eslint-disable new-cap */
-/* eslint-disable camelcase */
-/* eslint-disable no-param-reassign */
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
@@ -14,7 +11,7 @@ import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
 import {
-  StringHelper, EntityNotFoundException, QueueEventService, getConfig
+  StringHelper, EntityNotFoundException, getConfig
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
 import {
@@ -49,8 +46,7 @@ export class AuthService {
     private readonly verificationModel: Model<VerificationModel>,
     @Inject(FORGOT_MODEL_PROVIDER)
     private readonly forgotModel: Model<ForgotModel>,
-    private readonly mailService: MailerService,
-    private readonly queueEventService: QueueEventService
+    private readonly mailService: MailerService
   ) {
   }
 
@@ -79,21 +75,20 @@ export class AuthService {
     return data;
   }
 
-  public async create(data: AuthCreateDto): Promise<AuthModel> {
+  public async createAuthPassword(data: AuthCreateDto): Promise<AuthModel> {
     const salt = this.generateSalt();
-    let newVal = data.value;
-    if (['email', 'username'].includes(data.type) && newVal) {
-      newVal = this.encryptPassword(newVal, salt);
-    }
+    const newVal = this.encryptPassword(data.value, salt);
 
+    // avoid admin update
+    // TODO - should listen via user event?
     let auth = await this.authModel.findOne({
-      type: data.type,
-      source: data.source,
+      type: 'password',
       sourceId: data.sourceId
     });
     if (!auth) {
+      // eslint-disable-next-line new-cap
       auth = new this.authModel({
-        type: data.type,
+        type: 'password',
         source: data.source,
         sourceId: data.sourceId
       });
@@ -106,29 +101,19 @@ export class AuthService {
     return auth.save();
   }
 
-  public async update(data: AuthUpdateDto) {
+  public async updateAuthPassword(data: AuthUpdateDto) {
     const user = data.source === 'user'
       ? await this.userService.findById(data.sourceId)
       : await this.performerService.findById(data.sourceId);
     if (!user) {
       throw new EntityNotFoundException();
     }
-    await Promise.all([
-      user.email && this.create({
-        source: data.source,
-        sourceId: data.sourceId,
-        type: 'email',
-        key: user.email,
-        value: data.value
-      }),
-      user.username && this.create({
-        source: data.source,
-        sourceId: user._id,
-        type: 'username',
-        key: user.username,
-        value: data.value
-      })
-    ]);
+    await this.createAuthPassword({
+      source: data.source,
+      sourceId: data.sourceId,
+      key: user.email,
+      value: data.value
+    });
   }
 
   public async updateKey(data: AuthUpdateDto) {
@@ -334,7 +319,7 @@ export class AuthService {
               ...data,
               roles: [ROLE_USER]
             });
-            const newAuth = await _this.create(
+            const newAuth = await _this.createAuthPassword(
               new AuthCreateDto({
                 source: role || 'user',
                 sourceId: newUser._id,
@@ -406,20 +391,12 @@ export class AuthService {
       ...data,
       googleConnected: true
     });
-    const newAuth = await this.create(
+    const newAuth = await this.createAuthPassword(
       new AuthCreateDto({
         source: role || 'user',
         sourceId: newUser._id,
         type: 'email',
         key: profile.email
-      })
-    );
-    await this.create(
-      new AuthCreateDto({
-        source: role || 'user',
-        sourceId: newUser._id,
-        type: 'username',
-        key: randomUsername
       })
     );
     await this.oAuthLoginModel.create({
@@ -455,10 +432,8 @@ export class AuthService {
       });
     }
     if (verifications.length) {
-      await Promise.all(verifications.map((verification) => {
-        verification.token = token;
-        return verification.save();
-      }));
+      const ids = verifications.map((v) => v._id);
+      await this.verificationModel.updateMany({ _id: { $in: ids } }, { $set: { token } });
     }
     const verificationLink = new URL(`auth/email-verification?token=${token}`, getConfig('app').baseUrl).href;
     const siteName = SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
@@ -483,6 +458,7 @@ export class AuthService {
     }
     await Promise.all(
       verifications.map(async (verification) => {
+        // eslint-disable-next-line no-param-reassign
         verification.verified = true;
         await verification.save();
         if (verification.sourceType === 'user') {

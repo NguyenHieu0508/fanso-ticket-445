@@ -7,7 +7,8 @@ import {
   Put,
   UseGuards,
   Inject,
-  forwardRef
+  forwardRef,
+  HttpException
 } from '@nestjs/common';
 import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
@@ -36,10 +37,10 @@ export class PasswordController {
     @CurrentUser() user: UserDto,
     @Body() payload: PasswordChangePayload
   ): Promise<DataResponse<boolean>> {
-    await this.authService.update(
+    await this.authService.updateAuthPassword(
       new AuthUpdateDto({
         source: payload.source || 'user',
-        sourceId: user._id,
+        sourceId: user._id as any,
         value: payload.password
       })
     );
@@ -51,38 +52,25 @@ export class PasswordController {
   public async forgotPassword(
     @Body() req: ForgotPayload
   ): Promise<DataResponse<{ success: boolean }>> {
-    const [user, performer] = await Promise.all([
-      this.userService.findByEmail(req.email),
-      this.performerService.findByEmail(req.email)
-    ]);
-    if (!user && !performer) {
-      throw new AccountNotFoundxception();
+    let user = await this.userService.findByEmail(req.email.toLowerCase());
+    if (!user) {
+      user = this.performerService.findByEmail(req.email.toLowerCase()) as any;
     }
-    const [authUser, authPerformer] = await Promise.all([
-      user && this.authService.findBySource({
-        source: 'user',
-        sourceId: user._id,
-        type: 'email'
-      }),
-      performer && this.authService.findBySource({
-        source: 'performer',
-        sourceId: performer._id,
-        type: 'email'
-      })
-    ]);
-
-    if (!authUser && !authPerformer) {
-      throw new AccountNotFoundxception();
+    if (!user) {
+      throw new HttpException('Sorry, we couldn\'t find your account. Please recheck the email entered', 404);
     }
-
-    authUser && user && user.email && await this.authService.forgot(authUser, {
-      _id: user._id,
-      email: user.email
+    const authPassword = await this.authService.findBySource({
+      sourceId: user._id,
+      type: 'password'
     });
 
-    authPerformer && performer && performer.email && await this.authService.forgot(authPerformer, {
-      _id: performer._id,
-      email: performer.email
+    if (!authPassword) {
+      throw new AccountNotFoundxception();
+    }
+
+    await this.authService.forgot(authPassword, {
+      _id: user._id,
+      email: user.email
     });
 
     return DataResponse.ok({

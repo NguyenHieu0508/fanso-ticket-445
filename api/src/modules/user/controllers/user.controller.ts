@@ -46,22 +46,13 @@ export class UserController {
   ): Promise<DataResponse<IUserResponse>> {
     const user = await this.userService.update(currentUser._id, payload, currentUser);
     if (payload.password) {
-      await Promise.all([
-        user.email && this.authService.create({
-          source: 'user',
-          sourceId: user._id,
-          type: 'email',
-          key: user.email,
-          value: payload.password
-        }),
-        user.username && this.authService.create({
-          source: 'user',
-          sourceId: user._id,
-          type: 'username',
-          key: user.username,
-          value: payload.password
-        })
-      ]);
+      await this.authService.createAuthPassword({
+        source: 'user',
+        sourceId: user._id,
+        type: 'email',
+        key: user.email,
+        value: payload.password
+      });
     }
     return DataResponse.ok(new UserDto(user).toResponse(true));
   }
