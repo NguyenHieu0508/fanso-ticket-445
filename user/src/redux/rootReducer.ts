@@ -3,7 +3,6 @@ import { combineReducers } from 'redux';
 
 import auth from './auth/reducers';
 import cart from './cart/reducers';
-import comment from './comment/reducers';
 import feed from './feed/reducers';
 import gallery from './gallery/reducers';
 import message from './message/reducers';
@@ -28,7 +27,6 @@ const reducers = merge(
   gallery,
   video,
   product,
-  comment,
   cart,
   message,
   feed,
