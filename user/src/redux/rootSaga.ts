@@ -6,7 +6,6 @@ import messageSagas from './message/sagas';
 import performerSagas from './performer/sagas';
 import streamChatSagas from './stream-chat/sagas';
 import userSagas from './user/sagas';
-import videoSagas from './video/sagas';
 
 function* rootSaga() {
   yield all(
@@ -14,7 +13,6 @@ function* rootSaga() {
       ...authSagas,
       ...userSagas,
       ...performerSagas,
-      ...videoSagas,
       ...messageSagas,
       ...feedSagas,
       ...streamChatSagas

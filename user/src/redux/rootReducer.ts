@@ -14,7 +14,6 @@ import subscription from './subscription/reducers';
 import ui from './ui/reducers';
 import user from './user/reducers';
 import utils from './utils/reducers';
-import video from './video/reducers';
 
 const reducers = merge(
   settings,
@@ -22,7 +21,6 @@ const reducers = merge(
   user,
   auth,
   performer,
-  video,
   cart,
   message,
   feed,
