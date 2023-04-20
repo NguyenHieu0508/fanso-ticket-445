@@ -1,121 +1,20 @@
 import { UserAddOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
-import { SearchFilter } from '@components/common/search-filter';
-import { PerformerTableListSubscription } from '@components/subscription/performer-table-list-subscription';
-import { getResponseError } from '@lib/utils';
-import { subscriptionService } from '@services/subscription.service';
-import { message } from 'antd';
-import { useEffect, useState } from 'react';
-import { ISubscription } from 'src/interfaces';
+import dynamic from 'next/dynamic';
+
+const PerformerSubscriberList = dynamic(() => import('@components/performer/list/performer-subscription-list'), {
+  ssr: false
+});
 
 function SubscriberPage() {
-  const [subscriptionList, setSubscriptionList] = useState<ISubscription[]>();
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({
-    pageSize: 10,
-    current: 1,
-    total: 0
-  });
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('updatedAt');
-  const [filter, setFilter] = useState({});
 
-  const getData = async (page = 1) => {
-    try {
-      setLoading(true);
-      const resp = await subscriptionService.search({
-        ...filter,
-        sort,
-        sortBy,
-        limit: pagination.pageSize,
-        offset: (page - 1) * pagination.pageSize
-      });
-      setSubscriptionList(resp.data.data);
-      setPagination({ ...pagination, total: resp.data.total });
-    } catch (error) {
-      message.error(
-        getResponseError(await error) || 'An error occurred. Please try again.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getData();
-  }, [filter]);
-
-  const handleFilter = (values) => {
-    setFilter({ ...filter, ...values });
-  };
-
-  const handleTabChange = (pag, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pag.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order
-      ? sorter.order === 'descend'
-        ? 'desc'
-        : 'asc'
-      : 'desc');
-    getData(pager.current);
-  };
-
-  const statuses = [
-    {
-      key: '',
-      text: 'All Statuses'
-    },
-    {
-      key: 'active',
-      text: 'Active'
-    },
-    {
-      key: 'deactivated',
-      text: 'Inactive'
-    }
-  ];
-  const types = [
-    {
-      key: '',
-      text: 'All Types'
-    },
-    {
-      key: 'free',
-      text: 'Free Subscription'
-    },
-    {
-      key: 'monthly',
-      text: 'Monthly Subscription'
-    },
-    {
-      key: 'yearly',
-      text: 'Yearly Subscription'
-    }
-  ];
   return (
     <>
       <PageTitle title="My Subscribers" />
       <div className="main-container">
         <PageHeading title="My Subscribers" icon={<UserAddOutlined />} />
-        <SearchFilter
-          subscriptionTypes={types}
-          statuses={statuses}
-          dateRange
-          onSubmit={handleFilter}
-        />
-        <div className="table-responsive">
-          <PerformerTableListSubscription
-            dataSource={subscriptionList}
-            pagination={pagination}
-            loading={loading}
-            onChange={handleTabChange}
-            rowKey="_id"
-          />
-        </div>
+        <PerformerSubscriberList />
       </div>
     </>
   );

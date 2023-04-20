@@ -129,7 +129,6 @@ function PayoutRequestList({
         total,
         pageSize
       }}
-      scroll={{ x: true }}
       showSorterTooltip={false}
       loading={searching}
       onChange={onChange.bind(this)}
