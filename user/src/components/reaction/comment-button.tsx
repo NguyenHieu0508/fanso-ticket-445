@@ -20,9 +20,9 @@ function CommentButton({
       type="button"
       className={active ? 'react-btn active' : 'react-btn'}
     >
-      {/* {!isFirstLoadComment && !fetchingComment ? shortenLargeNumber(videoStats.comments || 0) : shortenLargeNumber(totalComments)}
-      {' '} */}
       <CommentOutlined />
+
+      {shortenLargeNumber(totalComment)}
     </button>
   );
 }

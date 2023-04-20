@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 import { FeedGridCard } from './grid-card';
-import FeedCard from './post-card';
 import style from './scroll-list.module.less';
+import FeedCard from './card/feed-card';
 
 interface IProps {
   query: any;

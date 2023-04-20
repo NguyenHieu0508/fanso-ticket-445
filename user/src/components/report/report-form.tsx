@@ -1,19 +1,53 @@
 import { IPerformer } from '@interfaces/index';
+import { showError } from '@lib/utils';
+import { reportService } from '@services/report.service';
 import {
-  Avatar, Button, Form, Input, Select
+  Avatar, Button, Form, Input, Select, message
 } from 'antd';
+import { useState } from 'react';
 
-interface IProps {
-  performer: IPerformer;
-  onFinish: Function;
-  submitting: boolean;
+type IProps = {
+  performer?: IPerformer;
+  performerId?: string;
+  onSuccess?: Function;
+  onError?: Function;
+  title?: string;
+  target: string;
+  targetId: string;
 }
 
-export function ReportForm(props: IProps) {
-  const {
-    onFinish, submitting = false, performer
-  } = props;
+export function ReportForm({
+  target,
+  targetId,
+  title = 'Report post',
+  performer = null,
+  performerId = null,
+  onSuccess = () => {},
+  onError = () => {}
+}: IProps) {
+  const [submitting, setSubmitting] = useState(false);
+
+  const onReport = async (values) => {
+    try {
+      setSubmitting(true);
+      const res = await reportService.create({
+        ...values,
+        target,
+        targetId,
+        performerId: performerId || performer?._id
+      });
+      message.success('Your report has been sent');
+      setSubmitting(false);
+      onSuccess(res.data);
+    } catch (e) {
+      showError(e);
+      setSubmitting(false);
+      onError(e);
+    }
+  };
+
   return (
+
     <div className="confirm-purchase-form">
       <div className="text-center">
         <Avatar
@@ -23,10 +57,10 @@ export function ReportForm(props: IProps) {
       </div>
       <div className="info-body">
         <div style={{ marginBottom: '15px', width: '100%' }}>
-          <p>Report post</p>
+          <p>{title}</p>
           <Form
             name="report-form"
-            onFinish={(data) => onFinish(data)}
+            onFinish={onReport}
             labelCol={{ span: 24 }}
             wrapperCol={{ span: 24 }}
             className="account-form"

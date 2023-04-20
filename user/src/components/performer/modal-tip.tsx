@@ -3,12 +3,12 @@ import { showError } from '@lib/utils';
 import { updateBalance } from '@redux/user/actions';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { userService } from '@services/user.service';
-import { Button, message, Modal } from 'antd';
+import { message, Modal } from 'antd';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
-import { TipPerformerForm } from '../tip-form';
+import { TipPerformerForm } from './tip-form';
 import style from './modal-tip.module.less';
 
 const mapStates = (state: any) => ({

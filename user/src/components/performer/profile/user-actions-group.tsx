@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { MessageIcon, ShareIcon } from 'src/icons';
 
-import ModalTip from './modal-tip';
+import ModalTip from '../modal-tip';
 import style from './user-actions-group.module.less';
 
 const mapStates = (state: any) => ({
