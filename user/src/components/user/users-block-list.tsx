@@ -86,7 +86,6 @@ function UsersBlockList({
         total,
         pageSize
       }}
-      scroll={{ x: true }}
       loading={searching}
       onChange={onPaginationChange.bind(this)}
     />
