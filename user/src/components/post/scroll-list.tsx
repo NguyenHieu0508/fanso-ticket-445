@@ -5,9 +5,9 @@ import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
-import { FeedGridCard } from './grid-card';
 import style from './scroll-list.module.less';
 import FeedCard from './card/feed-card';
+import { FeedGridCard } from './card/grid-card';
 
 interface IProps {
   query: any;
@@ -63,18 +63,17 @@ function ScrollListFeed({
       scrollThreshold={0.8}
     >
       <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
-        {items.length > 0
-          && items.map((item) => {
-            if (isGrid) {
-              return <FeedGridCard feed={item} key={item._id} />;
-            }
-            return (
-              <FeedCard
-                feed={item}
-                key={item._id}
-              />
-            );
-          })}
+        {items?.map((item) => {
+          if (isGrid) {
+            return <FeedGridCard feed={item} key={item._id} />;
+          }
+          return (
+            <FeedCard
+              feed={item}
+              key={item._id}
+            />
+          );
+        })}
       </div>
       {!items.length && !fetching && (
         <div className="main-container custom">
