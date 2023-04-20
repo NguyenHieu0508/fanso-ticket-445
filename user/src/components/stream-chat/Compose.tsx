@@ -1,7 +1,7 @@
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { Emotions } from '@components/messages/emotions';
+import { Emotions } from '@components/common';
 import { IPerformer } from '@interfaces/performer';
 import { sendStreamMessage } from '@redux/stream-chat/actions';
 import { Input, message, Popover } from 'antd';
@@ -93,7 +93,7 @@ class StreamChatCompose extends PureComponent<IProps> {
           rows={1}
         />
         <div className={style['grp-icons']}>
-          <Popover className={style['emotion-popover']} content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} />} title={null} trigger="click">
+          <Popover className={style['emotion-popover']} content={<Emotions onEmojiClick={this.onEmojiClick} />} title={null} trigger="click">
             <div className={style['grp-emotions']}>
               <SmileOutlined />
             </div>

@@ -7,7 +7,7 @@ import {
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
 import UploadList from '@components/file/list-media';
-import { Emotions } from '@components/messages/emotions';
+import { Emotions } from '@components/common';
 import { formatDate } from '@lib/date';
 import { feedService } from '@services/index';
 import {
@@ -352,7 +352,7 @@ export default class FeedForm extends PureComponent<IProps> {
           >
             <div className="input-f-desc">
               <TextArea showCount value={text} onChange={(e) => this.setState({ text: e.target.value })} className="feed-input" minLength={1} maxLength={300} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
-              <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} />} title={null} trigger="click">
+              <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick} />} title={null} trigger="click">
                 <span className="grp-emotions">
                   <SmileOutlined />
                 </span>

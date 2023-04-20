@@ -1,7 +1,7 @@
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { Emotions } from '@components/messages/emotions';
+import { Emotions } from '@components/common';
 import {
   Button, Form, Input, message, Popover
 } from 'antd';
@@ -104,7 +104,7 @@ export function CommentForm({
             key={objectId}
             className="emotion-popover"
             content={(
-              <Emotions onEmojiClick={(emoji) => onEmojiClick(emoji)} siteName={siteName} />
+              <Emotions onEmojiClick={(emoji) => onEmojiClick(emoji)} />
             )}
             title={null}
             trigger="click"

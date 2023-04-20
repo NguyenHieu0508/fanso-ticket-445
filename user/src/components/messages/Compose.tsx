@@ -13,7 +13,7 @@ import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
 
 import style from './Compose.module.less';
-import { Emotions } from './emotions';
+import { Emotions } from '@components/common';
 
 interface IProps {
   ui: IUIConfig;
@@ -125,7 +125,7 @@ class Compose extends PureComponent<IProps> {
           disabled={disabled || status.sending || !conversation._id}
           ref={(c) => { this._input = c; }}
         />
-        <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} siteName={ui?.siteName} />} trigger="click">
+        <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick} />} trigger="click">
           <div className={style['grp-icons']}>
             <SmileOutlined />
           </div>
