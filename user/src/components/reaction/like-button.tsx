@@ -79,7 +79,7 @@ function LikeButton({
   return (
     <button
       type="button"
-      className={isLiked ? 'react-btn active' : 'react-btn'}
+      className={isLiked ? `${style['action-ico']} ${style.active}` : style['action-ico']}
       onClick={onReaction}
       disabled={loading}
     >

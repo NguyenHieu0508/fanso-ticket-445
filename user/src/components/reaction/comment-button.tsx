@@ -2,6 +2,7 @@ import {
   CommentOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
+import style from './comment-button.module.less'
 
 type IProps = {
   onClick?: Function;
@@ -18,11 +19,11 @@ function CommentButton({
     <button
       onClick={() => onClick()}
       type="button"
-      className={active ? 'react-btn active' : 'react-btn'}
+      className={active ? `${style['action-ico']} ${style.active}` : style['action-ico']}
     >
-      <CommentOutlined />
-
       {shortenLargeNumber(totalComment)}
+      {' '}
+      <CommentOutlined />
     </button>
   );
 }
