@@ -6,13 +6,13 @@ import {
   Spin
 } from 'antd';
 
-import style from './index.less';
+import style from './post-slider.module.less';
 
 interface IProps {
   feed: IFeed;
 }
 
-export default function FeedSlider({ feed }:IProps) {
+export default function FeedSlider({ feed }: IProps) {
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
   const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
   const audios = feed.files && feed.files.filter((f) => f.type === 'feed-audio');
@@ -29,61 +29,61 @@ export default function FeedSlider({ feed }:IProps) {
   });
 
   return (
-    <div className={feed.type === 'audio' ? 'feed-slider custom' : 'feed-slider'}>
+    <div className={feed.type === 'audio' ? `${style['feed-slider']} ${style.custom}` : style['feed-slider']}>
       {!processing && feed.files && feed.files.length && (
-      <>
-        {images && images.length > 0 && (
-        <Image.PreviewGroup>
-          <Carousel
-            adaptiveHeight
-            effect="fade"
-            draggable
-            swipe
-            swipeToSlide
-            arrows
-            dots={false}
-            infinite
-          >
-            {images.map((img) => (
-              <Image
-                preview={{ maskClosable: false }}
-                key={img._id}
-                src={img.url}
-                fallback="/no-image.jpg"
-                title={img.name}
-                width="100%"
-                alt="img"
-              />
-            ))}
-          </Carousel>
-        </Image.PreviewGroup>
-        )}
-        {videos && videos.length > 0 && videos.map((vid) => (
-          <VideoPlayer
-            key={vid._id}
-            {...{
-              autoplay: false,
-              controls: true,
-              playsinline: true,
-              poster: feed?.thumbnail?.url,
-              fluid: true,
-              sources: [
-                {
-                  src: vid.url,
-                  type: 'video/mp4'
-                }
-              ]
-            }}
-          />
-        ))}
-        {audios && audios.length > 0 && audios.map((audio) => <AudioPlayer key={audio._id} source={audio?.url} />)}
-      </>
+        <>
+          {images && images.length > 0 && (
+            <Image.PreviewGroup>
+              <Carousel
+                adaptiveHeight
+                effect="fade"
+                draggable
+                swipe
+                swipeToSlide
+                arrows
+                dots={false}
+                infinite
+              >
+                {images.map((img) => (
+                  <Image
+                    preview={{ maskClosable: false }}
+                    key={img._id}
+                    src={img.url}
+                    fallback="/no-image.jpg"
+                    title={img.name}
+                    width="100%"
+                    alt="img"
+                  />
+                ))}
+              </Carousel>
+            </Image.PreviewGroup>
+          )}
+          {videos && videos.length > 0 && videos.map((vid) => (
+            <VideoPlayer
+              key={vid._id}
+              {...{
+                autoplay: false,
+                controls: true,
+                playsinline: true,
+                poster: feed?.thumbnail?.url,
+                fluid: true,
+                sources: [
+                  {
+                    src: vid.url,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          ))}
+          {audios && audios.length > 0 && audios.map((audio) => <AudioPlayer key={audio._id} source={audio?.url} />)}
+        </>
       )}
       {processing && (
-      <div className="proccessing">
-        <Spin />
-        <p>Your media is currently proccessing</p>
-      </div>
+        <div className="proccessing">
+          <Spin />
+          <p>Your media is currently proccessing</p>
+        </div>
       )}
     </div>
   );

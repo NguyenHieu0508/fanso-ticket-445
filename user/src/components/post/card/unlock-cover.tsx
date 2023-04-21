@@ -1,6 +1,6 @@
 import {
-  BookOutlined, CommentOutlined, DollarOutlined, FileImageOutlined, FlagOutlined,
-  LockOutlined, MoreOutlined, UnlockOutlined,
+  FileImageOutlined,
+  LockOutlined, UnlockOutlined,
   VideoCameraOutlined
 } from '@ant-design/icons';
 import style from './feed-card.module.less';
@@ -81,8 +81,9 @@ function UnlockCover({
               router.push({
                 pathname: '/[username]',
                 query: {
-                  username: feed.performer?.username || feed.performer?._id }
+                  username: feed.performer?.username || feed.performer?._id
                 }
+              }
               )
             }}
           >

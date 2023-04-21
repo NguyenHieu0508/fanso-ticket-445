@@ -6,6 +6,7 @@ import {
 import { reactionService } from '@services/reaction.service';
 import { Tooltip, message } from 'antd';
 import { showError } from '@lib/utils';
+import style from './bookmark-button.module.less';
 
 type Props = {
   bookmarked?: boolean;
@@ -52,7 +53,7 @@ function BookmarkButon({
     <Tooltip title={isBookmarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>
       <button
         type="button"
-        className={isBookmarked ? 'react-btn active' : 'react-btn'}
+        className={isBookmarked ? `${style['action-ico']} ${style.active}` : style['action-ico']}
         onClick={onReaction}
         disabled={loading}
       >

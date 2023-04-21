@@ -27,7 +27,7 @@ export function FeedGridCard({ feed }: IProps) {
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
   const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
   const thumbUrl = (canView ? ((feed?.thumbnail?.url) || (images && images[0] && images[0]?.url) || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0]))
-    : getThumbnail(feed, '/leaf.jpg');
+    : getThumbnail(feed, '/leaf.jpg'));
   return (
     <div className={style['feed-grid-card']} key={feed._id}>
       <Link

@@ -5,7 +5,7 @@ import {
 import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import FeedForm from '@components/post/form';
-import { IPerformer, ISettings } from '@interfaces/index';
+import { IPerformer } from '@interfaces/index';
 import {
   message
 } from 'antd';
@@ -17,7 +17,6 @@ import style from './create.module.less';
 
 interface IProps {
   user: IPerformer;
-  settings: ISettings;
 }
 
 function CreatePost(props: IProps) {
@@ -25,7 +24,7 @@ function CreatePost(props: IProps) {
   const [type, setType] = useState('');
 
   useEffect(() => {
-    const { user, settings } = props;
+    const { user } = props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
@@ -65,7 +64,6 @@ CreatePost.authenticate = true;
 CreatePost.onlyPerformer = true;
 
 const mapStates = (state) => ({
-  user: { ...state.user.current },
-  settings: { ...state.settings }
+  user: { ...state.user.current }
 });
 export default connect(mapStates)(CreatePost);

@@ -44,7 +44,8 @@
 
         h5 {
           font-size: 13px;
-          color: @gray
+          color: @gray;
+          margin: 0;
         }
       }
 
@@ -198,24 +199,22 @@
       align-items: center;
       display: flex;
 
-      .action-ico {
-        cursor: pointer;
-        padding: 5px 10px;
-
-        [class~='anticon'] {
-          font-size: 20px;
-        }
-
-        &:hover,
-        &.active {
-          color: @theme-color
-        }
-      }
-
       &:last-child {
         text-align: right;
         justify-content: flex-end;
         width: 25%;
+      }
+
+      [class~="react-btn"] {
+        background-color: unset;
+        font-size: 15px;
+        cursor: pointer;
+        border: unset;
+        margin: 0 5px;
+
+        &.active {
+          color: @primary-color;
+        }
       }
     }
 

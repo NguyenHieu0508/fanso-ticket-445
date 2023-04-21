@@ -1,4 +1,4 @@
-import './index.module.less';
+import style from './wallet.module.less';
 
 import {
   ArrowLeftOutlined
@@ -95,7 +95,7 @@ function TokenPackages({ user, settings }: IProps) {
             Wallet
           </span>
         </div>
-        <div className="purchase-form">
+        <div className={style["purchase-form"]}>
           <div className="current-balance">
             <WalletSvg />
             <div className="balance">
@@ -133,15 +133,15 @@ function TokenPackages({ user, settings }: IProps) {
               <CardSelector onSelect={setCardId} />
             </Form.Item>
             <Form.Item help={coupon && (
-            <small style={{ color: 'red' }}>
-              Discount
-              {' '}
-              {coupon.value * 100}
-              %
-            </small>
+              <small style={{ color: 'red' }}>
+                Discount
+                {' '}
+                {coupon.value * 100}
+                %
+              </small>
             )}
             >
-              <Button.Group className="coupon-dc">
+              <Button.Group className={style["coupon-dc"]}>
                 <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => setCouponCode(e.target.value)} />
                 {!coupon ? <Button disabled={!couponCode} onClick={() => applyCoupon(couponCode)}>Apply!</Button>
                   : (
@@ -157,7 +157,7 @@ function TokenPackages({ user, settings }: IProps) {
                   )}
               </Button.Group>
             </Form.Item>
-            <Form.Item className="total-price">
+            <Form.Item className={style["total-price"]}>
               Total:
               <span className="amount">
                 $
