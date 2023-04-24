@@ -6,9 +6,5 @@ export interface IUIConfig {
   logo: string;
   menus: any[];
   favicon: string;
-  loginPlaceholderImage?: string;
-  footerContent: string;
   countries?: ICountry[];
-  userBenefit: string;
-  modelBenefit: string;
 }

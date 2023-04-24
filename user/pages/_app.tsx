@@ -79,7 +79,6 @@ async function updateSettingsStore(store, settings) {
       siteName: settings.siteName || '',
       favicon: settings.favicon || '',
       menus: settings.menus || [],
-      footerContent: settings.footerContent || ''
     })
   );
   store.dispatch(
@@ -95,10 +94,7 @@ async function updateSettingsStore(store, settings) {
     updateSettings(
       pick(settings, [
         SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
-        SETTING_KEYS.TOKEN_CONVERSION_RATE,
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
-        SETTING_KEYS.GOOGLE_RECAPTCHA_SITE_KEY,
-        SETTING_KEYS.ENABLE_GOOGLE_RECAPTCHA,
         'gaCode'
       ])
     )
