@@ -37,7 +37,7 @@ class MongoDbStore {
           $push: {
             migrations: { $each: set.migrations }
           }
-        }, { upsert: true });
+        });
     } finally {
       client.close();
     }
