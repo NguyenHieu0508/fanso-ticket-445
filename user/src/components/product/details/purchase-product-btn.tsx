@@ -1,5 +1,5 @@
 import {
-  BookOutlined, DollarOutlined, ShopOutlined
+  DollarOutlined
 } from '@ant-design/icons';
 import { showError } from '@lib/utils';
 import { tokenTransctionService } from '@services/token-transaction.service';
@@ -8,7 +8,8 @@ import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { PurchaseProductForm } from '../confirm-purchase';
-import { IProduct } from '@interfaces/product';
+import { ICountry, IProduct } from '@interfaces/index';
+import useCountries from 'src/hooks/use-countries';
 
 type Props = {
   product: IProduct;
@@ -17,8 +18,9 @@ type Props = {
 
 function PurchaseProductBtn({
   product,
-  onSuccess = () => {}
+  onSuccess = () => { }
 }: Props) {
+  const countries = useCountries();
   const [openModal, setOpenModal] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const loggedIn = useSelector((state: any) => state.auth.loggedIn);

@@ -5,18 +5,19 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
-import { ICountry, IPerformer, IUser } from 'src/interfaces';
+import { IPerformer, IUser } from 'src/interfaces';
 import { followService } from 'src/services';
 
 import style from './grid-card.module.less';
+import useCountries from 'src/hooks/use-countries';
 
 interface IProps {
   performer: IPerformer;
   user: IUser;
-  countries: ICountry[];
 }
 
-function PerformerGridCard({ performer, user, countries }: IProps) {
+function PerformerGridCard({ performer, user }: IProps) {
+  const countries = useCountries();
   const [isFollowed, setIsFollowed] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
@@ -80,7 +81,7 @@ function PerformerGridCard({ performer, user, countries }: IProps) {
       >
         <div className={style['model-name']}>
           {country && (
-          <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+            <img alt="performer-country" className={style['model-country']} src={country?.flag} />
           )}
           {performer?.name || performer?.username || 'N/A'}
           {performer?.verifiedAccount && <TickIcon />}

@@ -10,8 +10,9 @@ import {
 } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
+import useCountries from 'src/hooks/use-countries';
 import {
-  IAddress, ICountry,
+  IAddress,
   IOrder
 } from 'src/interfaces';
 import { orderService, shippingAddressService, utilsService } from 'src/services';
@@ -20,10 +21,10 @@ const { Item } = Descriptions;
 
 interface IProps {
   id: string;
-  countries: ICountry[];
 }
 
 function OrderDetailPage(props: IProps) {
+  const countries = useCountries();
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<IOrder>();
   const [addresses, setAddresses] = useState<IAddress[]>();
@@ -81,7 +82,6 @@ function OrderDetailPage(props: IProps) {
   };
 
   const addNewAddress = async (payload: any) => {
-    const { countries } = props;
     try {
       setSubmitting(true);
       const country = countries.find((c) => c.code === payload.country);
@@ -112,8 +112,6 @@ function OrderDetailPage(props: IProps) {
       setSubmitting(false);
     }
   };
-
-  const { countries } = props;
 
   return (
     <>
