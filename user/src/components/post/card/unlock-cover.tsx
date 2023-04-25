@@ -67,7 +67,7 @@ function UnlockCover({
             onMouseLeave={() => setHover(false)}
             disabled={user.isPerformer}
             className="secondary"
-            onClick={() => this.setState({ openPurchaseModal: true })}
+            onClick={() => setShowModal(true)}
           >
             Pay <Price amount={feed.price} /> </Button>
         )}
