@@ -11,14 +11,7 @@ export interface IContact {
 
 export interface ISettings {
   requireEmailVerification: boolean;
-  googleReCaptchaSiteKey: string;
-  enableGoogleReCaptcha: boolean;
-  googleClientId: string;
-  twitterClientId: string;
-  tokenConversionRate: number;
   stripePublishableKey: string;
-  metaKeywords: string;
-  metaDescription: string;
   agoraEnable: boolean;
   paymentGateway: string;
 }

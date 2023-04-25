@@ -1,0 +1,163 @@
+import { Col, Row } from 'antd';
+
+import dynamic from 'next/dynamic';
+import { forwardRef, useContext, useEffect, useRef, useState } from 'react';
+import { AgoraProvider } from 'src/agora';
+import { SocketContext } from 'src/socket';
+import {
+  ClockCircleOutlined
+} from '@ant-design/icons';
+import { useSelector } from 'react-redux';
+import ChatBox from '@components/stream-chat/chat-box';
+import StartBtn from './start-btn';
+import EditStream from './edit-stream';
+import { streamService } from '@services/stream.service';
+import { showError } from '@lib/utils';
+
+import style from './live.module.less';
+import { useDispatch } from 'react-redux';
+import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
+import CallTime from '../call-time';
+import Watching from './watching';
+import Price from '@components/common/price';
+
+const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false });
+const ForwardedPublisher = forwardRef((props: {
+  uid: string,
+  onStatusChange: Function,
+  conversationId: string;
+  sessionId: string;
+}, ref) => <Publisher {...props} forwardedRef={ref} />);
+
+enum EVENT_NAME {
+  ROOM_INFORMATIOM_CHANGED = 'public-room-changed',
+  ADMIN_END_SESSION_STREAM = 'admin-end-session-stream',
+  LEAVE_STREAM = 'public-stream/leave'
+}
+
+function GoLiveWrapper() {
+  const user = useSelector((state: any) => state.user.current);
+  const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
+  const { connected, getSocket } = useContext(SocketContext);
+  const [initialized, setInitialized] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [activeStream, setActiveStream] = useState(null);
+  const publisherRef = useRef(null);
+  const callTimeRef = useRef(null);
+  const setDurationStreamTimeOut = useRef(null);
+  const dispatch = useDispatch();
+
+  const updateStreamDuration = async () => {
+    setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
+    if (!activeStream) return;
+
+    const { sec } = callTimeRef.current.getCurrent();
+    if (sec > 0) {
+      await streamService.updateStreamDuration({ streamId: activeStream._id, duration: sec });
+    }
+    setDurationStreamTimeOut.current = setTimeout(() => {
+      updateStreamDuration();
+    }, 15 * 1000);
+  }
+
+  const onStart = async (payload) => {
+    try {
+      setLoading(true);
+      const resp = await streamService.goLive(payload);
+      setActiveStream(resp.data);
+    } catch (e) {
+      showError(e, 'Stream server error, please try again later');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onStreamStatusChange = (started: boolean) => {
+    if (started) {
+      setInitialized(true);
+      setLoading(false);
+      callTimeRef.current.start();
+      updateStreamDuration();
+    } else {
+      callTimeRef.current.stop();
+      setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
+    }
+  };
+
+  const leavePublicRoom = () => {
+    const socket = getSocket();
+    if (socket && activeStream?.conversation?._id) {
+      socket && socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: activeStream.conversation._id });
+      dispatch(resetStreamMessage());
+    }
+  }
+
+  const resetAllMessages = () => {
+    dispatch(resetAllStreamMessage());
+  };
+
+  useEffect(() => {
+    if (!activeStream) return;
+    dispatch(getStreamConversation({
+      conversation: activeStream.conversation
+    }));
+    const socket = getSocket();
+    socket.emit('public-stream/join', {
+      conversationId: activeStream.conversation._id
+    });
+    publisherRef.current?.publish();
+  }, [activeStream]);
+
+  useEffect(() => {
+    return () => {
+      setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
+
+      leavePublicRoom();
+    };
+  }, []);
+
+  if (!connected) return <p>Initiating connection...</p>
+
+  return (
+    <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>
+      <div>
+        <Row className="main-container">
+          <Col xs={24} sm={24} md={16} style={{ padding: 10 }}>
+            <ForwardedPublisher
+              uid={user._id}
+              onStatusChange={onStreamStatusChange}
+              ref={publisherRef}
+              conversationId={activeStream?.conversation?._id}
+              sessionId={activeStream?.sessionId}
+            />
+            <p className={style['stream-duration']}>
+              <span>
+                <ClockCircleOutlined />
+                <CallTime ref={callTimeRef} />
+              </span>
+              <Price amount={user?.balance || 0} />
+              <Watching conversation={activeStream?.conversation} />
+            </p>
+            <div className={style['stream-description']}>
+              <StartBtn
+                initialized={initialized}
+                loading={loading}
+                onFinish={onStart}
+              />
+            </div>
+            <EditStream stream={activeStream} />
+          </Col>
+          <Col xs={24} sm={24} md={8} style={{ padding: 10 }}>
+            <ChatBox
+              user={user}
+              activeConversation={activeConversation}
+              resetAllStreamMessage={resetAllMessages}
+            />
+          </Col>
+        </Row>
+      </div>
+    </AgoraProvider>
+  );
+}
+
+export default GoLiveWrapper;

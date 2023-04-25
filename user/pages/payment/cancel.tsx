@@ -2,7 +2,7 @@ import { HomeOutlined, PhoneOutlined } from '@ant-design/icons';
 import PageTitle from '@components/common/page-title';
 import { Button, Result } from 'antd';
 import Router from 'next/router';
-import { connect } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { IUser } from 'src/interfaces';
 
 interface IProps {
@@ -10,7 +10,7 @@ interface IProps {
 }
 
 function PaymentCancel(props: IProps) {
-  const { user } = props;
+  const user = useSelector((state: any) => state.user.current);
 
   return (
     <>
@@ -36,11 +36,4 @@ function PaymentCancel(props: IProps) {
   );
 }
 
-PaymentCancel.authenticate = true;
-PaymentCancel.noredirect = true;
-
-const mapStates = (state: any) => ({
-  user: state.user.current
-});
-
-export default connect(mapStates)(PaymentCancel);
+export default PaymentCancel;

@@ -1,44 +1,30 @@
 import PageTitle from '@components/common/page-title';
 import Messenger from '@components/messages/Messenger';
 import { resetMessageState } from '@redux/message/actions';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
+import { useRouter } from 'next/router';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 
-interface IProps {
-  query: Record<string, string>;
-  resetMessageState: Function;
-}
+function Messages() {
+  const distpatch = useDispatch();
+  const router = useRouter();
 
-class Messages extends PureComponent<IProps> {
-  static authenticate = true;
+  const { toSource = '', toId = '' } = router.query;
 
-  static getInitialProps(ctx) {
-    return {
-      query: ctx.query
+  useEffect(() => {
+    return () => {
+      distpatch(resetMessageState());
     };
-  }
+  });
 
-  componentWillUnmount() {
-    const { resetMessageState: resetStateHandler } = this.props;
-    resetStateHandler();
-  }
-
-  render() {
-    const { query = {} } = this.props;
-    return (
-      <>
-        <PageTitle title="Messages" />
-        <div className="main-container">
-          <Messenger toSource={query.toSource} toId={query.toId} />
-        </div>
-      </>
-    );
-  }
+  return (
+    <div className="main-container">
+      <PageTitle title="Messages" />
+      <Messenger toSource={toSource as string} toId={toId as string} />
+    </div>
+  );
 }
 
-const mapStates = (state: any) => ({
+Messages.authenticate = true;
 
-});
-
-const mapDispatch = { resetMessageState };
-export default connect(mapStates, mapDispatch)(Messages);
+export default Messages;

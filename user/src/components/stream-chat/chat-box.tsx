@@ -21,9 +21,9 @@ const checkPermission = (user, conversation) => {
 };
 
 function ChatBox({
-  resetAllStreamMessage,
-  user,
-  activeConversation
+  resetAllStreamMessage = () => {},
+  user = null,
+  activeConversation = null
 }: IProps) {
   const [removing, setRemoving] = useState(false);
   const [canReset, setCanReset] = useState(false);
@@ -33,12 +33,11 @@ function ChatBox({
   }, [user, activeConversation]);
 
   const removeAllMessage = async () => {
-    if (!canReset) {
-      message.error('You don\'t have permission!');
-      return;
-    }
-
     try {
+      if (!canReset) {
+        message.error('You don\'t have permission!');
+        return;
+      }
       setRemoving(true);
       if (!window.confirm('Are you sure you want to clear all chat history?')) {
         return;
@@ -46,7 +45,7 @@ function ChatBox({
       await messageService.deleteAllMessageInConversation(
         activeConversation.data._id
       );
-      resetAllStreamMessage && resetAllStreamMessage({ conversationId: activeConversation.data._id });
+      resetAllStreamMessage({ conversationId: activeConversation.data._id });
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(getResponseError(error));
@@ -60,9 +59,7 @@ function ChatBox({
       <div className={style['conversation-stream']}>
         <Tabs defaultActiveKey="chat_content">
           <Tabs.TabPane tab="CHAT" key="chat_content">
-            {activeConversation
-            && activeConversation.data
-            && activeConversation.data.streamId ? (
+            {activeConversation?.data?.streamId ? (
               <StreamMessenger streamId={activeConversation.data.streamId} />
               ) : <p className="text-center">Let start a converstion</p>}
           </Tabs.TabPane>
@@ -82,11 +79,5 @@ function ChatBox({
     </>
   );
 }
-
-ChatBox.defaultProps = {
-  activeConversation: null,
-  user: null,
-  resetAllStreamMessage: null
-};
 
 export default ChatBox;

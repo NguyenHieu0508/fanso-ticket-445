@@ -9,14 +9,15 @@ const SETTING_KEYS = {
 const settings = [
   {
     key: SETTING_KEYS.AGORA_ENABLE,
-    value: true,
+    value: false,
     name: 'Enable/Disable Live Stream with Agora',
     description: '',
     public: true,
     group: 'agora',
     type: 'boolean',
     editable: true,
-    visible: true
+    visible: true,
+    autoload: false
   },
   {
     key: SETTING_KEYS.AGORA_APPID,
@@ -27,7 +28,8 @@ const settings = [
     public: true,
     group: 'agora',
     editable: true,
-    visible: true
+    visible: true,
+    autoload: false
   },
   {
     key: SETTING_KEYS.AGORA_CERTIFICATE,
@@ -38,7 +40,8 @@ const settings = [
     public: false,
     group: 'agora',
     editable: true,
-    visible: true
+    visible: true,
+    autoload: false
   }
 ];
 
