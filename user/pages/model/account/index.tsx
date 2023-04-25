@@ -18,6 +18,7 @@ import {
 } from 'src/redux/user/actions';
 
 import style from './account.module.less';
+import Router from 'next/router';
 
 interface IProps {
   currentUser: IPerformer;
@@ -38,6 +39,11 @@ class AccountSettings extends PureComponent<IProps> {
     emailSending: false,
     countTime: 60
   };
+
+  componentDidMount(): void {
+    const { msg } = Router.query;
+    if (msg) message.info(msg);
+  }
 
   handleCountdown = async () => {
     const { countTime } = this.state;

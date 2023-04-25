@@ -8,6 +8,7 @@ import React, {
   useState
 } from 'react';
 import { useSelector } from 'react-redux';
+import useSettings from 'src/hooks/use-settings';
 
 type Props = {
   config: ClientConfig;
@@ -26,7 +27,7 @@ type AppConfiguration = {
 
 const AgoraContext = createContext<AgoraRTCProviderState>(null);
 
-export const AgoraProvider: React.FC<Props> = ({
+export const AgoraProvider = ({
   config,
   children
 }: React.PropsWithChildren<Props>) => {
@@ -34,7 +35,9 @@ export const AgoraProvider: React.FC<Props> = ({
   const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>(
     {} as any
   );
-  const settings = useSelector((state: any) => state.streaming.settings);
+  const { loading, data: settings } = useSettings(['agoraEnable', 'agoraAppId']);
+
+  // const settings = useSelector((state: any) => state.streaming.settings);
 
   const onbeforeunload = () => {
     if (client) {
@@ -43,8 +46,6 @@ export const AgoraProvider: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    if (!typeof window !== 'undefined') return;
-
     Router.events.on('routeChangeStart', onbeforeunload);
     window.addEventListener('beforeunload', onbeforeunload);
 
@@ -61,13 +62,15 @@ export const AgoraProvider: React.FC<Props> = ({
   }, []);
 
   useEffect(() => {
-    if (settings) setAppConfiguration(settings);
+    if (settings) setAppConfiguration(settings as AppConfiguration);
   }, [settings]);
 
   const value = useMemo(
     () => ({ client, appConfiguration, config }),
     [client, appConfiguration, config]
   );
+
+  if (loading) return <span>Loading settings...</span>
 
   return React.createElement(AgoraContext.Provider, { value }, children);
 };

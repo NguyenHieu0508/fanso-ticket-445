@@ -28,6 +28,7 @@ import {
 import { SocketContext } from 'src/socket';
 
 import style from './user-menu-drawer.module.less';
+import GoLiveLink from './go-live-link';
 
 type IProps = {
   settings?: StreamSettings;
@@ -133,15 +134,7 @@ function UserMenuDrawer({
       >
         {currentUser.isPerformer && (
           <div className="profile-menu-item">
-            {settings?.agoraEnable && (
-              <Link href={{ pathname: '/model/live' }} as="/model/live">
-                <div className={router.asPath === '/model/live' ? 'menu-item active' : 'menu-item'}>
-                  <LiveIcon />
-                  {' '}
-                  Go Live
-                </div>
-              </Link>
-            )}
+            <GoLiveLink />
             <Divider />
             <Link href={{ pathname: '/[username]', query: { username: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
               <div className={router.asPath === `/${currentUser.username || currentUser._id}` ? 'menu-item active' : 'menu-item'}>

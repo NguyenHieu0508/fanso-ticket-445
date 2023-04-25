@@ -51,7 +51,6 @@ export function redirectLogin(ctx: NextPageContext) {
 
 export function redirectTo(pathname, ctx = null) {
   if (typeof window !== 'undefined') {
-    authService.removeToken();
     window.location.href = pathname;
     return;
   }

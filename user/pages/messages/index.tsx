@@ -25,6 +25,6 @@ function Messages() {
   );
 }
 
-Messages.authenticated = true;
+Messages.authenticate = true;
 
 export default Messages;
