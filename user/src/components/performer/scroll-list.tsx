@@ -3,7 +3,7 @@ import {
   Alert, Col, Row, Spin
 } from 'antd';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { ICountry, IPerformer } from 'src/interfaces';
+import { IPerformer } from 'src/interfaces';
 
 interface IProps {
   performers: IPerformer[];
@@ -12,11 +12,10 @@ interface IProps {
   loading: boolean;
   // eslint-disable-next-line react/require-default-props
   notFoundText?: string;
-  countries: ICountry[]
 }
 
 function ScrollListPerformers({
-  loadMore, performers, total, loading, notFoundText, countries
+  loadMore, performers, total, loading, notFoundText
 }: IProps) {
   return (
     <>
@@ -30,18 +29,18 @@ function ScrollListPerformers({
       >
         <Row>
           {performers.length > 0
-          && performers.map((p: any) => (
-            <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
-              <PerformerCard performer={p} countries={countries} />
-            </Col>
-          ))}
+            && performers.map((p: any) => (
+              <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
+                <PerformerCard performer={p} />
+              </Col>
+            ))}
         </Row>
       </InfiniteScroll>
       {!performers.length && !loading && <div className="main-container custom text-center"><Alert type="info" message={notFoundText || 'No profile was found'} /></div>}
       {loading && (
-      <div className="text-center">
-        <Spin />
-      </div>
+        <div className="text-center">
+          <Spin />
+        </div>
       )}
     </>
   );

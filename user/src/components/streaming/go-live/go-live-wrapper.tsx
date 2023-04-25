@@ -116,7 +116,7 @@ function GoLiveWrapper() {
     };
   }, []);
 
-  if (!connected) return <p>Initiating connection...</p>
+  if (!connected()) return <p>Initiating connection...</p>
 
   return (
     <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>

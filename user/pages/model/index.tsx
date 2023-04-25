@@ -6,19 +6,14 @@ import {
   Pagination, Row, Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
-import { IUtils } from 'src/interfaces/';
 import { performerService } from 'src/services';
 
-interface IProps {
-  utils: IUtils;
-}
+function Performers() {
 
-function Performers(props: IProps) {
   const [offset, setOffset] = useState(0);
   const limit = 12;
-  const [filter, setFilter] = useState({ sortBy: 'live' } as any);
+  const [filter] = useState({ sortBy: 'live' } as any);
   const [performers, setPerformers] = useState([]);
   const [total, setTotal] = useState(0);
   const [fetching, setFetching] = useState(true);
@@ -44,31 +39,19 @@ function Performers(props: IProps) {
     getPerformers();
   }, [filter, offset]);
 
-  const handleFilter = async (values: any) => {
-    setOffset(0);
-    setFilter({ ...filter, ...values });
-  };
-
   const pageChanged = async (page: number) => {
     setOffset(page - 1);
   };
-
-  const { utils } = props;
 
   return (
     <>
       <PageTitle title="Models" />
       <div className="main-container">
         <PageHeading title="Models" icon={<ModelIcon />} />
-        {/* <PerformerAdvancedFilter
-          onSubmit={handleFilter}
-          countries={countries}
-          bodyInfo={bodyInfo}
-        /> */}
         <Row>
           {performers && performers.length > 0 && performers.map((p) => (
             <Col xs={12} sm={12} md={8} lg={6} key={p._id}>
-              <PerformerGridCard performer={p} countries={utils.countries} />
+              <PerformerGridCard performer={p} />
             </Col>
           ))}
         </Row>
@@ -96,8 +79,4 @@ Performers.authenticate = true;
 
 Performers.noredirect = true;
 
-const mapStates = (state: any) => ({
-  utils: { ...state.utils }
-});
-
-export default connect(mapStates)(Performers);
+export default Performers;

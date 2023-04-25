@@ -1,16 +1,15 @@
 /* eslint-disable react/require-default-props */
-import { Avatar, message, Tooltip } from 'antd';
+import { Avatar, message } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
 import Router from 'next/router';
-import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
-import { ICountry, IPerformer, IUser } from 'src/interfaces';
-import { followService } from 'src/services';
+import { IPerformer, IUser } from 'src/interfaces';
 
 import style from './card.module.less';
 import { FollowButton } from './follow-button';
+import useCountries from 'src/hooks/use-countries';
 
 interface IProps {
   performer: IPerformer;
@@ -18,7 +17,7 @@ interface IProps {
 }
 
 export function PerformerCard({ performer, onFollow }: IProps) {
-  const countries = useSelector((state: any) => state.utils.countries) as ICountry[];
+  const countries = useCountries();
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const handleJoinStream = () => {
@@ -74,7 +73,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               {performer?.name || 'N/A'}
               {' '}
               {country && (
-              <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+                <img alt="performer-country" className={style['model-country']} src={country?.flag} />
               )}
               {' '}
               {performer?.verifiedAccount && <TickIcon />}
@@ -85,7 +84,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           </div>
         </Link>
         {!user?.isPerformer && (
-        <FollowButton performer={performer} onFollow={onFollow} />
+          <FollowButton performer={performer} onFollow={onFollow} />
         )}
       </div>
     </div>

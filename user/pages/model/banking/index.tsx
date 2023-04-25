@@ -1,99 +1,18 @@
 import { BankOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
-import { PerformerBankingForm, PerformerPaypalForm } from '@components/performer';
-import { performerService } from '@services/index';
-import { message, Tabs } from 'antd';
-import { useState } from 'react';
-import { connect } from 'react-redux';
-import {
-  ICountry,
-  IPerformer
-} from 'src/interfaces';
-import {
-  updatePerformer, updateUserSuccess
-} from 'src/redux/user/actions';
+import dynamic from 'next/dynamic';
 
-interface IProps {
-  user: IPerformer;
-  countries: ICountry[];
-  updateUserSuccess: Function;
-}
-function BankingSettings(props: IProps) {
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleUpdatePaypal = async (data) => {
-    const { user, updateUserSuccess: onUpdateSuccess } = props;
-    try {
-      setSubmitting(true);
-      const payload = { key: 'paypal', value: data, performerId: user._id };
-      const resp = await performerService.updatePaymentGateway(user._id, payload);
-      onUpdateSuccess({ ...user, paypalSetting: resp.data });
-      message.success('Paypal account was updated successfully!');
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleUpdateBanking = async (data) => {
-    try {
-      setSubmitting(true);
-      const { user, updateUserSuccess: onUpdateSuccess } = props;
-      const info = { ...data, performerId: user._id };
-      const resp = await performerService.updateBanking(user._id, info);
-      onUpdateSuccess({ ...user, bankingInformation: resp.data });
-      message.success('Banking account was updated successfully!');
-    } catch (error) {
-      const err = await error;
-      message.error(err?.message || 'An error orccurred, please try again.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const {
-    user, countries
-  } = props;
-
+const BankingSettingsTabs = dynamic(() => import('@components/performer/tabs/bankingTabs'), {
+  ssr: false
+});
+function BankingSettings() {
   return (
     <>
       <PageTitle title="Banking (to earn)" />
       <div className="main-container">
         <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
-        <Tabs>
-          <Tabs.TabPane
-            tab={(
-              <span>
-                <img src="/banking-ico.png" alt="banking-icon" height="30px" />
-              </span>
-            )}
-            key="banking"
-          >
-            <PerformerBankingForm
-              onFinish={(data) => handleUpdateBanking(data)}
-              updating={submitting}
-              user={user}
-              countries={countries}
-            />
-          </Tabs.TabPane>
-          <Tabs.TabPane
-            tab={(
-              <span>
-                <img src="/paypal-ico.png" alt="paypal-icon" height="30px" />
-              </span>
-            )}
-            key="paypal"
-          >
-            <PerformerPaypalForm
-              onFinish={(data) => handleUpdatePaypal(data)}
-              updating={submitting}
-              user={user}
-            />
-          </Tabs.TabPane>
-        </Tabs>
+        <BankingSettingsTabs />
       </div>
     </>
   );
@@ -102,10 +21,4 @@ function BankingSettings(props: IProps) {
 BankingSettings.authenticate = true;
 BankingSettings.onlyPerformer = true;
 
-const mapStates = (state: any) => ({
-  user: state.user.current,
-  settings: state.settings,
-  countries: state.utils.countries
-});
-const mapDispatch = { updatePerformer, updateUserSuccess };
-export default connect(mapStates, mapDispatch)(BankingSettings);
+export default BankingSettings;
