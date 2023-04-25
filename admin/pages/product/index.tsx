@@ -1,6 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { productService } from '@services/product.service';
@@ -12,62 +12,18 @@ interface IProps {
   performerId: string;
 }
 
-class Products extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
+function Products({ performerId }:IProps) {
+  const [pagination, setPagination] = useState({} as any);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([] as any);
+  const limit = 10;
+  const [filter, setFilter] = useState({} as any);
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sort, setSort] = useState('desc');
 
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'createdAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    const { performerId } = this.props;
-    const { filter } = this.state;
-    if (performerId) {
-      await this.setState({
-        filter: {
-          ...filter,
-          ...{ performerId }
-        }
-      });
-    }
-    this.search();
-  }
-
-  handleTableChange = (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
+  const search = async (page = 1) => {
     try {
-      await this.setState({ searching: true });
-      const {
-        filter, limit, sort, sortBy, pagination
-      } = this.state;
+      await setSearching(true);
       const resp = await productService.search({
         ...filter,
         limit,
@@ -75,83 +31,101 @@ class Products extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      await this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      await setSearching(false);
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      await this.setState({ searching: false });
+      await setSearching(false);
     }
-  }
+  };
 
-  async deleteProduct(id: string) {
-    const { pagination } = this.state;
+  const deleteProduct = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this product?')) {
       return false;
     }
     try {
       await productService.delete(id);
       message.success('Deleted successfully');
-      await this.search(pagination.current);
+      await search(pagination.current);
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
     return undefined;
-  }
+  };
+  useEffect(() => {
+    if (performerId) {
+      setFilter({
+        ...filter,
+        ...{ performerId }
+      });
+    }
+    search();
+  }, [filter]);
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const { performerId } = this.props;
-    const statuses = [
-      {
-        key: '',
-        text: 'All'
-      },
-      {
-        key: 'active',
-        text: 'Active'
-      },
-      {
-        key: 'inactive',
-        text: 'Inactive'
-      }
-    ];
+  const handleTableChange = (pagination, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagination.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'createdAt');
+    setSort(sorter.order
+      ? sorter.order === 'descend'
+        ? 'desc'
+        : 'asc'
+      : 'desc');
+    search(pager.current);
+  };
 
-    return (
-      <>
-        <Head>
-          <title>Products</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Products' }]} />
-        <Page>
-          <SearchFilter
-            statuses={statuses}
-            onSubmit={this.handleFilter.bind(this)}
-            searchWithPerformer
-            performerId={performerId || ''}
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values });
+    search();
+  };
+  const statuses = [
+    {
+      key: '',
+      text: 'All'
+    },
+    {
+      key: 'active',
+      text: 'Active'
+    },
+    {
+      key: 'inactive',
+      text: 'Inactive'
+    }
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Products</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Products' }]} />
+      <Page>
+        <SearchFilter
+          statuses={statuses}
+          onSubmit={handleFilter}
+          searchWithPerformer
+          performerId={performerId || ''}
+        />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListProduct
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            deleteProduct={deleteProduct}
           />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListProduct
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-              deleteProduct={this.deleteProduct.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+        </div>
+      </Page>
+    </>
+  );
 }
-
 export default Products;
