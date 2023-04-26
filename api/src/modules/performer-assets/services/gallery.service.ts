@@ -2,7 +2,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
   PageableData,
@@ -12,7 +12,6 @@ import {
 } from 'src/kernel';
 import { PerformerService } from 'src/modules/performer/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
-import { ObjectId } from 'mongodb';
 import { merge } from 'lodash';
 import { FileService } from 'src/modules/file/services';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
@@ -96,7 +95,7 @@ export class GalleryService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: GalleryUpdatePayload,
     creator?: UserDto
   ): Promise<GalleryDto> {
@@ -125,7 +124,7 @@ export class GalleryService {
     return GalleryDto.fromModel(gallery);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]): Promise<GalleryDto[]> {
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<GalleryDto[]> {
     const galleries = await this.galleryModel.find({
       _id: {
         $in: ids
@@ -135,7 +134,7 @@ export class GalleryService {
     return galleries.map((g) => new GalleryDto(g));
   }
 
-  public async findById(id: string | ObjectId): Promise<GalleryDto> {
+  public async findById(id: string | Types.ObjectId): Promise<GalleryDto> {
     const gallery = await this.galleryModel.findOne({ _id: id });
     if (!gallery) {
       throw new EntityNotFoundException();
@@ -208,7 +207,7 @@ export class GalleryService {
 
   public async details(id: string, user: UserDto) {
     const query = isObjectId(id) ? { _id: id } : { slug: id };
-    const gallery = await this.galleryModel.findOne(query);
+    const gallery = await this.galleryModel.findOne(query as any);
     if (!gallery) {
       throw new EntityNotFoundException();
     }
@@ -251,7 +250,7 @@ export class GalleryService {
     return dto;
   }
 
-  public async updatePhotoStats(id: ObjectId, num = 1) {
+  public async updatePhotoStats(id: Types.ObjectId, num = 1) {
     return this.galleryModel.findOneAndUpdate(
       { _id: id },
       {
@@ -310,8 +309,8 @@ export class GalleryService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.galleryModel.countDocuments(query)
     ]);
 
@@ -397,8 +396,8 @@ export class GalleryService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.galleryModel.countDocuments(query)
     ]);
 
@@ -480,8 +479,8 @@ export class GalleryService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.galleryModel.countDocuments(query)
     ]);
     const galleries = await this.mapArrayInfo(data, user, jwToken);
@@ -492,8 +491,8 @@ export class GalleryService {
   }
 
   public async updateCover(
-    galleryId: string | ObjectId,
-    photoId: ObjectId
+    galleryId: string | Types.ObjectId,
+    photoId: Types.ObjectId
   ): Promise<boolean> {
     await this.galleryModel.updateOne(
       { _id: galleryId },
@@ -504,7 +503,7 @@ export class GalleryService {
     return true;
   }
 
-  public async delete(id: string | ObjectId) {
+  public async delete(id: string | Types.ObjectId) {
     const gallery = await this.galleryModel.findById(id);
     if (!gallery) {
       throw new EntityNotFoundException();
@@ -521,7 +520,7 @@ export class GalleryService {
     return true;
   }
 
-  public async updateCommentStats(id: string | ObjectId, num = 1) {
+  public async updateCommentStats(id: string | Types.ObjectId, num = 1) {
     await this.galleryModel.updateOne(
       { _id: id },
       {
@@ -530,7 +529,7 @@ export class GalleryService {
     );
   }
 
-  public async updateLikeStats(id: string | ObjectId, num = 1) {
+  public async updateLikeStats(id: string | Types.ObjectId, num = 1) {
     await this.galleryModel.updateOne(
       { _id: id },
       {
@@ -539,7 +538,7 @@ export class GalleryService {
     );
   }
 
-  public async updateBookmarkStats(id: string | ObjectId, num = 1) {
+  public async updateBookmarkStats(id: string | Types.ObjectId, num = 1) {
     await this.galleryModel.updateOne(
       { _id: id },
       {

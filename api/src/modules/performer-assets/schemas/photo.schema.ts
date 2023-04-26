@@ -1,17 +1,17 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const PhotoSchema = new Schema({
   performerId: {
-    type: ObjectId,
+    type: Types.ObjectId,
     index: true
   },
   galleryId: {
-    type: ObjectId,
+    type: Types.ObjectId,
     index: true
   },
   // original file
-  fileId: ObjectId,
+  fileId: Types.ObjectId,
   title: {
     type: String
     // TODO - text index?
@@ -31,8 +31,8 @@ export const PhotoSchema = new Schema({
     type: Boolean,
     default: false
   },
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

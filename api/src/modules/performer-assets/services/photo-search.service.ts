@@ -49,8 +49,8 @@ export class PhotoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.photoModel.countDocuments(query)
     ]);
 
@@ -112,8 +112,8 @@ export class PhotoSearchService {
         .find(query)
         .lean()
         .sort('-createdAt')
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.photoModel.countDocuments(query)
     ]);
 
@@ -168,8 +168,8 @@ export class PhotoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.photoModel.countDocuments(query)
     ]);
 

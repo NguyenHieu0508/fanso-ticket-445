@@ -1,10 +1,10 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class FollowModel extends Document {
-  followerId: ObjectId;
+  followerId: Types.ObjectId;
 
-  followingId: ObjectId;
+  followingId: Types.ObjectId;
 
   createdAt: Date;
 

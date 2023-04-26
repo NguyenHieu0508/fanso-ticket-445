@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import { Model } from 'mongoose';
 import { Inject, forwardRef } from '@nestjs/common';
@@ -55,7 +54,7 @@ export class PublicStreamWsGateway {
     if (!conversation) return;
     const { token } = client.handshake.query as any;
     if (!token) return;
-    const user = await this.authService.getSourceFromJWT(token);
+    const user = await this.authService.getSourceFromJWT(token as string);
     if (!user) return;
     const stream = await this.streamService.findOne({ _id: conversation.streamId });
     if (!stream) return;
@@ -106,7 +105,7 @@ export class PublicStreamWsGateway {
     const conversation = conversationId && await this.conversationService.findById(conversationId);
     if (!conversation) return;
     const { performerId, type } = conversation;
-    const authUser = token && await this.authService.verifyJWT(token);
+    const authUser = token && await this.authService.verifyJWT(token as string);
     let user = await this.performerService.findById(authUser?.sourceId) as any;
     if (!user) {
       user = await this.userService.findById(authUser?.sourceId);
@@ -192,7 +191,7 @@ export class PublicStreamWsGateway {
     }
 
     const { performerId, type } = conversation;
-    const authUser = token && await this.authService.verifyJWT(token);
+    const authUser = token && await this.authService.verifyJWT(token as string);
     let user = await this.performerService.findById(authUser?.sourceId) as any;
     if (!user) {
       user = await this.userService.findById(authUser?.sourceId);

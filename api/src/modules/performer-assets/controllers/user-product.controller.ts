@@ -10,7 +10,9 @@ import {
   HttpException,
   Request,
   Inject,
-  forwardRef
+  forwardRef,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { AuthGuard, LoadUser } from 'src/modules/auth/guards';
@@ -34,6 +36,7 @@ export class UserProductsController {
   @Get('/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: ProductSearchRequest
   ) {
@@ -48,6 +51,7 @@ export class UserProductsController {
   @Get('/:id')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto
@@ -59,6 +63,7 @@ export class UserProductsController {
   @Get('/:id/download-link')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDownloadLink(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
@@ -74,6 +79,7 @@ export class UserProductsController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() request: any
   ) {

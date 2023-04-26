@@ -36,7 +36,7 @@ export class SubscriptionController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: SubscriptionCreatePayload
   ): Promise<DataResponse<SubscriptionDto>> {
@@ -48,7 +48,7 @@ export class SubscriptionController {
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Body() payload: SubscriptionUpdatePayload,
     @Param('id') subscriptionId: string
@@ -61,7 +61,7 @@ export class SubscriptionController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminSearch(
     @Query() req: SubscriptionSearchRequestPayload
   ): Promise<DataResponse<PageableData<SubscriptionDto>>> {
@@ -71,7 +71,7 @@ export class SubscriptionController {
 
   @Get('/admin/update-count-subscription')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminUpdateUserStats(): Promise<DataResponse<any>> {
     const data = await this.subscriptionService.adminUpdateUserStats();
     return DataResponse.ok({ data });
@@ -81,7 +81,7 @@ export class SubscriptionController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerSearch(
     @Query() req: SubscriptionSearchRequestPayload,
     @CurrentUser() user: UserDto
@@ -94,7 +94,7 @@ export class SubscriptionController {
   @HttpCode(HttpStatus.OK)
   @Roles('user')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userSearch(
     @Query() req: SubscriptionSearchRequestPayload,
     @CurrentUser() user: UserDto

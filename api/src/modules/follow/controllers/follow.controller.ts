@@ -31,7 +31,7 @@ export class FollowController {
   @Post('/:followingId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
     @Param('followingId') id: string
@@ -43,7 +43,7 @@ export class FollowController {
   @Delete('/:followingId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
     @CurrentUser() user: UserDto,
     @Param('followingId') id: string
@@ -55,7 +55,7 @@ export class FollowController {
   @Get('/followers')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async followers(
     @Query() req: FollowSearchRequestPayload,
     @CurrentUser() user: UserDto
@@ -68,7 +68,7 @@ export class FollowController {
   @Get('/following')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async following(
     @Query() req: FollowSearchRequestPayload,
     @CurrentUser() user: UserDto

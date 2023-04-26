@@ -12,7 +12,9 @@ import {
   Delete,
   Get,
   Query,
-  Request
+  Request,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -50,6 +52,7 @@ export class PerformerPhotoController {
       }
     ])
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async upload(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: PhotoCreatePayload,
@@ -67,6 +70,7 @@ export class PerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: PhotoUpdatePayload,
@@ -80,6 +84,7 @@ export class PerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async setCoverGallery(
     @Param('id') id: string,
     @CurrentUser() updater: UserDto
@@ -101,6 +106,7 @@ export class PerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() query: PhotoSearchRequest,
     @CurrentUser() user: UserDto,
@@ -114,6 +120,7 @@ export class PerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,

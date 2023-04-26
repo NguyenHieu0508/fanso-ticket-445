@@ -11,7 +11,9 @@ import {
   Param,
   Delete,
   Get,
-  Query
+  Query,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -52,6 +54,7 @@ export class AdminBannerController {
       }
     ])
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async upload(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: BannerCreatePayload,
@@ -69,6 +72,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: BannerUpdatePayload,
@@ -82,6 +86,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string) {
     const details = await this.bannerService.delete(id);
     return DataResponse.ok(details);
@@ -91,6 +96,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(@Query() req: BannerSearchRequest) {
     const list = await this.bannerSearchService.search(req);
     return DataResponse.ok(list);
@@ -100,6 +106,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string) {
     const details = await this.bannerService.details(id);
     return DataResponse.ok(details);

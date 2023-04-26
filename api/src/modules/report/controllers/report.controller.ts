@@ -36,7 +36,7 @@ export class ReportController {
   @Post()
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
     @Body() payload: ReportCreatePayload
@@ -49,7 +49,7 @@ export class ReportController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
     @Param('id') id: string
   ): Promise<DataResponse<any>> {
@@ -61,7 +61,7 @@ export class ReportController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkFeeds(
     @Query() query: ReportSearchRequestPayload
   ): Promise<DataResponse<PageableData<ReportDto>>> {

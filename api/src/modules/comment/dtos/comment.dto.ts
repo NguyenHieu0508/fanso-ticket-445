@@ -1,14 +1,14 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class CommentDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  objectId?: ObjectId;
+  objectId?: Types.ObjectId;
 
   content?: string;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
   createdAt?: Date;
 

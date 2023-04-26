@@ -29,7 +29,7 @@ export class PerformerEarningController {
   @Roles('performer')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: EarningSearchRequestPayload,
     @CurrentUser() user: UserDto
@@ -42,7 +42,7 @@ export class PerformerEarningController {
   @Roles('performer')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerStats(
     @Query() req: EarningSearchRequestPayload,
     @CurrentUser() user: PerformerDto

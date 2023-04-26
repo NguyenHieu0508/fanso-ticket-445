@@ -4,7 +4,9 @@ import {
   HttpCode,
   HttpStatus,
   Get,
-  Request
+  Request,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { CountryService } from 'src/modules/utils/services';
@@ -21,6 +23,7 @@ export class BlockController {
 
   @Get('/countries/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async blockCountry(@Request() req: any): Promise<DataResponse<any>> {
     let ipClient = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
 

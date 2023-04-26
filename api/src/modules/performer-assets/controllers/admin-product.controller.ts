@@ -65,7 +65,7 @@ export class AdminPerformerProductsController {
       }
     ])
   )
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: ProductCreatePayload,
@@ -111,7 +111,7 @@ export class AdminPerformerProductsController {
       }
     ])
   )
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @FilesUploaded() files: Record<string, any>,
@@ -132,6 +132,7 @@ export class AdminPerformerProductsController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<any> {
     const resp = await this.productService.delete(id);
     return DataResponse.ok(resp);
@@ -141,6 +142,7 @@ export class AdminPerformerProductsController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
@@ -154,6 +156,7 @@ export class AdminPerformerProductsController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(@Query() req: ProductSearchRequest): Promise<any> {
     const resp = await this.productSearchService.adminSearch(req);
     return DataResponse.ok(resp);

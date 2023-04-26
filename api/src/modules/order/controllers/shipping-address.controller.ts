@@ -32,7 +32,7 @@ export class ShippingAddressController {
   @Get('/search')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async orders(
     @Query() req: SearchRequest,
     @CurrentUser() user: UserDto
@@ -44,7 +44,7 @@ export class ShippingAddressController {
   @Post('/create')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
     @Body() payload: AddressBodyPayload
@@ -56,7 +56,7 @@ export class ShippingAddressController {
   @Put('/:id/update')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async findOne(
     @Param('id') id: string,
     @Body() payload: AddressBodyPayload,
@@ -69,7 +69,7 @@ export class ShippingAddressController {
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @CurrentUser() user: UserDto
@@ -81,7 +81,7 @@ export class ShippingAddressController {
   @Delete('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @Param('id') id: string,
     @CurrentUser() user: UserDto

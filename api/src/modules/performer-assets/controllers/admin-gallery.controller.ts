@@ -31,7 +31,7 @@ export class AdminPerformerGalleryController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createGallery(
     @Body() payload: GalleryCreatePayload,
    @CurrentUser() creator: UserDto
@@ -44,7 +44,7 @@ export class AdminPerformerGalleryController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateGallery(
     @Param('id') id: string,
     @Body() payload: GalleryUpdatePayload,
@@ -58,7 +58,7 @@ export class AdminPerformerGalleryController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async searchGallery(@Query() req: GallerySearchRequest): Promise<any> {
     const resp = await this.galleryService.adminSearch(req);
     return DataResponse.ok(resp);
@@ -68,7 +68,7 @@ export class AdminPerformerGalleryController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async view(
     @Param('id') id: string,
     @CurrentUser() user: UserDto
@@ -81,6 +81,7 @@ export class AdminPerformerGalleryController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string) {
     const details = await this.galleryService.delete(id);
     return DataResponse.ok(details);

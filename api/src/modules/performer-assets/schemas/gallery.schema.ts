@@ -1,8 +1,8 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const GallerySchema = new Schema({
-  performerId: { type: ObjectId, index: true },
+  performerId: { type: Types.ObjectId, index: true },
   type: {
     type: String,
     index: true
@@ -55,9 +55,9 @@ export const GallerySchema = new Schema({
       default: 0
     }
   },
-  coverPhotoId: ObjectId,
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  coverPhotoId: Types.ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

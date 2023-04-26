@@ -60,8 +60,8 @@ export class VideoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.videoModel.countDocuments(query)
     ]);
 
@@ -160,8 +160,8 @@ export class VideoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.videoModel.countDocuments(query)
     ]);
     const fileIds = [];
@@ -259,8 +259,8 @@ export class VideoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.videoModel.countDocuments(query)
     ]);
     const videos = await this.mapArrayInfo(data, user);

@@ -1,16 +1,16 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class ProductDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 
-  digitalFileId?: ObjectId;
+  digitalFileId?: Types.ObjectId;
 
   digitalFileUrl?: string;
 
-  imageId?: ObjectId;
+  imageId?: Types.ObjectId;
 
   image?: any;
 
@@ -30,9 +30,9 @@ export class ProductDto {
 
   performer?: any;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
-  updatedBy?: ObjectId;
+  updatedBy?: Types.ObjectId;
 
   createdAt?: Date;
 

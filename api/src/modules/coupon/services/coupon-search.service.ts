@@ -39,8 +39,8 @@ export class CouponSearchService {
       this.couponModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.couponModel.countDocuments(query)
     ]);
 

@@ -1,9 +1,9 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
 
 export interface IUserResponse {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
   name?: string;
   username?: string;
   firstName?: string;
@@ -29,7 +29,7 @@ export interface IUserResponse {
 }
 
 export class UserDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   name?: string;
 
@@ -43,7 +43,7 @@ export class UserDto {
 
   roles: string[] = ['user'];
 
-  avatarId?: ObjectId;
+  avatarId?: Types.ObjectId;
 
   stats: {
     totalSubscriptions: number;

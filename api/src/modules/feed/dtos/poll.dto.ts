@@ -1,10 +1,10 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class PollDto {
-  _id: ObjectId | string;
+  _id: Types.ObjectId | string;
 
-  createdBy: ObjectId | string;
+  createdBy: Types.ObjectId | string;
 
   totalVote: number;
 

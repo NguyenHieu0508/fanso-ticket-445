@@ -1,15 +1,15 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const VideoSchema = new Schema({
   performerId: {
-    type: ObjectId,
+    type: Types.ObjectId,
     index: true
   },
   participantIds: [
     { index: true, type: String }
   ],
-  fileId: ObjectId,
+  fileId: Types.ObjectId,
   type: {
     type: String,
     index: true
@@ -48,8 +48,8 @@ export const VideoSchema = new Schema({
   },
   processing: Boolean,
   teaserProcessing: Boolean,
-  thumbnailId: ObjectId,
-  teaserId: ObjectId,
+  thumbnailId: Types.ObjectId,
+  teaserId: Types.ObjectId,
   stats: {
     likes: {
       type: Number,
@@ -68,8 +68,8 @@ export const VideoSchema = new Schema({
       default: 0
     }
   },
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   scheduledAt: { type: Date },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

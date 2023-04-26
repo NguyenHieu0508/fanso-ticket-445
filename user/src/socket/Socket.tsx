@@ -54,7 +54,7 @@ function Socket({
         query: token ? `token=${token}` : ''
       },
       query: token ? `token=${token}` : ''
-    };
+    } as any;
 
     const { publicRuntimeConfig: config } = getConfig();
     const socketUrl = config.SOCKET_ENDPOINT as string;

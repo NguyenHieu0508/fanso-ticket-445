@@ -14,7 +14,7 @@ import {
 } from 'class-validator';
 import { Username } from 'src/modules/user/validators/username.validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { PERFORMER_STATUSES } from '../constants';
 
 export class PerformerCreatePayload {
@@ -80,22 +80,22 @@ export class PerformerCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  avatarId?: ObjectId;
+  avatarId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  coverId?: ObjectId;
+  coverId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  idVerificationId?: ObjectId;
+  idVerificationId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  documentVerificationId?: ObjectId;
+  documentVerificationId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
@@ -136,7 +136,7 @@ export class PerformerCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  agentId?: ObjectId | string;
+  agentId?: Types.ObjectId | string;
 
   @ApiProperty()
   @IsOptional()
@@ -285,7 +285,7 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  avatarId?: ObjectId;
+  avatarId?: Types.ObjectId;
 
   @ApiProperty()
   @IsBoolean()
@@ -300,12 +300,12 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  idVerificationId?: ObjectId;
+  idVerificationId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  documentVerificationId?: ObjectId;
+  documentVerificationId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
@@ -320,10 +320,10 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsOptional()
   @IsString()
-  invitationId: string | ObjectId;
+  invitationId: string | Types.ObjectId;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  referralId: string | ObjectId;
+  referralId: string | Types.ObjectId;
 }

@@ -1,6 +1,6 @@
 import { Injectable, Inject, HttpException } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   EntityNotFoundException
 } from 'src/kernel';
@@ -64,7 +64,7 @@ export class BannerService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: BannerUpdatePayload,
     updater?: UserDto
   ): Promise<BannerDto> {
@@ -89,7 +89,7 @@ export class BannerService {
   }
 
   public async details(
-    id: string | ObjectId
+    id: string | Types.ObjectId
   ): Promise<BannerDto> {
     const banner = await this.bannerModel.findOne({ _id: id });
     if (!banner) {
@@ -112,7 +112,7 @@ export class BannerService {
     return dto;
   }
 
-  public async delete(id: string | ObjectId) {
+  public async delete(id: string | Types.ObjectId) {
     const banner = await this.bannerModel.findById(id);
     if (!banner) {
       throw new EntityNotFoundException();

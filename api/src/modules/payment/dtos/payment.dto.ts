@@ -1,4 +1,4 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { ICouponResponse } from 'src/modules/coupon/dtos';
 
@@ -8,13 +8,13 @@ export interface PaymentProduct {
   price?: number;
   extraInfo?: any;
   productType?: string;
-  productId?: ObjectId;
-  performerId?: ObjectId;
+  productId?: Types.ObjectId;
+  performerId?: Types.ObjectId;
   quantity?: number;
 }
 
 export class IPaymentResponse {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   paymentGateway?: string;
 
@@ -22,15 +22,15 @@ export class IPaymentResponse {
 
   source?: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 
   performerInfo?: any;
 
   target?: string;
 
-  targetId?: ObjectId;
+  targetId?: Types.ObjectId;
 
   type?: string;
 
@@ -56,7 +56,7 @@ export class IPaymentResponse {
 }
 
 export class PaymentDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   paymentGateway?: string;
 
@@ -64,15 +64,15 @@ export class PaymentDto {
 
   source?: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 
   performerInfo?: any;
 
   target?: string;
 
-  targetId?: ObjectId;
+  targetId?: Types.ObjectId;
 
   type?: string;
 

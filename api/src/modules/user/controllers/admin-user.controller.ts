@@ -46,7 +46,7 @@ export class AdminUserController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: UserSearchRequestPayload
   ): Promise<DataResponse<PageableData<IUserResponse>>> {
@@ -56,6 +56,7 @@ export class AdminUserController {
   @Post('/')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
     @Body() payload: UserAuthCreatePayload
   ): Promise<DataResponse<IUserResponse>> {
@@ -80,6 +81,7 @@ export class AdminUserController {
   @Put('/:id')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
     @Body() payload: UserAuthUpdatePayload,
     @Param('id') userId: string
@@ -92,6 +94,7 @@ export class AdminUserController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') id: string
   ): Promise<DataResponse<IUserResponse>> {
@@ -104,6 +107,7 @@ export class AdminUserController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @Param('id') id: string
   ): Promise<DataResponse<any>> {

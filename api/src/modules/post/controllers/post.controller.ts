@@ -24,7 +24,7 @@ export class PostController {
 
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string): Promise<DataResponse<PostDto>> {
     const post = await this.postService.getPublic(id);
     return DataResponse.ok(post);
@@ -32,7 +32,7 @@ export class PostController {
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userSearch(
     @Query() req: UserSearch
   ): Promise<DataResponse<PageableData<PostModel>>> {

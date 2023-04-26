@@ -8,22 +8,20 @@ import {
   Button, Descriptions, Divider, message, Modal,
   Select, Spin, Tag
 } from 'antd';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import useCountries from 'src/hooks/use-countries';
 import {
-  IAddress, ICountry,
+  IAddress,
   IOrder
 } from 'src/interfaces';
 import { orderService, shippingAddressService, utilsService } from 'src/services';
 
 const { Item } = Descriptions;
 
-interface IProps {
-  id: string;
-  countries: ICountry[];
-}
-
-function OrderDetailPage(props: IProps) {
+function OrderDetailPage() {
+  const router = useRouter();
+  const countries = useCountries();
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<IOrder>();
   const [addresses, setAddresses] = useState<IAddress[]>();
@@ -33,7 +31,7 @@ function OrderDetailPage(props: IProps) {
 
   const getData = async () => {
     try {
-      const { id } = props;
+      const { id } = router.query;
       setLoading(true);
       const resp = await orderService.findById(id);
       setOrder(resp?.data);
@@ -81,7 +79,6 @@ function OrderDetailPage(props: IProps) {
   };
 
   const addNewAddress = async (payload: any) => {
-    const { countries } = props;
     try {
       setSubmitting(true);
       const country = countries.find((c) => c.code === payload.country);
@@ -112,8 +109,6 @@ function OrderDetailPage(props: IProps) {
       setSubmitting(false);
     }
   };
-
-  const { countries } = props;
 
   return (
     <>
@@ -261,20 +256,5 @@ function OrderDetailPage(props: IProps) {
 }
 
 OrderDetailPage.authenticate = true;
-
-OrderDetailPage.getInitialProps = async (ctx) => {
-  const { query } = ctx;
-  try {
-    const [countries] = await Promise.all([
-      utilsService.countriesList()
-    ]);
-    return {
-      id: query.id,
-      countries
-    };
-  } catch (e) {
-    return { error: await e };
-  }
-};
 
 export default OrderDetailPage;

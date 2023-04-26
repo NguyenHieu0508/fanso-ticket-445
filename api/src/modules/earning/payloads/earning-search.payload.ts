@@ -1,5 +1,5 @@
 import { SearchRequest } from 'src/kernel/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   IsString,
   IsOptional,
@@ -7,9 +7,9 @@ import {
 } from 'class-validator';
 
 export class EarningSearchRequestPayload extends SearchRequest {
-  performerId?: string | ObjectId;
+  performerId?: string | Types.ObjectId;
 
-  transactionId?: string | ObjectId;
+  transactionId?: string | Types.ObjectId;
 
   sourceType?: string;
 

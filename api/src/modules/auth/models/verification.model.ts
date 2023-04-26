@@ -1,10 +1,10 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { Document } from 'mongoose';
 
 export class VerificationModel extends Document {
   sourceType: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   type: string;
 

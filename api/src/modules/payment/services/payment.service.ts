@@ -11,7 +11,7 @@ import {
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { CouponService } from 'src/modules/coupon/services';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
@@ -65,7 +65,7 @@ export class PaymentService {
     private readonly socketUserService: SocketUserService
   ) { }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     const data = await this.TransactionModel.findById(id);
     return data;
   }

@@ -5,7 +5,7 @@ import {
   PageableData,
   EntityNotFoundException
 } from 'src/kernel';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { UserService, UserSearchService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserDto } from 'src/modules/user/dtos';
@@ -156,8 +156,8 @@ export class SubscriptionService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.subscriptionModel.countDocuments(query)
     ]);
     const subscriptions = data.map((d) => new SubscriptionDto(d));
@@ -233,8 +233,8 @@ export class SubscriptionService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.subscriptionModel.countDocuments(query)
     ]);
 
@@ -290,8 +290,8 @@ export class SubscriptionService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.subscriptionModel.countDocuments(query)
     ]);
     const subscriptions = data.map((d) => new SubscriptionDto(d));
@@ -320,8 +320,8 @@ export class SubscriptionService {
   }
 
   public async checkSubscribed(
-    performerId: string | ObjectId,
-    userId: string | ObjectId
+    performerId: string | Types.ObjectId,
+    userId: string | Types.ObjectId
   ): Promise<any> {
     if (performerId.toString() === userId.toString()) {
       return 1;
@@ -338,12 +338,12 @@ export class SubscriptionService {
     return subscription;
   }
 
-  public async performerTotalSubscriptions(performerId: string | ObjectId) {
+  public async performerTotalSubscriptions(performerId: string | Types.ObjectId) {
     const data = await this.subscriptionModel.countDocuments({ performerId, expiredAt: { $gt: new Date() } });
     return data;
   }
 
-  public async findById(id: string | ObjectId): Promise<SubscriptionModel> {
+  public async findById(id: string | Types.ObjectId): Promise<SubscriptionModel> {
     const data = await this.subscriptionModel.findById(id);
     return data;
   }

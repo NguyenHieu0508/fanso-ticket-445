@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export interface IMenuResponse {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
   title?: string;
   path?: string;
   internal?: boolean;
@@ -17,7 +17,7 @@ export interface IMenuResponse {
   updatedAt?: Date;
 }
 export class MenuDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
   title?: string;
 

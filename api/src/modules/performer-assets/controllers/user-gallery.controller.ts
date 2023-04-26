@@ -27,7 +27,7 @@ export class UserGalleryController {
   @Get('/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async searchGallery(
     @Query() query: GallerySearchRequest,
     @CurrentUser() user: any,
@@ -40,7 +40,7 @@ export class UserGalleryController {
   @Get('/:id/view')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async view(
     @Param('id') id: string,
     @CurrentUser() user: any
@@ -52,7 +52,7 @@ export class UserGalleryController {
   @Post('/:id/download-zip')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async download(
     @Res() res: any,
     @Param('id') id: string,

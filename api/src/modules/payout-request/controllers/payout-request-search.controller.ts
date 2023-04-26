@@ -29,7 +29,7 @@ export class PayoutRequestSearchController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminSearch(
     @Query() req: PayoutRequestSearchPayload,
     @CurrentUser() user: UserDto
@@ -42,7 +42,7 @@ export class PayoutRequestSearchController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerSearch(
     @Query() req: PayoutRequestSearchPayload,
     @CurrentUser() user: UserDto

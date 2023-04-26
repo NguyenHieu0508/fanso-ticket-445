@@ -26,7 +26,7 @@ export class PaymentSearchController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminTranasctions(
     @Query() req: PaymentSearchPayload
   ): Promise<DataResponse<PageableData<IPaymentResponse>>> {
@@ -37,7 +37,7 @@ export class PaymentSearchController {
   @Get('/user/search')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userTranasctions(
     @Query() req: PaymentSearchPayload,
     @CurrentUser() user: PerformerDto

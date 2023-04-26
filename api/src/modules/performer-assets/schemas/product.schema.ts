@@ -1,14 +1,14 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const ProductSchema = new Schema({
   performerId: {
-    type: ObjectId,
+    type: Types.ObjectId,
     index: true
   },
   // original file
-  digitalFileId: ObjectId,
-  imageId: ObjectId,
+  digitalFileId: Types.ObjectId,
+  imageId: Types.ObjectId,
   name: {
     type: String
     // TODO - text index?
@@ -56,8 +56,8 @@ export const ProductSchema = new Schema({
       default: 0
     }
   },
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

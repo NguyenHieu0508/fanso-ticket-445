@@ -27,7 +27,7 @@ export class MailerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async verify(
   ): Promise<DataResponse<any>> {
     const data = await this.mailService.verify();
@@ -38,7 +38,7 @@ export class MailerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Body() payload: EmailTemplateUpdatePayload,
     @Param('id') id: string
@@ -51,7 +51,7 @@ export class MailerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getAll(): Promise<DataResponse<any>> {
     const data = await this.mailService.getAllTemplates();
     return DataResponse.ok(data);
@@ -61,7 +61,7 @@ export class MailerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async findOne(
     @Param('id') id: string
   ): Promise<DataResponse<any>> {

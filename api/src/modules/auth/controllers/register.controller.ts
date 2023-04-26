@@ -10,7 +10,9 @@ import {
   Query,
   forwardRef,
   Inject,
-  HttpException
+  HttpException,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
@@ -44,6 +46,7 @@ export class RegisterController {
 
   @Post('users/register')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userRegister(
     @Body() req: UserRegisterPayload
   ): Promise<DataResponse<{ message: string }>> {
@@ -93,6 +96,7 @@ export class RegisterController {
       ]
     )
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerRegister(
     @Body() payload: PerformerRegisterPayload,
     @FilesUploaded() files: Record<string, FileDto>
@@ -131,6 +135,7 @@ export class RegisterController {
 
   @Post('email-verification')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async emailVerify(
     @Body() payload: EmailVerificationPayload
   ): Promise<DataResponse<{ message: string }>> {
@@ -141,6 +146,7 @@ export class RegisterController {
   }
 
   @Get('email-verification')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async verifyEmail(
     @Res() res: Response,
     @Query('token') token: string

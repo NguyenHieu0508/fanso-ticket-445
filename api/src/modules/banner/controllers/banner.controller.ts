@@ -4,7 +4,9 @@ import {
   HttpCode,
   HttpStatus,
   Get,
-  Query
+  Query,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { STATUS } from 'src/kernel/constants';
@@ -17,6 +19,7 @@ export class BannerController {
   constructor(private readonly bannerSearchService: BannerSearchService) {}
 
   @Get('/search')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @HttpCode(HttpStatus.OK)
   async search(@Query() req: BannerSearchRequest) {
     req.status = STATUS.ACTIVE;

@@ -1,12 +1,12 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PhotoModel extends Document {
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
-  galleryId: ObjectId;
+  galleryId: Types.ObjectId;
 
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
 
   type: string;
 
@@ -22,9 +22,9 @@ export class PhotoModel extends Document {
 
   price: number;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

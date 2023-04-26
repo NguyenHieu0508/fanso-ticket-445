@@ -9,7 +9,7 @@ interface IProps {
   dataSource: ISubscription[];
   pagination: {};
   rowKey: string;
-  onChange(): Function;
+  onChange:any;
   loading: boolean;
   onCancelSubscription: Function;
   onRenewSubscription: Function;

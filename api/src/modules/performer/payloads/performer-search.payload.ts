@@ -3,7 +3,7 @@ import {
 } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
@@ -119,7 +119,7 @@ export class PerformerSearchPayload extends SearchRequest {
   @IsOptional()
   role: string;
 
-  ids: ObjectId[] | string[];
+  ids: Types.ObjectId[] | string[];
 
   @ApiProperty()
   @IsString()

@@ -36,7 +36,7 @@ export class MenuController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: MenuCreatePayload
   ): Promise<DataResponse<MenuDto>> {
@@ -48,7 +48,7 @@ export class MenuController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: MenuUpdatePayload
@@ -61,7 +61,7 @@ export class MenuController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<DataResponse<boolean>> {
     const deleted = await this.menuService.delete(id);
     return DataResponse.ok(deleted);
@@ -71,7 +71,7 @@ export class MenuController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: MenuSearchRequestPayload
   ): Promise<DataResponse<PageableData<IMenuResponse>>> {
@@ -81,7 +81,7 @@ export class MenuController {
 
   @Get('/public')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userSearch(
     @Query() req: MenuSearchRequestPayload
   ): Promise<DataResponse<PageableData<IMenuResponse>>> {
@@ -93,7 +93,7 @@ export class MenuController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string): Promise<DataResponse<MenuDto>> {
     const menu = await this.menuService.findById(id);
     return DataResponse.ok(menu);

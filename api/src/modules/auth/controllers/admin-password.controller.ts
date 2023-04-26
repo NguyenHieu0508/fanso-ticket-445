@@ -2,7 +2,9 @@ import {
   Body,
   Controller,
   Put,
-  UseGuards
+  UseGuards,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { AuthService } from '../services';
@@ -20,6 +22,7 @@ export class AdminPasswordController {
   @Put('users/password')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async updateUserPassword(
     @Body() payload: PasswordUserChangePayload
   ): Promise<DataResponse<boolean>> {

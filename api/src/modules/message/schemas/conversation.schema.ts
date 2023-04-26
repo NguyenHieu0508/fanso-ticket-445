@@ -1,4 +1,4 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { Schema } from 'mongoose';
 
 const schema = new Schema({
@@ -17,8 +17,8 @@ const schema = new Schema({
     sourceId: Schema.Types.ObjectId
   }],
   meta: Schema.Types.Mixed,
-  streamId: ObjectId,
-  performerId: ObjectId,
+  streamId: Types.ObjectId,
+  performerId: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

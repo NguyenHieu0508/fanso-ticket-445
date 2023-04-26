@@ -32,6 +32,7 @@ export class UserVideosController {
   @Get('/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: VideoSearchRequest,
     @CurrentUser() user: UserDto
@@ -42,6 +43,7 @@ export class UserVideosController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {
@@ -57,7 +59,7 @@ export class UserVideosController {
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,

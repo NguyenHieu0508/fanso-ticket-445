@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   StringHelper, EntityNotFoundException, QueueEventService, QueueEvent
 } from 'src/kernel';
@@ -22,14 +22,14 @@ export class CategoryService {
     return this.categoryModel.find(params);
   }
 
-  public async findByIdOrSlug(id: string | ObjectId): Promise<CategoryModel> {
-    const query = id instanceof ObjectId || StringHelper.isObjectId(id)
+  public async findByIdOrSlug(id: string | Types.ObjectId): Promise<CategoryModel> {
+    const query = id instanceof Types.ObjectId || StringHelper.isObjectId(id)
       ? { _id: id }
       : { slug: id };
-    return this.categoryModel.findOne(query);
+    return this.categoryModel.findOne(query as any);
   }
 
-  public async generateSlug(type: string, title: string, id?: string | ObjectId) {
+  public async generateSlug(type: string, title: string, id?: string | Types.ObjectId) {
     // consider if need unique slug with post type
     const slug = StringHelper.createAlias(title);
     const query = { slug, type } as any;
@@ -72,7 +72,7 @@ export class CategoryService {
     return category;
   }
 
-  public async update(id: string | ObjectId, payload: CategoryUpdatePayload, user?: UserDto): Promise<CategoryModel> {
+  public async update(id: string | Types.ObjectId, payload: CategoryUpdatePayload, user?: UserDto): Promise<CategoryModel> {
     const category = await this.findByIdOrSlug(id);
     if (!category) {
       throw new EntityNotFoundException();
@@ -97,7 +97,7 @@ export class CategoryService {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public async delete(id: string | ObjectId | CategoryModel, user?: UserDto): Promise<void> {
+  public async delete(id: string | Types.ObjectId | CategoryModel, user?: UserDto): Promise<void> {
     const category = id instanceof CategoryModel ? id : await this.findByIdOrSlug(id);
     if (!category) {
       // should log?

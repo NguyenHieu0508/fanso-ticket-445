@@ -28,7 +28,7 @@ export class PayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: PayoutRequestCreatePayload,
     @CurrentUser() user: UserDto
@@ -41,7 +41,7 @@ export class PayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer', 'admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async calculate(
     @Body() payload: { performerId: string },
     @CurrentUser() user: UserDto
@@ -54,7 +54,7 @@ export class PayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: PayoutRequestPerformerUpdatePayload,
@@ -68,7 +68,7 @@ export class PayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto

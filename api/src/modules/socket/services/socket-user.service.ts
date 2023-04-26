@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { RedisService } from '@liaoliaots/nestjs-redis';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { uniq } from 'lodash';
 import { WebSocketServer, WebSocketGateway } from '@nestjs/websockets';
 import { AgendaService, QueueEventService } from 'src/kernel';
@@ -103,7 +103,7 @@ export class SocketUserService {
     }
   }
 
-  async addConnection(sourceId: string | ObjectId, socketId: string) {
+  async addConnection(sourceId: string | Types.ObjectId, socketId: string) {
     // TODO - pass config
     const redisClient = this.redisService.getClient();
 
@@ -122,7 +122,7 @@ export class SocketUserService {
     return results;
   }
 
-  async removeConnection(sourceId: string | ObjectId, socketId: string) {
+  async removeConnection(sourceId: string | Types.ObjectId, socketId: string) {
     const redisClient = this.redisService.getClient();
     await redisClient.srem(sourceId.toString(), socketId);
 
@@ -165,7 +165,7 @@ export class SocketUserService {
     return total;
   }
 
-  async emitToUsers(userIds: string | string[] | ObjectId | ObjectId[], eventName: string, data: any) {
+  async emitToUsers(userIds: string | string[] | Types.ObjectId | Types.ObjectId[], eventName: string, data: any) {
     const stringIds = uniq((Array.isArray(userIds) ? userIds : [userIds])).map((i) => i.toString());
     const redisClient = this.redisService.getClient();
     Promise.all(stringIds.map(async (userId) => {

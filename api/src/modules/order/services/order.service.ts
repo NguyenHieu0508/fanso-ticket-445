@@ -13,7 +13,7 @@ import {
   EntityNotFoundException, QueueEvent, QueueEventService
 } from 'src/kernel';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import * as moment from 'moment';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { MailerService } from 'src/modules/mailer';
@@ -30,6 +30,7 @@ import {
   ORDER_STATUS, REFUND_ORDER_CHANNEL
 } from '../constants';
 import { OrderDto } from '../dtos';
+
 
 @Injectable()
 export class OrderService {
@@ -48,11 +49,11 @@ export class OrderService {
     private readonly queueEventService: QueueEventService
   ) { }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     return this.orderModel.findById(id);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]) {
+  public async findByIds(ids: string[] | Types.ObjectId[]) {
     return this.orderModel.find({ _id: { $in: ids } });
   }
 
@@ -82,8 +83,8 @@ export class OrderService {
       this.orderModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.orderModel.countDocuments(query)
     ]);
     const PIds = uniq(data.map((d) => d.performerId));
@@ -201,8 +202,8 @@ export class OrderService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.orderModel.countDocuments(query)
     ]);
     const PIds = uniq(data.map((d) => d.performerId));

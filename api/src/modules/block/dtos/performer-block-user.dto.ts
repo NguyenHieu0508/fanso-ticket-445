@@ -1,16 +1,16 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class PerformerBlockUserDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   source: string
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   target: string;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
   reason: string;
 

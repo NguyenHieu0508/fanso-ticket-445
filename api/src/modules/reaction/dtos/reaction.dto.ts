@@ -1,20 +1,20 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class ReactionDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
   source?: string;
 
   action?: string;
 
-  objectId?: ObjectId;
+  objectId?: Types.ObjectId;
 
   objectInfo?: any;
 
   objectType?: string;
 
-  createdBy?: string | ObjectId;
+  createdBy?: string | Types.ObjectId;
 
   createdAt?: Date;
 

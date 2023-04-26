@@ -1,12 +1,12 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class NotificationMessageModel extends Document {
-  conversationId: ObjectId;
+  conversationId: Types.ObjectId;
 
   totalNotReadMessage: number;
 
-  recipientId: ObjectId;
+  recipientId: Types.ObjectId;
 
   createdAt: Date;
 

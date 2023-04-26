@@ -5,11 +5,10 @@ import {
   forwardRef,
   HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper
 } from 'src/kernel';
-import { ObjectId } from 'mongodb';
 import { FileService, FILE_EVENT } from 'src/modules/file/services';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
@@ -118,7 +117,7 @@ export class PerformerService {
   }
 
   public async findById(
-    id: string | ObjectId
+    id: string | Types.ObjectId
   ): Promise<PerformerDto> {
     const model = await this.performerModel.findById(id);
     if (!model) return null;
@@ -645,7 +644,7 @@ export class PerformerService {
     return this.performerModel.create(data);
   }
 
-  public async updateDocument(performerId: string | ObjectId, file: FileDto, type: string) {
+  public async updateDocument(performerId: string | Types.ObjectId, file: FileDto, type: string) {
     const performer = await this.performerModel.findById(performerId);
     if (!performer) throw new EntityNotFoundException();
     const data = type === 'idVerificationId' ? {
@@ -670,7 +669,7 @@ export class PerformerService {
     return file;
   }
 
-  public async updateAvatar(performerId: string | ObjectId, file: FileDto) {
+  public async updateAvatar(performerId: string | Types.ObjectId, file: FileDto) {
     const performer = await this.performerModel.findById(performerId);
     if (!performer) throw new EntityNotFoundException();
     await this.performerModel.updateOne(
@@ -691,7 +690,7 @@ export class PerformerService {
     return file;
   }
 
-  public async updateCover(performerId: string | ObjectId, file: FileDto) {
+  public async updateCover(performerId: string | Types.ObjectId, file: FileDto) {
     const performer = await this.performerModel.findById(performerId);
     if (!performer) throw new EntityNotFoundException();
     await this.performerModel.updateOne(
@@ -711,7 +710,7 @@ export class PerformerService {
     return file;
   }
 
-  public async updateWelcomeVideo(performerId: string | ObjectId, file: FileDto) {
+  public async updateWelcomeVideo(performerId: string | Types.ObjectId, file: FileDto) {
     const performer = await this.performerModel.findById(performerId);
     if (!performer) throw new EntityNotFoundException();
     await this.performerModel.updateOne(
@@ -746,7 +745,7 @@ export class PerformerService {
     return data;
   }
 
-  public async increaseViewStats(id: string | ObjectId) {
+  public async increaseViewStats(id: string | Types.ObjectId) {
     await this.performerModel.updateOne(
       { _id: id },
       {
@@ -756,7 +755,7 @@ export class PerformerService {
   }
 
   public async updateLastStreamingTime(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     streamTime: number
   ) {
     await this.performerModel.updateOne(
@@ -769,17 +768,17 @@ export class PerformerService {
   }
 
   public async updateStats(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: Record<string, number>
   ) {
     await this.performerModel.updateOne({ _id: id }, { $inc: payload });
   }
 
-  public async goLive(id: string | ObjectId) {
+  public async goLive(id: string | Types.ObjectId) {
     await this.performerModel.updateOne({ _id: id }, { $set: { live: 1 } });
   }
 
-  public async setStreamingStatus(id: string | ObjectId, streamingStatus: string) {
+  public async setStreamingStatus(id: string | Types.ObjectId, streamingStatus: string) {
     await this.performerModel.updateOne({ _id: id }, { $set: { streamingStatus } });
   }
 
@@ -800,7 +799,7 @@ export class PerformerService {
   }
 
   public async getPaymentSetting(
-    performerId: string | ObjectId,
+    performerId: string | Types.ObjectId,
     service = 'ccbill'
   ) {
     return this.paymentGatewaySettingModel.findOne({
@@ -809,7 +808,7 @@ export class PerformerService {
     });
   }
 
-  public async updateSubscriptionStat(performerId: string | ObjectId, num = 1) {
+  public async updateSubscriptionStat(performerId: string | Types.ObjectId, num = 1) {
     const performer = await this.performerModel.findById(performerId);
     if (!performer) return;
     const minimumVerificationNumber = await this.settingService.getKeyValue(SETTING_KEYS.PERFORMER_VERIFY_NUMBER) || 5;
@@ -823,7 +822,7 @@ export class PerformerService {
     );
   }
 
-  public async updateLikeStat(performerId: string | ObjectId, num = 1) {
+  public async updateLikeStat(performerId: string | Types.ObjectId, num = 1) {
     await this.performerModel.updateOne(
       { _id: performerId },
       {
@@ -874,7 +873,7 @@ export class PerformerService {
   }
 
   public async updateVerificationStatus(
-    userId: string | ObjectId
+    userId: string | Types.ObjectId
   ): Promise<any> {
     return this.performerModel.updateOne(
       {
@@ -884,7 +883,7 @@ export class PerformerService {
     );
   }
 
-  public async updatePerformerBalance(performerId: string | ObjectId, tokens: number) {
+  public async updatePerformerBalance(performerId: string | Types.ObjectId, tokens: number) {
     await this.performerModel.updateOne({ _id: performerId }, { $inc: { balance: tokens } });
   }
 

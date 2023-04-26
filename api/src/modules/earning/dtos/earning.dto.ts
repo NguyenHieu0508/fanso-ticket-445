@@ -1,18 +1,18 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class EarningDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  userId: ObjectId;
+  userId: Types.ObjectId;
 
   userInfo?: any;
 
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
 
   transactionInfo?: any;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   performerInfo?: any;
 

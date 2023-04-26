@@ -1,10 +1,10 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { BankingModel } from './banking.model';
 import { PaymentGatewaySettingModel } from './payment-gateway-setting.model';
 
 export class PerformerModel extends Document {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   name: string;
 
@@ -20,17 +20,17 @@ export class PerformerModel extends Document {
 
   phoneCode: string; // international code prefix
 
-  avatarId: ObjectId;
+  avatarId: Types.ObjectId;
 
   avatarPath: string;
 
-  coverId: ObjectId;
+  coverId: Types.ObjectId;
 
   coverPath: string;
 
-  idVerificationId: ObjectId;
+  idVerificationId: Types.ObjectId;
 
-  documentVerificationId: ObjectId;
+  documentVerificationId: Types.ObjectId;
 
   verifiedEmail: boolean;
 
@@ -54,7 +54,7 @@ export class PerformerModel extends Document {
 
   languages: string[];
 
-  agentId: ObjectId;
+  agentId: Types.ObjectId;
 
   height: string;
 
@@ -104,7 +104,7 @@ export class PerformerModel extends Document {
   // score custom from other info like likes, subscribes, views....
   score: number;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
   createdAt: Date;
 
@@ -116,7 +116,7 @@ export class PerformerModel extends Document {
 
   offlineAt: Date;
 
-  welcomeVideoId: ObjectId;
+  welcomeVideoId: Types.ObjectId;
 
   welcomeVideoPath: string;
 

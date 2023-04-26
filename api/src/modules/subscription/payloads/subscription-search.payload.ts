@@ -1,14 +1,14 @@
 import { SearchRequest } from 'src/kernel/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class SubscriptionSearchRequestPayload extends SearchRequest {
-  userIds?: string[] | ObjectId[];
+  userIds?: string[] | Types.ObjectId[];
 
-  userId?: string | ObjectId;
+  userId?: string | Types.ObjectId;
 
-  performerId?: string | ObjectId;
+  performerId?: string | Types.ObjectId;
 
-  transactionId?: string | ObjectId;
+  transactionId?: string | Types.ObjectId;
 
   subscriptionId?: string;
 

@@ -84,103 +84,103 @@ export function PurchaseProductForm({
   return (
     <>
       {!isNewAddress && (
-      <div className="text-center">
-        <h3 className="secondary-color">
-          Confirm purchase:
-          {' '}
-          {product?.name}
-        </h3>
-        <img alt="p-avt" src={image} style={{ width: '100px', borderRadius: '5px' }} />
-      </div>
+        <div className="text-center">
+          <h3 className="secondary-color">
+            Confirm purchase:
+            {' '}
+            {product?.name}
+          </h3>
+          <img alt="p-avt" src={image} style={{ width: '100px', borderRadius: '5px' }} />
+        </div>
       )}
       {!isNewAddress && (
-      <Form
-        ref={formRef}
-        {...layout}
-        onFinish={onFinish.bind(this)}
-        onFinishFailed={() => message.error('Please complete the required fields')}
-        name="form-order"
-        initialValues={{
-          quantity: 1,
-          userNote: '',
-          phoneNumber: ''
-        }}
-        className="account-form"
-      >
-        {product.type === 'physical' && (
-        <>
-          <Form.Item
-            name="quantity"
-            rules={[{ required: true, message: 'Please input quantity of product' }]}
-            label="Quantity"
-          >
-            <InputNumber onChange={handleChangeQuantity} min={1} max={product.stock} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item
-            name="deliveryAddressId"
-            rules={[{ required: true, message: 'Please select delivery address!' }]}
-            label="Delivery address"
-          >
-            <Button.Group style={{ width: '100%', overflow: 'auto' }}>
-              <Select defaultActiveFirstOption onChange={(val: string) => formRef.current.setFieldsValue({ deliveryAddressId: val })}>
-                {addresses.map((a: IAddress) => (
-                  <Select.Option value={a._id} key={a._id}>
-                    <div className={style['address-option']}>
-                      {a.name}
-                      {' '}
-                      -
-                      {' '}
-                      <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
-                      <a aria-hidden className={style['delete-btn']} onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a>
-                    </div>
-                  </Select.Option>
-                ))}
-              </Select>
-              {addresses.length < 10 && <Button onClick={() => setNewAddress(true)} className="primary"><PlusOutlined /></Button>}
-            </Button.Group>
-          </Form.Item>
-          <Form.Item
-            name="phoneNumber"
-            label="Phone number"
-            rules={[
-              { required: true, message: 'Please enter your phone number!' },
-              {
-                // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(/^([+]\d{2,4})?\d{9,12}$/g), message: 'Please provide valid digit numbers'
-              }
-            ]}
-          >
-            <Input placeholder="Phone number (+910123456789)" />
-          </Form.Item>
-          <Form.Item
-            name="userNote"
-            label="Comments"
-          >
-            <Input.TextArea rows={2} />
-          </Form.Item>
-        </>
-        )}
-        <div className="text-center">
-          <Button
-            htmlType="submit"
-            className="primary"
-            type="primary"
-            loading={submiting}
-            disabled={submiting || (product.type === 'physical' && product.stock < quantity)}
-          >
-            CONFIRM PURCHASE FOR&nbsp;
-            $
-            {(quantity * product.price).toFixed(2)}
-          </Button>
-        </div>
-      </Form>
+        <Form
+          ref={formRef}
+          {...layout}
+          onFinish={onFinish.bind(this)}
+          onFinishFailed={() => message.error('Please complete the required fields')}
+          name="form-order"
+          initialValues={{
+            quantity: 1,
+            userNote: '',
+            phoneNumber: ''
+          }}
+          className="account-form"
+        >
+          {product.type === 'physical' && (
+            <>
+              <Form.Item
+                name="quantity"
+                rules={[{ required: true, message: 'Please input quantity of product' }]}
+                label="Quantity"
+              >
+                <InputNumber onChange={handleChangeQuantity} min={1} max={product.stock} style={{ width: '100%' }} />
+              </Form.Item>
+              <Form.Item
+                name="deliveryAddressId"
+                rules={[{ required: true, message: 'Please select delivery address!' }]}
+                label="Delivery address"
+              >
+                <Button.Group style={{ width: '100%', overflow: 'auto' }}>
+                  <Select defaultActiveFirstOption onChange={(val: string) => formRef.current.setFieldsValue({ deliveryAddressId: val })}>
+                    {addresses.map((a: IAddress) => (
+                      <Select.Option value={a._id} key={a._id}>
+                        <div className={style['address-option']}>
+                          {a.name}
+                          {' '}
+                          -
+                          {' '}
+                          <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
+                          <a aria-hidden className={style['delete-btn']} onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a>
+                        </div>
+                      </Select.Option>
+                    ))}
+                  </Select>
+                  {addresses.length < 10 && <Button onClick={() => setNewAddress(true)} className="primary"><PlusOutlined /></Button>}
+                </Button.Group>
+              </Form.Item>
+              <Form.Item
+                name="phoneNumber"
+                label="Phone number"
+                rules={[
+                  { required: true, message: 'Please enter your phone number!' },
+                  {
+                    // eslint-disable-next-line prefer-regex-literals
+                    pattern: new RegExp(/^([+]\d{2,4})?\d{9,12}$/g), message: 'Please provide valid digit numbers'
+                  }
+                ]}
+              >
+                <Input placeholder="Phone number (+910123456789)" />
+              </Form.Item>
+              <Form.Item
+                name="userNote"
+                label="Comments"
+              >
+                <Input.TextArea rows={2} />
+              </Form.Item>
+            </>
+          )}
+          <div className="text-center">
+            <Button
+              htmlType="submit"
+              className="primary"
+              type="primary"
+              loading={submiting}
+              disabled={submiting || (product.type === 'physical' && product.stock < quantity)}
+            >
+              CONFIRM PURCHASE FOR&nbsp;
+              $
+              {(quantity * product.price).toFixed(2)}
+            </Button>
+          </div>
+        </Form>
       )}
       {isNewAddress && (
-      <div className="text-center">
-        <h3 className="secondary-color">
-          Save your address for the future use
-        </h3>
-      </div>
+        <div className="text-center">
+          <h3 className="secondary-color">
+            Save your address for the future use
+          </h3>
+        </div>
       )}
       {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submitting={loading} onFinish={addNewAddress} countries={countries} />}
     </>

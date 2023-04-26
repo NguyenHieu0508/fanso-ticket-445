@@ -59,6 +59,7 @@ export class MessageController {
       }
     ])
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createPrivateFileMessage(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: PrivateMessageCreatePayload,
@@ -86,7 +87,7 @@ export class MessageController {
   @Post('/read-all/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async readAllMessage(
     @Param('conversationId') conversationId: string,
     @CurrentUser() user: UserDto
@@ -98,7 +99,7 @@ export class MessageController {
   @Get('/counting-not-read-messages')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async countTotalNotReadMessage(
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
@@ -109,7 +110,7 @@ export class MessageController {
   @Get('/conversations/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async loadMessages(
     @Query() req: MessageListRequest,
     @Param('conversationId') conversationId: string,
@@ -124,7 +125,7 @@ export class MessageController {
   @Post('/conversations/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createMessage(
     @Body() payload: MessageCreatePayload,
     @Param('conversationId') conversationId: string,
@@ -144,7 +145,7 @@ export class MessageController {
   @Post('/stream/conversations/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createStreamMessage(
     @Body() payload: MessageCreatePayload,
     @Param('conversationId') conversationId: string,
@@ -166,7 +167,7 @@ export class MessageController {
   @Delete('/:messageId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async deleteMessage(
     @Param('messageId') messageId: string,
     @CurrentUser() user: UserDto
@@ -182,7 +183,7 @@ export class MessageController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin', 'performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async deleteAllPublicMessage(
     @Param('conversationId') conversationId: string,
     @CurrentUser() user: any
@@ -196,7 +197,7 @@ export class MessageController {
 
   @Get('/conversations/public/:conversationId')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async loadPublicMessages(
     @Query() req: MessageListRequest,
     @Param('conversationId') conversationId: string

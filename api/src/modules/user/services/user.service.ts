@@ -3,7 +3,7 @@ import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
 import {
   EntityNotFoundException, StringHelper, QueueEventService,
@@ -62,7 +62,7 @@ export class UserService {
     return this.userModel.findOne({ email: email.toLowerCase() });
   }
 
-  public async findById(id: string | ObjectId): Promise<UserModel> {
+  public async findById(id: string | Types.ObjectId): Promise<UserModel> {
     return this.userModel.findById(id);
   }
 
@@ -158,7 +158,7 @@ export class UserService {
     return this.userModel.create(data);
   }
 
-  public async update(id: string | ObjectId, payload: UserUpdatePayload, user?: UserDto): Promise<any> {
+  public async update(id: string | Types.ObjectId, payload: UserUpdatePayload, user?: UserDto): Promise<any> {
     const data = omit({
       ...payload,
       updatedAt: new Date()
@@ -234,7 +234,7 @@ export class UserService {
     return file;
   }
 
-  public async adminUpdate(id: string | ObjectId, payload: UserAuthUpdatePayload): Promise<any> {
+  public async adminUpdate(id: string | Types.ObjectId, payload: UserAuthUpdatePayload): Promise<any> {
     const user = await this.userModel.findById(id);
     if (!user) {
       throw new EntityNotFoundException();
@@ -289,7 +289,7 @@ export class UserService {
     return newUser;
   }
 
-  public async updateVerificationStatus(userId: string | ObjectId): Promise<any> {
+  public async updateVerificationStatus(userId: string | Types.ObjectId): Promise<any> {
     return this.userModel.updateOne(
       {
         _id: userId
@@ -299,17 +299,17 @@ export class UserService {
   }
 
   public async updateStats(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: Record<string, number>
   ) {
     await this.userModel.updateOne({ _id: id }, { $inc: payload });
   }
 
-  public async updateCCbillPaymentInfo(userId: | ObjectId, subscriptionId: string) {
+  public async updateCCbillPaymentInfo(userId: | Types.ObjectId, subscriptionId: string) {
     await this.userModel.updateOne({ _id: userId }, { ccbillCardToken: subscriptionId, authorisedCard: true });
   }
 
-  public async updateBalance(userId: string | ObjectId, tokens: number) {
+  public async updateBalance(userId: string | Types.ObjectId, tokens: number) {
     await this.userModel.updateOne({ _id: userId }, { $inc: { balance: tokens } });
   }
 

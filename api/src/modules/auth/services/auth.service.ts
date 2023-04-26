@@ -4,7 +4,7 @@ import {
 import * as crypto from 'crypto';
 import * as jwt from 'jsonwebtoken';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -138,7 +138,7 @@ export class AuthService {
 
   public async findBySource(options: {
     source?: string;
-    sourceId?: ObjectId;
+    sourceId?: Types.ObjectId;
     type?: string;
     key?: string;
   }): Promise<AuthModel | null> {
@@ -200,7 +200,7 @@ export class AuthService {
   public async forgot(
     auth: AuthModel,
     source: {
-      _id: ObjectId;
+      _id: Types.ObjectId;
       email: string;
     }
   ) {

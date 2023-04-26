@@ -21,7 +21,7 @@ export class ContactController {
 
   @Post('/')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async contact(
     @Body() payload: ContactPayload
   ): Promise<DataResponse<any>> {

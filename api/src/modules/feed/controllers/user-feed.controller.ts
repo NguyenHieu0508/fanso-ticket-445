@@ -34,7 +34,7 @@ export class UserFeedController {
   @Get('/')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getPerformerFeeds(
     @Query() query: FeedSearchRequest,
     @CurrentUser() user: UserDto,
@@ -49,7 +49,7 @@ export class UserFeedController {
   @Get('/home-feeds')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getSubscribedPerformerFeeds(
     @Query() query: FeedSearchRequest,
     @CurrentUser() user: UserDto,
@@ -64,7 +64,7 @@ export class UserFeedController {
   @Get('/:id')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
@@ -78,6 +78,7 @@ export class UserFeedController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {
@@ -93,7 +94,7 @@ export class UserFeedController {
   @Post('/vote/:pollId')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Param('pollId') pollId: string,
     @CurrentUser() user: UserDto

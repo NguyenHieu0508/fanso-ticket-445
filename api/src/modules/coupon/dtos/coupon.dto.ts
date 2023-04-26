@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export interface ICouponResponse {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
   name?: string;
   description?: string;
   code?: string;
@@ -14,7 +14,7 @@ export interface ICouponResponse {
   updatedAt?: Date;
 }
 export class CouponDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
   name?: string;
 

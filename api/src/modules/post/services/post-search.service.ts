@@ -35,8 +35,8 @@ export class PostSearchService {
       this.postModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.postModel.countDocuments(query)
     ]);
 
@@ -64,8 +64,8 @@ export class PostSearchService {
       this.postModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.postModel.countDocuments(query)
     ]);
     return {

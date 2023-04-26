@@ -2,7 +2,7 @@ import {
   Injectable, Inject, ForbiddenException, HttpException, forwardRef
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { QueueEventService, EntityNotFoundException } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileDto } from 'src/modules/file';
@@ -39,7 +39,7 @@ export class MessageService {
   ) { }
 
   public async createPrivateMessage(
-    conversationId: string | ObjectId,
+    conversationId: string | Types.ObjectId,
     payload: MessageCreatePayload,
     sender: IRecipient
   ) {
@@ -130,8 +130,8 @@ export class MessageService {
         .find(query)
         .sort({ createdAt: -1 })
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.messageModel.countDocuments(query)
     ]);
 
@@ -192,8 +192,8 @@ export class MessageService {
         .find(query)
         .sort({ createdAt: -1 })
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.messageModel.countDocuments(query)
     ]);
 

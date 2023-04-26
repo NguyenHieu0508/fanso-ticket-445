@@ -1,5 +1,5 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class UserModel extends Document {
   name: string;
@@ -14,7 +14,7 @@ export class UserModel extends Document {
 
   roles: string[];
 
-  avatarId: ObjectId;
+  avatarId: Types.ObjectId;
 
   avatarPath: string;
 

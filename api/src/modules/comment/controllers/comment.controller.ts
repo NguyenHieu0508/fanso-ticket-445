@@ -32,7 +32,7 @@ export class CommentController {
   @Post('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
     @Body() payload: CommentCreatePayload
@@ -44,7 +44,7 @@ export class CommentController {
   @Put('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @CurrentUser() currentUser: UserDto,
@@ -61,7 +61,7 @@ export class CommentController {
   @Get('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: CommentSearchRequestPayload,
     @CurrentUser() currentUser: UserDto
@@ -73,7 +73,7 @@ export class CommentController {
   @Delete('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @Param('id') id: string,
     @CurrentUser() currentUser: UserDto

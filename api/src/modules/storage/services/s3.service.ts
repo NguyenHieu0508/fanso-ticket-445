@@ -222,6 +222,7 @@ export class S3StorageService {
   public createMulterS3Storage(options: MulterS3Options): StorageEngine {
     const credential = this.s3ConfigurationService.getCredential();
     const bucket = this.s3ConfigurationService.getBucket();
+    // TODO - change defination of type
     const s3 = new AWS.S3(credential) as any;
     const { acl, fileName } = options;
     const { config: { endpoint, region } } = s3;

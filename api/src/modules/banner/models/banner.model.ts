@@ -1,8 +1,8 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class BannerModel extends Document {
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
 
   title: string;
 
@@ -16,9 +16,9 @@ export class BannerModel extends Document {
 
   processing: boolean;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

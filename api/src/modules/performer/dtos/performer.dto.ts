@@ -1,9 +1,9 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
 
 export interface IPerformerResponse {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
   name?: string;
   firstName?: string;
   lastName?: string;
@@ -13,8 +13,8 @@ export interface IPerformerResponse {
   status?: string;
   avatar?: string;
   cover?: string;
-  idVerificationId?: ObjectId;
-  documentVerificationId?: ObjectId;
+  idVerificationId?: Types.ObjectId;
+  documentVerificationId?: Types.ObjectId;
   gender?: string;
   country?: string;
   city?: string;
@@ -22,7 +22,7 @@ export interface IPerformerResponse {
   zipcode?: string;
   address?: string;
   languages?: string[];
-  categoryIds?: ObjectId[];
+  categoryIds?: Types.ObjectId[];
   height?: string;
   weight?: string;
   bio?: string;
@@ -56,7 +56,7 @@ export interface IPerformerResponse {
   paypalSetting?: any;
   commissionSetting?: any;
   blockCountries?: any;
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
   createdAt?: Date;
   updatedAt?: Date;
   isOnline?: boolean;
@@ -74,7 +74,7 @@ export interface IPerformerResponse {
 }
 
 export class PerformerDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   name?: string;
 
@@ -92,19 +92,19 @@ export class PerformerDto {
 
   status?: string;
 
-  avatarId?: ObjectId;
+  avatarId?: Types.ObjectId;
 
   avatarPath?: string;
 
-  coverId?: ObjectId;
+  coverId?: Types.ObjectId;
 
   coverPath?: string;
 
-  idVerificationId?: ObjectId;
+  idVerificationId?: Types.ObjectId;
 
   idVerification?: any;
 
-  documentVerificationId?: ObjectId;
+  documentVerificationId?: Types.ObjectId;
 
   documentVerification?: any;
 
@@ -136,7 +136,7 @@ export class PerformerDto {
 
   languages?: string[];
 
-  categoryIds?: ObjectId[];
+  categoryIds?: Types.ObjectId[];
 
   height?: string;
 
@@ -189,7 +189,7 @@ export class PerformerDto {
 
   blockCountries?: any;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
   createdAt?: Date;
 
@@ -197,7 +197,7 @@ export class PerformerDto {
 
   isOnline?: boolean;
 
-  welcomeVideoId?: ObjectId;
+  welcomeVideoId?: Types.ObjectId;
 
   welcomeVideoPath?: string;
 

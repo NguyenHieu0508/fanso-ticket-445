@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, PageableData
 } from 'src/kernel';
@@ -63,7 +63,7 @@ export class CommentService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: CommentEditPayload,
     user: UserDto
   ): Promise<any> {
@@ -80,7 +80,7 @@ export class CommentService {
   }
 
   public async delete(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     user: UserDto
   ) {
     const comment = await this.commentModel.findById(id);
@@ -116,8 +116,8 @@ export class CommentService {
       this.commentModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.commentModel.countDocuments(query)
     ]);
     const comments = data.map((d) => new CommentDto(d));

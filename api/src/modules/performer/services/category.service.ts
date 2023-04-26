@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { StringHelper, EntityNotFoundException } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { CategoryModel } from '../models';
@@ -19,15 +19,15 @@ export class CategoryService {
     return this.categoryModel.find(params);
   }
 
-  public async findByIdOrSlug(id: string | ObjectId): Promise<CategoryModel> {
-    const query = id instanceof ObjectId || StringHelper.isObjectId(id)
+  public async findByIdOrSlug(id: string | Types.ObjectId): Promise<CategoryModel> {
+    const query = id instanceof Types.ObjectId || StringHelper.isObjectId(id)
       ? { _id: id }
       : { slug: id };
-    const data = await this.categoryModel.findOne(query);
+    const data = await this.categoryModel.findOne(query as any);
     return data;
   }
 
-  public async generateSlug(name: string, id?: string | ObjectId) {
+  public async generateSlug(name: string, id?: string | Types.ObjectId) {
     // consider if need unique slug with type
     const slug = StringHelper.createAlias(name);
     const query = { slug } as any;
@@ -64,7 +64,7 @@ export class CategoryService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: CategoryUpdatePayload,
     user?: UserDto
   ): Promise<PerformerCategoryDto> {
@@ -84,7 +84,7 @@ export class CategoryService {
     return new PerformerCategoryDto(category);
   }
 
-  public async delete(id: string | ObjectId | CategoryModel): Promise<void> {
+  public async delete(id: string | Types.ObjectId | CategoryModel): Promise<void> {
     const category = id instanceof CategoryModel ? id : await this.findByIdOrSlug(id);
     if (!category) {
       // should log?

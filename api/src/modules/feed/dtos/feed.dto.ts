@@ -1,13 +1,13 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { IPerformerResponse } from 'src/modules/performer/dtos';
 
 export class FeedDto {
-  _id: ObjectId | string;
+  _id: Types.ObjectId | string;
 
   type: string;
 
-  fromSourceId: ObjectId | string;
+  fromSourceId: Types.ObjectId | string;
 
   fromSource: string;
 
@@ -19,9 +19,9 @@ export class FeedDto {
 
   pollDescription: string;
 
-  fileIds: Array<string | ObjectId>;
+  fileIds: Array<string | Types.ObjectId>;
 
-  pollIds: Array<string | ObjectId>;
+  pollIds: Array<string | Types.ObjectId>;
 
   pollExpiredAt: Date;
 
@@ -53,11 +53,11 @@ export class FeedDto {
 
   orientation: string;
 
-  teaserId: ObjectId;
+  teaserId: Types.ObjectId;
 
   teaser: any;
 
-  thumbnailId: ObjectId;
+  thumbnailId: Types.ObjectId;
 
   thumbnail: any;
 
@@ -71,7 +71,7 @@ export class FeedDto {
 
   scheduleAt: Date;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
   isFollowed: boolean;
 

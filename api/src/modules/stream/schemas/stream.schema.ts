@@ -1,8 +1,8 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const StreamSchema = new Schema({
-  performerId: { type: ObjectId, index: true },
+  performerId: { type: Types.ObjectId, index: true },
   type: { type: String, index: true },
   sessionId: { type: String, index: true },
   isStreaming: { type: Number, default: 0 },

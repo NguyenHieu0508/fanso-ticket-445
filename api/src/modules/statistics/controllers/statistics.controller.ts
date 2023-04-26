@@ -4,7 +4,9 @@ import {
   Controller,
   Get,
   Injectable,
-  UseGuards
+  UseGuards,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { RoleGuard } from 'src/modules/auth/guards';
@@ -20,6 +22,7 @@ export class StatisticController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async list() {
     const stats = await this.statisticService.stats();
     return DataResponse.ok(stats);

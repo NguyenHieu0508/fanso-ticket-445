@@ -1,7 +1,7 @@
 import { IsString, IsOptional } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class ProductSearchRequest extends SearchRequest {
   @ApiProperty()
@@ -21,5 +21,5 @@ export class ProductSearchRequest extends SearchRequest {
 
   @ApiProperty()
   @IsOptional()
-  includedIds: string[] | ObjectId[];
+  includedIds: string[] | Types.ObjectId[];
 }

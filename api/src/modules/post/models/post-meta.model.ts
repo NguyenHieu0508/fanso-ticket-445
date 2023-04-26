@@ -1,8 +1,8 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PostMetaModel extends Document {
-  postId?: ObjectId;
+  postId?: Types.ObjectId;
 
   key: any;
 
