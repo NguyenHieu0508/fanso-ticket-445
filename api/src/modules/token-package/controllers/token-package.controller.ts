@@ -23,7 +23,7 @@ export class TokenPackageController {
 
   @Get('/token/search')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(@Query() req: TokenPackageSearchPayload): Promise<DataResponse<PageableData<ITokenPackage>>> {
     const data = await this.tokenPackageSearchService.userSearch(req);
     return DataResponse.ok({

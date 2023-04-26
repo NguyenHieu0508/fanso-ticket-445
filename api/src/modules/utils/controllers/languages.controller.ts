@@ -3,7 +3,9 @@ import {
   HttpStatus,
   Controller,
   Get,
-  Injectable
+  Injectable,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { LanguageService } from '../services/language.service';
@@ -15,6 +17,7 @@ export class LanguageController {
 
   @Get('list')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   list() {
     return DataResponse.ok(this.languageService.getList());
   }

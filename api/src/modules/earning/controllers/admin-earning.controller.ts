@@ -31,7 +31,7 @@ export class AdminEarningController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminSearch(
     @Query() req: EarningSearchRequestPayload
   ): Promise<DataResponse<PageableData<EarningDto>>> {
@@ -43,7 +43,7 @@ export class AdminEarningController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminStats(
     @Query() req: EarningSearchRequestPayload
   ): Promise<DataResponse<IEarningStatResponse>> {
@@ -55,7 +55,7 @@ export class AdminEarningController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateStats(
     @Body() payload: UpdateEarningStatusPayload
   ): Promise<DataResponse<IEarningStatResponse>> {
@@ -67,7 +67,7 @@ export class AdminEarningController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string): Promise<DataResponse<EarningDto>> {
     const data = await this.earningService.details(id);
     return DataResponse.ok(data);

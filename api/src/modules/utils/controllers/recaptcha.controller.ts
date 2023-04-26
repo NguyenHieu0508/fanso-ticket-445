@@ -18,7 +18,7 @@ export class RecaptchaController {
 
   @Post('verify')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: { token: string }
   ): Promise<DataResponse<any>> {

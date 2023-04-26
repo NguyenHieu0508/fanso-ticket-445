@@ -29,7 +29,7 @@ export class SearchController {
   @Post('/keywords')
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getSearch(
     @Body() payload: SearchCreatePayload,
     @CurrentUser() user: UserDto
@@ -42,7 +42,7 @@ export class SearchController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin', 'performer')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkFeeds(
     @Query() query: SearchRequestPayload
   ): Promise<DataResponse<PageableData<SearchDto>>> {

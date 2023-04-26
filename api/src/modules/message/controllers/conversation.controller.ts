@@ -11,7 +11,9 @@ import {
   Post,
   Param,
   Query,
-  Put
+  Put,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
@@ -34,6 +36,7 @@ export class ConversationController {
   @Get('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getListOfCurrentUser(
     @Query() query: ConversationSearchPayload,
     @Request() req: any
@@ -62,6 +65,7 @@ export class ConversationController {
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') conversationId: string
   ): Promise<DataResponse<any>> {
@@ -71,6 +75,7 @@ export class ConversationController {
 
   @Get('/stream/public/:performerId')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async findConversation(
     @Param('performerId') performerId: string
   ): Promise<DataResponse<any>> {
@@ -81,6 +86,7 @@ export class ConversationController {
   @Get('/stream/:streamId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getByStream(
     @Param('streamId') streamId: string
   ): Promise<DataResponse<any>> {
@@ -91,6 +97,7 @@ export class ConversationController {
   @Post('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: ConversationCreatePayload,
     @CurrentUser() user: any
@@ -119,6 +126,7 @@ export class ConversationController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateConversationName(
     @Param('id') id: string,
     @Body() payload: ConversationUpdatePayload,

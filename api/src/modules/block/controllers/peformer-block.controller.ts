@@ -41,6 +41,7 @@ export class PerformerBlockController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerBlockCountries(
     @Body() payload: PerformerBlockCountriesPayload,
     @CurrentUser() user: UserDto
@@ -56,6 +57,7 @@ export class PerformerBlockController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async blockUser(
     @CurrentUser() performer: UserDto,
     @Body() payload: PerformerBlockUserPayload
@@ -68,6 +70,7 @@ export class PerformerBlockController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async unblockUser(
     @Param('userId') userId: string,
     @CurrentUser() performer: UserDto
@@ -80,7 +83,7 @@ export class PerformerBlockController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @CurrentUser() performer: UserDto,
     @Query() payload: GetBlockListUserPayload

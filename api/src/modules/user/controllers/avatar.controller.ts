@@ -5,7 +5,9 @@ import {
   Injectable,
   UseGuards,
   Post,
-  UseInterceptors
+  UseInterceptors,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { AuthGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -33,6 +35,7 @@ export class AvatarController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadAvatar(
     @CurrentUser() user: UserDto,
     @FileUploaded() file: FileDto

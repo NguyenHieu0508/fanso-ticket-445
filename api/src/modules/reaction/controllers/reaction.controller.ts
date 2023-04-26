@@ -37,7 +37,7 @@ export class ReactionController {
   @Post()
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
     @Body() payload: ReactionCreatePayload
@@ -49,7 +49,7 @@ export class ReactionController {
   @Delete()
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
     @CurrentUser() user: UserDto,
     @Body() payload: ReactionCreatePayload
@@ -61,7 +61,7 @@ export class ReactionController {
   @Get('/feeds/bookmark')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkFeeds(
     @Query() query: ReactionSearchRequestPayload,
     @CurrentUser() user: UserDto,
@@ -76,7 +76,7 @@ export class ReactionController {
   @Get('/products/bookmark')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkProducts(
     @Query() query: ReactionSearchRequestPayload,
     @CurrentUser() user: UserDto
@@ -88,7 +88,7 @@ export class ReactionController {
   @Get('/videos/bookmark')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkVideo(
     @Query() query: ReactionSearchRequestPayload,
     @CurrentUser() user: UserDto
@@ -100,7 +100,7 @@ export class ReactionController {
   @Get('/galleries/bookmark')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkGalleries(
     @Query() query: ReactionSearchRequestPayload,
     @CurrentUser() user: UserDto,
@@ -115,7 +115,7 @@ export class ReactionController {
   @Get('/performers/bookmark')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkPerformers(
     @Query() req: ReactionSearchRequestPayload,
     @CurrentUser() user: UserDto

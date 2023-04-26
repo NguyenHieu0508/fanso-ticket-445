@@ -1,5 +1,5 @@
 import {
-  HttpCode, HttpStatus, Controller, Get, Injectable
+  HttpCode, HttpStatus, Controller, Get, Injectable, ValidationPipe, UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { UserAdditionalInfoService } from '../services/user-additional-info.service';
@@ -11,7 +11,8 @@ export class UserAdditionalInfoController {
 
   @Get('')
   @HttpCode(HttpStatus.OK)
-  listHeight() {
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  getBodyInfo() {
     return DataResponse.ok(this.userAdditionalInfoService.getBodyInfo());
   }
 }

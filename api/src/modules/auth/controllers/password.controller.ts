@@ -8,7 +8,9 @@ import {
   UseGuards,
   Inject,
   forwardRef,
-  HttpException
+  HttpException,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
@@ -33,6 +35,7 @@ export class PasswordController {
 
   @Put('users/me/password')
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async updatePassword(
     @CurrentUser() user: UserDto,
     @Body() payload: PasswordChangePayload
@@ -49,6 +52,7 @@ export class PasswordController {
 
   @Post('users/forgot')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async forgotPassword(
     @Body() req: ForgotPayload
   ): Promise<DataResponse<{ success: boolean }>> {

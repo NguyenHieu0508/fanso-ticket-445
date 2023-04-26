@@ -8,7 +8,9 @@ import {
   UseGuards,
   Body,
   Put,
-  Param
+  Param,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { SettingService } from '../services';
@@ -26,6 +28,7 @@ export class AdminSettingController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getAdminSettings(
     @Query('group') group: string
   ): Promise<DataResponse<SettingDto[]>> {
@@ -37,6 +40,7 @@ export class AdminSettingController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('key') key: string,
     @Body() value: SettingUpdatePayload

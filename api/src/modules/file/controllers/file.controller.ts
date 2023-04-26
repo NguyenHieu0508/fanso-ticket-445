@@ -4,7 +4,9 @@ import {
   Controller,
   Get,
   Query,
-  Res
+  Res,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { FileService } from '../services';
 @Controller('files')
@@ -15,6 +17,7 @@ export class FileController {
 
   @Get('download')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async downloadFile(
     @Res() response: any,
     @Query('key') key: string

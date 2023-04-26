@@ -46,7 +46,7 @@ export class AdminFeedController {
   @UseGuards(RoleGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: FeedCreatePayload,
     @CurrentUser() user: UserDto
@@ -62,7 +62,7 @@ export class AdminFeedController {
   @UseGuards(RoleGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getMyFeeds(
     @Query() query: FeedSearchRequest,
     @CurrentUser() performer: UserDto,
@@ -78,7 +78,7 @@ export class AdminFeedController {
   @UseGuards(RoleGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getPerformerFeed(
     @CurrentUser() user: UserDto,
     @Param('id') id: string,
@@ -94,7 +94,7 @@ export class AdminFeedController {
   @UseGuards(RoleGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateFeed(
     @CurrentUser() user: UserDto,
     @Param('id') id: string,
@@ -108,7 +108,7 @@ export class AdminFeedController {
   @UseGuards(RoleGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async deletePerformerFeed(
     @CurrentUser() user: UserDto,
     @Param('id') id: string
@@ -121,7 +121,7 @@ export class AdminFeedController {
   @UseGuards(RoleGuard)
   @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createPollFeed(
     @Body() payload: PollCreatePayload,
     @CurrentUser() user: UserDto
@@ -163,6 +163,7 @@ export class AdminFeedController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadVideo(
     @FileUploaded() file: FileDto
   ): Promise<any> {
@@ -185,6 +186,7 @@ export class AdminFeedController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadAudio(
     @FileUploaded() file: FileDto
   ): Promise<any> {
@@ -207,6 +209,7 @@ export class AdminFeedController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadThumb(
     @FileUploaded() file: FileDto
   ): Promise<any> {
@@ -229,6 +232,7 @@ export class AdminFeedController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadTeaser(
     @FileUploaded() file: FileDto
   ): Promise<any> {

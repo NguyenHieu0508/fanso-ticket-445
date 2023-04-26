@@ -91,6 +91,7 @@ export class LoginController {
 
   @Get('twitter/login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async twitterLogin(
   // @Request() req: any
   ): Promise<DataResponse<any>> {
@@ -100,6 +101,7 @@ export class LoginController {
 
   @Post('google/login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async googleLogin(
     @Body() payload: AuthGooglePayload
   ): Promise<DataResponse<any>> {
@@ -108,6 +110,7 @@ export class LoginController {
   }
 
   @Get('twitter/callback')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @HttpCode(HttpStatus.OK)
   public async twitterCallback(
     @Query() req: any

@@ -37,7 +37,7 @@ export class AdminCouponController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: CouponCreatePayload
   ): Promise<DataResponse<CouponDto>> {
@@ -49,7 +49,7 @@ export class AdminCouponController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: CouponUpdatePayload
@@ -62,7 +62,7 @@ export class AdminCouponController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<DataResponse<boolean>> {
     const deleted = await this.couponService.delete(id);
     return DataResponse.ok(deleted);
@@ -72,7 +72,7 @@ export class AdminCouponController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: CouponSearchRequestPayload
   ): Promise<DataResponse<PageableData<ICouponResponse>>> {
@@ -84,7 +84,7 @@ export class AdminCouponController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string): Promise<DataResponse<CouponDto>> {
     const coupon = await this.couponService.findByIdOrCode(id);
     return DataResponse.ok(coupon);

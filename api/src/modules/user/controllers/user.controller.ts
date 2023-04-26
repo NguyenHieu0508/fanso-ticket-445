@@ -8,7 +8,9 @@ import {
   Request,
   Body,
   Put,
-  Query
+  Query,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { CurrentUser, Roles } from 'src/modules/auth/decorators';
@@ -30,6 +32,7 @@ export class UserController {
   @Get('me')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async me(
     @Request() req: any
   ): Promise<DataResponse<IUserResponse>> {
@@ -40,6 +43,7 @@ export class UserController {
 
   @Put()
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateMe(
     @CurrentUser() currentUser: UserDto,
     @Body() payload: UserUpdatePayload
@@ -61,6 +65,7 @@ export class UserController {
   @Roles('performer')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: UserSearchRequestPayload
   ): Promise<DataResponse<PageableData<IUserResponse>>> {

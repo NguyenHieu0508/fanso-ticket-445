@@ -12,7 +12,9 @@ import {
   Delete,
   Get,
   Query,
-  Request
+  Request,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -50,6 +52,7 @@ export class AdminPerformerPhotoController {
       }
     ])
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async upload(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: PhotoCreatePayload,
@@ -67,6 +70,7 @@ export class AdminPerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: PhotoUpdatePayload,
@@ -80,6 +84,7 @@ export class AdminPerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string) {
     const details = await this.photoService.delete(id);
     return DataResponse.ok(details);
@@ -89,6 +94,7 @@ export class AdminPerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() query: PhotoSearchRequest,
     @Request() req: any
@@ -101,6 +107,7 @@ export class AdminPerformerPhotoController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,

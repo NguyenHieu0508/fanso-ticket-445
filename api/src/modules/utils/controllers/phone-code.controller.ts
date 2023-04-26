@@ -3,7 +3,9 @@ import {
   HttpStatus,
   Controller,
   Get,
-  Injectable
+  Injectable,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { PhoneCodeService } from '../services/phone-code.service';
@@ -15,6 +17,7 @@ export class PhoneCodeController {
 
   @Get('list')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   list() {
     return DataResponse.ok(this.phoneCodeService.getList());
   }

@@ -8,7 +8,9 @@ import {
   UseGuards,
   Query,
   Request,
-  ForbiddenException
+  ForbiddenException,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser } from 'src/modules/auth';
@@ -31,6 +33,7 @@ export class UserPhotosController {
   @Get('/')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() query: PhotoSearchRequest,
     @CurrentUser() user: UserDto,
@@ -45,6 +48,7 @@ export class UserPhotosController {
   @Get('/:id/view')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
      @CurrentUser() user: UserDto,
@@ -58,6 +62,7 @@ export class UserPhotosController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {

@@ -27,7 +27,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseProduct(
     @CurrentUser() user: PerformerDto,
     @Param('productId') productId: string,
@@ -45,7 +45,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseVideo(
     @CurrentUser() user: PerformerDto,
     @Param('videoId') videoId: string
@@ -58,7 +58,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async buyPhoto(
     @CurrentUser() user: PerformerDto,
     @Param('id') galleryId: string
@@ -71,7 +71,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchasePostFeed(
     @CurrentUser() user: PerformerDto,
     @Param('id') id: string
@@ -84,7 +84,7 @@ export class PaymentTokenController {
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(RoleGuard)
   // @Roles('user')
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async purchaseMessage(
   //   @CurrentUser() user: PerformerDto,
   //   @Param('id') id: string
@@ -97,7 +97,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async tip(
     @CurrentUser() user: UserDto,
     @Param('performerId') performerId: string,
@@ -111,7 +111,7 @@ export class PaymentTokenController {
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(RoleGuard)
   // @Roles('user')
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async sendGift(
   //   @CurrentUser() user: PerformerDto,
   //   @Param('giftId') giftId: string,
@@ -125,7 +125,7 @@ export class PaymentTokenController {
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(RoleGuard)
   // @Roles('user')
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async create(
   //   @CurrentUser() user: UserDto,
   //   @Body() payload: SubscribePerformerPayload
@@ -138,7 +138,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseStream(
     @CurrentUser() user: UserDto,
     @Param('streamId') streamId: string

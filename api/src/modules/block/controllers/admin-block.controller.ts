@@ -8,7 +8,9 @@ import {
   Delete,
   Param,
   Body,
-  Get
+  Get,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
@@ -25,6 +27,7 @@ export class AdminBlockController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
   ): Promise<DataResponse<any>> {
     const search = await this.blockService.search();
@@ -34,6 +37,7 @@ export class AdminBlockController {
   @Post('/countries')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
     @Body() payload: BlockCountryCreatePayload
   ): Promise<DataResponse<any>> {
@@ -46,6 +50,7 @@ export class AdminBlockController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('code') countryCode: string): Promise<DataResponse<boolean>> {
     const deleted = await this.blockService.delete(countryCode);
     return DataResponse.ok(deleted);

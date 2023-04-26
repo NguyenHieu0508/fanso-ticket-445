@@ -20,7 +20,7 @@ export class PaymentWebhookController {
 
   @Post('/ccbill/callhook')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async ccbillCallhook(
     @Body() payload: Record<string, string>,
     @Query() req: Record<string, string>
@@ -53,7 +53,7 @@ export class PaymentWebhookController {
 
   @Post('/stripe/callhook')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async stripePaymentCallhook(
     @Body() payload: Record<string, string>
   ): Promise<DataResponse<any>> {

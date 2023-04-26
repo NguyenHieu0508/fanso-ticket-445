@@ -5,7 +5,9 @@ import {
   Injectable,
   UseGuards,
   Post,
-  UseInterceptors
+  UseInterceptors,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -28,6 +30,7 @@ export class SettingFileUploadController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadFile(
     @FileUploaded() file: FileDto
   ): Promise<any> {

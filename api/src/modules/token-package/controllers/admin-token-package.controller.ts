@@ -37,7 +37,7 @@ export class AdminTokenPackageController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: TokenPackageCreatePayload
   ): Promise<DataResponse<ITokenPackage>> {
@@ -49,7 +49,7 @@ export class AdminTokenPackageController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Body() payload: TokenPackageUpdatePayload,
     @Param('id') id: string
@@ -62,6 +62,7 @@ export class AdminTokenPackageController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string): Promise<DataResponse<ITokenPackage>> {
     const tokenPackage = await this.tokenPackageService.findById(id);
     return DataResponse.ok(new TokenPackageDto(tokenPackage).toResponse());
@@ -71,7 +72,7 @@ export class AdminTokenPackageController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<DataResponse<boolean>> {
     await this.tokenPackageService.delete(id);
     return DataResponse.ok(true);
@@ -81,7 +82,7 @@ export class AdminTokenPackageController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminSearch(
     @Query() req: TokenPackageSearchPayload
   ): Promise<DataResponse<PageableData<ITokenPackage>>> {

@@ -56,7 +56,7 @@ export class AdminPerformerController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: PerformerSearchPayload
   ): Promise<DataResponse<PageableData<IPerformerResponse>>> {
@@ -68,7 +68,7 @@ export class AdminPerformerController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() currentUser: UserDto,
     @Body() payload: PerformerCreatePayload
@@ -97,6 +97,7 @@ export class AdminPerformerController {
   @Put('/:id')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
     @Body() payload: PerformerUpdatePayload,
     @Param('id') performerId: string,
@@ -111,6 +112,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') performerId: string,
     @Request() req: any
@@ -125,6 +127,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @Param('id') performerId: string
   ): Promise<DataResponse<any>> {
@@ -144,6 +147,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerDocument(
     @FileUploaded() file: FileDto,
     @Param('performerId') id: string,
@@ -168,6 +172,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerAvatar(
     @FileUploaded() file: FileDto,
     @Param('performerId') performerId: string
@@ -191,6 +196,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerCover(
     @FileUploaded() file: FileDto,
     @Param('performerId') performerId: string
@@ -213,6 +219,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerVideo(
     @FileUploaded() file: FileDto,
     @Param('id') performerId: string
@@ -229,6 +236,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updatePaymentGatewaySetting(
     @Body() payload: PaymentGatewaySettingPayload
   ) {
@@ -240,6 +248,7 @@ export class AdminPerformerController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateCommissionSetting(
     @Param('id') performerId: string,
     @Body() payload: CommissionSettingPayload
@@ -255,6 +264,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateBankingSetting(
     @Param('id') performerId: string,
     @Body() payload: BankingSettingPayload,

@@ -23,7 +23,7 @@ export class CategoryController {
 
   @Get('/')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getList(
     @Query() req: CategorySearchRequestPayload
   ): Promise<DataResponse<PageableData<PerformerCategoryDto>>> {
@@ -34,7 +34,7 @@ export class CategoryController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string
   ): Promise<DataResponse<PerformerCategoryDto>> {

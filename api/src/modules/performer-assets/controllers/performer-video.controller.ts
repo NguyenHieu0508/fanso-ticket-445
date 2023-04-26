@@ -12,7 +12,9 @@ import {
   UseInterceptors,
   Delete,
   Request,
-  Put
+  Put,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -74,6 +76,7 @@ export class PerformerVideosController {
       ]
     )
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadVideo(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: VideoCreatePayload,
@@ -93,6 +96,7 @@ export class PerformerVideosController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @Request() req: any
@@ -105,6 +109,7 @@ export class PerformerVideosController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: VideoSearchRequest,
     @CurrentUser() uploader: UserDto
@@ -117,6 +122,7 @@ export class PerformerVideosController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @UseInterceptors(
     // TODO - check and support multiple files!!!
     MultiFileUploadInterceptor(
@@ -168,6 +174,7 @@ export class PerformerVideosController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
     @Param('id') id: string
   ) {
@@ -179,6 +186,7 @@ export class PerformerVideosController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async removeFile(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,

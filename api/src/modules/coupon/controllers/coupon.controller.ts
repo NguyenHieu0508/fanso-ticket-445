@@ -27,7 +27,7 @@ export class CouponController {
   @Post('/:code/apply-coupon')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkApplyCoupon(
     @Param('code') code: string,
     @CurrentUser() currentUser: PerformerDto

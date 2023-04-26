@@ -67,6 +67,7 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async me(
     @Request() req: any
   ): Promise<DataResponse<IPerformerResponse>> {
@@ -77,7 +78,7 @@ export class PerformerController {
   @Get('/user/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async usearch(
     @Query() query: PerformerSearchPayload,
     @CurrentUser() currentUser: UserDto
@@ -89,7 +90,7 @@ export class PerformerController {
   @Get('/search/random')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async randomSearch(
     @Query() req: PerformerSearchPayload,
     @CurrentUser() currentUser: UserDto
@@ -102,6 +103,7 @@ export class PerformerController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
     @Body() payload: SelfUpdatePayload,
     @Param('id') performerId: string,
@@ -125,6 +127,7 @@ export class PerformerController {
   @Get('/:username')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('username') performerUsername: string,
     @Request() req: any,
@@ -170,6 +173,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerDocument(
     @CurrentUser() currentUser: PerformerDto,
     @FileUploaded() file: FileDto,
@@ -194,6 +198,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerAvatar(
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: UserDto
@@ -218,6 +223,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerCover(
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: UserDto
@@ -241,6 +247,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerVideo(
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: PerformerDto
@@ -257,6 +264,7 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateBankingSetting(
     @Param('id') performerId: string,
     @Body() payload: BankingSettingPayload,
@@ -274,6 +282,7 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updatePaymentGatewaySetting(
     @Body() payload: PaymentGatewaySettingPayload,
     @CurrentUser() user: UserDto
@@ -286,6 +295,7 @@ export class PerformerController {
 
   @Get('/documents/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {

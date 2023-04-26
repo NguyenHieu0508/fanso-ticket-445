@@ -27,7 +27,7 @@ export class AdminPayoutRequestController {
   // @HttpCode(HttpStatus.OK)
   // @Roles('admin')
   // @UseGuards(RoleGuard)
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async payout(
   //   @Param('id') id: string
   // ): Promise<DataResponse<any>> {
@@ -39,7 +39,7 @@ export class AdminPayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateStatus(
     @Param('id') id: string,
     @Body() payload: PayoutRequestUpdatePayload
@@ -52,7 +52,7 @@ export class AdminPayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminDetails(@Param('id') id: string): Promise<DataResponse<any>> {
     const data = await this.payoutRequestService.adminDetails(id);
     return DataResponse.ok(data);
@@ -62,7 +62,7 @@ export class AdminPayoutRequestController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<DataResponse<any>> {
     const data = await this.payoutRequestService.adminDelete(id);
     return DataResponse.ok(data);

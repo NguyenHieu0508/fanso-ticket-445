@@ -28,7 +28,7 @@ export class PaymentTokenSearchController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminTranasctions(
     @Query() req: PaymentTokenSearchPayload
   ): Promise<DataResponse<PageableData<IPaymentTokenResponse>>> {
@@ -42,7 +42,7 @@ export class PaymentTokenSearchController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userTranasctions(
     @Query() req: PaymentTokenSearchPayload,
     @CurrentUser() user: PerformerDto
