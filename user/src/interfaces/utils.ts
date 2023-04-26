@@ -38,6 +38,4 @@ export interface IBody {
 export interface IUtils {
   countries: ICountry[];
   bodyInfo: IBody;
-  phoneCodes: IPhoneCodes[];
-  languages: ILangguges[];
 }

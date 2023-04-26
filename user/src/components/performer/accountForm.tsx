@@ -20,6 +20,7 @@ import {
 
 import style from './accountFrom.module.less';
 import useCountries from 'src/hooks/use-countries';
+import useBobyInfo from 'src/hooks/use-body-info';
 
 const { Option } = Select;
 
@@ -58,7 +59,6 @@ interface IProps {
     onVideoUploaded?: Function;
     uploadPercentage?: number;
   };
-  bodyInfo: IBody;
 }
 
 export function PerformerAccountForm({
@@ -66,11 +66,12 @@ export function PerformerAccountForm({
   user,
   updating,
   options,
-  bodyInfo,
   onVerifyEmail,
   countTime = 60
 }: IProps) {
   const countries = useCountries();
+  const bodyInfo = useBobyInfo();
+
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadVideoPercentage, setUploadVideoPercentage] = useState(0);
   const [previewVideoUrl, setPreviewVideoUrl] = useState(null);
@@ -107,10 +108,6 @@ export function PerformerAccountForm({
     setPreviewVideoName(user?.welcomeVideoName);
   }, [])
 
-  const {
-    heights = [], weights = [], bodyTypes = [], genders = [], sexualOrientations = [], ethnicities = [],
-    hairs = [], eyes = [], butts = []
-  } = bodyInfo;
   const {
     uploadHeaders,
     avatarUploadUrl,
@@ -295,7 +292,7 @@ export function PerformerAccountForm({
               { required: true, message: 'Please select your gender!' }]}
           >
             <Select>
-              {genders.map((s) => (
+              {bodyInfo?.genders?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -309,7 +306,7 @@ export function PerformerAccountForm({
             label="Sexual orientation"
           >
             <Select>
-              {sexualOrientations.map((s) => (
+              {bodyInfo?.sexualOrientations?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -431,7 +428,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
-              {ethnicities.map((s) => (
+              {bodyInfo?.ethnicities?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -442,7 +439,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="height" label="Height">
             <Select showSearch>
-              {heights.map((s) => (
+              {bodyInfo?.heights?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -453,7 +450,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="weight" label="Weight">
             <Select showSearch>
-              {weights.map((s) => (
+              {bodyInfo?.weights?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -464,7 +461,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="bodyType" label="Body Type">
             <Select>
-              {bodyTypes.map((s) => (
+              {bodyInfo?.bodyTypes?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -475,7 +472,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="eyes" label="Eye color">
             <Select>
-              {eyes.map((s) => (
+              {bodyInfo?.eyes?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -486,7 +483,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="hair" label="Hair color">
             <Select>
-              {hairs.map((s) => (
+              {bodyInfo?.hairs?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -497,7 +494,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="butt" label="Butt size">
             <Select>
-              {butts.map((s) => (
+              {bodyInfo?.butts?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>

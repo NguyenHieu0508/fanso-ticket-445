@@ -125,7 +125,6 @@ function AccountSettingsTabs({
               onCoverUploaded: onCoverUploaded.bind(this),
               videoUploadUrl: performerService.getVideoUploadUrl()
             }}
-            bodyInfo={utils.bodyInfo}
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab={<span>ID Documents</span>} key="verification">

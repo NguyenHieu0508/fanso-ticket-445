@@ -99,14 +99,6 @@ async function updateSettingsStore(store, settings) {
       ])
     )
   );
-
-  store.dispatch(
-    updateUtils({
-      bodyInfo: settings.bodyInfo,
-      languages: settings.languages,
-      phoneCodes: settings.phoneCodes
-    })
-  );
 }
 
 type IApplication = {
@@ -148,17 +140,11 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     APIRequest.API_ENDPOINT = serverRuntimeConfig.API_ENDPOINT;
 
     // server side to load settings, once time only
-    const [setting, bodyInfo, languages, phoneCodes] = await Promise.all([
-      settingService.all('all', true),
-      utilsService.bodyInfo(),
-      utilsService.languagesList(),
-      utilsService.phoneCodesList()
+    const [setting] = await Promise.all([
+      settingService.all('all', true)
     ]);
     await updateSettingsStore(store, {
-      ...setting.data,
-      languages: languages || [],
-      phoneCodes: phoneCodes || [],
-      bodyInfo
+      ...setting.data
     });
   }
 

@@ -16,7 +16,7 @@ function Messenger({
   toSource,
   toId
 }: IProps) {
-  const activeConversation = useSelector((state:) => state.conversation.activeConversation);
+  const activeConversation = useSelector((state: any) => state.conversation.activeConversation);
   const dispach = useDispatch();
 
   useEffect(() => {

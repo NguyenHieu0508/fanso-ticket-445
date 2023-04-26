@@ -20,374 +20,379 @@ export class PerformerUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @Validate(Username)
   @IsOptional()
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @MinLength(6)
   @IsOptional()
-  password: string;
+    password: string;
 
   @ApiProperty()
   @IsString()
   @IsIn([PERFORMER_STATUSES.ACTIVE, PERFORMER_STATUSES.INACTIVE])
   @IsOptional()
-  status = PERFORMER_STATUSES.ACTIVE;
+    status = PERFORMER_STATUSES.ACTIVE;
 
   @ApiProperty()
   @IsEmail()
   @IsOptional()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phoneCode: string; // international code prefix
+    phoneCode: string; // international code prefix
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  avatarId: string;
+    avatarId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  coverId: string;
+    coverId: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail: boolean;
+    verifiedEmail: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedAccount: boolean;
+    verifiedAccount: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedDocument: boolean;
+    verifiedDocument: boolean;
 
   @ApiProperty()
   @IsString()
   @IsIn(GENDERS)
   @IsOptional()
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  city: string;
+    city: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  state: string;
+    state: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  zipcode: string;
+    zipcode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  address: string;
+    address: string;
 
   @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  languages: string[];
+    languages: string[];
 
   @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  categoryIds: string[];
+    categoryIds: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  height: string;
+    height: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  weight: string;
+    weight: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  hair: string;
+    hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  pubicHair: string;
+    pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  butt: string;
+    butt: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  ethnicity: string;
+    ethnicity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  bio: string;
+    bio: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  eyes: string;
+    eyes: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sexualOrientation: string;
+    sexualOrientation: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isFreeSubscription: boolean;
+    isFreeSubscription: boolean;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  durationFreeSubscriptionDays: number;
+    durationFreeSubscriptionDays: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  monthlyPrice: number;
+    monthlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  yearlyPrice: number;
+    yearlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  publicChatPrice: number;
+    publicChatPrice: number;
 
   @ApiProperty()
   @IsDateString()
   @IsOptional()
-  dateOfBirth: string;
+    dateOfBirth: string;
 
   @ApiProperty()
   @IsOptional()
-  commissionPercentage: number;
+    commissionPercentage: number;
 }
 
 export class SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @MinLength(6)
   @IsOptional()
-  password: string;
+    password: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phoneCode: string; // international code prefix
+    phoneCode: string; // international code prefix
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(GENDERS)
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  city: string;
+    city: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  state: string;
+    state: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  zipcode: string;
+    zipcode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  address: string;
+    address: string;
 
   @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  languages: string[];
+    languages: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  studioId: string;
+    studioId: string;
 
   @ApiProperty()
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  categoryIds: string[];
+    categoryIds: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  height: string;
+    height: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  weight: string;
+    weight: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  hair: string;
+    hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  pubicHair: string;
+    pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  butt: string;
+    butt: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  ethnicity: string;
+    ethnicity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  bio: string;
+    bio: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  eyes: string;
+    eyes: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sexualOrientation: string;
+    bodyType: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    sexualOrientation: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isFreeSubscription: boolean;
+    isFreeSubscription: boolean;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  durationFreeSubscriptionDays: number;
+    durationFreeSubscriptionDays: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  monthlyPrice: number;
+    monthlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  yearlyPrice: number;
+    yearlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  publicChatPrice: number;
+    publicChatPrice: number;
 
   @ApiProperty()
   @IsOptional()
-  activateWelcomeVideo: boolean;
+    activateWelcomeVideo: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  idVerificationId: string;
+    idVerificationId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  documentVerificationId: string;
+    documentVerificationId: string;
 
   @ApiProperty()
   @IsDateString()
   @IsOptional()
-  dateOfBirth: string
+    dateOfBirth: string;
 }

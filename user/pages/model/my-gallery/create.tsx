@@ -3,31 +3,26 @@ import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings } from 'src/interfaces';
+import { IPerformer } from 'src/interfaces';
 import { galleryService } from 'src/services';
 
 interface IProps {
   user: IPerformer;
-  settings: ISettings;
 }
 
 function GalleryCreatePage(props: IProps) {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    const { user, settings } = props;
+    const { user } = props;
     if (!user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }
-    // if (settings.paymentGateway === 'stripe' && !user?.stripeAccount?.payoutsEnabled) {
-    //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
-    //   Router.push('/model/banking');
-    // }
   }, []);
 
   const onFinish = async (data) => {
@@ -62,7 +57,7 @@ GalleryCreatePage.authenticate = true;
 GalleryCreatePage.onlyPerformer = true;
 
 const mapStates = (state: any) => ({
-  user: { ...state.user.current },
-  settings: { ...state.settings }
+  user: { ...state.user.current }
 });
+
 export default connect(mapStates)(GalleryCreatePage);
