@@ -1,11 +1,13 @@
 import { utilsService } from '@services/utils.service';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const useCountries = () => {
+  const countryRef = useRef(null);
   const [state, setState] = useState([]);
 
   const loadCountries = async () => {
     const res = await utilsService.countriesList();
+    countryRef.current = res;
     setState(res);
   };
 
@@ -13,7 +15,7 @@ const useCountries = () => {
     loadCountries();
   }, []);
 
-  return state;
+  return countryRef.current || state;
 };
 
 export default useCountries;

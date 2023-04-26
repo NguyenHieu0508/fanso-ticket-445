@@ -102,7 +102,6 @@ async function updateSettingsStore(store, settings) {
 
   store.dispatch(
     updateUtils({
-      countries: settings.countries,
       bodyInfo: settings.bodyInfo,
       languages: settings.languages,
       phoneCodes: settings.phoneCodes
@@ -149,16 +148,14 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     APIRequest.API_ENDPOINT = serverRuntimeConfig.API_ENDPOINT;
 
     // server side to load settings, once time only
-    const [setting, countries, bodyInfo, languages, phoneCodes] = await Promise.all([
+    const [setting, bodyInfo, languages, phoneCodes] = await Promise.all([
       settingService.all('all', true),
-      utilsService.countriesList(),
       utilsService.bodyInfo(),
       utilsService.languagesList(),
       utilsService.phoneCodesList()
     ]);
     await updateSettingsStore(store, {
       ...setting.data,
-      countries: countries || [],
       languages: languages || [],
       phoneCodes: phoneCodes || [],
       bodyInfo

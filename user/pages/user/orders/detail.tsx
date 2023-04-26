@@ -8,7 +8,7 @@ import {
   Button, Descriptions, Divider, message, Modal,
   Select, Spin, Tag
 } from 'antd';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useCountries from 'src/hooks/use-countries';
 import {
@@ -19,11 +19,8 @@ import { orderService, shippingAddressService, utilsService } from 'src/services
 
 const { Item } = Descriptions;
 
-interface IProps {
-  id: string;
-}
-
-function OrderDetailPage(props: IProps) {
+function OrderDetailPage() {
+  const router = useRouter();
   const countries = useCountries();
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<IOrder>();
@@ -34,7 +31,7 @@ function OrderDetailPage(props: IProps) {
 
   const getData = async () => {
     try {
-      const { id } = props;
+      const { id } = router.query;
       setLoading(true);
       const resp = await orderService.findById(id);
       setOrder(resp?.data);
@@ -259,20 +256,5 @@ function OrderDetailPage(props: IProps) {
 }
 
 OrderDetailPage.authenticate = true;
-
-OrderDetailPage.getInitialProps = async (ctx) => {
-  const { query } = ctx;
-  try {
-    const [countries] = await Promise.all([
-      utilsService.countriesList()
-    ]);
-    return {
-      id: query.id,
-      countries
-    };
-  } catch (e) {
-    return { error: await e };
-  }
-};
 
 export default OrderDetailPage;
