@@ -162,7 +162,7 @@ export class PhotoSearchService {
       status: STATUS.ACTIVE
     } as any;
     if (req.galleryId) query.galleryId = req.galleryId;
-    const sort = { createdAt: -1 };
+    const sort = { createdAt: -1 } as any;
     const [data, total] = await Promise.all([
       this.photoModel
         .find(query)

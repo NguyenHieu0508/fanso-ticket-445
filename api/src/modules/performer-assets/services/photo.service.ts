@@ -233,8 +233,7 @@ export class PhotoService {
     }
 
     const dto = new PhotoDto(photo);
-
-    await photo.remove();
+    await this.photoModel.deleteOne({ _id: photo._id });
     // TODO - should check ref and remove
     await this.fileService.remove(photo.fileId);
     photo.galleryId && await this.galleryService.updatePhotoStats(photo.galleryId, -1);
@@ -252,19 +251,19 @@ export class PhotoService {
   public async deleteByGallery(galleryId: string | ObjectId) {
     const photos = await this.photoModel.find({ galleryId });
     if (photos && photos.length > 0) {
-      await Promise.all(
-        photos.map(async (photo) => {
-          await photo.remove();
-          await this.queueEventService.publish(
-            new QueueEvent({
-              channel: PERFORMER_PHOTO_CHANNEL,
-              eventName: EVENT.DELETED,
-              data: new PhotoDto(photo)
-            })
-          );
-          await this.fileService.remove(photo.fileId);
-        })
-      );
+      await photos.reduce(async (lp, photo) => {
+        await lp;
+        await this.photoModel.deleteOne({ _id: photo._id });
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: PERFORMER_PHOTO_CHANNEL,
+            eventName: EVENT.DELETED,
+            data: new PhotoDto(photo)
+          })
+        );
+        await this.fileService.remove(photo.fileId);
+        return Promise.resolve();
+      }, Promise.resolve());
     }
     return true;
   }

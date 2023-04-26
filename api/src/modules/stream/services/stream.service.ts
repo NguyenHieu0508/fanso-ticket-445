@@ -85,7 +85,11 @@ export class StreamService {
         $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
-    const sort = { isStreaming: -1, updatedAt: -1, createdAt: -1 };
+    const sort = {
+      isStreaming: -1,
+      updatedAt: -1,
+      createdAt: -1
+    } as any;
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)
@@ -135,7 +139,7 @@ export class StreamService {
     if (req.isFree) {
       query.isFree = req.isFree === 'true';
     }
-    const sort = { updatedAt: -1, createdAt: -1 };
+    const sort = { updatedAt: -1, createdAt: -1 } as any;
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)

@@ -164,7 +164,7 @@ export class MessageService {
     ) {
       throw new ForbiddenException();
     }
-    await message.remove();
+    await this.messageModel.deleteOne({ _id: message._id });
     message.fileId && await this.fileService.remove(message.fileId);
     if (message.conversationId) {
       const conversation = await this.conversationService.findById(message.conversationId);

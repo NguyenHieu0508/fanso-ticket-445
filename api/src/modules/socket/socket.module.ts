@@ -1,6 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { RedisModule } from 'nestjs-redis';
-import { ConfigService } from 'nestjs-config';
+import { RedisModule } from '@liaoliaots/nestjs-redis';
 import { QueueModule, AgendaModule } from 'src/kernel';
 import { SocketUserService } from './services/socket-user.service';
 import { WsUserConnectedGateway } from './gateways/user-connected.gateway';
@@ -10,12 +9,15 @@ import { AuthModule } from '../auth/auth.module';
   imports: [
     QueueModule,
     AgendaModule.register(),
-    // https://github.com/kyknow/nestjs-redis
-    RedisModule.forRootAsync({
-      // TODO - load config for redis socket
-      useFactory: (configService: ConfigService) => configService.get('redis'),
-      // useFactory: async (configService: ConfigService) => configService.get('redis'),
-      inject: [ConfigService]
+    RedisModule.forRoot({
+      closeClient: true,
+      config: {
+        host: process.env.REDIS_HOST || '127.0.0.1',
+        port: parseInt(process.env.REDIS_PORT, 10) || 6379,
+        db: parseInt(process.env.REDIS_DB, 10) || 0,
+        password: process.env.REDIS_PASSWORD || undefined,
+        keyPrefix: process.env.REDIS_PREFIX || undefined
+      }
     }),
     forwardRef(() => AuthModule)
   ],

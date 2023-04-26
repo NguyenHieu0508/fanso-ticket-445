@@ -14,7 +14,6 @@ import {
 import {
   PaymentTokenController, PaymentTokenSearchController
 } from './controllers';
-import { TokenPackageModule } from '../token-package/token-package.module';
 import { SocketModule } from '../socket/socket.module';
 import { PaymentTokenListener } from './listeners';
 import { SubscriptionModule } from '../subscription/subscription.module';
@@ -33,7 +32,6 @@ import { MessageModule } from '../message/message.module';
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => FileModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => TokenPackageModule),
     forwardRef(() => SocketModule),
     forwardRef(() => FeedModule),
     forwardRef(() => SubscriptionModule),

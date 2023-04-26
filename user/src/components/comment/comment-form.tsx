@@ -36,7 +36,6 @@ export function CommentForm({
   const [text, setText] = useState('');
   const [submiting, setSubmitting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
-  const siteName = useSelector((state: any) => state.settings.siteName);
 
   const onFinish = async (values: ICreateComment) => {
     try {

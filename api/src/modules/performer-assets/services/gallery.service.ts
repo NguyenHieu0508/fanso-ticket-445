@@ -509,7 +509,7 @@ export class GalleryService {
     if (!gallery) {
       throw new EntityNotFoundException();
     }
-    await gallery.remove();
+    await this.galleryModel.deleteOne({ _id: gallery._id });
     await this.photoService.deleteByGallery(gallery._id);
     await this.queueEventService.publish(
       new QueueEvent({
@@ -522,7 +522,7 @@ export class GalleryService {
   }
 
   public async updateCommentStats(id: string | ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -531,7 +531,7 @@ export class GalleryService {
   }
 
   public async updateLikeStats(id: string | ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -540,7 +540,7 @@ export class GalleryService {
   }
 
   public async updateBookmarkStats(id: string | ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }

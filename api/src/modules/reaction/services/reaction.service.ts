@@ -96,7 +96,7 @@ export class ReactionService {
     if (!reaction) {
       return false;
     }
-    await reaction.remove();
+    await this.reactionModel.deleteOne({ _id: reaction._id });
     await this.queueEventService.publish(
       new QueueEvent({
         channel: REACTION_CHANNEL,
@@ -116,7 +116,7 @@ export class ReactionService {
     }
     const sort = {
       createdAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.reactionModel
         .find(query)
@@ -159,7 +159,7 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
@@ -203,7 +203,7 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
@@ -241,7 +241,7 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
@@ -280,7 +280,7 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
@@ -320,7 +320,7 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)

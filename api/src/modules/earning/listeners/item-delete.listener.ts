@@ -138,7 +138,7 @@ export class HandleDeleteItemListener {
       this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } }),
       this.notifyUserBalance(earning),
       this.notifyPerformerBalance(earning.performerId, -earning.grossPrice),
-      earning.remove()
+      this.earningModel.deleteOne({ _id: earning._id })
     ]);
   }
 

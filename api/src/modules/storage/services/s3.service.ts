@@ -222,7 +222,7 @@ export class S3StorageService {
   public createMulterS3Storage(options: MulterS3Options): StorageEngine {
     const credential = this.s3ConfigurationService.getCredential();
     const bucket = this.s3ConfigurationService.getBucket();
-    const s3 = new AWS.S3(credential);
+    const s3 = new AWS.S3(credential) as any;
     const { acl, fileName } = options;
     const { config: { endpoint, region } } = s3;
     const folderPath = acl === S3ObjectCannelACL.PublicRead ? 'public' : 'protected';
@@ -253,7 +253,7 @@ export class S3StorageService {
   ): StorageEngine {
     const credential = this.s3ConfigurationService.getCredential();
     const bucket = this.s3ConfigurationService.getBucket();
-    const s3 = new AWS.S3(credential);
+    const s3 = new AWS.S3(credential) as any;
     const { acls } = options;
     const { config: { endpoint, region } } = s3;
     return multerS3({

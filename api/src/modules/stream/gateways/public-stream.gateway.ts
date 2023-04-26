@@ -53,7 +53,7 @@ export class PublicStreamWsGateway {
     if (!conversationId) return;
     const conversation = await this.conversationService.findById(conversationId);
     if (!conversation) return;
-    const { token } = client.handshake.query;
+    const { token } = client.handshake.query as any;
     if (!token) return;
     const user = await this.authService.getSourceFromJWT(token);
     if (!user) return;
@@ -100,7 +100,7 @@ export class PublicStreamWsGateway {
     client: Socket,
     payload: { conversationId: string }
   ): Promise<void> {
-    const { token } = client.handshake.query;
+    const { token } = client.handshake.query as any;
     const { conversationId } = payload;
     if (!conversationId) return;
     const conversation = conversationId && await this.conversationService.findById(conversationId);
@@ -181,7 +181,7 @@ export class PublicStreamWsGateway {
     client: Socket,
     payload: { conversationId: string }
   ): Promise<void> {
-    const { token } = client.handshake.query;
+    const { token } = client.handshake.query as any;
     const { conversationId } = payload;
     if (!conversationId) {
       return;

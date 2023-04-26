@@ -34,7 +34,7 @@ export class BlockService {
     if (!country) {
       throw new EntityNotFoundException();
     }
-    await country.remove();
+    await this.blockCountryModel.deleteOne({ _id: country._id });
     return true;
   }
 

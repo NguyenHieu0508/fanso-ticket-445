@@ -267,7 +267,7 @@ export class PerformerSearchService {
       score: -1,
       'stats.subscribers': -1,
       'stats.views': -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.performerModel
         .find(query)

@@ -40,7 +40,7 @@ export class TokenTransactionSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.paymentTokenModel
         .find(query)
@@ -87,7 +87,7 @@ export class TokenTransactionSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.paymentTokenModel
         .find(query)

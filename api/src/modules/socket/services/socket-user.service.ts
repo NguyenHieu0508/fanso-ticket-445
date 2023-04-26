@@ -1,11 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { RedisService } from 'nestjs-redis';
+import { RedisService } from '@liaoliaots/nestjs-redis';
 import { ObjectId } from 'mongodb';
 import { uniq } from 'lodash';
 import { WebSocketServer, WebSocketGateway } from '@nestjs/websockets';
 import { AgendaService, QueueEventService } from 'src/kernel';
-import { Server } from 'socket.io';
-import { LIVE_STREAM_EVENT_NAME, MEMBER_LIVE_STREAM_CHANNEL, MODEL_LIVE_STREAM_CHANNEL } from 'src/modules/stream/constant';
 import { PERFORMER_SOCKET_CONNECTED_CHANNEL, USER_SOCKET_CONNECTED_CHANNEL, USER_SOCKET_EVENT } from '../constants';
 
 export const CONNECTED_USER_REDIS_KEY = 'connected_users';
@@ -15,7 +13,7 @@ const SCHEDULE_OFFLINE_SOCKETS = 'SCHEDULE_OFFLINE_SOCKETS';
 @Injectable()
 @WebSocketGateway()
 export class SocketUserService {
-  @WebSocketServer() server: Server;
+  @WebSocketServer() server: any;
 
   constructor(
     private readonly agenda: AgendaService,
@@ -38,7 +36,7 @@ export class SocketUserService {
       {},
       this.scheduleOfflineSockets.bind(this)
     );
-    this.agenda.schedule('1 minute from now', SCHEDULE_OFFLINE_SOCKETS, {});
+    this.agenda.schedule('5 seconds from now', SCHEDULE_OFFLINE_SOCKETS, {});
   }
 
   private async scheduleOfflineSockets(job: any, done: any): Promise<void> {
@@ -54,7 +52,8 @@ export class SocketUserService {
         const socketIds = await redisClient.smembers(userId);
         // handle for single node only, for multi nodes, please check here
         // https://stackoverflow.com/questions/58977848/socket-io-with-socket-io-redis-get-all-socket-object-in-a-room
-        const connectedSockets = Object.keys(this.server.eio.clients);
+        const sockets = await this.server.fetchSockets();
+        const connectedSockets = sockets.map((socket: any) => socket.id);
         // remove keys doesn't have in connected list and update status
         let hasOnline = false;
         await socketIds.reduce(async (lP, socketId) => {
@@ -89,16 +88,6 @@ export class SocketUserService {
               source: 'performer',
               sourceId: userId
             }
-          });
-          this.queueEventService.publish({
-            channel: MEMBER_LIVE_STREAM_CHANNEL,
-            eventName: LIVE_STREAM_EVENT_NAME.DISCONNECTED,
-            data: userId
-          });
-          this.queueEventService.publish({
-            channel: MODEL_LIVE_STREAM_CHANNEL,
-            eventName: LIVE_STREAM_EVENT_NAME.DISCONNECTED,
-            data: userId
           });
         }
 

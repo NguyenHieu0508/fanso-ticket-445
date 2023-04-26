@@ -111,7 +111,7 @@ export class CommentService {
     }
     const sort = {
       createdAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.commentModel
         .find(query)

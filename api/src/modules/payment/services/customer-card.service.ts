@@ -37,8 +37,8 @@ export class CustomerCardService {
     return this.paymentCardModel.findOne(query);
   }
 
-  public updateOneCard(query: any, payload: any) {
-    return this.paymentCardModel.updateOne(query, payload);
+  public async updateOneCard(query: any, payload: any) {
+    await this.paymentCardModel.updateOne(query, payload);
   }
 
   public retrieveCard(query: any) {
@@ -55,7 +55,7 @@ export class CustomerCardService {
       await this.stripeService.removeCard(user, card.token);
     }
     if (!card) throw new EntityNotFoundException();
-    await card.remove();
+    await this.paymentCardModel.deleteOne({ _id: card._id });
     return { deleted: true };
   }
 
