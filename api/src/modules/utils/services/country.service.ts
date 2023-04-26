@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { AxiosResponse } from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import { COUNTRIES } from '../constants';
-import { HttpService } from '@nestjs/axios';
+
 @Injectable()
 export class CountryService {
-  constructor(private httpService: HttpService) {}
+  constructor() {}
 
   private countryList;
 
@@ -23,9 +23,7 @@ export class CountryService {
 
   public async findCountryByIP(ip: string): Promise<AxiosResponse<any>> {
     try {
-      const response = await this.httpService
-        .get(`http://ip-api.com/json/${ip}`)
-        .toPromise();
+      const response = await axios.get(`http://ip-api.com/json/${ip}`);
       return response.data;
     } catch (e) {
       // const error = e.then(resp => resp);;

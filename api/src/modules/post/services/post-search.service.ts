@@ -30,7 +30,7 @@ export class PostSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.postModel
         .find(query)
@@ -59,7 +59,7 @@ export class PostSearchService {
     query.status = 'published';
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.postModel
         .find(query)

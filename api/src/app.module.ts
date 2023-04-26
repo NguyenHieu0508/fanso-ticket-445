@@ -24,9 +24,7 @@ import { CouponModule } from './modules/coupon/coupon.module';
 import { FeedModule } from './modules/feed/feed.module';
 import { ContactModule } from './modules/contact/contact.module';
 import { StreamModule } from './modules/stream/stream.module';
-import { SearchModule } from './modules/search/search.module';
 import { StatisticsModule } from './modules/statistics/statistic.module';
-import { TokenPackageModule } from './modules/token-package/token-package.module';
 import { PayoutRequestModule } from './modules/payout-request/payout.module';
 import { OrderModule } from './modules/order/order.module';
 import { BlockModule } from './modules/block/block.module';
@@ -61,9 +59,7 @@ import { FollowModule } from './modules/follow/follow.module';
     FeedModule,
     StreamModule,
     ContactModule,
-    SearchModule,
     StatisticsModule,
-    TokenPackageModule,
     PayoutRequestModule,
     OrderModule,
     BlockModule,

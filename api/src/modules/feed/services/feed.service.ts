@@ -337,7 +337,7 @@ export class FeedService {
 
     const sort = {
       updatedAt: -1
-    };
+    } as any;
 
     const [data, total] = await Promise.all([
       this.feedModel
@@ -392,7 +392,7 @@ export class FeedService {
     }
     const sort = {
       updatedAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.feedModel
         .find(query)
@@ -448,7 +448,7 @@ export class FeedService {
     }
     const sort = {
       updatedAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.feedModel
         .find(query)
@@ -521,7 +521,7 @@ export class FeedService {
     if (user.roles && !user.roles.includes('admin') && `${user._id}` !== `${feed.fromSourceId}`) {
       throw new HttpException('You don\'t have permission to remove this post', 403);
     }
-    await feed.remove();
+    await this.feedModel.deleteOne({ _id: feed._id });
     await Promise.all([
       feed.thumbnailId && this.fileService.remove(feed.thumbnailId),
       feed.teaserId && this.fileService.remove(feed.teaserId)

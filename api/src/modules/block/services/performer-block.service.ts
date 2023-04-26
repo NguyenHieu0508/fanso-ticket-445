@@ -139,7 +139,7 @@ export class PerformerBlockService {
     if (!blocked) {
       throw new EntityNotFoundException();
     }
-    await blocked.remove();
+    await this.blockedByPerformerModel.deleteOne({ _id: blocked._id });
     const target = await this.userService.findById(targetId);
     // mailer
     target?.email && await this.mailService.send({

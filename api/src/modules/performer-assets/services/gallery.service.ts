@@ -2,7 +2,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
   PageableData,
@@ -12,7 +12,6 @@ import {
 } from 'src/kernel';
 import { PerformerService } from 'src/modules/performer/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
-import { Types } from 'mongoose';
 import { merge } from 'lodash';
 import { FileService } from 'src/modules/file/services';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
@@ -509,7 +508,7 @@ export class GalleryService {
     if (!gallery) {
       throw new EntityNotFoundException();
     }
-    await gallery.remove();
+    await this.galleryModel.deleteOne({ _id: gallery._id });
     await this.photoService.deleteByGallery(gallery._id);
     await this.queueEventService.publish(
       new QueueEvent({
@@ -522,7 +521,7 @@ export class GalleryService {
   }
 
   public async updateCommentStats(id: string | Types.ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -531,7 +530,7 @@ export class GalleryService {
   }
 
   public async updateLikeStats(id: string | Types.ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -540,7 +539,7 @@ export class GalleryService {
   }
 
   public async updateBookmarkStats(id: string | Types.ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }

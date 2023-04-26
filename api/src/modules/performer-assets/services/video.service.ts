@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   QueueEventService,
   QueueEvent,
@@ -496,8 +495,7 @@ export class VideoService {
     if (!video) {
       throw new EntityNotFoundException();
     }
-
-    await video.remove();
+    await this.PerformerVideoModel.deleteOne({ _id: video._id });
     video.fileId && (await this.fileService.remove(video.fileId));
     video.teaserId && (await this.fileService.remove(video.teaserId));
     video.thumbnailId && (await this.fileService.remove(video.fileId));
@@ -538,7 +536,7 @@ export class VideoService {
   }
 
   public async increaseView(id: string | Types.ObjectId) {
-    return this.PerformerVideoModel.updateOne(
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.views': 1 }
@@ -547,7 +545,7 @@ export class VideoService {
   }
 
   public async increaseComment(id: string | Types.ObjectId, num = 1) {
-    return this.PerformerVideoModel.updateOne(
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -556,7 +554,7 @@ export class VideoService {
   }
 
   public async increaseLike(id: string | Types.ObjectId, num = 1) {
-    return this.PerformerVideoModel.updateOne(
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -565,7 +563,7 @@ export class VideoService {
   }
 
   public async increaseFavourite(id: string | Types.ObjectId, num = 1) {
-    return this.PerformerVideoModel.updateOne(
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }

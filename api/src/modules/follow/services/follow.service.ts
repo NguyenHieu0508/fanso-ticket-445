@@ -74,7 +74,7 @@ export class FollowService {
     if (!follow) {
       throw new EntityNotFoundException();
     }
-    await follow.remove();
+    await this.followModel.deleteOne({ _id: follow._id });
     await Promise.all([
       this.performerService.updateStats(followingId, { 'stats.followers': -1 }),
       this.userService.updateStats(user._id, { 'stats.following': -1 })
@@ -94,7 +94,7 @@ export class FollowService {
     }
     const sort = {
       createdAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.followModel
         .find(query)

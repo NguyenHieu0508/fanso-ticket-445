@@ -1,74 +1,29 @@
 /* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import { message, Layout } from 'antd';
 import Page from '@components/common/layout/page';
 import { videoService } from '@services/video.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
 import { BreadcrumbComponent } from '@components/common';
+import { useEffect, useState } from 'react';
 
 interface IProps {
   performerId: string;
 }
 
-class Videos extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
+function Videos({ performerId }: IProps) {
+  const [pagination, setPagination] = useState({});
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([]);
+  const [limit] = useState(10);
+  const [filter, setFilter] = useState({});
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sort, setSort] = useState('desc');
 
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'createdAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    const { performerId } = this.props;
-    const { filter } = this.state;
-    if (performerId) {
-      await this.setState({
-        filter: {
-          ...filter,
-          ...{ performerId }
-        }
-      });
-    }
-    this.search();
-  }
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    const {
-      filter, sort,
-      sortBy, limit, pagination
-    } = this.state;
+  const search = async (page = 1) => {
     try {
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await videoService.search({
         ...filter,
         limit,
@@ -76,81 +31,109 @@ class Videos extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      await this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
-      });
+      setSearching(false);
+      setList(resp.data.data);
+      setPagination({ ...pagination, total: resp.data.total, pageSize: limit });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      await this.setState({ searching: false });
+      await setSearching(false);
     }
-  }
+  };
 
-  async deleteVideo(id: string) {
-    const { pagination } = this.state;
+  useEffect(() => {
+    search();
+  }, [filter, sortBy, sort]);
+
+  const handleTableChange = async (page, filters, sorter) => {
+    const pager = { ...page };
+    pager.current = page.current;
+    setPagination(page);
+    await setSortBy(sorter.field || 'createdAt');
+    await setSort(
+      sorter.order
+        ? sorter.order === 'descend'
+          ? 'desc'
+          : 'asc'
+        : 'desc'
+    );
+    search(pager.current);
+  };
+
+  const handleFilter = async (values) => {
+    await setFilter({ ...filter, ...values });
+    search();
+  };
+
+  const deleteVideo = async (id: string, page) => {
+    const pager = { ...page };
+    pager.current = page;
+    setPagination(page);
     if (!window.confirm('Are you sure you want to delete this video?')) {
       return;
     }
     try {
       await videoService.delete(id);
       message.success('Deleted successfully');
-      await this.search(pagination.current);
+      search(page);
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const { performerId } = this.props;
-    const statuses = [
-      {
-        key: '',
-        text: 'All statuses'
-      },
-      {
-        key: 'active',
-        text: 'Active'
-      },
-      {
-        key: 'inactive',
-        text: 'Inactive'
+  const statuses = [
+    {
+      key: '',
+      text: 'All statuses'
+    },
+    {
+      key: 'active',
+      text: 'Active'
+    },
+    {
+      key: 'inactive',
+      text: 'Inactive'
+    }
+  ];
+
+  useEffect(() => {
+    const setFilterOnMount = async () => {
+      const filterObj = { ...filter };
+      if (performerId) {
+        setFilter({ ...filterObj, performerId });
       }
-    ];
+    };
+    setFilterOnMount();
+  }, []);
 
-    return (
-      <Layout>
-        <Head>
-          <title>Videos</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Videos' }]} />
-        <Page>
-          <SearchFilter
-            searchWithPerformer
-            statuses={statuses}
-            onSubmit={this.handleFilter.bind(this)}
-            performerId={performerId || ''}
+  return (
+    <Layout>
+      <Head>
+        <title>Videos</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Videos' }]} />
+      <Page>
+        <SearchFilter
+          searchWithPerformer
+          statuses={statuses}
+          onSubmit={handleFilter}
+          performerId={performerId || ''}
+        />
+        <div className="table-responsive">
+          <TableListVideo
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            deleteVideo={deleteVideo}
           />
-          <div className="table-responsive">
-            <TableListVideo
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-              deleteVideo={this.deleteVideo.bind(this)}
-            />
-          </div>
-        </Page>
-      </Layout>
-    );
-  }
+        </div>
+      </Page>
+    </Layout>
+  );
 }
+
+Videos.getInitialProps = async (ctx) => ctx.query;
 
 export default Videos;

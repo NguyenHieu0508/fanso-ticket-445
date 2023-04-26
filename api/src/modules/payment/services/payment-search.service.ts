@@ -37,7 +37,7 @@ export class PaymentSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.paymentTransactionModel
         .find(query)
@@ -89,7 +89,7 @@ export class PaymentSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.paymentTransactionModel
         .find(query)

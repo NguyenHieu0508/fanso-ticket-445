@@ -27,7 +27,7 @@ import {
   PRIVATE_CHAT,
   PUBLIC_CHAT
 } from 'src/modules/stream/constant';
-import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
+// import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { MessageService } from 'src/modules/message/services';
 import { MESSAGE_TYPE } from 'src/modules/message/constants';
@@ -54,7 +54,7 @@ export class TokenTransactionService {
     @Inject(PAYMENT_TOKEN_MODEL_PROVIDER)
     private readonly TokenPaymentModel: Model<TokenTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketService: SocketUserService,
+    // private readonly socketService: SocketUserService,
     @Inject(forwardRef(() => VideoService))
     private readonly videoService: VideoService,
     @Inject(forwardRef(() => ProductService))

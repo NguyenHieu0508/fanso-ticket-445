@@ -5,11 +5,10 @@ import {
   forwardRef,
   HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper
 } from 'src/kernel';
-import { Types } from 'mongoose';
 import { FileService, FILE_EVENT } from 'src/modules/file/services';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
@@ -747,7 +746,7 @@ export class PerformerService {
   }
 
   public async increaseViewStats(id: string | Types.ObjectId) {
-    return this.performerModel.updateOne(
+    await this.performerModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.views': 1 }
@@ -759,7 +758,7 @@ export class PerformerService {
     id: string | Types.ObjectId,
     streamTime: number
   ) {
-    return this.performerModel.updateOne(
+    await this.performerModel.updateOne(
       { _id: id },
       {
         $set: { lastStreamingTime: new Date(), live: 0, streamingStatus: 'offline' },
@@ -772,15 +771,15 @@ export class PerformerService {
     id: string | Types.ObjectId,
     payload: Record<string, number>
   ) {
-    return this.performerModel.updateOne({ _id: id }, { $inc: payload });
+    await this.performerModel.updateOne({ _id: id }, { $inc: payload });
   }
 
   public async goLive(id: string | Types.ObjectId) {
-    return this.performerModel.updateOne({ _id: id }, { $set: { live: 1 } });
+    await this.performerModel.updateOne({ _id: id }, { $set: { live: 1 } });
   }
 
   public async setStreamingStatus(id: string | Types.ObjectId, streamingStatus: string) {
-    return this.performerModel.updateOne({ _id: id }, { $set: { streamingStatus } });
+    await this.performerModel.updateOne({ _id: id }, { $set: { streamingStatus } });
   }
 
   public async updatePaymentGateway(payload: PaymentGatewaySettingPayload) {
@@ -824,7 +823,7 @@ export class PerformerService {
   }
 
   public async updateLikeStat(performerId: string | Types.ObjectId, num = 1) {
-    return this.performerModel.updateOne(
+    await this.performerModel.updateOne(
       { _id: performerId },
       {
         $inc: { 'stats.likes': num }
@@ -836,7 +835,7 @@ export class PerformerService {
     performerId: string,
     payload: CommissionSettingPayload
   ) {
-    return this.performerModel.updateOne({ _id: performerId }, {
+    await this.performerModel.updateOne({ _id: performerId }, {
       commissionPercentage: payload.commissionPercentage
     });
   }

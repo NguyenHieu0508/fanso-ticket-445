@@ -326,4 +326,8 @@ export const updateQueryStringParameter = (uri: string, key: string, value: stri
 
 export const isObjectId = (id: string | mongoose.Types.ObjectId): boolean => /^[0-9a-fA-F]{24}$/.test(`${id}`);
 
+<<<<<<< HEAD
+export const toObjectId = (id: string | ObjectId) => new mongoose.Types.ObjectId(id as any);
+=======
 export const toObjectId = (id: string | mongoose.Types.ObjectId) => mongoose.Types.ObjectId(id as any);
+>>>>>>> 58d503b2f2a627653c533ef0ef7528d699a7ebaa

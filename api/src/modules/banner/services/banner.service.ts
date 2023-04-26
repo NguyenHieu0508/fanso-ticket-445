@@ -117,8 +117,7 @@ export class BannerService {
     if (!banner) {
       throw new EntityNotFoundException();
     }
-
-    await banner.remove();
+    await this.bannerModel.deleteOne({ _id: banner._id });
     // TODO - should check ref and remove
     await this.fileService.remove(banner.fileId);
     return true;

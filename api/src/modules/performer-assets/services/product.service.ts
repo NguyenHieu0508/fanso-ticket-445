@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, QueueEventService, QueueEvent, StringHelper
 } from 'src/kernel';
@@ -174,10 +173,8 @@ export class ProductService {
     if (!product) {
       throw new EntityNotFoundException();
     }
-
-    await product.remove();
-    product.digitalFileId
-      && (await this.fileService.remove(product.digitalFileId));
+    await this.productModel.deleteOne({ _id: product._id });
+    product.digitalFileId && (await this.fileService.remove(product.digitalFileId));
     product.imageId && (await this.fileService.remove(product.imageId));
 
     await this.queueEventService.publish(
@@ -248,14 +245,14 @@ export class ProductService {
   }
 
   public async updateStock(id: string | Types.ObjectId, num = -1) {
-    return this.productModel.updateOne(
+    await this.productModel.updateOne(
       { _id: id },
       { $inc: { stock: num } }
     );
   }
 
   public async updateCommentStats(id: string | Types.ObjectId, num = 1) {
-    return this.productModel.updateOne(
+    await this.productModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -264,7 +261,7 @@ export class ProductService {
   }
 
   public async updateLikeStats(id: string | Types.ObjectId, num = 1) {
-    return this.productModel.updateOne(
+    await this.productModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -273,7 +270,7 @@ export class ProductService {
   }
 
   public async updateBookmarkStats(id: string | Types.ObjectId, num = 1) {
-    return this.productModel.updateOne(
+    await this.productModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }

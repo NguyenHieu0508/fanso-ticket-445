@@ -226,7 +226,7 @@ export class FileService {
       itemType: string;
     }
   ) {
-    return this.fileModel.updateOne(
+    await this.fileModel.updateOne(
       { _id: fileId },
       {
         $addToSet: {
@@ -241,8 +241,7 @@ export class FileService {
     if (!file) {
       return false;
     }
-
-    await file.remove();
+    await this.fileModel.deleteOne({ _id: file._id });
 
     const filePaths = [
       {
@@ -317,7 +316,7 @@ export class FileService {
       return false;
     }
 
-    await file.remove();
+    await this.fileModel.deleteOne({ _id: file._id });
 
     if (file.server === Storage.S3) {
       const del = [{ Key: file.absolutePath }];

@@ -297,7 +297,7 @@ export class ConversationService {
     conversationId: string | Types.ObjectId,
     recipient: IRecipient
   ) {
-    return this.conversationModel.updateOne({ _id: conversationId }, { $addToSet: { recipients: recipient } });
+    await this.conversationModel.updateOne({ _id: conversationId }, { $addToSet: { recipients: recipient } });
   }
 
   public async findByStreamIds(ids) {

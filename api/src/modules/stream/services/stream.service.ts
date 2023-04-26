@@ -5,8 +5,7 @@ import {
   ForbiddenException
 } from '@nestjs/common';
 import { PerformerService } from 'src/modules/performer/services';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { EntityNotFoundException, PageableData } from 'src/kernel';
 import { v4 as uuidv4 } from 'uuid';
 import { ConversationService } from 'src/modules/message/services';
@@ -86,8 +85,10 @@ export class StreamService {
       };
     }
     const sort = {
-      isStreaming: -1, updatedAt: -1, createdAt: -1
-    };
+      isStreaming: -1,
+      updatedAt: -1,
+      createdAt: -1
+    } as any;
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)
@@ -137,9 +138,7 @@ export class StreamService {
     if (req.isFree) {
       query.isFree = req.isFree === 'true';
     }
-    const sort = {
-      updatedAt: -1, createdAt: -1
-    };
+    const sort = { updatedAt: -1, createdAt: -1 } as any;
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)

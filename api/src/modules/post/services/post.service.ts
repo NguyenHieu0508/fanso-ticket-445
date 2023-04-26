@@ -158,9 +158,8 @@ export class PostService {
     if (!post) {
       throw new NotFoundException();
     }
-
-    await post.remove();
-    await this.postMetaModel.remove({ postId: post._id });
+    await this.postModel.deleteOne({ _id: post._id });
+    await this.postMetaModel.deleteOne({ postId: post._id });
 
     return true;
   }

@@ -78,7 +78,7 @@ export class OrderService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.orderModel
         .find(query)
@@ -196,7 +196,7 @@ export class OrderService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.orderModel
         .find(query)

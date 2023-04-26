@@ -306,7 +306,7 @@ export class PayoutRequestService {
     if ([STATUSES.DONE, STATUSES.REJECTED].includes(payout.status)) {
       throw new ForbiddenException();
     }
-    await payout.remove();
+    await this.payoutRequestModel.deleteOne({ _id: payout._id });
     return { deleted: true };
   }
 

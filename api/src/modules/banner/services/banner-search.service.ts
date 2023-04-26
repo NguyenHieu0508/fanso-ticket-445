@@ -21,7 +21,7 @@ export class BannerSearchService {
     const query = {} as any;
     if (req.q) query.title = { $regex: req.q };
     if (req.status) query.status = req.status;
-    let sort = {};
+    let sort = {} as any;
     if (req.sort && req.sortBy) {
       sort = {
         [req.sortBy]: req.sort

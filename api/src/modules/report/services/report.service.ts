@@ -54,7 +54,7 @@ export class ReportService {
     if (!report) {
       throw new EntityNotFoundException();
     }
-    await report.remove();
+    await this.reportModel.deleteOne({ _id: report._id });
     return { deleted: true };
   }
 
@@ -79,7 +79,7 @@ export class ReportService {
     }
     const sort = {
       createdAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.reportModel
         .find(query)

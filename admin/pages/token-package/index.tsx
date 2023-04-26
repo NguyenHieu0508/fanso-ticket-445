@@ -1,117 +1,97 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import { message, Layout } from 'antd';
-import Page from '@components/common/layout/page';
-import { tokenService } from '@services/index';
-import { TableListToken } from '@components/token-package/list-token-package';
 import { BreadcrumbComponent } from '@components/common';
+import Page from '@components/common/layout/page';
+import { TableListToken } from '@components/token-package/list-token-package';
+import { tokenService } from '@services/index';
+import { Layout, message } from 'antd';
+import Head from 'next/head';
+import { useEffect, useState } from 'react';
 
-interface IProps { }
+function Tokens() {
+  const [pagination, setPagination] = useState({} as any);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([] as any);
+  const limit = 10;
+  const [filter, setFilter] = useState({} as any);
+  const [sortBy, setSortBy] = useState('ordering');
+  const [sort, setSort] = useState('asc');
 
-class Tokens extends PureComponent<IProps> {
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'ordering',
-    sort: 'asc'
-  };
-
-  async componentDidMount() {
-    this.search();
-  }
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'ordering',
-      // eslint-disable-next-line no-nested-ternary
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'asc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
+  const search = async (page = 1) => {
     try {
-      await this.setState({ searching: true });
-      const {
-        filter, limit, sort, sortBy, pagination
-      } = this.state;
+      setSearching(true);
       const resp = await tokenService.search({
         ...filter,
         limit,
         offset: (page - 1) * limit,
-        sort,
-        sortBy
+        sortBy,
+        sort
       });
-      await this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      setSearching(false);
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+      setSearching(false);
     }
-  }
+  };
 
-  async deleteToken(id: string) {
-    const { pagination } = this.state;
+  const handleTableChange = (pagi, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagi.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'ordering');
+    // eslint-disable-next-line no-nested-ternary
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search(pager.current);
+  };
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values });
+    search();
+  };
+
+  const deleteToken = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this token package?')) {
       return;
     }
     try {
       await tokenService.delete(id);
       message.success('Deleted successfully');
-      await this.search(pagination.current);
+      await search(pagination.current);
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
+  useEffect(() => {
+    search();
+  }, []);
 
-    return (
-      <Layout>
-        <Head>
-          <title>Token Packages</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Token Package' }]} />
-        <Page>
-          <div className="table-responsive">
-            <TableListToken
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-              deleteToken={this.deleteToken.bind(this)}
-            />
-          </div>
-        </Page>
-      </Layout>
-    );
-  }
+  return (
+    <Layout>
+      <Head>
+        <title>Token Packages</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Token Package' }]} />
+      <Page>
+        <div className="table-responsive">
+          <TableListToken
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            deleteToken={deleteToken}
+          />
+        </div>
+      </Page>
+    </Layout>
+  );
 }
 
 export default Tokens;
