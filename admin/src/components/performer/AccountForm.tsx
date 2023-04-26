@@ -32,8 +32,8 @@ import {
 import Router from 'next/router';
 import moment from 'moment';
 import { VideoPlayer } from '@components/common';
-import style from './AccountForm.module.less';
 import getConfig from 'next/config';
+import style from './AccountForm.module.less';
 
 const layout = {
   labelCol: { span: 24 },
@@ -151,6 +151,7 @@ export class AccountForm extends PureComponent<IProps> {
     const uploadHeaders = {
       authorization: authService.getToken()
     };
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Form
         {...layout}

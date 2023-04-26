@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useEffect, useState } from 'react';
+import { PureComponent } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { productService } from '@services/product.service';
@@ -18,13 +18,19 @@ interface IFiles {
   file: File;
 }
 
-function ProductUpdate({ id }:IProps) {
-  const [submiting, setSubmiting] = useState(false);
-  const [fetching, setFetching] = useState(true);
-  const [product, setProduct] = useState({} as IProduct);
-  const [uploadPercentage, setUploadPercentage] = useState(0);
+class ProductUpdate extends PureComponent<IProps> {
+  state = {
+    submiting: false,
+    fetching: true,
+    product: {} as IProduct,
+    uploadPercentage: 0
+  };
 
-  const _files: {
+  static async getInitialProps(ctx) {
+    return ctx.query;
+  }
+
+  _files: {
     image: File;
     digitalFile: File;
   } = {
@@ -32,85 +38,88 @@ function ProductUpdate({ id }:IProps) {
     digitalFile: null
   };
 
-  const onUploading = (resp: any) => {
-    if (_files.image || _files.digitalFile) {
-      setUploadPercentage(resp.percentage);
-    }
-  };
-
-  const beforeUpload = (file: File, field: string) => {
-    _files[field] = file;
-  };
-
-  const submit = async (data: any) => {
+  async componentDidMount() {
+    const { id } = this.props;
     try {
-      const files = Object.keys(_files).reduce((f, key) => {
-        if (_files[key]) {
+      const resp = await productService.findById(id);
+      this.setState({ product: resp.data });
+    } catch (e) {
+      message.error('Product not found!');
+    } finally {
+      this.setState({ fetching: false });
+    }
+  }
+
+  onUploading(resp: any) {
+    if (this._files.image || this._files.digitalFile) {
+      this.setState({ uploadPercentage: resp.percentage });
+    }
+  }
+
+  beforeUpload(file: File, field: string) {
+    this._files[field] = file;
+  }
+
+  async submit(data: any) {
+    const { id } = this.props;
+    try {
+      const files = Object.keys(this._files).reduce((f, key) => {
+        if (this._files[key]) {
           f.push({
             fieldname: key,
-            file: _files[key] || null
+            file: this._files[key] || null
           });
         }
         return f;
       }, [] as IFiles[]) as [IFiles];
-      await setSubmiting(true);
+      await this.setState({ submiting: true });
       await productService.update(
         id,
         files,
         data,
-        onUploading
+        this.onUploading.bind(this)
       );
       message.success('Updated successfully');
       Router.push('/product');
     } catch (e) {
       // TODO - check and show error here
       message.error('Something went wrong, please try again!');
-      setSubmiting(false);
+      this.setState({ submiting: false });
     }
-  };
+  }
 
-  const fetchData = async () => {
-    try {
-      const resp = await productService.findById(id);
-      setProduct(resp.data);
-    } catch (e) {
-      message.error('Product not found!');
-    } finally {
-      setFetching(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  return (
-    <>
-      <Head>
-        <title>Update Product</title>
-      </Head>
-      <BreadcrumbComponent
-        breadcrumbs={[
-          { title: 'Product', href: '/product' },
-          { title: product.name ? product.name : 'Detail product' },
-          { title: 'Update' }
-        ]}
-      />
-      <Page>
-        {fetching ? (
-          <Loader />
-        ) : (
-          <FormProduct
-            product={product}
-            submit={submit}
-            uploading={submiting}
-            beforeUpload={beforeUpload}
-            uploadPercentage={uploadPercentage}
-          />
-        )}
-      </Page>
-    </>
-  );
+  render() {
+    const {
+      product, submiting, fetching, uploadPercentage
+    } = this.state;
+    return (
+      <>
+        <Head>
+          <title>Update Product</title>
+        </Head>
+        <BreadcrumbComponent
+          breadcrumbs={[
+            { title: 'Product', href: '/product' },
+            { title: product.name ? product.name : 'Detail product' },
+            { title: 'Update' }
+          ]}
+        />
+        <Page>
+          {fetching ? (
+            <Loader />
+          ) : (
+            <FormProduct
+              product={product}
+              submit={this.submit.bind(this)}
+              uploading={submiting}
+              beforeUpload={this.beforeUpload.bind(this)}
+              uploadPercentage={uploadPercentage}
+            />
+          )}
+        </Page>
+      </>
+    );
+  }
 }
-ProductUpdate.getInitialProps = async (ctx) => ctx.query;
+
 export default ProductUpdate;
