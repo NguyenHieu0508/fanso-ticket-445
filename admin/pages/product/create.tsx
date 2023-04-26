@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useState } from 'react';
+import { PureComponent } from 'react';
 import { message, Layout } from 'antd';
 import Page from '@components/common/layout/page';
 import { productService } from '@services/product.service';
@@ -15,11 +15,13 @@ interface IFiles {
 interface IResponse {
   data: { _id: string };
 }
-function CreateProduct() {
-  const [uploading, setUploading] = useState(false);
-  const [uploadPercentage, setUploadPercentage] = useState(0);
+class CreateProduct extends PureComponent {
+  state = {
+    uploading: false,
+    uploadPercentage: 0
+  };
 
-  const _files: {
+  _files: {
     image: File;
     digitalFile: File;
   } = {
@@ -27,63 +29,73 @@ function CreateProduct() {
     digitalFile: null
   };
 
-  const onUploading = (resp:any) => {
-    setUploadPercentage(resp.percentage);
-  };
+  onUploading(resp: any) {
+    this.setState({ uploadPercentage: resp.percentage });
+  }
 
-  const beforeUpload = (file: File, field: string) => {
-    _files[field] = file;
-  };
-  const submit = async (data:any) => {
-    if (data.type === 'digital' && !_files.digitalFile) {
+  beforeUpload(file: File, field: string) {
+    this._files[field] = file;
+  }
+
+  async submit(data: any) {
+    if (data.type === 'digital' && !this._files.digitalFile) {
       message.error('Please select digital file!');
       return;
     } if (data.type === 'physical') {
-      _files.digitalFile = null;
+      this._files.digitalFile = null;
     }
-    const files = Object.keys(_files).reduce((f, key) => {
-      if (_files[key]) {
+    const files = Object.keys(this._files).reduce((f, key) => {
+      if (this._files[key]) {
         f.push({
           fieldname: key,
-          file: _files[key] || null
+          file: this._files[key] || null
         });
       }
       return f;
     }, [] as IFiles[]) as [IFiles];
-    await setUploading(true);
+    await this.setState({
+      uploading: true
+    });
     try {
       const resp = (await productService.createProduct(
         files,
         data,
-        onUploading
+        this.onUploading.bind(this)
       )) as IResponse;
       message.success('Product has been created');
       Router.push(`/product/update?id=${resp.data._id}`);
     } catch (error) {
       message.error('An error occurred, please try again!');
-      setUploading(false);
+      this.setState({
+        uploading: false
+      });
     }
-  };
-  return (
-    <Layout>
-      <Head>
-        <title>New product</title>
-      </Head>
-      <BreadcrumbComponent
-        breadcrumbs={[
-          { title: 'Product', href: '/product' },
-          { title: 'New product' }
-        ]}
-      />
-      <Page>
-        <FormProduct
-          submit={submit}
-          beforeUpload={beforeUpload}
-          uploading={uploading}
-          uploadPercentage={uploadPercentage}
+  }
+
+  render() {
+    const { uploading, uploadPercentage } = this.state;
+    return (
+      <Layout>
+        <Head>
+          <title>New product</title>
+        </Head>
+        <BreadcrumbComponent
+          breadcrumbs={[
+            { title: 'Product', href: '/product' },
+            { title: 'New product' }
+          ]}
         />
-      </Page>
-    </Layout>
-  );
+        <Page>
+          <FormProduct
+            submit={this.submit.bind(this)}
+            beforeUpload={this.beforeUpload.bind(this)}
+            uploading={uploading}
+            uploadPercentage={uploadPercentage}
+          />
+        </Page>
+      </Layout>
+    );
+  }
 }
+
 export default CreateProduct;

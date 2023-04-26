@@ -1,11 +1,11 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import { message } from 'antd';
-import Page from '@components/common/layout/page';
-import { videoService } from '@services/video.service';
-import Router from 'next/router';
 import { BreadcrumbComponent } from '@components/common';
+import Page from '@components/common/layout/page';
 import { FormUploadVideo } from '@components/video/form-upload-video';
+import { videoService } from '@services/video.service';
+import { message } from 'antd';
+import Head from 'next/head';
+import Router from 'next/router';
+import { useState } from 'react';
 import { IVideo } from 'src/interfaces';
 
 interface IFiles {
@@ -13,32 +13,28 @@ interface IFiles {
   file: File;
 }
 
-class UploadVideo extends PureComponent {
-  state = {
-    uploading: false,
-    uploadPercentage: 0
-  };
-
-  _files: {
-    thumbnail: File;
-    video: File;
-    teaser: File;
-  } = {
+function UploadVideo() {
+  const [uploading, setUploading] = useState(false);
+  const [uploadPercentage, setUploadPercentage] = useState(0);
+  const [files, setFiles] = useState({
     thumbnail: null,
     video: null,
     teaser: null
+  });
+
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
   };
 
-  onUploading(resp: any) {
-    this.setState({ uploadPercentage: resp.percentage });
-  }
+  const beforeUpload = (file: File, field: string) => {
+    setFiles((prevFiles) => ({
+      ...prevFiles,
+      [field]: file
+    }));
+  };
 
-  beforeUpload(file: File, field: string) {
-    this._files[field] = file;
-  }
-
-  async submit(data: IVideo) {
-    if (!this._files.video) {
+  const submit = async (data: IVideo) => {
+    if (!files.video) {
       message.error('Please select video!');
       return;
     }
@@ -46,48 +42,40 @@ class UploadVideo extends PureComponent {
       message.error('Invalid amount of tokens');
       return;
     }
-    const files = Object.keys(this._files).reduce((f, key) => {
-      if (this._files[key]) {
-        f.push({
-          fieldname: key,
-          file: this._files[key] || null
-        });
-      }
-      return f;
-    }, [] as IFiles[]) as [IFiles];
+    const uploadFiles: IFiles[] = Object.keys(files)
+      .filter((key) => files[key])
+      .map((key) => ({
+        fieldname: key,
+        file: files[key]
+      }));
 
-    await this.setState({
-      uploading: true
-    });
+    setUploading(true);
     try {
-      await videoService.uploadVideo(files as any, data, this.onUploading.bind(this));
+      await videoService.uploadVideo(uploadFiles as any, data, onUploading);
       message.success('Video has been uploaded');
       Router.push('/video');
     } catch (error) {
       message.error('An error occurred, please try again!');
-      this.setState({ uploading: false });
+      setUploading(false);
     }
-  }
+  };
 
-  render() {
-    const { uploading, uploadPercentage } = this.state;
-    return (
-      <>
-        <Head>
-          <title>Upload video</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Video', href: '/video' }, { title: 'Upload new video' }]} />
-        <Page>
-          <FormUploadVideo
-            submit={this.submit.bind(this)}
-            beforeUpload={this.beforeUpload.bind(this)}
-            uploading={uploading}
-            uploadPercentage={uploadPercentage}
-          />
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>Upload video</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Video', href: '/video' }, { title: 'Upload new video' }]} />
+      <Page>
+        <FormUploadVideo
+          submit={submit}
+          beforeUpload={beforeUpload}
+          uploading={uploading}
+          uploadPercentage={uploadPercentage}
+        />
+      </Page>
+    </>
+  );
 }
 
 export default UploadVideo;

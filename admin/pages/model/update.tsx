@@ -1,26 +1,28 @@
-import Head from 'next/head';
-import { PureComponent, createRef } from 'react';
-import { Tabs, message } from 'antd';
+import { BreadcrumbComponent } from '@components/common';
+import Loader from '@components/common/base/loader';
 import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/performer/AccountForm';
+import { BankingForm } from '@components/performer/BankingForm';
 import { PerformerDocument } from '@components/performer/Document';
 import { SubscriptionForm } from '@components/performer/Subcription';
-import { PerformerPaypalForm } from '@components/performer/paypalForm';
 import { CommissionSettingForm } from '@components/performer/commission-setting';
-import { BankingForm } from '@components/performer/BankingForm';
+import { PerformerPaypalForm } from '@components/performer/paypalForm';
+import { UpdatePaswordForm } from '@components/user/update-password-form';
+import { authService, performerService } from '@services/index';
+import { utilsService } from '@services/utils.service';
+import { Tabs, message } from 'antd';
+import { omit } from 'lodash';
+import Head from 'next/head';
 import {
+  useEffect, useRef, useState
+} from 'react';
+import {
+  IBody,
   ICountry,
   ILangguges,
-  IPhoneCodes,
   IPerformer,
-  IBody
+  IPhoneCodes
 } from 'src/interfaces';
-import { authService, performerService } from '@services/index';
-import Loader from '@components/common/base/loader';
-import { utilsService } from '@services/utils.service';
-import { UpdatePaswordForm } from '@components/user/update-password-form';
-import { BreadcrumbComponent } from '@components/common';
-import { omit } from 'lodash';
 
 interface IProps {
   id: string;
@@ -29,69 +31,49 @@ interface IProps {
   phoneCodes: IPhoneCodes[];
   bodyInfo: IBody;
 }
-class PerformerUpdate extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    const [countries, languages, phoneCodes, bodyInfo] = await Promise.all([
-      utilsService.countriesList(),
-      utilsService.languagesList(),
-      utilsService.phoneCodesList(),
-      utilsService.bodyInfo()
-    ]);
-    return {
-      countries: countries?.data || [],
-      languages: languages?.data || [],
-      phoneCodes: phoneCodes?.data || [],
-      bodyInfo: bodyInfo?.data,
-      ...ctx.query
-    };
-  }
+function PerformerUpdate({
+  id, countries, languages, phoneCodes, bodyInfo
+}: IProps) {
+  const [pwUpdating, setPwUpdating] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [performer, setPerformer] = useState({} as IPerformer);
+  const [settingUpdating, setSettingUpdating] = useState(false);
 
-  formRef = createRef() as any;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const formRef = useRef<any>(null);
 
-  state = {
-    pwUpdating: false,
-    updating: false,
-    fetching: false,
-    performer: {} as IPerformer,
-    settingUpdating: false
-  };
-
-  componentDidMount() {
-    this.getPerformer();
-  }
-
-  getPerformer = async () => {
-    const { id } = this.props;
+  const getPerformer = async () => {
     try {
-      this.setState({ fetching: true });
+      setFetching(true);
       const resp = await (await performerService.findById(id)).data as IPerformer;
-      this.setState({
-        performer: resp
-      });
+      setPerformer(resp);
     } catch (e) {
       message.error('Error while fecting performer!');
     } finally {
-      this.setState({ fetching: false });
+      setFetching(false);
     }
-  }
+  };
 
-  updatePassword = async (data: any) => {
-    const { id } = this.props;
+  useEffect(() => {
+    getPerformer();
+  }, []);
+
+  const updatePassword = async (data: any) => {
     try {
-      this.setState({ pwUpdating: true });
+      setPwUpdating(true);
       await authService.updatePassword(data.password, id, 'performer');
       message.success('Password has been updated!');
     } catch (e) {
       message.error('An error occurred, please try again!');
     } finally {
-      this.setState({ pwUpdating: false });
+      setPwUpdating(false);
     }
-  }
+  };
 
-  updatePaymentGatewaySetting = async (key: string, data: any) => {
-    const { id } = this.props;
+  const updatePaymentGatewaySetting = async (key: string, data: any) => {
     try {
-      this.setState({ settingUpdating: true });
+      setSettingUpdating(true);
       await performerService.updatePaymentGatewaySetting(id, {
         performerId: id,
         key: key || 'ccbill',
@@ -102,154 +84,152 @@ class PerformerUpdate extends PureComponent<IProps> {
     } catch (error) {
       message.error('An error occurred, please try again!');
     } finally {
-      this.setState({ settingUpdating: false });
+      setSettingUpdating(false);
     }
-  }
+  };
 
-  updateCommissionSetting = async (data: any) => {
-    const { id } = this.props;
+  const updateCommissionSetting = async (data: any) => {
     try {
-      this.setState({ settingUpdating: true });
+      setSettingUpdating(true);
       await performerService.updateCommissionSetting(id, { ...data, performerId: id });
       message.success('Updated commission setting successfully!');
     } catch (error) {
       const err = await error;
       message.error(err?.message || 'An error occurred, please try again!');
     } finally {
-      this.setState({ settingUpdating: false });
+      setSettingUpdating(false);
     }
-  }
+  };
 
-  updateBankingSetting = async (data: any) => {
-    const { id } = this.props;
+  const updateBankingSetting = async (data: any) => {
     try {
-      this.setState({ settingUpdating: true });
+      setSettingUpdating(true);
       await performerService.updateBankingSetting(id, { ...data, performerId: id });
       message.success('Updated successfully!');
     } catch (error) {
       message.error('An error occurred, please try again!');
     } finally {
-      this.setState({ settingUpdating: false });
+      setSettingUpdating(false);
     }
-  }
+  };
 
-  submit = async (data: any) => {
-    const { id } = this.props;
-    const { performer } = this.state;
+  const submit = async (data: any) => {
     let newData = data;
     try {
       if (data.status === 'pending-email-confirmation') {
         newData = omit(data, ['status']);
       }
-      this.setState({ updating: true });
+      setUpdating(true);
       const updated = await performerService.update(id, {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
         ...newData
       });
-      this.setState({ performer: updated.data });
+      setPerformer(updated.data);
       message.success('Updated successfully');
     } catch (e) {
       // TODO - exact error message
       const error = await e;
       message.error(error && (error.message || 'An error occurred, please try again!'));
     } finally {
-      this.setState({ updating: false });
+      setUpdating(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      pwUpdating, performer, updating, fetching, settingUpdating
-    } = this.state;
-    const {
-      countries, languages, bodyInfo, phoneCodes
-    } = this.props;
-
-    return (
-      <>
-        <Head>
-          <title>Model update</title>
-        </Head>
-        <BreadcrumbComponent
-          breadcrumbs={[
-            { title: 'Models', href: '/model' },
-            { title: performer?.name || performer?.username || '' },
-            { title: 'Update' }
-          ]}
-        />
-        <Page>
-          {fetching ? (
-            <Loader />
-          ) : (
-            <Tabs defaultActiveKey="basic" tabPosition="top">
-              <Tabs.TabPane tab={<span>Basic Settings</span>} key="basic">
-                <AccountForm
-                  onFinish={this.submit.bind(this)}
-                  performer={performer}
-                  submiting={updating}
-                  countries={countries}
-                  languages={languages}
-                  bodyInfo={bodyInfo}
-                  phoneCodes={phoneCodes}
-                />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={<span>ID Documents</span>} key="document">
-                <PerformerDocument
-<<<<<<< HEAD
-                  submitting={updating}
-                  onUploaded={this.onUploaded.bind(this)}
-=======
-                  submiting={updating}
->>>>>>> dev
-                  onFinish={this.submit.bind(this)}
-                  performer={performer}
-                />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={<span>Pricing</span>} key="subscription">
-                <SubscriptionForm
-                  submitting={updating}
-                  onFinish={this.submit.bind(this)}
-                  performer={performer}
-                />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={<span>Commission</span>} key="commission">
-                <CommissionSettingForm
-                  submitting={settingUpdating}
-                  onFinish={this.updateCommissionSetting.bind(this)}
-                  performer={performer}
-                />
-              </Tabs.TabPane>
-              {/* <Tabs.TabPane tab={<span>CCbill</span>} key="ccbill">
+  return (
+    <>
+      <Head>
+        <title>Model update</title>
+      </Head>
+      <BreadcrumbComponent
+        breadcrumbs={[
+          { title: 'Models', href: '/model' },
+          { title: performer?.name || performer?.username || '' },
+          { title: 'Update' }
+        ]}
+      />
+      <Page>
+        {fetching ? (
+          <Loader />
+        ) : (
+          <Tabs defaultActiveKey="basic" tabPosition="top">
+            <Tabs.TabPane tab={<span>Basic Settings</span>} key="basic">
+              <AccountForm
+                onFinish={submit}
+                performer={performer}
+                submiting={updating}
+                countries={countries}
+                languages={languages}
+                bodyInfo={bodyInfo}
+                phoneCodes={phoneCodes}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>ID Documents</span>} key="document">
+              <PerformerDocument
+                submitting={updating}
+                onFinish={submit}
+                performer={performer}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>Pricing</span>} key="subscription">
+              <SubscriptionForm
+                submitting={updating}
+                onFinish={submit}
+                performer={performer}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>Commission</span>} key="commission">
+              <CommissionSettingForm
+                submitting={settingUpdating}
+                onFinish={updateCommissionSetting}
+                performer={performer}
+              />
+            </Tabs.TabPane>
+            {/* <Tabs.TabPane tab={<span>CCbill</span>} key="ccbill">
                 <CCbillSettingForm
                   submitting={settingUpdating}
                   onFinish={this.updatePaymentGatewaySetting.bind(this, 'ccbill')}
                   ccillSetting={performer.ccbillSetting}
                 />
               </Tabs.TabPane> */}
-              <Tabs.TabPane tab={<span>Banking</span>} key="banking">
-                <BankingForm
-                  submitting={settingUpdating}
-                  onFinish={this.updateBankingSetting.bind(this)}
-                  bankingInformation={performer.bankingInformation || null}
-                  countries={countries}
-                />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={<span>Paypal</span>} key="paypal">
-                <PerformerPaypalForm
-                  updating={settingUpdating}
-                  onFinish={this.updatePaymentGatewaySetting.bind(this, 'paypal')}
-                  user={performer}
-                />
-              </Tabs.TabPane>
-              <Tabs.TabPane tab={<span>Change password</span>} key="password">
-                <UpdatePaswordForm onFinish={this.updatePassword.bind(this)} updating={pwUpdating} />
-              </Tabs.TabPane>
-            </Tabs>
-          )}
-        </Page>
-      </>
-    );
-  }
+            <Tabs.TabPane tab={<span>Banking</span>} key="banking">
+              <BankingForm
+                submitting={settingUpdating}
+                onFinish={updateBankingSetting}
+                bankingInformation={performer.bankingInformation || null}
+                countries={countries}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>Paypal</span>} key="paypal">
+              <PerformerPaypalForm
+                updating={settingUpdating}
+                onFinish={updatePaymentGatewaySetting.bind(this, 'paypal')}
+                user={performer}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>Change password</span>} key="password">
+              <UpdatePaswordForm onFinish={updatePassword} updating={pwUpdating} />
+            </Tabs.TabPane>
+          </Tabs>
+        )}
+      </Page>
+    </>
+  );
 }
+
+PerformerUpdate.getInitialProps = async (ctx) => {
+  const [countries, languages, phoneCodes, bodyInfo] = await Promise.all([
+    utilsService.countriesList(),
+    utilsService.languagesList(),
+    utilsService.phoneCodesList(),
+    utilsService.bodyInfo()
+  ]);
+  return {
+    countries: countries?.data || [],
+    languages: languages?.data || [],
+    phoneCodes: phoneCodes?.data || [],
+    bodyInfo: bodyInfo?.data,
+    ...ctx.query
+  };
+};
 
 export default PerformerUpdate;
