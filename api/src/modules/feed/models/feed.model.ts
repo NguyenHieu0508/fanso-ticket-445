@@ -1,12 +1,12 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class FeedModel extends Document {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   type: string;
 
-  fromSourceId: ObjectId | string;
+  fromSourceId: Types.ObjectId | string;
 
   fromSource: string;
 
@@ -18,9 +18,9 @@ export class FeedModel extends Document {
 
   pollDescription: string;
 
-  fileIds: Array<string | ObjectId>;
+  fileIds: Array<string | Types.ObjectId>;
 
-  pollIds: Array<string | ObjectId>;
+  pollIds: Array<string | Types.ObjectId>;
 
   totalLike: number;
 
@@ -32,9 +32,9 @@ export class FeedModel extends Document {
 
   orientation: string;
 
-  teaserId: ObjectId;
+  teaserId: Types.ObjectId;
 
-  thumbnailId: ObjectId;
+  thumbnailId: Types.ObjectId;
 
   isPinned: boolean;
 
@@ -46,7 +46,7 @@ export class FeedModel extends Document {
 
   pinnedAt: Date;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
   createdAt: Date;
 

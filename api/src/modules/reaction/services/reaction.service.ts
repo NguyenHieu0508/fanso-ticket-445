@@ -5,7 +5,7 @@ import { EVENT } from 'src/kernel/constants';
 import {
   VideoService, GalleryService, ProductService, VideoSearchService
 } from 'src/modules/performer-assets/services';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { FeedService } from 'src/modules/feed/services';
 import { uniq } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
@@ -122,8 +122,8 @@ export class ReactionService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
     const reactions = data.map((d) => new ReactionDto(d));
@@ -165,8 +165,8 @@ export class ReactionService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -209,8 +209,8 @@ export class ReactionService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
     const videoIds = uniq(items.map((i) => i.objectId));
@@ -247,8 +247,8 @@ export class ReactionService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -286,8 +286,8 @@ export class ReactionService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -326,8 +326,8 @@ export class ReactionService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -347,7 +347,7 @@ export class ReactionService {
     };
   }
 
-  public async checkExisting(objectId: string | ObjectId, userId: string | ObjectId, action: string, objectType: string) {
+  public async checkExisting(objectId: string | Types.ObjectId, userId: string | Types.ObjectId, action: string, objectType: string) {
     return this.reactionModel.countDocuments({
       objectId, createdBy: userId, action, objectType
     });

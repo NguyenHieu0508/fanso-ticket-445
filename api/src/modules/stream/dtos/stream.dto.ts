@@ -1,11 +1,11 @@
 import * as _ from 'lodash';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export declare type StreamType = 'public' | 'group' | 'private';
 
 export interface IStream {
-  _id?: ObjectId
-  performerId?: ObjectId;
+  _id?: Types.ObjectId;
+  performerId?: Types.ObjectId;
   type?: string;
   title?: string;
   description?: string;
@@ -25,9 +25,9 @@ export interface IStream {
 }
 
 export class StreamDto {
-  _id: ObjectId
+  _id: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   performerInfo: any;
 

@@ -1,10 +1,10 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class BannerDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
-  fileId?: ObjectId;
+  fileId?: Types.ObjectId;
 
   title?: string;
 

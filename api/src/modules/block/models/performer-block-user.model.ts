@@ -1,16 +1,16 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PerformerBlockUserModel extends Document {
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   reason: string;
 
   target: string;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
   createdAt: Date;
 

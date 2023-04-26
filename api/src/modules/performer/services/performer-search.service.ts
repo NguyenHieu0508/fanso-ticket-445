@@ -10,6 +10,7 @@ import { PerformerDto, IPerformerResponse } from '../dtos';
 import { PerformerSearchPayload } from '../payloads';
 import { PERFORMER_STATUSES } from '../constants';
 
+
 @Injectable()
 export class PerformerSearchService {
   constructor(
@@ -84,8 +85,8 @@ export class PerformerSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true));
@@ -186,8 +187,8 @@ export class PerformerSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
     const items = data.map((item) => new PerformerDto(item).toSearchResponse());
@@ -273,8 +274,8 @@ export class PerformerSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
     return {

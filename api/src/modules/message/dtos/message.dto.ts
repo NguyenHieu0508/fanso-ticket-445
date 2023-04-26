@@ -1,18 +1,18 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class MessageDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  conversationId: ObjectId;
+  conversationId: Types.ObjectId;
 
   type: string;
 
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
 
   text: string;
 
-  senderId: ObjectId;
+  senderId: Types.ObjectId;
 
   meta: any;
 

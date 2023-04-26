@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { RedisModule } from 'nestjs-redis';
+import { RedisModule } from '@liaoliaots/nestjs-redis';
 import { ConfigService } from 'nestjs-config';
 import { QueueModule, AgendaModule } from 'src/kernel';
 import { SocketUserService } from './services/socket-user.service';
@@ -13,7 +13,9 @@ import { AuthModule } from '../auth/auth.module';
     // https://github.com/kyknow/nestjs-redis
     RedisModule.forRootAsync({
       // TODO - load config for redis socket
-      useFactory: (configService: ConfigService) => configService.get('redis'),
+      useFactory: (configService: ConfigService) => ({
+        config: configService.get('redis')
+      }),
       // useFactory: async (configService: ConfigService) => configService.get('redis'),
       inject: [ConfigService]
     }),

@@ -4,7 +4,7 @@ import {
   NotFoundException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   StringHelper,
   EntityNotFoundException,
@@ -42,14 +42,14 @@ export class PostService {
     return this.postModel.find(params);
   }
 
-  public async findByIdOrSlug(id: string | ObjectId): Promise<PostModel> {
-    const query = id instanceof ObjectId || StringHelper.isObjectId(id)
+  public async findByIdOrSlug(id: string | Types.ObjectId): Promise<PostModel> {
+    const query = id instanceof Types.ObjectId || StringHelper.isObjectId(id)
       ? { _id: id }
       : { slug: id };
-    return this.postModel.findOne(query);
+    return this.postModel.findOne(query as any);
   }
 
-  public async generateSlug(title: string, id?: string | ObjectId) {
+  public async generateSlug(title: string, id?: string | Types.ObjectId) {
     // consider if need unique slug with post type
     const slug = StringHelper.createAlias(title);
     const query = { slug } as any;
@@ -64,7 +64,7 @@ export class PostService {
     return this.generateSlug(`${slug}1`, id);
   }
 
-  public async checkOrdering(ordering: number, id?: string | ObjectId) {
+  public async checkOrdering(ordering: number, id?: string | Types.ObjectId) {
     const query = { ordering } as any;
     if (id) {
       query._id = { $ne: id };
@@ -104,7 +104,7 @@ export class PostService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: PostUpdatePayload,
     user?: UserDto
   ): Promise<PostModel> {
@@ -153,7 +153,7 @@ export class PostService {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public async delete(id: string | ObjectId, user?: UserDto): Promise<boolean> {
+  public async delete(id: string | Types.ObjectId, user?: UserDto): Promise<boolean> {
     const post = await this.findByIdOrSlug(id);
     if (!post) {
       throw new NotFoundException();

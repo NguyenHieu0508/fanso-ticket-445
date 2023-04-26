@@ -2,7 +2,7 @@ import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   QueueEventService,
   QueueEvent,
@@ -126,12 +126,12 @@ export class VideoService {
     }
   }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     const video = await this.PerformerVideoModel.findById(id);
     return new VideoDto(video);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]) {
+  public async findByIds(ids: string[] | Types.ObjectId[]) {
     const videos = await this.PerformerVideoModel.find({ _id: { $in: ids } });
     return videos;
   }
@@ -379,7 +379,7 @@ export class VideoService {
     return dto;
   }
 
-  public async updateInfo(id: string | ObjectId, payload: VideoUpdatePayload, files: any, updater: UserDto): Promise<VideoDto> {
+  public async updateInfo(id: string | Types.ObjectId, payload: VideoUpdatePayload, files: any, updater: UserDto): Promise<VideoDto> {
     const { video: videoFile, thumbnail: thumbnailFile, teaser: teaserFile } = files;
     const video = await this.PerformerVideoModel.findById(id);
     if (!video) {
@@ -537,7 +537,7 @@ export class VideoService {
     return true;
   }
 
-  public async increaseView(id: string | ObjectId) {
+  public async increaseView(id: string | Types.ObjectId) {
     return this.PerformerVideoModel.updateOne(
       { _id: id },
       {
@@ -546,7 +546,7 @@ export class VideoService {
     );
   }
 
-  public async increaseComment(id: string | ObjectId, num = 1) {
+  public async increaseComment(id: string | Types.ObjectId, num = 1) {
     return this.PerformerVideoModel.updateOne(
       { _id: id },
       {
@@ -555,7 +555,7 @@ export class VideoService {
     );
   }
 
-  public async increaseLike(id: string | ObjectId, num = 1) {
+  public async increaseLike(id: string | Types.ObjectId, num = 1) {
     return this.PerformerVideoModel.updateOne(
       { _id: id },
       {
@@ -564,7 +564,7 @@ export class VideoService {
     );
   }
 
-  public async increaseFavourite(id: string | ObjectId, num = 1) {
+  public async increaseFavourite(id: string | Types.ObjectId, num = 1) {
     return this.PerformerVideoModel.updateOne(
       { _id: id },
       {

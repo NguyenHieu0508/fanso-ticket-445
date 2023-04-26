@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { PerformerService } from 'src/modules/performer/services';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { EntityNotFoundException, PageableData } from 'src/kernel';
 import { v4 as uuidv4 } from 'uuid';
 import { ConversationService } from 'src/modules/message/services';
@@ -53,7 +53,7 @@ export class StreamService {
     return stream;
   }
 
-  public async findByIds(ids: string[] | ObjectId[]): Promise<StreamModel[]> {
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<StreamModel[]> {
     const streams = await this.streamModel.find({ _id: { $in: ids } });
     return streams;
   }
@@ -85,14 +85,16 @@ export class StreamService {
         $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
-    const sort = { isStreaming: -1, updatedAt: -1, createdAt: -1 };
+    const sort = {
+      isStreaming: -1, updatedAt: -1, createdAt: -1
+    };
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.streamModel.countDocuments(query)
     ]);
     const performerIds = uniq(data.map((d) => d.performerId));
@@ -135,14 +137,16 @@ export class StreamService {
     if (req.isFree) {
       query.isFree = req.isFree === 'true';
     }
-    const sort = { updatedAt: -1, createdAt: -1 };
+    const sort = {
+      updatedAt: -1, createdAt: -1
+    };
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.streamModel.countDocuments(query)
     ]);
     const performerIds = uniq(data.map((d) => d.performerId));
@@ -180,7 +184,7 @@ export class StreamService {
     };
   }
 
-  public async endSessionStream(streamId: string | ObjectId): Promise<any> {
+  public async endSessionStream(streamId: string | Types.ObjectId): Promise<any> {
     const stream = await this.streamModel.findOne({ _id: streamId });
     if (!stream) {
       throw new EntityNotFoundException();
@@ -208,7 +212,7 @@ export class StreamService {
   }
 
   public async findByPerformerId(
-    performerId: string | ObjectId,
+    performerId: string | Types.ObjectId,
     payload?: Partial<StreamDto>
   ): Promise<StreamModel> {
     return this.streamModel.findOne({ performerId, ...payload });
@@ -295,7 +299,7 @@ export class StreamService {
     return new StreamDto({ ...stream, hasPurchased }).toResponse();
   }
 
-  public getRoomName(id: string | ObjectId, roomType: string) {
+  public getRoomName(id: string | Types.ObjectId, roomType: string) {
     return `conversation-${roomType}-${id}`;
   }
 

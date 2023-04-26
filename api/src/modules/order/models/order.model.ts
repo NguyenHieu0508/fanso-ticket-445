@@ -1,18 +1,18 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class OrderModel extends Document {
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
-  userId: ObjectId;
+  userId: Types.ObjectId;
 
   orderNumber: string;
 
   shippingCode: string;
 
-  productId: ObjectId;
+  productId: Types.ObjectId;
 
   productInfo: any;
 
@@ -22,7 +22,7 @@ export class OrderModel extends Document {
 
   totalPrice: number;
 
-  deliveryAddressId: ObjectId;
+  deliveryAddressId: Types.ObjectId;
 
   deliveryAddress: string;
 

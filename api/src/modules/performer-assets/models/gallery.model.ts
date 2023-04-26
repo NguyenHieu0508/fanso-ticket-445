@@ -1,8 +1,8 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class GalleryModel extends Document {
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   type: string;
 
@@ -14,7 +14,7 @@ export class GalleryModel extends Document {
 
   status: string;
 
-  coverPhotoId: ObjectId;
+  coverPhotoId: Types.ObjectId;
 
   price: number;
 
@@ -29,9 +29,9 @@ export class GalleryModel extends Document {
     views: number;
   };
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

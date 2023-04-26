@@ -58,8 +58,8 @@ export class UserSearchService {
       this.userModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.userModel.countDocuments(query)
     ]);
     return {
@@ -99,8 +99,8 @@ export class UserSearchService {
       this.userModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.userModel.countDocuments(query)
     ]);
 

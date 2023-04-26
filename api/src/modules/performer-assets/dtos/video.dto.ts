@@ -1,12 +1,12 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class VideoDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
 
   type: string;
 
@@ -22,7 +22,7 @@ export class VideoDto {
 
   processing: boolean;
 
-  thumbnailId: ObjectId;
+  thumbnailId: Types.ObjectId;
 
   thumbnail: any;
 
@@ -30,7 +30,7 @@ export class VideoDto {
 
   price: number;
 
-  teaserId: ObjectId;
+  teaserId: Types.ObjectId;
 
   teaser: any;
 
@@ -47,9 +47,9 @@ export class VideoDto {
     bookmarks: number;
   };
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 
@@ -109,11 +109,11 @@ export class VideoDto {
 }
 
 export class IVideoResponse {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
 
   type: string;
 
@@ -129,11 +129,11 @@ export class IVideoResponse {
 
   processing: boolean;
 
-  thumbnailId: ObjectId;
+  thumbnailId: Types.ObjectId;
 
   thumbnail: any;
 
-  teaserId: ObjectId;
+  teaserId: Types.ObjectId;
 
   teaser: any;
 
@@ -162,9 +162,9 @@ export class IVideoResponse {
 
   isSubscribed: boolean;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

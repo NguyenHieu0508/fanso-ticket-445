@@ -1,6 +1,9 @@
-import { IsString, IsOptional } from 'class-validator';
+import {
+  IsString, IsOptional, IsInt
+} from 'class-validator';
 import { Optional } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 
 export class SearchRequest {
   @ApiProperty()
@@ -10,11 +13,24 @@ export class SearchRequest {
 
   @ApiProperty()
   @IsOptional()
-  limit: number | string = 10;
+  @Type(() => Number)
+  @IsInt()
+  @Transform(({ value }) => {
+    if (!value) return 10;
+    if (value > 200) return 200;
+    return value;
+  })
+  limit: number = 10;
 
   @ApiProperty()
   @IsOptional()
-  offset: number | string = 0;
+  @Type(() => Number)
+  @IsInt()
+  @Transform(({ value }) => {
+    if (!value || value < 0) return 0;
+    return value;
+  })
+  offset: number = 0;
 
   @ApiProperty()
   @Optional()
@@ -24,21 +40,9 @@ export class SearchRequest {
   @ApiProperty()
   @Optional()
   @IsString()
+  @Transform(({ value }) => {
+    if (value !== 'asc') return 'desc';
+    return 'asc';
+  })
   sort = 'desc';
-
-  constructor(options?: Partial<SearchRequest>) {
-    if (!options) {
-      // eslint-disable-next-line no-param-reassign
-      options = {};
-    }
-
-    this.limit = parseInt(this.limit as string, 10) || 10;
-    this.offset = parseInt(this.offset as string, 10) || 0;
-
-    this.q = options.q || '';
-    this.limit = !this.limit || this.limit > 200 ? 200 : 10;
-    this.offset = !this.offset || this.offset < 0 ? 0 : this.offset;
-    this.sort = options.sort !== 'asc' ? 'desc' : 'asc';
-    this.sortBy = options.sort || 'updatedAt';
-  }
 }

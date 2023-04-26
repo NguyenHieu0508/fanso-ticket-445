@@ -1,9 +1,9 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class AuthCreateDto {
   source = 'user';
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   type?= 'password';
 

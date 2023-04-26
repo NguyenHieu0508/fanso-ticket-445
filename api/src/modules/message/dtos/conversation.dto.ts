@@ -1,9 +1,9 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { IRecipient } from '../models';
 
 export class ConversationDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   type: string;
 
@@ -13,7 +13,7 @@ export class ConversationDto {
 
   lastMessage: string;
 
-  lastSenderId: ObjectId;
+  lastSenderId: Types.ObjectId;
 
   lastMessageCreatedAt: Date;
 
@@ -31,9 +31,9 @@ export class ConversationDto {
 
   isBlocked: boolean;
 
-  streamId: ObjectId;
+  streamId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   constructor(data: Partial<ConversationDto>) {
     Object.assign(

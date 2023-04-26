@@ -1,6 +1,6 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { EntityNotFoundException } from 'src/kernel';
 import { merge } from 'lodash';
 import { TOKEN_PACKAGE_MODEL_PROVIDER } from '../providers';
@@ -22,7 +22,7 @@ export class TokenPackageService {
     return this.tokenPackageModel.find(params);
   }
 
-  public async findById(id: string | ObjectId): Promise<TokenPackageModel> {
+  public async findById(id: string | Types.ObjectId): Promise<TokenPackageModel> {
     const query = { _id: id };
     return this.tokenPackageModel.findOne(query);
   }
@@ -39,7 +39,7 @@ export class TokenPackageService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: TokenPackageUpdatePayload
   ): Promise<TokenPackageModel> {
     const tokenPackage = await this.findById(id);
@@ -53,7 +53,7 @@ export class TokenPackageService {
     return tokenPackage;
   }
 
-  public async delete(id: string | ObjectId): Promise<boolean> {
+  public async delete(id: string | Types.ObjectId): Promise<boolean> {
     const tokenPackage = await this.findById(id);
     if (!tokenPackage) {
       throw new NotFoundException();

@@ -1,5 +1,5 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class CategoryModel extends Document {
   type: string;
@@ -8,13 +8,13 @@ export class CategoryModel extends Document {
 
   slug: string;
 
-  parentId: string | ObjectId;
+  parentId: string | Types.ObjectId;
 
   description: string;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

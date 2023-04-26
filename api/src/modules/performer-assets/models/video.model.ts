@@ -1,10 +1,10 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class VideoModel extends Document {
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
 
   type: string;
 
@@ -18,9 +18,9 @@ export class VideoModel extends Document {
 
   processing: boolean;
 
-  thumbnailId: ObjectId;
+  thumbnailId: Types.ObjectId;
 
-  teaserId: ObjectId;
+  teaserId: Types.ObjectId;
 
   teaserProcessing: boolean;
 
@@ -39,9 +39,9 @@ export class VideoModel extends Document {
     comments: number
   };
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   scheduledAt: Date;
 

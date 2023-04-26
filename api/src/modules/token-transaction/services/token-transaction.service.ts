@@ -7,7 +7,7 @@ import {
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   VideoService,
   ProductService,
@@ -71,7 +71,7 @@ export class TokenTransactionService {
     private readonly messageService: MessageService
   ) {}
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     return this.TokenPaymentModel.findById(id);
   }
 
@@ -272,7 +272,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  public async purchaseGallery(id: string | ObjectId, user: PerformerDto) {
+  public async purchaseGallery(id: string | Types.ObjectId, user: PerformerDto) {
     const gallery = await this.galleryService.findById(id);
     if (!gallery || (gallery && !gallery.price)) {
       throw new EntityNotFoundException();
@@ -467,7 +467,7 @@ export class TokenTransactionService {
   //   return paymentTransaction;
   // }
 
-  public async purchasePostFeed(id: string | ObjectId, user: PerformerDto) {
+  public async purchasePostFeed(id: string | Types.ObjectId, user: PerformerDto) {
     const feed = await this.feedService.findById(id);
     if (!feed || (feed && !feed.price)) {
       throw new EntityNotFoundException();
@@ -513,7 +513,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  // public async purchaseMessage(messageId: string | ObjectId, user: PerformerDto) {
+  // public async purchaseMessage(messageId: string | Types.ObjectId, user: PerformerDto) {
   //   const message = await this.messageService.findById(messageId);
   //   if (!message || !message.isSale) {
   //     throw new EntityNotFoundException();

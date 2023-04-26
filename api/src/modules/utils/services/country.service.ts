@@ -1,6 +1,7 @@
-import { Injectable, HttpService } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AxiosResponse } from 'axios';
 import { COUNTRIES } from '../constants';
+import { HttpService } from '@nestjs/axios';
 @Injectable()
 export class CountryService {
   constructor(private httpService: HttpService) {}

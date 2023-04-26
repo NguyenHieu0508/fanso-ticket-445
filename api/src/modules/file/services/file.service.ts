@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { ConfigService } from 'nestjs-config';
 import {
   StringHelper, QueueEventService, QueueEvent, getConfig, EntityNotFoundException
@@ -65,13 +65,13 @@ export class FileService {
     );
   }
 
-  public async findById(id: string | ObjectId): Promise<FileDto> {
+  public async findById(id: string | Types.ObjectId): Promise<FileDto> {
     const model = await this.fileModel.findById(id);
     if (!model) return null;
     return new FileDto(model);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]): Promise<FileDto[]> {
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<FileDto[]> {
     const items = await this.fileModel.find({
       _id: {
         $in: ids
@@ -220,9 +220,9 @@ export class FileService {
   }
 
   public async addRef(
-    fileId: ObjectId,
+    fileId: Types.ObjectId,
     ref: {
-      itemId: ObjectId;
+      itemId: Types.ObjectId;
       itemType: string;
     }
   ) {
@@ -236,7 +236,7 @@ export class FileService {
     );
   }
 
-  public async remove(fileId: string | ObjectId) {
+  public async remove(fileId: string | Types.ObjectId) {
     const file = await this.fileModel.findOne({ _id: fileId });
     if (!file) {
       return false;
@@ -270,7 +270,7 @@ export class FileService {
     return true;
   }
 
-  public async deleteManyByRefIds(refIds: string[] | ObjectId[]) {
+  public async deleteManyByRefIds(refIds: string[] | Types.ObjectId[]) {
     if (!refIds.length) return;
     const files = await this.fileModel.find({
       refItems: {
@@ -307,7 +307,7 @@ export class FileService {
     ]);
   }
 
-  public async removeIfNotHaveRef(fileId: string | ObjectId) {
+  public async removeIfNotHaveRef(fileId: string | Types.ObjectId) {
     const file = await this.fileModel.findOne({ _id: fileId });
     if (!file) {
       return false;
@@ -344,7 +344,7 @@ export class FileService {
    * @param options
    */
   public async queueProcessVideo(
-    fileId: string | ObjectId,
+    fileId: string | Types.ObjectId,
     options?: {
       meta?: Record<string, any>;
       publishChannel?: string;
@@ -511,7 +511,7 @@ export class FileService {
    * @param options
    */
   public async queueProcessAudio(
-    fileId: string | ObjectId,
+    fileId: string | Types.ObjectId,
     options?: {
       meta?: Record<string, any>;
       publishChannel?: string;
@@ -640,7 +640,7 @@ export class FileService {
    * @param options
    */
   public async queueProcessPhoto(
-    fileId: string | ObjectId,
+    fileId: string | Types.ObjectId,
     options?: {
       meta?: Record<string, any>;
       publishChannel?: string;
@@ -804,7 +804,7 @@ export class FileService {
   /**
    * just generate key for
    */
-  private generateJwt(fileId: string | ObjectId) {
+  private generateJwt(fileId: string | Types.ObjectId) {
     // 3h
     const expiresIn = 60 * 60 * 3;
     return jwt.sign(
@@ -823,7 +823,7 @@ export class FileService {
    * @param fileId
    * @param param1
    */
-  public async generateDownloadLink(fileId: string | ObjectId) {
+  public async generateDownloadLink(fileId: string | Types.ObjectId) {
     const newUrl = new URL('files/download', getConfig('app').baseUrl);
     newUrl.searchParams.append('key', this.generateJwt(fileId));
     return newUrl.href;

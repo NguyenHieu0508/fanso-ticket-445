@@ -17,6 +17,7 @@ import {
 import { FollowDto } from '../dtos/follow.dto';
 import { PerformerService } from '../../performer/services';
 
+
 @Injectable()
 export class FollowService {
   constructor(
@@ -99,8 +100,8 @@ export class FollowService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.followModel.countDocuments(query)
     ]);
     const follows = data.map((d) => new FollowDto(d));

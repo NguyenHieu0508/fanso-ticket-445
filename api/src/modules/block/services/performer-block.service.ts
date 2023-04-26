@@ -7,7 +7,7 @@ import { Model } from 'mongoose';
 import {
   EntityNotFoundException
 } from 'src/kernel';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { uniq } from 'lodash';
@@ -52,7 +52,7 @@ export class PerformerBlockService {
   }
 
   public async checkBlockedCountryByIp(
-    performerId: string | ObjectId,
+    performerId: string | Types.ObjectId,
     countryCode: string
   ): Promise<boolean> {
     const blockCountries = await this.performerBlockCountryModel.findOne({
@@ -70,8 +70,8 @@ export class PerformerBlockService {
   }
 
   public async checkBlockedByPerformer(
-    performerId: string | ObjectId,
-    userId: string | ObjectId
+    performerId: string | Types.ObjectId,
+    userId: string | Types.ObjectId
   ): Promise<boolean> {
     const blocked = await this.blockedByPerformerModel.countDocuments({
       sourceId: performerId,
@@ -171,8 +171,8 @@ export class PerformerBlockService {
       this.blockedByPerformerModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.blockedByPerformerModel.countDocuments(query)
     ]);
     const list = data.map((d) => new PerformerBlockUserDto(d));

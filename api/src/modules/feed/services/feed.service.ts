@@ -2,7 +2,7 @@ import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   EntityNotFoundException, AgendaService,
   QueueEventService, QueueEvent, ForbiddenException, StringHelper
@@ -31,6 +31,7 @@ import {
 import { FeedCreatePayload, FeedSearchRequest, PollCreatePayload } from '../payloads';
 import { FeedModel, PollModel, VoteModel } from '../models';
 import { FEED_PROVIDER, POLL_PROVIDER, VOTE_PROVIDER } from '../providers';
+
 
 @Injectable()
 export class FeedService {
@@ -122,7 +123,7 @@ export class FeedService {
     return data;
   }
 
-  public async findByIds(ids: string[] | ObjectId[]) {
+  public async findByIds(ids: string[] | Types.ObjectId[]) {
     const data = await this.feedModel.find({ _id: { $in: ids } });
     return data;
   }
@@ -343,8 +344,8 @@ export class FeedService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.feedModel.countDocuments(query)
     ]);
 
@@ -397,8 +398,8 @@ export class FeedService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.feedModel.countDocuments(query)
     ]);
     // populate video, photo, etc...
@@ -452,8 +453,8 @@ export class FeedService {
       this.feedModel
         .find(query)
         .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.feedModel.countDocuments(query)
     ]);
     // populate video, photo, etc...
@@ -587,7 +588,7 @@ export class FeedService {
     return new PollDto(poll);
   }
 
-  public async votePollFeed(pollId: string | ObjectId, user: UserDto): Promise<any> {
+  public async votePollFeed(pollId: string | Types.ObjectId, user: UserDto): Promise<any> {
     const poll = await this.PollVoteModel.findById(pollId);
     if (!poll || !poll.refId) {
       throw new EntityNotFoundException();

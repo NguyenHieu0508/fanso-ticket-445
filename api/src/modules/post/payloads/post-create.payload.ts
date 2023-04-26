@@ -6,7 +6,7 @@ import {
   IsIn,
   IsNumber
 } from 'class-validator';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { PostMetaPayload } from './post-meta.payload';
 
@@ -19,7 +19,7 @@ export class PostCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  authorId: ObjectId;
+  authorId: Types.ObjectId;
 
   @ApiProperty()
   @IsString()

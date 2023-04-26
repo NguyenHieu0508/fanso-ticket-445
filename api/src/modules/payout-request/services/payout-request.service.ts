@@ -2,7 +2,7 @@ import {
   Injectable, Inject, ForbiddenException, forwardRef, HttpException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { MailerService } from 'src/modules/mailer';
@@ -89,8 +89,8 @@ export class PayoutRequestService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.payoutRequestModel.countDocuments(query)
     ]);
     const requests = data.map((d) => new PayoutRequestDto(d));
@@ -311,7 +311,7 @@ export class PayoutRequestService {
   }
 
   public async adminUpdateStatus(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: PayoutRequestUpdatePayload
   ): Promise<any> {
     const request = await this.payoutRequestModel.findById(id);

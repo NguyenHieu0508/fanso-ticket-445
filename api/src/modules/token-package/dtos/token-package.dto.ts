@@ -1,8 +1,8 @@
 import { pick } from 'lodash';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export interface ITokenPackage {
-  _id: ObjectId;
+  _id: Types.ObjectId;
   name: string;
   description: string;
   ordering: number;
@@ -14,7 +14,7 @@ export interface ITokenPackage {
 }
 
 export class TokenPackageDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   name: string;
 

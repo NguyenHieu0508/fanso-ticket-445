@@ -2,7 +2,7 @@ import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   QueueEventService, QueueEvent, EntityNotFoundException, ForbiddenException, getConfig
 } from 'src/kernel';
@@ -226,7 +226,7 @@ export class PhotoService {
     return dto;
   }
 
-  public async delete(id: string | ObjectId) {
+  public async delete(id: string | Types.ObjectId) {
     const photo = await this.photoModel.findById(id);
     if (!photo) {
       throw new EntityNotFoundException();
@@ -249,7 +249,7 @@ export class PhotoService {
     return true;
   }
 
-  public async deleteByGallery(galleryId: string | ObjectId) {
+  public async deleteByGallery(galleryId: string | Types.ObjectId) {
     const photos = await this.photoModel.find({ galleryId });
     if (photos && photos.length > 0) {
       await Promise.all(

@@ -1,5 +1,5 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const CategorySchema = new Schema({
   name: String,
@@ -9,8 +9,8 @@ export const CategorySchema = new Schema({
   },
   ordering: { type: Number, default: 0 },
   description: String,
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

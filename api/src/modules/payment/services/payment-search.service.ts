@@ -9,6 +9,7 @@ import { PaymentTransactionModel } from '../models';
 import { PaymentSearchPayload } from '../payloads';
 import { PaymentDto } from '../dtos';
 
+
 @Injectable()
 export class PaymentSearchService {
   constructor(
@@ -42,8 +43,8 @@ export class PaymentSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.paymentTransactionModel.countDocuments(query)
     ]);
     const PIds = data.map((d) => d.performerId);
@@ -94,8 +95,8 @@ export class PaymentSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.paymentTransactionModel.countDocuments(query)
     ]);
     const UIds = data.map((d) => d.sourceId);

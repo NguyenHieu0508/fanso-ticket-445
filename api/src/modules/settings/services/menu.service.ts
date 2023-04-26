@@ -1,6 +1,6 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { MENU_PROVIDER } from '../providers';
 import { MenuModel } from '../models';
@@ -14,7 +14,7 @@ export class MenuService {
     private readonly menuModel: Model<MenuModel>
   ) {}
 
-  public async checkOrdering(ordering: number, id?: string | ObjectId) {
+  public async checkOrdering(ordering: number, id?: string | Types.ObjectId) {
     const query = { ordering } as any;
     if (id) {
       query._id = { $ne: id };
@@ -26,7 +26,7 @@ export class MenuService {
     return this.checkOrdering(ordering + 1, id);
   }
 
-  public async findById(id: string | ObjectId): Promise<MenuModel> {
+  public async findById(id: string | Types.ObjectId): Promise<MenuModel> {
     const query = { _id: id };
     const menu = await this.menuModel.findOne(query);
     if (!menu) return null;
@@ -45,7 +45,7 @@ export class MenuService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: MenuUpdatePayload
   ): Promise<any> {
     const menu = await this.findById(id);
@@ -62,7 +62,7 @@ export class MenuService {
     return { updated: true };
   }
 
-  public async delete(id: string | ObjectId | MenuModel): Promise<boolean> {
+  public async delete(id: string | Types.ObjectId | MenuModel): Promise<boolean> {
     const menu = id instanceof MenuModel ? id : await this.findById(id);
     if (!menu) {
       throw new NotFoundException('Menu not found');
@@ -96,8 +96,8 @@ export class MenuService {
       this.menuModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.menuModel.countDocuments(query)
     ]);
 
@@ -125,8 +125,8 @@ export class MenuService {
       this.menuModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.menuModel.countDocuments(query)
     ]);
 

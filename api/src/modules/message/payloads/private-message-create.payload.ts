@@ -1,13 +1,13 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { MessageCreatePayload } from './message-create.payload';
 
 export class PrivateMessageCreatePayload extends MessageCreatePayload {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  recipientId: ObjectId;
+  recipientId: Types.ObjectId;
 
   @ApiProperty()
   @IsNotEmpty()

@@ -1,4 +1,5 @@
-import { Module, forwardRef, HttpModule } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
+import { HttpModule } from '@nestjs/axios';
 import * as https from 'https';
 import { MongoDBModule, QueueModule } from 'src/kernel';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';

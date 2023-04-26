@@ -1,14 +1,14 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PollModel extends Document {
   description: string;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
   fromRef: string;
 
-  refId: ObjectId;
+  refId: Types.ObjectId;
 
   totalVote?: number;
 

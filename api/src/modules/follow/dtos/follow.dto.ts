@@ -1,14 +1,14 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { IPerformerResponse } from 'src/modules/performer/dtos';
 import { IUserResponse } from 'src/modules/user/dtos';
 
 export class FollowDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  followerId: ObjectId;
+  followerId: Types.ObjectId;
 
-  followingId: ObjectId;
+  followingId: Types.ObjectId;
 
   followerInfo: IUserResponse;
 

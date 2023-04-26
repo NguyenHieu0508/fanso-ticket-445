@@ -1,5 +1,5 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class BankingModel extends Document {
   firstName?: string;
@@ -24,7 +24,7 @@ export class BankingModel extends Document {
 
   country?: string;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   createdAt: Date;
 

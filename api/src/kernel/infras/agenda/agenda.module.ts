@@ -1,8 +1,8 @@
 /* eslint-disable no-param-reassign */
 import { Module, DynamicModule, Provider } from '@nestjs/common';
-import * as Agenda from 'agenda';
 import { AgendaModuleOptions, AgendaModuleAsyncOptions, AgendaOptionsFactory } from './interfaces';
 import { AGENDA_MODULE_OPTIONS } from './agenda.constants';
+import { Agenda } from 'agenda';
 
 function createAgendaProvider(options: AgendaModuleOptions): any[] {
   return [{

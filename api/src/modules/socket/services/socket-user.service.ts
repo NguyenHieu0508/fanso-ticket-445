@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { RedisService } from 'nestjs-redis';
-import { ObjectId } from 'mongodb';
+import { RedisService } from '@liaoliaots/nestjs-redis';
+import { Types } from 'mongoose';
 import { uniq } from 'lodash';
 import { WebSocketServer, WebSocketGateway } from '@nestjs/websockets';
 import { AgendaService, QueueEventService } from 'src/kernel';
@@ -38,7 +38,7 @@ export class SocketUserService {
       {},
       this.scheduleOfflineSockets.bind(this)
     );
-    this.agenda.schedule('1 minute from now', SCHEDULE_OFFLINE_SOCKETS, {});
+    this.agenda.schedule('5 seconds from now', SCHEDULE_OFFLINE_SOCKETS, {});
   }
 
   private async scheduleOfflineSockets(job: any, done: any): Promise<void> {
@@ -54,7 +54,11 @@ export class SocketUserService {
         const socketIds = await redisClient.smembers(userId);
         // handle for single node only, for multi nodes, please check here
         // https://stackoverflow.com/questions/58977848/socket-io-with-socket-io-redis-get-all-socket-object-in-a-room
-        const connectedSockets = Object.keys(this.server.eio.clients);
+        // const sockets = await this.server.fetchSockets();
+        // const connectedSockets = sockets.map((socket) => socket.id);
+        // TODO - since we are using old version of socket io
+        const connectedSockets = Object.keys((this.server as any).eio.clients);
+
         // remove keys doesn't have in connected list and update status
         let hasOnline = false;
         await socketIds.reduce(async (lP, socketId) => {
@@ -114,7 +118,7 @@ export class SocketUserService {
     }
   }
 
-  async addConnection(sourceId: string | ObjectId, socketId: string) {
+  async addConnection(sourceId: string | Types.ObjectId, socketId: string) {
     // TODO - pass config
     const redisClient = this.redisService.getClient();
 
@@ -133,7 +137,7 @@ export class SocketUserService {
     return results;
   }
 
-  async removeConnection(sourceId: string | ObjectId, socketId: string) {
+  async removeConnection(sourceId: string | Types.ObjectId, socketId: string) {
     const redisClient = this.redisService.getClient();
     await redisClient.srem(sourceId.toString(), socketId);
 
@@ -176,7 +180,7 @@ export class SocketUserService {
     return total;
   }
 
-  async emitToUsers(userIds: string | string[] | ObjectId | ObjectId[], eventName: string, data: any) {
+  async emitToUsers(userIds: string | string[] | Types.ObjectId | Types.ObjectId[], eventName: string, data: any) {
     const stringIds = uniq((Array.isArray(userIds) ? userIds : [userIds])).map((i) => i.toString());
     const redisClient = this.redisService.getClient();
     Promise.all(stringIds.map(async (userId) => {

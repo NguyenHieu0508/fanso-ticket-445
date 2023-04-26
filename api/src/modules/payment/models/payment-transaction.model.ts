@@ -1,5 +1,5 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PaymentProductModel {
   name: string;
@@ -12,9 +12,9 @@ export class PaymentProductModel {
 
   productType: string;
 
-  productId: ObjectId;
+  productId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   quantity: number;
 
@@ -26,13 +26,13 @@ export class PaymentTransactionModel extends Document {
 
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   target: string;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   couponInfo: any;
 

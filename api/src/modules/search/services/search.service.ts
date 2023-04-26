@@ -20,6 +20,7 @@ import { SEARCH_MODEL_PROVIDER } from '../providers/search.provider';
 import { SearchModel } from '../models/search.model';
 import { SEARCH_CHANNEL } from '../constants';
 
+
 const REMOVE_KEYWORD_AGENDA = 'REMOVE_KEYWORD_AGENDA';
 
 @Injectable()
@@ -163,8 +164,8 @@ export class SearchKeywordService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.searchModel.countDocuments(query)
     ]);
     const reactions = data.map((d) => new SearchDto(d));

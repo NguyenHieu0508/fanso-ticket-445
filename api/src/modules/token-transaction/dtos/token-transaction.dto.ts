@@ -1,4 +1,4 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export interface PaymentProduct {
@@ -7,8 +7,8 @@ export interface PaymentProduct {
   price?: number | string;
   extraInfo?: any;
   productType?: string;
-  productId?: ObjectId;
-  performerId?: ObjectId;
+  productId?: Types.ObjectId;
+  performerId?: Types.ObjectId;
   quantity?: number;
   tokens?: number;
 }
@@ -16,25 +16,25 @@ export interface PaymentProduct {
 export interface DigitalProductResponse {
   digitalFileUrl?: any;
   digitalFileId?: any;
-  _id?: string | ObjectId;
+  _id?: string | Types.ObjectId;
 }
 
 export class IPaymentTokenResponse {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   sourceInfo?: any;
 
   source?: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 
   performerInfo?: any;
 
   target?: string;
 
-  targetId?: ObjectId;
+  targetId?: Types.ObjectId;
 
   sessionId: string;
 
@@ -58,21 +58,21 @@ export class IPaymentTokenResponse {
 }
 
 export class TokenTransactionDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   sourceInfo?: any;
 
   source?: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 
   performerInfo?: any;
 
   target?: string;
 
-  targetId?: ObjectId;
+  targetId?: Types.ObjectId;
 
   sessionId?: string;
 

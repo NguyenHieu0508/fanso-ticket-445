@@ -5,6 +5,7 @@ import { TOKEN_PACKAGE_MODEL_PROVIDER } from '../providers';
 import { TokenPackageModel } from '../models';
 import { TokenPackageSearchPayload } from '../payloads';
 
+
 @Injectable()
 export class TokenPackageSearchService {
   constructor(
@@ -29,8 +30,8 @@ export class TokenPackageSearchService {
       this.tokenPackageModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.tokenPackageModel.countDocuments(query)
     ]);
 
@@ -57,8 +58,8 @@ export class TokenPackageSearchService {
       this.tokenPackageModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.tokenPackageModel.countDocuments(query)
     ]);
 

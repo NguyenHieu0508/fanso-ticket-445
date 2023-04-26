@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class PerformerCategoryDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   name: string;
 
@@ -12,9 +12,9 @@ export class PerformerCategoryDto {
 
   description: string;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

@@ -1,4 +1,4 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
   IsOptional, IsArray, IsNotEmpty
 } from 'class-validator';
@@ -10,5 +10,5 @@ export class PerformerBlockCountriesPayload {
 
   @IsArray()
   @IsOptional()
-  performerId: string | ObjectId;
+  performerId: string | Types.ObjectId;
 }

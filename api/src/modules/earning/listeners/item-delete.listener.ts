@@ -19,7 +19,7 @@ import { ORDER_STATUS, REFUND_ORDER_CHANNEL } from 'src/modules/order/constants'
 import { OrderDto } from 'src/modules/order/dtos';
 import { ORDER_MODEL_PROVIDER } from 'src/modules/order/providers';
 import { OrderModel } from 'src/modules/order/models';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 import { EarningModel } from '../models/earning.model';
 
@@ -142,7 +142,7 @@ export class HandleDeleteItemListener {
     ]);
   }
 
-  private async notifyPerformerBalance(performerId: ObjectId, token: number) {
+  private async notifyPerformerBalance(performerId: Types.ObjectId, token: number) {
     this.socketUserService.emitToUsers(performerId, 'update_balance', {
       token
     });

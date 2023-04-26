@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class SearchDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   keyword: string;
 

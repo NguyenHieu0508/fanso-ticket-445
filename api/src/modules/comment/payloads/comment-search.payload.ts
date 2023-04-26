@@ -1,8 +1,8 @@
 import { SearchRequest } from 'src/kernel/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class CommentSearchRequestPayload extends SearchRequest {
-  objectId?: string | ObjectId;
+  objectId?: string | Types.ObjectId;
 
   objectType?: string
 }

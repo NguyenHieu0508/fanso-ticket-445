@@ -13,6 +13,7 @@ import { ReportDto } from '../dtos/report.dto';
 import { UserService } from '../../user/services';
 import { PerformerService } from '../../performer/services';
 
+
 @Injectable()
 export class ReportService {
   constructor(
@@ -84,8 +85,8 @@ export class ReportService {
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reportModel.countDocuments(query)
     ]);
     const reports = data.map((d) => new ReportDto(d));

@@ -1,18 +1,18 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class MessageModel extends Document {
-  conversationId: ObjectId;
+  conversationId: Types.ObjectId;
 
   type: string;
 
-  fileId?: ObjectId;
+  fileId?: Types.ObjectId;
 
   text: string;
 
   senderSource: string;
 
-  senderId: ObjectId;
+  senderId: Types.ObjectId;
 
   meta?: any;
 

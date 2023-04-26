@@ -1,11 +1,11 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { GalleryModel } from '../models';
 
 export class GalleryDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   type: string;
 
@@ -19,7 +19,7 @@ export class GalleryDto {
 
   processing: boolean;
 
-  coverPhotoId: ObjectId;
+  coverPhotoId: Types.ObjectId;
 
   price: number;
 
@@ -27,9 +27,9 @@ export class GalleryDto {
 
   performer: any;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 

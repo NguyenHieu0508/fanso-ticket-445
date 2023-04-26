@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { EntityNotFoundException } from 'src/kernel';
 import { SUBSCRIPTION_TYPE } from '../../subscription/constants';
 
@@ -10,7 +10,7 @@ interface CCBillSubscription {
   flexformId: string;
   recurringSubAccountNumber: string;
   price: number;
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
   subscriptionType: string;
 }
 
@@ -18,7 +18,7 @@ interface CCBillSinglePurchase {
   salt: string;
   flexformId: string;
   singleSubAccountNumber: string;
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
   price: number;
   currencyCode?: string;
 }

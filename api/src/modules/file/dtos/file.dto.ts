@@ -1,4 +1,4 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { getConfig } from 'src/kernel';
 import { isUrl } from 'src/kernel/helpers/string.helper';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
@@ -6,7 +6,7 @@ import { S3Service } from 'src/modules/storage/services';
 import { FileModel } from '../models';
 
 export class FileDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
   type?: string; // video, podcast, file, etc...
 
@@ -42,9 +42,9 @@ export class FileDto {
 
   metadata?: any;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
-  updatedBy?: ObjectId;
+  updatedBy?: Types.ObjectId;
 
   createdAt?: Date;
 

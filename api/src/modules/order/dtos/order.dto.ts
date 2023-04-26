@@ -1,16 +1,16 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class OrderDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   performerInfo?: any;
 
-  userId: ObjectId;
+  userId: Types.ObjectId;
 
   userInfo?: any;
 
@@ -18,7 +18,7 @@ export class OrderDto {
 
   shippingCode: string;
 
-  productId: ObjectId;
+  productId: Types.ObjectId;
 
   productInfo: any;
 
@@ -32,7 +32,7 @@ export class OrderDto {
 
   deliveryStatus: string;
 
-  deliveryAddressId?: ObjectId;
+  deliveryAddressId?: Types.ObjectId;
 
   userNote?: string;
 

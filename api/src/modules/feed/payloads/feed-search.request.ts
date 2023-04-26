@@ -1,7 +1,7 @@
 import { IsString, IsOptional } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class FeedSearchRequest extends SearchRequest {
   @ApiProperty()
@@ -34,5 +34,5 @@ export class FeedSearchRequest extends SearchRequest {
   @IsString()
   toDate: string;
 
-  ids?: string[] | ObjectId[];
+  ids?: string[] | Types.ObjectId[];
 }

@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class ReportDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   title: string;
 
@@ -10,17 +10,17 @@ export class ReportDto {
 
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   sourceInfo?: any;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   performerInfo?: any;
 
   target: string;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
   targetInfo?: any;
 

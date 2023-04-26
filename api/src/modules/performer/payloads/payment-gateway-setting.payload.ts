@@ -2,11 +2,11 @@ import {
   IsString,
   IsNotEmpty
 } from 'class-validator';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PaymentGatewaySettingPayload {
   @IsString()
-  performerId: string | ObjectId;
+  performerId: string | Types.ObjectId;
 
   @IsString()
   key = 'ccbill';

@@ -2,7 +2,7 @@ import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { QueueEvent, QueueEventService, StringHelper } from 'src/kernel';
 import { Model } from 'mongoose';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { StreamService } from 'src/modules/stream/services';
 import { MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL } from '../constants';
 import { MessageDto } from '../dtos';
@@ -106,7 +106,7 @@ export class MessageListener {
   }
 
   private async notifyCountingNotReadMessageInConversation(receiverId, total): Promise<void> {
-    await this.socketUserService.emitToUsers(new ObjectId(receiverId), 'nofify_read_messages_in_conversation', { total });
+    await this.socketUserService.emitToUsers(new Types.ObjectId(receiverId), 'nofify_read_messages_in_conversation', { total });
   }
 
   private async handleSent(recipientId, message): Promise<void> {

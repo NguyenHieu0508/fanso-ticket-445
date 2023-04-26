@@ -10,6 +10,7 @@ import { PAYMENT_CUSTOMER_MODEL_PROVIDER, PAYMENT_CARD_MODEL_PROVIDER } from '..
 import { PaymentCustomerModel, PaymentCardModel } from '../models';
 import { StripeService } from './stripe.service';
 
+
 @Injectable()
 export class CustomerCardService {
   constructor(
@@ -78,8 +79,8 @@ export class CustomerCardService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.paymentCardModel.countDocuments(query)
     ]);
     return {

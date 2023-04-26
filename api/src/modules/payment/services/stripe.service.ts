@@ -27,7 +27,7 @@ export class StripeService {
   private getCredentials() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     const stripe = new Stripe(secretKey, {
-      apiVersion: '2020-08-27'
+      apiVersion: '2022-11-15'
     });
     return stripe;
   }
