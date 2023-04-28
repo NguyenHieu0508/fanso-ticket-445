@@ -1,16 +1,16 @@
 {
   "name": "api-fanso",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "",
   "author": "",
   "license": "MIT",
   "scripts": {
     "prebuild": "rimraf dist",
-    "build": "nest build && yarn copy-template",
+    "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
-    "start:dev": "mkdir -p dist && yarn copy-template && nest start --watch",
-    "dev": "mkdir -p dist && yarn copy-template && nest start --watch",
+    "start:dev": "nest start --watch",
+    "dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
@@ -19,7 +19,6 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "copy-template": "cp -r ./src/templates ./dist/templates",
     "migrate": "node migrate",
     "migrate:create": "./node_modules/.bin/migrate create"
   },

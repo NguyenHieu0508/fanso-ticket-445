@@ -2,7 +2,7 @@
 /* eslint-disable import/first */
 // global config for temmplates dir
 require('dotenv').config();
-process.env.TEMPLATE_DIR = `${__dirname}/templates`;
+process.env.TEMPLATE_DIR = `${__dirname}/../templates`;
 
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
