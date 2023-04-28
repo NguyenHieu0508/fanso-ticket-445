@@ -4,7 +4,7 @@ export class PhotoService extends APIRequest {
   searchByUser(query?: {[key: string]: any}) {
     const { performerId } = query;
     return this.get(
-      this.buildUrl(`/user/performer-assets/photos/${performerId}`, query)
+      this.buildUrl(`/performer-assets/photos/${performerId}`, query)
     );
   }
 
@@ -47,7 +47,7 @@ export class PhotoService extends APIRequest {
   }
 
   userSearch(payload) {
-    return this.get(this.buildUrl('/user/performer-assets/photos', payload));
+    return this.get(this.buildUrl('/performer-assets/photos', payload));
   }
 }
 

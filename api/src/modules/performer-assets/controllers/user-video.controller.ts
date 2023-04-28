@@ -21,7 +21,7 @@ import { VideoSearchService } from '../services/video-search.service';
 import { AuthService } from '../../auth/services';
 
 @Injectable()
-@Controller('user/performer-assets/videos')
+@Controller('performer-assets/videos')
 export class UserVideosController {
   constructor(
     private readonly videoService: VideoService,

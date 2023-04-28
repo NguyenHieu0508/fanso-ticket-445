@@ -10,18 +10,34 @@ import {
   UseGuards,
   Body,
   Get,
-  Delete
+  Delete,
+  Query
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
-import { Roles } from 'src/modules/auth';
-import { DataResponse } from 'src/kernel';
+import { CurrentUser, Roles } from 'src/modules/auth';
+import { DataResponse, PageableData } from 'src/kernel';
+import { UserDto } from 'src/modules/user/dtos';
 import { PayoutRequestService } from '../services/payout-request.service';
-import { PayoutRequestUpdatePayload } from '../payloads/payout-request.payload';
+import { PayoutRequestSearchPayload, PayoutRequestUpdatePayload } from '../payloads/payout-request.payload';
+import { PayoutRequestDto } from '../dtos/payout-request.dto';
 
 @Injectable()
-@Controller('payout-requests')
+@Controller('admin/payout-requests')
 export class AdminPayoutRequestController {
   constructor(private readonly payoutRequestService: PayoutRequestService) {}
+
+  @Get('/search')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async adminSearch(
+    @Query() req: PayoutRequestSearchPayload,
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<PageableData<PayoutRequestDto>>> {
+    const data = await this.payoutRequestService.search(req, user);
+    return DataResponse.ok(data);
+  }
 
   // @Post('/payout/:id')
   // @HttpCode(HttpStatus.OK)
@@ -48,7 +64,7 @@ export class AdminPayoutRequestController {
     return DataResponse.ok(data);
   }
 
-  @Get('/admin/:id')
+  @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
@@ -58,13 +74,26 @@ export class AdminPayoutRequestController {
     return DataResponse.ok(data);
   }
 
-  @Delete('/admin/:id')
+  @Delete('/:id')
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<DataResponse<any>> {
     const data = await this.payoutRequestService.adminDelete(id);
+    return DataResponse.ok(data);
+  }
+
+  @Post('/calculate')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async calculate(
+    @Body() payload: { performerId: string },
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.payoutRequestService.calculate(user, payload);
     return DataResponse.ok(data);
   }
 }

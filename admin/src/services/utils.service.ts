@@ -15,7 +15,7 @@ export class UtilsService extends APIRequest {
   }
 
   statistics(): Promise<IResponse<any>> {
-    return this.get('/statistics/admin');
+    return this.get('/admin/statistics');
   }
 
   bodyInfo() {

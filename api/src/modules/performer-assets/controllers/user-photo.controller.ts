@@ -22,7 +22,7 @@ import { PhotoSearchRequest } from '../payloads';
 import { AuthService } from '../../auth/services';
 
 @Injectable()
-@Controller('user/performer-assets/photos')
+@Controller('performer-assets/photos')
 export class UserPhotosController {
   constructor(
     private readonly photoService: PhotoService,

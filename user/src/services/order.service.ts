@@ -22,7 +22,7 @@ export class OrderService extends APIRequest {
   }
 
   getDownloadLinkDigital(productId: string) {
-    return this.get(`/user/performer-assets/products/${productId}/download-link`);
+    return this.get(`/performer-assets/products/${productId}/download-link`);
   }
 }
 

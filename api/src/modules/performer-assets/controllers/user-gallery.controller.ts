@@ -20,7 +20,7 @@ import { GallerySearchRequest } from '../payloads';
 import { GalleryService } from '../services/gallery.service';
 
 @Injectable()
-@Controller('user/performer-assets/galleries')
+@Controller('performer-assets/galleries')
 export class UserGalleryController {
   constructor(private readonly galleryService: GalleryService) {}
 

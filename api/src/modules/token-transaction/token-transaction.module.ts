@@ -12,7 +12,7 @@ import {
   TokenTransactionSearchService, TokenTransactionService
 } from './services';
 import {
-  PaymentTokenController, PaymentTokenSearchController
+  PaymentTokenController, AdminPaymentTokenController
 } from './controllers';
 import { SocketModule } from '../socket/socket.module';
 import { PaymentTokenListener } from './listeners';
@@ -47,7 +47,7 @@ import { MessageModule } from '../message/message.module';
   ],
   controllers: [
     PaymentTokenController,
-    PaymentTokenSearchController
+    AdminPaymentTokenController
   ],
   exports: [
     ...paymentTokenProviders,

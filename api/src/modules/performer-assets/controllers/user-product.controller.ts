@@ -24,7 +24,7 @@ import { ProductSearchService } from '../services/product-search.service';
 import { ProductSearchRequest } from '../payloads';
 
 @Injectable()
-@Controller('user/performer-assets/products')
+@Controller('performer-assets/products')
 export class UserProductsController {
   constructor(
     @Inject(forwardRef(() => AuthService))

@@ -6,8 +6,7 @@ import { AuthModule } from '../auth/auth.module';
 import { payoutRequestProviders } from './providers/payout-request.provider';
 import { PayoutRequestService } from './services';
 import {
-  PayoutRequestController, AdminPayoutRequestController,
-  PayoutRequestSearchController
+  PayoutRequestController, AdminPayoutRequestController
 } from './controllers';
 import { PerformerModule } from '../performer/performer.module';
 import { MailerModule } from '../mailer/mailer.module';
@@ -33,8 +32,7 @@ import { UpdatePayoutRequestListener } from './listeners';
   ],
   controllers: [
     PayoutRequestController,
-    AdminPayoutRequestController,
-    PayoutRequestSearchController
+    AdminPayoutRequestController
   ],
   exports: [PayoutRequestService]
 })

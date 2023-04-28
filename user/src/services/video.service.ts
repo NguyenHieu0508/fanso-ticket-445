@@ -9,7 +9,7 @@ export class VideoService extends APIRequest {
 
   userSearch(query?: { [key: string]: any }) {
     return this.get(
-      this.buildUrl('/user/performer-assets/videos/search', query)
+      this.buildUrl('/performer-assets/videos/search', query)
     );
   }
 
@@ -22,7 +22,7 @@ export class VideoService extends APIRequest {
   }
 
   findOne(id: string, headers?: { [key: string]: string }) {
-    return this.get(`/user/performer-assets/videos/${id}`, headers);
+    return this.get(`/performer-assets/videos/${id}`, headers);
   }
 
   update(id: string, files: [{ fieldname: string; file: File }], payload: any, onProgress?: Function) {

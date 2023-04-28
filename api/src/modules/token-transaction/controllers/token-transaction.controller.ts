@@ -8,20 +8,26 @@ import {
   UseGuards,
   Post,
   Body,
-  Param
+  Param,
+  Get,
+  Query
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
-import { DataResponse } from 'src/kernel';
+import { DataResponse, PageableData } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
-import { PurchaseProductsPayload, SendTipsPayload } from '../payloads';
-import { TokenTransactionService } from '../services';
+import { PaymentTokenSearchPayload, PurchaseProductsPayload, SendTipsPayload } from '../payloads';
+import { TokenTransactionSearchService, TokenTransactionService } from '../services';
+import { IPaymentTokenResponse } from '../dtos';
 
 @Injectable()
 @Controller('wallet/charges')
 export class PaymentTokenController {
-  constructor(private readonly tokenTransactionService: TokenTransactionService) {}
+  constructor(
+    private readonly tokenTransactionService: TokenTransactionService,
+    private readonly tokenTransactionSearchService: TokenTransactionSearchService
+  ) {}
 
   @Post('/product/:productId')
   @HttpCode(HttpStatus.OK)
@@ -145,5 +151,21 @@ export class PaymentTokenController {
   ): Promise<DataResponse<any>> {
     const info = await this.tokenTransactionService.purchaseStream(streamId, user);
     return DataResponse.ok(info);
+  }
+
+  @Get('/search')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('user')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async userTranasctions(
+    @Query() req: PaymentTokenSearchPayload,
+    @CurrentUser() user: PerformerDto
+  ): Promise<DataResponse<PageableData<IPaymentTokenResponse>>> {
+    const data = await this.tokenTransactionSearchService.getUserTransactionsToken(
+      req,
+      user
+    );
+    return DataResponse.ok(data);
   }
 }

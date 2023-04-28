@@ -11,20 +11,19 @@ import {
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, PageableData } from 'src/kernel';
-import { Roles, CurrentUser } from 'src/modules/auth';
-import { PerformerDto } from 'src/modules/performer/dtos';
+import { Roles } from 'src/modules/auth';
 import { TokenTransactionSearchService } from '../services';
 import { PaymentTokenSearchPayload } from '../payloads/purchase-item.search.payload';
 import { IPaymentTokenResponse } from '../dtos';
 
 @Injectable()
-@Controller('wallet/charges')
-export class PaymentTokenSearchController {
+@Controller('admin/wallet/charges')
+export class AdminPaymentTokenController {
   constructor(
     private readonly tokenTransactionSearchService: TokenTransactionSearchService
   ) {}
 
-  @Get('/admin/search')
+  @Get('/search')
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
@@ -34,22 +33,6 @@ export class PaymentTokenSearchController {
   ): Promise<DataResponse<PageableData<IPaymentTokenResponse>>> {
     const data = await this.tokenTransactionSearchService.adminGetUserTransactionsToken(
       req
-    );
-    return DataResponse.ok(data);
-  }
-
-  @Get('/user/search')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async userTranasctions(
-    @Query() req: PaymentTokenSearchPayload,
-    @CurrentUser() user: PerformerDto
-  ): Promise<DataResponse<PageableData<IPaymentTokenResponse>>> {
-    const data = await this.tokenTransactionSearchService.getUserTransactionsToken(
-      req,
-      user
     );
     return DataResponse.ok(data);
   }

@@ -14,7 +14,7 @@ import { BannerSearchRequest } from '../payloads';
 import { BannerSearchService } from '../services';
 
 @Injectable()
-@Controller('banner')
+@Controller('site-promo')
 export class BannerController {
   constructor(private readonly bannerSearchService: BannerSearchService) {}
 

@@ -14,11 +14,11 @@ import { Roles } from 'src/modules/auth';
 import { StatisticService } from '../services/statistic.service';
 
 @Injectable()
-@Controller('statistics')
-export class StatisticController {
+@Controller('admin/statistics')
+export class AdminStatisticController {
   constructor(private readonly statisticService: StatisticService) {}
 
-  @Get('/admin')
+  @Get('/')
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)

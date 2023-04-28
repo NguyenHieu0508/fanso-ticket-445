@@ -6,8 +6,6 @@ import {
   UseGuards,
   Post,
   Body,
-  Delete,
-  Param,
   ValidationPipe,
   UsePipes
 } from '@nestjs/common';

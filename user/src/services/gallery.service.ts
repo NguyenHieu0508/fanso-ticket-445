@@ -10,7 +10,7 @@ class GalleryService extends APIRequest {
   }
 
   userSearch(param?: any) {
-    return this.get(this.buildUrl('/user/performer-assets/galleries/search', param));
+    return this.get(this.buildUrl('/performer-assets/galleries/search', param));
   }
 
   update(id: string, payload) {
@@ -22,7 +22,7 @@ class GalleryService extends APIRequest {
   }
 
   userViewDetails(id: string, headers?: any) {
-    return this.get(`/user/performer-assets/galleries/${id}/view`, headers);
+    return this.get(`/performer-assets/galleries/${id}/view`, headers);
   }
 
   delete(id: string) {

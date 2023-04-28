@@ -14,7 +14,7 @@ import {
   StripeService, CustomerCardService
 } from './services';
 import {
-  PaymentController, PaymentSearchController, CancelSubscriptionController, PaymentWebhookController,
+  PaymentController, AdminPaymentTransactionController, PaymentTransactionController, CancelSubscriptionController, PaymentWebhookController,
   StripeController, PaymentCardController
 } from './controllers';
 import { TransactionMailerListener, UpdateUserBalanceListener, SettingsUpdatedListener } from './listeners';
@@ -47,7 +47,10 @@ import { SocketModule } from '../socket/socket.module';
     CustomerCardService
   ],
   controllers: [
-    PaymentController, PaymentSearchController, StripeController,
+    PaymentController,
+    AdminPaymentTransactionController,
+    PaymentTransactionController,
+    StripeController,
     CancelSubscriptionController, PaymentWebhookController,
     PaymentCardController
   ],

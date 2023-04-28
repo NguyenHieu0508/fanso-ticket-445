@@ -3,8 +3,8 @@ import {
   StatisticService
 } from './services/statistic.service';
 import {
-  StatisticController
-} from './controllers/statistics.controller';
+  AdminStatisticController
+} from './controllers/admin-statistics.controller';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
 import { PerformerModule } from '../performer/performer.module';
@@ -28,7 +28,7 @@ import { OrderModule } from '../order/order.module';
     forwardRef(() => OrderModule)
   ],
   controllers: [
-    StatisticController
+    AdminStatisticController
   ],
   providers: [
     StatisticService

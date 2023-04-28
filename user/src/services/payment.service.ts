@@ -6,7 +6,7 @@ export class PaymentService extends APIRequest {
   }
 
   userSearch(payload) {
-    return this.get(this.buildUrl('/transactions/user/search', payload));
+    return this.get(this.buildUrl('/payment/transactions/search', payload));
   }
 
   addFunds(payload: any) {

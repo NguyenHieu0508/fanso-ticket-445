@@ -30,7 +30,6 @@ import { CurrentUser, Roles } from 'src/modules/auth/decorators';
 import {
   FileUploadInterceptor, FileUploaded, FileDto
 } from 'src/modules/file';
-import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
 import { CountryService } from 'src/modules/utils/services';
 import { UserDto } from 'src/modules/user/dtos';
