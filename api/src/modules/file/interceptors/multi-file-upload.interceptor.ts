@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import * as multer from 'multer';
-import { ConfigService } from 'nestjs-config';
+import { ConfigService } from '@nestjs/config';
 import { existsSync } from 'fs';
 import * as mkdirp from 'mkdirp';
 import { StringHelper } from 'src/kernel';

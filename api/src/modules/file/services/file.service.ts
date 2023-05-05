@@ -2,7 +2,7 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { Types } from 'mongoose';
-import { ConfigService } from 'nestjs-config';
+import { ConfigService } from '@nestjs/config';
 import {
   StringHelper, QueueEventService, QueueEvent, getConfig, EntityNotFoundException
 } from 'src/kernel';

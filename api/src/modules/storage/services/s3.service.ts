@@ -7,7 +7,7 @@ import * as multerS3 from 'multer-s3';
 import { StorageEngine } from 'multer';
 import { join } from 'path';
 import { Body, ObjectCannedACL, Delete } from 'aws-sdk/clients/s3';
-import { ConfigService } from 'nestjs-config';
+import { ConfigService } from '@nestjs/config';
 import {
   MulterS3Options,
   MultiUploadMulterS3Options,
