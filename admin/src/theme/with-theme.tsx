@@ -23,7 +23,9 @@ const withTheme = (node: React.ReactNode) => (
     <ConfigProvider
       theme={{
         token: {
-          borderRadius: 3
+          borderRadius: 3,
+          fontSize: 13,
+          fontSizeSM: 12
         }
       }}
     >

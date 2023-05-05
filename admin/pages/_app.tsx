@@ -1,6 +1,4 @@
 /* eslint-disable react/prop-types */
-// import '../style/index.less';
-
 import '../public/antd.min.css';
 import '../style/global.css';
 
