@@ -1,5 +1,8 @@
 /* eslint-disable react/prop-types */
-import '../style/index.less';
+// import '../style/index.less';
+
+import '../public/antd.min.css';
+import '../style/global.css';
 
 import BaseLayout from '@layouts/base-layout';
 import { redirectLogin } from '@lib/utils';
@@ -20,6 +23,7 @@ import nextCookie from 'next-cookies';
 import React from 'react';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
+import withTheme from 'src/theme/with-theme';
 
 async function auth(ctx: NextPageContext, store) {
   try {
@@ -66,7 +70,7 @@ function Application({
 }) {
   const { layout } = Component;
   const { store, props } = wrapper.useWrappedStore(rest);
-  return (
+  return withTheme(
     <Provider store={store}>
       <BaseLayout layout={layout}>
         <Head>

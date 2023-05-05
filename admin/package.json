@@ -6,14 +6,16 @@
     "dev": "next dev -p 8082",
     "build": "next build",
     "start": "next start -p 8082",
-    "lint": "eslint \"{pages,src,server}/**/*.ts\" --fix && eslint \"{pages,src,server}/**/*.tsx\" --fix"
+    "lint": "eslint \"{pages,src,server}/**/*.ts\" --fix && eslint \"{pages,src,server}/**/*.tsx\" --fix",
+    "predev": "ts-node --project ./tsconfig.node.json ./scripts/genAntdCss.tsx",
+    "prebuild": "cross-env NODE_ENV=production ts-node --project ./tsconfig.node.json ./scripts/genAntdCss.tsx"
   },
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^34.2.0",
     "@ckeditor/ckeditor5-react": "^5.0.2",
     "@reduxjs/toolkit": "^1.8.5",
-    "antd": "^4.23.6",
-    "antd-img-crop": "^4.2.4",
+    "antd": "^5.4.6",
+    "antd-img-crop": "^4.12.2",
     "dotenv": "^16.0.3",
     "draft-js": "^0.11.7",
     "draftjs-to-html": "^0.9.1",
@@ -45,6 +47,8 @@
     "xhr2": "^0.2.1"
   },
   "devDependencies": {
+    "@ant-design/cssinjs": "^1.9.1",
+    "@ant-design/static-style-extract": "^1.0.1",
     "@types/lodash": "^4.14.186",
     "@types/node": "^18.7.16",
     "@types/node-fetch": "^2.6.2",
@@ -52,6 +56,7 @@
     "@typescript-eslint/eslint-plugin": "^5.39.0",
     "@typescript-eslint/parser": "^5.39.0",
     "babel-plugin-import": "^1.13.5",
+    "cross-env": "^7.0.3",
     "eslint": "^8.24.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-prettier": "^8.5.0",

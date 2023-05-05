@@ -14,7 +14,10 @@ class CustomDocument extends Document<IProps> {
     const settings = resp.data;
     return {
       ...initialProps,
-      settings
+      settings,
+      styles: (
+        initialProps.styles
+      )
     };
   }
 
