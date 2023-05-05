@@ -173,7 +173,7 @@ export class StreamService {
         : null;
       // eslint-disable-next-line no-param-reassign
       stream.isSubscribed = !!subscription;
-      const conversation = conversations.find((c) => c.streamId.equals(stream._id));
+      const conversation = conversations.find((c) => `${c.streamId}` === `${stream._id}`);
       // eslint-disable-next-line no-param-reassign
       stream.conversationId = conversation && conversation._id;
     });
