@@ -1,4 +1,5 @@
-import '../style/index.less';
+import '../public/antd.min.css';
+import '../style/global.css';
 
 import BaseLayout from '@layouts/base-layout';
 import { redirectLogin } from '@lib/utils';
@@ -25,6 +26,7 @@ import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
+import withTheme from 'src/theme/with-theme';
 
 const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
@@ -121,11 +123,13 @@ function Application({
       </Head>
       {ga && <GoogleAnalytics trackPageViews gaMeasurementId={ga} />}
       <Socket>
-        <BaseLayout layout={layout} maintenance={false}>
+        {withTheme(
+          <BaseLayout layout={layout} maintenance={false}>
           <main className={myFont.className}>
             <Component {...props.pageProps} />
           </main>
         </BaseLayout>
+        )}
       </Socket>
     </Provider>
   );

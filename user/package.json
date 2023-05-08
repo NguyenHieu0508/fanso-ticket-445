@@ -6,7 +6,9 @@
     "dev": "next dev -p 8081",
     "build": "next build",
     "start": "next start -p 8081",
-    "lint": "eslint \"{pages,src,server}/**/*.ts\" --fix && eslint \"{pages,src,server}/**/*.tsx\" --fix"
+    "lint": "eslint \"{pages,src,server}/**/*.ts\" --fix && eslint \"{pages,src,server}/**/*.tsx\" --fix",
+    "predev": "ts-node --project ./tsconfig.node.json ./scripts/genAntdCss.tsx",
+    "prebuild": "cross-env NODE_ENV=production ts-node --project ./tsconfig.node.json ./scripts/genAntdCss.tsx"
   },
   "dependencies": {
     "@emoji-mart/react": "^1.1.1",
@@ -45,6 +47,7 @@
     "video.js": "^8.0.4"
   },
   "devDependencies": {
+    "@ant-design/static-style-extract": "^1.0.1",
     "@types/lodash": "^4.14.153",
     "@types/node": "^16.18.14",
     "@types/node-fetch": "^2.5.7",
@@ -54,6 +57,7 @@
     "@typescript-eslint/eslint-plugin": "^4.2.0",
     "@typescript-eslint/parser": "^4.2.0",
     "babel-plugin-import": "^1.13.0",
+    "cross-env": "^7.0.3",
     "eslint": "^7.9.0",
     "eslint-config-airbnb": "^18.2.0",
     "eslint-config-prettier": "^6.7.0",
