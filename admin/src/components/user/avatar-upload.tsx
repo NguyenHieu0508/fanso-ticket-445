@@ -2,7 +2,6 @@ import { PureComponent } from 'react';
 import { Upload, message } from 'antd';
 import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
-import style from './index.less';
 import getConfig from 'next/config';
 
 function getBase64(img, callback) {

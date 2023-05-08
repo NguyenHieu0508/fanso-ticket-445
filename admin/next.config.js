@@ -1,6 +1,4 @@
 /** @type {import('next').NextConfig} */
-const withPlugins = require('next-compose-plugins');
-const withLess = require('next-with-less');
 
 const nextConfig = {
   // react 18 about strict mode https://reactjs.org/blog/2022/03/29/react-v18.html#new-strict-mode-behaviors
@@ -37,13 +35,4 @@ const nextConfig = {
   }
 };
 
-module.exports = withPlugins([
-  withLess({
-    lessLoaderOptions: {
-      lessOptions: {
-        javascriptEnabled: true
-      }
-    }
-  }),
-  nextConfig
-]);
+module.exports = nextConfig;

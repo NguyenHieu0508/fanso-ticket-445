@@ -14,7 +14,7 @@ import {
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
 import Loader from '@components/common/base/loader';
-import style from './primary-layout.module.less';
+import style from './primary-layout.module.scss';
 
 interface DefaultProps extends IUIConfig {
   children: any;

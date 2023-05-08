@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/vars.module.scss' as var;
 
 .top-profile {
   background-size: cover;
@@ -27,19 +27,19 @@
         border: 0;
         border-radius: 3px;
         border: 0;
-        background: @secondary-color;
+        background: var.$colorSecondary;
         width: auto;
         height: auto;
         padding: 5px 15px;
-  
+
         .ant-upload {
-          color: @white;
+          color: '#fff';
         }
       }
     }
   }
 
-  @media screen and (max-width: @tablet-screen) {
+  @media screen and (max-width: var.$screenTablet) {
     height: 18vh;
   }
 }

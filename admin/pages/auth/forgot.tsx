@@ -7,8 +7,8 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { authService } from '@services/auth.service';
 import Router from 'next/router';
-import style from './auth.module.less';
 import getConfig from 'next/config';
+import style from './auth.module.scss';
 
 const FormItem = Form.Item;
 

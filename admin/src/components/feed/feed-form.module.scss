@@ -1,4 +1,16 @@
-@import '../../../style/vars.less';
+@use '../../../style/vars.module.scss' as var;
+
+.feed-form {
+  .feed-input {
+    &:focus {
+      background-color: var.$colorLightBlue;
+    }
+  }
+
+  .ant-input-number-input-wrap input {
+    height: 30px;
+  }
+}
 
 .f-upload-list {
   display: flex;
@@ -11,7 +23,7 @@
     overflow: hidden;
     padding: 5px;
     margin: 5px;
-    background-color: @light-blue;
+    background-color: var.$colorLightBlue;
     position: relative;
 
     .f-remove {
@@ -31,10 +43,10 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background: @white;
+        background: '#fff';
 
-        [class~='anticon'] {
-          color: @theme-color;
+        .anticon {
+          color: var.$colorText;
           font-size: 22px;
         }
       }
@@ -58,7 +70,7 @@
     align-self: center;
     justify-content: center;
     padding: 10px;
-    background-color: @light-grey;
+    background-color: var.$colorLightGrey;
     border-radius: 5px;
 
     &:hover {
@@ -67,7 +79,7 @@
 
     cursor: pointer;
 
-    [class~='ant-upload'] {
+    .ant-upload {
       height: 100%;
       width: 100%;
       display: flex;
@@ -76,4 +88,51 @@
       font-size: 16px;
     }
   }
+}
+
+.poll-form {
+  width: 100%;
+  max-width: 320px;
+  padding: 5px;
+  border-radius: 5px;
+  background-color: var.$colorLightBlue;
+  margin: 10px 0;
+  .poll-top {
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    span {
+      cursor: pointer;
+
+      &:hover {
+        color: var.$colorPrimary;
+      }
+    }
+
+    a {
+      color: '#fff';
+      padding: 1px 7px;
+      border-radius: 50%;
+      background-color: var.$colorPrimaryBg;
+    }
+  }
+
+  .poll-input {
+    margin-bottom: 10px;
+  }
+
+  .form-item-no-pad {
+    [class~='ant-col'] {
+      padding: 5px 0 !important;
+    }
+  }
+}
+
+.submit-btns {
+  justify-content: space-around;
+  margin: 10px auto;
+  width: 200px;
+  display: flex;
 }

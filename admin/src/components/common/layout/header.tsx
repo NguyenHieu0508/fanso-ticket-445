@@ -5,7 +5,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { connect } from 'react-redux';
 import Link from 'next/link';
 import { IUser } from 'src/interfaces';
-import style from './header.module.less';
+import style from './header.module.scss';
 
 interface IProps {
   collapsed?: boolean;

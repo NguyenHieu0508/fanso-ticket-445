@@ -5,7 +5,7 @@ import {
   Progress, Button, Upload, Tooltip, Image, Modal
 } from 'antd';
 import { VideoPlayer } from '@components/common';
-import style from './list-media.module.less';
+import style from './list-media.module.scss';
 
 interface IProps {
   remove: Function;

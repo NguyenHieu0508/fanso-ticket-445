@@ -1,16 +1,4 @@
-@import '../../../style/vars.less';
-
-.feed-form {
-  .feed-input {
-    &:focus {
-      background-color: @light-blue;
-    }
-  }
-
-  .ant-input-number-input-wrap input {
-    height: 30px;
-  }
-}
+@use '../../../style/vars.module.less' as var;
 
 .f-upload-list {
   display: flex;
@@ -23,7 +11,7 @@
     overflow: hidden;
     padding: 5px;
     margin: 5px;
-    background-color: @light-blue;
+    background-color: var.$colorLightBlue;
     position: relative;
 
     .f-remove {
@@ -43,10 +31,10 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background: @white;
+        background: '#fff';
 
-        .anticon {
-          color: @theme-color;
+        [class~='anticon'] {
+          color: var.$colorPrimary;
           font-size: 22px;
         }
       }
@@ -70,7 +58,7 @@
     align-self: center;
     justify-content: center;
     padding: 10px;
-    background-color: @light-grey;
+    background-color: var.$colorLightGrey;
     border-radius: 5px;
 
     &:hover {
@@ -79,7 +67,7 @@
 
     cursor: pointer;
 
-    .ant-upload {
+    [class~='ant-upload'] {
       height: 100%;
       width: 100%;
       display: flex;
@@ -88,51 +76,4 @@
       font-size: 16px;
     }
   }
-}
-
-.poll-form {
-  width: 100%;
-  max-width: 320px;
-  padding: 5px;
-  border-radius: 5px;
-  background-color: @light-blue;
-  margin: 10px 0;
-  .poll-top {
-    padding: 5px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    span {
-      cursor: pointer;
-
-      &:hover {
-        color: @primary-color;
-      }
-    }
-
-    a {
-      color: @white;
-      padding: 1px 7px;
-      border-radius: 50%;
-      background-color: @theme-color;
-    }
-  }
-
-  .poll-input {
-    margin-bottom: 10px;
-  }
-
-  .form-item-no-pad {
-    [class~='ant-col'] {
-      padding: 5px 0 !important;
-    }
-  }
-}
-
-.submit-btns {
-  justify-content: space-around;
-  margin: 10px auto;
-  width: 200px;
-  display: flex;
 }

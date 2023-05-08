@@ -19,9 +19,9 @@ import { formatDate } from '@lib/date';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import { FormInstance } from 'antd/lib/form';
 import { VideoPlayer } from '@components/common';
-import AddPollDurationForm from './add-poll-duration';
-import style from './feed-form.module.less';
 import getConfig from 'next/config';
+import AddPollDurationForm from './add-poll-duration';
+import style from './feed-form.module.scss';
 
 const { TextArea } = Input;
 const layout = {

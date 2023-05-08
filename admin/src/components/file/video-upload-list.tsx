@@ -1,7 +1,7 @@
 import { PureComponent } from 'react';
 import { FileAddOutlined, DeleteOutlined } from '@ant-design/icons';
 import { Progress } from 'antd';
-import style from './video-upload-list.module.less';
+import style from './video-upload-list.module.scss';
 
 interface IProps {
   remove: Function;

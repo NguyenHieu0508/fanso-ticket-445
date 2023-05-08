@@ -1,7 +1,7 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/vars.module.scss' as var;
 
 .sider {
-  box-shadow: fade(@primary-color, 10%) 0 0 28px 0;
+  box-shadow: fade(var.$colorPrimary, 10%) 0 0 28px 0;
   z-index: 10;
   :global {
     .ant-layout-sider-children {
@@ -39,10 +39,10 @@
       text-transform: uppercase;
       display: inline-block;
       font-weight: 700;
-      color: @primary-color;
+      color: var.$colorPrimary;
       white-space: nowrap;
       margin-bottom: 0;
-      .text-gradient();
+      @include var.textGradient();
 
       :local {
         animation: fadeRightIn 300ms ease-in-out;
@@ -53,7 +53,7 @@
 }
 
 .menuContainer {
-  height: ~'calc(100vh - 120px)';
+  height: 'calc(100vh - 120px)';
   overflow-x: hidden;
   flex: 1;
   padding: 0;
@@ -103,7 +103,7 @@
     white-space: nowrap;
     overflow: hidden;
     font-size: 12px;
-    color: @border-color-base;
+    // color: var.$color @border-color-base;
   }
 
   :global {

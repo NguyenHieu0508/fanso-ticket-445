@@ -4,7 +4,6 @@ import { reportService } from '@services/report.service';
 import { message } from 'antd';
 import Head from 'next/head';
 import React, { PureComponent } from 'react';
-import style from './index.less';
 
 export default class index extends PureComponent {
   state = {
@@ -14,7 +13,7 @@ export default class index extends PureComponent {
     offset: 0,
     reportList: [],
     totalReport: 0
-  }
+  };
 
   componentDidMount() {
     this.getData();

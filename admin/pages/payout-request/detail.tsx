@@ -12,8 +12,8 @@ import { payoutRequestService, utilsService } from 'src/services';
 import Router from 'next/router';
 import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
-import style from './detail.module.less';
 import getConfig from 'next/config';
+import style from './detail.module.scss';
 
 const { Content } = Layout;
 

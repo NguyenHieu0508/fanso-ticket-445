@@ -1,10 +1,10 @@
 import React from 'react';
 import { Layout, Switch } from 'antd';
 import Link from 'next/link';
+import getConfig from 'next/config';
 import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
-import style from './sider.module.less';
-import getConfig from 'next/config';
+import style from './sider.module.scss';
 
 interface ISiderProps {
   collapsed?: boolean;

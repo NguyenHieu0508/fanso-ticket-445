@@ -6,8 +6,8 @@ import { connect } from 'react-redux';
 import Head from 'next/head';
 import { login } from '@redux/auth/actions';
 import Link from 'next/link';
-import style from './auth.module.less';
 import getConfig from 'next/config';
+import style from './auth.module.scss';
 
 const FormItem = Form.Item;
 
@@ -101,7 +101,7 @@ class Login extends PureComponent<IProps> {
           </div>
         </div>
         <div className={style.footer}>
-        {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
+          {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
         </div>
       </Layout>
     );

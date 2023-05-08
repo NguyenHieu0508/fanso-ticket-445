@@ -1,4 +1,4 @@
-@import '../../style/vars';
+@use '../../style/vars.module.scss' as var;
 
 .form-body {
   min-height: calc(100vh - 72px);
@@ -42,8 +42,7 @@
     text-transform: uppercase;
     display: inline-block;
     font-weight: 700;
-    color: @primary-color;
-    .text-gradient();
+    color: var.$colorPrimary;
   }
 }
 

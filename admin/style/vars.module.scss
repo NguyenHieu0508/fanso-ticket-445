@@ -1,0 +1,67 @@
+$themeColor: '#1ea2f1';
+$colorPrimary: '#00aff0';
+$colorSecondary: '#ff0066';
+$colorPrimaryBg: '#E5FDD1';
+$colorText: 'rgba(0, 0, 0, 0.88)';
+$colorLink: '#00aff0';
+
+$colorHover: $colorPrimary;
+
+$colorLightBlue: #f3f7f8;
+$colorLightCard: #e8f0f2;
+$colorLightGrey: #eee;
+
+// @dark-half: #494949;
+// @purple: #d897eb;
+$shadow1: 4px 4px 20px 0 rgba(0, 0, 0, 0.01);
+$shadow2: 4px 4px 40px 0 rgba(0, 0, 0, 0.05);
+$transitionEaseIn: all 0.3s ease-out;
+$transitionEaseOut: all 0.3s ease-out;
+$easeIn: ease-in;
+
+$screenTablet: 768px;
+$screenMobile: 500px;
+
+@mixin textGradient() {
+  background-image: -webkit-gradient(
+    linear,
+    37.219838% 34.532506%,
+    36.425669% 93.178216%,
+    from(#29cdff),
+    to(#0a60ff),
+    color-stop(0.37, #148eff)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@mixin backgroundHover() {
+  transition: $transitionEaseIn;
+  &:hover {
+    background-color: $colorPrimary;
+  }
+}
+
+:export {
+  colorPrimary: $colorPrimary;
+  colorSecondary: $colorSecondary;
+  colorPrimaryBg: $colorPrimaryBg;
+  colorText: $colorText;
+  colorLink: $colorLink;
+
+  colorHover: $colorHover;
+
+  colorLightBlue: $colorLightBlue;
+  colorLightCard: $colorLightCard;
+  colorLightGrey: $colorLightGrey;
+
+  shadow1: $shadow1;
+  shadow2: $shadow2;
+
+  transitionEaseIn: $transitionEaseIn;
+  transitionEaseOut: $transitionEaseOut;
+  easeIn: $easeIn;
+
+  screenTablet: $screenTablet;
+  screenMobile: $screenMobile;
+}

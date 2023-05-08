@@ -1,6 +1,6 @@
 import React from 'react';
 import { Spin } from 'antd';
-import style from './loader.module.less';
+import style from './loader.module.scss';
 
 function Loader() {
   return (

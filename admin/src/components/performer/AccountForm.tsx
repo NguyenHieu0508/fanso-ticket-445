@@ -33,7 +33,7 @@ import Router from 'next/router';
 import moment from 'moment';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
-import style from './AccountForm.module.less';
+import style from './AccountForm.module.scss';
 
 const layout = {
   labelCol: { span: 24 },
