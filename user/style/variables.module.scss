@@ -1,0 +1,57 @@
+$themeColor: #1ea2f1;
+$colorPrimary: #00aff0;
+$colorSecondary: #ff0066;
+$colorOrange: #ffa75c;
+$colorLight: #ccf1ff;
+$colorConversationBg: #f5f5f5;
+$colorInfo: #1ea2f1;
+$colorSuccess: #4ec52a;
+$colorProcessing: #00a2ae;
+$colorError: #f04134;
+$colorHighlight: #f04134;
+
+
+$colorWhite: #fff;
+$colorBlack: #333;
+
+$colorDarkGrey: #666;
+$colorGrey: #8a96a3;
+$colorGray: #888;
+$colorLightGrey: #eee;
+$colorLightBlue: #f7f7f7;
+
+$colorAliceblue: #f0f8ff;
+$colorBorderSelect: #ced4da;
+
+$colorBorderSplit: #dee2e6;
+
+$colorHover: $colorPrimary;
+
+$shadow1: 4px 4px 20px 0 rgba(0, 0, 0, 0.01);
+$shadow2: 4px 4px 40px 0 rgba(0, 0, 0, 0.05);
+$transitionEaseIn: all 0.3s ease-out;
+$transitionEaseOut: all 0.3s ease-out;
+$easeIn: ease-in;
+
+$screenTablet: 768px;
+$screenMobile: 500px;
+
+@mixin textGradient() {
+  background-image: -webkit-gradient(
+    linear,
+    37.219838% 34.532506%,
+    36.425669% 93.178216%,
+    from(#29cdff),
+    to(#0a60ff),
+    color-stop(0.37, #148eff)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@mixin backgroundHover() {
+  transition: $transitionEaseIn;
+  &:hover {
+    background-color: $colorPrimary;
+  }
+}

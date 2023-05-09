@@ -11,7 +11,7 @@ import {
 import { Event } from 'src/socket';
 
 import { useEffect, useState } from 'react';
-import style from './middle-menu.module.less';
+import style from './middle-menu.module.scss';
 
 const mapState = (state: any) => ({
   currentUser: state.user.current

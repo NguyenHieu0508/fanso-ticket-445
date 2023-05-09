@@ -6,7 +6,7 @@ import { connect, ConnectedProps } from 'react-redux';
 import { Event } from 'src/socket';
 
 import dynamic from 'next/dynamic';
-import style from './header.module.less';
+import style from './header.module.scss';
 
 const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'), { ssr: false });
 const MiddleMenu = dynamic(() => import('./middle-menu'), { ssr: false });

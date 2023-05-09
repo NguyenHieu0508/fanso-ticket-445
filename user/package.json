@@ -43,6 +43,7 @@
     "redux-actions": "^3.0.0",
     "redux-saga": "^1.2.1",
     "reselect": "^4.1.6",
+    "sass": "^1.62.1",
     "socket.io-client": "^4.6.1",
     "video.js": "^8.0.4"
   },

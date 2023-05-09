@@ -1,17 +1,10 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .menu-profile {
   cursor: pointer;
 }
 
 .profile-drawer {
-  .sub-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 10px 0;
-    font-size: 10px;
-  }
 
   :global .ant-drawer-body {
     padding: 10px 15px 60px;
@@ -27,14 +20,14 @@
 
         &.active,
         &:hover {
-          background-color: @theme-color;
-          color: @white;
+          background-color: var.$themeColor;
+          color: var.$colorWhite;
           border-radius: 5px;
         }
 
         .anticon {
           font-size: 18px;
-          color: @dark-grey;
+          color: var.$colorDarkGrey;
         }
       }
 
@@ -45,7 +38,7 @@
   }
 
   a {
-    color: @dark-grey;
+    color: var.$colorDarkGrey;
 
     &.user-balance {
       display: inline-flex;
@@ -58,25 +51,31 @@
       }
 
       :global .anticon-plus-circle {
-        color: @primary-color;
+        color: var.$colorPrimary;
+        margin: 0 5px;
+        font-size: 18px;
+
 
         svg {
           height: unset
         }
       }
     }
+  }
 
-    :global .anticon {
-      font-size: 18px;
-      margin: 0 5px;
-    }
+  :global .ant-drawer-close {
+    z-index: 1;
+    padding: 10px;
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 }
 
 .profile-user {
   display: flex;
 
-  :global .avatar {
+  [class~="avatar"] {
     width: 40px;
     height: 40px;
     margin-right: 5px;
@@ -92,9 +91,21 @@
     font-size: 13px;
 
     .sub-name {
-      color: @grey-color;
+      color: var.$colorGrey;
       font-size: 11px;
       text-transform: none;
     }
+  }
+}
+
+.sub-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 12px;
+
+  :global .anticon-heart {
+    margin: 0 5px;
   }
 }

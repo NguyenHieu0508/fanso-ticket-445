@@ -27,7 +27,7 @@ import {
 } from 'src/services';
 import { SocketContext } from 'src/socket';
 
-import style from './user-menu-drawer.module.less';
+import style from './user-menu-drawer.module.scss';
 import GoLiveLink from './go-live-link';
 
 type IProps = {

@@ -1,4 +1,4 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .nav-bar {
   padding: 2px 5px;
@@ -22,7 +22,7 @@
     font-weight: 600;
 
     [class~='ant-badge-count'] {
-      background: @theme-color;
+      background: var.$themeColor;
       font-size: 11px;
       box-shadow: none;
       padding: 0 5px;
@@ -30,7 +30,7 @@
       min-width: 20px;
       height: 20px;
 
-      @media (max-width: @mobile-screen) {
+      @media (max-width: var.$screenMobile) {
         span {
           font-size: 11px;
         }
@@ -39,18 +39,18 @@
 
     &:hover {
       .ant-badge-count {
-        background: @primary-color;
+        background: var.$colorHover;
       }
 
       a {
-        color: @primary-color;
+        color: var.$colorHover;
       }
 
-      border-color: @primary-color;
+      border-color: var.$colorHover;
     }
 
     a {
-      color: @grey-color;
+      color: var.$colorGrey;
       font-weight: 600;
     }
 
@@ -68,12 +68,12 @@
     }
 
     .ant-menu.ant-menu-light {
-      background-color: @primary-color;
+      background-color: var.$colorPrimary;
     }
 
     .username {
       margin-right: 8px;
-      color: @white;
+      color: var.$colorWhite;
     }
 
     &.logo-nav {
@@ -95,7 +95,7 @@
   }
 
   .active {
-    color: @primary-color;
+    color: var.$colorPrimary;
     border-bottom: 2px solid;
   }
 }
