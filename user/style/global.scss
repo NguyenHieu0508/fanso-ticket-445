@@ -1,42 +1,42 @@
-@import './vars.less';
+@use './variables.module.scss' as var;
 
 .theme-color {
-  color: @theme-color  !important
+  color: var.$themeColor  !important
 }
 
 .error-color {
-  color: @highlight-color  !important
+  color: var.$colorHighlight  !important
 }
 
 .primary-color {
-  color: @primary-color  !important
+  color: var.$colorPrimary  !important
 }
 
 .secondary-color {
-  color: @secondary-color  !important
+  color: var.$colorSecondary  !important
 }
 
 .success-color {
-  color: @success-color  !important
+  color: var.$colorSuccess  !important
 }
 
 .white-color {
-  color: @white  !important
+  color: var.$colorWhite  !important
 }
 
 .black-color {
-  color: @black  !important
+  color: var.$colorBlack  !important
 }
 
 .ant-layout {
-  background-color: @white;
+  background-color: var.$colorWhite;
 }
 
 .ant-layout-content {
   min-height: 100vh;
   padding: 42px 0 0;
 
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     padding: 45px 0 0;
   }
 }
@@ -61,7 +61,7 @@
 }
 
 .ant-form-item-explain {
-  color: @dark-grey;
+  color: var.$colorDarkGrey;
   text-align: center;
   font-size: 10px;
 }
@@ -75,7 +75,7 @@
 .page-container {
   .page-content {
     padding: 5px 0;
-    color: @dark-grey;
+    color: var.$colorDarkGrey;
 
     ul li {
       list-style: auto;
@@ -104,16 +104,16 @@
 }
 
 .ant-menu {
-  background-color: @primary-color;
-  color: @white;
+  background-color: var.$colorPrimary;
+  color: var.$colorWhite;
 }
 
 .ant-menu-submenu-popup>.ant-menu {
-  background-color: @primary-color;
-  color: @white;
+  background-color: var.$colorPrimary;
+  color: var.$colorWhite;
 
   a {
-    color: @white;
+    color: var.$colorWhite;
   }
 }
 
@@ -132,7 +132,7 @@
   align-items: center;
   font-size: 20px;
   font-weight: 600;
-  color: @grey-color;
+  color: var.$colorGrey;
   margin: 20px 0 10px;
 
   span {
@@ -159,7 +159,7 @@
     font-size: 15px;
   }
 
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     margin: 10px 0;
     font-size: 16px;
   }
@@ -187,7 +187,7 @@
   overflow: auto;
 
   table {
-    border: 1px solid @border-color-split;
+    border: 1px solid var.$colorBorderSplit;
     border-radius: 0;
   }
 }
@@ -195,7 +195,7 @@
 .ant-table-tbody>tr>td,
 .ant-table-thead>tr>th {
   padding: 10px 5px;
-  border: 1px solid @border-color-split;
+  border: 1px solid var.$colorBorderSplit;
 }
 
 .ant-table-container table>thead>tr:first-child th:first-child {
@@ -215,7 +215,7 @@
 .ant-table-tbody>tr>td,
 .ant-table tfoot>tr>th,
 .ant-table tfoot>tr>td {
-  background-color: @light-blue;
+  background-color: var.$colorLightBlue;
 }
 
 .ant-table-thead>tr>th {
@@ -280,17 +280,17 @@
     font-size: 25px;
 
     &.anticon-issues-close {
-      color: @highlight-color
+      color: var.$colorHighlight
     }
 
     &.anticon-check-circle {
-      color: @success-color
+      color: var.$colorSuccess
     }
   }
 }
 
 .ant-upload-select.ant-upload-select-picture-card {
-  border: 2px solid @light-color;
+  border: 2px solid var.$colorLight;
   border-radius: 50%;
   background-image: url('/no-image.jpg');
   background-repeat: no-repeat;
@@ -310,8 +310,8 @@
   .anticon {
     font-size: 18px;
     padding: 8px;
-    background-color: @theme-color;
-    color: @white;
+    background-color: var.$themeColor;
+    color: var.$colorWhite;
     border-radius: 50%;
     position: absolute;
     bottom: 15px;
@@ -327,7 +327,7 @@
     }
 
     &.anticon-file-done {
-      background-color: @success-color;
+      background-color: var.$colorSuccess;
     }
   }
 }
@@ -335,12 +335,12 @@
 .ant-tabs-tab {
   font-weight: 600;
   font-size: 16px;
-  color: @black;
+  color: var.$colorBlack;
   padding: 5px 15px;
 }
 
 .ant-tabs-tab-active {
-  color: @primary-color;
+  color: var.$colorPrimary;
 }
 
 .filter-block {
@@ -369,18 +369,18 @@
 
   input {
     height: 40px;
-    background-color: @white;
-    border: 1px solid @border-select;
+    background-color: var.$colorWhite;
+    border: 1px solid var.$colorBorderSelect;
     border-radius: 3px;
   }
 
   .ant-select-selector {
     font-weight: 400;
     line-height: 1.5;
-    color: @black;
-    background-color: @white;
+    color: var.$colorBlack;
+    background-color: var.$colorWhite;
     background-clip: padding-box;
-    border: 1px solid @border-select;
+    border: 1px solid var.$colorBorderSelect;
     border-radius: .25rem;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
     padding: 5px 11px;
@@ -395,7 +395,7 @@
     height: 40px;
   }
 
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     &.custom {
       flex-wrap: wrap;
 
@@ -417,8 +417,8 @@
 }
 
 .ant-btn.primary {
-  background-image: linear-gradient(0deg, @theme-color, @primary-color);
-  color: @white;
+  background-image: linear-gradient(0deg, var.$themeColor, var.$colorPrimary);
+  color: var.$colorWhite;
   -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   padding: 0.7em 2em;
@@ -430,8 +430,8 @@
 }
 
 .ant-btn.success {
-  background-color: @success-color;
-  color: @white;
+  background-color: var.$colorSuccess;
+  color: var.$colorWhite;
   -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   padding: 0.7em 2em;
@@ -443,8 +443,8 @@
 }
 
 .ant-btn.error {
-  background-color: @error-color;
-  color: @white;
+  background-color: var.$colorError;
+  color: var.$colorWhite;
   -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   padding: 0.7em 2em;
@@ -456,7 +456,7 @@
 }
 
 .ant-btn.secondary {
-  background: @secondary-color;
+  background: var.$colorSecondary;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
   padding: 0.7em 2em;
   font-size: 0.9em;
@@ -464,40 +464,40 @@
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
-  color: @white;
+  color: var.$colorWhite;
 
   &.active {
-    background: @success-color
+    background: var.$colorSuccess
   }
 }
 
 .ant-btn.secondary-custom {
   border: none;
-  color: @white;
+  color: var.$colorWhite;
   padding: 0px 8px;
   min-height: 30px;
   height: auto;
-  background-color: @secondary-color;
+  background-color: var.$colorSecondary;
   margin-right: 5px;
 }
 
 .ant-btn.info {
   border: none;
-  color: @white;
+  color: var.$colorWhite;
   padding: 0px 8px;
   min-height: 30px;
   height: auto;
-  background-color: @info-color;
+  background-color: var.$colorInfo;
   margin-right: 5px;
 }
 
 .ant-btn.danger {
   border: none;
-  color: @white;
+  color: var.$colorWhite;
   padding: 0px 8px;
   min-height: 30px;
   height: auto;
-  background-color: @highlight-color;
+  background-color: var.$colorHighlight;
   margin-right: 5px;
 }
 
@@ -566,7 +566,7 @@
 }
 
 .ant-carousel .slick-slide h3 {
-  color: @white;
+  color: var.$colorWhite;
 }
 
 .editor {
@@ -581,7 +581,7 @@
     margin-top: 5px;
     border-radius: 3px;
     padding: 5px;
-    border: solid 1px @light-grey;
+    border: solid 1px var.$colorLightGrey;
     min-height: 100px;
   }
 }
@@ -605,8 +605,8 @@
   padding: 15px;
   border-radius: 5px;
   text-align: center;
-  color: @white;
-  background-color: @highlight-color;
+  color: var.$colorWhite;
+  background-color: var.$colorHighlight;
   margin-bottom: 10px;
 
   p {
@@ -621,13 +621,13 @@
   .ant-upload-select.ant-upload-select-picture-card {
     border-radius: 3px;
     border: 0;
-    background: @secondary-color;
+    background: var.$colorSecondary;
     width: auto;
     height: auto;
     padding: 5px 15px;
 
     .ant-upload {
-      color: @white;
+      color: var.$colorWhite;
     }
   }
 }
@@ -667,7 +667,7 @@
   justify-content: space-between;
   font-size: 20px;
   font-weight: 600;
-  color: @grey-color;
+  color: var.$colorGrey;
   margin-top: 1.5rem;
   margin-bottom: 10px;
 }
@@ -690,13 +690,13 @@
     width: 15%;
 
     button {
-      border: 1px solid @light-grey  !important;
+      border: 1px solid var.$colorLightGrey  !important;
       height: 40px;
       width: 100px;
     }
   }
 
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     flex-direction: column-reverse;
 
     .sort-model {
@@ -717,7 +717,7 @@
 }
 
 .ant-image-preview-mask {
-  background-color: @white;
+  background-color: var.$colorWhite;
 }
 
 .ant-image-preview-operations {
@@ -735,14 +735,14 @@
   .ant-col {
     padding: 10px 12px;
 
-    @media screen and (max-width: @tablet-screen) {
+    @media screen and (max-width: var.$screenTablet) {
       padding: 5px
     }
   }
 }
 
 .vid-split {
-  background-color: @light-blue;
+  background-color: var.$colorLightBlue;
   padding: 20px 5px;
 }
 
@@ -755,7 +755,7 @@
   .o-w-ner {
     display: flex;
     cursor: pointer;
-    color: @primary-color;
+    color: var.$colorPrimary;
 
     .owner-name {
       display: inline-flex;
@@ -764,27 +764,27 @@
       .anticon {
         font-size: 14px;
         margin-left: 2px;
-        color: @theme-color;
+        color: var.$themeColor;
       }
     }
 
     &:hover {
       opacity: 0.9;
-      color: @primary-color;
+      color: var.$colorPrimary;
     }
 
     .ant-avatar {
       width: 50px;
       height: 50px;
-      border: 1px solid @primary-color;
+      border: 1px solid var.$colorPrimary;
       margin-right: 5px;
     }
   }
 
   .act-btns {
     .react-btn {
-      color: @dark-grey;
-      background: @white;
+      color: var.$colorDarkGrey;
+      background: var.$colorWhite;
       border: none;
       margin-left: 5px;
       border-radius: 3px;
@@ -793,8 +793,8 @@
       cursor: pointer;
 
       &.active {
-        color: @white;
-        background: @primary-color;
+        color: var.$colorWhite;
+        background: var.$colorPrimary;
       }
     }
   }
@@ -809,7 +809,7 @@
 
   .anticon {
     font-size: 22px;
-    color: @primary-color;
+    color: var.$colorPrimary;
   }
 }
 
@@ -891,7 +891,7 @@
     .ant-avatar {
       width: 120px;
       height: 120px;
-      border: 2px solid @primary-color;
+      border: 2px solid var.$colorPrimary;
     }
 
     .p-name {
@@ -901,7 +901,7 @@
     }
 
     .p-username {
-      color: @primary-color;
+      color: var.$colorPrimary;
       margin-bottom: 20px;
     }
 
@@ -919,7 +919,7 @@
       margin: 0;
 
       .username {
-        color: @primary-color;
+        color: var.$colorPrimary;
       }
     }
 
@@ -928,7 +928,7 @@
       font-weight: 600;
 
       .price {
-        color: @primary-color;
+        color: var.$colorPrimary;
         font-size: 20px;
       }
     }
@@ -943,7 +943,7 @@
 
         .anticon {
           font-size: 18px;
-          color: @primary-color;
+          color: var.$colorPrimary;
           margin-right: 10px;
         }
       }
@@ -989,7 +989,7 @@
     }
   }
 
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     flex-direction: column;
 
     .left-col,

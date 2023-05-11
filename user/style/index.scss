@@ -1,23 +1,23 @@
-@import './vars.less';
-@import './global.less';
+@use './variables.module.scss' as var;
+@import './global.scss';
 
 html {
   scroll-behavior: smooth;
 }
 
-&::-webkit-scrollbar-thumb {
-  background-color: @light-grey;
+::-webkit-scrollbar-thumb {
+  background-color: var.$colorGrey;
 }
 
-&::-webkit-scrollbar {
+::-webkit-scrollbar {
   width: 4px;
   height: 2px;
 }
 
 body {
   margin: 0;
-  background-color: @white;
-  color: @black;
+  background-color: var.$colorWhite;
+  color: var.$colorBlack;
   font-size: 14px;
   line-height: 23px;
 }
@@ -34,13 +34,14 @@ li {
 
 a {
   text-decoration: none;
+  transition: 0.3s;
   &:hover {
     opacity: 0.8;
   }
 }
 
 
-@media screen and (max-width: @mobile-screen) {
+@media screen and (max-width: var.$screenMobile) {
   textarea:focus,
   input:focus {
     font-size: 16px !important;

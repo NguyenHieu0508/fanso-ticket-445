@@ -1,5 +1,6 @@
-import '../public/antd.min.css';
-import '../style/global.css';
+// import '../public/antd.min.css';
+// import '../style/global.css';
+import '../style/index.scss';
 
 import BaseLayout from '@layouts/base-layout';
 import { redirectLogin } from '@lib/utils';
