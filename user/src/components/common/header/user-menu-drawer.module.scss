@@ -23,6 +23,10 @@
           background-color: var.$themeColor;
           color: var.$colorWhite;
           border-radius: 5px;
+
+          > .anticon {
+            color: var.$colorWhite;
+          }
         }
 
         .anticon {
