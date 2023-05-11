@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { IVideo } from 'src/interfaces';
 
-import style from './video-card.module.less';
+import style from './video-card.module.scss';
 
 interface IProps {
   video: IVideo;

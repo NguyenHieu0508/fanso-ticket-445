@@ -2,7 +2,7 @@ import { Tooltip } from 'antd';
 import Link from 'next/link';
 import { IProduct } from 'src/interfaces';
 
-import style from './product-card.module.less';
+import style from './product-card.module.scss';
 
 interface IProps {
   product: IProduct;

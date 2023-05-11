@@ -27,7 +27,7 @@ import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { IPerformer, IVideo } from 'src/interfaces/index';
 
-import style from './form-upload.module.less';
+import style from './form-upload.module.scss';
 
 interface IProps {
   user: IPerformer;

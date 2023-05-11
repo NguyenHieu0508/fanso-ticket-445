@@ -1,6 +1,6 @@
 import { IFeed } from '@interfaces/feed';
 
-import style from './feed-polls.module.less';
+import style from './feed-polls.module.scss';
 import { shortenLargeNumber } from '@lib/number';
 import ReactMomentCountDown from 'react-moment-countdown';
 import moment from 'moment';

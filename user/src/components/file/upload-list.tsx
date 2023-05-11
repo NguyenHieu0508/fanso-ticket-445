@@ -5,7 +5,7 @@ import {
 } from '@ant-design/icons';
 import { Progress } from 'antd';
 
-import style from './upload-list.module.less';
+import style from './upload-list.module.scss';
 
 interface IProps {
   remove: Function;

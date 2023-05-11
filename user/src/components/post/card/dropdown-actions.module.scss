@@ -1,0 +1,6 @@
+@use '../../../../style/variables.module.scss' as var;
+
+.dropdown-options {
+  font-size: 14px;
+  color: var.$colorGray;
+}

@@ -5,7 +5,7 @@ import {
 import { useState } from 'react';
 import { ReportForm } from './report-form';
 
-import style from './report-btn.module.less';
+import style from './report-btn.module.scss';
 import { IPerformer } from '@interfaces/performer';
 
 type IProps = {

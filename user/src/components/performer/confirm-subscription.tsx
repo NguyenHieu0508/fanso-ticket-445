@@ -1,4 +1,4 @@
-import './performer.module.less';
+import style from './performer.module.scss';
 
 import {
   CheckSquareOutlined

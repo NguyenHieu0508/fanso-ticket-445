@@ -5,7 +5,7 @@ import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
-import style from './scroll-list.module.less';
+import style from './scroll-list.module.scss';
 import FeedCard from './card/feed-card';
 import { FeedGridCard } from './card/grid-card';
 

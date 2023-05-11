@@ -21,7 +21,7 @@ import {
   IBanner, ISettings, IStream, IUser
 } from 'src/interfaces';
 
-import style from './home.module.less';
+import style from './home.module.scss';
 
 const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'), { ssr: false });
 

@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic';
 import { Router } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import { connect } from 'react-redux';
-import style from './primary-layout.module.less';
+import style from './primary-layout.module.scss';
 
 const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
 const Footer = dynamic(() => import('@components/common/layout/footer'), { ssr: false });

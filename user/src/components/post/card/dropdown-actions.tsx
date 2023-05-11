@@ -6,7 +6,7 @@ import { Divider, Dropdown, Menu, MenuProps, message } from 'antd';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 
-import style from './dropdown-actions.module.less';
+import style from './dropdown-actions.module.scss';
 import { feedService } from '@services/feed.service';
 import { showError } from '@lib/utils';
 

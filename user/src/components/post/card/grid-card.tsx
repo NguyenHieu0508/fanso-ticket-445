@@ -7,7 +7,7 @@ import { Button } from 'antd';
 import Link from 'next/link';
 import { IFeed } from 'src/interfaces';
 
-import style from './grid-card.module.less';
+import style from './grid-card.module.scss';
 import { useSelector } from 'react-redux';
 
 interface IProps {

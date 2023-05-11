@@ -1,0 +1,6 @@
+@use '../../../style/variables.module.scss' as var;
+
+.cmt-list {
+  background-color: var.$colorLightBlue;
+  border-radius: 5px;
+}

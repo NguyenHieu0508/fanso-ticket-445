@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
 import ConfirmSubscription from '../confirm-subscription';
-import style from './subscribe-buttons.module.less';
+import style from './subscribe-buttons.module.scss';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn,

@@ -2,7 +2,7 @@ import {
   CommentOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
-import style from './comment-button.module.less'
+import style from './comment-button.module.scss'
 
 type IProps = {
   onClick?: Function;

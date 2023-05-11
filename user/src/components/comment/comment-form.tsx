@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { ICreateComment } from 'src/interfaces/comment';
 
-import style from './comment-form.module.less';
+import style from './comment-form.module.scss';
 import { useSelector } from 'react-redux';
 import { showError } from '@lib/utils';
 import { commentService } from '@services/comment.service';

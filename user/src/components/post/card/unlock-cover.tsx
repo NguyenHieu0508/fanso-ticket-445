@@ -3,7 +3,7 @@ import {
   LockOutlined, UnlockOutlined,
   VideoCameraOutlined
 } from '@ant-design/icons';
-import style from './feed-card.module.less';
+import style from './feed-card.module.scss';
 import { IFeed } from '@interfaces/feed';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';

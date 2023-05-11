@@ -1,0 +1,22 @@
+@use '../../../../style/variables.module.scss' as var;
+
+.stats-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 5px 15px;
+
+  .tab-stat {
+    color: var.$colorWhite;
+    display: flex;
+
+    .tab-item {
+      padding: 3px 7px;
+
+      &:first-child {
+        padding-left: 0;
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import moment from 'moment';
 import { useRef, useState } from 'react';
 import { IComment, IUser } from 'src/interfaces/index';
 
-import style from './comment-item.module.less';
+import style from './comment-item.module.scss';
 import { useSelector } from 'react-redux';
 import ListComments from './list-comments';
 import LikeButton from '@components/reaction/like-button';

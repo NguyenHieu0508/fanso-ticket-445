@@ -5,7 +5,7 @@ import {
 import Link from 'next/link';
 import { connect, ConnectedProps } from 'react-redux';
 
-import style from './login-form.module.less';
+import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({
   loginAuth: { ...state.auth.loginAuth },

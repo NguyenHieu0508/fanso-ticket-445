@@ -7,7 +7,7 @@ import { IFeed } from '@interfaces/feed';
 import { Avatar, message } from 'antd';
 import FeedSlider from '../post-slider';
 
-import style from './feed-card.module.less';
+import style from './feed-card.module.scss';
 import Link from 'next/link';
 import { formatDate } from '@lib/date';
 import DropdownActions from './dropdown-actions';

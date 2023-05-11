@@ -8,7 +8,7 @@ import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 import { followService } from 'src/services';
 
-import style from './grid-card.module.less';
+import style from './grid-card.module.scss';
 import useCountries from 'src/hooks/use-countries';
 
 interface IProps {

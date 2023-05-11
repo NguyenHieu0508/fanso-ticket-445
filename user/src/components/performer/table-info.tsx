@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 import useCountries from 'src/hooks/use-countries';
-import style from './table-info.module.less';
+import style from './table-info.module.scss';
 
 type IProps = {
   performer: IPerformer;

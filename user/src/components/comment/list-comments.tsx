@@ -2,7 +2,7 @@ import { Spin, message } from 'antd';
 import { IComment, IUser } from 'src/interfaces/index';
 
 import CommentItem from './comment-item';
-import style from './list-comments.module.less';
+import style from './list-comments.module.scss';
 import { commentService } from '@services/comment.service';
 import { showError } from '@lib/utils';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';

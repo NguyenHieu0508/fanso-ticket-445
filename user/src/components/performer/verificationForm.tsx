@@ -6,7 +6,7 @@ import {
 import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
-import style from './verificationForm.module.less';
+import style from './verificationForm.module.scss';
 
 const layout = {
   labelCol: { span: 24 },

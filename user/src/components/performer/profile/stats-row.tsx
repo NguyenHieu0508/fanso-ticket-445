@@ -5,7 +5,7 @@ import {
 import { IPerformer } from '@interfaces/performer';
 import { shortenLargeNumber } from '@lib/number';
 
-import style from './stats-row.module.less';
+import style from './stats-row.module.scss';
 
 type Props = {
   performer: IPerformer;

@@ -1,0 +1,25 @@
+@use '../../../style/variables.module.scss' as var;
+
+.cmt-like {
+  color: var.$colorDarkGrey;
+
+  &.active {
+    color: var.$colorPrimary;
+  }
+}
+
+.action-ico {
+  cursor: pointer;
+  padding: 5px 10px;
+  background-color: unset;
+  border: unset;
+
+  [class~='anticon'] {
+    font-size: 20px;
+  }
+
+  &:hover,
+  &.active {
+    color: var.$themeColor
+  }
+}

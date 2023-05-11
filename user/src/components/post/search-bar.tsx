@@ -8,7 +8,7 @@ import { DatePicker, Input } from 'antd';
 import { debounce } from 'lodash';
 import { PureComponent } from 'react';
 
-import style from './search-bar.module.less';
+import style from './search-bar.module.scss';
 
 const { RangePicker } = DatePicker;
 

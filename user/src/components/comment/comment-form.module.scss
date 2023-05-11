@@ -1,0 +1,74 @@
+@use '../../../style/variables.module.scss' as var;
+
+.comment-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+
+  :global .cmt-area {
+    padding: 0 5px 0 5px;
+    width: 100%;
+    position: relative;
+
+    .ant-form-item {
+      margin: 0;
+
+      .ant-form-item-control {
+        padding: 0;
+      }
+    }
+
+    .ant-input-textarea {
+      &::after {
+        font-size: 9px;
+      }
+
+      .ant-input {
+        background: var.$colorGrey;
+        padding: 5px 15px;
+        padding-right: 30px;
+        border: none;
+        height: 50px;
+        min-height: unset;
+      }
+    }
+
+    @media screen and (max-width: var.$screenMobile) {
+      padding: 0 5px 0 0;
+    }
+
+    .ant-form-item-control-input-content {
+      .ant-input {
+        background-color: #eee;
+        padding: 5px 15px;
+        padding-right: 15px;
+        padding-right: 30px;
+        border: none;
+        height: 50px;
+        min-height: unset;
+        color: #333;
+      }
+    }
+  }
+
+  .submit-btn {
+    background-image: linear-gradient(0deg, var.$themeColor, var.$colorPrimary);
+    color: var.$colorWhite;
+    box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
+    padding: 0.7em 2em;
+    font-size: 0.9em;
+    font-weight: 600;
+    border-radius: 0.5em;
+    height: 52px;
+
+    &:hover {
+      color: #fff;
+    }
+
+    [class~='anticon-send'] {
+      font-size: 18px;
+      transform: rotate(-45deg);
+    }
+  }
+}

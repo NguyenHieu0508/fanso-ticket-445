@@ -1,0 +1,78 @@
+@use '../../../style/variables.module.scss' as var;
+
+.prd-card {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  position: relative;
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+  height: 250px;
+  margin-bottom: 40px;
+
+  .prd-info {
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    text-transform: capitalize;
+    color: var.$colorWhite;
+    background-color: var.$colorPrimary;
+    padding: 5px 10px;
+    text-align: center;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .label-wrapper {
+    position: absolute;
+    right: auto;
+    left: 0px;
+    top: 10px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+
+    .label-wrapper-price {
+      color: var.$colorWhite;
+      background-color: var.$colorSecondary;
+      padding: 3px 15px;
+      clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
+      font-size: 11px;
+      font-weight: 600;
+      margin: 5px 0;
+    }
+
+    .label-wrapper-digital {
+      color: var.$colorWhite;
+      background-color: var.$colorPrimary;
+      padding: 3px 15px;
+      clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
+      font-size: 11px;
+      font-weight: 600;
+      margin: 5px 0;
+    }
+  }
+
+
+  &:hover {
+    opacity: 0.9;
+    .prd-info {
+      background-color: var.$colorSecondary;
+    }
+  }
+
+  @media screen and (max-width: var.$screenTablet) {
+    height: 220px;
+  }
+
+  @media screen and (max-width: var.$screenMobile) {
+    height: 150px;
+  }
+}

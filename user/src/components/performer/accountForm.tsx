@@ -18,7 +18,7 @@ import {
   ICountry, IPerformer
 } from 'src/interfaces';
 
-import style from './accountFrom.module.less';
+import style from './accountFrom.module.scss';
 import useCountries from 'src/hooks/use-countries';
 import useBobyInfo from 'src/hooks/use-body-info';
 

@@ -6,7 +6,7 @@ import {
 } from 'antd';
 import { PureComponent } from 'react';
 
-import style from './list-media.module.less';
+import style from './list-media.module.scss';
 
 interface IProps {
   remove: Function;

@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 
-import style from './card.module.less';
+import style from './card.module.scss';
 import { FollowButton } from './follow-button';
 import useCountries from 'src/hooks/use-countries';
 

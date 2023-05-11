@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { IGallery } from 'src/interfaces';
 
-import style from './gallery-card.module.less';
+import style from './gallery-card.module.scss';
 
 interface GalleryCardIProps {
   gallery: IGallery;

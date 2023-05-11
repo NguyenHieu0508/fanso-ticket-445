@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
 
 import { ImageWithFallback } from '@components/common';
-import style from './login.module.less';
+import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
 

@@ -1,0 +1,121 @@
+@use '../../../style/variables.module.scss' as var;
+
+.grid-card {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  position: relative;
+  transition: all 0.3s ease-in-out;
+  height: 325px;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  margin-bottom: 38px;
+
+  .card-stat {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 2px;
+    color: var.$colorWhite;
+    font-size: 11px;
+    position: absolute;
+    bottom: 0;
+    background-image: linear-gradient(to bottom, #9a9a9a00 0%, #292929 100%);
+  }
+
+  .online-status {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var.$colorGray;
+
+    &.active {
+      animation-name: twinkle;
+      animation-duration: 2s;
+      animation-timing-function: ease-out;
+      animation-delay: 0s;
+      animation-direction: alternate;
+      animation-iteration-count: infinite;
+      animation-fill-mode: none;
+      animation-play-state: running;
+      background-color: var.$colorSuccess;
+    }
+  }
+
+  .live-status {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    background: var.$colorSecondary;
+    color: var.$colorWhite;
+    padding: 0 5px;
+    border-radius: 7px;
+    border: 2px solid var.$colorWhite;
+    font-size: 11px;
+    line-height: 17px;
+    text-transform: uppercase;
+  }
+
+  .follow-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: transparent;
+    border: none;
+    opacity: 0.8;
+    color: var.$colorWhite;
+    font-weight: 500;
+    font-size: 25px;
+
+    &.active {
+      color: var.$colorPrimary;
+    }
+  }
+
+  .model-name {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    color: var.$colorWhite;
+    background-color: var.$colorPrimary;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    padding: 7px;
+    text-align: center;
+    font-weight: 600;
+    text-transform: capitalize;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    [class~='anticon'] {
+      margin-left: 2px;
+    }
+
+    .model-country {
+      width: auto;
+      height: 20px;
+      margin: 0 5px;
+    }
+  }
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  @media screen and (max-width: var.$screenTablet) {
+    height: 280px;
+  }
+
+  @media screen and (max-width: var.$screenMobile) {
+    height: 225px;
+  }
+}

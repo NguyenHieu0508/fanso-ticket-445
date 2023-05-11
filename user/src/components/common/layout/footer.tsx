@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
-import style from './footer.module.less';
+import style from './footer.module.scss';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,

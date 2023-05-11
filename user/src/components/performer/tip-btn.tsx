@@ -2,7 +2,7 @@ import {
   DollarOutlined
 } from '@ant-design/icons';
 
-import style from './tip-btn.module.less';
+import style from './tip-btn.module.scss';
 import { useState } from 'react';
 import { IPerformer } from '@interfaces/performer';
 import dynamic from 'next/dynamic';

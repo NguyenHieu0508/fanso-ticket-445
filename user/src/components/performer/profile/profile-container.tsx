@@ -12,7 +12,7 @@ import { useRouter } from 'next/router';
 import { connect, ConnectedProps } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
-import style from './profile.module.less';
+import style from './profile.module.scss';
 import { PerformerInfo } from '../table-info';
 
 

@@ -15,7 +15,7 @@ import { connect, ConnectedProps } from 'react-redux';
 import { MessageIcon, ShareIcon } from 'src/icons';
 
 import ModalTip from '../modal-tip';
-import style from './user-actions-group.module.less';
+import style from './user-actions-group.module.scss';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn,

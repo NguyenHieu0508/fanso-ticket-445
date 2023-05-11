@@ -11,7 +11,7 @@ import { useSelector } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
 
 import PerformerCard from './card';
-import style from './home-listing.module.less';
+import style from './home-listing.module.scss';
 
 const HomeFooter = dynamic(() => (import('@components/common/layout/footer')), { ssr: false });
 

@@ -7,7 +7,7 @@ import { reactionService } from '@services/reaction.service';
 import { message } from 'antd';
 import { showError } from '@lib/utils';
 
-import style from './like-button.module.less';
+import style from './like-button.module.scss';
 
 type Props = {
   liked?: boolean;

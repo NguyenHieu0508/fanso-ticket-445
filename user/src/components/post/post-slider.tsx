@@ -6,7 +6,7 @@ import {
   Spin
 } from 'antd';
 
-import style from './post-slider.module.less';
+import style from './post-slider.module.scss';
 
 interface IProps {
   feed: IFeed;

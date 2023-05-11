@@ -6,7 +6,7 @@ import {
 import { reactionService } from '@services/reaction.service';
 import { Tooltip, message } from 'antd';
 import { showError } from '@lib/utils';
-import style from './bookmark-button.module.less';
+import style from './bookmark-button.module.scss';
 
 type Props = {
   bookmarked?: boolean;
