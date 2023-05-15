@@ -1,31 +1,46 @@
 @use './variables.module.scss' as var;
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var.$colorBlack;
+  -webkit-box-shadow: 0 0 0px 1000px transparent inset;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: var.$colorBlack;
+}
+
 .theme-color {
-  color: var.$themeColor  !important
+  color: var.$themeColor !important
 }
 
 .error-color {
-  color: var.$colorHighlight  !important
+  color: var.$colorHighlight !important
 }
 
 .primary-color {
-  color: var.$colorPrimary  !important
+  color: var.$colorPrimary !important
 }
 
 .secondary-color {
-  color: var.$colorSecondary  !important
+  color: var.$colorSecondary !important
 }
 
 .success-color {
-  color: var.$colorSuccess  !important
+  color: var.$colorSuccess !important
 }
 
 .white-color {
-  color: var.$colorWhite  !important
+  color: var.$colorWhite !important
 }
 
 .black-color {
-  color: var.$colorBlack  !important
+  color: var.$colorBlack !important
 }
 
 .ant-layout {
@@ -38,6 +53,43 @@
 
   @media screen and (max-width: var.$screenMobile) {
     padding: 45px 0 0;
+  }
+}
+
+// .ant-form-item-control-input-content {
+//   input, textarea {
+//     &:focus {
+//       box-shadow: none;
+//     }
+//   }
+// }
+.ant-collapse-header-text, .ant-select-selection-item {
+  display: flex;
+  align-items: center;
+}
+
+.ant-select-selection-item {
+  img {
+    margin-right: 5px;
+  }
+}
+
+.ant-select-dropdown {
+  .rc-virtual-list {
+    .rc-virtual-list-holder {
+      .rc-virtual-list-holder-inner {
+        .ant-select-item {
+          .ant-select-item-option-content {
+            display: flex;
+            align-items: center;
+
+            img {
+              margin-right: 5px;
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -618,16 +670,45 @@
   float: right;
   margin-top: 5px;
 
-  .ant-upload-select.ant-upload-select-picture-card {
-    border-radius: 3px;
-    border: 0;
-    background: var.$colorSecondary;
-    width: auto;
-    height: auto;
-    padding: 5px 15px;
+  .ant-upload-wrapper.ant-upload-picture-card-wrapper {
+    .ant-upload.ant-upload-select {
+      border-radius: 3px;
+      border: 0;
+      background-color: var.$colorSecondary;
+      width: auto;
+      height: auto;
+      padding: 5px 15px;
+  
+      .ant-upload {
+        color: var.$colorWhite;
+      }
+    }
+  }
+}
+
+.avatar-uploader.ant-upload-wrapper.avatar-uploader {
+  .ant-upload-select {
+    border: 2px solid #ccf1ff;
+    border-radius: 50%;
 
     .ant-upload {
-      color: var.$colorWhite;
+      position: relative;
+
+      img {
+        border-radius: 50%;
+        object-fit: contain;
+      }
+
+      .anticon {
+        font-size: 18px;
+        padding: 8px;
+        background-color: var.$themeColor;
+        color: #fff;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 15px;
+        right: -5px;
+      }
     }
   }
 }
@@ -690,7 +771,7 @@
     width: 15%;
 
     button {
-      border: 1px solid var.$colorLightGrey  !important;
+      border: 1px solid var.$colorLightGrey !important;
       height: 40px;
       width: 100px;
     }

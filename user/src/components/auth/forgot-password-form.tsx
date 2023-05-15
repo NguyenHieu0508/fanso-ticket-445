@@ -11,19 +11,19 @@ import { showError } from '@lib/utils';
 import { useSelector } from 'react-redux';
 import useSettings from 'src/hooks/use-settings';
 import useCountdown from 'src/hooks/use-countdown';
-import style from './forgot-password-form.module.less';
+import style from './forgot-password-form.module.scss';
 
 function ForgotPasswordForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
   const { logo, siteName } = useSelector((state: any) => state.ui);
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
   const handleReset = async (data: IForgot) => {
     try {
-      setSubmiting(true);
+      setSubmitting(true);
       await authService.resetPassword({
         ...data
       });
@@ -32,7 +32,7 @@ function ForgotPasswordForm() {
     } catch (e) {
       showError(e);
     } finally {
-      setSubmiting(false);
+      setSubmitting(false);
     }
   };
 
@@ -107,8 +107,8 @@ function ForgotPasswordForm() {
                   type="primary"
                   htmlType="submit"
                   className={style['form-button']}
-                  disabled={submiting || countTime > 0}
-                  loading={submiting || countTime > 0}
+                  disabled={submitting || countTime > 0}
+                  loading={submitting || countTime > 0}
                 >
                   {countTime > 0 ? 'Resend in' : 'Send'}
                   &nbsp;

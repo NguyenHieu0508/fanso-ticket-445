@@ -1,5 +1,5 @@
 
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .conversation-list {
   height: 100%;
@@ -16,13 +16,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: @primary-color;
+  color: var.$colorPrimary;
   font-size: 15px;
   padding: 5px 25px;
   height: 43px;
   margin-bottom: 10px;
   font-weight: 600;
-  border-bottom: 1px solid @light-blue;
+  border-bottom: 1px solid var.$colorLightBlue;
   text-transform: capitalize;
   :global .anticon {
     font-size: 25px;

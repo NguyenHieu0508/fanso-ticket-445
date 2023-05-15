@@ -1,4 +1,4 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .stream-description {
   margin: 20px 0;
@@ -10,10 +10,10 @@
   justify-content: start;
   align-items: center;
   [class~='anticon-clock-circle'], .ant-rate-star-full .anticon {
-    color: @theme-color;
+    color: var.$themeColor;
   }
   font-size: 14px;
-  color: @grey-color;
+  color: var.$colorGrey;
   margin: 0;
 
 

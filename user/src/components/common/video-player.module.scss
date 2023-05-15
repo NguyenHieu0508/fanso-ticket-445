@@ -1,14 +1,14 @@
-@import '../../../style/default.less';
+@use '../../../style/variables.module.scss' as var;
 
 .videojs-player {
   :global .video-js {
-    background-color: @black;
+    background-color: var.$colorBlack;
     border-radius: 24px;
     overflow: hidden;
     padding-top: max(56.25%);
 
     .vjs-big-play-button {
-      color: @white;
+      color: var.$colorWhite;
       height: 120px;
       width: 120px;
       line-height: 115px;
@@ -27,13 +27,13 @@
         &::before {
           font-size: 48px;
 
-          @media screen and (max-width: @mobile-screen) {
+          @media screen and (max-width: var.$screenMobile) {
             font-size: 24px;
           }
         }
       }
 
-      @media screen and (max-width: @mobile-screen) {
+      @media screen and (max-width: var.$screenMobile) {
         height: 40px;
         width: 40px;
         line-height: 40px;
@@ -45,7 +45,7 @@
 
     .vjs-progress-control {
       .vjs-progress-holder {
-        // background-color: @light-pink;
+        // background-color: var.$colorLightPink;
       }
 
       .vjs-play-progress.vjs-slider-bar {
@@ -56,7 +56,7 @@
     .vjs-poster {
       background-size: cover;
       background-repeat: no-repeat;
-      border: 1px solid @primary-color;
+      border: 1px solid var.$colorPrimary;
       border-radius: 5px;
     }
 
@@ -76,7 +76,7 @@
         line-height: 48px;
       }
 
-      @media screen and (max-width: @mobile-screen) {
+      @media screen and (max-width: var.$screenMobile) {
         padding: 0;
       }
     }
@@ -89,7 +89,7 @@
       // background-color: @pink;
     }
 
-    @media screen and (max-width: @mobile-screen) {
+    @media screen and (max-width: var.$screenMobile) {
       border-radius: 12px;
       padding-top: 100%;
     }
@@ -99,7 +99,7 @@
     .vjs-fluid:not(.vjs-audio-only-mode) {
       padding-top: max(56.25%);
 
-      @media screen and (max-width: @mobile-screen) {
+      @media screen and (max-width: var.$screenMobile) {
         padding-top: max(100%);
       }
     }

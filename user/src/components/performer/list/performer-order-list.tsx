@@ -10,7 +10,6 @@ const mapStatesToProps = (state: any) => ({
   user: state.user.current
 });
 
-
 const connector = connect(mapStatesToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
@@ -19,20 +18,18 @@ function PerformerOrderList({ user }: PropsFromRedux) {
   const [pagination, setPagination] = useState({} as any);
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([] as any);
-  const [limit] = useState(10);
   const [filter, setFilter] = useState({} as any);
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sort, setSort] = useState('desc');
+  const limit = 10;
 
-  const search = async (page = 1) => {
+  const search = async (page = 1, event = { sort: 'desc', sortBy: 'createdAt' }) => {
     try {
       setSearching(true);
       const resp = await orderService.performerSearch({
         ...filter,
         limit,
         offset: (page - 1) * limit,
-        sort,
-        sortBy
+        sort: event.sort,
+        sortBy: event.sortBy
       });
       setList(resp.data.data);
       setPagination({
@@ -55,10 +52,8 @@ function PerformerOrderList({ user }: PropsFromRedux) {
     const pager = { ...pagination };
     pager.current = pag.current;
     setPagination(pager);
-    setSortBy(sorter.field || 'createdAt');
     // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order ? sorter.order === 'descend' ? 'desc' : 'asc' : 'desc');
-    search(pager.current);
+    search(pager.current, { sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc', sortBy: sorter.field || 'createdAt' });
   };
 
   const handleFilter = (values) => {

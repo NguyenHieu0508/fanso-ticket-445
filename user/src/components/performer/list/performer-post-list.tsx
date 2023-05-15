@@ -14,19 +14,18 @@ function PerformerPostListing() {
     current: 1,
     total: 0
   });
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('createdAt');
   const [filter, setFilter] = useState({});
+  const limit = 10;
 
-  const getData = async (page = 1) => {
+  const getData = async (page = 1, event = { sort: 'desc', sortBy: 'createdAt' }) => {
     try {
       setLoading(true);
       const resp = await feedService.search({
         ...filter,
-        sort,
-        sortBy,
-        limit: pagination.pageSize,
-        offset: (page - 1) * pagination.pageSize
+        sort: event.sort,
+        sortBy: event.sortBy,
+        limit,
+        offset: (page - 1) * limit
       });
       setItems(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });
@@ -46,10 +45,8 @@ function PerformerPostListing() {
     const pager = { ...pagination };
     pager.current = pag.current;
     setPagination(pager);
-    setSortBy(sorter.field || 'createdAt');
     // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order ? sorter.order === 'descend' ? 'desc' : 'asc' : 'desc');
-    getData(pager.current);
+    getData(pager.current, { sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc', sortBy: sorter.field || 'createdAt' });
   };
 
   const handleFilter = (values) => {

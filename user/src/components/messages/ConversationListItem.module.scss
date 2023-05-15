@@ -1,15 +1,15 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .conversation-list-item {
   display: flex;
   align-items: center;
   padding: 10px;
   position: relative;
-  color: @white;
+  color: var.$colorWhite;
 
   &:hover,
   &.active {
-    background: @background-conversation;
+    background: var.$colorConversationBg;
     cursor: pointer;
   }
 
@@ -24,10 +24,10 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: @gray;
+    background-color: var.$colorGray;
 
     &.active {
-      background-color: @success-color;
+      background-color: var.$colorSuccess;
     }
   }
 }
@@ -60,7 +60,7 @@
     font-weight: 600;
     text-transform: capitalize;
     margin: 0;
-    color: @grey-color;
+    color: var.$colorGrey;
 
     .re-name {
       max-width: 150px;
@@ -68,7 +68,7 @@
       white-space: pre-wrap;
       .anticon {
         font-size: 14px;
-        color: @primary-color;
+        color: var.$colorPrimary;
       }
     }
 
@@ -81,7 +81,7 @@
 
   .conversation-snippet {
     font-size: 12px;
-    color: @gray;
+    color: var.$colorGray;
     margin: 0;
     white-space: nowrap;
     text-overflow: ellipsis;

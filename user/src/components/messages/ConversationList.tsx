@@ -14,7 +14,7 @@ import { MessageIcon } from 'src/icons';
 import { IUser } from 'src/interfaces';
 import { Event } from 'src/socket';
 
-import style from './ConversationList.module.less';
+import style from './ConversationList.module.scss';
 import ConversationListItem from './ConversationListItem';
 import ConversationSearch from './ConversationSearch';
 
@@ -107,10 +107,10 @@ class ConversationList extends PureComponent<IProps> {
     const { conversation, getConversations: getConversationsHandler } = this.props;
     const { requesting, data, total } = conversation.list;
     const { conversationPage, keyword } = this.state;
-    const canloadmore = total > data.length;
+    const canLoadMore = total > data.length;
     const ele = event.target;
-    if (!canloadmore) return;
-    if ((ele.offsetHeight + ele.scrollTop >= ele.scrollHeight - 10) && !requesting && canloadmore) {
+    if (!canLoadMore) return;
+    if ((ele.offsetHeight + ele.scrollTop >= ele.scrollHeight - 10) && !requesting && canLoadMore) {
       this.setState({ conversationPage: conversationPage + 1 });
       getConversationsHandler({
         keyword, limit: 25, offset: conversationPage + 1, type: 'private'

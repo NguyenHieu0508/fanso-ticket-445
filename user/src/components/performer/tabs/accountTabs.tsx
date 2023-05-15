@@ -99,6 +99,44 @@ function AccountSettingsTabs({
   const uploadHeaders = {
     authorization: authService.getToken()
   };
+
+  const tabItems = [
+    {
+      key: 'basic',
+      label: <span>Basic Settings</span>,
+      children: <PerformerAccountForm
+        onFinish={submit}
+        updating={updating || emailSending}
+        countTime={countTime}
+        onVerifyEmail={verifyEmail}
+        user={currentUser}
+        options={{
+          uploadHeaders,
+          avatarUploadUrl: performerService.getAvatarUploadUrl(),
+          onAvatarUploaded: onAvatarUploaded.bind(this),
+          coverUploadUrl: performerService.getCoverUploadUrl(),
+          onCoverUploaded: onCoverUploaded.bind(this),
+          videoUploadUrl: performerService.getVideoUploadUrl()
+        }}
+      />
+    },
+    {
+      key: 'verification',
+      label: <span>ID Documents</span>,
+      children: <PerformerVerificationForm
+        user={currentUser}
+      />
+    },
+    {
+      key: 'subscription',
+      label: <span>Pricing Settings</span>,
+      children: <PerformerSubscriptionForm
+        onFinish={submit}
+        updating={updating}
+        user={currentUser}
+      />
+    }
+  ]
   return (
     <>
       {!currentUser.verifiedDocument && (
@@ -109,40 +147,7 @@ function AccountSettingsTabs({
           </p>
         </div>
       )}
-      <Tabs defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom">
-        <Tabs.TabPane tab={<span>Basic Settings</span>} key="basic">
-          <PerformerAccountForm
-            onFinish={submit}
-            updating={updating || emailSending}
-            countTime={countTime}
-            onVerifyEmail={verifyEmail}
-            user={currentUser}
-            options={{
-              uploadHeaders,
-              avatarUploadUrl: performerService.getAvatarUploadUrl(),
-              onAvatarUploaded: onAvatarUploaded.bind(this),
-              coverUploadUrl: performerService.getCoverUploadUrl(),
-              onCoverUploaded: onCoverUploaded.bind(this),
-              videoUploadUrl: performerService.getVideoUploadUrl()
-            }}
-          />
-        </Tabs.TabPane>
-        <Tabs.TabPane tab={<span>ID Documents</span>} key="verification">
-          <PerformerVerificationForm
-            user={currentUser}
-          />
-        </Tabs.TabPane>
-        <Tabs.TabPane
-          tab={<span>Pricing Settings</span>}
-          key="subscription"
-        >
-          <PerformerSubscriptionForm
-            onFinish={submit}
-            updating={updating}
-            user={currentUser}
-          />
-        </Tabs.TabPane>
-      </Tabs>
+      <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom" />
     </>
   );
 }

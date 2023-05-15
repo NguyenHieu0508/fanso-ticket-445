@@ -1,7 +1,7 @@
 import { SearchOutlined } from '@ant-design/icons';
 import React from 'react';
 
-import style from './ConversationSearch.module.less';
+import style from './ConversationSearch.module.scss';
 
 interface IProps {
   onSearch: any;

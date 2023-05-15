@@ -16,7 +16,7 @@ import CommentWrapper from '@components/comment/comment-wrapper';
 import RelatedVideos from './related-videos';
 import { useState } from 'react';
 
-import style from './video-details-wrapper.module.less';
+import style from './video-details-wrapper.module.scss';
 import PerformerAvatar from '@components/performer/performer-avatar';
 
 const { TabPane } = Tabs;

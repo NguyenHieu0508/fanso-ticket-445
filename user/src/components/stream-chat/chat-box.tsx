@@ -61,7 +61,7 @@ function ChatBox({
           <Tabs.TabPane tab="CHAT" key="chat_content">
             {activeConversation?.data?.streamId ? (
               <StreamMessenger streamId={activeConversation.data.streamId} />
-              ) : <p className="text-center">Let start a converstion</p>}
+              ) : <p className="text-center">Let start a conversation</p>}
           </Tabs.TabPane>
         </Tabs>
       </div>

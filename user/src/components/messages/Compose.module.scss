@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .compose {
   display: flex;
@@ -7,16 +7,16 @@
   width: calc(100% + 2px);
   bottom: -1px;
   left: -1px;
-  border: 1px solid @light-blue;
-  background-color: @white;
+  border: 1px solid var.$colorLightBlue;
+  background-color: var.$colorWhite;
 
   .toolbar-button {
-    color: @grey-color;
+    color: var.$colorGrey;
     margin-left: 15px;
   }
 
   .toolbar-button:hover {
-    color: @grey-color;
+    color: var.$colorGrey;
   }
 
   .compose-input {
@@ -25,7 +25,7 @@
     font-size: 14px;
     height: 48px;
     background: none;
-    color: @black;
+    color: var.$colorBlack;
     outline: thin;
     padding: 5px 10px;
   }
@@ -39,7 +39,7 @@
     cursor: pointer;
     position: relative;
     font-size: 22px;
-    color: @grey-color;
+    color: var.$colorGrey;
 
     &.custom {
       display: flex;
@@ -57,22 +57,22 @@
 
   .grp-send {
     height: 48px;
-    background: @theme-color;
+    background: var.$themeColor;
     padding: 12px 15px;
 
     [class~='anticon'] {
       font-size: 18px;
-      color: @white;
+      color: var.$colorWhite;
       transform: rotate(-45deg);
     }
 
     &:hover {
-      background: @primary-color;
+      background: var.$colorPrimary;
     }
   }
 
   &.stream {
-    border-color: @primary-color;
+    border-color: var.$colorPrimary;
     border-bottom-left-radius: 3px;
     border-bottom-right-radius: 3px;
     .grp-icons {

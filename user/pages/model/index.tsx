@@ -10,7 +10,6 @@ import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
 
 function Performers() {
-
   const [offset, setOffset] = useState(0);
   const limit = 12;
   const [filter] = useState({ sortBy: 'live' } as any);

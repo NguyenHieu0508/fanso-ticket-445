@@ -14,21 +14,21 @@ const { TextArea } = Input;
 
 function ContactForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
   const onFinish = async (values) => {
     try {
-      setSubmiting(true);
+      setSubmitting(true);
       await settingService.contact(values);
       message.success('Thank you for contact us, we will reply within 48hrs.');
       setCountdown(numCountdown);
     } catch (e) {
       showError(e);
     } finally {
-      setSubmiting(false);
+      setSubmitting(false);
     }
   };
 
@@ -112,8 +112,8 @@ function ContactForm() {
                 className="primary"
                 type="primary"
                 htmlType="submit"
-                loading={submiting || countTime > 0}
-                disabled={submiting || countTime > 0}
+                loading={submitting || countTime > 0}
+                disabled={submitting || countTime > 0}
                 style={{ fontWeight: 600, width: '100%' }}
               >
                 {countTime > 0 ? 'RESEND IN' : 'SEND'}

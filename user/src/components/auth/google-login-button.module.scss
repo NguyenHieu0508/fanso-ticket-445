@@ -1,9 +1,9 @@
-@import '../../../style/default.less';
+@use '../../../style/variables.module.scss' as var;
 
 .google-button {
   height: 48px;
-  background-color: @highlight-color;
-  color: @white;
+  background-color: var.$colorHighlight;
+  color: var.$colorWhite;
   padding: 5px 12px;
   border-radius: 25px;
   width: 100%;

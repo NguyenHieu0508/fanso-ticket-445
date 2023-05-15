@@ -7,7 +7,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { blockService } from 'src/services';
 
-import style from './performer-block-user.module.less';
+import style from './performer-block-user.module.scss';
 
 function PerformerBlockList() {
   const [loading, setLoading] = useState(false);

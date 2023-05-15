@@ -10,7 +10,7 @@ import style from './confirm-purchase.module.less';
 import { ShippingAddressForm } from './shipping-address-form';
 
 interface IProps {
-  submiting: boolean;
+  submitting: boolean;
   product: IProduct;
   onFinish: Function;
   countries: ICountry[];
@@ -22,7 +22,7 @@ const layout = {
 };
 
 export function PurchaseProductForm({
-  submiting, product, onFinish, countries
+  submitting, product, onFinish, countries
 }: IProps) {
   const image = product?.image || '/no-image.jpg';
   const [quantity, setQuantity] = useState(1);
@@ -165,8 +165,8 @@ export function PurchaseProductForm({
               htmlType="submit"
               className="primary"
               type="primary"
-              loading={submiting}
-              disabled={submiting || (product.type === 'physical' && product.stock < quantity)}
+              loading={submitting}
+              disabled={submitting || (product.type === 'physical' && product.stock < quantity)}
             >
               CONFIRM PURCHASE FOR&nbsp;
               $

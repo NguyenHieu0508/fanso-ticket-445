@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 .conversation-search {
   position: relative;
   margin-bottom: 12px;
@@ -7,8 +7,8 @@
     padding: 1em 2.5em;
     width: 100%;
     border: none;
-    background: @background-conversation;
-    color: @grey-color;
+    background: var.$colorConversationBg;
+    color: var.$colorGrey;
     font-size: 0.9em;
     border-radius: 0.5em;
     outline: none;
@@ -16,7 +16,7 @@
   }
   [class~='anticon-search'] {
     font-size: 18px;
-    color: @grey-color;
+    color: var.$colorGrey;
     position: absolute;
     top: calc(50% - 9px);
     left: 18px;
@@ -24,7 +24,7 @@
 }
 
 .conversation-search-input {
-  background: @light-grey;
+  background: var.$colorLightGrey;
   padding: 8px 10px;
   border-radius: 10px;
   border: none;

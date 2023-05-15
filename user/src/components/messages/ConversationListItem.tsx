@@ -3,7 +3,7 @@ import { formatDateFromnow } from '@lib/index';
 import { Avatar, Badge } from 'antd';
 import { TickIcon } from 'src/icons';
 
-import style from './ConversationListItem.module.less';
+import style from './ConversationListItem.module.scss';
 
 interface IProps {
   data: IConversation;

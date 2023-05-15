@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
-import style from './video-player.module.less';
+import style from './video-player.module.scss';
 
 export function VideoPlayer(props: any) {
   const videoRef = useRef(null);

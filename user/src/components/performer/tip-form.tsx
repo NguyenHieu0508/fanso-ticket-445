@@ -9,7 +9,7 @@ import { TickIcon } from 'src/icons';
 interface IProps {
   performer: IPerformer;
   onFinish: Function;
-  submiting: boolean;
+  submitting: boolean;
 }
 
 export function TipPerformerForm(props: IProps) {
@@ -20,7 +20,7 @@ export function TipPerformerForm(props: IProps) {
   };
 
   const {
-    onFinish, submiting = false, performer
+    onFinish, submitting = false, performer
   } = props;
   return (
     <div className="confirm-purchase-form">
@@ -83,8 +83,8 @@ export function TipPerformerForm(props: IProps) {
         </div>
         <Button
           className="primary"
-          disabled={submiting}
-          loading={submiting}
+          disabled={submitting}
+          loading={submitting}
           onClick={() => onFinish(price)}
         >
           SEND TIP

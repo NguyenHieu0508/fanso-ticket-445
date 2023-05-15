@@ -10,7 +10,7 @@ import { TickIcon } from 'src/icons';
 
 import Compose from './Compose';
 import Message from './Message';
-import style from './MessageList.module.less';
+import style from './MessageList.module.scss';
 
 interface IProps {
   deactiveConversation: Function;

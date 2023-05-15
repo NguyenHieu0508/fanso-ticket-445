@@ -19,7 +19,7 @@ interface IProps {
 }
 
 interface IStates {
-  submiting: boolean;
+  submitting: boolean;
   gallery: IGallery;
   loading: boolean;
   filesList: any[];
@@ -44,7 +44,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
   constructor(props: IProps) {
     super(props);
     this.state = {
-      submiting: false,
+      submitting: false,
       gallery: null,
       loading: false,
       filesList: [],
@@ -141,14 +141,14 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
       return;
     }
     try {
-      await this.setState({ submiting: true });
+      await this.setState({ submitting: true });
       await photoService.setCoverGallery(file._id);
       message.success('Set new cover image success!');
       this.getPhotosInGallery();
     } catch (error) {
       message.error(getResponseError(error));
     } finally {
-      this.setState({ submiting: false });
+      this.setState({ submitting: false });
     }
   }
 
@@ -162,7 +162,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
     }
     if (!window.confirm('Are you sure you want to remove this photo?')) return;
     try {
-      await this.setState({ submiting: true });
+      await this.setState({ submitting: true });
       await photoService.delete(file._id);
       message.success('Deleted success');
       this.setState({
@@ -171,7 +171,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
     } catch (error) {
       message.error(getResponseError(error));
     } finally {
-      this.setState({ submiting: false });
+      this.setState({ submitting: false });
     }
   }
 
@@ -194,7 +194,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
 
   render() {
     const {
-      gallery, submiting, loading, filesList, uploading
+      gallery, submitting, loading, filesList, uploading
     } = this.state;
     return (
       <>
@@ -206,7 +206,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
               <FormGallery
                 gallery={gallery}
                 onFinish={this.onFinish.bind(this)}
-                submitting={submiting || uploading}
+                submitting={submitting || uploading}
                 filesList={filesList}
                 handleBeforeUpload={this.beforeUpload.bind(this)}
                 removePhoto={this.removePhoto.bind(this)}

@@ -22,6 +22,7 @@ FanRegister.layout = 'blank';
 
 FanRegister.getInitialProps = async (ctx) => {
   await handleLoggedInRedirect(ctx);
+  return {}
 };
 
 export default FanRegister;

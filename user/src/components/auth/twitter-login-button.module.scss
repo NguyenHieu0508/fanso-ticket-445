@@ -1,8 +1,8 @@
-@import '../../../style/default.less';
+@use '../../../style/variables.module.scss' as var;
 
 .twitter-button {
-  background-color: @info-color;
-  color: @white;
+  background-color: var.$colorInfo;
+  color: var.$colorWhite;
   padding: 5px 12px;
   border-radius: 25px;
   width: 100%;

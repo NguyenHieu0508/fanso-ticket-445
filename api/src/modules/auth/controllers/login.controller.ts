@@ -53,6 +53,7 @@ export class LoginController {
     };
 
     let user = await this.userService.findOne(query);
+    console.log(user);
     if (!user) {
       user = await this.performerService.findOne(query) as any;
     }
@@ -92,9 +93,7 @@ export class LoginController {
   @Get('twitter/login')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  public async twitterLogin(
-  // @Request() req: any
-  ): Promise<DataResponse<any>> {
+  public async twitterLogin(): Promise<DataResponse<any>> {
     const resp = await this.authService.loginTwitter();
     return DataResponse.ok(resp);
   }

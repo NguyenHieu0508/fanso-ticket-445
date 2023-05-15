@@ -41,25 +41,25 @@ function icon(brand: string) {
 }
 
 export function PaymentCard({ onRemove, card }: P) {
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleRemoveCard = async (cardId: string) => {
     if (!window.confirm('Are you sure to remove this payment card?')) return;
     try {
-      setSubmiting(true);
+      setSubmitting(true);
       await paymentService.removeCard(cardId);
       onRemove(cardId);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occured please try again later');
     } finally {
-      setSubmiting(false);
+      setSubmitting(false);
     }
   };
 
   return (
     <div className="card-item" key={card._id}>
-      <Button className="remove-btn" type="link" disabled={submiting} onClick={() => handleRemoveCard(card._id)}>
+      <Button className="remove-btn" type="link" disabled={submitting} onClick={() => handleRemoveCard(card._id)}>
         <DeleteOutlined />
       </Button>
       <div className="card-info">

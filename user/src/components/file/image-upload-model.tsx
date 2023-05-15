@@ -1,7 +1,7 @@
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
 import getConfig from 'next/config';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -9,34 +9,19 @@ function getBase64(img, callback) {
   reader.readAsDataURL(img);
 }
 
-interface IState {
-  loading: boolean;
-  imageUrl: string;
-}
-
 interface IProps {
-  accept?: string;
-  imageUrl?: string;
-  uploadUrl?: string;
-  headers?: any;
-  onUploaded?: Function;
   onFileReaded?: Function;
-  options?: any;
 }
 
-export class ImageUploadModel extends PureComponent<IProps, IState> {
-  state = {
-    loading: false,
-    imageUrl: ''
-  };
+export const ImageUploadModel = ({ onFileReaded }: IProps) => {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [imageUrl, setImageUrl] = useState<string>('/no-avatar.png');
 
-  componentDidMount() {
-    const { imageUrl } = this.props;
-    this.setState({ imageUrl });
-  }
-
-  beforeUpload(file) {
-    const { onFileReaded } = this.props;
+  const beforeUpload = (file) => {
+    if (!file.type.includes('image')) {
+      message.error('Please select image file');
+      return false;
+    }
     const { publicRuntimeConfig: config } = getConfig();
     const isLt5M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 20);
     if (!isLt5M) {
@@ -44,42 +29,35 @@ export class ImageUploadModel extends PureComponent<IProps, IState> {
       return false;
     }
     getBase64(file, (imageUrl) => {
-      this.setState({
-        imageUrl
-      });
+      setImageUrl(imageUrl);
     });
     onFileReaded && onFileReaded(file);
     return true;
   }
 
-  render() {
-    const {
-      options = {}, accept, headers, uploadUrl
-    } = this.props;
-    const { imageUrl, loading } = this.state;
-    const uploadButton = (
-      <div>
-        {loading ? <LoadingOutlined /> : <CameraOutlined />}
-      </div>
-    );
-    return (
-      <Upload
-        customRequest={() => false}
-        accept={accept || 'image/*'}
-        name={options.fieldName || 'file'}
-        listType="picture-card"
-        className="avatar-uploader"
-        showUploadList={false}
-        action={uploadUrl}
-        beforeUpload={(file) => this.beforeUpload(file)}
-        headers={headers}
-      >
-        {imageUrl ? (
-          <img src={imageUrl} alt="file" style={{ width: '100%' }} />
-        ) : (
-          uploadButton
-        )}
-      </Upload>
-    );
-  }
+  const uploadButton = (
+    <div>
+      {loading ? <LoadingOutlined /> : <CameraOutlined />}
+    </div>
+  );
+  return (
+    <Upload
+      customRequest={() => false}
+      accept="image/*"
+      name="file"
+      listType="picture-card"
+      className="avatar-uploader"
+      showUploadList={false}
+      beforeUpload={(file) => beforeUpload(file)}
+    >
+      <img
+        src={imageUrl}
+        alt="avatar"
+        style={{
+          width: '100%', height: '100%', maxWidth: 104, maxHeight: 104
+        }}
+      />
+      {uploadButton}
+    </Upload>
+  );
 }
