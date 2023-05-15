@@ -13,7 +13,7 @@ import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 
-import style from './create.module.less';
+import style from './create.module.scss';
 
 interface IProps {
   user: IPerformer;

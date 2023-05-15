@@ -34,7 +34,7 @@ export function CommentForm({
 }: Props) {
   const formRef = useRef(null);
   const [text, setText] = useState('');
-  const [submiting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
 
   const onFinish = async (values: ICreateComment) => {
@@ -113,7 +113,7 @@ export function CommentForm({
             </div>
           </Popover>
         </div>
-        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={!loggedIn || submiting}>
+        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={!loggedIn || submitting}>
           {!isReply ? <SendOutlined /> : 'Reply'}
         </Button>
       </div>

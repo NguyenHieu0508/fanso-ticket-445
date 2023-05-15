@@ -1,7 +1,7 @@
-@import '../../style/vars.less';
+@use '../../style/variables.module.scss' as var;
 
 .title {
-  color: @theme-color;
+  color: var.$themeColor;
   font-weight: 600;
   text-align: center;
 }

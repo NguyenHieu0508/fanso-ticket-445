@@ -16,7 +16,7 @@ import {
   videoService
 } from 'src/services';
 
-import style from './bookmarksTabs.module.less';
+import style from './bookmarksTabs.module.scss';
 
 
 function FavoriteVideoTabs() {

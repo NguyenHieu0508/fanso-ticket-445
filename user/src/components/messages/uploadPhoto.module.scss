@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .avatar-uploader {
   [class~='ant-upload'] {
@@ -20,8 +20,7 @@
     position: unset;
     top: unset;
     left: unset;
-    color: @grey-color;
-    ;
+    color: var.$colorGrey;
     font-size: 22px;
     padding: 0;
     background: transparent;

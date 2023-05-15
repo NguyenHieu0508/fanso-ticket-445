@@ -5,7 +5,7 @@ import { message } from 'antd';
 import Router from 'next/router';
 import { useDispatch } from 'react-redux';
 
-import style from './stream-list-item.module.less';
+import style from './stream-list-item.module.scss';
 
 type Props = {
   stream: IStream;

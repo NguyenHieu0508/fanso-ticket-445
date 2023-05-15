@@ -4,7 +4,7 @@ import { VideoPlayer } from '@components/common';
 import { Button, Spin, message } from 'antd';
 import { formatDate } from '@lib/date';
 import dynamic from 'next/dynamic';
-import style from './video-player.module.less';
+import style from './video-player.module.scss';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { tokenTransctionService } from '@services/token-transaction.service';

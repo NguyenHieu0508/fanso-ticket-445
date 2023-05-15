@@ -6,7 +6,7 @@ import { useRouter } from 'next/router';
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import style from './twitter-login-button.module.less';
+import style from './twitter-login-button.module.scss';
 
 const TwitterLoginButton = () => {
   const { twitterClientId = '', twitterEnabled = true } = useSelector((state: any) => state.settings);

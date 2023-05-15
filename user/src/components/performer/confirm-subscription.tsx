@@ -33,7 +33,7 @@ function ConfirmSubscriptionPerformerForm({
 }: IProps) {
   const user = useSelector((state: any) => state.user.current) as IUser;
   const paymentGateway = useSelector((state: any) => state.settings.paymentGateway) || 'stripe';
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
   const stripe = useStripe();
@@ -54,7 +54,7 @@ function ConfirmSubscriptionPerformerForm({
         Router.push('/user/cards');
         return;
       }
-      setSubmiting(true);
+      setSubmitting(true);
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType,
         performerId: performer._id,
@@ -67,7 +67,7 @@ function ConfirmSubscriptionPerformerForm({
       const err = await e;
       message.error(err?.message || 'Error occured, please try again later');
       dispatch(setSubscription({ showModal: false, performerId: '' }));
-      setSubmiting(false);
+      setSubmitting(false);
     }
   };
 
@@ -166,8 +166,8 @@ function ConfirmSubscriptionPerformerForm({
             <CardSelector onSelect={(id: string) => setCardId(id)} />
             <Button
               className="primary"
-              disabled={submiting}
-              loading={submiting}
+              disabled={submitting}
+              loading={submitting}
               onClick={() => subscribe()}
             >
               SUBSCRIBE
@@ -176,7 +176,7 @@ function ConfirmSubscriptionPerformerForm({
           </div>
         </div>
       </Modal>
-      {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+      {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
     </>
   );
 }

@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
 import { ImageWithFallback } from '@components/common';
-import style from './register.module.less';
+import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,

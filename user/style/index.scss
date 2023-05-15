@@ -40,6 +40,11 @@ a {
   }
 }
 
+h5 {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+
 
 @media screen and (max-width: var.$screenMobile) {
   textarea:focus,

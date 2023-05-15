@@ -12,7 +12,7 @@ import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
 
-import style from './Compose.module.less';
+import style from './Compose.module.scss';
 import { Emotions } from '@components/common';
 
 interface IProps {
@@ -30,7 +30,7 @@ class Compose extends PureComponent<IProps> {
   _input: any;
 
   state = {
-    text: '', openTipModal: false, submiting: false
+    text: '', openTipModal: false, submitting: false
   };
 
   componentDidMount() {
@@ -91,7 +91,7 @@ class Compose extends PureComponent<IProps> {
       return;
     }
     try {
-      await this.setState({ submiting: true });
+      await this.setState({ submitting: true });
       await tokenTransctionService.sendTip(conversation?.recipientInfo?._id, { conversationId: conversation?._id, price });
       message.success('Thank you for the tip');
       handleUpdateBalance({ token: -price });
@@ -99,7 +99,7 @@ class Compose extends PureComponent<IProps> {
       const err = await e;
       message.error(err.message || 'error occurred, please try again later');
     } finally {
-      this.setState({ submiting: false, openTipModal: false });
+      this.setState({ submitting: false, openTipModal: false });
     }
   }
 
@@ -108,7 +108,7 @@ class Compose extends PureComponent<IProps> {
       disabled, sendMessageStatus: status, conversation, currentUser, ui
     } = this.props;
     const {
-      text, openTipModal, submiting
+      text, openTipModal, submitting
     } = this.state;
     const uploadHeaders = {
       authorization: authService.getToken()
@@ -167,7 +167,7 @@ class Compose extends PureComponent<IProps> {
           footer={null}
           onCancel={() => this.setState({ openTipModal: false })}
         >
-          <TipPerformerForm performer={conversation.recipientInfo} submiting={submiting} onFinish={this.sendTip.bind(this)} />
+          <TipPerformerForm performer={conversation.recipientInfo} submitting={submitting} onFinish={this.sendTip.bind(this)} />
         </Modal>
       </div>
     );

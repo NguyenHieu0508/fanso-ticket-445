@@ -72,6 +72,29 @@ function ProfileContainer({
     }, `/streaming/${performer?.username || performer?._id}`);
   };
 
+  const items = [
+    {
+      key: 'post',
+      label: <FireOutlined />,
+      children: <PostTab performer={performer} />
+    },
+    {
+      key: 'video',
+      label: <VideoCameraOutlined />,
+      children: <VideoTab performer={performer} />
+    },
+    {
+      key: 'photo',
+      label: <PictureOutlined />,
+      children: <GalleryTab performer={performer} />
+    },
+    {
+      key: 'store',
+      label: <ShoppingOutlined />,
+      children: <ProductTab performer={performer} />
+    }
+  ]
+
   return (
     <Layout>
       <div className="main-container">
@@ -123,22 +146,10 @@ function ProfileContainer({
         <div className={style['model-content']}>
           <Tabs
             defaultActiveKey="post"
+            items={items}
             size="large"
             onTabClick={(t: string) => onTabClick(t)}
-          >
-            <TabPane tab={<FireOutlined />} key="post">
-              <PostTab performer={performer} />
-            </TabPane>
-            <TabPane tab={<VideoCameraOutlined />} key="video">
-              <VideoTab performer={performer} />
-            </TabPane>
-            <TabPane tab={<PictureOutlined />} key="photo">
-              <GalleryTab performer={performer} />
-            </TabPane>
-            <TabPane tab={<ShoppingOutlined />} key="store">
-              <ProductTab performer={performer} />
-            </TabPane>
-          </Tabs>
+          />
         </div>
       </div>
       <ModalWelcomeVideo performer={performer} />

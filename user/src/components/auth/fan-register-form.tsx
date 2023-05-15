@@ -9,7 +9,7 @@ import { useState } from 'react';
 import useSettings from 'src/hooks/use-settings';
 import { authService } from '@services/auth.service';
 import { useRouter } from 'next/router';
-import style from './fan-register-form.module.less';
+import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false

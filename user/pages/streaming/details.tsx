@@ -107,7 +107,7 @@ class LivePage extends PureComponent<IProps> {
     total: 0,
     sessionDuration: 0,
     openPurchaseModal: false,
-    submiting: false,
+    submitting: false,
     openTipModal: false,
     initialized: false
   };
@@ -186,7 +186,7 @@ class LivePage extends PureComponent<IProps> {
       return;
     }
     try {
-      await this.setState({ submiting: true });
+      await this.setState({ submitting: true });
       await tokenTransctionService.purchaseStream(activeStream._id);
       handleUpdateBalance({ token: -activeStream.price });
       await this.joinConversation(true);
@@ -194,7 +194,7 @@ class LivePage extends PureComponent<IProps> {
       const error = await e;
       message.error(error?.message || 'Error occured, please try again later');
     } finally {
-      this.setState({ submiting: false });
+      this.setState({ submitting: false });
     }
   }
 
@@ -322,7 +322,7 @@ class LivePage extends PureComponent<IProps> {
       return;
     }
     try {
-      await this.setState({ submiting: true });
+      await this.setState({ submitting: true });
       await tokenTransctionService.sendTip(performer?._id, {
         price: token,
         conversationId: activeConversation?.data?._id,
@@ -335,7 +335,7 @@ class LivePage extends PureComponent<IProps> {
       const err = await e;
       message.error(err.message || 'Error occured, please try again later');
     } finally {
-      this.setState({ submiting: false, openTipModal: false });
+      this.setState({ submitting: false, openTipModal: false });
     }
   }
 
@@ -347,7 +347,7 @@ class LivePage extends PureComponent<IProps> {
       total,
       openPurchaseModal,
       sessionDuration,
-      submiting,
+      submitting,
       openTipModal
     } = this.state;
     return (
@@ -430,7 +430,7 @@ class LivePage extends PureComponent<IProps> {
                       <Button
                         block
                         className="secondary"
-                        disabled={submiting}
+                        disabled={submitting}
                         onClick={() => this.setState({ openTipModal: true })}
                       >
                         Send Tip
@@ -455,7 +455,7 @@ class LivePage extends PureComponent<IProps> {
             >
               <TipPerformerForm
                 performer={performer}
-                submiting={submiting}
+                submitting={submitting}
                 onFinish={this.sendTip.bind(this)}
               />
             </Modal>
@@ -473,7 +473,7 @@ class LivePage extends PureComponent<IProps> {
               onCancel={() => Router.back()}
             >
               <PurchaseStreamForm
-                submiting={submiting}
+                submitting={submitting}
                 performer={performer}
                 activeStream={activeStream}
                 onFinish={this.confirmJoinStream.bind(this)}

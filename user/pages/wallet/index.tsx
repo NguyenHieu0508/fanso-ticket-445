@@ -1,5 +1,3 @@
-import style from './wallet.module.less';
-
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
@@ -18,6 +16,7 @@ import Router from 'next/router';
 import { useState } from 'react';
 import { connect } from 'react-redux';
 import { WalletSvg } from 'src/icons';
+import style from './wallet.module.scss';
 
 interface IProps {
   user: IUser;
@@ -30,7 +29,7 @@ const layout = {
 };
 
 function TokenPackages({ user, settings }: IProps) {
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
   const [amount, setAmount] = useState(10);
@@ -48,7 +47,7 @@ function TokenPackages({ user, settings }: IProps) {
       return;
     }
     try {
-      setSubmiting(true);
+      setSubmitting(true);
       const resp = await paymentService.addFunds({
         paymentGateway: settings.paymentGateway,
         amount: value,
@@ -65,7 +64,7 @@ function TokenPackages({ user, settings }: IProps) {
     } catch (e) {
       const error = await e;
       message.error(error.message || 'Error occured, please try again later');
-      setSubmiting(false);
+      setSubmitting(false);
     }
   };
 
@@ -165,13 +164,13 @@ function TokenPackages({ user, settings }: IProps) {
               </span>
             </Form.Item>
             <Form.Item className="text-center">
-              <Button htmlType="submit" className="primary" disabled={submiting} loading={submiting}>
+              <Button htmlType="submit" className="primary" disabled={submitting} loading={submitting}>
                 BUY NOW
               </Button>
             </Form.Item>
           </Form>
         </div>
-        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+        {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
       </div>
     </>
   );

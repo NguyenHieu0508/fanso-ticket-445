@@ -1,9 +1,8 @@
 import { deactiveConversation } from '@redux/message/actions';
 import { useEffect } from 'react';
-
 import ConversationList from './ConversationList';
 import MessageList from './MessageList';
-import style from './Messenger.module.less';
+import style from './Messenger.module.scss';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 
@@ -17,11 +16,11 @@ function Messenger({
   toId
 }: IProps) {
   const activeConversation = useSelector((state: any) => state.conversation.activeConversation);
-  const dispach = useDispatch();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (!toSource && !toId) {
-      dispach(deactiveConversation());
+      dispatch(deactiveConversation());
     }
   }, []);
 

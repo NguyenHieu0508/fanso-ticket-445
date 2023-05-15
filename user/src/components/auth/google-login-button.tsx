@@ -6,7 +6,7 @@ import { Button, message, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import style from './google-login-button.module.less';
+import style from './google-login-button.module.scss';
 
 const { Text } = Typography;
 

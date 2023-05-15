@@ -91,7 +91,7 @@ function PurchaseProductBtn({
         <PurchaseProductForm
           countries={countries}
           product={product}
-          submiting={submitting}
+          submitting={submitting}
           onFinish={purchaseProduct}
         />
       </Modal>

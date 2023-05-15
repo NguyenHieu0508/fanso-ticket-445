@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .story-switch-type {
   display: flex;
@@ -17,7 +17,7 @@
     flex-wrap: wrap;
     padding: 100px 5px;
     border-radius: 8px;
-    color: @white;
+    color: var.$colorWhite;
     box-shadow: 1px 1px 5px 0px rgba(0, 0, 0, 0.75);
     cursor: pointer;
     opacity: 0.8;
@@ -27,30 +27,30 @@
     }
 
     &.left {
-      background: linear-gradient(90deg, @theme-color 10%, @primary-color 50%, @theme-color 90%);
+      background: linear-gradient(90deg, var.$themeColor 10%, var.$colorPrimary 50%, var.$themeColor 90%);
     }
 
     &.right {
-      background: linear-gradient(180deg, @orange-color 10%, @secondary-color 50%, @orange-color 90%);
+      background: linear-gradient(180deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorOrange 90%);
     }
 
     &.middle {
       margin: auto;
-      background: linear-gradient(180deg, @info-color 10%, @processing-color 50%, @info-color 90%);
+      background: linear-gradient(180deg, var.$colorInfo 10%, var.$colorProcessing 50%, var.$colorInfo 90%);
     }
 
     span {
       padding: 5px 10px;
       font-size: 40px;
-      color: @white;
+      color: var.$colorWhite;
 
       .anticon {
         font-size: 40px;
-        color: @white;
+        color: var.$colorWhite;
       }
     }
 
-    @media screen and (max-width: @mobile-screen) {
+    @media screen and (max-width: var.$screenMobile) {
       padding: 50px 5px;
     }
   }

@@ -12,7 +12,7 @@ import { ImageUploadModel } from '@components/file';
 import { showError } from '@lib/utils';
 import { useRouter } from 'next/router';
 import { ConnectedProps, connect } from 'react-redux';
-import style from './model-register-form.module.less';
+import style from './model-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,

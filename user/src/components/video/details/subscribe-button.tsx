@@ -2,7 +2,7 @@ import { IPerformer } from '@interfaces/performer';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
-import style from './subscribe-buttons.module.less';
+import style from './subscribe-buttons.module.scss';
 import { Button } from 'antd';
 import ConfirmSubscription from '@components/performer/confirm-subscription';
 

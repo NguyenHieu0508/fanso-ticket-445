@@ -1,4 +1,4 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .vid-player {
   padding: 15px 0;
@@ -20,8 +20,8 @@
     }
 
     .vid-processing {
-      background-color: @black;
-      color: @white;
+      background-color: var.$colorBlack;
+      color: var.$colorWhite;
       border-radius: 3px;
       display: flex;
       justify-content: center;
@@ -45,19 +45,19 @@
       text-align: center;
 
       h4 {
-        color: @secondary-color;
+        color: var.$colorSecondary;
         font-size: 18px;
         padding: 0 15px;
       }
 
       h3 {
         font-size: 25px;
-        color: @white;
+        color: var.$colorWhite;
         margin: 0;
       }
 
 
-      @media screen and (max-width: @mobile-screen) {
+      @media screen and (max-width: var.$screenMobile) {
         .subscription-btn-grp {
           margin: 0 auto;
         }

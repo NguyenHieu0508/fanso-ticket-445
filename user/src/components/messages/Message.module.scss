@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .message {
   display: flex;
@@ -10,12 +10,12 @@
 
     .bubble {
       margin: 5px 0px;
-      background: @theme-color;
+      background: var.$themeColor;
       padding: 10px 15px;
       border-radius: 10px;
       max-width: 75%;
       border-radius: 5px;
-      color: @white;
+      color: var.$colorWhite;
 
       :global .anticon-ellipsis {
         transform: rotate(90deg);
@@ -38,7 +38,7 @@
   .timestamp {
     display: flex;
     justify-content: flex-start;
-    color: @grey-color;
+    color: var.$colorGrey;
     font-weight: 600;
     font-size: 8px;
     margin: 5px 0px;
@@ -53,9 +53,9 @@
       justify-content: flex-end;
 
       .bubble {
-        background: @background-conversation;
+        background: var.$colorConversationBg;
         max-width: 75%;
-        color: @black;
+        color: var.$colorBlack;
       }
 
       .avatar {

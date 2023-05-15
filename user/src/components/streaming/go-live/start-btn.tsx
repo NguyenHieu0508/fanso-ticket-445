@@ -56,7 +56,7 @@ function StartBtn({
           onCancel={() => setOpen(false)}
         >
           <StreamPriceForm
-            submiting={loading}
+            submitting={loading}
             performer={user}
             onFinish={(payload) => {
               setOpen(false);

@@ -1,12 +1,11 @@
 import { Button, Form } from 'antd';
-import { PureComponent } from 'react';
 import { IPerformer, IStream } from 'src/interfaces';
 
 interface IProps {
   activeStream: IStream;
   performer: IPerformer;
   onFinish: Function;
-  submiting: boolean;
+  submitting: boolean;
 }
 
 const layout = {
@@ -15,7 +14,7 @@ const layout = {
 };
 
 export function PurchaseStreamForm({
-  activeStream, performer, onFinish, submiting
+  activeStream, performer, onFinish, submitting
 } :IProps) {
   return (
     <div className="text-center">
@@ -37,7 +36,7 @@ export function PurchaseStreamForm({
         initialValues={{ }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <Button className="primary" htmlType="submit" loading={submiting} disabled={submiting} block>
+          <Button className="primary" htmlType="submit" loading={submitting} disabled={submitting} block>
             Confirm to join this session for $
             {(activeStream.price || 0).toFixed(2)}
           </Button>

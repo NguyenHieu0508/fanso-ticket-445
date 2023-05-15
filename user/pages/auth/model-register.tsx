@@ -21,6 +21,7 @@ ModelRegister.layout = 'blank';
 ModelRegister.authenticate = false;
 ModelRegister.getInitialProps = async (ctx) => {
   await handleLoggedInRedirect(ctx);
+  return {}
 };
 
 export default ModelRegister;

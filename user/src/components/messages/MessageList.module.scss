@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .message-list {
   height: 100%;
@@ -10,12 +10,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid @light-blue;
+    border-bottom: 1px solid var.$colorLightBlue;
     padding: 5px;
 
     .recipient {
       text-transform: capitalize;
-      color: @grey-color;
+      color: var.$colorGrey;
       cursor: pointer;
 
       [class~='ant-avatar'] {
@@ -25,7 +25,7 @@
       }
 
       [class~='anticon'] {
-        color: @primary-color;
+        color: var.$colorPrimary;
         font-size: 14px;
         margin-left: 2px;
       }
@@ -48,12 +48,12 @@
 
     .sub-text {
       text-align: center;
-      color: @highlight-color;
+      color: var.$colorHighlight;
       padding: 10px;
       font-size: 16px;
       cursor: pointer;
 
-      @media all and (max-width: @mobile-screen) {
+      @media all and (max-width: var.$screenMobile) {
         font-size: 14px;
       }
     }

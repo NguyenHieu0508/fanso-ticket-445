@@ -82,7 +82,7 @@ function ModalTip({
     >
       <TipPerformerForm
         performer={performer}
-        submiting={loading}
+        submitting={loading}
         onFinish={sendTip}
       />
     </Modal>
