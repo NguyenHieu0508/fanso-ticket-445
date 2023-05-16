@@ -1,13 +1,12 @@
 /* eslint-disable camelcase */
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import {
   StringHelper, QueueEventService, QueueEvent, getConfig, EntityNotFoundException
 } from 'src/kernel';
 import {
-  writeFileSync, unlinkSync, existsSync, createReadStream, readFileSync
+  writeFileSync, unlinkSync, existsSync, createReadStream
 } from 'fs';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { S3Service, S3StorageService } from 'src/modules/storage/services';
@@ -172,8 +171,8 @@ export class FileService {
     }
     // other file not image
     if (!multerData.mimetype.includes('image') && options.uploadImmediately) {
-      const buffer = readFileSync(multerData.path);
       if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
+        const buffer = createReadStream(multerData.path);
         const upload = await this.s3StorageService.upload(
           formatFileName(multerData),
           fileUploadOptions.acl,
@@ -191,8 +190,6 @@ export class FileService {
         };
         // remove old file once upload s3 done
         existsSync(multerData.path) && unlinkSync(multerData.path);
-      } else {
-        writeFileSync(multerData.path, buffer);
       }
     }
     const data = {
@@ -413,7 +410,7 @@ export class FileService {
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
       if (fileData.server === Storage.S3 && checkS3Settings) {
-        const video = readFileSync(respVideo.toPath);
+        const video = createReadStream(respVideo.toPath);
         const result = await this.s3StorageService.upload(
           respVideo.fileName,
           fileData.acl,
@@ -432,7 +429,7 @@ export class FileService {
           // eslint-disable-next-line no-restricted-syntax
           for (const name of respThumb) {
             if (existsSync(join(videoDir, name))) {
-              const file = readFileSync(join(videoDir, name));
+              const file = createReadStream(join(videoDir, name));
               // eslint-disable-next-line no-await-in-loop
               const thumb = await this.s3StorageService.upload(
                 name,
@@ -566,7 +563,7 @@ export class FileService {
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
       if (fileData.server === Storage.S3 && checkS3Settings) {
-        const audio = readFileSync(respAudio.toPath);
+        const audio = createReadStream(respAudio.toPath);
         const result = await this.s3StorageService.upload(
           respAudio.fileName,
           fileData.acl,
