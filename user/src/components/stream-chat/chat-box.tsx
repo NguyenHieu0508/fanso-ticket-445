@@ -1,8 +1,7 @@
 import StreamMessenger from '@components/stream-chat/Messenger';
 import { getResponseError } from '@lib/utils';
-import { Button, message } from 'antd';
+import { Button, message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
-import Tabs from 'src/components/common/base/tabs';
 import { messageService } from 'src/services';
 
 import style from './chat-box.module.less';
@@ -57,13 +56,17 @@ function ChatBox({
   return (
     <>
       <div className={style['conversation-stream']}>
-        <Tabs defaultActiveKey="chat_content">
-          <Tabs.TabPane tab="CHAT" key="chat_content">
-            {activeConversation?.data?.streamId ? (
+        <Tabs
+          defaultActiveKey="chat_content"
+          centered
+          items={[{
+            label: 'CHAT',
+            key: 'chat_content',
+            children: activeConversation?.data?.streamId ? (
               <StreamMessenger streamId={activeConversation.data.streamId} />
-              ) : <p className="text-center">Let start a conversation</p>}
-          </Tabs.TabPane>
-        </Tabs>
+              ) : <p className="text-center">Let start a conversation</p>
+          }]}
+        />
       </div>
       {canReset && (
       <div style={{ margin: '10px' }}>
