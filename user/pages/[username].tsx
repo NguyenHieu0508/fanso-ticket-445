@@ -3,7 +3,10 @@ import ProfileContainer from '@components/performer/profile/profile-container';
 import { IPerformer } from '@interfaces/performer';
 import { redirect404 } from '@lib/utils';
 import { performerService } from '@services/performer.service';
+import { message } from 'antd';
 import nextCookie from 'next-cookies';
+import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 
 type IProps = {
   performer: IPerformer;
@@ -12,6 +15,12 @@ type IProps = {
 function Profile({
   performer
 }: IProps) {
+  const router = useRouter();
+
+  useEffect(() => {
+    if (router.query.msg) message.info(router.query.msg);
+  }, [router.query]);
+
   return (
     <>
       <SeoMetaHead item={performer} />

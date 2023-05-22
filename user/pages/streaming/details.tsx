@@ -3,7 +3,7 @@ import PageTitle from '@components/common/page-title';
 import { TipPerformerForm } from '@components/performer';
 import ChatBox from '@components/stream-chat/chat-box';
 import { SubscriberProps } from '@components/streaming/agora/subscriber';
-import { PurchaseStreamForm } from '@components/streaming/confirm-purchase';
+import { PurchaseStreamForm } from '@components/streaming/purchase-stream-modal';
 import { getResponseError, videoDuration } from '@lib/index';
 import {
   getStreamConversation,

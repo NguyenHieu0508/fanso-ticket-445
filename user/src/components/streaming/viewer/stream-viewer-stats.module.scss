@@ -1,0 +1,19 @@
+@use '../../../../style/variables.module.scss' as var;
+
+.stream-stats {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  :global .anticon-clock-circle,
+  :global .ant-rate-star-full .anticon {
+    color: var.$themeColor;
+  }
+  font-size: 14px;
+  color: var.$colorGrey;
+  margin: 0;
+
+
+  > * {
+    margin-right: 10px;
+  }
+}

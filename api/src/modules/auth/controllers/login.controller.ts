@@ -53,7 +53,6 @@ export class LoginController {
     };
 
     let user = await this.userService.findOne(query);
-    console.log(user);
     if (!user) {
       user = await this.performerService.findOne(query) as any;
     }
