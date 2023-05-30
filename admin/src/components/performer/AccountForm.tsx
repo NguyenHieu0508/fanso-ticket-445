@@ -407,8 +407,11 @@ export class AccountForm extends PureComponent<IProps> {
               <Select showSearch>
                 {countries.map((country) => (
                   <Select.Option key={country.code} value={country.code}>
-                    <img src={country.flag} alt="flag" width="20px" />
-                    {country.name}
+                    <span style={{ display: 'flex', alignItems: 'center' }}>
+                      <img src={country.flag} alt="flag" width="20px" />
+                      &nbsp;&nbsp;
+                      {country.name}
+                    </span>
                   </Select.Option>
                 ))}
               </Select>

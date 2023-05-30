@@ -3,6 +3,7 @@ import { Upload, message } from 'antd';
 import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
+import style from './avatar-upload.module.scss';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -89,29 +90,27 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
     const { loading, imageUrl } = this.state;
     const { headers, uploadUrl } = this.props;
     return (
-      <ImgCrop rotate shape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
-        <Upload
-          accept="image/*"
-          name="avatar"
-          listType="picture-card"
-          className="avatar-uploader"
-          showUploadList={false}
-          action={uploadUrl}
-          beforeUpload={this.beforeUpload.bind(this)}
-          onChange={this.handleChange.bind(this)}
-          onPreview={this.onPreview.bind(this)}
-          headers={headers}
-        >
-          <img
-            src={imageUrl}
-            alt="avatar"
-            style={{
-              width: '100%', height: '100%', maxWidth: 130, maxHeight: 130
-            }}
-          />
-          {loading ? <LoadingOutlined /> : <CameraOutlined />}
-        </Upload>
-      </ImgCrop>
+    // <ImgCrop rotate shape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
+      <Upload
+        accept="image/*"
+        name="avatar"
+        listType="picture-card"
+        className={style['avatar-uploader']}
+        showUploadList={false}
+        action={uploadUrl}
+        beforeUpload={this.beforeUpload.bind(this)}
+        onChange={this.handleChange.bind(this)}
+        onPreview={this.onPreview.bind(this)}
+        headers={headers}
+      >
+        <img
+          src={imageUrl}
+          alt="avatar"
+          className="avatar-upload"
+        />
+        {loading ? <LoadingOutlined /> : <CameraOutlined />}
+      </Upload>
+    // </ImgCrop>
     );
   }
 }
