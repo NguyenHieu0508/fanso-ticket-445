@@ -4,7 +4,7 @@ import {
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import { Button, Card, Col, Row } from 'antd';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Props = {
   stream: any;
@@ -13,15 +13,16 @@ type Props = {
 
 function EditStream({
   stream,
-  onFinish = () => {}
+  onFinish = () => { }
 }: Props) {
-  const [s, setStream] = useState(stream);
+  const [s, setStream] = useState(null);
   const [edit, setEdit] = useState(false);
+  const descriptionRef = useRef() as any;
 
   const editStream = async () => {
+    const description = descriptionRef.current.value;
     try {
       if (!stream) return;
-      const description = this.descriptionRef.current.value;
       await streamService.editLive(stream._id, { description });
       const newData = {
         ...stream, description
@@ -35,6 +36,14 @@ function EditStream({
     }
   }
 
+  const getStream = () => {
+    setStream(stream)
+  }
+
+  useEffect(() => {
+    getStream();
+  }, [stream])
+
   return (
     <Card bordered={false} bodyStyle={{ padding: 0 }}>
       <Card.Meta
@@ -44,7 +53,7 @@ function EditStream({
             {edit ? (
               <Row>
                 <Col xs={24}>
-                  <textarea className="ant-input" ref={this.descriptionRef} defaultValue={s.description} />
+                  <textarea className="ant-input" ref={descriptionRef} defaultValue={s.description} />
                 </Col>
                 <Col xs={24}>
                   <Button className="primary" icon={<EditOutlined />} onClick={editStream}>Update</Button>
@@ -54,7 +63,7 @@ function EditStream({
               <>
                 {s.description}
                 {' '}
-                <EditOutlined onClick={() => this.setState({ editting: true })} />
+                <EditOutlined onClick={() => setEdit(true)} />
               </>
             )}
           </p>
