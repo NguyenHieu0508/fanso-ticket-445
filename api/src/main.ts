@@ -8,6 +8,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { Cluster } from './cluster';
 import { AppModule } from './app.module';
 import { renderFile } from './kernel/helpers/view.helper';
 import { HttpExceptionLogFilter } from './kernel/logger/http-exception-log.filter';
@@ -39,4 +40,9 @@ async function bootstrap() {
 
   await app.listen(process.env.HTTP_PORT);
 }
-bootstrap();
+
+if (process.env.CLUSTER_MODE) {
+  Cluster.register(4, bootstrap);
+} else {
+  bootstrap();
+}
