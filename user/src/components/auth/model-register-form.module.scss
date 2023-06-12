@@ -76,13 +76,18 @@
 .model-photo-verification {
   :global .ant-form-item-control {
     text-align: left;
-    padding: 0;
+    padding: 2px;
   }
 
   :global .ant-form-item-label {
     font-weight: 600;
   }
+
+ :global .ant-form-item-explain-connected {
+    font-size: 11px;
+  }
 }
+
 
 .id-block {
   display: flex;

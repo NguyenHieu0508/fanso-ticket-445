@@ -69,5 +69,10 @@
       border: 1.5px solid var.$colorWhite;
     }
   }
-
+  :global .text-center{
+    font-weight: bold;
+  }
+  :global .login-logo{
+    text-align: center;
+  }
 }

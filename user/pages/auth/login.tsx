@@ -72,6 +72,11 @@ function Login({
                     ) : siteName}
                   </a>
                 </div>
+                <div className="login-logo">
+                        <a href=''>
+                          <img alt="logo" src='https://fanso-api.xscripts.info/settings/ormeb-logo.png' height="80px"></img>
+                        </a>
+                </div>
                 <p className="text-center">
                   <small>Sign up to make money and interact with your fans!</small>
                 </p>
