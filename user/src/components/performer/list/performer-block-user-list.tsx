@@ -71,7 +71,6 @@ function PerformerBlockList() {
       message.error('Please enter a valid username');
       return;
     }
-    console.log(blockUserId)
     try {
       setSubmitting(true);
       await blockService.blockUser({ targetId: blockUserId, target: 'user', reason });
