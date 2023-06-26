@@ -5,41 +5,45 @@ import {
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StarOutlined, StopOutlined,
-  UserOutlined, VideoCameraOutlined
+  UserOutlined, VideoCameraOutlined, BulbOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
 import { logout } from '@redux/auth/actions';
 import {
-  Avatar, Divider, Drawer
+  Avatar, Divider, Drawer, Switch
 } from 'antd';
 import Link from 'next/link';
 import Router, { useRouter } from 'next/router';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 import {
   HomeIcon, LiveIcon, TickIcon, WalletSvg
 } from 'src/icons';
 import {
+  IUIConfig,
   StreamSettings
 } from 'src/interfaces';
 import {
   authService
 } from 'src/services';
 import { SocketContext } from 'src/socket';
-
+import { updateUIValue } from 'src/redux/ui/actions';
 import style from './user-menu-drawer.module.scss';
 import GoLiveLink from './go-live-link';
 
 type IProps = {
   settings?: StreamSettings;
+  ui: IUIConfig;
 }
 
 const mapState = (state: any) => ({
   currentUser: state.user.current,
-  config: state.settings
+  config: state.settings,
+  ui: state.ui
 });
 const mapDispatch = {
-  logoutHandler: logout
+  logoutHandler: logout,
+  updateUIValue
 };
 
 const connector = connect(mapState, mapDispatch);
@@ -50,7 +54,9 @@ function UserMenuDrawer({
   currentUser = {},
   logoutHandler = () => { },
   settings,
-  config
+  config,
+  ui,
+  updateUIValue
 }: IProps & PropsFromRedux) {
   const [openProfile, setOpenProfile] = useState(false);
   const router = useRouter();
@@ -66,6 +72,23 @@ function UserMenuDrawer({
     }
     logoutHandler();
   };
+
+  const onThemeChange = (theme: string) => {
+    updateUIValue({ theme });
+  };
+
+  const handleTheme = () => {
+    const getThemeLocalStorage = localStorage.getItem('theme');
+    if (getThemeLocalStorage === 'dark') {
+      document.body.classList.add('dark');
+    } else {
+      document.body.classList.remove('dark');
+    }
+  }
+
+  useEffect(() => {
+    handleTheme();
+  }, [])
 
   return (
     <>
@@ -228,6 +251,17 @@ function UserMenuDrawer({
               {' '}
               Sign Out
             </div>
+            <div aria-hidden className="menu-item">
+              <BulbOutlined />
+              {' '}
+              Switch Theme
+              <Switch
+                onChange={onThemeChange.bind(this, ui.theme === 'dark' ? 'light' : 'dark')}
+                checked={ui.theme === 'dark'}
+                checkedChildren="Dark mode"
+                unCheckedChildren="Light mode"
+              />
+            </div>
           </div>
         )}
         {!currentUser.isPerformer && (
@@ -289,6 +323,17 @@ function UserMenuDrawer({
               <LogoutOutlined />
               {' '}
               Sign Out
+            </div>
+            <div aria-hidden className="menu-item">
+              <BulbOutlined />
+              {' '}
+              Switch Theme
+              <Switch
+                onChange={onThemeChange.bind(this, ui.theme === 'dark' ? 'light' : 'dark')}
+                checked={ui.theme === 'dark'}
+                checkedChildren="Dark mode"
+                unCheckedChildren="Light mode"
+              />
             </div>
           </div>
         )}
