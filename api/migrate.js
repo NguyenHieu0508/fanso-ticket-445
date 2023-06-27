@@ -1,7 +1,9 @@
 require('dotenv').config();
 
 const migrate = require('migrate');
-const { MongoClient } = require('mongodb');
+const {
+  MongoClient
+} = require('mongodb');
 const mongoose = require('mongoose');
 
 class MongoDbStore {
@@ -35,7 +37,9 @@ class MongoDbStore {
             lastRun: set.lastRun
           },
           $push: {
-            migrations: { $each: set.migrations }
+            migrations: {
+              $each: set.migrations
+            }
           }
         });
     } finally {

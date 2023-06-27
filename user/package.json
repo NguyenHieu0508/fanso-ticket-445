@@ -14,7 +14,7 @@
     "@emoji-mart/react": "^1.1.1",
     "@reduxjs/toolkit": "^1.8.5",
     "@stripe/react-stripe-js": "^2.1.0",
-    "@stripe/stripe-js": "^1.46.0",
+    "@stripe/stripe-js": "^1.48.0",
     "agora-rtc-sdk-ng": "^4.9.1",
     "antd": "^5.2.2",
     "antd-img-crop": "^4.12.2",
