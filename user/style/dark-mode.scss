@@ -13,7 +13,6 @@ body.dark {
   }
 
   .ant-layout {
-    background: var.$darkModeColorBg;
     background-color: var.$darkModeColorBg;
     color: var.$darkModeColorText;
   }
@@ -96,6 +95,17 @@ body.dark {
     button span {
       color: var.$darkModeColorTextSecondary;
     }
+    .ant-pagination-item {
+      background: var.$darkModeColorInput;
+      a {
+        color: var.$darkModeColorTextSecondary;
+      }
+      &.ant-pagination-item-active {
+        a {
+          color: var.$colorPrimary;
+        }
+      }
+    }
   }
 
   .ant-statistic {
@@ -164,8 +174,8 @@ body.dark {
     }
   }
 
-  [class^="ant-input"] {
-    background-color: var.$darkModeColorBgInput;
+  [class^="ant-input"]:not(.ant-input-data-count) {
+    background-color: var.$darkModeColorInput;
     border-color: var.$darkModeColorBorder;
     color: var.$darkModeColorTextSecondary;
     &::placeholder {
@@ -173,9 +183,13 @@ body.dark {
     }
   }
 
-  .ant-col {
+  .ant-input-data-count {
+    color: var.$darkModeColorTextPlaceHolder;
+  }
+
+  [class*="col"] {
     [class^="ant-select"], [class^="ant-picker"] {
-      background-color: var.$darkModeColorBgInput;
+      background-color: var.$darkModeColorInput;
       border-color: var.$darkModeColorBorder;
       color: var.$darkModeColorTextSecondary;
       input {
@@ -185,6 +199,12 @@ body.dark {
         }
       }
     }
+  }
+
+  .ant-btn-default {
+    background-color: var.$darkModeColorInput;
+    border-color: var.$darkModeColorBorder;
+    color: var.$darkModeColorTextSecondary;
   }
 
   .ant-picker-dropdown {
@@ -219,9 +239,11 @@ body.dark {
     table {
       tbody {
         .ant-table-placeholder {
-          background: var.$darkModeColorBgInput;
-          border-color: var.$darkModeColorBorder;
-          color: var.$darkModeColorTextSecondary;
+          .ant-table-cell {
+            background: var.$darkModeColorBgInput;
+            border-color: var.$darkModeColorBorder;
+            color: var.$darkModeColorTextSecondary;
+          }
         }
         .ant-table-row {
           &:hover > td {
@@ -238,6 +260,10 @@ body.dark {
   }
 
   .ant-form-item-explain {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  .ant-upload {
     color: var.$darkModeColorTextSecondary;
   }
 
@@ -266,7 +292,7 @@ body.dark {
   }
 
   .ant-select-dropdown {
-    background-color: var.$darkModeColorBgInput;
+    background-color: var.$darkModeColorInput;
     border-color: var.$darkModeColorBorder;
     div {
       color: var.$darkModeColorTextSecondary;
@@ -330,6 +356,11 @@ body.dark {
           }
           background-color: var.$darkModeColorBgInput;
           border-color: var.$darkModeColorBorder;
+          .ant-modal-body {
+            background-color: var.$darkModeColorBgInput;
+            border-color: var.$darkModeColorBorder;
+            color: var.$darkModeColorText;
+          }
         }
       }
     }
