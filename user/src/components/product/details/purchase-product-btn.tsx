@@ -8,8 +8,7 @@ import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { PurchaseProductForm } from '../confirm-purchase';
-import { ICountry, IProduct } from '@interfaces/index';
-import useCountries from 'src/hooks/use-countries';
+import { IProduct } from '@interfaces/index';
 
 type Props = {
   product: IProduct;
@@ -20,7 +19,6 @@ function PurchaseProductBtn({
   product,
   onSuccess = () => { }
 }: Props) {
-  const countries = useCountries();
   const [openModal, setOpenModal] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const loggedIn = useSelector((state: any) => state.auth.loggedIn);
@@ -77,7 +75,7 @@ function PurchaseProductBtn({
         <DollarOutlined />
         Get it now!
       </Button>
-      <Modal
+      {openModal && <Modal
         key="purchase-product"
         width={660}
         title={null}
@@ -89,12 +87,11 @@ function PurchaseProductBtn({
         centered
       >
         <PurchaseProductForm
-          countries={countries}
           product={product}
-          submitting={submitting}
+          submitting={requesting}
           onFinish={purchaseProduct}
         />
-      </Modal>
+      </Modal>}
     </>
   );
 }

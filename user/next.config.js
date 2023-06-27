@@ -1,5 +1,3 @@
-const withLess = require('next-with-less');
-
 /**
  * @type { import('next').NextConfig }
  */
@@ -55,11 +53,4 @@ const nextConfig = {
   }
 };
 
-module.exports = withLess({
-  ...nextConfig,
-  lessLoaderOptions: {
-    lessOptions: {
-      javascriptEnabled: true
-    }
-  }
-});
+module.exports = nextConfig;

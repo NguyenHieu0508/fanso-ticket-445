@@ -55,7 +55,8 @@ export function PurchaseStreamModal({
   }
 
   return (
-    <Modal
+    <>
+     {openPurchaseModal && <Modal
       centered
       key="confirm_join_stream"
       title={`Join ${performer.username} live chat`}
@@ -91,9 +92,8 @@ export function PurchaseStreamModal({
           </div>
         </Form>
       </div>
-    </Modal>
-
-
+    </Modal>}
+    </>
   );
 }
 

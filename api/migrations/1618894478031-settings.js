@@ -50,11 +50,6 @@ const SETTING_KEYS = {
   FOOTER_CONTENT: 'footerContent',
   USER_BENEFIT: 'userBenefit',
   MODEL_BENEFIT: 'modelBenefit',
-  GOOGLE_RECAPTCHA_SITE_KEY: 'googleReCaptchaSiteKey',
-  GOOGLE_RECAPTCHA_SECRET_KEY: 'googleReCaptchaSecretKey',
-  ENABLE_GOOGLE_RECAPTCHA: 'enableGoogleReCaptcha',
-  BITPAY_PRODUCTION_MODE: 'bitpayProductionMode',
-  BITPAY_API_TOKEN: 'bitpayApiToken',
   BITPAY_ENABLE: 'bitpayEnable',
   TOKEN_CONVERSION_RATE: 'tokenConversionRate',
   STRIPE_PUBLISHABLE_KEY: 'stripePublishableKey',
@@ -615,36 +610,6 @@ const settings = [
     type: 'boolean',
     extra: 'Apply for Ant enterprise option only'
   }
-  // {
-  //   key: SETTING_KEYS.GOOGLE_RECAPTCHA_SITE_KEY,
-  //   value: '',
-  //   name: 'Google Re-captcha site key',
-  //   description: 'Google Re-captcha v2 site key',
-  //   public: true,
-  //   group: 'recaptcha',
-  //   editable: true,
-  //   type: 'text'
-  // },
-  // {
-  //   key: SETTING_KEYS.GOOGLE_RECAPTCHA_SECRET_KEY,
-  //   value: '',
-  //   name: 'Google Re-captcha secret key',
-  //   description: 'Google Re-captcha v2 secret key',
-  //   public: false,
-  //   group: 'recaptcha',
-  //   editable: true,
-  //   type: 'text'
-  // },
-  // {
-  //   key: SETTING_KEYS.ENABLE_GOOGLE_RECAPTCHA,
-  //   value: false,
-  //   name: 'Enable Re-captcha',
-  //   description: 'If active, site require re-captcha on login',
-  //   public: true,
-  //   group: 'recaptcha',
-  //   editable: true,
-  //   type: 'boolean'
-  // }
 ];
 
 module.exports.up = async function up(next) {

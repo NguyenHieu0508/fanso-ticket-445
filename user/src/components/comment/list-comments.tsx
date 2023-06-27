@@ -1,5 +1,5 @@
 import { Spin, message } from 'antd';
-import { IComment, IUser } from 'src/interfaces/index';
+import { IComment } from 'src/interfaces/index';
 
 import CommentItem from './comment-item';
 import style from './list-comments.module.scss';

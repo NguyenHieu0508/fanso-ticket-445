@@ -4,7 +4,7 @@ import { Button, message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { messageService } from 'src/services';
 
-import style from './chat-box.module.less';
+import style from './chat-box.module.scss';
 
 interface IProps {
   resetAllStreamMessage?: Function;

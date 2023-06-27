@@ -7,6 +7,7 @@ type Props = {
   objectId: string;
   limit?: number;
   offset?: number;
+  canReply?: boolean;
 };
 
 function CommentWrapper({

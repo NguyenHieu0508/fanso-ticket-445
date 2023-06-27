@@ -4,9 +4,7 @@ import PageTitle from '@components/common/page-title';
 import dynamic from 'next/dynamic';
 import { IPerformer } from 'src/interfaces';
 
-const PerformerBlockCountriesList = dynamic(() => import('@components/performer/list/performer-block-countries-list'), {
-  ssr: false
-});
+const PerformerBlockCountriesList = dynamic(() => import('@components/performer/list/performer-block-countries-list'));
 
 interface IProps {
   performer: IPerformer;

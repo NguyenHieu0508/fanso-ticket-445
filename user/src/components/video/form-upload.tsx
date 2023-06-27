@@ -26,6 +26,8 @@ import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { IPerformer, IVideo } from 'src/interfaces/index';
+import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
 
 import style from './form-upload.module.scss';
 
@@ -58,7 +60,7 @@ export function FormUploadVideo(props: IProps) {
   const [selectedTeaser, setSelectedTeaser] = useState(null);
   const [isSale, setIsSale] = useState(false);
   const [isSchedule, setIsSchedule] = useState(false);
-  const [scheduledAt, setScheduledAt] = useState(moment());
+  const [scheduledAt, setScheduledAt] = useState(dayjs());
   const [performers, setPerformers] = useState([]);
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -91,7 +93,7 @@ export function FormUploadVideo(props: IProps) {
       setPreviewTeaser(video?.teaser);
       setIsSale(video.isSale);
       setIsSchedule(video.isSchedule);
-      setScheduledAt(video.scheduledAt ? moment(video.scheduledAt) : moment());
+      setScheduledAt(video.scheduledAt ? dayjs(video.scheduledAt) : dayjs());
     }
     getPerformers('', video?.participantIds || [user._id]);
   }, []);
@@ -307,7 +309,7 @@ export function FormUploadVideo(props: IProps) {
                 style={{ width: '100%' }}
                 disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
                 defaultValue={scheduledAt}
-                onChange={(val) => setScheduledAt(val)}
+                onChange={(val) => setScheduledAt(dayjs(val))}
               />
             </Form.Item>
           )}

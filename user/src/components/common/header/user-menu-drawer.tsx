@@ -32,6 +32,7 @@ import GoLiveLink from './go-live-link';
 
 type IProps = {
   settings?: StreamSettings;
+  logoutHandler: Function;
 }
 
 const mapState = (state: any) => ({
@@ -47,8 +48,8 @@ const connector = connect(mapState, mapDispatch);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function UserMenuDrawer({
-  currentUser = {},
-  logoutHandler = () => { },
+  currentUser,
+  logoutHandler,
   settings,
   config
 }: IProps & PropsFromRedux) {
@@ -143,28 +144,28 @@ function UserMenuDrawer({
                 My Profile
               </div>
             </Link>
-            <Link href="/model/account" as="/model/account">
+            <Link href="/model/account">
               <div className={router.pathname === '/model/account' ? 'menu-item active' : 'menu-item'}>
                 <UserOutlined />
                 {' '}
                 Edit Profile
               </div>
             </Link>
-            <Link href={{ pathname: '/model/block-user' }} as="/model/block-user">
+            <Link href={{ pathname: '/model/block-user' }}>
               <div className={router.pathname === '/model/block-user' ? 'menu-item active' : 'menu-item'}>
                 <BlockOutlined />
                 {' '}
                 Blacklist
               </div>
             </Link>
-            <Link href={{ pathname: '/model/block-countries' }} as="/model/block-countries">
+            <Link href={{ pathname: '/model/block-countries' }}>
               <div className={router.pathname === '/model/block-countries' ? 'menu-item active' : 'menu-item'}>
                 <StopOutlined />
                 {' '}
                 Block Countries
               </div>
             </Link>
-            <Link href={{ pathname: '/model/banking' }} as="/model/banking">
+            <Link href={{ pathname: '/model/banking' }}>
               <div className={router.pathname === '/model/banking' ? 'menu-item active' : 'menu-item'}>
                 <BankOutlined />
                 {' '}
@@ -172,28 +173,28 @@ function UserMenuDrawer({
               </div>
             </Link>
             <Divider />
-            <Link href="/model/my-post" as="/model/my-post">
+            <Link href="/model/my-post">
               <div className={router.pathname === '/model/my-post' ? 'menu-item active' : 'menu-item'}>
                 <FireOutlined />
                 {' '}
                 My Feeds
               </div>
             </Link>
-            <Link href="/model/my-video" as="/model/my-video">
+            <Link href="/model/my-video">
               <div className={router.pathname === '/model/my-video' ? 'menu-item active' : 'menu-item'}>
                 <VideoCameraOutlined />
                 {' '}
                 My Videos
               </div>
             </Link>
-            <Link href="/model/my-store" as="/model/my-store">
+            <Link href="/model/my-store">
               <div className={router.pathname === '/model/my-store' ? 'menu-item active' : 'menu-item'}>
                 <ShoppingOutlined />
                 {' '}
                 My Products
               </div>
             </Link>
-            <Link href="/model/my-gallery" as="/model/my-gallery">
+            <Link href="/model/my-gallery">
               <div className={router.pathname === '/model/my-gallery' ? 'menu-item active' : 'menu-item'}>
                 <PictureOutlined />
                 {' '}
@@ -201,21 +202,21 @@ function UserMenuDrawer({
               </div>
             </Link>
             <Divider />
-            <Link href={{ pathname: '/model/my-order' }} as="/model/my-order">
+            <Link href={{ pathname: '/model/my-order' }}>
               <div className={router.pathname === '/model/my-order' ? 'menu-item active' : 'menu-item'}>
                 <ShoppingCartOutlined />
                 {' '}
                 Order History
               </div>
             </Link>
-            <Link href="/model/earning" as="/model/earning">
+            <Link href="/model/earning">
               <div className={router.pathname === '/model/earning' ? 'menu-item active' : 'menu-item'}>
                 <DollarOutlined />
                 {' '}
                 Earning History
               </div>
             </Link>
-            <Link href="/model/payout-request" as="/model/payout-request">
+            <Link href="/model/payout-request">
               <div className={router.pathname === '/model/payout-request' ? 'menu-item active' : 'menu-item'}>
                 <NotificationOutlined />
                 {' '}

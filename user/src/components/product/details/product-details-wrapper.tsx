@@ -16,7 +16,7 @@ import Price from '@components/common/price';
 const PurchaseProductBtn = dynamic(() => import('./purchase-product-btn'));
 const RelatedProducts = dynamic(() => import('./related-products'));
 
-import style from './store.module.less';
+import style from './product-details-wrapper..module.scss';
 
 
 type Props = {

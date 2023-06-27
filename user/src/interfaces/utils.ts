@@ -34,8 +34,3 @@ export interface IBody {
   ethnicities: { value: string; text: string }[];
   bodyTypes: { value: string; text: string }[];
 }
-
-export interface IUtils {
-  countries: ICountry[];
-  bodyInfo: IBody;
-}

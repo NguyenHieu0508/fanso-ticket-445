@@ -18,6 +18,7 @@ import getConfig from 'next/config';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
+import style from './form.module.scss'
 
 import AddPollDurationForm from './add-poll-duration';
 

@@ -40,73 +40,6 @@
   }
 }
 
-.iconButton {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 24px;
-  cursor: pointer;
-  @include var.backgroundHover();
-
-  &:hover {
-    .iconFont {
-      color: var.$colorHover;
-    }
-  }
-
-  &+.iconButton {
-    margin-left: 8px;
-  }
-
-  .iconFont {
-    color: #b2b0c7;
-    font-size: 24px;
-  }
-}
-
-.notification {
-  padding: 24px 0;
-  width: 320px;
-
-  .notificationItem {
-    transition: all 0.3s;
-    padding: 12px 24px;
-    cursor: pointer;
-
-    &:hover {
-      background-color: var.$colorHover;
-    }
-  }
-
-  .clearButton {
-    text-align: center;
-    height: 48px;
-    line-height: 48px;
-    cursor: pointer;
-    @include var.backgroundHover();
-  }
-}
-
-.notificationPopover {
-  :global {
-    .ant-popover-inner-content {
-      padding: 0;
-    }
-
-    .ant-popover-arrow {
-      display: none;
-    }
-
-    .ant-list-item-content {
-      flex: 0;
-      margin-left: 16px;
-    }
-  }
-}
-
-
 @media (max-width: var.$screenTablet) {
   .nav-bar {
     .nav-icons {
@@ -129,11 +62,6 @@
 
         span {
           font-size: 25px;
-        }
-
-        .cart-total {
-          top: -2px;
-          right: 2px;
         }
       }
 

@@ -15,7 +15,8 @@ import {
   IUIConfig
 } from 'src/interfaces';
 
-import style from './add-card.module.less';
+import style from './style.module.scss';
+
 interface IProps {
   ui: IUIConfig;
   settings: ISettings;

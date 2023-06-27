@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .contact-box {
   min-height: 100vh;
@@ -13,7 +13,7 @@
       object-fit: fill;
     }
 
-    @media (max-width: @mobile-screen) {
+    @media (max-width: var.$screenMobile) {
       display: none;
     }
   }
@@ -23,7 +23,7 @@
     margin: 0 auto;
     padding: 20px 0;
 
-    @media (max-width: @mobile-screen) {
+    @media (max-width: var.$screenMobile) {
       padding: unset;
     }
 
@@ -38,7 +38,7 @@
     }
 
     .title {
-      color: @info-color;
+      color: var.$colorBlack;
       font-weight: 600;
       font-size: 24px;
       font-weight: bolder;
@@ -48,7 +48,7 @@
     a {
       font-weight: 600;
       font-size: 11px;
-      color: @primary-color;
+      color: var.$colorPrimary;
     }
   }
 

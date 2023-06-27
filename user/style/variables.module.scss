@@ -36,22 +36,3 @@ $easeIn: ease-in;
 $screenTablet: 768px;
 $screenMobile: 500px;
 
-@mixin textGradient() {
-  background-image: -webkit-gradient(
-    linear,
-    37.219838% 34.532506%,
-    36.425669% 93.178216%,
-    from(#29cdff),
-    to(#0a60ff),
-    color-stop(0.37, #148eff)
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-@mixin backgroundHover() {
-  transition: $transitionEaseIn;
-  &:hover {
-    background-color: $colorPrimary;
-  }
-}

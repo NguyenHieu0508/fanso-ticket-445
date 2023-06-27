@@ -1,5 +1,3 @@
-// import '../public/antd.min.css';
-// import '../style/global.css';
 import '../style/index.scss';
 
 import BaseLayout from '@layouts/base-layout';
@@ -10,7 +8,6 @@ import { wrapper } from '@redux/store';
 import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
-import { updateUtils } from '@redux/utils/actions';
 import { APIRequest } from '@services/api-request';
 import {
   authService, settingService, userService, utilsService
@@ -98,7 +95,7 @@ async function updateSettingsStore(store, settings) {
       pick(settings, [
         SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
-        'gaCode'
+        SETTING_KEYS.GOOGLE_ANALYTICS_CODE
       ])
     )
   );

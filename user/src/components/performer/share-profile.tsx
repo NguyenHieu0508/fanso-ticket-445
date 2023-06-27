@@ -7,7 +7,7 @@ import {
   TwitterShareButton
 } from 'react-share';
 
-import style from './share-profile.module.less';
+import style from './share-profile.module.scss';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName

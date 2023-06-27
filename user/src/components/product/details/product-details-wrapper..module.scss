@@ -1,4 +1,4 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .prod-card {
   display: flex;
@@ -19,9 +19,9 @@
       right: auto;
       left: 0px;
       top: 10px;
-      color: @white;
+      color: var.$colorWhite;
       line-height: 2em;
-      background-color: @secondary-color;
+      background-color: var.$colorSecondary;
       width: auto;
       padding: 0.2em 2em;
       clip-path: polygon(0px 0px,0px 100%,100% 100%,90% 50%,100% 0);
@@ -34,9 +34,9 @@
       right: auto;
       left: 0px;
       top: 40px;
-      color: @white;
+      color: var.$colorWhite;;
       line-height: 2em;
-      background-color: @primary-color;
+      background-color: var.$colorPrimary;
       width: auto;
       padding: 0.2em 2em;
       clip-path: polygon(0px 0px,0px 100%,100% 100%,90% 50%,100% 0);
@@ -53,22 +53,22 @@
     width: 100%;
     padding: 0 20px;
     .prod-name {
-      color: @black;
+      color: var.$colorBlack;;
       font-size: 1.2em;
       font-weight: 600;
       text-transform: capitalize;
     }
     .prod-desc {
       font-size: 13px;
-      color: @dark-grey;
+      color: var.$colorDarkGrey;
     }
   }
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     flex-direction: column;
   }
 }
 .prod-price {
   font-size: 28px;
-  color: @primary-color;
+  color: var.$colorPrimary;
   font-weight: 600;
 }

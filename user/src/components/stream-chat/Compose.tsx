@@ -8,7 +8,7 @@ import { Input, message, Popover } from 'antd';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 
-import style from './Compose.module.less';
+import style from './Compose.module.scss';
 
 const { TextArea } = Input;
 interface IProps {

@@ -14,7 +14,7 @@ import EditStream from './edit-stream';
 import { streamService } from '@services/stream.service';
 import { showError } from '@lib/utils';
 
-import style from './live.module.scss';
+import style from './go-live.module.scss';
 import { useDispatch } from 'react-redux';
 import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
 import CallTime from '../call-time';

@@ -1,11 +1,11 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .conversation-stream {
   width: 100%;
   min-height: 375px;
   max-height: 600px;
   height: 480px;
-  border: solid 1px @primary-color;
+  border: solid 1px var.$colorPrimary;
   border-radius: 5px;
   position: relative;
   .tablist {
@@ -28,10 +28,10 @@
       height: 50px;
     }
     .ant-tabs-tab-active {
-      background-color: @primary-color;
-      color: @white;
+      background-color: var.$colorPrimary;
+      color: var.$colorWhite;
       .ant-tabs-tab-btn {
-        color: @white;
+        color: var.$colorWhite;;
       }
     }
   }
@@ -42,7 +42,7 @@
   }
 }
 
-@media screen and (max-width: @mobile-screen) {
+@media screen and (max-width: var.$screenMobile) {
   .conversation-stream {
     height: 440px;
 

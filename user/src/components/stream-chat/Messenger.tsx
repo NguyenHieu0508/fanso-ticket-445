@@ -1,7 +1,7 @@
 import { PureComponent } from 'react';
 
 import MessageList from './MessageList';
-import style from './Messenger.module.less';
+import style from './Messenger.module.scss';
 
 interface IProps {
   streamId?: string;

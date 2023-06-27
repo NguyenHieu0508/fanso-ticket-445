@@ -1,4 +1,4 @@
-import './page.module.less';
+import style from './page.module.scss';
 
 import classnames from 'classnames';
 
@@ -22,7 +22,7 @@ export default function Page(props: IProps) {
   return (
     <div
       className={classnames(className, {
-        contentInner: inner
+        [style.contentInner]: inner
       })}
     >
       {loading && <Loader />}

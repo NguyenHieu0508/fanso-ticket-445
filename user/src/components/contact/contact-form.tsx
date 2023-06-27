@@ -8,7 +8,7 @@ import {
 import { showError } from '@lib/utils';
 import { ImageWithFallback } from '@components/common';
 
-import style from './contact.module.less';
+import style from './contact.module.scss';
 
 const { TextArea } = Input;
 

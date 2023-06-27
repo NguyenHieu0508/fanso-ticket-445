@@ -1,4 +1,3 @@
-import { ICountry } from './utils';
 
 export interface IUIConfig {
   theme: string;
@@ -6,5 +5,4 @@ export interface IUIConfig {
   logo: string;
   menus: any[];
   favicon: string;
-  countries?: ICountry[];
 }

@@ -4,6 +4,7 @@ export const SETTING_KEYS = {
   SITE_NAME: 'siteName',
   LOGO_URL: 'logoUrl',
   FAVICON: 'favicon',
+  GOOGLE_ANALYTICS_CODE: 'gaCode',
   REQUIRE_EMAIL_VERIFICATION: 'requireEmailVerification',
   MAINTENANCE_MODE: 'maintenanceMode',
   STRIPE_PUBLISHABLE_KEY: 'stripePublishableKey',
@@ -17,5 +18,3 @@ export const MENU_SECTION = {
   HEADER: 'header',
   FOOTER: 'footer'
 };
-
-export const RECEIVED_PAID_TOKEN_EVENT = 'RECEIVED_PAID_TOKEN_EVENT';

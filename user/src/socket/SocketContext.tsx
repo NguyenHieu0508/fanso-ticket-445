@@ -3,7 +3,7 @@ import { Socket } from 'socket.io-client';
 
 export type ISocketContext = {
   getSocket: Function;
-  socket: typeof Socket;
+  socket: Socket;
   socketStatus: string;
   connected: Function;
 };

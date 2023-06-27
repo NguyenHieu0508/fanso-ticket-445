@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .message-list {
   height: 100%;
@@ -13,12 +13,12 @@
 
     .sub-text {
       text-align: center;
-      color: @highlight-color;
+      color: var.$colorHighlight;
       padding: 10px;
       font-size: 16px;
       cursor: pointer;
 
-      @media all and (max-width: @mobile-screen) {
+      @media all and (max-width: var.$screenMobile) {
         font-size: 14px;
       }
     }

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { IUser } from 'src/interfaces';
 
-import style from './streaming-chat-view.module.less';
+import style from './streaming-chat-view.module.scss';
 
 interface Props<T> {
   members: T[];

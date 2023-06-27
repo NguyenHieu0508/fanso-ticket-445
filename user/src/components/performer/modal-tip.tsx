@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
 import { TipPerformerForm } from './tip-form';
-import style from './modal-tip.module.less';
+import style from './modal-tip.module.scss';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn
@@ -29,7 +29,7 @@ type Props = {
   onClose?: Function;
 } & PropsFromRedux;
 
-function ModalTip({
+export function ModalTip({
   performer,
   loggedIn,
   hdUpdateBalance,

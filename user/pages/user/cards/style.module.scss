@@ -1,10 +1,10 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .card-form {
   width: 100%;
   max-width: 400px;
   margin: 30px auto;
-  border: 1px solid @light-blue;
+  border: 1px solid var.$colorLightBlue;
   border-radius: 5px;
   padding: 5px;
   text-align: center;

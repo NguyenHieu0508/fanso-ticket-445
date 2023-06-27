@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .input-f-desc {
   position: relative;
@@ -12,7 +12,7 @@
 
     :global .anticon {
       font-size: 22px;
-      color: @theme-color;
+      color: var.$themeColor;
     }
   }
 
@@ -24,7 +24,7 @@
 
    :global .anticon {
       font-size: 22px;
-      color: @theme-color;
+      color:var.$themeColor;
     }
 
     .colors {
@@ -46,7 +46,7 @@
   width: 100%;
   padding: 5px;
   border-radius: 5px;
-  background-color: @light-blue;
+  background-color: var.$colorLightBlue;
 
   .poll-top {
     padding: 5px 0;
@@ -58,15 +58,15 @@
       cursor: pointer;
 
       &:hover {
-        color: @primary-color;
+        color: var.$themeColor;
       }
     }
 
     a {
-      color: @white;
+      color: var.$colorWhite;;
       padding: 1px 7px;
       border-radius: 50%;
-      background-color: @theme-color;
+      background-color: var.$themeColor;
     }
   }
 
@@ -96,7 +96,7 @@
     overflow: hidden;
     padding: 5px;
     margin: 5px;
-    background-color: @light-blue;
+    background-color: var.$colorLightBlue;
     position: relative;
 
     .f-upload-thumb {
@@ -110,15 +110,15 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background-color: @white;
+        background-color: var.$colorWhite;;
         cursor: pointer;
 
         &:hover {
-          background-color: @light-grey;
+          background-color: var.$colorLightGrey;
         }
 
         .anticon {
-          color: @theme-color;
+          color: var.$themeColor;
           font-size: 22px;
         }
       }
@@ -148,7 +148,7 @@
     align-self: center;
     justify-content: center;
     padding: 10px;
-    background-color: @light-grey;
+    background-color: var.$colorLightGrey;
     border-radius: 5px;
 
     &:hover {

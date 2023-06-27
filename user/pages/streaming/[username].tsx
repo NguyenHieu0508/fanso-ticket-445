@@ -5,9 +5,7 @@ import { streamService } from '@services/stream.service';
 import PageTitle from '@components/common/page-title';
 import dynamic from 'next/dynamic';
 
-const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/model-live-wrapper'), {
-  ssr: false
-});
+const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/model-live-wrapper'));
 
 function ModelLiveStream({
   performer,
@@ -23,6 +21,7 @@ function ModelLiveStream({
 
 ModelLiveStream.layout = 'stream';
 ModelLiveStream.authenticate = true;
+
 ModelLiveStream.getInitialProps = async (ctx) => {
   try {
     const { query } = ctx;

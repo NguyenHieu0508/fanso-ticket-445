@@ -9,7 +9,7 @@ import { IPerformer, IUser } from 'src/interfaces';
 
 import style from './card.module.scss';
 import { FollowButton } from './follow-button';
-import useCountries from 'src/hooks/use-countries';
+import { COUNTRIES } from 'src/constants/countries';
 
 interface IProps {
   performer: IPerformer;
@@ -17,7 +17,6 @@ interface IProps {
 }
 
 export function PerformerCard({ performer, onFollow }: IProps) {
-  const countries = useCountries();
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const handleJoinStream = () => {
@@ -39,7 +38,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
     }, `/streaming/${performer?.username || performer?._id}`);
   };
 
-  const country = countries.find((c) => c.code === performer.country);
+  const country = COUNTRIES.find((c) => c.code === performer.country);
 
   return (
     <div

@@ -1,4 +1,4 @@
-@import '../../../style/vars.less';
+@use '../../../style/variables.module.scss' as var;
 
 .conversation-users {
   .users {
@@ -10,7 +10,7 @@
       margin: 0 0 5px;
       padding: 5px;
       border-radius: 5px;
-      background-color: @white;
+      background-color: var.$colorWhite;
       text-transform: capitalize;
 
       img {

@@ -13,7 +13,7 @@ import { Event } from 'src/socket';
 
 import StreamChatCompose from './Compose';
 import Message from './Message';
-import style from './MessageList.module.less';
+import style from './MessageList.module.scss';
 
 interface IProps {
   sendMessage: any;

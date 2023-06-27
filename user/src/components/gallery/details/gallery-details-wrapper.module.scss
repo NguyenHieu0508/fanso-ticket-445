@@ -1,4 +1,4 @@
-@import '../../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .photo-carousel {
   margin: 15px 0;
@@ -21,7 +21,7 @@
 
   a {
     font-size: 12px;
-    color: @dark-grey;
+    color: var.$colorDarkGrey;
     margin-right: 15px;
   }
 }

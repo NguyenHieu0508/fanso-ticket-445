@@ -5,7 +5,6 @@ import Link from 'next/link';
 
 import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import useCountries from 'src/hooks/use-countries';
 import { authService } from '@services/auth.service';
 import moment from 'moment';
 import { ImageUploadModel } from '@components/file';
@@ -13,6 +12,7 @@ import { showError } from '@lib/utils';
 import { useRouter } from 'next/router';
 import { ConnectedProps, connect } from 'react-redux';
 import style from './model-register-form.module.scss';
+import { COUNTRIES } from 'src/constants/countries';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,
@@ -31,7 +31,6 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 function ModelRegisterForm({
   siteName
 }: PropsFromRedux) {
-  const countries = useCountries();
   const router = useRouter();
   const idFile = useRef(null);
   const documentFile = useRef(null);
@@ -224,7 +223,7 @@ function ModelRegisterForm({
                 <Col span={12}>
                   <Form.Item name="country" rules={[{ required: true }]}>
                     <Select showSearch optionFilterProp="label">
-                      {countries.map((c) => (
+                      {COUNTRIES.map((c) => (
                         <Option value={c.code} key={c.code} label={c.name}>
                           <img alt="country_flag" src={c.flag} width="25px" />
                           {' '}

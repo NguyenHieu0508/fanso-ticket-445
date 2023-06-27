@@ -58,9 +58,7 @@ export default function usePublisher({ uid, conversationId, sessionId }: Props) 
       };
     }
     setStatus('published');
-    socket
-      && conversationId
-      && socket.emit('public-stream/live', { conversationId });
+    socket && conversationId && socket.emit('public-stream/live', { conversationId });
   };
 
   const leave = async () => {

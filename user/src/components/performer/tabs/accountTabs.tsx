@@ -8,7 +8,7 @@ import { message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 import {
-  IPerformer, IUtils
+  IPerformer
 } from 'src/interfaces';
 import {
   updateCurrentUserAvatar,
@@ -22,14 +22,12 @@ import Router from 'next/router';
 
 interface IProps {
   currentUser: IPerformer;
-  updating: boolean;
-  utils: IUtils;
+  updating: boolean
 }
 
 const mapStatesToProps = (state: any) => ({
   currentUser: state.user.current,
-  updating: state.user.updating,
-  utils: { ...state.utils }
+  updating: state.user.updating
 });
 
 const mapDispatchToProps = {
@@ -48,8 +46,7 @@ function AccountSettingsTabs({
   handleUpdateAvt,
   handleUpdateCover,
   currentUser,
-  updating,
-  utils
+  updating
 }: IProps & PropsFromRedux) {
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();

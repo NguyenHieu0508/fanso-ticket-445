@@ -1,20 +1,21 @@
-@import '../../../style/vars.less';
+@use '../../../../style/variables.module.scss' as var;
 
 .stream-description {
   margin: 20px 0;
   display: flex;
   width: 100%;
 }
+
 .stream-duration {
   display: flex;
   justify-content: start;
   align-items: center;
-  [class~='anticon-clock-circle'], .ant-rate-star-full .anticon {
-    color: @theme-color;
-  }
   font-size: 14px;
-  color: @grey-color;
+  color: var.$themeColor;
   margin: 0;
+  :global .anticon-clock-circle, .ant-rate-star-full .anticon {
+    color: var.$themeColor;
+  }
 
 
   > * {
