@@ -9,11 +9,14 @@ import {
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { connect, ConnectedProps } from 'react-redux';
+import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 import style from './profile.module.scss';
 import { PerformerInfo } from '../table-info';
+import classNames from 'classnames';
+import { useEffect } from 'react';
+import { checkDarkmode } from '@lib/string';
 
 
 const GalleryTab = dynamic(() => import('./gallery-tab'));
@@ -44,6 +47,8 @@ function ProfileContainer({
   performer,
   user
 }: IProps) {
+
+  const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
 
   const onTabClick = (t) => {
@@ -96,7 +101,11 @@ function ProfileContainer({
   ]
 
   return (
-    <Layout>
+    <Layout className={
+      classNames({
+        [style['performer-profile']]: true,
+        [style.darkmode]: checkDarkmode(theme)
+      })}>
       <div className="main-container">
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
           <div className={style['bg-2nd']}>
@@ -136,7 +145,7 @@ function ProfileContainer({
           </div>
           <UserActionsGroup performer={performer} />
           <div className={user.isPerformer ? `mar-0 ${style['pro-desc']}` : style['pro-desc']}>
-            <PerformerInfo performer={performer} />
+            <PerformerInfo performer={performer} theme={theme} />
           </div>
           <SubscribeButtons performer={performer} />
         </div>
@@ -153,7 +162,7 @@ function ProfileContainer({
         </div>
       </div>
       <ModalWelcomeVideo performer={performer} />
-    </Layout>
+    </Layout >
   );
 }
 

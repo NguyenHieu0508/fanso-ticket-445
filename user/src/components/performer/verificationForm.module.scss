@@ -1,3 +1,5 @@
+@use '../../../style/variables.module.scss' as var;
+
 .model-photo-verification {
   :global .ant-form-item-control {
     text-align: left;
@@ -11,7 +13,7 @@
   .document-upload {
     display: flex;
     justify-content: space-between;
-  
+
     :global .ant-upload-picture-card-wrapper.avatar-uploader {
       width: 50%;
     }
@@ -22,6 +24,14 @@
       font-size: 11px;
       margin-bottom: 5px;
       list-style: auto;
+    }
+  }
+
+  &.darkmode {
+    .list-issued-id {
+      li {
+        color: var.$darkModeColorTextSecondary;
+      }
     }
   }
 }

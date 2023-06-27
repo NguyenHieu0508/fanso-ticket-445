@@ -29,8 +29,14 @@
     color: var.$colorDarkGrey;
     line-height: 2;
   }
-    
+
   .performer-info {
     text-transform: capitalize;
+  }
+
+  &.darkmode {
+    .bio {
+      color: var.$darkModeColorTextSecondary;
+    }
   }
 }

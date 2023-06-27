@@ -219,4 +219,23 @@
     }
 
   }
+
+  &.darkmode {
+    .feed-actions {
+      .action-item {
+        button {
+          color: var.$darkModeColorTextSecondary;
+          &:hover {
+            color: var.$themeColor;
+          }
+        }
+      }
+    }
+    .feed-container {
+      .feed-text {
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
+  }
+  border-color: var.$darkModeColorBorder;
 }

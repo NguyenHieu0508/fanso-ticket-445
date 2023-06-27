@@ -51,4 +51,34 @@
       color: var.$colorGrey;
     }
   }
+
+  &.darkmode {
+    background-color: var.$darkModeColorBgSecondary;
+    ul {
+      li {
+        a {
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
+    }
+    .copyright-text {
+      span,
+      a {
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
+
+    .footer-content {
+      color: var.$colorGrey;
+      background: transparent;
+      text-align: center;
+      border-top: 1px solid var.$darkModeColorTextSecondary;
+      padding-top: 1em;
+
+      p,
+      span {
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
+  }
 }
