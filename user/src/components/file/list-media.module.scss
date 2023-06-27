@@ -81,4 +81,10 @@
       font-size: 16px;
     }
   }
+
+  &.darkmode {
+    .add-more {
+      background-color: var.$darkModeColorBgInput;
+    }
+  }
 }

@@ -27,6 +27,18 @@ $colorBorderSplit: #dee2e6;
 
 $colorHover: $colorPrimary;
 
+// Dark mode color
+
+$darkModeColorBgBody: #121212;
+$darkModeColorBg: #242424;
+$darkModeColorBgSecondary: #363636;
+$darkModeColorBgInput: #484848;
+$darkModeColorInput: #5A5A5A;
+$darkModeColorBorder: #6C6C6C;
+$darkModeColorTextPlaceHolder: #888;
+$darkModeColorTextSecondary: #ccc;
+$darkModeColorText: #eee;
+
 $shadow1: 4px 4px 20px 0 rgba(0, 0, 0, 0.01);
 $shadow2: 4px 4px 40px 0 rgba(0, 0, 0, 0.05);
 $transitionEaseIn: all 0.3s ease-out;
@@ -37,20 +49,19 @@ $screenTablet: 768px;
 $screenMobile: 500px;
 
 @mixin textGradient() {
-  background-image: -webkit-gradient(
-    linear,
-    37.219838% 34.532506%,
-    36.425669% 93.178216%,
-    from(#29cdff),
-    to(#0a60ff),
-    color-stop(0.37, #148eff)
-  );
+  background-image: -webkit-gradient(linear,
+      37.219838% 34.532506%,
+      36.425669% 93.178216%,
+      from(#29cdff),
+      to(#0a60ff),
+      color-stop(0.37, #148eff));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 @mixin backgroundHover() {
   transition: $transitionEaseIn;
+
   &:hover {
     background-color: $colorPrimary;
   }

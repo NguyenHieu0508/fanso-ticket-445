@@ -1,9 +1,11 @@
 import { IConversation } from '@interfaces/message';
-import { formatDateFromnow } from '@lib/index';
+import { checkDarkmode, formatDateFromnow } from '@lib/index';
 import { Avatar, Badge } from 'antd';
 import { TickIcon } from 'src/icons';
 
 import style from './ConversationListItem.module.scss';
+import { useSelector } from 'react-redux';
+import classNames from 'classnames';
 
 interface IProps {
   data: IConversation;
@@ -16,10 +18,14 @@ export default function ConversationListItem(props: IProps) {
   const {
     recipientInfo, lastMessage, _id, totalNotSeenMessages = 0, lastMessageCreatedAt, updatedAt
   } = data;
-  const className = selected
-    ? `${style['conversation-list-item']} ${style.active}`
-    : style['conversation-list-item'];
-
+  const theme = useSelector((state: any) => state.ui.theme);
+  const className = classNames(
+    style['conversation-list-item'],
+    {
+      [style.active]: selected,
+      [style.darkmode]: checkDarkmode(theme)
+    }
+  )
   return (
     <div aria-hidden className={className} onClick={() => setActive(_id)}>
       <div className={style['conversation-left-corner']}>

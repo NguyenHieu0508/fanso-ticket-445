@@ -6,7 +6,7 @@ import {
   searchConversations,
   setActiveConversation
 } from '@redux/message/actions';
-import { Spin } from 'antd';
+import { Spin, theme } from 'antd';
 import { debounce } from 'lodash';
 import { PureComponent } from 'react';
 import { connect } from 'react-redux';
@@ -17,6 +17,8 @@ import { Event } from 'src/socket';
 import style from './ConversationList.module.scss';
 import ConversationListItem from './ConversationListItem';
 import ConversationSearch from './ConversationSearch';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 
 interface IProps {
   searchConversations: Function;
@@ -43,6 +45,7 @@ interface IProps {
     sendMessage: {};
   };
   user: IUser;
+  theme: string;
 }
 class ConversationList extends PureComponent<IProps> {
   state = {
@@ -127,11 +130,14 @@ class ConversationList extends PureComponent<IProps> {
   };
 
   render() {
-    const { conversation } = this.props;
+    const { conversation, theme } = this.props;
     const { data: conversations, requesting } = conversation.list;
     const { mapping, activeConversation = {} } = conversation;
     return (
-      <div className={style['conversation-list']}>
+      <div className={classNames(
+        style['conversation-list'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}>
         <Event event="message_created" handler={this.onMessage} />
         <div className={style['user-bl']}>
           <MessageIcon />
@@ -169,7 +175,8 @@ class ConversationList extends PureComponent<IProps> {
 const mapStates = (state: any) => ({
   conversation: { ...state.conversation },
   message: { ...state.message },
-  user: { ...state.user.current }
+  user: { ...state.user.current },
+  theme: state.ui.theme
 });
 
 const mapDispatch = {

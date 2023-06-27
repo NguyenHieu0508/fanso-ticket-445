@@ -5,13 +5,18 @@ import { IPerformer } from 'src/interfaces';
 
 import useCountries from 'src/hooks/use-countries';
 import style from './table-info.module.scss';
+import classNames from 'classnames';
+import { useSelector } from 'react-redux';
+import { checkDarkmode } from '@lib/string';
 
 type IProps = {
   performer: IPerformer;
+  theme: string;
 }
 
 export function PerformerInfo({
-  performer
+  performer,
+  theme
 }: IProps) {
   const countries = useCountries();
   const country = useMemo(() => {
@@ -54,7 +59,10 @@ export function PerformerInfo({
   };
 
   return (
-    <div className={style['per-info']}>
+    <div className={classNames(
+      style['per-info'],
+      { [style.darkmode]: checkDarkmode(theme) })
+    }>
       <Collapse defaultActiveKey={['1']} bordered={false} accordion>
         <Collapse.Panel
           header={renderCountry()}

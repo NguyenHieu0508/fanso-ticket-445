@@ -11,6 +11,8 @@ import { TickIcon } from 'src/icons';
 import Compose from './Compose';
 import Message from './Message';
 import style from './MessageList.module.scss';
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
 
 interface IProps {
   deactiveConversation: Function;
@@ -19,6 +21,7 @@ interface IProps {
   message: any;
   conversation: any;
   currentUser: any;
+  theme: string;
 }
 
 class MessageList extends PureComponent<IProps> {
@@ -150,10 +153,14 @@ class MessageList extends PureComponent<IProps> {
   };
 
   render() {
-    const { conversation, message } = this.props;
+    const { conversation, message, theme } = this.props;
     const { fetching } = message;
     return (
-      <div className={style['message-list']} onScroll={this.handleScroll.bind(this)}>
+      <div className={classNames(
+        style['message-list'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+        onScroll={this.handleScroll.bind(this)}>
         {conversation && conversation._id
           ? (
             <>
@@ -210,7 +217,8 @@ const mapStates = (state: any) => {
       fetching
     },
     conversation: activeConversation,
-    currentUser: state.user.current
+    currentUser: state.user.current,
+    theme: state.ui.theme
   };
 };
 

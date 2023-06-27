@@ -7,6 +7,9 @@ import { Event } from 'src/socket';
 
 import dynamic from 'next/dynamic';
 import style from './header.module.scss';
+import { useSelector } from 'react-redux';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 
 const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'), { ssr: false });
 const MiddleMenu = dynamic(() => import('./middle-menu'), { ssr: false });
@@ -27,6 +30,8 @@ function Header({
   hdUpdateBalance,
   user
 }: PropsFromRedux) {
+
+  const theme = useSelector((state: any) => state.ui.theme);
   const handleUpdateBalance = (event) => {
     if (user.isPerformer) {
       hdUpdateBalance({ token: event.token });
@@ -40,7 +45,10 @@ function Header({
   };
 
   return (
-    <div className={style['main-header']}>
+    <div className={classNames(
+      style['main-header'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}>
       <Event
         event="update_balance"
         handler={handleUpdateBalance}
@@ -57,7 +65,7 @@ function Header({
           )}
         </Layout.Header>
       </div>
-    </div>
+    </div >
   );
 }
 

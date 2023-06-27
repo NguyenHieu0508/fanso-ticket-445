@@ -21,20 +21,30 @@
     top: calc(50% - 9px);
     left: 18px;
   }
+  .conversation-search-input {
+    background: var.$colorLightGrey;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+  }
+
+  .conversation-search-input::placeholder {
+    text-align: center;
+  }
+
+  .conversation-search-input:focus::placeholder {
+    text-align: left;
+  }
+
+  &.darkmode {
+    input {
+      background: var.$darkModeColorBgInput;
+      color: var.$darkModeColorTextSecondary;
+    }
+    [class~='anticon-search'] {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
 }
 
-.conversation-search-input {
-  background: var.$colorLightGrey;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: none;
-  font-size: 14px;
-}
-
-.conversation-search-input::placeholder {
-  text-align: center;
-}
-
-.conversation-search-input:focus::placeholder {
-  text-align: left;
-}

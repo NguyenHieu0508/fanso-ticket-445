@@ -63,4 +63,15 @@
       }
     }
   }
+
+  &.darkmode {
+    &.mine {
+      .bubble-container {
+        .bubble {
+          background: var.$darkModeColorInput;
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
+    }
+  }
 }

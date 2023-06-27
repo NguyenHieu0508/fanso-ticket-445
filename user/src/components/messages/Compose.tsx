@@ -14,6 +14,8 @@ import { IUIConfig } from 'src/interfaces';
 
 import style from './Compose.module.scss';
 import { Emotions } from '@components/common';
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
 
 interface IProps {
   ui: IUIConfig;
@@ -115,7 +117,10 @@ class Compose extends PureComponent<IProps> {
     };
     if (!this._input) this._input = createRef();
     return (
-      <div className={style.compose}>
+      <div className={classNames(
+        style.compose,
+        { [style.darkmode]: checkDarkmode(ui.theme) }
+      )}>
         <textarea
           value={text}
           className={style['compose-input']}
