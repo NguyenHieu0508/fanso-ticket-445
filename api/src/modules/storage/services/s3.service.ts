@@ -84,9 +84,8 @@ export class S3Service {
     return s3.upload(params, uploadOptions).promise();
   }
 
-  static getEndpoint(upload: AWS.S3.ManagedUpload.SendData): string {
-    const absolutPath = upload.Location.replace('https://', '');
-    return absolutPath.split('/')[0];
+  static getEndpoint(): string {
+    return SettingService.getValueByKey(SETTING_KEYS.AWS_S3_BUCKET_ENDPOINT);
   }
 }
 
