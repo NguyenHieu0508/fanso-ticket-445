@@ -1,3 +1,7 @@
+import getConfig from 'next/config';
+
+const { publicRuntimeConfig: config } = getConfig();
+
 export const REGIONS = [
   { name: 'Africa', code: 'AF' },
   { name: 'North America', code: 'NA' },
@@ -16,7 +20,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'AFN', name: 'Afghan afghani', symbol: '؋' },
     language: { code: 'ps', name: 'Pashto' },
-    flag: new URL('flags/af.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/af.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Åland Islands',
@@ -25,7 +29,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'sv', name: 'Swedish' },
-    flag: new URL('flags/ax.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ax.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Albania',
@@ -34,7 +38,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'ALL', name: 'Albanian lek', symbol: 'L' },
     language: { code: 'sq', name: 'Albanian' },
-    flag: new URL('flags/al.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/al.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Algeria',
@@ -43,7 +47,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'DZD', name: 'Algerian dinar', symbol: 'د.ج' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/dz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/dz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'American Samoa',
@@ -52,7 +56,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'USD', name: 'United State Dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/as.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/as.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Andorra',
@@ -61,7 +65,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'ca', name: 'Catalan' },
-    flag: new URL('flags/ad.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ad.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Angola',
@@ -70,7 +74,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'AOA', name: 'Angolan kwanza', symbol: 'Kz' },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/ao.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ao.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Anguilla',
@@ -79,7 +83,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ai.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ai.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Antigua and Barbuda',
@@ -88,7 +92,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ag.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ag.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Argentina',
@@ -97,7 +101,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'ARS', name: 'Argentine peso', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/ar.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ar.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Armenia',
@@ -106,7 +110,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'AMD', name: 'Armenian dram', symbol: null },
     language: { code: 'hy', name: 'Armenian' },
-    flag: new URL('flags/am.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/am.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Aruba',
@@ -115,7 +119,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'AWG', name: 'Aruban florin', symbol: 'ƒ' },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/aw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/aw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Australia',
@@ -124,7 +128,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/au.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/au.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Austria',
@@ -133,7 +137,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'de', name: 'German' },
-    flag: new URL('flags/at.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/at.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Azerbaijan',
@@ -142,7 +146,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'AZN', name: 'Azerbaijani manat', symbol: null },
     language: { code: 'az', name: 'Azerbaijani' },
-    flag: new URL('flags/az.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/az.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bahamas',
@@ -151,7 +155,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'BSD', name: 'Bahamian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/bs.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bs.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bahrain',
@@ -160,7 +164,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'BHD', name: 'Bahraini dinar', symbol: '.د.ب' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/bh.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bh.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bangladesh',
@@ -169,7 +173,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'BDT', name: 'Bangladeshi taka', symbol: '৳' },
     language: { code: 'bn', name: 'Bengali' },
-    flag: new URL('flags/bd.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bd.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Barbados',
@@ -178,7 +182,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'BBD', name: 'Barbadian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/bb.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bb.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Belarus',
@@ -187,7 +191,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'BYN', name: 'New Belarusian ruble', symbol: 'Br' },
     language: { code: 'be', name: 'Belarusian' },
-    flag: new URL('flags/by.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/by.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Belgium',
@@ -196,7 +200,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/be.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/be.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Belize',
@@ -205,7 +209,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'BZD', name: 'Belize dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/bz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Benin',
@@ -214,7 +218,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/bj.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bj.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bermuda',
@@ -223,7 +227,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'BMD', name: 'Bermudian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/bm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bhutan',
@@ -232,7 +236,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'BTN', name: 'Bhutanese ngultrum', symbol: 'Nu.' },
     language: { code: 'dz', name: 'Dzongkha' },
-    flag: new URL('flags/bt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bolivia (Plurinational State of)',
@@ -241,7 +245,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'BOB', name: 'Bolivian boliviano', symbol: 'Bs.' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/bo.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bo.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bonaire, Sint Eustatius and Saba',
@@ -250,7 +254,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/bq.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bq.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bosnia and Herzegovina',
@@ -263,7 +267,7 @@ export const COUNTRIES = [
       symbol: null
     },
     language: { code: 'bs', name: 'Bosnian' },
-    flag: new URL('flags/ba.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ba.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Botswana',
@@ -272,7 +276,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'BWP', name: 'Botswana pula', symbol: 'P' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/bw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bouvet Island',
@@ -281,7 +285,7 @@ export const COUNTRIES = [
     region: 'AN',
     currency: { code: 'NOK', name: 'Norwegian krone', symbol: 'kr' },
     language: { code: 'no', name: 'Norwegian' },
-    flag: new URL('flags/bv.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bv.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Brazil',
@@ -290,7 +294,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'BRL', name: 'Brazilian real', symbol: 'R$' },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/br.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/br.svg', config.API_ENDPOINT).href
   },
   {
     name: 'British Indian Ocean Territory',
@@ -299,7 +303,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/io.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/io.svg', config.API_ENDPOINT).href
   },
   {
     name: 'United States Minor Outlying Islands',
@@ -308,7 +312,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States Dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/um.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/um.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Virgin Islands (British)',
@@ -317,7 +321,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/vg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/vg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Virgin Islands (U.S.)',
@@ -326,7 +330,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/vi.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/vi.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Brunei Darussalam',
@@ -335,7 +339,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'BND', name: 'Brunei dollar', symbol: '$' },
     language: { code: 'ms', name: 'Malay' },
-    flag: new URL('flags/bn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Bulgaria',
@@ -344,7 +348,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'BGN', name: 'Bulgarian lev', symbol: 'лв' },
     language: { code: 'bg', name: 'Bulgarian' },
-    flag: new URL('flags/bg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Burkina Faso',
@@ -353,7 +357,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/bf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Burundi',
@@ -362,7 +366,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'BIF', name: 'Burundian franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/bi.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bi.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cambodia',
@@ -371,7 +375,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'KHR', name: 'Cambodian riel', symbol: '៛' },
     language: { code: 'km', name: 'Khmer' },
-    flag: new URL('flags/kh.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kh.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cameroon',
@@ -380,7 +384,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XAF', name: 'Central African CFA franc', symbol: 'Fr' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/cm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Canada',
@@ -389,7 +393,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'CAD', name: 'Canadian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ca.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ca.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cabo Verde',
@@ -403,7 +407,7 @@ export const COUNTRIES = [
       name: 'Portuguese',
       nativeName: 'Português'
     },
-    flag: new URL('flags/cv.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cv.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cayman Islands',
@@ -413,7 +417,7 @@ export const COUNTRIES = [
     demonym: 'Caymanian',
     currency: { code: 'KYD', name: 'Cayman Islands dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ky.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ky.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Central African Republic',
@@ -422,7 +426,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XAF', name: 'Central African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/cf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Chad',
@@ -431,7 +435,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XAF', name: 'Central African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/td.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/td.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Chile',
@@ -445,7 +449,7 @@ export const COUNTRIES = [
       name: 'Spanish',
       nativeName: 'Español'
     },
-    flag: new URL('flags/cl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'China',
@@ -454,7 +458,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'CNY', name: 'Chinese yuan', symbol: '¥' },
     language: { code: 'zh', name: 'Chinese' },
-    flag: new URL('flags/cn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Christmas Island',
@@ -463,7 +467,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/cx.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cx.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cocos (Keeling) Islands',
@@ -472,7 +476,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/cc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Colombia',
@@ -481,7 +485,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'COP', name: 'Colombian peso', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/co.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/co.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Comoros',
@@ -490,7 +494,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'KMF', name: 'Comorian franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/km.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/km.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Congo',
@@ -499,7 +503,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XAF', name: 'Central African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/cg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Congo (Democratic Republic of the)',
@@ -508,7 +512,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'CDF', name: 'Congolese franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/cd.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cd.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cook Islands',
@@ -517,7 +521,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'NZD', name: 'New Zealand dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ck.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ck.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Costa Rica',
@@ -526,7 +530,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'CRC', name: 'Costa Rican colón', symbol: '₡' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/cr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Croatia',
@@ -535,7 +539,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'HRK', name: 'Croatian kuna', symbol: 'kn' },
     language: { code: 'hr', name: 'Croatian' },
-    flag: new URL('flags/hr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/hr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cuba',
@@ -544,7 +548,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'CUC', name: 'Cuban convertible peso', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/cu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Curaçao',
@@ -557,7 +561,7 @@ export const COUNTRIES = [
       symbol: 'ƒ'
     },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/cw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Cyprus',
@@ -566,7 +570,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'tr', name: 'Turkish' },
-    flag: new URL('flags/cy.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cy.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Czech Republic',
@@ -575,7 +579,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'CZK', name: 'Czech koruna', symbol: 'Kč' },
     language: { code: 'cs', name: 'Czech' },
-    flag: new URL('flags/cz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/cz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Denmark',
@@ -584,7 +588,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'DKK', name: 'Danish krone', symbol: 'kr' },
     language: { code: 'da', name: 'Danish' },
-    flag: new URL('flags/dk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/dk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Djibouti',
@@ -593,7 +597,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'DJF', name: 'Djiboutian franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/dj.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/dj.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Dominica',
@@ -602,7 +606,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/dm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/dm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Dominican Republic',
@@ -611,7 +615,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'DOP', name: 'Dominican peso', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/do.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/do.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Ecuador',
@@ -620,7 +624,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/ec.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ec.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Egypt',
@@ -629,7 +633,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'EGP', name: 'Egyptian pound', symbol: '£' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/eg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/eg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'El Salvador',
@@ -638,7 +642,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/sv.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sv.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Equatorial Guinea',
@@ -652,7 +656,7 @@ export const COUNTRIES = [
       name: 'Spanish',
       nativeName: 'Español'
     },
-    flag: new URL('flags/gq.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gq.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Eritrea',
@@ -661,7 +665,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'ERN', name: 'Eritrean nakfa', symbol: 'Nfk' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/er.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/er.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Estonia',
@@ -670,7 +674,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'et', name: 'Estonian' },
-    flag: new URL('flags/ee.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ee.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Ethiopia',
@@ -679,7 +683,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'ETB', name: 'Ethiopian birr', symbol: 'Br' },
     language: { code: 'am', name: 'Amharic' },
-    flag: new URL('flags/et.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/et.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Falkland Islands (Malvinas)',
@@ -688,7 +692,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'FKP', name: 'Falkland Islands pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/fk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/fk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Faroe Islands',
@@ -697,7 +701,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'DKK', name: 'Danish krone', symbol: 'kr' },
     language: { code: 'fo', name: 'Faroese' },
-    flag: new URL('flags/fo.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/fo.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Fiji',
@@ -706,7 +710,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'FJD', name: 'Fijian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/fj.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/fj.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Finland',
@@ -720,7 +724,7 @@ export const COUNTRIES = [
       name: 'Finnish',
       nativeName: 'suomi'
     },
-    flag: new URL('flags/fi.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/fi.svg', config.API_ENDPOINT).href
   },
   {
     name: 'France',
@@ -730,7 +734,7 @@ export const COUNTRIES = [
     demonym: 'French',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/fr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/fr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'French Guiana',
@@ -739,7 +743,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/gf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'French Polynesia',
@@ -748,7 +752,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'XPF', name: 'CFP franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/pf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'French Southern Territories',
@@ -757,7 +761,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/tf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Gabon',
@@ -766,7 +770,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XAF', name: 'Central African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/ga.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ga.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Gambia',
@@ -775,7 +779,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'GMD', name: 'Gambian dalasi', symbol: 'D' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Georgia',
@@ -784,7 +788,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'GEL', name: 'Georgian Lari', symbol: 'ლ' },
     language: { code: 'ka', name: 'Georgian' },
-    flag: new URL('flags/ge.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ge.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Germany',
@@ -793,7 +797,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'de', name: 'German' },
-    flag: new URL('flags/de.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/de.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Ghana',
@@ -802,7 +806,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'GHS', name: 'Ghanaian cedi', symbol: '₵' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gh.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gh.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Gibraltar',
@@ -811,7 +815,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'GIP', name: 'Gibraltar pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gi.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gi.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Greece',
@@ -820,7 +824,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'el', name: 'Greek (modern)' },
-    flag: new URL('flags/gr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Greenland',
@@ -829,7 +833,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'DKK', name: 'Danish krone', symbol: 'kr' },
     language: { code: 'kl', name: 'Kalaallisut' },
-    flag: new URL('flags/gl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Grenada',
@@ -838,7 +842,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gd.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gd.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guadeloupe',
@@ -847,7 +851,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/gp.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gp.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guam',
@@ -856,7 +860,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guatemala',
@@ -865,7 +869,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'GTQ', name: 'Guatemalan quetzal', symbol: 'Q' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/gt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guernsey',
@@ -874,7 +878,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'GBP', name: 'British pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guinea',
@@ -883,7 +887,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'GNF', name: 'Guinean franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/gn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guinea-Bissau',
@@ -892,7 +896,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/gw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Guyana',
@@ -901,7 +905,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'GYD', name: 'Guyanese dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gy.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gy.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Haiti',
@@ -910,7 +914,7 @@ export const COUNTRIES = [
     region: 'Americas',
     currency: { code: 'HTG', name: 'Haitian gourde', symbol: 'G' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/ht.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ht.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Heard Island and McDonald Islands',
@@ -919,7 +923,7 @@ export const COUNTRIES = [
     region: '',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/hm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/hm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Holy See',
@@ -928,7 +932,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/va.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/va.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Honduras',
@@ -937,7 +941,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'HNL', name: 'Honduran lempira', symbol: 'L' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/hn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/hn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Hong Kong',
@@ -946,7 +950,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'HKD', name: 'Hong Kong dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/hk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/hk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Hungary',
@@ -955,7 +959,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'HUF', name: 'Hungarian forint', symbol: 'Ft' },
     language: { code: 'hu', name: 'Hungarian' },
-    flag: new URL('flags/hu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/hu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Iceland',
@@ -964,7 +968,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'ISK', name: 'Icelandic króna', symbol: 'kr' },
     language: { code: 'is', name: 'Icelandic' },
-    flag: new URL('flags/is.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/is.svg', config.API_ENDPOINT).href
   },
   {
     name: 'India',
@@ -973,7 +977,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'INR', name: 'Indian rupee', symbol: '₹' },
     language: { code: 'hi', name: 'Hindi' },
-    flag: new URL('flags/in.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/in.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Indonesia',
@@ -982,7 +986,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'IDR', name: 'Indonesian rupiah', symbol: 'Rp' },
     language: { code: 'id', name: 'Indonesian' },
-    flag: new URL('flags/id.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/id.svg', config.API_ENDPOINT).href
   },
   {
     name: "Côte d'Ivoire",
@@ -991,7 +995,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/ci.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ci.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Iran (Islamic Republic of)',
@@ -1000,7 +1004,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'IRR', name: 'Iranian rial', symbol: '﷼' },
     language: { code: 'fa', name: 'Persian (Farsi)' },
-    flag: new URL('flags/ir.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ir.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Iraq',
@@ -1009,7 +1013,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'IQD', name: 'Iraqi dinar', symbol: 'ع.د' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/iq.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/iq.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Ireland',
@@ -1018,7 +1022,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'ga', name: 'Irish' },
-    flag: new URL('flags/ie.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ie.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Isle of Man',
@@ -1027,7 +1031,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'GBP', name: 'British pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/im.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/im.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Israel',
@@ -1036,7 +1040,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'ILS', name: 'Israeli new shekel', symbol: '₪' },
     language: { code: 'he', name: 'Hebrew (modern)' },
-    flag: new URL('flags/il.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/il.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Italy',
@@ -1045,7 +1049,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'it', name: 'Italian' },
-    flag: new URL('flags/it.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/it.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Jamaica',
@@ -1054,7 +1058,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'JMD', name: 'Jamaican dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/jm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/jm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Japan',
@@ -1063,7 +1067,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'JPY', name: 'Japanese yen', symbol: '¥' },
     language: { code: 'ja', name: 'Japanese' },
-    flag: new URL('flags/jp.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/jp.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Jersey',
@@ -1077,7 +1081,7 @@ export const COUNTRIES = [
       name: 'English',
       nativeName: 'English'
     },
-    flag: new URL('flags/je.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/je.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Jordan',
@@ -1086,7 +1090,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'JOD', name: 'Jordanian dinar', symbol: 'د.ا' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/jo.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/jo.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Kazakhstan',
@@ -1095,7 +1099,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'KZT', name: 'Kazakhstani tenge', symbol: null },
     language: { code: 'kk', name: 'Kazakh' },
-    flag: new URL('flags/kz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Kenya',
@@ -1104,7 +1108,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'KES', name: 'Kenyan shilling', symbol: 'Sh' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ke.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ke.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Kiribati',
@@ -1113,7 +1117,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ki.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ki.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Kuwait',
@@ -1122,7 +1126,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'KWD', name: 'Kuwaiti dinar', symbol: 'د.ك' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/kw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Kyrgyzstan',
@@ -1131,7 +1135,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'KGS', name: 'Kyrgyzstani som', symbol: 'с' },
     language: { code: 'ky', name: 'Kyrgyz' },
-    flag: new URL('flags/kg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kg.svg', config.API_ENDPOINT).href
   },
   {
     name: "Lao People's Democratic Republic",
@@ -1140,7 +1144,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'LAK', name: 'Lao kip', symbol: '₭' },
     language: { code: 'lo', name: 'Lao' },
-    flag: new URL('flags/la.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/la.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Latvia',
@@ -1149,7 +1153,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'lv', name: 'Latvian' },
-    flag: new URL('flags/lv.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lv.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Lebanon',
@@ -1158,7 +1162,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'LBP', name: 'Lebanese pound', symbol: 'ل.ل' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/lb.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lb.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Lesotho',
@@ -1167,7 +1171,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'LSL', name: 'Lesotho loti', symbol: 'L' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ls.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ls.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Liberia',
@@ -1176,7 +1180,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'LRD', name: 'Liberian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/lr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Libya',
@@ -1185,7 +1189,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'LYD', name: 'Libyan dinar', symbol: 'ل.د' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/ly.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ly.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Liechtenstein',
@@ -1194,7 +1198,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'CHF', name: 'Swiss franc', symbol: 'Fr' },
     language: { code: 'de', name: 'German' },
-    flag: new URL('flags/li.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/li.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Lithuania',
@@ -1203,7 +1207,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'lt', name: 'Lithuanian' },
-    flag: new URL('flags/lt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Luxembourg',
@@ -1212,7 +1216,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/lu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Macao',
@@ -1221,7 +1225,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'MOP', name: 'Macanese pataca', symbol: 'P' },
     language: { code: 'zh', name: 'Chinese' },
-    flag: new URL('flags/mo.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mo.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Macedonia (the former Yugoslav Republic of)',
@@ -1230,7 +1234,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'MKD', name: 'Macedonian denar', symbol: 'ден' },
     language: { code: 'mk', name: 'Macedonian' },
-    flag: new URL('flags/mk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Madagascar',
@@ -1239,7 +1243,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MGA', name: 'Malagasy ariary', symbol: 'Ar' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/mg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Malawi',
@@ -1248,7 +1252,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MWK', name: 'Malawian kwacha', symbol: 'MK' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/mw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Malaysia',
@@ -1257,7 +1261,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'MYR', name: 'Malaysian ringgit', symbol: 'RM' },
     language: { code: null, name: 'Malaysian' },
-    flag: new URL('flags/my.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/my.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Maldives',
@@ -1266,7 +1270,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'MVR', name: 'Maldivian rufiyaa', symbol: '.ރ' },
     language: { code: 'dv', name: 'Divehi' },
-    flag: new URL('flags/mv.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mv.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mali',
@@ -1275,7 +1279,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/ml.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ml.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Malta',
@@ -1284,7 +1288,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'mt', name: 'Maltese' },
-    flag: new URL('flags/mt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Marshall Islands',
@@ -1293,7 +1297,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/mh.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mh.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Martinique',
@@ -1302,7 +1306,7 @@ export const COUNTRIES = [
     region: 'Americas',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/mq.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mq.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mauritania',
@@ -1311,7 +1315,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MRO', name: 'Mauritanian ouguiya', symbol: 'UM' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/mr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mauritius',
@@ -1320,7 +1324,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MUR', name: 'Mauritian rupee', symbol: '₨' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/mu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mayotte',
@@ -1329,7 +1333,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/yt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/yt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mexico',
@@ -1338,7 +1342,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'MXN', name: 'Mexican peso', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/mx.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mx.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Micronesia (Federated States of)',
@@ -1347,7 +1351,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/fm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/fm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Moldova (Republic of)',
@@ -1356,7 +1360,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'MDL', name: 'Moldovan leu', symbol: 'L' },
     language: { code: 'ro', name: 'Romanian' },
-    flag: new URL('flags/md.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/md.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Monaco',
@@ -1365,7 +1369,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/mc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mongolia',
@@ -1374,7 +1378,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'MNT', name: 'Mongolian tögrög', symbol: '₮' },
     language: { code: 'mn', name: 'Mongolian' },
-    flag: new URL('flags/mn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Montenegro',
@@ -1383,7 +1387,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'sr', name: 'Serbian' },
-    flag: new URL('flags/me.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/me.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Montserrat',
@@ -1392,7 +1396,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ms.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ms.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Morocco',
@@ -1401,7 +1405,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MAD', name: 'Moroccan dirham', symbol: 'د.م.' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/ma.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ma.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Mozambique',
@@ -1410,7 +1414,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MZN', name: 'Mozambican metical', symbol: 'MT' },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/mz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Myanmar',
@@ -1419,7 +1423,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'MMK', name: 'Burmese kyat', symbol: 'Ks' },
     language: { code: 'my', name: 'Burmese' },
-    flag: new URL('flags/mm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Namibia',
@@ -1428,7 +1432,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'NAD', name: 'Namibian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/na.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/na.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Nauru',
@@ -1437,7 +1441,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/nr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/nr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Nepal',
@@ -1446,7 +1450,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'NPR', name: 'Nepalese rupee', symbol: '₨' },
     language: { code: 'ne', name: 'Nepali' },
-    flag: new URL('flags/np.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/np.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Netherlands',
@@ -1455,7 +1459,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/nl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/nl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'New Caledonia',
@@ -1464,7 +1468,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'XPF', name: 'CFP franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/nc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/nc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'New Zealand',
@@ -1473,7 +1477,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'NZD', name: 'New Zealand dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/nz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/nz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Nicaragua',
@@ -1482,7 +1486,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'NIO', name: 'Nicaraguan córdoba', symbol: 'C$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/ni.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ni.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Niger',
@@ -1491,7 +1495,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/ne.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ne.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Nigeria',
@@ -1500,7 +1504,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'NGN', name: 'Nigerian naira', symbol: '₦' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ng.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ng.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Niue',
@@ -1509,7 +1513,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'NZD', name: 'New Zealand dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/nu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/nu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Norfolk Island',
@@ -1518,7 +1522,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/nf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/nf.svg', config.API_ENDPOINT).href
   },
   {
     name: "Korea (Democratic People's Republic of)",
@@ -1527,7 +1531,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'KPW', name: 'North Korean won', symbol: '₩' },
     language: { code: 'ko', name: 'Korean' },
-    flag: new URL('flags/kp.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kp.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Northern Mariana Islands',
@@ -1536,7 +1540,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/mp.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mp.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Norway',
@@ -1545,7 +1549,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'NOK', name: 'Norwegian krone', symbol: 'kr' },
     language: { code: 'no', name: 'Norwegian' },
-    flag: new URL('flags/no.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/no.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Oman',
@@ -1554,7 +1558,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'OMR', name: 'Omani rial', symbol: 'ر.ع.' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/om.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/om.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Pakistan',
@@ -1563,7 +1567,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'PKR', name: 'Pakistani rupee', symbol: '₨' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/pk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Palau',
@@ -1572,7 +1576,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/pw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Palestine, State of',
@@ -1581,7 +1585,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'ILS', name: 'Israeli new sheqel', symbol: '₪' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/ps.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ps.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Panama',
@@ -1590,7 +1594,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/pa.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pa.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Papua New Guinea',
@@ -1599,7 +1603,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'PGK', name: 'Papua New Guinean kina', symbol: 'K' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/pg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Paraguay',
@@ -1608,7 +1612,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'PYG', name: 'Paraguayan guaraní', symbol: '₲' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/py.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/py.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Peru',
@@ -1617,7 +1621,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'PEN', name: 'Peruvian sol', symbol: 'S/.' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/pe.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pe.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Philippines',
@@ -1626,7 +1630,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'PHP', name: 'Philippine peso', symbol: '₱' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ph.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ph.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Pitcairn',
@@ -1635,7 +1639,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'NZD', name: 'New Zealand dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/pn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Poland',
@@ -1644,7 +1648,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'PLN', name: 'Polish złoty', symbol: 'zł' },
     language: { code: 'pl', name: 'Polish' },
-    flag: new URL('flags/pl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Portugal',
@@ -1653,7 +1657,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/pt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Puerto Rico',
@@ -1662,7 +1666,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/pr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Qatar',
@@ -1671,7 +1675,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'QAR', name: 'Qatari riyal', symbol: 'ر.ق' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/qa.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/qa.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Republic of Kosovo',
@@ -1680,7 +1684,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'sq', name: 'Albanian' },
-    flag: new URL('flags/xk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/xk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Réunion',
@@ -1689,7 +1693,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/re.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/re.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Romania',
@@ -1698,7 +1702,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'RON', name: 'Romanian leu', symbol: 'lei' },
     language: { code: 'ro', name: 'Romanian' },
-    flag: new URL('flags/ro.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ro.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Russian Federation',
@@ -1707,7 +1711,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'RUB', name: 'Russian ruble', symbol: '₽' },
     language: { code: 'ru', name: 'Russian' },
-    flag: new URL('flags/ru.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ru.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Rwanda',
@@ -1716,7 +1720,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'RWF', name: 'Rwandan franc', symbol: 'Fr' },
     language: { code: 'rw', name: 'Kinyarwanda' },
-    flag: new URL('flags/rw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/rw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Barthélemy',
@@ -1725,7 +1729,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/bl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/bl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Helena, Ascension and Tristan da Cunha',
@@ -1734,7 +1738,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SHP', name: 'Saint Helena pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/sh.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sh.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Kitts and Nevis',
@@ -1743,7 +1747,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/kn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Lucia',
@@ -1752,7 +1756,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/lc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Martin (French part)',
@@ -1761,7 +1765,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/mf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/mf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Pierre and Miquelon',
@@ -1770,7 +1774,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/pm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/pm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saint Vincent and the Grenadines',
@@ -1779,7 +1783,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'XCD', name: 'East Caribbean dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/vc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/vc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Samoa',
@@ -1788,7 +1792,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'WST', name: 'Samoan tālā', symbol: 'T' },
     language: { code: 'sm', name: 'Samoan' },
-    flag: new URL('flags/ws.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ws.svg', config.API_ENDPOINT).href
   },
   {
     name: 'San Marino',
@@ -1797,7 +1801,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'it', name: 'Italian' },
-    flag: new URL('flags/sm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Sao Tome and Principe',
@@ -1810,7 +1814,7 @@ export const COUNTRIES = [
       symbol: 'Db'
     },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/st.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/st.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Saudi Arabia',
@@ -1819,7 +1823,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'SAR', name: 'Saudi riyal', symbol: 'ر.س' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/sa.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sa.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Senegal',
@@ -1828,7 +1832,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/sn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Serbia',
@@ -1837,7 +1841,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'RSD', name: 'Serbian dinar', symbol: 'дин.' },
     language: { code: 'sr', name: 'Serbian' },
-    flag: new URL('flags/rs.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/rs.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Seychelles',
@@ -1846,7 +1850,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SCR', name: 'Seychellois rupee', symbol: '₨' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/sc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Sierra Leone',
@@ -1855,7 +1859,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SLL', name: 'Sierra Leonean leone', symbol: 'Le' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/sl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Singapore',
@@ -1864,7 +1868,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'SGD', name: 'Singapore dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/sg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Sint Maarten (Dutch part)',
@@ -1877,7 +1881,7 @@ export const COUNTRIES = [
       symbol: 'ƒ'
     },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/sx.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sx.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Slovakia',
@@ -1886,7 +1890,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'sk', name: 'Slovak' },
-    flag: new URL('flags/sk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Slovenia',
@@ -1895,7 +1899,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'sl', name: 'Slovene' },
-    flag: new URL('flags/si.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/si.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Solomon Islands',
@@ -1904,7 +1908,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'SBD', name: 'Solomon Islands dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/sb.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sb.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Somalia',
@@ -1913,7 +1917,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SOS', name: 'Somali shilling', symbol: 'Sh' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/so.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/so.svg', config.API_ENDPOINT).href
   },
   {
     name: 'South Africa',
@@ -1927,7 +1931,7 @@ export const COUNTRIES = [
       name: 'English',
       nativeName: 'English'
     },
-    flag: new URL('flags/za.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/za.svg', config.API_ENDPOINT).href
   },
   {
     name: 'South Georgia and the South Sandwich Islands',
@@ -1936,7 +1940,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'GBP', name: 'British pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gs.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gs.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Korea (Republic of)',
@@ -1945,7 +1949,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'KRW', name: 'South Korean won', symbol: '₩' },
     language: { code: 'ko', name: 'Korean' },
-    flag: new URL('flags/kr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/kr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'South Sudan',
@@ -1954,7 +1958,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SSP', name: 'South Sudanese pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ss.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ss.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Spain',
@@ -1963,7 +1967,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'EUR', name: 'Euro', symbol: '€' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/es.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/es.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Sri Lanka',
@@ -1977,7 +1981,7 @@ export const COUNTRIES = [
       name: 'Sinhalese',
       nativeName: 'සිංහල'
     },
-    flag: new URL('flags/lk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/lk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Sudan',
@@ -1986,7 +1990,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SDG', name: 'Sudanese pound', symbol: 'ج.س.' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/sd.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sd.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Suriname',
@@ -1995,7 +1999,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'SRD', name: 'Surinamese dollar', symbol: '$' },
     language: { code: 'nl', name: 'Dutch' },
-    flag: new URL('flags/sr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Svalbard and Jan Mayen',
@@ -2004,7 +2008,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'NOK', name: 'Norwegian krone', symbol: 'kr' },
     language: { code: 'no', name: 'Norwegian' },
-    flag: new URL('flags/sj.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sj.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Swaziland',
@@ -2013,7 +2017,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'SZL', name: 'Swazi lilangeni', symbol: 'L' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/sz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Sweden',
@@ -2022,7 +2026,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'SEK', name: 'Swedish krona', symbol: 'kr' },
     language: { code: 'sv', name: 'Swedish' },
-    flag: new URL('flags/se.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/se.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Switzerland',
@@ -2031,7 +2035,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'CHF', name: 'Swiss franc', symbol: 'Fr' },
     language: { code: 'de', name: 'German' },
-    flag: new URL('flags/ch.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ch.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Syrian Arab Republic',
@@ -2040,7 +2044,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'SYP', name: 'Syrian pound', symbol: '£' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/sy.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/sy.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Taiwan',
@@ -2049,7 +2053,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'TWD', name: 'New Taiwan dollar', symbol: '$' },
     language: { code: 'zh', name: 'Chinese' },
-    flag: new URL('flags/tw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tw.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Tajikistan',
@@ -2058,7 +2062,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'TJS', name: 'Tajikistani somoni', symbol: 'ЅМ' },
     language: { code: 'tg', name: 'Tajik' },
-    flag: new URL('flags/tj.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tj.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Tanzania, United Republic of',
@@ -2067,7 +2071,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'TZS', name: 'Tanzanian shilling', symbol: 'Sh' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/tz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Thailand',
@@ -2076,7 +2080,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'THB', name: 'Thai baht', symbol: '฿' },
     language: { code: 'th', name: 'Thai' },
-    flag: new URL('flags/th.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/th.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Timor-Leste',
@@ -2085,7 +2089,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'pt', name: 'Portuguese' },
-    flag: new URL('flags/tl.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tl.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Togo',
@@ -2094,7 +2098,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'XOF', name: 'West African CFA franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/tg.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tg.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Tokelau',
@@ -2103,7 +2107,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'NZD', name: 'New Zealand dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/tk.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tk.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Tonga',
@@ -2112,7 +2116,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'TOP', name: 'Tongan paʻanga', symbol: 'T$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/to.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/to.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Trinidad and Tobago',
@@ -2121,7 +2125,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'TTD', name: 'Trinidad and Tobago dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/tt.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tt.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Tunisia',
@@ -2130,7 +2134,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'TND', name: 'Tunisian dinar', symbol: 'د.ت' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/tn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Turkey',
@@ -2139,7 +2143,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'TRY', name: 'Turkish lira', symbol: null },
     language: { code: 'tr', name: 'Turkish' },
-    flag: new URL('flags/tr.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tr.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Turkmenistan',
@@ -2148,7 +2152,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'TMT', name: 'Turkmenistan manat', symbol: 'm' },
     language: { code: 'tk', name: 'Turkmen' },
-    flag: new URL('flags/tm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Turks and Caicos Islands',
@@ -2157,7 +2161,7 @@ export const COUNTRIES = [
     region: 'NA',
     currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/tc.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tc.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Tuvalu',
@@ -2166,7 +2170,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'AUD', name: 'Australian dollar', symbol: '$' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/tv.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/tv.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Uganda',
@@ -2175,7 +2179,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'UGX', name: 'Ugandan shilling', symbol: 'Sh' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/ug.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ug.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Ukraine',
@@ -2184,7 +2188,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'UAH', name: 'Ukrainian hryvnia', symbol: '₴' },
     language: { code: 'uk', name: 'Ukrainian' },
-    flag: new URL('flags/ua.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ua.svg', config.API_ENDPOINT).href
   },
   {
     name: 'United Arab Emirates',
@@ -2197,7 +2201,7 @@ export const COUNTRIES = [
       symbol: 'د.إ'
     },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/ae.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ae.svg', config.API_ENDPOINT).href
   },
   {
     name: 'United Kingdom of Great Britain and Northern Ireland',
@@ -2206,7 +2210,7 @@ export const COUNTRIES = [
     region: 'EU',
     currency: { code: 'GBP', name: 'British pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/gb.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/gb.svg', config.API_ENDPOINT).href
   },
   {
     name: 'United States of America',
@@ -2220,7 +2224,7 @@ export const COUNTRIES = [
       name: 'English',
       nativeName: 'English'
     },
-    flag: new URL('flags/us.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/us.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Uruguay',
@@ -2229,7 +2233,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'UYU', name: 'Uruguayan peso', symbol: '$' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/uy.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/uy.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Uzbekistan',
@@ -2238,7 +2242,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'UZS', name: "Uzbekistani so'm", symbol: null },
     language: { code: 'uz', name: 'Uzbek' },
-    flag: new URL('flags/uz.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/uz.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Vanuatu',
@@ -2247,7 +2251,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'VUV', name: 'Vanuatu vatu', symbol: 'Vt' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/vu.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/vu.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Venezuela (Bolivarian Republic of)',
@@ -2256,7 +2260,7 @@ export const COUNTRIES = [
     region: 'SA',
     currency: { code: 'VEF', name: 'Venezuelan bolívar', symbol: 'Bs F' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/ve.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ve.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Viet Nam',
@@ -2265,7 +2269,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'VND', name: 'Vietnamese đồng', symbol: '₫' },
     language: { code: 'vi', name: 'Vietnamese' },
-    flag: new URL('flags/vn.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/vn.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Wallis and Futuna',
@@ -2274,7 +2278,7 @@ export const COUNTRIES = [
     region: 'OC',
     currency: { code: 'XPF', name: 'CFP franc', symbol: 'Fr' },
     language: { code: 'fr', name: 'French' },
-    flag: new URL('flags/wf.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/wf.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Western Sahara',
@@ -2283,7 +2287,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'MAD', name: 'Moroccan dirham', symbol: 'د.م.' },
     language: { code: 'es', name: 'Spanish' },
-    flag: new URL('flags/eh.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/eh.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Yemen',
@@ -2292,7 +2296,7 @@ export const COUNTRIES = [
     region: 'AS',
     currency: { code: 'YER', name: 'Yemeni rial', symbol: '﷼' },
     language: { code: 'ar', name: 'Arabic' },
-    flag: new URL('flags/ye.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/ye.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Zambia',
@@ -2301,7 +2305,7 @@ export const COUNTRIES = [
     region: 'AF',
     currency: { code: 'ZMW', name: 'Zambian kwacha', symbol: 'ZK' },
     language: { code: 'en', name: 'English' },
-    flag: new URL('flags/zm.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/zm.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Zimbabwe',
@@ -2315,6 +2319,6 @@ export const COUNTRIES = [
       name: 'English',
       nativeName: 'English'
     },
-    flag: new URL('flags/zw.svg', process.env.PUBLIC_API_ENDPOINT).href
+    flag: new URL('flags/zw.svg', config.API_ENDPOINT).href
   }
 ];

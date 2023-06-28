@@ -4,8 +4,8 @@ import { IPerformer } from '@interfaces/performer';
 import { redirect404 } from '@lib/utils';
 import { performerService } from '@services/performer.service';
 import { message } from 'antd';
-import nextCookie from 'next-cookies';
 import { useRouter } from 'next/router';
+import nextCookie from 'next-cookies';
 import { useEffect } from 'react';
 
 type IProps = {
