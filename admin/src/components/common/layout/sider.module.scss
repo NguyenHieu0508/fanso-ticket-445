@@ -42,7 +42,6 @@
       color: var.$colorPrimary;
       white-space: nowrap;
       margin-bottom: 0;
-      @include var.textGradient();
 
       :local {
         animation: fadeRightIn 300ms ease-in-out;

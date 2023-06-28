@@ -88,10 +88,8 @@ export function TableListToken({
                   }}
                   as={`/token-package/update?id=${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     Update
-                  </a>
                 </Link>
               )
             },

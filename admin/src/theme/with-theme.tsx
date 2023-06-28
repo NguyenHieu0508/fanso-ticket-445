@@ -18,9 +18,8 @@ const withTheme = (node: React.ReactNode) => (
         colorText,
         colorLink,
         colorPrimaryBg,
-
         // font size
-        fontSize: 13,
+        fontSize: 14,
         fontSizeSM: 12,
         // border size
         borderRadius: 3

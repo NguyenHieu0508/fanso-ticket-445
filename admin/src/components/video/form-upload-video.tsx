@@ -9,10 +9,10 @@ import { CameraOutlined, VideoCameraAddOutlined, FileAddOutlined } from '@ant-de
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import { performerService, videoService } from '@services/index';
 import { FormInstance } from 'antd/lib/form';
-import moment from 'moment';
 import { debounce } from 'lodash';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
+import dayjs from 'dayjs';
 
 interface IProps {
   video?: IVideo;
@@ -34,7 +34,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
     previewTeaserVideo: null,
     isSaleVideo: false,
     isSchedule: false,
-    scheduledAt: moment().add(1, 'day'),
+    scheduledAt: dayjs().add(1, 'day'),
     selectedVideo: null,
     selectedThumbnail: null,
     selectedTeaser: null,
@@ -60,7 +60,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
           isSaleVideo: video.isSale,
           previewTeaserVideo: video?.teaser,
           isSchedule: video.isSchedule,
-          scheduledAt: video.scheduledAt || moment().add(1, 'day')
+          scheduledAt: video.scheduledAt || dayjs().add(1, 'day')
         }
       );
     }
@@ -285,9 +285,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Form.Item label="Scheduled for">
             <DatePicker
               style={{ width: '100%' }}
-              disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
-              defaultValue={video && video.scheduledAt ? moment(video.scheduledAt) : moment().add(1, 'day')}
-              onChange={(date) => this.setState({ scheduledAt: date })}
+              disabledDate={(currentDate) => currentDate && currentDate < dayjs().endOf('day')}
+              defaultValue={scheduledAt}
+              onChange={(date) => this.setState({ scheduledAt: dayjs(date) })}
             />
           </Form.Item>
         )}

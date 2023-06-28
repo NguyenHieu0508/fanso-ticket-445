@@ -27,7 +27,7 @@ function OrderTableList({
       dataIndex: 'orderNumber',
       key: 'orderNumber',
       render(orderNumber, record) {
-        return <Link href={{ pathname: '/order/detail', query: { id: record._id } }}><a>{orderNumber}</a></Link>;
+        return <Link href={{ pathname: '/order/detail', query: { id: record._id } }}>{orderNumber}</Link>;
       }
     },
     {
@@ -113,7 +113,7 @@ function OrderTableList({
       title: 'Action',
       dataIndex: '_id',
       render(id: string) {
-        return <Link href={{ pathname: '/order/detail', query: { id } }}><a><EyeOutlined /></a></Link>;
+        return <Link href={{ pathname: '/order/detail', query: { id } }}><EyeOutlined /></Link>;
       }
     }
   ];

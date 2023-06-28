@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -111,11 +111,9 @@ export function TableListFeed(props: IProps) {
                   }}
                   as={`/feed/update?id=${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               )
             },

@@ -313,23 +313,6 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
           }
         ]
       },
-      // {
-      //   id: 'token-package',
-      //   name: 'Token Packages',
-      //   icon: <LinkOutlined />,
-      //   children: [
-      //     {
-      //       id: 'token-package',
-      //       name: 'All token packages',
-      //       route: '/token-package'
-      //     },
-      //     {
-      //       id: 'new-token-package',
-      //       name: 'Create new',
-      //       route: '/token-package/create'
-      //     }
-      //   ]
-      // },
       {
         id: 'order',
         name: 'Order History',

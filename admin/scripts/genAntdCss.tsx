@@ -2,7 +2,7 @@ import fs from 'fs';
 import { extractStyle } from '@ant-design/static-style-extract';
 import withTheme from '../src/theme/with-theme';
 
-const outputPath = './public/antd.min.css';
+const outputPath = './style/antd.min.css';
 
 // 1. default theme
 

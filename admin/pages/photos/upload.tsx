@@ -3,12 +3,9 @@ import Page from '@components/common/layout/page';
 import { FormUploadPhoto } from '@components/photo/form-upload-photo';
 import { photoService } from '@services/photo.service';
 import { message } from 'antd';
-import { FormInstance } from 'antd/lib/form';
 import Head from 'next/head';
 import Router from 'next/router';
 import {
-  createRef,
-  useEffect,
   useState
 } from 'react';
 
@@ -21,25 +18,11 @@ function UploadPhoto() {
   const [uploading, setUploading] = useState(false);
   const [uploadPercentage, setUploadPercentage] = useState(0);
 
-  const formRef = createRef<FormInstance>();
   let _photo: File;
 
   const onUploading = (resp: any) => {
     setUploadPercentage(resp.percentage);
   };
-
-  const setFormVal = (field: string, val: any) => {
-    const instance = formRef.current as FormInstance;
-    instance.setFieldsValue({
-      [field]: val
-    });
-  };
-
-  useEffect(() => {
-    if (!formRef.current) {
-      formRef.current = createRef<FormInstance>();
-    }
-  }, [formRef]);
 
   const beforeUpload = (file: File) => {
     _photo = file;
@@ -48,10 +31,10 @@ function UploadPhoto() {
 
   const submit = async (data: any) => {
     if (!_photo) {
-      message.error('Please select photo!');
+      message.error('Please select a photo!');
       return;
     }
-    await setUploading(true);
+    setUploading(true);
     try {
       await photoService.uploadPhoto(_photo, data, onUploading) as IResponse;
       message.success('Photo has been uploaded');

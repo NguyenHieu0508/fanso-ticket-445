@@ -105,7 +105,7 @@ export function FormMenu({ menu = undefined, onFinish, submiting = false }: IPro
                     If there is no data, please create a post
                     {' '}
                     <Link href="/posts/create">
-                      <a>here</a>
+                      here
                     </Link>
                   </p>
                 )}

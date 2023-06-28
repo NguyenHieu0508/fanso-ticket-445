@@ -1,6 +1,6 @@
 import { ISetting } from 'src/interfaces';
-import { APIRequest, IResponse } from './api-request';
 import getConfig from 'next/config';
+import { APIRequest, IResponse } from './api-request';
 
 export class SettingService extends APIRequest {
   private _settings = {} as any;

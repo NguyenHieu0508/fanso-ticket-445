@@ -8,7 +8,7 @@ import { CoverGallery } from '@components/gallery/cover-gallery';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -94,11 +94,9 @@ export function TableListGallery({
                   }}
                   as={`/photos?galleryId=${record._id}`}
                 >
-                  <a>
                     <EyeOutlined />
                     {' '}
                     View photos
-                  </a>
                 </Link>
               )
             },
@@ -116,11 +114,9 @@ export function TableListGallery({
                   }}
                   as={`/photos/bulk-upload?galleryId=${record._id}&performerId=${record.performerId}`}
                 >
-                  <a>
                     <PlusOutlined />
                     {' '}
                     Add Photos
-                  </a>
                 </Link>
               )
             },
@@ -135,11 +131,9 @@ export function TableListGallery({
                   }}
                   as={`/gallery/update?id=${record._id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               )
             },

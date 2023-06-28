@@ -1,6 +1,8 @@
 import { PureComponent } from 'react';
-import PrimaryLayout from './primary-layout';
-import PublicLayout from './public-layout';
+import dynamic from 'next/dynamic';
+
+const PrimaryLayout = dynamic(() => import('./primary-layout'));
+const PublicLayout = dynamic(() => import('./public-layout'));
 
 interface DefaultProps {
   children: any;

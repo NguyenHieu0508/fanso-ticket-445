@@ -8,6 +8,10 @@ import PublicLayout from './public-layout';
 import { useSelector, useDispatch } from 'react-redux';
 import { loadUIValue } from '@redux/ui/actions';
 import { useRouter } from 'next/router';
+import dynamic from 'next/dynamic';
+
+
+const PublicLayout = dynamic(() => import('./public-layout'));
 
 interface DefaultProps {
   children: any;

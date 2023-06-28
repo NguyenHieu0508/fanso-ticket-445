@@ -7,11 +7,10 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
-
-import { ImageWithFallback } from '@components/common';
+import { ImageWithFallback } from '@components/common/base/image-fallback';
 import style from './login.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,

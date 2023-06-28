@@ -20,12 +20,12 @@ function Header(props: IProps) {
       <Menu key="user" mode="horizontal">
         <Menu.Item key="settings">
           <Link href="/account/settings">
-            <a>Update profile</a>
+            Update profile
           </Link>
         </Menu.Item>
         <Menu.Item key="SignOut">
           <Link href="/auth/logout">
-            <a>Log out</a>
+            Log out
           </Link>
         </Menu.Item>
       </Menu>

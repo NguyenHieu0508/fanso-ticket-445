@@ -4,7 +4,7 @@ import {
 import { formatDate } from '@lib/date';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};

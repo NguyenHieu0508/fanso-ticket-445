@@ -34,11 +34,9 @@ function Sider(props: ISiderProps) {
     >
       <div className={style.brand}>
         <Link href="/">
-          <a>
             <div className={style.logo}>
               {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
             </div>
-          </a>
         </Link>
       </div>
 

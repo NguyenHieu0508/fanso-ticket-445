@@ -6,7 +6,7 @@ import { ThumbnailPhoto } from '@components/photo/thumbnail-photo';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -84,11 +84,9 @@ export function TableListPhoto({
                   }}
                   as={`/photos/update?id=${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               )
             },

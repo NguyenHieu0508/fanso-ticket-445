@@ -35,7 +35,9 @@ const nextConfig = {
     ];
   },
   optimizeFonts: true,
-  experimental: { scrollRestoration: true },
+  optimization: {
+    minimize: true
+  },
   poweredByHeader: false,
   swcMinify: true,
   serverRuntimeConfig: {

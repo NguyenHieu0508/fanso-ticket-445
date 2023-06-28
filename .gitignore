@@ -58,8 +58,5 @@ api/*.lock
 package-lock.json
 obfuscator
 
-mobile-rn
-
-api/scripts/data
-
-latest
+admin/style/antd.min.css
+user/style/antd.min.css
