@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { InView } from 'react-intersection-observer';
 import { shimmer, toBase64 } from '@lib/file';
 import classNames from 'classnames';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { InView } from 'react-intersection-observer';
 
-interface IP {
+interface IProps {
   options: any;
   src: string;
   fallbackSrc?: string;
 }
 
-export const ImageWithFallback = ({ src, fallbackSrc = '/no-image.jpg', options }: IP) => {
+export function ImageWithFallback({ src, fallbackSrc = '/no-image.jpg', options }: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
   const [inView, setInView] = useState(false);
 
@@ -27,6 +27,9 @@ export const ImageWithFallback = ({ src, fallbackSrc = '/no-image.jpg', options 
       <Image
         priority={inView}
         {...options}
+        width={0}
+        height={0}
+        sizes="100vw"
         src={imgSrc}
         placeholder="blur"
         blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
@@ -36,10 +39,4 @@ export const ImageWithFallback = ({ src, fallbackSrc = '/no-image.jpg', options 
       />
     </InView>
   );
-};
-
-ImageWithFallback.defaultProps = {
-  fallbackSrc: '/no-image.jpg'
-};
-
-export default ImageWithFallback;
+}

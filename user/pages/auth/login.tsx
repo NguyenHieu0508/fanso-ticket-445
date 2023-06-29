@@ -1,4 +1,5 @@
 import LoginForm from '@components/auth/login-form';
+import { ImageWithFallback } from '@components/common/base/image-fallback';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
@@ -7,7 +8,7 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
-import { ImageWithFallback } from '@components/common/base/image-fallback';
+
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -72,9 +73,9 @@ function Login({
                   </a>
                 </div>
                 <div className="login-logo">
-                        <a href=''>
-                          <img alt="logo" src='https://fanso-api.xscripts.info/settings/ormeb-logo.png' height="80px"></img>
-                        </a>
+                  <a href="">
+                    <img alt="logo" src="https://fanso-api.xscripts.info/settings/ormeb-logo.png" height="80px" />
+                  </a>
                 </div>
                 <p className="text-center">
                   <small>Sign up to make money and interact with your fans!</small>

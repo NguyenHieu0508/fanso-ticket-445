@@ -1,15 +1,14 @@
+import { loadUIValue } from '@redux/ui/actions';
 import { blockService } from '@services/index';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
 import BlankLayout from './blank-layout';
 import GEOLayout from './geoBlocked-layout';
 import MaintenaceLayout from './maintenance-layout';
 import PrimaryLayout from './primary-layout';
-import PublicLayout from './public-layout';
-import { useSelector, useDispatch } from 'react-redux';
-import { loadUIValue } from '@redux/ui/actions';
-import { useRouter } from 'next/router';
-import dynamic from 'next/dynamic';
-
 
 const PublicLayout = dynamic(() => import('./public-layout'));
 
@@ -35,10 +34,10 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   const dispatch = useDispatch();
 
   const clientCheckBlockByIp = async () => {
-      const checkBlock = await blockService.checkCountryBlock();
-      if (checkBlock?.data?.blocked) {
-        setGeoBlocked(true);
-      }
+    const checkBlock = await blockService.checkCountryBlock();
+    if (checkBlock?.data?.blocked) {
+      setGeoBlocked(true);
+    }
   };
 
   useEffect(() => {
@@ -52,7 +51,7 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
 
   useEffect(() => {
     dispatch(loadUIValue());
-  }, [router.asPath])
+  }, [router.asPath]);
 
   useEffect(() => {
     process.env.NODE_ENV === 'production' && document.addEventListener('contextmenu', (event) => event.preventDefault());
