@@ -65,8 +65,8 @@ function CategoryUpdate({ id }) {
             <HomeOutlined />
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link href="/model/category" as="/model/category">
-              <a>Categories</a>
+            <Link href="/model/category">
+              Categories
             </Link>
             {/* <span>Categories</span> */}
           </Breadcrumb.Item>

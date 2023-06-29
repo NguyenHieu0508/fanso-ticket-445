@@ -35,9 +35,6 @@ const nextConfig = {
     ];
   },
   optimizeFonts: true,
-  optimization: {
-    minimize: true
-  },
   poweredByHeader: false,
   swcMinify: true,
   serverRuntimeConfig: {

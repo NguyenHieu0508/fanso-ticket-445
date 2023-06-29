@@ -41,7 +41,7 @@ export class SiderMenu extends PureComponent<IProps> {
   };
 
   getOpenKeys(menus: any) {
-    const pathname = process.browser ? Router.pathname : '';
+    const pathname = typeof window !== 'undefined' ? Router.pathname : '';
     const withoutQuery = pathname.split('?')[0];
     let found = false;
     let results = [];

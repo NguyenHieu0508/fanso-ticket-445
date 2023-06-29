@@ -1,7 +1,7 @@
 import {
-  Form, Input, Button, Row, Layout, message
+  Form, Input, Button, Layout, message
 } from 'antd';
-import { PureComponent, useEffect } from 'react';
+import { useEffect } from 'react';
 import { connect } from 'react-redux';
 import Head from 'next/head';
 import { login } from '@redux/auth/actions';
@@ -32,11 +32,10 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
     }
   }, [loginAuth]);
 
-  // const { requesting } = loginAuth;
-
-  console.log(loginAuth)
+  const { requesting } = loginAuth;
 
   const { publicRuntimeConfig: config } = getConfig();
+
   return (
     <Layout>
       <Head>
@@ -56,41 +55,40 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
             }}
           >
             <FormItem
-              hasFeedback
               name="username"
               rules={[
                 { required: true, message: 'Email or Username is missing' }
               ]}
             >
               <Input
+                disabled={requesting}
                 placeholder="Email address or Username"
               />
             </FormItem>
             <FormItem
-              hasFeedback
               name="password"
               rules={[
                 { required: true, message: 'Please input your password!' }
               ]}
             >
               <Input.Password
+                disabled={requesting}
                 placeholder="Password"
               />
             </FormItem>
-            <Row>
-              <Button
-                type="primary"
-                loading={loginAuth?.requesting}
-                disabled={loginAuth?.requesting}
-                htmlType="submit"
-              >
-                Log in
-              </Button>
-            </Row>
+            <Button
+              block
+              type="primary"
+              loading={requesting}
+              disabled={requesting}
+              htmlType="submit"
+            >
+              LOG IN
+            </Button>
           </Form>
           <p>
             <Link href="/auth/forgot">
-              <a>Forgot password?</a>
+              Forgot password?
             </Link>
           </p>
         </div>
@@ -106,7 +104,7 @@ Login.layout = 'public';
 Login.authenticate = false;
 
 const mapStates = (state: any) => ({
-  loginAuth: state.auth.login,
+  loginAuth: state.auth.loginAuth,
   ui: state.ui
 });
 

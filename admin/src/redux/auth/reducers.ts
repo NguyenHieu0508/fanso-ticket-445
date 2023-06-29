@@ -5,7 +5,13 @@ import { loginSuccess, loginFail, logoutSuccess } from './actions';
 
 const initialState = {
   loggedIn: false,
-  authUser: null
+  authUser: null,
+  loginAuth: {
+    requesting: false,
+    error: null,
+    data: null,
+    success: false
+  }
 };
 
 const authReducers = [

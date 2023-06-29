@@ -60,8 +60,8 @@ function CategoryCreate() {
             <HomeOutlined />
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link href="/model/category" as="/model/category">
-              <a>Categories</a>
+            <Link href="/model/category">
+              Categories
             </Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>Create new category</Breadcrumb.Item>

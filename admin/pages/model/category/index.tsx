@@ -99,7 +99,7 @@ function Categories() {
               }
             }}
           >
-            <a style={{ fontWeight: 'bold' }}>{record.name}</a>
+            {record.name}
           </Link>
         );
       }
@@ -135,11 +135,9 @@ function Categories() {
                   }}
                   as={`/model/category/update?id=${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               </Menu.Item>
               <Menu.Item

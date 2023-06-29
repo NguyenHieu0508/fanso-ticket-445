@@ -1,6 +1,4 @@
-import { PureComponent } from 'react';
 import { Layout, Drawer, BackTop } from 'antd';
-import { enquireScreen, unenquireScreen } from 'enquire-js';
 import { connect } from 'react-redux';
 import { updateUIValue, loadUIValue } from 'src/redux/ui/actions';
 import Sider from '@components/common/layout/sider';
@@ -15,65 +13,45 @@ import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
 import Loader from '@components/common/base/loader';
 import style from './primary-layout.module.scss';
+import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 interface DefaultProps extends IUIConfig {
   children: any;
-  config: IUIConfig;
+  ui: IUIConfig;
   updateUIValue: Function;
   loadUIValue: Function;
 }
 
-class PrimaryLayout extends PureComponent<DefaultProps> {
-  state = {
-    isMobile: false,
-    routerChange: false
-  };
+function PrimaryLayout({ children, ui, updateUIValue: handleUpdateUI, loadUIValue: handleLoadUI }: DefaultProps) {
+  const [routerChange, setRouterChange] = useState(false)
 
-  enquireHandler: any;
 
-  componentDidMount() {
-    const { loadUIValue: handleLoadUI } = this.props;
-    handleLoadUI();
-    this.enquireHandler = enquireScreen((mobile) => {
-      const { isMobile } = this.state;
-      if (isMobile !== mobile) {
-        this.setState({
-          isMobile: mobile
-        });
-      }
-    });
-
-    process.browser && this.handleStateChange();
-  }
-
-  componentWillUnmount() {
-    unenquireScreen(this.enquireHandler);
-  }
-
-  handleStateChange() {
-    Router.events.on('routeChangeStart', async () => this.setState({ routerChange: true }));
-    Router.events.on('routeChangeComplete', async () => this.setState({ routerChange: false }));
-  }
-
-  onCollapseChange = (collapsed) => {
-    const { updateUIValue: handleUpdateUI } = this.props;
+  const onCollapseChange = (collapsed) => {
     handleUpdateUI({ collapsed });
   };
 
-  onThemeChange = (theme: string) => {
-    const { updateUIValue: handleUpdateUI } = this.props;
+  const onThemeChange = (theme: string) => {
     handleUpdateUI({ theme });
   };
 
-  render() {
+  useEffect(() => {
+    handleLoadUI();
+    Router.events.on('routeChangeStart', async () => setRouterChange(true));
+    Router.events.on('routeChangeComplete', async () => setRouterChange(false));
+    return () => {
+      Router.events.off('routeChangeStart', async () => setRouterChange(true));
+      Router.events.off('routeChangeComplete', async () => setRouterChange(false));
+    }
+  }, [])
+
     const {
-      children, collapsed, fixedHeader, logo, siteName, theme
-    } = this.props;
-    const { isMobile, routerChange } = this.state;
+      collapsed, fixedHeader, logo, siteName, theme
+    } = ui;
     const headerProps = {
       collapsed,
       theme,
-      onCollapseChange: this.onCollapseChange
+      onCollapseChange: onCollapseChange
     };
 
     const sliderMenus = [
@@ -411,8 +389,8 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
       siteName,
       theme,
       menus: sliderMenus,
-      onCollapseChange: this.onCollapseChange,
-      onThemeChange: this.onThemeChange
+      onCollapseChange: onCollapseChange,
+      onThemeChange: onThemeChange
     };
 
     return (
@@ -421,8 +399,8 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
           <Drawer
             maskClosable
             closable={false}
-            onClose={this.onCollapseChange.bind(this, !collapsed)}
-            visible={!collapsed}
+            onClose={() => onCollapseChange(!collapsed)}
+            open={!collapsed}
             placement="left"
             width={257}
             style={{
@@ -446,11 +424,11 @@ class PrimaryLayout extends PureComponent<DefaultProps> {
         </div>
       </Layout>
     );
-  }
+  
 }
 
 const mapStateToProps = (state: any) => ({
-  ...state.ui,
+  ui: state.ui,
   auth: state.auth
 });
 const mapDispatchToProps = { updateUIValue, loadUIValue };
