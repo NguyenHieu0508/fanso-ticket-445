@@ -235,6 +235,14 @@
       .feed-text {
         color: var.$darkModeColorTextSecondary;
       }
+      .lock-content {
+        .lock-middle {
+          :global .ant-btn {
+            background-color: var.$colorSecondary;
+            color: var.$darkModeColorText;
+          }
+        }
+      }
     }
   }
   border-color: var.$darkModeColorBorder;

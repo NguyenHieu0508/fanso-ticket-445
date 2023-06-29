@@ -97,7 +97,7 @@
   &.darkmode {
     &:hover,
     &.active {
-      background: var.$darkModeColorBgInput;
+      background: var.$darkModeColorBgSecondary;
       cursor: pointer;
     }
   }

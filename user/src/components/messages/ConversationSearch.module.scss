@@ -39,7 +39,7 @@
 
   &.darkmode {
     input {
-      background: var.$darkModeColorBgInput;
+      background: var.$darkModeColorInput;
       color: var.$darkModeColorTextSecondary;
     }
     [class~='anticon-search'] {

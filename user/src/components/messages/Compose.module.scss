@@ -89,7 +89,7 @@
 
   &.darkmode {
     border-color: var.$darkModeColorBorder;
-    background-color: var.$darkModeColorBgInput;
+    background-color: var.$darkModeColorInput;
     .compose-input {
       color: var.$darkModeColorTextSecondary;
       &::placeholder {

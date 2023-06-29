@@ -3,6 +3,7 @@ import {
   FileDoneOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
+import { checkDarkmode } from '@lib/string';
 import { performerService, videoService } from '@services/index';
 import {
   Avatar,
@@ -20,14 +21,16 @@ import {
   Switch,
   Upload
 } from 'antd';
+import classNames from 'classnames';
+import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { debounce } from 'lodash';
 import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces/index';
-import dayjs from 'dayjs';
-import type { Dayjs } from 'dayjs';
 
 import style from './form-upload.module.scss';
 
@@ -67,6 +70,8 @@ export function FormUploadVideo(props: IProps) {
   const [previewType, setPreviewType] = useState('');
   const [removedTeaser, setRemovedTeaser] = useState(false);
   const [removedThumbnail, setRemovedThumbnail] = useState(false);
+
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const getPerformers = debounce(async (q, performerIds) => {
     try {
@@ -322,7 +327,10 @@ export function FormUploadVideo(props: IProps) {
         <Col xs={24} md={8}>
           <Form.Item
             label="Video"
-            className={style['upload-bl']}
+            className={classNames(
+              style['upload-bl'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
             help={
               (previewVideo && (
                 <a
@@ -357,7 +365,10 @@ export function FormUploadVideo(props: IProps) {
         <Col xs={24} md={8}>
           <Form.Item
             label="Teaser"
-            className={style['upload-bl']}
+            className={classNames(
+              style['upload-bl'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
             help={
               (previewTeaser && !removedTeaser && (
                 <a
@@ -392,7 +403,10 @@ export function FormUploadVideo(props: IProps) {
         </Col>
         <Col xs={24} md={8}>
           <Form.Item
-            className={style['upload-bl']}
+            className={classNames(
+              style['upload-bl'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
             label="Thumbnail"
             help={
               (previewThumbnail && !removedThumbnail && (
