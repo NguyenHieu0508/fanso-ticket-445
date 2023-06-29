@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .f-upload-list {
   display: flex;
@@ -32,7 +32,7 @@
           background-color: var.$colorLightGrey;
         }
 
-        [class~='anticon'] {
+        [class~="anticon"] {
           color: var.$themeColor;
           font-size: 22px;
         }
@@ -53,7 +53,7 @@
     .f-remove {
       position: absolute;
       right: 5px;
-      top: 5px
+      top: 5px;
     }
   }
 
@@ -72,7 +72,7 @@
 
     cursor: pointer;
 
-    [class~='ant-upload'] {
+    [class~="ant-upload"] {
       height: 100%;
       width: 100%;
       display: flex;
@@ -85,6 +85,22 @@
   &.darkmode {
     .add-more {
       background-color: var.$darkModeColorInput;
+    }
+
+    .f-upload-item {
+      background-color: var.$darkModeColorInput;
+      color: var.$darkModeColorTextSecondary;
+      .f-upload-thumb {
+        .f-thumb-vid {
+          background-color: var.$darkModeColorInput;
+          &:hover {
+            background-color: var.$darkModeColorInputSecondary;
+          }
+          [class~="anticon"] {
+            color: var.$themeColor;
+          }
+        }
+      }
     }
   }
 }

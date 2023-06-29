@@ -1,19 +1,22 @@
+import { ImageWithFallback } from '@components/common';
 import PageTitle from '@components/common/page-title';
+import { checkDarkmode } from '@lib/string';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
 import { Button, Col, Row } from 'antd';
+import classNames from 'classnames';
 import Link from 'next/link';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
-import { ImageWithFallback } from '@components/common';
 import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
-  siteName: state.ui.siteName
+  siteName: state.ui.siteName,
+  theme: state.ui.theme
 });
 
 const mapDispatch = { loginSuccess, updateCurrentUser };
@@ -31,7 +34,8 @@ type IProps = {
 function Register({
   loginPlaceholderImage,
   modelBenefit,
-  userBenefit
+  userBenefit,
+  theme
 }: IProps) {
   const [loginAs, setLoginAs] = useState('user');
 
@@ -43,7 +47,11 @@ function Register({
     <>
       <PageTitle title="Register" />
       <div className="main-container">
-        <div className={style['welcome-box']}>
+        <div className={classNames(
+          style['welcome-box'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <Row>
             <Col
               xs={24}

@@ -1,14 +1,19 @@
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
+import { authService } from '@services/auth.service';
 import {
   Button, Col, Divider,
-  Form, Input, Row, Skeleton, message
+  Form, Input, message,
+  Row, Skeleton
 } from 'antd';
+import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { showError } from '@lib/utils';
-import { useState } from 'react';
-import useSettings from 'src/hooks/use-settings';
-import { authService } from '@services/auth.service';
 import { useRouter } from 'next/router';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import useSettings from 'src/hooks/use-settings';
+
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
@@ -18,6 +23,7 @@ const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-gro
 function FanRegisterForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
   const [requesting, setRequesting] = useState(false);
+  const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
 
   const onRegister = async (values) => {
@@ -39,7 +45,11 @@ function FanRegisterForm() {
   if (loading) return <Skeleton.Node />;
 
   return (
-    <div className={style['login-box']}>
+    <div className={classNames(
+      style['login-box'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <p className="text-center">
         <small>
           Do not create an account on this page if you are a model. Models must create an account on

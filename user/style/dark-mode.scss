@@ -1,15 +1,11 @@
-@use './variables.module.scss' as var;
+@use "./variables.module.scss" as var;
 
 body.dark {
   background-color: var.$darkModeColorBgBody;
-  color: var.$darkModeColorText;
+  color: var.$darkModeColorTextSecondary;
 
   a {
     color: var.$darkModeColorTextSecondary;
-
-    &:hover {
-      color: var.$darkModeColorText;
-    }
   }
 
   .ant-breadcrumb {
@@ -20,7 +16,7 @@ body.dark {
       }
     }
 
-    &>span:last-child {
+    & > span:last-child {
       .ant-breadcrumb-link {
         color: var.$darkModeColorText !important;
       }
@@ -69,6 +65,15 @@ body.dark {
     }
   }
 
+  .ant-divider {
+    &[role="separator"] {
+      border-color: var.$darkModeColorBorder;
+    }
+    .ant-divider-inner-text {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
   .ant-drawer-wrapper-body {
     background-color: var.$darkModeColorBgSecondary;
   }
@@ -82,9 +87,6 @@ body.dark {
           color: var.$darkModeColorTextSecondary;
           svg {
             color: var.$themeColor;
-          }
-          .ant-divider {
-            background-color: var.$darkModeColorBorder;
           }
         }
         &:hover {
@@ -218,29 +220,36 @@ body.dark {
   }
 
   .ant-picker-dropdown {
-    .ant-picker-range-wrapper {
-      .ant-picker-panel-container {
-        background-color: var.$darkModeColorInput;
-        border-color: var.$darkModeColorBorder;
-        .ant-picker-date-panel {
-          .ant-picker-header {
+    .ant-picker-panel-container {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+      [class$="panel"] {
+        .ant-picker-header {
+          color: var.$darkModeColorTextSecondary;
+          button {
             color: var.$darkModeColorTextSecondary;
-            button {
-              color: var.$darkModeColorTextSecondary;
-            }
-          }
-          .ant-picker-body {
-            th {
-              color: var.$darkModeColorTextSecondary;
-            }
-            .ant-picker-cell {
-              color: var.$darkModeColorTextPlaceHolder;
-            }
-            .ant-picker-cell-in-view {
-              color: var.$darkModeColorTextSecondary;
-            }
           }
         }
+        .ant-picker-body {
+          th {
+            color: var.$darkModeColorTextSecondary;
+          }
+          .ant-picker-cell {
+            color: var.$darkModeColorTextPlaceHolder;
+            &.ant-picker-cell-disabled {
+              color: var.$darkModeColorTextPlaceHolder;
+              &::before {
+                background-color: var.$darkModeColorBgSecondary;
+              }
+            }
+          }
+          .ant-picker-cell-in-view {
+            color: var.$darkModeColorTextSecondary;
+          }
+        }
+      }
+      .ant-picker-today-btn {
+        color: var.$darkModeColorTextSecondary;
       }
     }
   }
@@ -283,10 +292,10 @@ body.dark {
 
   .ant-statistic {
     .ant-statistic-title {
-      color:  var.$darkModeColorTextSecondary;
+      color: var.$darkModeColorTextSecondary;
     }
     .ant-statistic-content {
-      color:  var.$darkModeColorTextSecondary;
+      color: var.$darkModeColorTextSecondary;
     }
   }
 
@@ -355,6 +364,12 @@ body.dark {
     color: var.$darkModeColorTextSecondary;
   }
 
+  .img-crop-control {
+    button {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
   .page-heading {
     a {
       color: var.$darkModeColorText;
@@ -368,7 +383,8 @@ body.dark {
   }
 
   [class*="col"] {
-    [class^="ant-select"], [class^="ant-picker"] {
+    [class^="ant-select"],
+    [class^="ant-picker"] {
       background-color: var.$darkModeColorInput;
       border-color: var.$darkModeColorBorder;
       color: var.$darkModeColorTextSecondary;

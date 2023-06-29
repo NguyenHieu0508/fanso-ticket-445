@@ -1,18 +1,21 @@
-import {
-  Button, Col, DatePicker, Divider, Form, Input, Row, Select, Skeleton, message
-} from 'antd';
-import Link from 'next/link';
-
-import { useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { authService } from '@services/auth.service';
-import moment from 'moment';
 import { ImageUploadModel } from '@components/file';
+import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
+import { authService } from '@services/auth.service';
+import {
+  Button, Col, DatePicker, Divider, Form, Input, message,
+  Row, Select, Skeleton
+} from 'antd';
+import classNames from 'classnames';
+import moment from 'moment';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { ConnectedProps, connect } from 'react-redux';
-import style from './model-register-form.module.scss';
+import { useRef, useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
+
+import style from './model-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,
@@ -22,14 +25,16 @@ const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-gro
 const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
-  siteName: state.settings.siteName
+  siteName: state.settings.siteName,
+  theme: state.ui.theme
 });
 const connector = connect(mapStatesToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function ModelRegisterForm({
-  siteName
+  siteName,
+  theme
 }: PropsFromRedux) {
   const router = useRouter();
   const idFile = useRef(null);
@@ -67,7 +72,7 @@ function ModelRegisterForm({
       // const payload = pick(data.payload, ['name', 'username', 'password',
       //   'gender', 'email', 'firstName', 'lastName', 'country', 'dateOfBirth']);
       setLoading(true);
-      const resp = await authService.registerPerformer(verificationFiles, data, () => {});
+      const resp = await authService.registerPerformer(verificationFiles, data, () => { });
       const { data: respData } = resp as any;
 
       message.success(
@@ -93,7 +98,11 @@ function ModelRegisterForm({
 
   return (
     <div className="main-container">
-      <div className={`${style['register-box']}`}>
+      <div className={classNames(
+        style['register-box'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      >
         <h2 className={style.title}>Model Sign Up</h2>
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>

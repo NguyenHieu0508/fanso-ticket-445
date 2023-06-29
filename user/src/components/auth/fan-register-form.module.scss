@@ -1,4 +1,4 @@
-  @use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .login-box {
   min-height: 90vh;
@@ -10,10 +10,9 @@
     margin: 5px 0;
     font-weight: 600;
     color: var.$colorPrimary;
-    
   }
 
-  [class~='ant-select-selector'] {
+  [class~="ant-select-selector"] {
     border-radius: 25px !important;
   }
 
@@ -67,7 +66,7 @@
     //model
     &.left {
       height: 100%;
-      background-image: url('/auth-img.png');
+      background-image: url("/auth-img.png");
       background-size: 80%;
       background-repeat: no-repeat;
       background-position: center;
@@ -85,7 +84,7 @@
     &.right {
       max-width: 400px;
 
-      .register-input{
+      .register-input {
         border-radius: 20px;
         padding: 0 20px;
       }
@@ -135,23 +134,28 @@
       max-width: 100%;
     }
   }
-  :global .text-center{
+  :global .text-center {
     font-weight: normal;
-    font-size:14px;
+    font-size: 14px;
   }
-  :global .login-content right{
+  :global .login-content right {
     text-align: center;
     font-size: 24px;
     font-weight: bold;
     margin: 5px 0;
     font-family: Merriweather Bold;
-  } 
+  }
+  &.darkmode {
+    p {
+      color: var.$darkModeColorTextSecondary;
+    }
+    a {
+      color: var.$themeColor;
+    }
+  }
 }
-.login-form-button{
+.login-form-button {
   width: 400px;
   border-radius: 20px;
   height: 47px;
 }
-
-
-

@@ -1,21 +1,23 @@
+import { ImageWithFallback } from '@components/common';
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
 import { authService } from '@services/index';
 import {
   Button, Col, Form, Input, message, Row, Skeleton
 } from 'antd';
+import classNames from 'classnames';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import useCountdown from 'src/hooks/use-countdown';
+import useSettings from 'src/hooks/use-settings';
 import { IForgot } from 'src/interfaces';
 
-import { ImageWithFallback } from '@components/common';
-import { showError } from '@lib/utils';
-import { useSelector } from 'react-redux';
-import useSettings from 'src/hooks/use-settings';
-import useCountdown from 'src/hooks/use-countdown';
 import style from './forgot-password-form.module.scss';
 
 function ForgotPasswordForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
-  const { logo, siteName } = useSelector((state: any) => state.ui);
+  const { logo, siteName, theme } = useSelector((state: any) => state.ui);
   const [submitting, setSubmitting] = useState(false);
 
   const numCountdown = 60;
@@ -39,7 +41,11 @@ function ForgotPasswordForm() {
   if (loading) return <Skeleton.Node />;
 
   return (
-    <div className={style['login-box']}>
+    <div className={classNames(
+      style['login-box'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <Row>
         <Col
           xs={24}
