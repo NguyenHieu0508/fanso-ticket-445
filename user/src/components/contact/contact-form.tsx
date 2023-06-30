@@ -1,12 +1,16 @@
-import useCountdown from 'src/hooks/use-countdown';
-import { useState } from 'react';
-import useSettings from 'src/hooks/use-settings';
+import { ImageWithFallback } from '@components/common';
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
-  Button, Col, Form, Input, Row, Skeleton, message
+  Button, Col, Form, Input, message,
+  Row, Skeleton
 } from 'antd';
-import { showError } from '@lib/utils';
-import { ImageWithFallback } from '@components/common';
+import classNames from 'classnames';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import useCountdown from 'src/hooks/use-countdown';
+import useSettings from 'src/hooks/use-settings';
 
 import style from './contact.module.scss';
 
@@ -15,6 +19,7 @@ const { TextArea } = Input;
 function ContactForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
   const [submitting, setSubmitting] = useState(false);
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
@@ -35,7 +40,11 @@ function ContactForm() {
   if (loading) return <Skeleton.Node />;
 
   return (
-    <div className={style['contact-box']}>
+    <div className={classNames(
+      style['contact-box'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <Row>
         <Col
           xs={24}

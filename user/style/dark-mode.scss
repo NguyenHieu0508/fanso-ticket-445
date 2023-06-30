@@ -23,12 +23,14 @@ body.dark {
     }
   }
 
-  .ant-btn-default {
+  .ant-btn-default,
+  .ant-btn {
     background-color: var.$darkModeColorInput;
     border-color: var.$darkModeColorBorder;
     color: var.$darkModeColorText;
     &:disabled {
       background-color: var.$darkModeColorBg;
+      color: var.$darkModeColorTextPlaceHolder;
     }
     &.primary {
       background-color: var.$colorPrimary;
@@ -74,6 +76,10 @@ body.dark {
     }
   }
 
+  .ant-drawer-title {
+    color: var.$darkModeColorText;
+  }
+
   .ant-drawer-wrapper-body {
     background-color: var.$darkModeColorBgSecondary;
   }
@@ -96,6 +102,12 @@ body.dark {
           }
         }
       }
+    }
+  }
+
+  .ant-empty {
+    .ant-empty-description {
+      color: var.$darkModeColorTextSecondary;
     }
   }
 
@@ -265,6 +277,12 @@ body.dark {
           color: var.$darkModeColorTextSecondary;
         }
       }
+    }
+  }
+
+  .ant-result {
+    [class^="ant-result"] {
+      color: var.$darkModeColorTextSecondary;
     }
   }
 
