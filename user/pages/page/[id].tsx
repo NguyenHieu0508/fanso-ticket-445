@@ -36,7 +36,7 @@ function PostDetail({
         window.iframely.load(element, element.dataset.oembedUrl);
       });
     }
-  });
+  }, []);
 
   return (
     <>
