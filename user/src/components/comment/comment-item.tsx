@@ -1,7 +1,9 @@
 import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
 import LikeButton from '@components/reaction/like-button';
+import { checkDarkmode } from '@lib/string';
 import { Dropdown, Menu } from 'antd';
+import classNames from 'classnames';
 import moment from 'moment';
 import { useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -27,6 +29,7 @@ function CommentItem({
   const listRef = useRef(null);
 
   const user: IUser = useSelector((state: any) => state.user.current);
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const onOpenComment = () => {
     setIsOpenComment(!isOpenComment);
@@ -39,7 +42,13 @@ function CommentItem({
 
   return (
     <div>
-      <div className={style['cmt-item']} key={item._id}>
+      <div
+        className={classNames(
+          style['cmt-item'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        key={item._id}
+      >
         <img alt="creator-avt" src={item?.creator?.avatar || '/no-avatar.png'} />
         <div className="cmt-content">
           <div className="cmt-user">

@@ -2,19 +2,21 @@ import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
 import { Emotions } from '@components/common';
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
+import { commentService } from '@services/comment.service';
 import {
   Button, Form, Input, message, Popover
 } from 'antd';
 import { FormInstance } from 'antd/lib/form';
+import classNames from 'classnames';
 import {
   useRef, useState
 } from 'react';
+import { useSelector } from 'react-redux';
 import { ICreateComment } from 'src/interfaces/comment';
 
 import style from './comment-form.module.scss';
-import { useSelector } from 'react-redux';
-import { showError } from '@lib/utils';
-import { commentService } from '@services/comment.service';
 
 type Props = {
   objectId: string;
@@ -36,6 +38,7 @@ export function CommentForm({
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const onFinish = async (values: ICreateComment) => {
     try {
@@ -85,8 +88,12 @@ export function CommentForm({
         content: ''
       }}
     >
-      <div className={style['comment-form']}>
-        <div className='cmt-area'>
+      <div className={classNames(
+        style['comment-form'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      >
+        <div className="cmt-area">
           <Form.Item
             name="content"
           >

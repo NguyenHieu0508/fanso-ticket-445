@@ -1,8 +1,7 @@
-import style from './page.module.scss';
-
 import classnames from 'classnames';
 
 import Loader from '../base/loader';
+import style from './page.module.scss';
 
 interface IProps {
   loading?: boolean;

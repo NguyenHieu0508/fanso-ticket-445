@@ -1,6 +1,8 @@
 /* eslint-disable no-nested-ternary */
 import { IUIConfig } from '@interfaces/index';
+import { checkDarkmode } from '@lib/string';
 import { Spin } from 'antd';
+import classNames from 'classnames';
 import { connect } from 'react-redux';
 
 import style from './loader.module.scss';
@@ -14,7 +16,11 @@ interface IProps {
 function Loader(props: IProps) {
   const { ui, customText } = props;
   return (
-    <div className={style['loading-screen']}>
+    <div className={classNames(
+      style['loading-screen'],
+      { [style.darkmode]: checkDarkmode(ui.theme) }
+    )}
+    >
       <div style={{ textAlign: 'center' }}>
         {ui.logo ? <img alt="loading-ico" src={ui.logo} /> : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
         {customText && <p>{customText}</p>}
