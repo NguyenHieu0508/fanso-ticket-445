@@ -50,6 +50,17 @@ body.dark {
     }
   }
 
+  .ant-checkbox-wrapper {
+    color: var.$darkModeColorTextSecondary;
+    .ant-checkbox-inner {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+    }
+    .ant-checkbox-checked > .ant-checkbox-inner {
+      background-color: var.$themeColor;
+    }
+  }
+
   .ant-descriptions {
     .ant-descriptions-item-label {
       color: var.$darkModeColorTextSecondary;
@@ -122,14 +133,8 @@ body.dark {
   }
 
   .ant-form-item {
-    .ant-row {
-      .ant-col {
-        label {
-          color: var.$darkModeColorTextSecondary;
-        }
-      }
-    }
-    .ant-form-item-control-input-content {
+    .ant-form-item-control-input-content,
+    label {
       color: var.$darkModeColorTextSecondary;
     }
   }
@@ -284,6 +289,16 @@ body.dark {
     }
   }
 
+  .ant-radio-group {
+    .ant-radio-inner {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+    }
+    .ant-radio-checked > .ant-radio-inner {
+      background-color: var.$themeColor;
+    }
+  }
+
   .ant-result {
     [class^="ant-result"] {
       color: var.$darkModeColorTextSecondary;
@@ -334,6 +349,15 @@ body.dark {
     }
     .ant-statistic-content {
       color: var.$darkModeColorText;
+    }
+  }
+
+  .ant-switch,
+  .ant-switch:hover {
+    background: var.$darkModeColorInput;
+    &.ant-switch-checked,
+    &.ant-switch-checked:hover {
+      background: var.$themeColor;
     }
   }
 
