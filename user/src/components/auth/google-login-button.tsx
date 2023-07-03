@@ -1,17 +1,17 @@
 import { GoogleOutlined } from '@ant-design/icons';
-import useGoogleLogin from 'src/hooks/use-google-login';
 import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { Button, message, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import useGoogleLogin from 'src/hooks/use-google-login';
+import useSettings from 'src/hooks/use-settings';
 
 import style from './google-login-button.module.scss';
-import useSettings from 'src/hooks/use-settings';
 
 const { Text } = Typography;
 
-const GoogleLoginButton = () => {
+function GoogleLoginButton() {
   const { loading, data: settings } = useSettings(['googleLoginEnabled', 'googleLoginClientId']);
 
   const dipatch = useDispatch();
@@ -72,6 +72,6 @@ const GoogleLoginButton = () => {
       )}
     </>
   );
-};
+}
 
 export default GoogleLoginButton;
