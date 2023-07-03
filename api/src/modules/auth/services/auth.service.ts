@@ -227,10 +227,10 @@ export class AuthService {
   }
 
   public async loginTwitter() {
-    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
-    const twitterClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
-    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_CLIENT_ID;
-    const _twitterConsumerSecret = twitterClientSecret || process.env.TWITTER_CLIENT_SECRET;
+    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
+    const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
+    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
+    const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
     const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
     const consumer = new oauth.OAuth(
       'https://twitter.com/oauth/request_token',
@@ -263,10 +263,10 @@ export class AuthService {
     const {
       oauthToken, oauthTokenSecret, oauth_verifier, role
     } = req;
-    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
-    const twitterClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
-    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_CLIENT_ID;
-    const _twitterConsumerSecret = twitterClientSecret || process.env.TWITTER_CLIENT_SECRET;
+    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
+    const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
+    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
+    const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
     const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
     const consumer = new oauth.OAuth(
       'https://twitter.com/oauth/request_token',
@@ -347,12 +347,12 @@ export class AuthService {
 
   public async verifyLoginGoogle(payload: AuthGooglePayload) {
     const { tokenId, role } = payload;
-    const googleClientId = await SettingService.getValueByKey(SETTING_KEYS.GOOGLE_CLIENT_ID);
-    const _googleClientId = googleClientId || process.env.GOOGLE_CLIENT_ID;
-    const client = new OAuth2Client(_googleClientId);
+    const googleLoginClientId = await SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID);
+    const _googleLoginClientId = googleLoginClientId || process.env.GOOGLE_LOGIN_CLIENT_ID;
+    const client = new OAuth2Client(_googleLoginClientId);
     const ticket = await client.verifyIdToken({
       idToken: tokenId,
-      audience: _googleClientId
+      audience: _googleLoginClientId
     });
     const profile = ticket.payload;
     if (!profile.email || !profile.email_verified) {

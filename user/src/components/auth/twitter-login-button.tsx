@@ -4,12 +4,13 @@ import { authService } from '@services/auth.service';
 import { Button, message } from 'antd';
 import { useRouter } from 'next/router';
 import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 
 import style from './twitter-login-button.module.scss';
+import useSettings from 'src/hooks/use-settings';
 
 const TwitterLoginButton = () => {
-  const { twitterClientId = '', twitterEnabled = true } = useSelector((state: any) => state.settings);
+  const { loading, data: settings } = useSettings(['twitterLoginEnabled', 'twitterLoginClientId']);
   const dispatch = useDispatch();
   const router = useRouter();
 
@@ -49,9 +50,10 @@ const TwitterLoginButton = () => {
     callbackTwitter();
   }, []);
 
+  if (loading || !settings.twitterLoginClientId || !settings.twitterLoginEnabled) return null;
+
   return (
     <Button
-      disabled={!twitterClientId || !twitterEnabled}
       onClick={() => loginTwitter()}
       className={style['twitter-button']}
     >

@@ -7,13 +7,12 @@ async function reorderSettings(group, arrayKeys = []) {
   let tmp = 0;
   await settings.reduce(async (lp, setting) => {
     await lp;
-    const index = arrayKeys.indexOf(setting.keys);
+    const index = arrayKeys.indexOf(setting.key);
     let ordering = index;
     if (index === -1) {
       ordering = arrayKeys.length + tmp;
       tmp += 1;
     }
-
     await DB.collection(COLLECTION.SETTING).updateOne({ _id: setting._id }, {
       $set: {
         ordering
@@ -21,6 +20,8 @@ async function reorderSettings(group, arrayKeys = []) {
     });
   }, Promise.resolve());
 }
+
+module.exports.reorderSettings = reorderSettings;
 
 module.exports.up = async function up(next) {
   // general tab
@@ -88,7 +89,7 @@ module.exports.up = async function up(next) {
     'googleClientSecret',
     'twiterHr',
     'twitterClientId',
-    'twitterClientSecret'
+    'twitterLoginClientSecret'
   ]);
 
   next();
