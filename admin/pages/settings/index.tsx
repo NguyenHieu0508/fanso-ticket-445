@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { PureComponent, createRef } from 'react';
 import {
   Form, Menu, message, Button, Input,
-  InputNumber, Switch, Checkbox, Radio
+  InputNumber, Switch, Checkbox, Radio, Divider
 } from 'antd';
 import Page from '@components/common/layout/page';
 import { settingService } from '@services/setting.service';
@@ -279,6 +279,12 @@ class Settings extends PureComponent {
                 </Radio>
               ))}
             </Radio.Group>
+          </Form.Item>
+        );
+      case 'hr': case 'divider':
+        return (
+          <Form.Item>
+            <Divider>{setting.name}</Divider>
           </Form.Item>
         );
       default:
