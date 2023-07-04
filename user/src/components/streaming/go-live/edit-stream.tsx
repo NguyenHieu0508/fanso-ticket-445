@@ -3,7 +3,9 @@ import {
 } from '@ant-design/icons';
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
-import { Button, Card, Col, Row } from 'antd';
+import {
+  Button, Card, Col, Row
+} from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
 type Props = {
@@ -34,15 +36,15 @@ function EditStream({
     } finally {
       setEdit(false);
     }
-  }
+  };
 
   const getStream = () => {
-    setStream(stream)
-  }
+    setStream(stream);
+  };
 
   useEffect(() => {
     getStream();
-  }, [stream])
+  }, [stream]);
 
   return (
     <Card bordered={false} bodyStyle={{ padding: 0 }}>

@@ -3,6 +3,8 @@
 const nextConfig = {
   // react 18 about strict mode https://reactjs.org/blog/2022/03/29/react-v18.html#new-strict-mode-behaviors
   // enable for testing purpose
+  compress: true,
+  // react 18 about strict mode https://reactjs.org/blog/2022/03/29/react-v18.html#new-strict-mode-behaviors
   reactStrictMode: false,
   distDir: 'dist/.next',
   eslint: {
@@ -10,15 +12,32 @@ const nextConfig = {
     // your project has ESLint errors. in development we need to run yarn lint
     ignoreDuringBuilds: true
   },
+  images: {
+    minimumCacheTTL: 300,
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: `**.${process.env.DOMAIN}`
+      },
+      {
+        protocol: 'https',
+        hostname: '**.xscripts.info'
+      }
+    ],
+    domains: ['localhost']
+  },
+  rewrites() {
+    return [
+      {
+        // default landing page is login page
+        source: '/',
+        destination: '/auth/login'
+      }
+    ];
+  },
+  optimizeFonts: true,
   poweredByHeader: false,
   swcMinify: true,
-  // compress and minimize optimization set false just for development case only
-  compress: true,
-  poweredByHeader: false,
-  optimization: {
-    minimize: true
-  },
-  productionBrowserSourceMaps: false,
   serverRuntimeConfig: {
     // Will only be available on the server side
     API_ENDPOINT: process.env.API_SERVER_ENDPOINT || process.env.API_ENDPOINT

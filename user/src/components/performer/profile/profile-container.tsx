@@ -12,12 +12,11 @@ import { useRouter } from 'next/router';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
-import style from './profile.module.scss';
-import { PerformerInfo } from '../table-info';
 import classNames from 'classnames';
 import { useEffect } from 'react';
 import { checkDarkmode } from '@lib/string';
-
+import { PerformerInfo } from '../table-info';
+import style from './profile.module.scss';
 
 const GalleryTab = dynamic(() => import('./gallery-tab'));
 const PostTab = dynamic(() => import('./post-tab'));
@@ -47,7 +46,6 @@ function ProfileContainer({
   performer,
   user
 }: IProps) {
-
   const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
 
@@ -98,14 +96,16 @@ function ProfileContainer({
       label: <ShoppingOutlined />,
       children: <ProductTab performer={performer} />
     }
-  ]
+  ];
 
   return (
     <Layout className={
       classNames({
         [style['performer-profile']]: true,
         [style.darkmode]: checkDarkmode(theme)
-      })}>
+      })
+}
+    >
       <div className="main-container">
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
           <div className={style['bg-2nd']}>
@@ -162,7 +162,7 @@ function ProfileContainer({
         </div>
       </div>
       <ModalWelcomeVideo performer={performer} />
-    </Layout >
+    </Layout>
   );
 }
 

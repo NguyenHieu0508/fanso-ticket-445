@@ -81,7 +81,7 @@ function CardsPage({ ui, settings }: IProps) {
         </h2>
         {!fetching && cards.length < 10 && (
           <>
-            <div className={style["card-form"]}>
+            <div className={style['card-form']}>
               {settings.paymentGateway === 'stripe' && (
                 <StripeCardForm submit={handleAddCard} submitting={submitting} />
               )}
@@ -89,7 +89,7 @@ function CardsPage({ ui, settings }: IProps) {
             <p className="text-center">You can add up to 10 cards.</p>
           </>
         )}
-        <div className={style["card-list"]}>
+        <div className={style['card-list']}>
           {!fetching && cards.length > 0 && cards.map((card) => (
             <PaymentCard key={card._id} card={card} onRemove={() => getCards()} />
           ))}

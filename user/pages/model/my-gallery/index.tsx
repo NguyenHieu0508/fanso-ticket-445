@@ -8,7 +8,6 @@ const PerformerGalleriesList = dynamic(() => import('@components/performer/list/
 });
 
 function GalleryListingPage() {
-
   return (
     <>
       <PageTitle title="My Galleries" />

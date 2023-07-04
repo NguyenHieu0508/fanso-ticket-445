@@ -42,9 +42,7 @@ export function redirectLogin(ctx: NextPageContext) {
     return;
   }
   // fix for production build
-  ctx.res.setHeader && ctx.res.setHeader(
-    'Set-Cookie', ['token=deleted; Max-Age=0']
-  );
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
 }
@@ -86,12 +84,8 @@ export async function handleLoggedInRedirect(ctx) {
   } catch {
     if (typeof window === 'undefined') {
       // fix for production build
-      ctx.res.setHeader && ctx.res.setHeader(
-        'Set-Cookie', ['token=deleted; Max-Age=0']
-      );
-      ctx.res.setHeader && ctx.res.setHeader(
-        'Set-Cookie', ['role=deleted; Max-Age=0']
-      );
+      ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+      ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['role=deleted; Max-Age=0']);
       ctx.res.end && ctx.res.end();
     }
   }

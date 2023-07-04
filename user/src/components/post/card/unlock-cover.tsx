@@ -3,17 +3,17 @@ import {
   LockOutlined, UnlockOutlined,
   VideoCameraOutlined
 } from '@ant-design/icons';
-import style from './feed-card.module.scss';
 import { IFeed } from '@interfaces/feed';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';
 import { getThumbnail } from '@lib/utils';
 import { Button } from 'antd';
 import Price from '@components/common/price';
-import ViewTeaserBtn from './view-teaser-btn';
 import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
 import ConfirmSubscription from '@components/performer/confirm-subscription';
+import ViewTeaserBtn from './view-teaser-btn';
+import style from './feed-card.module.scss';
 
 type Props = {
   feed: IFeed;
@@ -69,7 +69,12 @@ function UnlockCover({
             className="secondary"
             onClick={() => setShowModal(true)}
           >
-            Pay <Price amount={feed.price} /> </Button>
+            Pay
+            {' '}
+            <Price amount={feed.price} />
+            {' '}
+
+          </Button>
         )}
         {(feed.isSale && !feed.price && !user._id) && (
           <Button
@@ -83,8 +88,7 @@ function UnlockCover({
                 query: {
                   username: feed.performer?.username || feed.performer?._id
                 }
-              }
-              )
+              });
             }}
           >
             Follow for free

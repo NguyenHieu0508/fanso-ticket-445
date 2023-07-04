@@ -1,5 +1,4 @@
-@use '../../style/variables.module.scss' as var;
-
+@use "../../style/variables.module.scss" as var;
 
 .login-box {
   min-height: 100vh;
@@ -68,11 +67,5 @@
     .ant-checkbox:hover .ant-checkbox-inner {
       border: 1.5px solid var.$colorWhite;
     }
-  }
-  :global .text-center{
-    font-weight: bold;
-  }
-  :global .login-logo{
-    text-align: center;
   }
 }

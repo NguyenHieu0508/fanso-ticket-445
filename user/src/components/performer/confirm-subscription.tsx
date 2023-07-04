@@ -1,5 +1,3 @@
-import style from './performer.module.scss';
-
 import {
   CheckSquareOutlined
 } from '@ant-design/icons';
@@ -19,6 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, ITransaction, IUser } from 'src/interfaces';
 import { SocketContext } from 'src/socket';
+import style from './performer.module.scss';
 
 interface IProps {
   subscriptionType: string;
@@ -80,13 +79,14 @@ function ConfirmSubscriptionPerformerForm({
   useEffect(() => {
     socket && socket.on('stripe_confirm_payment', onConfirmPayment);
     return () => {
-      socket && socket.off('stripe_confirm_payment', onConfirmPayment)
+      socket && socket.off('stripe_confirm_payment', onConfirmPayment);
     };
   }, [stripe, paymentGateway]);
 
   return (
     <>
-      {showModal && <Modal
+      {showModal && (
+      <Modal
         key="subscribe_performer"
         className="subscription-modal"
         width={600}
@@ -177,7 +177,8 @@ function ConfirmSubscriptionPerformerForm({
             <p className="sub-text">Clicking &quot;Subscribe&quot; will take you to the payment screen to finalize you subscription</p>
           </div>
         </div>
-      </Modal>}
+      </Modal>
+      )}
       {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
     </>
   );

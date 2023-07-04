@@ -1,10 +1,12 @@
+@use "../../../style/variables.module.scss" as var;
+
 .photo-upload-list {
   position: relative;
 
   .photo-thumb {
     margin-right: 10px;
 
-    [class~='anticon'] {
+    [class~="anticon"] {
       font-size: 50px;
     }
 
@@ -18,12 +20,16 @@
   .remove-photo {
     position: absolute;
     right: 5px;
-    top: 5px
+    top: 5px;
   }
 
   .cover-photo {
     position: absolute;
     right: 25px;
-    top: 5px
+    top: 5px;
+  }
+
+  &.darkmode {
+    color: var.$darkModeColorTextSecondary;
   }
 }

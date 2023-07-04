@@ -1,18 +1,19 @@
 import { GoogleOutlined } from '@ant-design/icons';
-import useGoogleLogin from 'src/hooks/use-google-login';
 import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { Button, message, Typography } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import useGoogleLogin from 'src/hooks/use-google-login';
+import useSettings from 'src/hooks/use-settings';
 
 import style from './google-login-button.module.scss';
 
 const { Text } = Typography;
 
-const GoogleLoginButton = () => {
-  const googleClientId = useSelector((state: any) => state.settings.googleClientId) || '';
-  const googleEnabled = useSelector((state: any) => state.settings.googleEnabled) || false;
+function GoogleLoginButton() {
+  const { loading, data: settings } = useSettings(['googleLoginEnabled', 'googleLoginClientId']);
+
   const dipatch = useDispatch();
 
   const [clickedOnGoogleLoginButton, setClicked] = useState(false);
@@ -32,7 +33,7 @@ const GoogleLoginButton = () => {
   };
 
   const { signIn, loaded, renderButtonSignIn } = useGoogleLogin({
-    clientId: googleClientId,
+    clientId: settings.googleLoginClientId,
     onSuccess: onGoogleLogin,
     onFailure: () => {
       message.error('Google authentication login fail');
@@ -52,9 +53,11 @@ const GoogleLoginButton = () => {
     }
   }, [clickedOnGoogleLoginButton]);
 
+  if (loading || !settings.googleLoginEnabled || !settings.googleLoginClientId) return null;
+
   return (
     <>
-      <Button disabled={!googleClientId || !loaded || !googleEnabled} onClick={() => loginWithGoogle()} className={style['google-button']}>
+      <Button disabled={!loaded} onClick={() => loginWithGoogle()} className={style['google-button']}>
         <GoogleOutlined />
         {' '}
         LOG IN / SIGN UP WITH GOOGLE
@@ -69,6 +72,6 @@ const GoogleLoginButton = () => {
       )}
     </>
   );
-};
+}
 
 export default GoogleLoginButton;

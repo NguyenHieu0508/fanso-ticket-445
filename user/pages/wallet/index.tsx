@@ -94,7 +94,7 @@ function TokenPackages({ user, settings }: IProps) {
             Wallet
           </span>
         </div>
-        <div className={style["purchase-form"]}>
+        <div className={style['purchase-form']}>
           <div className="current-balance">
             <WalletSvg />
             <div className="balance">
@@ -140,7 +140,7 @@ function TokenPackages({ user, settings }: IProps) {
               </small>
             )}
             >
-              <Button.Group className={style["coupon-dc"]}>
+              <Button.Group className={style['coupon-dc']}>
                 <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => setCouponCode(e.target.value)} />
                 {!coupon ? <Button disabled={!couponCode} onClick={() => applyCoupon(couponCode)}>Apply!</Button>
                   : (
@@ -156,7 +156,7 @@ function TokenPackages({ user, settings }: IProps) {
                   )}
               </Button.Group>
             </Form.Item>
-            <Form.Item className={style["total-price"]}>
+            <Form.Item className={style['total-price']}>
               Total:
               <span className="amount">
                 $

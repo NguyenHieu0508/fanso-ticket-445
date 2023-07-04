@@ -2,11 +2,11 @@ import { formatDate } from '@lib/date';
 import { Collapse, Descriptions } from 'antd';
 import { useMemo } from 'react';
 import { IPerformer } from 'src/interfaces';
-import style from './table-info.module.scss';
 import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
 import { useSelector } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
+import style from './table-info.module.scss';
 
 type IProps = {
   performer: IPerformer;
@@ -57,8 +57,9 @@ export function PerformerInfo({
   return (
     <div className={classNames(
       style['per-info'],
-      { [style.darkmode]: checkDarkmode(theme) })
-    }>
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <Collapse defaultActiveKey={['1']} bordered={false} accordion>
         <Collapse.Panel
           header={renderCountry()}

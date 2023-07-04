@@ -7,9 +7,9 @@ import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 
+import { COUNTRIES } from 'src/constants/countries';
 import style from './card.module.scss';
 import { FollowButton } from './follow-button';
-import { COUNTRIES } from 'src/constants/countries';
 
 interface IProps {
   performer: IPerformer;

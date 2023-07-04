@@ -1,6 +1,5 @@
 import { IFeed } from '@interfaces/feed';
 
-import style from './feed-polls.module.scss';
 import { shortenLargeNumber } from '@lib/number';
 import ReactMomentCountDown from 'react-moment-countdown';
 import moment from 'moment';
@@ -8,6 +7,7 @@ import { message } from 'antd';
 import { feedService } from '@services/feed.service';
 import { showError } from '@lib/utils';
 import { useState } from 'react';
+import style from './feed-polls.module.scss';
 
 type Props = {
   feed: IFeed;
@@ -17,11 +17,9 @@ function FeedPolls({
   feed
 }: Props) {
   const [polls, setPolls] = useState(feed.polls || []);
-  const totalVote = feed.polls?.reduce((count, p) => {
-    return count.p.totalVote;
-  }, 0) || 0;
+  const totalVote = feed.polls?.reduce((count, p) => count.p.totalVote, 0) || 0;
 
-  const votePoll = async (poll) => {;
+  const votePoll = async (poll) => {
     try {
       const isExpired = new Date(feed.pollExpiredAt) < new Date();
       if (isExpired) {

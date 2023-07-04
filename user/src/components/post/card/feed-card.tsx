@@ -5,21 +5,21 @@ import LikeButton from '@components/reaction/like-button';
 import ReportBtn from '@components/report/report-btn';
 import { IFeed } from '@interfaces/feed';
 import { Avatar, message } from 'antd';
-import FeedSlider from '../post-slider';
 
-import style from './feed-card.module.scss';
 import Link from 'next/link';
 import { formatDate } from '@lib/date';
-import DropdownActions from './dropdown-actions';
-import UnlockCover from './unlock-cover';
 import { TickIcon } from 'src/icons';
 import { useRouter } from 'next/router';
-import FeedPolls from './feed-polls';
 import { useSelector } from 'react-redux';
 import CommentButton from '@components/reaction/comment-button';
 import { useState } from 'react';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
+import FeedPolls from './feed-polls';
+import UnlockCover from './unlock-cover';
+import DropdownActions from './dropdown-actions';
+import style from './feed-card.module.scss';
+import FeedSlider from '../post-slider';
 
 type Props = {
   feed: IFeed;
@@ -67,7 +67,8 @@ function FeedCard({
     <div className={classNames(
       style['feed-card'],
       { [style.darkmode]: checkDarkmode(theme) }
-    )}>
+    )}
+    >
       <div className={style['feed-top']}>
         <Link href={{ pathname: '/[username]', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
           <div className={style['feed-top-left']}>
@@ -113,7 +114,7 @@ function FeedCard({
             {performer && <TipBtn performer={performer} />}
           </div>
           <div className={style['action-item']}>
-            <ReportBtn target='feed' targetId={feed._id} performerId={feed.fromSourceId} performer={feed.performer} />
+            <ReportBtn target="feed" targetId={feed._id} performerId={feed.fromSourceId} performer={feed.performer} />
             <BookmarkButon objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
           </div>
         </div>

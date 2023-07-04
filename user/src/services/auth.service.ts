@@ -10,10 +10,8 @@ export class AuthService extends APIRequest {
     return this.post('/auth/login', data);
   }
 
-  public async loginTwitter() {
-    return this.get(
-      this.buildUrl('/auth/twitter/login')
-    );
+  public async loginTwitter(options) {
+    return this.post('/auth/twitter/login', options);
   }
 
   public async loginGoogle(data: any) {
@@ -21,9 +19,7 @@ export class AuthService extends APIRequest {
   }
 
   public async callbackLoginTwitter(data) {
-    return this.get(
-      this.buildUrl('/auth/twitter/callback', data)
-    );
+    return this.post('/auth/twitter/callback', data);
   }
 
   public async verifyEmail(data: IVerifyEmail) {
@@ -43,14 +39,25 @@ export class AuthService extends APIRequest {
   setTwitterToken(data: any, role: string) {
     cookie.set('oauthToken', data.oauthToken, { expires: 1 });
     cookie.set('oauthTokenSecret', data.oauthTokenSecret, { expires: 1 });
+    cookie.set('twCallbackUrl', data.callbackUrl, { expires: 1 });
     cookie.set('role', role, { expires: 1 });
   }
 
   getTwitterToken() {
     const oauthToken = cookie.get('oauthToken');
     const oauthTokenSecret = cookie.get('oauthTokenSecret');
+    const callbackUrl = cookie.get('twCallbackUrl');
     const role = cookie.get('role');
-    return { oauthToken, oauthTokenSecret, role };
+    return {
+      oauthToken, oauthTokenSecret, callbackUrl, role
+    };
+  }
+
+  clearTwitterToken() {
+    cookie.remove('oauthToken');
+    cookie.remove('oauthTokenSecret');
+    cookie.remove('twCallbackUrl');
+    cookie.remove('role');
   }
 
   removeToken(): void {

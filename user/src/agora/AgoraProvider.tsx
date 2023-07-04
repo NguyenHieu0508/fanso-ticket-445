@@ -27,10 +27,10 @@ type AppConfiguration = {
 
 const AgoraContext = createContext<AgoraRTCProviderState>(null);
 
-export const AgoraProvider = ({
+export function AgoraProvider({
   config,
   children
-}: React.PropsWithChildren<Props>) => {
+}: React.PropsWithChildren<Props>) {
   const [client, setClient] = useState<IAgoraRTCClient>();
   const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>(
     {} as any
@@ -70,10 +70,10 @@ export const AgoraProvider = ({
     [client, appConfiguration, config]
   );
 
-  if (loading) return <span>Loading settings...</span>
+  if (loading) return <span>Loading settings...</span>;
 
   return React.createElement(AgoraContext.Provider, { value }, children);
-};
+}
 
 AgoraProvider.displayName = 'AgoraProvider';
 

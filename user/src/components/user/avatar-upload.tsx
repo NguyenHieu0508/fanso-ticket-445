@@ -30,7 +30,9 @@ interface IProps {
   onUploaded?: Function;
 }
 
-export const AvatarUpload = ({ image, uploadUrl, headers, onUploaded }: IProps) => {
+export function AvatarUpload({
+  image, uploadUrl, headers, onUploaded
+}: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [imageUrl, setImageUrl] = useState<string>('/no-avatar.png');
 

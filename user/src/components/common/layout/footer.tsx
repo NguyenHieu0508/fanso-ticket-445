@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
-import style from './footer.module.scss';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import style from './footer.module.scss';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,
@@ -27,7 +27,6 @@ function Footer({
   currentUser = null,
   menus = []
 }: IProps) {
-
   const theme = useSelector((state: any) => state.ui.theme);
   const [content, setContent] = useState('');
 
@@ -101,11 +100,13 @@ function Footer({
   }, []);
 
   return (
-    <div className={classNames(
-      style['main-footer'],
-      { [style.darkmode]: checkDarkmode(theme) }
-    )}
-      id={customId || 'main-footer'}>
+    <div
+      className={classNames(
+        style['main-footer'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      id={customId || 'main-footer'}
+    >
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}

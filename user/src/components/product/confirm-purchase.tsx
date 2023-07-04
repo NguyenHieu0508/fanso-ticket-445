@@ -6,8 +6,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { shippingAddressService } from 'src/services';
 
-import { ShippingAddressForm } from './shipping-address-form';
 import { COUNTRIES } from 'src/constants/countries';
+import { ShippingAddressForm } from './shipping-address-form';
 import style from './confirm-purchase.module.scss';
 
 interface IProps {

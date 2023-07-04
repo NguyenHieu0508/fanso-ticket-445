@@ -7,8 +7,8 @@ import { Button } from 'antd';
 import Link from 'next/link';
 import { IFeed } from 'src/interfaces';
 
-import style from './grid-card.module.scss';
 import { useSelector } from 'react-redux';
+import style from './grid-card.module.scss';
 
 interface IProps {
   feed: IFeed;

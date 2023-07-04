@@ -2,13 +2,15 @@ import {
   MoreOutlined
 } from '@ant-design/icons';
 import { IFeed } from '@interfaces/feed';
-import { Divider, Dropdown, Menu, MenuProps, message } from 'antd';
+import {
+  Divider, Dropdown, Menu, MenuProps, message
+} from 'antd';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 
-import style from './dropdown-actions.module.scss';
 import { feedService } from '@services/feed.service';
 import { showError } from '@lib/utils';
+import style from './dropdown-actions.module.scss';
 
 type Props = {
   feed: IFeed;
@@ -70,10 +72,13 @@ function DropdownActions({
     {
       key: `copy_link_${feed._id}`,
       label: (
-        <a aria-hidden onClick={(e) => {
-          e.preventDefault();
-          copyLink();
-        }}>
+        <a
+          aria-hidden
+          onClick={(e) => {
+            e.preventDefault();
+            copyLink();
+          }}
+        >
           Copy link to clipboard
         </a>
       )

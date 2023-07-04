@@ -8,7 +8,6 @@ const PerformerSubscriberList = dynamic(() => import('@components/performer/list
 });
 
 function SubscriberPage() {
-
   return (
     <>
       <PageTitle title="My Subscribers" />

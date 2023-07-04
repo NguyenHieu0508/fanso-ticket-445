@@ -89,11 +89,15 @@ export class LoginController {
     return DataResponse.ok({ token });
   }
 
-  @Get('twitter/login')
+  @Post('twitter/login')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  public async twitterLogin(): Promise<DataResponse<any>> {
-    const resp = await this.authService.loginTwitter();
+  public async twitterLogin(
+    @Body('callbackUrl') callbackUrl: string
+  ): Promise<DataResponse<any>> {
+    const resp = await this.authService.loginTwitter({
+      callbackUrl
+    });
     return DataResponse.ok(resp);
   }
 
@@ -107,13 +111,13 @@ export class LoginController {
     return DataResponse.ok(resp);
   }
 
-  @Get('twitter/callback')
+  @Post('twitter/callback')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @HttpCode(HttpStatus.OK)
   public async twitterCallback(
-    @Query() req: any
+    @Body() payload: any
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.twitterLoginCallback(req);
+    const resp = await this.authService.twitterLoginCallback(payload);
     return DataResponse.ok(resp);
   }
 }

@@ -13,41 +13,42 @@ interface IProps {
   photos: IFile[];
 }
 
-const PostPhotosPreview = ({
+function PostPhotosPreview({
   photos
-}: IProps) => (
-  <PhotoProvider
-    maskClosable={false}
-    pullClosable
-    speed={() => 300}
-    easing={() => 'ease-in-out'}
-    toolbarRender={({
-      onScale, scale, rotate, onRotate
-    }) => (
-      <>
-        <PlusCircleOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onScale(scale + 1)} />
-        <MinusCircleOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onScale(scale - 1)} />
-        <RotateLeftOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onRotate(rotate - 90)} />
-        <RotateRightOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onRotate(rotate + 90)} />
-      </>
-    )}
-    loadingElement={<Spin />}
-    brokenElement={<p style={{ color: '#fff' }}>Oops! Photo is broken</p>}
-  >
-    {photos.map((photo) => (
-      <ImageWithPreview
-        key={photo._id}
-        options={{
-          quality: 60,
-          width: 1080,
-          height: 634,
-          alt: 'post-photo'
-        }}
-        fallbackSrc="/no-image.jpg"
-        src={photo?.url || '/no-image.jpg'}
-      />
-    ))}
-  </PhotoProvider>
-
-);
+}: IProps) {
+  return (
+    <PhotoProvider
+      maskClosable={false}
+      pullClosable
+      speed={() => 300}
+      easing={() => 'ease-in-out'}
+      toolbarRender={({
+        onScale, scale, rotate, onRotate
+      }) => (
+        <>
+          <PlusCircleOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onScale(scale + 1)} />
+          <MinusCircleOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onScale(scale - 1)} />
+          <RotateLeftOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onRotate(rotate - 90)} />
+          <RotateRightOutlined className="PhotoView-Slider__toolbarIcon" onClick={() => onRotate(rotate + 90)} />
+        </>
+      )}
+      loadingElement={<Spin />}
+      brokenElement={<p style={{ color: '#fff' }}>Oops! Photo is broken</p>}
+    >
+      {photos.map((photo) => (
+        <ImageWithPreview
+          key={photo._id}
+          options={{
+            quality: 60,
+            width: 1080,
+            height: 634,
+            alt: 'post-photo'
+          }}
+          fallbackSrc="/no-image.jpg"
+          src={photo?.url || '/no-image.jpg'}
+        />
+      ))}
+    </PhotoProvider>
+  );
+}
 export default PostPhotosPreview;

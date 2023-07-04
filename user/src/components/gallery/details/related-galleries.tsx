@@ -1,8 +1,8 @@
 import { IGallery } from '@interfaces/gallery';
 import { Col, Row, Spin } from 'antd';
 import { useEffect, useState } from 'react';
-import GalleryCard from '../gallery-card';
 import { galleryService } from '@services/gallery.service';
+import GalleryCard from '../gallery-card';
 
 type Props = {
   galleryId: string;

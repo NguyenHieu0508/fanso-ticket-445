@@ -6,10 +6,10 @@ import {
 } from 'antd';
 import { PureComponent } from 'react';
 
-import style from './list-media.module.scss';
 import { connect } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
+import style from './list-media.module.scss';
 
 interface IProps {
   remove: Function;
@@ -39,7 +39,8 @@ class UploadList extends PureComponent<IProps> {
       <div className={classNames(
         style['f-upload-list'],
         { [style.darkmode]: checkDarkmode(theme) }
-      )}>
+      )}
+      >
         {files && files.map((file) => (
           <div className={style['f-upload-item']} key={file._id || file.uid}>
             <div className={style['f-upload-thumb']}>
@@ -123,4 +124,4 @@ const mapStates = (state: any) => ({
   theme: state.ui.theme
 });
 
-export default connect(mapStates)(UploadList)
+export default connect(mapStates)(UploadList);

@@ -46,11 +46,10 @@ ModelLiveStream.getInitialProps = async (ctx) => {
       };
     } catch {
       redirectTo(`/${performer.username}?msg=${encodeURI('Model does not live chat!')}`, ctx);
-      return;
     }
   } catch {
     redirect404(ctx);
   }
-}
+};
 
 export default ModelLiveStream;

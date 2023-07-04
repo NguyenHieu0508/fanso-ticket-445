@@ -1,7 +1,7 @@
 import PageTitle from '@components/common/page-title';
 
-import style from './account.module.scss';
 import dynamic from 'next/dynamic';
+import style from './account.module.scss';
 
 const AccountSettingsTabs = dynamic(() => import('@components/performer/tabs/accountTabs'), {
   ssr: false

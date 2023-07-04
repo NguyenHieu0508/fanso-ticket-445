@@ -1,4 +1,4 @@
-import { SearchFilter } from "@components/common";
+import { SearchFilter } from '@components/common';
 import { PlusOutlined } from '@ant-design/icons';
 import { galleryService } from '@services/gallery.service';
 import {
@@ -6,7 +6,7 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { TableListGallery } from "@components/gallery/table-list";
+import { TableListGallery } from '@components/gallery/table-list';
 
 function PerformerGalleriesList() {
   const [galleries, setGalleries] = useState([] as any);
@@ -115,7 +115,7 @@ function PerformerGalleriesList() {
         />
       </div>
     </>
-  )
+  );
 }
 
 export default PerformerGalleriesList;

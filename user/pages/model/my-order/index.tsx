@@ -7,9 +7,7 @@ const PerformerOrderList = dynamic(() => import('@components/performer/list/perf
   ssr: false
 });
 
-
 function ModelOrderPage() {
-
   return (
     <>
       <PageTitle title="My Orders" />

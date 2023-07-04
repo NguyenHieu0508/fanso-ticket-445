@@ -1,11 +1,15 @@
-import { shortenLargeNumber } from '@lib/number';
-import { useEffect, useState } from 'react';
 import {
-  LikeOutlined, HeartOutlined
+  HeartOutlined,
+  LikeOutlined
 } from '@ant-design/icons';
+import { shortenLargeNumber } from '@lib/number';
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
 import { reactionService } from '@services/reaction.service';
 import { message } from 'antd';
-import { showError } from '@lib/utils';
+import classNames from 'classnames';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 import style from './like-button.module.scss';
 
@@ -28,6 +32,8 @@ function LikeButton({
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(totalLike);
 
+  const theme = useSelector((state: any) => state.ui.theme);
+
   const onReaction = async () => {
     try {
       setLoading(true);
@@ -39,7 +45,7 @@ function LikeButton({
         await reactionService.delete({
           objectId,
           objectType,
-          action: 'like',
+          action: 'like'
         });
         setLiked(false);
         setTotal(total - 1);
@@ -58,7 +64,17 @@ function LikeButton({
 
   if (displayType === 'comment') {
     return (
-      <a aria-hidden className={isLiked ? `${style['cmt-like']} ${style.active}` : style['cmt-like']} onClick={onReaction}>
+      <a
+        aria-hidden
+        className={classNames(
+          style['cmt-like'],
+          {
+            [style.active]: isLiked,
+            [style.darkmode]: checkDarkmode(theme)
+          }
+        )}
+        onClick={onReaction}
+      >
         <HeartOutlined />
         {' '}
         {total > 0 && total}
@@ -68,7 +84,19 @@ function LikeButton({
 
   if (displayType === 'feed') {
     return (
-      <span aria-hidden className={isLiked ? `${style['action-ico']} ${style.active}` : style['action-ico']} onClick={onReaction}>
+      <span
+        aria-hidden
+        className={
+          classNames(
+            style['action-ico'],
+            {
+              [style.active]: isLiked,
+              [style.darkmode]: checkDarkmode(theme)
+            }
+          )
+        }
+        onClick={onReaction}
+      >
         <HeartOutlined />
         {' '}
         {shortenLargeNumber(total)}
@@ -79,7 +107,13 @@ function LikeButton({
   return (
     <button
       type="button"
-      className={isLiked ? `${style['action-ico']} ${style.active}` : style['action-ico']}
+      className={classNames(
+        style['action-ico'],
+        {
+          [style.active]: isLiked,
+          [style.darkmode]: checkDarkmode(theme)
+        }
+      )}
       onClick={onReaction}
       disabled={loading}
     >

@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .message-list {
   height: 100%;
@@ -18,13 +18,13 @@
       color: var.$colorGrey;
       cursor: pointer;
 
-      [class~='ant-avatar'] {
+      [class~="ant-avatar"] {
         width: 30px;
         height: 30px;
         margin-right: 5px;
       }
 
-      [class~='anticon'] {
+      [class~="anticon"] {
         color: var.$colorPrimary;
         font-size: 14px;
         margin-left: 2px;
@@ -36,6 +36,7 @@
     }
 
     .close-btn {
+      background-color: unset;
       border: none;
     }
   }

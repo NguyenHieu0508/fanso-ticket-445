@@ -1,13 +1,16 @@
 import {
   BankOutlined,
   BlockOutlined, BookOutlined,
+  BulbOutlined,
+  CloudOutlined,
   CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StarOutlined, StopOutlined,
-  UserOutlined, VideoCameraOutlined, BulbOutlined
+  UserOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
+import { checkDarkmode } from '@lib/string';
 import { logout } from '@redux/auth/actions';
 import {
   Avatar, Divider, Drawer, Switch
@@ -15,7 +18,7 @@ import {
 import Link from 'next/link';
 import Router, { useRouter } from 'next/router';
 import { useContext, useEffect, useState } from 'react';
-import { ConnectedProps, connect } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 import {
   HomeIcon, LiveIcon, TickIcon, WalletSvg
 } from 'src/icons';
@@ -23,13 +26,14 @@ import {
   IUIConfig,
   StreamSettings
 } from 'src/interfaces';
+import { updateUIValue } from 'src/redux/ui/actions';
 import {
   authService
 } from 'src/services';
 import { SocketContext } from 'src/socket';
-import { updateUIValue } from 'src/redux/ui/actions';
-import style from './user-menu-drawer.module.scss';
+
 import GoLiveLink from './go-live-link';
+import style from './user-menu-drawer.module.scss';
 
 type IProps = {
   settings?: StreamSettings;
@@ -238,16 +242,24 @@ function UserMenuDrawer({
               {' '}
               Sign Out
             </div>
-            <div aria-hidden className="menu-item">
-              <BulbOutlined />
-              {' '}
-              Switch Theme
-              <Switch
-                onChange={onThemeChange.bind(this, ui.theme === 'dark' ? 'light' : 'dark')}
-                checked={ui.theme === 'dark'}
-                checkedChildren="Dark mode"
-                unCheckedChildren="Light mode"
-              />
+            <div
+              aria-hidden
+              className="menu-item"
+              onClick={onThemeChange.bind(this, ui.theme === 'dark' ? 'light' : 'dark')}
+            >
+              {checkDarkmode(ui.theme) ? (
+                <>
+                  <CloudOutlined />
+                  {' '}
+                  Dark Theme
+                </>
+              ) : (
+                <>
+                  <BulbOutlined />
+                  {' '}
+                  Light Theme
+                </>
+              )}
             </div>
           </div>
         )}
@@ -311,16 +323,24 @@ function UserMenuDrawer({
               {' '}
               Sign Out
             </div>
-            <div aria-hidden className="menu-item">
-              <BulbOutlined />
-              {' '}
-              Switch Theme
-              <Switch
-                onChange={onThemeChange.bind(this, ui.theme === 'dark' ? 'light' : 'dark')}
-                checked={ui.theme === 'dark'}
-                checkedChildren="Dark mode"
-                unCheckedChildren="Light mode"
-              />
+            <div
+              aria-hidden
+              className="menu-item"
+              onClick={onThemeChange.bind(this, ui.theme === 'dark' ? 'light' : 'dark')}
+            >
+              {checkDarkmode(ui.theme) ? (
+                <>
+                  <CloudOutlined />
+                  {' '}
+                  Dark Theme
+                </>
+              ) : (
+                <>
+                  <BulbOutlined />
+                  {' '}
+                  Light Theme
+                </>
+              )}
             </div>
           </div>
         )}

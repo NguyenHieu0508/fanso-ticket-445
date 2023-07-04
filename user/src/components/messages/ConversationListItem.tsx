@@ -3,9 +3,9 @@ import { checkDarkmode, formatDateFromnow } from '@lib/index';
 import { Avatar, Badge } from 'antd';
 import { TickIcon } from 'src/icons';
 
-import style from './ConversationListItem.module.scss';
 import { useSelector } from 'react-redux';
 import classNames from 'classnames';
+import style from './ConversationListItem.module.scss';
 
 interface IProps {
   data: IConversation;
@@ -25,7 +25,7 @@ export default function ConversationListItem(props: IProps) {
       [style.active]: selected,
       [style.darkmode]: checkDarkmode(theme)
     }
-  )
+  );
   return (
     <div aria-hidden className={className} onClick={() => setActive(_id)}>
       <div className={style['conversation-left-corner']}>

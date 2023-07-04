@@ -4,11 +4,11 @@ import { VideoPlayer } from '@components/common';
 import { Button, Spin, message } from 'antd';
 import { formatDate } from '@lib/date';
 import dynamic from 'next/dynamic';
-import style from './video-player.module.scss';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { showError } from '@lib/utils';
+import style from './video-player.module.scss';
 
 const VideoSubscribeButtons = dynamic(() => import('../../video/details/subscribe-button'));
 
@@ -23,7 +23,7 @@ function VideoDetailPlayer({
   const [requesting, setRequesting] = useState(false);
   const user = useSelector((state: any) => state.user.current);
   const thumbUrl = video.thumbnail?.url || (video.teaser?.thumbnails && video.teaser?.thumbnails[0]) || (video.video.thumbnails && video.video.thumbnails[0]) || '/no-image.jpg';
-  const isSubscribed = video.isSubscribed;
+  const { isSubscribed } = video;
 
   const viewable = (!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule);
 
@@ -85,7 +85,7 @@ function VideoDetailPlayer({
 
     if (!video.teaser) {
       return (
-        <div className='video-thumbs'>
+        <div className="video-thumbs">
           <img alt="thumbnail" src={thumbUrl} />
         </div>
       );
@@ -93,7 +93,7 @@ function VideoDetailPlayer({
 
     if (video.teaserProcessing) {
       return (
-        <div className='vid-processing'>
+        <div className="vid-processing">
           <div className="text-center">
             <Spin />
             <br />
@@ -120,9 +120,9 @@ function VideoDetailPlayer({
 
   return (
     <div className={style['vid-player']}>
-      <div className='vid-group'>
+      <div className="vid-group">
         {renderTeaser()}
-        <div className='vid-exl-group'>
+        <div className="vid-exl-group">
           {/* eslint-disable-next-line no-nested-ternary */}
           <h3>{(video.isSale && !isBought && !video.isSchedule) ? 'UNLOCK TO VIEW FULL CONTENT' : (!video.isSale && !isSubscribed && !video.isSchedule) ? 'SUBSCRIBE TO VIEW FULL CONTENT' : 'VIDEO IS UPCOMING'}</h3>
           <div className="text-center">
@@ -137,7 +137,7 @@ function VideoDetailPlayer({
             {!video.isSale && !isSubscribed && (
               <div
                 style={{ padding: '0 10px' }}
-                className='subscription-btn-grp'
+                className="subscription-btn-grp"
               >
                 <VideoSubscribeButtons performer={video.performer} />
               </div>

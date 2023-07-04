@@ -8,8 +8,8 @@ import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 import { followService } from 'src/services';
 
-import style from './grid-card.module.scss';
 import { COUNTRIES } from 'src/constants/countries';
+import style from './grid-card.module.scss';
 
 interface IProps {
   performer: IPerformer;

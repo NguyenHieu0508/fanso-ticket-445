@@ -11,7 +11,7 @@ interface IP {
   fallbackSrc?: string;
 }
 
-export const ImageWithPreview = ({ src, fallbackSrc = '/no-image.jpg', options }: IP) => {
+export function ImageWithPreview({ src, fallbackSrc = '/no-image.jpg', options }: IP) {
   const [imgSrc, setImgSrc] = useState(src);
   const [inView, setInView] = useState(false);
 
@@ -43,7 +43,7 @@ export const ImageWithPreview = ({ src, fallbackSrc = '/no-image.jpg', options }
       </PhotoView>
     </InView>
   );
-};
+}
 
 ImageWithPreview.defaultProps = {
   fallbackSrc: '/no-image.jpg'

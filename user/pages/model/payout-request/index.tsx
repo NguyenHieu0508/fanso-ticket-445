@@ -3,7 +3,6 @@ import PageHeading from '@components/common/page-heading';
 import PageTitle from '@components/common/page-title';
 import dynamic from 'next/dynamic';
 
-
 const PerformerPayoutRequestList = dynamic(() => import('@components/performer/list/performer-payout-repuest-list'), {
   ssr: false
 });

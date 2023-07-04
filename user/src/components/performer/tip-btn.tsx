@@ -1,11 +1,15 @@
 import {
   DollarOutlined
 } from '@ant-design/icons';
+import { IPerformer } from '@interfaces/performer';
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
+import dynamic from 'next/dynamic';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
 
 import style from './tip-btn.module.scss';
-import { useState } from 'react';
-import { IPerformer } from '@interfaces/performer';
-import dynamic from 'next/dynamic';
+
 const ModalTip = dynamic(() => import('./modal-tip'));
 
 type Props = {
@@ -16,12 +20,20 @@ function TipBtn({
   performer
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
-
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
       <button
+        type="button"
         aria-hidden
-        className={style['action-ico']}
+        className={
+          classNames(
+            style['action-ico'],
+            {
+              [style.darkmode]: checkDarkmode(theme)
+            }
+          )
+        }
         onClick={() => setOpenModal(true)}
 
       >

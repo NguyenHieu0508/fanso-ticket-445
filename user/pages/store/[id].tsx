@@ -1,8 +1,7 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import {
   productService
-} from '@services/index';import {IProduct
-} from 'src/interfaces';
+} from '@services/index'; import { IProduct } from 'src/interfaces';
 import nextCookie from 'next-cookies';
 import ProductDetailsWrapper from '@components/product/details/product-details-wrapper';
 import { redirect404 } from '@lib/utils';

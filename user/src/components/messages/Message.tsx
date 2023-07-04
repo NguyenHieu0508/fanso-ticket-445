@@ -3,9 +3,9 @@ import { Avatar, Image } from 'antd';
 import moment from 'moment';
 import React from 'react';
 
-import style from './Message.module.scss';
 import { useSelector } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
+import style from './Message.module.scss';
 
 interface IProps {
   data: any;

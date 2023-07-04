@@ -64,7 +64,7 @@ function ChatBox({
             key: 'chat_content',
             children: activeConversation?.data?.streamId ? (
               <StreamMessenger streamId={activeConversation.data.streamId} />
-              ) : <p className="text-center">Let start a conversation</p>
+            ) : <p className="text-center">Let start a conversation</p>
           }]}
         />
       </div>

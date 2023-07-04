@@ -4,7 +4,7 @@ import {
 import PageHeading from '@components/common/page-heading';
 import {
   Image
-} from 'antd';import {
+} from 'antd'; import {
   IProduct
 } from 'src/interfaces';
 import dynamic from 'next/dynamic';
@@ -13,11 +13,10 @@ import BookmarkButon from '@components/reaction/bookmark-button';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import Price from '@components/common/price';
 
-const PurchaseProductBtn = dynamic(() => import('./purchase-product-btn'));
-const RelatedProducts = dynamic(() => import('./related-products'));
-
 import style from './product-details-wrapper..module.scss';
 
+const PurchaseProductBtn = dynamic(() => import('./purchase-product-btn'));
+const RelatedProducts = dynamic(() => import('./related-products'));
 
 type Props = {
   product: IProduct;
@@ -68,7 +67,7 @@ function ProductDetailsWrapper({
               <PerformerAvatar performer={product.performer} />
             </div>
             <div className="act-btns">
-              <BookmarkButon objectId={product._id} objectType='product' bookmarked={product.isBookMarked} />
+              <BookmarkButon objectId={product._id} objectType="product" bookmarked={product.isBookMarked} />
             </div>
           </div>
         </div>

@@ -19,7 +19,6 @@ import {
 import useCountdown from 'src/hooks/use-countdown';
 import Router from 'next/router';
 
-
 interface IProps {
   currentUser: IPerformer;
   updating: boolean
@@ -40,7 +39,6 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
-
 function AccountSettingsTabs({
   handleUpdatePerformer,
   handleUpdateAvt,
@@ -56,25 +54,24 @@ function AccountSettingsTabs({
   useEffect(() => {
     const { msg } = Router.query;
     if (msg) message.info(msg);
-  }, [])
-
+  }, []);
 
   const onAvatarUploaded = (data: any) => {
     message.success('Changes saved');
-    handleUpdateAvt(data.response.data.url)
-  }
+    handleUpdateAvt(data.response.data.url);
+  };
 
   const onCoverUploaded = (data: any) => {
     message.success('Changes saved');
     handleUpdateCover(data.response.data.url);
-  }
+  };
 
   const submit = (data: any) => {
     handleUpdatePerformer({
       ...currentUser,
       ...data
     });
-  }
+  };
 
   const verifyEmail = async () => {
     try {
@@ -82,7 +79,7 @@ function AccountSettingsTabs({
       const resp = await authService.verifyEmail({
         sourceType: 'performer',
         source: currentUser
-      })
+      });
       setCountdown(numCountdown);
       resp.data && resp.data.message && message.success(resp.data.message);
     } catch (e) {
@@ -91,7 +88,7 @@ function AccountSettingsTabs({
     } finally {
       this.setState({ emailSending: false });
     }
-  }
+  };
 
   const uploadHeaders = {
     authorization: authService.getToken()
@@ -133,7 +130,7 @@ function AccountSettingsTabs({
         user={currentUser}
       />
     }
-  ]
+  ];
   return (
     <>
       {!currentUser.verifiedDocument && (

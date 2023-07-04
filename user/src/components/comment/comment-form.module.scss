@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .comment-form {
   display: flex;
@@ -66,9 +66,20 @@
       color: #fff;
     }
 
-    [class~='anticon-send'] {
+    [class~="anticon-send"] {
       font-size: 18px;
       transform: rotate(-45deg);
+    }
+  }
+
+  &.darkmode {
+    :global .cmt-area {
+      .ant-form-item-control-input-content {
+        .ant-input {
+          background-color: var.$darkModeColorInput;
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
     }
   }
 }

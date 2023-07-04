@@ -28,7 +28,6 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
-
   const [submitting, setSubmitting] = useState(false);
 
   const handleUpdateBlockCountries = async (data: IBlockCountries) => {

@@ -51,12 +51,12 @@ export function PerformerBlockCountriesForm({
           mode="multiple"
         >
           {COUNTRIES.map((c) => (
-              <Option value={c.code} label={c.name} key={c.code}>
-                <img alt="country_flag" src={c.flag} width="25px" />
-                {' '}
-                {c.name}
-              </Option>
-            ))}
+            <Option value={c.code} label={c.name} key={c.code}>
+              <img alt="country_flag" src={c.flag} width="25px" />
+              {' '}
+              {c.name}
+            </Option>
+          ))}
         </Select>
       </Form.Item>
       <Form.Item className="text-center">

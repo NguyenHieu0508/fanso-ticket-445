@@ -94,5 +94,17 @@
     a {
       color: var.$themeColor;
     }
+    .switch-btn {
+      :global .ant-btn {
+        color: var.$darkModeColorText;
+
+        &:hover,
+        &.ant-btn-primary {
+          color: var.$colorPrimary;
+          border-bottom: 2px solid var.$colorPrimary;
+          background-color: unset;
+        }
+      }
+    }
   }
 }

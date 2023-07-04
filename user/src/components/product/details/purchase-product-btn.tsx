@@ -7,8 +7,8 @@ import { Button, Modal, message } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { PurchaseProductForm } from '../confirm-purchase';
 import { IProduct } from '@interfaces/index';
+import { PurchaseProductForm } from '../confirm-purchase';
 
 type Props = {
   product: IProduct;
@@ -75,7 +75,8 @@ function PurchaseProductBtn({
         <DollarOutlined />
         Get it now!
       </Button>
-      {openModal && <Modal
+      {openModal && (
+      <Modal
         key="purchase-product"
         width={660}
         title={null}
@@ -91,7 +92,8 @@ function PurchaseProductBtn({
           submitting={requesting}
           onFinish={purchaseProduct}
         />
-      </Modal>}
+      </Modal>
+      )}
     </>
   );
 }

@@ -11,10 +11,8 @@ function Messages() {
 
   const { toSource = '', toId = '' } = router.query;
 
-  useEffect(() => {
-    return () => {
-      distpatch(resetMessageState());
-    };
+  useEffect(() => () => {
+    distpatch(resetMessageState());
   });
 
   return (

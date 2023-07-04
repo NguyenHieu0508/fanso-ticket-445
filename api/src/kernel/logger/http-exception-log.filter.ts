@@ -19,6 +19,8 @@ export class HttpExceptionLogFilter extends BaseExceptionFilter {
       const message = exception instanceof HttpException ? exception.getResponse() : 500;
 
       if (process.env.NODE_ENV !== 'production') {
+        // eslint-disable-next-line no-console
+        console.log(exception);
         return response
           .status(status)
           .send(exception.stack);
@@ -43,6 +45,15 @@ export class HttpExceptionLogFilter extends BaseExceptionFilter {
       const ctx = host.switchToHttp();
       const response = ctx.getResponse<any>();
       const status = exception instanceof HttpException ? exception.getStatus() : 500;
+
+      if (process.env.NODE_ENV !== 'production') {
+        // eslint-disable-next-line no-console
+        console.log(exception);
+        return response
+          .status(status)
+          .send(exception.stack);
+      }
+
       const message = exception instanceof HttpException ? exception.getResponse() : 'Something went wrong, please try again later!';
       return response
         .status(status)

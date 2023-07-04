@@ -2,10 +2,10 @@ import { IPerformer } from '@interfaces/performer';
 import { useState } from 'react';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 
-import ConfirmSubscription from '../confirm-subscription';
-import style from './subscribe-buttons.module.scss';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import ConfirmSubscription from '../confirm-subscription';
+import style from './subscribe-buttons.module.scss';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn,
@@ -38,7 +38,8 @@ function SubscribeButtons({
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
-        )}>
+        )}
+        >
           <h5>Monthly Subscription</h5>
           <button
             type="button"
@@ -57,7 +58,8 @@ function SubscribeButtons({
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
-        )}>
+        )}
+        >
           <h5>Yearly Subscription</h5>
           <button
             type="button"
@@ -76,7 +78,8 @@ function SubscribeButtons({
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
-        )}>
+        )}
+        >
           <h5>Free Subscription</h5>
           <button
             type="button"

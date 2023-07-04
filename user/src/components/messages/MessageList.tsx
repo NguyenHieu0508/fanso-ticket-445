@@ -8,11 +8,11 @@ import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
 import Compose from './Compose';
 import Message from './Message';
 import style from './MessageList.module.scss';
-import { checkDarkmode } from '@lib/string';
-import classNames from 'classnames';
 
 interface IProps {
   deactiveConversation: Function;
@@ -156,11 +156,13 @@ class MessageList extends PureComponent<IProps> {
     const { conversation, message, theme } = this.props;
     const { fetching } = message;
     return (
-      <div className={classNames(
-        style['message-list'],
-        { [style.darkmode]: checkDarkmode(theme) }
-      )}
-        onScroll={this.handleScroll.bind(this)}>
+      <div
+        className={classNames(
+          style['message-list'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        onScroll={this.handleScroll.bind(this)}
+      >
         {conversation && conversation._id
           ? (
             <>

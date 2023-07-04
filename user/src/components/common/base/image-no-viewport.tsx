@@ -7,7 +7,7 @@ interface IP {
   fallbackSrc?: string;
 }
 
-export const ImageOptimize = (props: IP) => {
+export function ImageOptimize(props: IP) {
   const { src, fallbackSrc = '/no-image.jpg', options } = props;
   const [imgSrc, setImgSrc] = useState(src);
 
@@ -23,7 +23,7 @@ export const ImageOptimize = (props: IP) => {
       }}
     />
   );
-};
+}
 
 ImageOptimize.defaultProps = {
   fallbackSrc: '/no-image.jpg'

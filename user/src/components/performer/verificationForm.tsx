@@ -6,10 +6,10 @@ import {
 import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
-import style from './verificationForm.module.scss';
 import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import style from './verificationForm.module.scss';
 
 const layout = {
   labelCol: { span: 24 },
@@ -23,7 +23,7 @@ interface IProps {
 export function PerformerVerificationForm(props: IProps) {
   const [idImage, setIdImage] = useState('');
   const [documentImage, setDocumentImage] = useState('');
-  const theme = useSelector((state: any) => state.ui.theme)
+  const theme = useSelector((state: any) => state.ui.theme);
 
   useEffect(() => {
     const { user } = props;

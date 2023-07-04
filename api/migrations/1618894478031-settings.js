@@ -34,9 +34,9 @@ const SETTING_KEYS = {
   MAINTENANCE_MODE: 'maintenanceMode',
   PERFORMER_VERIFY_NUMBER: 'performerVerifyNumber',
   TWITTER_CLIENT_ID: 'twitterClientId',
-  TWITTER_CLIENT_SECRET: 'twitterClientSecret',
-  GOOGLE_CLIENT_ID: 'googleClientId',
-  GOOGLE_CLIENT_SECRET: 'googleClientSecret',
+  TWITTER_CLIENT_SECRET: 'twitterLoginClientSecret',
+  GOOGLE_LOGIN_CLIENT_ID: 'googleClientId',
+  GOOGLE_LOGIN_CLIENT_SECRET: 'googleClientSecret',
   VIEWER_URL: 'viewerURL',
   PUBLISHER_URL: 'publisherURL',
   SUBSCRIBER_URL: 'subscriberUrl',
@@ -464,7 +464,7 @@ const settings = [
     type: 'text'
   },
   {
-    key: SETTING_KEYS.GOOGLE_CLIENT_ID,
+    key: SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID,
     value: '',
     name: 'Google Client ID',
     description: 'Follow document https://developers.google.com/identity/sign-in/web/sign-in',
@@ -474,7 +474,7 @@ const settings = [
     type: 'text'
   },
   {
-    key: SETTING_KEYS.GOOGLE_CLIENT_SECRET,
+    key: SETTING_KEYS.GOOGLE_LOGIN_CLIENT_SECRET,
     value: '',
     name: 'Google Client Secret',
     description: 'Follow document https://developers.google.com/identity/sign-in/web/sign-in',

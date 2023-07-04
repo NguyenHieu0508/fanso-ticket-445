@@ -1,11 +1,12 @@
-
 import { ClockCircleOutlined, EyeOutlined } from '@ant-design/icons';
-import style from './stream-viewer-stats.module.scss';
 import { useSelector } from 'react-redux';
 import { Event } from 'src/socket';
 import { videoDuration } from '@lib/duration';
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef, useEffect, useImperativeHandle, useRef, useState
+} from 'react';
 import { IStream } from '@interfaces/stream';
+import style from './stream-viewer-stats.module.scss';
 
 enum STREAM_EVENT {
   JOIN_BROADCASTER = 'join-broadcaster',
@@ -31,16 +32,14 @@ const StreamViewerStats = forwardRef(({
     if (activeConversation?.data?._id === conversationId) {
       setTotal(total);
     }
-  }
+  };
 
   const startDuration = (val = null) => {
     if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
     if (val) setDuration(val);
 
     durationTimeout.current = setTimeout(() => {
-      setDuration((preVal) => {
-        return preVal + 1;
-      });
+      setDuration((preVal) => preVal + 1);
       startDuration();
     }, 1000);
   };
@@ -55,10 +54,8 @@ const StreamViewerStats = forwardRef(({
     }
   }));
 
-  useEffect(() => {
-    return () => {
-      if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
-    };
+  useEffect(() => () => {
+    if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
   }, []);
 
   return (

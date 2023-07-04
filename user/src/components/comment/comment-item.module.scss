@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .cmt-item {
   display: flex;
@@ -68,6 +68,20 @@
       color: var.$colorDarkGrey;
       margin: 0 0 5px;
       white-space: pre-line;
+    }
+  }
+
+  &.darkmode {
+    :global .cmt-content {
+      .cmt-reply {
+        color: var.$darkModeColorTextSecondary;
+        &.active {
+          color: var.$colorPrimary;
+        }
+      }
+      .cmt-text {
+        color: var.$darkModeColorTextSecondary;
+      }
     }
   }
 }

@@ -11,7 +11,6 @@ interface IProps {
 }
 
 function BlockCountries({ performer }: IProps) {
-
   return (
     <>
       <PageTitle title="Block Countries" />

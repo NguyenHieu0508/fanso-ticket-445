@@ -1,7 +1,9 @@
 import {
   Button, Col, Form, Input, Row, Select
 } from 'antd';
-import { createRef, useEffect, useRef, useState } from 'react';
+import {
+  createRef, useEffect, useRef, useState
+} from 'react';
 import { COUNTRIES } from 'src/constants/countries';
 import { IPerformer } from 'src/interfaces';
 import { utilsService } from 'src/services';
@@ -59,7 +61,7 @@ export function PerformerBankingForm({
     } else {
       formRef.current.setFieldsValue({ city: '' });
     }
-  }
+  };
 
   useEffect(() => {
     if (user?.bankingInformation?.country) {
@@ -68,7 +70,7 @@ export function PerformerBankingForm({
         handleGetCities(user?.bankingInformation?.state, user?.bankingInformation?.country);
       }
     }
-  }, [])
+  }, []);
 
   if (!formRef.current) formRef.current = createRef();
 

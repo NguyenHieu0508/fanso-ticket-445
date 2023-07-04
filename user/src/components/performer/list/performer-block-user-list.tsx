@@ -65,7 +65,7 @@ function PerformerBlockList() {
       message.error('Please enter a username');
       return;
     }
-    const userData = (await userService.search({ q: blockUsername, limit: 1, exactMatch: true })).data.data
+    const userData = (await userService.search({ q: blockUsername, limit: 1, exactMatch: true })).data.data;
     const blockUserId = (userData?.[0]?._id) ? userData[0]._id : undefined;
     if (!blockUserId) {
       message.error('Please enter a valid username');

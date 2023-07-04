@@ -14,11 +14,11 @@ import { MessageIcon } from 'src/icons';
 import { IUser } from 'src/interfaces';
 import { Event } from 'src/socket';
 
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import style from './ConversationList.module.scss';
 import ConversationListItem from './ConversationListItem';
 import ConversationSearch from './ConversationSearch';
-import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 
 interface IProps {
   searchConversations: Function;
@@ -137,7 +137,8 @@ class ConversationList extends PureComponent<IProps> {
       <div className={classNames(
         style['conversation-list'],
         { [style.darkmode]: checkDarkmode(theme) }
-      )}>
+      )}
+      >
         <Event event="message_created" handler={this.onMessage} />
         <div className={style['user-bl']}>
           <MessageIcon />
