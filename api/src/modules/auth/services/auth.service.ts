@@ -3,8 +3,7 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import * as jwt from 'jsonwebtoken';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -62,7 +61,7 @@ export class AuthService {
     const defaultIterations = 10000;
     const defaultKeyLength = 64;
 
-    return crypto.pbkdf2Sync(pw, salt, defaultIterations, defaultKeyLength, 'sha1').toString('base64');
+    return crypto.pbkdf2Sync(pw || '', salt, defaultIterations, defaultKeyLength, 'sha1').toString('base64');
   }
 
   public async findOne(query: any) {
@@ -391,22 +390,35 @@ export class AuthService {
       ...data,
       googleConnected: true
     });
-    const newAuth = await this.createAuthPassword(
-      new AuthCreateDto({
-        source: role || 'user',
-        sourceId: newUser._id,
-        type: 'email',
-        key: profile.email
-      })
-    );
-    await this.oAuthLoginModel.create({
-      source: role || 'user',
+    let newAuth = await this.authModel.findOne({
+      type: 'password',
+      sourceId: newUser._id
+    }) as any;
+    if (!newAuth) {
+      newAuth = await this.createAuthPassword(
+        new AuthCreateDto({
+          source: role || 'user',
+          sourceId: newUser._id,
+          type: 'email',
+          key: profile.email
+        })
+      );
+    }
+    const authData = await this.oAuthLoginModel.findOne({
       sourceId: newUser._id,
       provider: 'google',
-      value: profile,
-      createdAt: new Date(),
-      updatedAt: new Date()
+      'value.email': profile.email
     });
+    if (!authData) {
+      await this.oAuthLoginModel.create({
+        source: role || 'user',
+        sourceId: newUser._id,
+        provider: 'google',
+        value: profile,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
     const token = this.generateJWT(newAuth);
     return { token };
   }

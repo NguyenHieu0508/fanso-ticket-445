@@ -21,58 +21,6 @@ module.exports.up = async function up(next) {
       updatedAt: new Date()
     });
   }
-  const twitterLoginCallbackUrl = await DB.collection('settings').findOne({ key: 'twitterLoginCallbackUrl' });
-  if (!twitterLoginCallbackUrl) {
-    await DB.collection('settings').insertOne({
-      key: 'twitterLoginCallbackUrl',
-      value: `https://${process.env.DOMAIN}/login`,
-      name: 'Default twitter login callback URL',
-      description: 'Enter callback url for login page. This callback URL must be added in Twitter app',
-      public: true,
-      autoload: false,
-      group: 'socials',
-      editable: true,
-      visible: true,
-      type: 'text',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-  }
-  const twitterLoginUserRegisterCallbackUrl = await DB.collection('settings').findOne({ key: 'twitterLoginUserRegisterCallbackUrl' });
-  if (!twitterLoginUserRegisterCallbackUrl) {
-    await DB.collection('settings').insertOne({
-      key: 'twitterLoginUserRegisterCallbackUrl',
-      value: `https://${process.env.DOMAIN}/fan-register`,
-      name: 'Twitter login callback URL for fan register',
-      description: 'Enter callback url for fan. This callback URL must be added in Twitter app',
-      public: true,
-      autoload: false,
-      group: 'socials',
-      editable: true,
-      visible: true,
-      type: 'text',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-  }
-  const twitterLoginModelRegisterCallbackUrl = await DB.collection('settings').findOne({ key: 'twitterLoginModelRegisterCallbackUrl' });
-  if (!twitterLoginModelRegisterCallbackUrl) {
-    await DB.collection('settings').insertOne({
-      key: 'twitterLoginModelRegisterCallbackUrl',
-      value: `https://${process.env.DOMAIN}/model-register`,
-      name: 'Twitter login callback URL for model register',
-      description: 'Enter callback url for model register. This callback URL must be added in Twitter app',
-      public: true,
-      autoload: false,
-      group: 'socials',
-      editable: true,
-      visible: true,
-      type: 'text',
-      createdAt: new Date(),
-      updatedAt: new Date()
-    });
-  }
-
   const googleLoginEnabled = await DB.collection('settings').findOne({ key: 'googleLoginEnabled' });
   if (!googleLoginEnabled) {
     await DB.collection('settings').insertOne({
@@ -130,9 +78,6 @@ module.exports.up = async function up(next) {
     'twiterHr',
     'twitterLoginClientId',
     'twitterLoginClientSecret',
-    'twitterLoginCallbackUrl',
-    'twitterLoginUserRegisterCallbackUrl',
-    'twitterLoginModelRegisterCallbackUrl',
     'twitterLoginEnabled'
   ]);
 

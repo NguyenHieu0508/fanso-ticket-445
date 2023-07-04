@@ -883,6 +883,18 @@ export class PerformerService {
     );
   }
 
+  public async updateEmailVerificationStatus(
+    userId: string | Types.ObjectId,
+    verifiedEmail = true
+  ): Promise<any> {
+    return this.performerModel.updateOne(
+      {
+        _id: userId
+      },
+      { verifiedEmail }
+    );
+  }
+
   public async updatePerformerBalance(performerId: string | Types.ObjectId, tokens: number) {
     await this.performerModel.updateOne({ _id: performerId }, { $inc: { balance: tokens } });
   }
