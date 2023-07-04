@@ -225,12 +225,12 @@ export class AuthService {
     return true;
   }
 
-  public async loginTwitter() {
+  public async loginTwitter({ callbackUrl = null }) {
     const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
     const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
     const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
     const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
-    const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
+    const _twitterCallbackUrl = callbackUrl || process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
     const consumer = new oauth.OAuth(
       'https://twitter.com/oauth/request_token',
       'https://twitter.com/oauth/access_token',
@@ -258,15 +258,20 @@ export class AuthService {
     });
   }
 
-  public async twitterLoginCallback(req: any) {
+  public async twitterLoginCallback(payload: Record<string, any>) {
     const {
-      oauthToken, oauthTokenSecret, oauth_verifier, role
-    } = req;
+      oauthToken,
+      oauthTokenSecret,
+      // eslint-disable-next-line camelcase
+      oauth_verifier,
+      role,
+      callbackUrl = null
+    } = payload;
     const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
     const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
     const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
     const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
-    const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
+    const _twitterCallbackUrl = callbackUrl || process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
     const consumer = new oauth.OAuth(
       'https://twitter.com/oauth/request_token',
       'https://twitter.com/oauth/access_token',

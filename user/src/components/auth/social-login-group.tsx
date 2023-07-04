@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+
 import style from './social-login-group.module.scss';
 
 const TwitterLoginButton = dynamic(() => import('@components/auth/twitter-login-button'), { ssr: false });
