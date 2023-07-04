@@ -4,7 +4,7 @@ import {
 } from '@services/index'; import { IProduct } from 'src/interfaces';
 import nextCookie from 'next-cookies';
 import ProductDetailsWrapper from '@components/product/details/product-details-wrapper';
-import { redirect404 } from '@lib/utils';
+import { NextPageContext } from 'next/types';
 
 interface IProps {
   product: IProduct;
@@ -21,18 +21,18 @@ function ProductViewPage({
   );
 }
 
-ProductViewPage.getInitialProps = async (ctx) => {
+ProductViewPage.getInitialProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
-    const product = await productService.userView(query.id, {
+    const product = await productService.userView(`${query.id}`, {
       Authorization: token
     });
     return {
       product: product.data
     };
   } catch {
-    redirect404(ctx);
+    return { notFound: true };
   }
 };
 

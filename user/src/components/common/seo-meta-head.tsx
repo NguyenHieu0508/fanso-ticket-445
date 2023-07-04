@@ -34,7 +34,7 @@ function SeoMetaHead({
   let metaKeywords = keywords;
   if (Array.isArray(keywords)) metaKeywords = keywords.join(',');
   const metaDescription = truncate(description || item?.description || item?.bio || item?.name || '', {
-    length: 200
+    length: 160
   });
 
   return (
@@ -42,16 +42,24 @@ function SeoMetaHead({
       <title>{title}</title>
       {metaKeywords && <meta name="keywords" content={metaKeywords as string} />}
       {metaDescription && <meta name="description" content={metaDescription} />}
-
       <meta property="og:title" content={mTitle || title} key="title" />
       {imageUrl && <meta property="og:image" content={imageUrl || ''} />}
       <meta property="og:keywords" content={metaKeywords as string} />
       <meta property="og:description" content={metaDescription} />
       <meta name="twitter:title" content={mTitle || title} />
       {imageUrl && <meta name="twitter:image" content={imageUrl || ''} />}
-      <meta name="twitter:description" content={metaDescription} />
+      {metaDescription && <meta name="twitter:description" content={metaDescription} />}
     </Head>
   );
 }
+
+SeoMetaHead.defaultProps = {
+  item: null,
+  imageUrl: '',
+  pageTitle: '',
+  keywords: '',
+  description: '',
+  metaTitle: ''
+};
 
 export default connector(SeoMetaHead);

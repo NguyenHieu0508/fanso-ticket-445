@@ -1,4 +1,4 @@
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import Messenger from '@components/messages/Messenger';
 import { resetMessageState } from '@redux/message/actions';
 import { useRouter } from 'next/router';
@@ -17,8 +17,8 @@ function Messages() {
 
   return (
     <div className="main-container">
-      <PageTitle title="Messages" />
-      <Messenger toSource={toSource as string} toId={toId as string} />
+      <SeoMetaHead pageTitle="Messages" />
+      <Messenger toSource={`${toSource}`} toId={`${toId}`} />
     </div>
   );
 }

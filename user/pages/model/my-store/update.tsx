@@ -1,16 +1,18 @@
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormProduct } from '@components/product/form-product';
 import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
-import { message, Spin } from 'antd';
+import { message } from 'antd';
 import Router from 'next/router';
-import { useEffect, useState } from 'react';
+import { NextPageContext } from 'next/types';
+import { useState } from 'react';
 import { IProduct } from 'src/interfaces';
+import nextCookie from 'next-cookies';
 
 interface IProps {
-  id: string;
+  product: IProduct;
 }
 
 interface IFiles {
@@ -18,10 +20,8 @@ interface IFiles {
   file: File;
 }
 
-function ProductUpdate(props: IProps) {
+function ProductUpdate({ product }: IProps) {
   const [submitting, setSubmitting] = useState(false);
-  const [fetching, setFetching] = useState(true);
-  const [product, setProduct] = useState<IProduct>();
   const [uploadPercentage, setUploadPercentage] = useState(0);
 
   // eslint-disable-next-line prefer-const
@@ -32,24 +32,6 @@ function ProductUpdate(props: IProps) {
     image: null,
     digitalFile: null
   };
-
-  const search = async () => {
-    try {
-      const { id } = props;
-      const resp = await productService.findById(id);
-      setProduct(resp.data);
-    } catch (e) {
-      const err = await Promise.resolve(e);
-      message.error(getResponseError(err) || 'Product not found!');
-      Router.back();
-    } finally {
-      setFetching(false);
-    }
-  };
-
-  useEffect(() => {
-    search();
-  }, []);
 
   const onUploading = (resp: any) => {
     if (_files.image || _files.digitalFile) {
@@ -99,19 +81,16 @@ function ProductUpdate(props: IProps) {
 
   return (
     <>
-      <PageTitle title="Edit Product" />
+      <SeoMetaHead pageTitle="Edit Product" />
       <div className="main-container">
         <PageHeading title="Edit Product" icon={<ShopOutlined />} />
-        {!fetching && product && (
-          <FormProduct
-            product={product}
-            submit={submit}
-            uploading={submitting}
-            beforeUpload={beforeUpload}
-            uploadPercentage={uploadPercentage}
-          />
-        )}
-        {fetching && <div className="text-center"><Spin /></div>}
+        <FormProduct
+          product={product}
+          submit={submit}
+          uploading={submitting}
+          beforeUpload={beforeUpload}
+          uploadPercentage={uploadPercentage}
+        />
       </div>
     </>
   );
@@ -121,6 +100,18 @@ ProductUpdate.authenticate = true;
 
 ProductUpdate.onlyPerformer = true;
 
-ProductUpdate.getInitialProps = async (ctx) => ctx.query;
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  try {
+    const { token } = nextCookie(ctx);
+    const resp = await productService.findById(`${ctx.query.id}`, { Authentication: token });
+    return {
+      props: {
+        product: resp.data
+      }
+    };
+  } catch {
+    return { notFound: true };
+  }
+};
 
 export default ProductUpdate;

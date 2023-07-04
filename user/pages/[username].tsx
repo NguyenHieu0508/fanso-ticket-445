@@ -1,12 +1,12 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import ProfileContainer from '@components/performer/profile/profile-container';
 import { IPerformer } from '@interfaces/performer';
-import { redirect404 } from '@lib/utils';
 import { performerService } from '@services/performer.service';
 import { message } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
 import { useEffect } from 'react';
+import { NextPageContext } from 'next/types';
 
 type IProps = {
   performer: IPerformer;
@@ -29,18 +29,20 @@ function Profile({
   );
 }
 
-Profile.getInitialProps = async (ctx) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token = '' } = nextCookie(ctx);
-    const performer = await performerService.findOne(query.username, {
+    const performer = await performerService.findOne(`${query.username}`, {
       Authorization: token
     });
     return {
-      performer: performer.data
+      props: {
+        performer: performer?.data
+      }
     };
   } catch {
-    return redirect404(ctx);
+    return { notFound: true };
   }
 };
 

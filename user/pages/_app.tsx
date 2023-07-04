@@ -30,7 +30,7 @@ const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSa
 
 async function auth(
   ctx: NextPageContext,
-  store,
+  store: any,
   noredirect: boolean,
   onlyPerformer: boolean
 ) {

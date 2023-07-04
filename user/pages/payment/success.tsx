@@ -1,48 +1,21 @@
 import { HistoryOutlined } from '@ant-design/icons';
-import PageTitle from '@components/common/page-title';
-import { clearCart } from '@redux/cart/actions';
-import { updateCurrentUser } from '@redux/user/actions';
-import { authService } from '@services/auth.service';
-import { userService } from '@services/user.service';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { Button, Result } from 'antd';
 import Router from 'next/router';
-import { useEffect } from 'react';
 import { connect } from 'react-redux';
 import { HomeIcon } from 'src/icons';
 import { IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;
-  clearCart: Function;
-  updateCurrentUser: Function;
 }
 
 function PaymentSuccess(props: IProps) {
-  const updateCurrUser = async () => {
-    const { updateCurrentUser: handleUpdateUser } = props;
-    const token = authService.getToken();
-    if (token) {
-      const user = await userService.me({
-        Authorization: token
-      });
-      if (!user.data._id) {
-        return;
-      }
-      handleUpdateUser(user.data);
-    }
-  };
-
-  useEffect(() => {
-    const { clearCart: clearCartHandler } = props;
-    updateCurrUser();
-    setTimeout(() => { clearCartHandler(); }, 1000);
-    localStorage.setItem('cart', JSON.stringify([]));
-  }, []);
-
   const { user } = props;
+
   return (
     <>
-      <PageTitle title="Payment successful" />
+      <SeoMetaHead pageTitle="Payment successful" />
       <div className="main-container">
         <Result
           status="success"
@@ -71,5 +44,5 @@ const mapStates = (state: any) => ({
   user: state.user.current
 });
 
-const mapDispatch = { clearCart, updateCurrentUser };
+const mapDispatch = { };
 export default connect(mapStates, mapDispatch)(PaymentSuccess);

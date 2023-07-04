@@ -1,6 +1,6 @@
 import { UploadOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import VideoUploadList from '@components/file/video-upload-list';
 import { videoService } from '@services/video.service';
 import {
@@ -134,7 +134,7 @@ class BulkUploadVideo extends PureComponent<IProps> {
     const { uploading, fileList } = this.state;
     return (
       <>
-        <PageTitle title="Upload Videos" />
+        <SeoMetaHead pageTitle="Upload Videos" />
         <div className="main-container">
           <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
           <Form

@@ -1,7 +1,7 @@
 import { HistoryOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import PaymentTableList from '@components/payment/table-list';
 import { getResponseError } from '@lib/utils';
 import { message } from 'antd';
@@ -93,7 +93,7 @@ function PaymentHistoryPage() {
   ];
   return (
     <>
-      <PageTitle title="Payment History" />
+      <SeoMetaHead pageTitle="Payment History" />
       <div className="main-container">
         <PageHeading title="Payment History" icon={<HistoryOutlined />} />
         <SearchFilter

@@ -1,17 +1,15 @@
-import PageTitle from '@components/common/page-title';
 import { handleLoggedInRedirect } from '@lib/utils';
-import { Skeleton } from 'antd';
 import dynamic from 'next/dynamic';
+import { NextPageContext } from 'next/types';
+import nextCookie from 'next-cookies';
+import SeoMetaHead from '@components/common/seo-meta-head';
 
-const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'), {
-  ssr: false,
-  loading: () => <Skeleton.Node />
-});
+const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'));
 
 function FanRegister() {
   return (
     <div className="main-container">
-      <PageTitle title="Sign up" />
+      <SeoMetaHead pageTitle="Fans Sign Up" />
       <FanRegisterForm />
     </div>
   );
@@ -20,9 +18,13 @@ function FanRegister() {
 FanRegister.authenticate = false;
 FanRegister.layout = 'blank';
 
-FanRegister.getInitialProps = async (ctx) => {
-  await handleLoggedInRedirect(ctx);
-  return {};
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  const { token } = nextCookie(ctx);
+  if (token) {
+    const data = await handleLoggedInRedirect(token);
+    return data;
+  }
+  return { props: {} };
 };
 
 export default FanRegister;

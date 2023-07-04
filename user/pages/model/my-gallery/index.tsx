@@ -1,16 +1,14 @@
 import { PictureOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
-const PerformerGalleriesList = dynamic(() => import('@components/performer/list/performer-gallery-list'), {
-  ssr: false
-});
+const PerformerGalleriesList = dynamic(() => import('@components/performer/list/performer-gallery-list'));
 
 function GalleryListingPage() {
   return (
     <>
-      <PageTitle title="My Galleries" />
+      <SeoMetaHead pageTitle="My Galleries" />
       <div className="main-container">
         <PageHeading title="My Galleries" icon={<PictureOutlined />} />
         <PerformerGalleriesList />

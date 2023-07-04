@@ -23,12 +23,10 @@ import FeedSlider from '../post-slider';
 
 type Props = {
   feed: IFeed;
-  onDeleteSuccess?: Function;
 };
 
 function FeedCard({
-  feed,
-  onDeleteSuccess = () => { }
+  feed
 }: Props) {
   const router = useRouter();
   const user = useSelector((state: any) => state.user.current);
@@ -91,7 +89,7 @@ function FeedCard({
         </Link>
         <div className={style['feed-top-right']}>
           <span className={style['feed-time']}>{formatDate(feed.updatedAt, 'MMM DD')}</span>
-          <DropdownActions feed={feed} onDeleteSuccess={onDeleteSuccess} />
+          <DropdownActions feed={feed} />
         </div>
       </div>
       <div className={style['feed-container']}>

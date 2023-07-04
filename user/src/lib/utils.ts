@@ -21,20 +21,6 @@ export function getResponseError(data: any) {
   return typeof data.message === 'string' ? data.message : 'Bad request!';
 }
 
-export function redirect404(ctx = null) {
-  if (typeof window !== 'undefined') {
-    Router.push('/404');
-    return {};
-  }
-
-  if (!ctx) return {};
-
-  ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/404' });
-  ctx.res.end && ctx.res.end();
-  // getInitialProps should not return undefined
-  return {};
-}
-
 export function redirectLogin(ctx: NextPageContext) {
   if (typeof window !== 'undefined') {
     authService.removeToken();
@@ -47,14 +33,14 @@ export function redirectLogin(ctx: NextPageContext) {
   ctx.res.end && ctx.res.end();
 }
 
-export function redirectTo(pathname, ctx = null) {
-  if (typeof window !== 'undefined') {
-    window.location.href = pathname;
-    return;
-  }
-
-  ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
-  ctx.res.end && ctx.res.end();
+export function redirectTo(asPath: string) {
+  // server side redirect
+  return {
+    redirect: {
+      destination: asPath,
+      permanent: false
+    }
+  };
 }
 
 export function getImageBase64(img, callback) {
@@ -68,26 +54,17 @@ export async function showError(e, text = 'Something went wrong, please try agai
   message.error(error?.message || text);
 }
 
-export async function handleLoggedInRedirect(ctx) {
+export async function handleLoggedInRedirect(token: string) {
   try {
-    if (typeof window === 'undefined' && ctx.req.cookies.token) {
-      const user = await userService.me({
-        Authorization: ctx.req.cookies.token
-      });
-      if (user.data.isPerformer) redirectTo(`/${user.data.username}`, ctx);
-      else redirectTo('/home', ctx);
-    } else if (authService.getToken()) {
-      const user = await userService.me();
-      if (user.data.isPerformer) redirectTo(`/${user.data.username}`, ctx);
-      else redirectTo('/home', ctx);
+    const user = await userService.me({
+      Authorization: token
+    });
+    if (user.data.isPerformer) {
+      return redirectTo(`/${user.data.username}`);
     }
+    return redirectTo('/home');
   } catch {
-    if (typeof window === 'undefined') {
-      // fix for production build
-      ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
-      ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['role=deleted; Max-Age=0']);
-      ctx.res.end && ctx.res.end();
-    }
+    return { props: {} };
   }
 }
 

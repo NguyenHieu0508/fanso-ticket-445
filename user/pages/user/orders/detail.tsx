@@ -2,7 +2,7 @@ import {
   EditOutlined, PlusOutlined, ShoppingCartOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { ShippingAddressForm } from '@components/product/shipping-address-form';
 import {
   Button, Descriptions, Divider, message, Modal,
@@ -111,7 +111,7 @@ function OrderDetailPage() {
 
   return (
     <>
-      <PageTitle title={`#${order?.orderNumber || ''}`} />
+      <SeoMetaHead pageTitle={`Order #${order?.orderNumber}`} />
       <div className="main-container">
         {!loading && order && (
           <div className="main-container">

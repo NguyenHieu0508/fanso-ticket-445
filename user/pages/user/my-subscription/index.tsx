@@ -1,7 +1,7 @@
 import { HeartOutlined } from '@ant-design/icons';
 import { SearchFilter } from '@components/common';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { UserTableListSubscription } from '@components/subscription/user-table-list-subscription';
 import { getResponseError } from '@lib/utils';
 import { setSubscription } from '@redux/subscription/actions';
@@ -83,7 +83,7 @@ function SubscriptionPage(props: IProps) {
 
   return (
     <>
-      <PageTitle title="My Subscriptions" />
+      <SeoMetaHead pageTitle="My Subscriptions" />
       <div className="main-container">
         <PageHeading title="My Subscriptions" icon={<HeartOutlined />} />
         <SearchFilter

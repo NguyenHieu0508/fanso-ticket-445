@@ -1,6 +1,6 @@
 import { StopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 import { IPerformer } from 'src/interfaces';
 
@@ -13,7 +13,7 @@ interface IProps {
 function BlockCountries({ performer }: IProps) {
   return (
     <>
-      <PageTitle title="Block Countries" />
+      <SeoMetaHead pageTitle="Block Countries" />
       <div className="main-container user-account">
         <PageHeading title="Block Countries" icon={<StopOutlined />} />
         <PerformerBlockCountriesList performer={performer} />

@@ -2,7 +2,7 @@ import {
   ShoppingCartOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
 import { orderService } from '@services/index';
@@ -76,7 +76,7 @@ function UserOrderPage(props: IProps) {
   const { user } = props;
   return (
     <>
-      <PageTitle title="My Orders" />
+      <SeoMetaHead pageTitle="My Orders" />
       <div className="main-container">
         <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
         <OrderSearchFilter

@@ -10,13 +10,13 @@ interface IProps {
 
 function PageHeading({ title, icon }: IProps) {
   return (
-    <div className="page-heading">
+    <h1 className="page-heading">
       <span aria-hidden onClick={() => Router.back()}>
         {icon || <ArrowLeftOutlined />}
         {' '}
         {title}
       </span>
-    </div>
+    </h1>
   );
 }
 

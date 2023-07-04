@@ -1,31 +1,63 @@
 import { GoogleOutlined, TwitterOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
+import { showError } from '@lib/utils';
+import { updateCurrentUserAvatar, updateUser } from '@redux/user/actions';
+import { authService } from '@services/auth.service';
+import { userService } from '@services/user.service';
 import {
-  Button, Col, Form, Input, Popover, Row, Select
+  Button, Col, Form, Input, Popover, Row, Select, message
 } from 'antd';
+import { useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { IUser } from 'src/interfaces';
-
-interface IProps {
-  user: IUser;
-  updating: boolean;
-  onFinish: Function;
-  options?: {
-    uploadHeader: any;
-    avatarUrl: string;
-    uploadAvatar: Function;
-  };
-  onVerifyEmail: Function;
-  countTime: number;
-}
 
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
 };
 
-function UserAccountFormComponent({
-  updating, onFinish, user, options, onVerifyEmail, countTime = 60
-}: IProps) {
+function UserAccountFormComponent() {
+  const { current: user, updating } = useSelector((state: any) => state.user);
+  const dispatch = useDispatch();
+  const [countTime, setCountTime] = useState(60);
+  const countRef = useRef() as any;
+
+  const onFinish = (data) => {
+    dispatch(updateUser(data));
+  };
+
+  const uploadAvatar = (data) => {
+    dispatch(updateCurrentUserAvatar(data.response.data.url));
+  };
+
+  const handleCountdown = () => {
+    if (countTime === 0) {
+      setCountTime(60);
+      countRef.current && clearTimeout(countRef.current);
+      return;
+    }
+    setCountTime((s) => s - 1);
+    countRef.current = setTimeout(() => handleCountdown, 1000);
+  };
+
+  const verifyEmail = async () => {
+    try {
+      const resp = await authService.verifyEmail({
+        sourceType: 'user',
+        source: user
+      });
+      handleCountdown();
+      message.success(resp.data.message);
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  useEffect(() => {
+    handleCountdown();
+    return () => { countRef.current && clearTimeout(countRef.current); };
+  }, [countTime]);
+
   return (
     <Form
       className="account-form"
@@ -38,17 +70,13 @@ function UserAccountFormComponent({
       <Row>
         <Col xs={24} sm={12}>
           <Form.Item
-            hasFeedback
             name="firstName"
             label="First Name"
             validateTrigger={['onChange', 'onBlur']}
             rules={[
               { required: true, message: 'Please input your first name!' },
               {
-                // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(
-                  /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                ),
+                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                 message: 'First name can not contain number and special character'
               }
             ]}
@@ -58,17 +86,13 @@ function UserAccountFormComponent({
         </Col>
         <Col xs={24} sm={12}>
           <Form.Item
-            hasFeedback
             name="lastName"
             label="Last Name"
             validateTrigger={['onChange', 'onBlur']}
             rules={[
               { required: true, message: 'Please input your last name!' },
               {
-                // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(
-                  /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                ),
+                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                 message: 'Last name can not contain number and special character'
               }
             ]}
@@ -84,13 +108,11 @@ function UserAccountFormComponent({
             rules={[
               { required: true, message: 'Please input your username!' },
               {
-                // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(/^[a-z0-9]+$/g),
+                pattern: /^[a-zA-Z0-9]+$/g,
                 message: 'Username must contain lowercase alphanumerics only'
               },
               { min: 3, message: 'Username must containt at least 3 characters' }
             ]}
-            hasFeedback
           >
             <Input placeholder="mirana, invoker123, etc..." />
           </Form.Item>
@@ -112,9 +134,9 @@ function UserAccountFormComponent({
                     content={(
                       <Button
                         type="primary"
-                        onClick={() => onVerifyEmail()}
-                        disabled={!user.email || updating || countTime < 60}
-                        loading={updating || countTime < 60}
+                        onClick={() => verifyEmail()}
+                        disabled={!user.email || countTime < 60}
+                        loading={countTime < 60}
                       >
                         Click here to
                         {' '}
@@ -132,7 +154,6 @@ function UserAccountFormComponent({
               </span>
             )}
             rules={[{ type: 'email' }, { required: true, message: 'Please input your email address!' }]}
-            hasFeedback
             validateTrigger={['onChange', 'onBlur']}
           >
             <Input disabled={user.verifiedEmail} placeholder="Email Address" />
@@ -146,8 +167,7 @@ function UserAccountFormComponent({
             rules={[
               { required: true, message: 'Please input your display name!' },
               {
-                // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(/^(?=.*\S).+$/g),
+                pattern: /^(?=.*\S).+$/g,
                 message: 'Display name can not contain only whitespace'
               },
               {
@@ -155,7 +175,6 @@ function UserAccountFormComponent({
                 message: 'Display name must containt at least 3 characters'
               }
             ]}
-            hasFeedback
           >
             <Input placeholder="Display Name" />
           </Form.Item>
@@ -183,11 +202,9 @@ function UserAccountFormComponent({
           <Form.Item
             label="New Password"
             name="password"
-            hasFeedback
             rules={[
               {
-                // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
+                pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                 message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
               }
             ]}
@@ -200,7 +217,6 @@ function UserAccountFormComponent({
             label="Confirm new password"
             name="confirm-password"
             dependencies={['password']}
-            hasFeedback
             rules={[
               ({ getFieldValue }) => ({
                 validator(rule, value) {
@@ -221,9 +237,9 @@ function UserAccountFormComponent({
             <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
               <AvatarUpload
                 image={user.avatar}
-                uploadUrl={options.avatarUrl}
-                headers={options.uploadHeader}
-                onUploaded={options.uploadAvatar}
+                uploadUrl={userService.getAvatarUploadUrl()}
+                headers={{ authentication: { token: authService.getToken() } }}
+                onUploaded={uploadAvatar}
               />
             </div>
           </Form.Item>
@@ -250,7 +266,7 @@ function UserAccountFormComponent({
         </Col>
       </Row>
       <Form.Item className="text-center">
-        <Button htmlType="submit" className="primary" disabled={updating} loading={updating}>
+        <Button htmlType="submit" className="primary" loading={updating}>
           Update Profile
         </Button>
       </Form.Item>

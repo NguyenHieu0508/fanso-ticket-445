@@ -8,7 +8,9 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
+import nextCookie from 'next-cookies';
 
+import { NextPageContext } from 'next/types';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -91,8 +93,12 @@ Login.authenticate = false;
 
 Login.layout = 'blank';
 
-Login.getInitialProps = async (ctx) => {
-  await handleLoggedInRedirect(ctx);
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  const { token } = nextCookie(ctx);
+  if (token) {
+    const data = await handleLoggedInRedirect(token);
+    return data;
+  }
   try {
     const meta = await settingService.valueByKeys([
       'homeTitle',
@@ -102,17 +108,22 @@ Login.getInitialProps = async (ctx) => {
     ]);
 
     return {
-      title: meta?.homeTitle,
-      metaKeywords: meta?.homeMetaKeywords,
-      metaDescription: meta?.homeMetaDescription,
-      loginPlaceholderImage: meta?.loginPlaceholderImage
+      props: {
+        title: meta?.homeTitle,
+        metaKeywords: meta?.homeMetaKeywords,
+        metaDescription: meta?.homeMetaDescription,
+        loginPlaceholderImage: meta?.loginPlaceholderImage
+      }
+
     };
   } catch {
     return {
-      title: '',
-      metaKeywords: '',
-      metaDescription: '',
-      loginPlaceholderImage: ''
+      props: {
+        title: '',
+        metaKeywords: '',
+        metaDescription: '',
+        loginPlaceholderImage: ''
+      }
     };
   }
 };

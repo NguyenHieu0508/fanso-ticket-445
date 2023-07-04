@@ -19,6 +19,8 @@ import {
 import useCountdown from 'src/hooks/use-countdown';
 import Router from 'next/router';
 
+import style from './accountTabs.module.scss';
+
 interface IProps {
   currentUser: IPerformer;
   updating: boolean
@@ -86,7 +88,7 @@ function AccountSettingsTabs({
       const error = await e;
       message.success(error?.message || 'An error occurred, please try again later');
     } finally {
-      this.setState({ emailSending: false });
+      setEmailSending(false);
     }
   };
 
@@ -107,9 +109,9 @@ function AccountSettingsTabs({
         options={{
           uploadHeaders,
           avatarUploadUrl: performerService.getAvatarUploadUrl(),
-          onAvatarUploaded: onAvatarUploaded.bind(this),
+          onAvatarUploaded: (d) => onAvatarUploaded(d),
           coverUploadUrl: performerService.getCoverUploadUrl(),
-          onCoverUploaded: onCoverUploaded.bind(this),
+          onCoverUploaded: (d) => onCoverUploaded(d),
           videoUploadUrl: performerService.getVideoUploadUrl()
         }}
       />
@@ -141,7 +143,9 @@ function AccountSettingsTabs({
           </p>
         </div>
       )}
-      <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom" />
+      <div className={style.account_tabs}>
+        <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom" />
+      </div>
     </>
   );
 }

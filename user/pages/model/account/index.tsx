@@ -1,16 +1,13 @@
-import PageTitle from '@components/common/page-title';
-
 import dynamic from 'next/dynamic';
-import style from './account.module.scss';
+import SeoMetaHead from '@components/common/seo-meta-head';
 
-const AccountSettingsTabs = dynamic(() => import('@components/performer/tabs/accountTabs'), {
-  ssr: false
-});
+const AccountSettingsTabs = dynamic(() => import('@components/performer/tabs/accountTabs'));
+
 function AccountSettings() {
   return (
     <>
-      <PageTitle title="Edit Profile" />
-      <div className={`main-container user-account ${style['model-account']}`}>
+      <SeoMetaHead pageTitle="Edit Profile" />
+      <div className="main-container">
         <AccountSettingsTabs />
       </div>
     </>

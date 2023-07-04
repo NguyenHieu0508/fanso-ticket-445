@@ -1,16 +1,14 @@
 import { UserAddOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
-const PerformerSubscriberList = dynamic(() => import('@components/performer/list/performer-subscription-list'), {
-  ssr: false
-});
+const PerformerSubscriberList = dynamic(() => import('@components/performer/list/performer-subscription-list'));
 
 function SubscriberPage() {
   return (
     <>
-      <PageTitle title="My Subscribers" />
+      <SeoMetaHead pageTitle="My Subscribers" />
       <div className="main-container">
         <PageHeading title="My Subscribers" icon={<UserAddOutlined />} />
         <PerformerSubscriberList />

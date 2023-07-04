@@ -7,6 +7,7 @@ import {
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { TableListGallery } from '@components/gallery/table-list';
+import { showError } from '@lib/utils';
 
 function PerformerGalleriesList() {
   const [galleries, setGalleries] = useState([] as any);
@@ -31,7 +32,7 @@ function PerformerGalleriesList() {
         total: resp.data.total
       });
     } catch (error) {
-      message.error('Something went wrong. Please try again!');
+      showError(error);
     } finally {
       setLoading(false);
     }
@@ -39,17 +40,16 @@ function PerformerGalleriesList() {
 
   useEffect(() => {
     search();
-  }, [filters]);
+  }, [filters, sortBy, sort]);
 
   const handleSorterChange = async (pag, filter, sorter) => {
-    await setPagination({
+    setPagination({
       ...pagination,
       current: pag.current
     });
-    await setSortBy(sorter.field || 'createdAt');
+    setSortBy(sorter.field || 'createdAt');
     // eslint-disable-next-line no-nested-ternary
-    await setSort(sorter.order ? (sorter.order === 'ascend' ? 'asc' : 'desc') : '');
-    search();
+    setSort(sorter.order ? (sorter.order === 'ascend' ? 'asc' : 'desc') : '');
   };
 
   const handleDeleteGallery = async (id: string) => {

@@ -23,6 +23,7 @@ import CallTime from '../call-time';
 import Watching from './watching';
 
 const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false });
+
 const ForwardedPublisher = forwardRef((props: {
   uid: string,
   onStatusChange: Function,
@@ -30,11 +31,11 @@ const ForwardedPublisher = forwardRef((props: {
   sessionId: string;
 }, ref) => <Publisher {...props} forwardedRef={ref} />);
 
-enum EVENT_NAME {
-  ROOM_INFORMATIOM_CHANGED = 'public-room-changed',
-  ADMIN_END_SESSION_STREAM = 'admin-end-session-stream',
-  LEAVE_STREAM = 'public-stream/leave'
-}
+const EVENT_NAME = {
+  ROOM_INFORMATIOM_CHANGED: 'public-room-changed',
+  ADMIN_END_SESSION_STREAM: 'admin-end-session-stream',
+  LEAVE_STREAM: 'public-stream/leave'
+};
 
 function GoLiveWrapper() {
   const user = useSelector((state: any) => state.user.current);

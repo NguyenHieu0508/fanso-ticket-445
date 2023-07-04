@@ -1,6 +1,6 @@
 import { PictureOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import FormGallery from '@components/gallery/form-gallery';
 import { getResponseError } from '@lib/utils';
 import { message } from 'antd';
@@ -40,7 +40,7 @@ function GalleryCreatePage(props: IProps) {
 
   return (
     <>
-      <PageTitle title="New Gallery" />
+      <SeoMetaHead pageTitle="New Gallery" />
       <div className="main-container">
         <PageHeading title="New Gallery" icon={<PictureOutlined />} />
         <FormGallery

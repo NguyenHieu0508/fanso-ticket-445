@@ -41,8 +41,8 @@ export class ProductService extends APIRequest {
     return this.get(`/performer-assets/products/${productId}`, headers);
   }
 
-  findById(id: string) {
-    return this.get(`/performer/performer-assets/products/${id}/view`);
+  findById(id: string, headers = {}) {
+    return this.get(`/performer/performer-assets/products/${id}/view`, headers);
   }
 
   delete(id: string) {

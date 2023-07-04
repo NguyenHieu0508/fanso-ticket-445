@@ -1,6 +1,6 @@
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import PayoutRequestForm from '@components/payout-request/form';
 import { message } from 'antd';
 import Router from 'next/router';
@@ -53,7 +53,7 @@ function PayoutRequestCreatePage(props: IProps) {
   const { settings } = props;
   return (
     <>
-      <PageTitle title="New Payout Request" />
+      <SeoMetaHead pageTitle="New Payout Request" />
       <div className="main-container">
         <PageHeading title="New Payout Request" icon={<NotificationOutlined />} />
         <PayoutRequestForm

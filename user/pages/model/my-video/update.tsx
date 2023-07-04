@@ -1,6 +1,6 @@
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormUploadVideo } from '@components/video/form-upload';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
@@ -106,7 +106,7 @@ function VideoUpdate(props: IProps) {
   const { user } = props;
   return (
     <>
-      <PageTitle title="Edit Video" />
+      <SeoMetaHead pageTitle="Edit Video" />
       <div className="main-container">
         <PageHeading title="Edit Video" icon={<VideoCameraOutlined />} />
         {!fetching && video && (

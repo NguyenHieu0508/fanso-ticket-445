@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { Button } from 'antd';
 import style from './tip-btn.module.scss';
 
 const ModalTip = dynamic(() => import('./modal-tip'));
@@ -23,8 +24,7 @@ function TipBtn({
   const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
-      <button
-        type="button"
+      <Button
         aria-hidden
         className={
           classNames(
@@ -40,7 +40,7 @@ function TipBtn({
         <DollarOutlined />
         {' '}
         Send tip
-      </button>
+      </Button>
       <ModalTip
         onClose={() => setOpenModal(false)}
         performer={performer}

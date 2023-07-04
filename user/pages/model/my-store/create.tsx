@@ -1,6 +1,6 @@
 import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormProduct } from '@components/product/form-product';
 import { getResponseError } from '@lib/utils';
 import { productService } from '@services/product.service';
@@ -17,7 +17,6 @@ interface IFiles {
 
 interface IProps {
   user: IPerformer;
-  settings: ISettings;
 }
 
 function CreateProduct(props: IProps) {
@@ -34,15 +33,11 @@ function CreateProduct(props: IProps) {
   };
 
   useEffect(() => {
-    const { user, settings } = props;
+    const { user } = props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }
-    // if (settings.paymentGateway === 'stripe' && !user?.stripeAccount?.payoutsEnabled) {
-    //   message.warning('You have not connected with stripe. So you cannot post any content right now!');
-    //   Router.push('/model/banking');
-    // }
   }, []);
 
   const onUploading = (resp: any) => {
@@ -95,7 +90,7 @@ function CreateProduct(props: IProps) {
 
   return (
     <>
-      <PageTitle title="New product" />
+      <SeoMetaHead pageTitle="New product" />
       <div className="main-container">
         <PageHeading title="New Product" icon={<ShopOutlined />} />
         <FormProduct
@@ -110,10 +105,9 @@ function CreateProduct(props: IProps) {
 }
 
 CreateProduct.authenticate = true;
-
 CreateProduct.onlyPerformer = true;
+
 const mapStates = (state: any) => ({
-  user: state.user.current,
-  settings: state.settings
+  user: state.user.current
 });
 export default connect(mapStates)(CreateProduct);

@@ -42,16 +42,16 @@ export function FeedGridCard({ feed }: IProps) {
           </div>
           <div className={style['card-bottom']}>
             <div className={style.stats}>
-              <a>
+              <span>
                 <HeartOutlined />
                 {' '}
                 {feed.totalLike > 0 ? shortenLargeNumber(feed.totalLike) : 0}
-              </a>
-              <a>
+              </span>
+              <span>
                 <CommentOutlined />
                 {' '}
                 {feed.totalComment > 0 ? shortenLargeNumber(feed.totalComment) : 0}
-              </a>
+              </span>
             </div>
             {feed.files && feed.files.length > 0 && (
               <span className={style['count-media-item']}>

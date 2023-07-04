@@ -1,17 +1,15 @@
-import PageTitle from '@components/common/page-title';
 import { handleLoggedInRedirect } from '@lib/utils';
-import { Skeleton } from 'antd';
 import dynamic from 'next/dynamic';
+import nextCookie from 'next-cookies';
+import { NextPageContext } from 'next/types';
+import SeoMetaHead from '@components/common/seo-meta-head';
 
-const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'), {
-  ssr: false,
-  loading: () => <Skeleton.Node />
-});
+const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'));
 
 function ModelRegister() {
   return (
     <>
-      <PageTitle title="Model sign up" />
+      <SeoMetaHead pageTitle="Model sign up" />
       <ModelRegisterForm />
     </>
   );
@@ -19,9 +17,13 @@ function ModelRegister() {
 
 ModelRegister.layout = 'blank';
 ModelRegister.authenticate = false;
-ModelRegister.getInitialProps = async (ctx) => {
-  await handleLoggedInRedirect(ctx);
-  return {};
+ModelRegister.getInitialProps = async (ctx: NextPageContext) => {
+  const { token } = nextCookie(ctx);
+  if (token) {
+    const data = await handleLoggedInRedirect(token);
+    return data;
+  }
+  return { props: {} };
 };
 
 export default ModelRegister;

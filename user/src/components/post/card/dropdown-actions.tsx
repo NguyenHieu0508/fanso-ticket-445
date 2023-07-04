@@ -14,12 +14,10 @@ import style from './dropdown-actions.module.scss';
 
 type Props = {
   feed: IFeed;
-  onDeleteSuccess?: Function;
 };
 
 function DropdownActions({
-  feed,
-  onDeleteSuccess = () => {}
+  feed
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
 
@@ -44,7 +42,6 @@ function DropdownActions({
   };
 
   const handleDelete = async () => {
-    const { user, removeFeedSuccess: onRemove, feed } = this.props;
     if (user._id !== feed.fromSourceId) {
       return;
     }
@@ -54,7 +51,6 @@ function DropdownActions({
     try {
       await feedService.delete(feed._id);
       message.success('Removed successfully');
-      onDeleteSuccess(feed);
     } catch (e) {
       showError(e);
     }

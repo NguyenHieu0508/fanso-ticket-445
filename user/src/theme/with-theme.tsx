@@ -1,4 +1,4 @@
-import React from 'react';
+import { ReactNode } from 'react';
 import { ConfigProvider } from 'antd';
 import {
   colorPrimary,
@@ -9,7 +9,7 @@ import {
 
 // read token theme is here https://ant.design/docs/react/customize-theme
 
-const withTheme = (node: React.ReactNode) => (
+export const withTheme = (node: ReactNode) => (
   <ConfigProvider
     theme={{
       token: {

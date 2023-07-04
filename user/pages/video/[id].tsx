@@ -1,8 +1,8 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import VideoDetailsWrapper from '@components/video/details/video-details-wrapper';
 import { IVideo } from '@interfaces/video';
-import { redirect404 } from '@lib/utils';
 import { videoService } from '@services/video.service';
+import { NextPageContext } from 'next/types';
 
 type Props = {
   video: IVideo;
@@ -21,15 +21,17 @@ function VideoDetail({
 
 VideoDetail.authenticate = true;
 
-VideoDetail.getInitialProps = async (ctx) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { id } = ctx.query;
-    const res = await videoService.findOne(id);
+    const res = await videoService.findOne(`${id}`);
     return {
-      video: res.data
+      props: {
+        video: res.data
+      }
     };
   } catch {
-    return redirect404(ctx);
+    return { notFound: true };
   }
 };
 

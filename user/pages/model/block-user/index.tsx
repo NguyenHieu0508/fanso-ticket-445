@@ -1,15 +1,14 @@
 import { BlockOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
-const PerformerBlockList = dynamic(() => import('@components/performer/list/performer-block-user-list'), {
-  ssr: false
-});
+const PerformerBlockList = dynamic(() => import('@components/performer/list/performer-block-user-list'));
+
 function BlockPage() {
   return (
     <>
-      <PageTitle title="Blacklist" />
+      <SeoMetaHead pageTitle="Blacklist" />
       <div className="main-container">
         <PageHeading icon={<BlockOutlined />} title="Blacklist" />
         <PerformerBlockList />

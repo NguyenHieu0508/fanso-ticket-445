@@ -30,15 +30,6 @@ function UnlockCover({
   const images = feed.files?.filter((f) => f.type === 'feed-photo') || [];
   const videos = feed.files?.filter((f) => f.type === 'feed-video') || [];
 
-  let canView = (!feed.isSale && feed.isSubscribed)
-    || feed.isBought
-    || feed.type === 'text'
-    || (feed.isSale && !feed.price);
-
-  if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
-    canView = false;
-  }
-
   return (
     <div className={style['lock-content']}>
       <div

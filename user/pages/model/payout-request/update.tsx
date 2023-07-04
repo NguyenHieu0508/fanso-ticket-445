@@ -1,6 +1,5 @@
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
 import PayoutRequestForm from '@components/payout-request/form';
 import { message } from 'antd';
 import Router from 'next/router';
@@ -12,6 +11,8 @@ import {
   PayoutRequestInterface
 } from 'src/interfaces';
 import { payoutRequestService } from 'src/services';
+import SeoMetaHead from '@components/common/seo-meta-head';
+import { NextPageContext } from 'next/types';
 
 interface IProps {
   payout: PayoutRequestInterface;
@@ -80,7 +81,7 @@ function PayoutRequestUpdatePage(props: IProps) {
   const { payout, settings } = props;
   return (
     <>
-      <PageTitle title="Edit Payout Request" />
+      <SeoMetaHead pageTitle="Edit Payout Request" />
       <div className="main-container">
         <PageHeading title="Edit Payout Request" icon={<NotificationOutlined />} />
         <PayoutRequestForm
@@ -99,26 +100,17 @@ PayoutRequestUpdatePage.authenticate = true;
 
 PayoutRequestUpdatePage.onlyPerformer = true;
 
-PayoutRequestUpdatePage.getInitialProps = async (ctx) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
-    const {
-      query: { data, id }
-    } = ctx;
-    if (process.browser && data) {
-      return {
-        payout: JSON.parse(data)
-      };
-    }
-
     const { token } = nextCookie(ctx);
-    const resp = await payoutRequestService.detail(id, {
+    const resp = await payoutRequestService.detail(`${ctx.query.id}`, {
       Authorization: token
     });
     return {
-      payout: resp.data
+      props: { payout: resp.data }
     };
   } catch {
-    return {};
+    return { notFound: true };
   }
 };
 

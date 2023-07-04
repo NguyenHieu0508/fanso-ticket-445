@@ -9,7 +9,7 @@ function Price({
   if (typeof amount === 'string') parseFloat(amount);
   else if (!amount) a = 0;
 
-  return <span>{`$${a.toFixed(2)}`}</span>;
+  return <span>{`$${(a || 0).toFixed(2)}`}</span>;
 }
 
 export default Price;
