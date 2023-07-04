@@ -117,4 +117,4 @@ Login.getInitialProps = async (ctx) => {
   }
 };
 
-export default Login;
+export default connector(Login);
