@@ -1,9 +1,8 @@
-import { redirect404 } from '@lib/utils';
-import { videoService } from '@services/video.service';
-
 import SeoMetaHead from '@components/common/seo-meta-head';
 import VideoDetailsWrapper from '@components/video/details/video-details-wrapper';
 import { IVideo } from '@interfaces/video';
+import { redirect404 } from '@lib/utils';
+import { videoService } from '@services/video.service';
 
 type Props = {
   video: IVideo;

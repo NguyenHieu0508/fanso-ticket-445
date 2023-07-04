@@ -2,22 +2,21 @@ import {
   CalendarOutlined,
   EyeOutlined, HourglassOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-
+import CommentWrapper from '@components/comment/comment-wrapper';
 import PageHeading from '@components/common/page-heading';
+import PerformerAvatar from '@components/performer/performer-avatar';
+import ReactionButtons from '@components/reaction/reaction-buttons';
+import { IPerformer } from '@interfaces/performer';
 import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';
-import { shortenLargeNumber } from '@lib/number';
 import { videoDuration } from '@lib/duration';
+import { shortenLargeNumber } from '@lib/number';
 import { Tabs } from 'antd';
-import { IPerformer } from '@interfaces/performer';
-import VideoDetailPlayer from './video-player';
-import ReactionButtons from '@components/reaction/reaction-buttons';
-import CommentWrapper from '@components/comment/comment-wrapper';
-import RelatedVideos from './related-videos';
 import { useState } from 'react';
 
+import RelatedVideos from './related-videos';
 import style from './video-details-wrapper.module.scss';
-import PerformerAvatar from '@components/performer/performer-avatar';
+import VideoDetailPlayer from './video-player';
 
 const { TabPane } = Tabs;
 
