@@ -44,7 +44,7 @@ export function TipPerformerForm(props: IProps) {
           <span className="username">{`@${performer?.username}` || 'the model'}</span>
         </h2>
         <h3>
-          <span className="price">{price.toFixed(2)}</span>
+          <span className="price">{(price || 0).toFixed(2)}</span>
           {' '}
           USD
         </h3>
@@ -90,7 +90,6 @@ export function TipPerformerForm(props: IProps) {
           SEND TIP
         </Button>
       </div>
-
     </div>
   );
 }
