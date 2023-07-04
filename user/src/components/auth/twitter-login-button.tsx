@@ -1,15 +1,16 @@
 import { TwitterOutlined } from '@ant-design/icons';
+import { showError } from '@lib/utils';
 import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
-import { Button, message } from 'antd';
+import { Button } from 'antd';
 import { useRouter } from 'next/router';
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-
-import style from './twitter-login-button.module.scss';
 import useSettings from 'src/hooks/use-settings';
 
-const TwitterLoginButton = () => {
+import style from './twitter-login-button.module.scss';
+
+function TwitterLoginButton() {
   const { loading, data: settings } = useSettings(['twitterLoginEnabled', 'twitterLoginClientId']);
   const dispatch = useDispatch();
   const router = useRouter();
@@ -24,25 +25,35 @@ const TwitterLoginButton = () => {
         oauth_verifier: router?.query?.oauth_verifier,
         oauthToken: twitterInfo.oauthToken,
         oauthTokenSecret: twitterInfo.oauthTokenSecret,
+        callbackUrl: twitterInfo.callbackUrl,
         role: twitterInfo.role || 'user'
       });
+
       dispatch(loginSocial({ token: auth.data.token }));
+      authService.clearTwitterToken();
     } catch (e) {
-      const error = await e;
-      message.error(error?.message || 'Twitter authentication login fail');
+      showError(e, 'Twitter authentication login fail');
     }
   };
 
   const loginTwitter = async () => {
     try {
-      const resp = await (await authService.loginTwitter()).data;
+      // TODO - check and remove splash at the end?
+      const callbackUrl = window.location.href;
+
+      const resp = await (await authService.loginTwitter({
+        callbackUrl
+      })).data;
       if (resp && resp.url) {
-        authService.setTwitterToken({ oauthToken: resp.oauthToken, oauthTokenSecret: resp.oauthTokenSecret }, 'user');
+        authService.setTwitterToken({
+          oauthToken: resp.oauthToken,
+          oauthTokenSecret: resp.oauthTokenSecret,
+          callbackUrl
+        }, 'user');
         window.location.href = resp.url;
       }
     } catch (e) {
-      const error = await e;
-      message.error(error?.message || 'Twitter authentication login fail');
+      showError(e, 'Twitter authentication login fail');
     }
   };
 
@@ -62,6 +73,6 @@ const TwitterLoginButton = () => {
       LOG IN / SIGN UP WITH TWITTER
     </Button>
   );
-};
+}
 
 export default TwitterLoginButton;

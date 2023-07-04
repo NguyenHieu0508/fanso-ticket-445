@@ -78,7 +78,7 @@ async function updateSettingsStore(store, settings) {
       logo: settings.logoUrl || '',
       siteName: settings.siteName || '',
       favicon: settings.favicon || '',
-      menus: settings.menus || [],
+      menus: settings.menus || []
     })
   );
   store.dispatch(
@@ -123,10 +123,10 @@ function Application({
       <Socket>
         {withTheme(
           <BaseLayout layout={layout} maintenance={false}>
-          <main className={myFont.className}>
-            <Component {...props.pageProps} />
-          </main>
-        </BaseLayout>
+            <main className={myFont.className}>
+              <Component {...props.pageProps} />
+            </main>
+          </BaseLayout>
         )}
       </Socket>
     </Provider>
