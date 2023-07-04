@@ -1,20 +1,20 @@
 import { SendOutlined, SmileOutlined } from '@ant-design/icons';
+import { Emotions } from '@components/common';
 import { ImageMessageUpload } from '@components/messages/uploadPhoto';
 import { TipPerformerForm } from '@components/performer/tip-form';
+import { checkDarkmode } from '@lib/string';
 import { sendMessage, sentFileSuccess } from '@redux/message/actions';
 import { updateBalance } from '@redux/user/actions';
 import { authService, messageService, tokenTransctionService } from '@services/index';
 import {
   message, Modal, Popover
 } from 'antd';
+import classNames from 'classnames';
 import Router from 'next/router';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { IUIConfig } from 'src/interfaces';
 
-import { Emotions } from '@components/common';
-import { checkDarkmode } from '@lib/string';
-import classNames from 'classnames';
 import style from './Compose.module.scss';
 
 interface IProps {
@@ -90,6 +90,10 @@ class Compose extends PureComponent<IProps> {
     if (currentUser.balance < price) {
       message.error('Your wallet balance is not enough');
       Router.push('/wallet');
+      return;
+    }
+    if (price <= 0) {
+      message.error('Choose or Enter the tip Amount from the options above');
       return;
     }
     try {

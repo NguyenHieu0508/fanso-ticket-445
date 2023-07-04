@@ -8,8 +8,8 @@ import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
-import { TipPerformerForm } from './tip-form';
 import style from './modal-tip.module.scss';
+import { TipPerformerForm } from './tip-form';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn
@@ -45,7 +45,10 @@ export function ModalTip({
         message.error('Please login to do this action');
         return;
       }
-
+      if (price <= 0) {
+        message.error('Choose or Enter the tip Amount from the options above');
+        return;
+      }
       setLoading(true);
       const profile = await userService.me();
       if (profile.data.balance < price) {
