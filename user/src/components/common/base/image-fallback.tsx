@@ -10,7 +10,7 @@ interface IProps {
   fallbackSrc?: string;
 }
 
-export function ImageWithFallback({ src, fallbackSrc = '/no-image.jpg', options }: IProps) {
+export function ImageWithFallback({ src, fallbackSrc, options }: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
   const [inView, setInView] = useState(false);
 
@@ -40,3 +40,9 @@ export function ImageWithFallback({ src, fallbackSrc = '/no-image.jpg', options 
     </InView>
   );
 }
+
+ImageWithFallback.defaultProps = {
+  fallbackSrc: '/no-image.jpg'
+};
+
+export default ImageWithFallback;

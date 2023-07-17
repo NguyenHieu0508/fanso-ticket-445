@@ -3,41 +3,11 @@ import { paymentService } from '@services/payment.service';
 import { Select } from 'antd';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { renderCardIcon } from './payment-card';
 
 interface P {
   onSelect: Function;
   defaultValue?: string;
-}
-
-function icon(brand: string) {
-  switch (brand.toLowerCase()) {
-    case 'visa':
-      return <img src="/visa-ico.png" alt="visa" height="25px" />;
-    case 'mastercard':
-      return (
-        <img src="/mastercard-ico.png" alt="mastercard" height="25px" />
-      );
-    case 'discover':
-      return (
-        <img src="/discover-ico.png" alt="discover" height="25px" />
-      );
-    case 'amex':
-      return (
-        <img
-          src="/american-express-ico.png"
-          alt="american-express"
-          height="25px"
-        />
-      );
-    case 'hipercard':
-      return (
-        <img src="/hipercard-ico.png" alt="hipercard" height="25px" />
-      );
-    case 'elo':
-      return <img src="/elo-ico.png" alt="elo" height="25px" />;
-    default:
-      return <span>{brand}</span>;
-  }
 }
 
 export function CardSelector({ onSelect, defaultValue }: P) {
@@ -61,7 +31,7 @@ export function CardSelector({ onSelect, defaultValue }: P) {
       {cards.map((c) => (
         <Select.Option key={c._id} value={c.token}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-            <span>{icon(c.brand)}</span>
+            <span>{renderCardIcon(c.brand)}</span>
             <span>{`**** ${c.last4Digits}`}</span>
           </div>
         </Select.Option>

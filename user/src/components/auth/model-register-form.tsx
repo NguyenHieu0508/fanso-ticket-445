@@ -4,7 +4,7 @@ import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
   Button, Col, DatePicker, Divider, Form, Input, message,
-  Row, Select, Skeleton
+  Row, Select
 } from 'antd';
 import classNames from 'classnames';
 import moment from 'moment';
@@ -17,10 +17,7 @@ import { COUNTRIES } from 'src/constants/countries';
 
 import style from './model-register-form.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
-  ssr: false,
-  loading: () => <Skeleton.Node />
-});
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 const { Option } = Select;
 
@@ -59,9 +56,6 @@ function ModelRegisterForm({
         message.error('ID documents are required!');
         return;
       }
-      // data.idVerificationFile = idFile.current;
-      // data.documentVerificationFile = documentFile.current;
-
       const verificationFiles = [{
         fieldname: 'idVerification',
         file: idFile.current
@@ -69,8 +63,6 @@ function ModelRegisterForm({
         fieldname: 'documentVerification',
         file: documentFile.current
       }];
-      // const payload = pick(data.payload, ['name', 'username', 'password',
-      //   'gender', 'email', 'firstName', 'lastName', 'country', 'dateOfBirth']);
       setLoading(true);
       const resp = await authService.registerPerformer(verificationFiles, data, () => { });
       const { data: respData } = resp as any;
@@ -130,9 +122,7 @@ function ModelRegisterForm({
                       { required: true, message: 'Please input your name!' },
                       {
 
-                        pattern: new RegExp(
-                          /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                        ),
+                        pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                         message: 'First name can not contain number and special character'
                       }
                     ]}
@@ -268,7 +258,7 @@ function ModelRegisterForm({
                     rules={[
                       {
 
-                        pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
+                        pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                         message:
                           'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                       },
@@ -342,25 +332,27 @@ function ModelRegisterForm({
             <p>
               By signing up you agree to our
               {' '}
-              <a href="/page/term-of-service" target="_blank">
+              <Link href="/page/term-of-service" target="_blank">
                 Terms of Service
-              </a>
+              </Link>
               {' '}
               and
               {' '}
-              <a href="/page/privacy-policy" target="_blank">
+              <Link href="/page/privacy-policy" target="_blank">
                 Privacy Policy
-              </a>
+              </Link>
               , and confirm that you are at least 18 years old.
             </p>
             <p>
               Have an account already?
+              &nbsp;
               <Link href="/auth/login">
                 Log in here.
               </Link>
             </p>
             <p>
               Are you a fan?
+              &nbsp;
               <Link href="/auth/fan-register">
                 Sign up here.
               </Link>

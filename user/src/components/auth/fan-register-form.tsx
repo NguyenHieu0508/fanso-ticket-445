@@ -14,11 +14,11 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import useSettings from 'src/hooks/use-settings';
 
+import { ImageWithFallback } from '@components/common/base/image-fallback';
+
 import style from './fan-register-form.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
-  ssr: false
-});
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 function FanRegisterForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
@@ -61,8 +61,16 @@ function FanRegisterForm() {
         <Col xs={24} sm={24} md={6} lg={12}>
           <div
             className="login-content left"
-            style={settings?.loginPlaceholderImage ? { backgroundImage: `url(${settings.loginPlaceholderImage})` } : null}
-          />
+          >
+            <ImageWithFallback
+              options={{
+                width: 500,
+                height: 800
+              }}
+              src={settings.loginPlaceholderImage || '/auth-img.png'}
+              fallbackSrc="/auth-img.png"
+            />
+          </div>
         </Col>
         <Col xs={24} sm={24} md={18} lg={12}>
           <div className="login-content right">
@@ -150,25 +158,27 @@ function FanRegisterForm() {
                   <p>
                     By signing up you agree to our
                     {' '}
-                    <a href="/page/terms-of-service" target="_blank">
+                    <Link href="/page/terms-of-service" target="_blank">
                       Terms of Service
-                    </a>
+                    </Link>
                     {' '}
                     and
                     {' '}
-                    <a href="/page/privacy-policy" target="_blank">
+                    <Link href="/page/privacy-policy" target="_blank">
                       Privacy Policy
-                    </a>
+                    </Link>
                     , and confirm that you are at least 18 years old.
                   </p>
                   <p>
                     Have an account already?
+                    &nbsp;
                     <Link href="/auth/login">
                       Log in here.
                     </Link>
                   </p>
                   <p>
                     Are you a model?
+                    &nbsp;
                     <Link href="/auth/model-register">
                       Sign up here.
                     </Link>

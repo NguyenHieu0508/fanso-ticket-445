@@ -73,6 +73,7 @@
       &:hover,
       &.ant-btn-primary {
         color: var.$colorPrimary;
+        background-color: transparent;
         border-bottom: 2px solid var.$colorPrimary;
       }
     }
