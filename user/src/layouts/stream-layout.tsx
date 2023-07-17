@@ -1,75 +1,61 @@
-import { loadUIValue } from '@redux/ui/actions';
+import { ISettings } from '@interfaces/setting';
+import {
+  Elements
+} from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { FloatButton, Layout } from 'antd';
 import dynamic from 'next/dynamic';
-import Head from 'next/head';
-import { Router } from 'next/router';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUIConfig } from 'src/interfaces/ui-config';
+import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import Script from 'next/script';
 import style from './primary-layout.module.scss';
 
-const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
-const Footer = dynamic(() => import('@components/common/layout/footer'), { ssr: false });
-const Loader = dynamic(() => import('@components/common/base/loader'), { ssr: false });
+const Header = dynamic(() => import('@components/common/header/header'));
+const Footer = dynamic(() => import('@components/common/layout/footer'));
 
 interface DefaultProps {
-  loadUIValue: Function;
   children: any;
-  ui: IUIConfig
 }
 
-class PrimaryLayout extends PureComponent<DefaultProps> {
-  state = {
-    routerChange: false
-  };
+function PrimaryLayout({
+  children
+}: DefaultProps) {
+  const { stripePublishableKey }: ISettings = useSelector((state: any) => state.settings);
+  const stripe = useMemo(() => loadStripe(stripePublishableKey || ''), []);
 
-  componentDidMount() {
-    const { loadUIValue: handleLoadUI } = this.props;
-    typeof window !== 'undefined' && handleLoadUI();
-    typeof window !== 'undefined' && this.handleStateChange();
-  }
-
-  handleStateChange() {
-    Router.events.on('routeChangeStart', async () => this.setState({ routerChange: true }));
-    Router.events.on('routeChangeComplete', async () => this.setState({ routerChange: false }));
-  }
-
-  render() {
-    const {
-      children, ui
-    } = this.props;
-    const { routerChange } = this.state;
-    return (
+  const MainStream = (
+    <>
+      <Script src="/lib/webrtc_adaptor.js" />
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/webrtc-adapter/7.4.0/adapter.min.js" />
+      <Script src="https://vjs.zencdn.net/7.10.2/video.min.js" />
+      <Script src="https://cdn.jsdelivr.net/npm/@videojs/http-streaming@2.6.2/dist/videojs-http-streaming.min.js" />
       <Layout>
-        <Head>
-          <script src="/lib/webrtc_adaptor.js" />
-          <script src="https://cdnjs.cloudflare.com/ajax/libs/webrtc-adapter/7.4.0/adapter.min.js" />
-          <script src="https://vjs.zencdn.net/7.10.2/video.min.js" />
-          <script src="https://cdn.jsdelivr.net/npm/@videojs/http-streaming@2.6.2/dist/videojs-http-streaming.min.js" />
-        </Head>
         <div
-          className={ui?.theme === 'dark' ? 'container dark' : 'container'}
+          className="container"
           id="primaryLayout"
         >
           <Header />
           <Layout.Content
             className="content"
-            style={{ position: 'relative' }}
           >
-            {routerChange && <Loader />}
             {children}
           </Layout.Content>
           <FloatButton.BackTop className={style.backTop} />
           <Footer />
         </div>
       </Layout>
-    );
+    </>
+  );
+
+  if (!stripe) {
+    return MainStream;
   }
+
+  return (
+    <Elements stripe={stripe}>
+      {MainStream}
+    </Elements>
+  );
 }
 
-const mapStateToProps = (state: any) => ({
-  ui: { ...state.ui }
-});
-const mapDispatchToProps = { loadUIValue };
-
-export default connect(mapStateToProps, mapDispatchToProps)(PrimaryLayout);
+export default PrimaryLayout;

@@ -84,7 +84,7 @@ function ModelLiveWrapper({
     _timeout.current = setTimeout(() => {
       router.push(
         {
-          pathname: '/[username]',
+          pathname: '/profile/[id]',
           query: { username: performer.username }
         }
       );
@@ -101,7 +101,7 @@ function ModelLiveWrapper({
     }
 
     router.push({
-      href: '/[username]',
+      href: '/profile/[id]',
       query: {
         username: performer.username
       }

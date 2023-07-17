@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { ConfigProvider } from 'antd';
 import {
   colorPrimary,

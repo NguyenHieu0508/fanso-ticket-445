@@ -13,7 +13,6 @@ function Forgot() {
 }
 
 Forgot.authenticate = false;
-
-Forgot.layout = 'blank';
+Forgot.layout = 'public';
 
 export default Forgot;

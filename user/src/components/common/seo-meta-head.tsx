@@ -42,12 +42,12 @@ function SeoMetaHead({
       <title>{title}</title>
       {metaKeywords && <meta name="keywords" content={metaKeywords as string} />}
       {metaDescription && <meta name="description" content={metaDescription} />}
-      <meta property="og:title" content={mTitle || title} key="title" />
+      {mTitle && <meta property="og:title" content={mTitle} key="title" />}
       {imageUrl && <meta property="og:image" content={imageUrl || ''} />}
-      <meta property="og:keywords" content={metaKeywords as string} />
-      <meta property="og:description" content={metaDescription} />
-      <meta name="twitter:title" content={mTitle || title} />
-      {imageUrl && <meta name="twitter:image" content={imageUrl || ''} />}
+      {metaKeywords && <meta property="og:keywords" content={metaKeywords as string} />}
+      {metaDescription && <meta property="og:description" content={metaDescription} />}
+      {mTitle && <meta name="twitter:title" content={mTitle} />}
+      {imageUrl && <meta name="twitter:image" content={imageUrl} />}
       {metaDescription && <meta name="twitter:description" content={metaDescription} />}
     </Head>
   );

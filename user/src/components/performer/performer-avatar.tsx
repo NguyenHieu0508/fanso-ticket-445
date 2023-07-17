@@ -8,7 +8,7 @@ function PerformerAvatar({
   return (
     <Link
       href={{
-        pathname: '/[username]',
+        pathname: '/profile/[id]',
         query: { username: performer?.username || performer?._id }
       }}
     >

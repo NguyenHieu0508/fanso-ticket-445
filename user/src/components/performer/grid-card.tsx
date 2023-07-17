@@ -73,7 +73,7 @@ function PerformerGridCard({ performer, user }: IProps) {
       </div>
       <Link
         href={{
-          pathname: '/[username]',
+          pathname: '/profile/[id]',
           query: { username: performer?.username || performer?._id }
         }}
         as={`/${performer?.username || performer?._id}`}

@@ -25,7 +25,7 @@ function StartBtn({
 
   const onStop = () => {
     router.push({
-      pathname: '/[username]',
+      pathname: '/profile/[id]',
       query: {
         username: user.username || user._id
       }

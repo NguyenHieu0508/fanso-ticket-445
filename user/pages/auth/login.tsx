@@ -90,8 +90,7 @@ function Login({
 }
 
 Login.authenticate = false;
-
-Login.layout = 'blank';
+Login.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);

@@ -150,7 +150,7 @@ function UserMenuDrawer({
           <div className="profile-menu-item">
             <GoLiveLink />
             <Divider />
-            <Link href={{ pathname: '/[username]', query: { username: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
+            <Link href={{ pathname: '/profile/[id]', query: { username: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
               <div className={router.asPath === `/${currentUser.username || currentUser._id}` ? 'menu-item active' : 'menu-item'}>
                 <HomeIcon />
                 {' '}

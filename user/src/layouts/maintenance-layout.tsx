@@ -1,9 +1,11 @@
-import { FunctionComponent } from 'react';
+import { Layout } from 'antd';
 
-const MaintenaceLayout: FunctionComponent<any> = () => (
-  <main role="main">
-    <img alt="" src="/under-construction.jpg" width="100%" />
-  </main>
-);
+function MaintenaceLayout() {
+  return (
+    <Layout>
+      <img alt="" src="/under-construction.jpg" width="100%" />
+    </Layout>
+  );
+}
 
 export default MaintenaceLayout;

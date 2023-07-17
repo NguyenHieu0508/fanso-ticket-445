@@ -158,7 +158,7 @@ function Register({
   );
 }
 
-Register.layout = 'blank';
+Register.layout = 'public';
 Register.authenticate = false;
 
 export const getInitialProps = async (ctx: NextPageContext) => {

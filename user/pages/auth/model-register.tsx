@@ -15,7 +15,7 @@ function ModelRegister() {
   );
 }
 
-ModelRegister.layout = 'blank';
+ModelRegister.layout = 'public';
 ModelRegister.authenticate = false;
 ModelRegister.getInitialProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);

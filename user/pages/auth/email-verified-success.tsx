@@ -20,5 +20,6 @@ function EmailVerifiedSuccess() {
 
 EmailVerifiedSuccess.authenticate = true;
 EmailVerifiedSuccess.noredirect = true;
+EmailVerifiedSuccess.layout = 'public';
 
 export default EmailVerifiedSuccess;

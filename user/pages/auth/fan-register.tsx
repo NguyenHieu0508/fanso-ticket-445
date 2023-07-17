@@ -16,7 +16,7 @@ function FanRegister() {
 }
 
 FanRegister.authenticate = false;
-FanRegister.layout = 'blank';
+FanRegister.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);

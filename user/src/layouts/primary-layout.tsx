@@ -1,68 +1,49 @@
 import { ISettings } from '@interfaces/setting';
-import { loadUIValue } from '@redux/ui/actions';
 import {
   Elements
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { FloatButton, Layout } from 'antd';
+import { Layout, FloatButton } from 'antd';
 import dynamic from 'next/dynamic';
-import { Router } from 'next/router';
-import { useEffect, useMemo, useState } from 'react';
-import { connect } from 'react-redux';
+import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import style from './primary-layout.module.scss';
 
-const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
-const Footer = dynamic(() => import('@components/common/layout/footer'), { ssr: false });
-const Loader = dynamic(() => import('@components/common/base/loader'), { ssr: false });
+const Header = dynamic(() => import('@components/common/header/header'));
+const Footer = dynamic(() => import('@components/common/layout/footer'));
 
 interface DefaultProps {
-  loadUIValue: Function;
   children: any;
-  settings: ISettings;
 }
 
 function PrimaryLayout({
-  children, loadUIValue: handleLoadUI, settings
+  children
 }: DefaultProps) {
-  const [routerChange, setRouterChange] = useState(false);
+  const { stripePublishableKey }: ISettings = useSelector((state: any) => state.settings);
+  const stripe = useMemo(() => loadStripe(stripePublishableKey || ''), []);
 
-  useEffect(() => {
-    handleLoadUI();
-    Router.events.on('routeChangeStart', () => setRouterChange(true));
-    Router.events.on('routeChangeComplete', async () => setRouterChange(false));
-    return () => {
-      Router.events.off('routeChangeStart', () => setRouterChange(true));
-      Router.events.off('routeChangeComplete', async () => setRouterChange(false));
-    };
-  }, []);
+  const MainStream = (
+    <Layout id="primaryLayout">
+      <Header />
+      <Layout.Content
+        className="content"
+      >
+        {children}
+      </Layout.Content>
+      <FloatButton.BackTop className={style.backTop} />
+      <Footer />
+    </Layout>
+  );
 
-  const stripe = useMemo(() => loadStripe(settings?.stripePublishableKey || ''), []);
+  if (!stripe) {
+    return MainStream;
+  }
 
   return (
     <Elements stripe={stripe}>
-      <Layout>
-        <div
-          className="container"
-          id="primaryLayout"
-        >
-          <Header />
-          <Layout.Content
-            className="content"
-          >
-            {routerChange && <Loader />}
-            {children}
-          </Layout.Content>
-          <FloatButton.BackTop className={style.backTop} />
-          <Footer />
-        </div>
-      </Layout>
+      {MainStream}
     </Elements>
   );
 }
 
-const mapStateToProps = (state: any) => ({
-  settings: { ...state.settings }
-});
-const mapDispatchToProps = { loadUIValue };
-
-export default connect(mapStateToProps, mapDispatchToProps)(PrimaryLayout);
+export default PrimaryLayout;

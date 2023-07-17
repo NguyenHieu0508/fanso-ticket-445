@@ -1,16 +1,16 @@
 import { loadUIValue } from '@redux/ui/actions';
 import { blockService } from '@services/index';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/router';
+import { Router, useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import BlankLayout from './blank-layout';
-import GEOLayout from './geoBlocked-layout';
-import MaintenaceLayout from './maintenance-layout';
-import PrimaryLayout from './primary-layout';
-
+const Loader = dynamic(() => import('@components/common/base/loader'));
 const PublicLayout = dynamic(() => import('./public-layout'));
+const BlankLayout = dynamic(() => import('./blank-layout'));
+const GEOLayout = dynamic(() => import('./geoBlocked-layout'));
+const MaintenaceLayout = dynamic(() => import('./maintenance-layout'));
+const PrimaryLayout = dynamic(() => import('./primary-layout'));
 
 interface DefaultProps {
   children: any;
@@ -29,6 +29,7 @@ const LayoutMap = {
 export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
   const { theme } = useSelector((state: any) => state.ui);
   const [geoBlocked, setGeoBlocked] = useState(false);
+  const [routerChange, setRouterChange] = useState(false);
 
   const router = useRouter();
   const dispatch = useDispatch();
@@ -51,7 +52,13 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
 
   useEffect(() => {
     dispatch(loadUIValue());
-  }, [router.asPath]);
+    Router.events.on('routeChangeStart', () => setRouterChange(true));
+    Router.events.on('routeChangeComplete', () => setRouterChange(false));
+    return () => {
+      Router.events.off('routeChangeStart', () => setRouterChange(true));
+      Router.events.off('routeChangeComplete', () => setRouterChange(false));
+    };
+  }, [router.pathname]);
 
   useEffect(() => {
     process.env.NODE_ENV === 'production' && document.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -64,6 +71,9 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   // eslint-disable-next-line no-nested-ternary
   const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
   return (
-    <Container>{children}</Container>
+    <Container>
+      {children}
+      {routerChange && <Loader />}
+    </Container>
   );
 }

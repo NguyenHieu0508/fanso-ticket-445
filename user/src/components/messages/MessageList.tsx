@@ -170,7 +170,7 @@ class MessageList extends PureComponent<IProps> {
                 <span
                   className={style.recipient}
                   aria-hidden
-                  onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[username]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
+                  onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/profile/[id]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
                 >
                   <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.png'} />
                   {' '}
@@ -185,7 +185,7 @@ class MessageList extends PureComponent<IProps> {
                 {this.renderMessages()}
                 {!fetching && !message.items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
                 {!conversation.isSubscribed && (
-                  <Link href={{ pathname: '/[username]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
+                  <Link href={{ pathname: '/profile/[id]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
                     <div className={style['sub-text']}>Please subscribe to this model to start the conversation!</div>
                   </Link>
                 )}
