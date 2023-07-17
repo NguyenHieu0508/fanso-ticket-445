@@ -3,7 +3,6 @@ import {
   SearchOutlined
 } from '@ant-design/icons';
 import { Banner } from '@components/common';
-import PageTitle from '@components/common/page-title';
 import { HomePerformers } from '@components/performer';
 import ScrollListFeed from '@components/post/scroll-list';
 import { checkDarkmode } from '@lib/string';
@@ -23,9 +22,10 @@ import {
   IBanner, ISettings, IStream, IUser
 } from 'src/interfaces';
 
+import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './home.module.scss';
 
-const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'), { ssr: false });
+const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'));
 
 interface IProps {
   banners: IBanner[];
@@ -78,7 +78,7 @@ function HomePage(props: IProps) {
 
   return (
     <>
-      <PageTitle title="Home" />
+      <SeoMetaHead pageTitle="Home" />
       <div className={classNames(
         style['home-page'],
         { [style.darkmode]: checkDarkmode(theme) }
