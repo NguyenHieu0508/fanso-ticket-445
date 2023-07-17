@@ -10,7 +10,7 @@ import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { APIRequest } from '@services/api-request';
 import {
-  authService, settingService, userService, utilsService
+  authService, settingService, userService
 } from '@services/index';
 import { pick } from 'lodash';
 import { NextPageContext } from 'next';
@@ -19,12 +19,12 @@ import getConfig from 'next/config';
 import localFont from 'next/font/local';
 import Head from 'next/head';
 import nextCookie from 'next-cookies';
-import { GoogleAnalytics } from 'nextjs-google-analytics';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
 import withTheme from 'src/theme/with-theme';
+import Script from 'next/script';
 
 const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
@@ -117,9 +117,20 @@ function Application({
   return (
     <Provider store={store}>
       <Head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       </Head>
-      {ga && <GoogleAnalytics trackPageViews gaMeasurementId={ga} />}
+      {ga && (
+      <Script
+          // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{
+          __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer', ${ga});`
+        }}
+      />
+      )}
       <Socket>
         {withTheme(
           <BaseLayout layout={layout} maintenance={false}>
@@ -129,6 +140,14 @@ function Application({
           </BaseLayout>
         )}
       </Socket>
+      {ga && (
+      <noscript
+          // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{
+          __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
+        }}
+      />
+      )}
     </Provider>
   );
 }

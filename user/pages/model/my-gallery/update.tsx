@@ -1,5 +1,4 @@
 import { PictureOutlined } from '@ant-design/icons';
-import Page from '@components/common/layout/page';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import FormGallery from '@components/gallery/form-gallery';
@@ -11,7 +10,7 @@ import {
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
-import { useCallback, useState } from 'react';
+import { useReducer, useState } from 'react';
 import { IGallery } from 'src/interfaces';
 import { galleryService } from 'src/services';
 
@@ -29,7 +28,7 @@ function GalleryUpdatePage({ gallery }: IProps) {
   const [submitting, setSubmiting] = useState(false);
   const [filesList, setFileList] = useState([]);
 
-  const forceUpdate = useCallback((_) => {}, []);
+  const [, forceUpdate] = useReducer((s) => s + 1, 0);
 
   const onUploading = (file, resp: any) => {
     // eslint-disable-next-line no-param-reassign

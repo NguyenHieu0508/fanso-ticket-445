@@ -2,7 +2,7 @@ import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormProduct } from '@components/product/form-product';
-import { getResponseError } from '@lib/utils';
+import { getResponseError, showError } from '@lib/utils';
 import { productService } from '@services/product.service';
 import { message } from 'antd';
 import Router from 'next/router';
@@ -45,7 +45,6 @@ function ProductUpdate({ product }: IProps) {
 
   const submit = async (data: any) => {
     try {
-      const { id } = props;
       const files = Object.keys(_files).reduce((tmpFiles, key) => {
         if (_files[key]) {
           tmpFiles.push({
@@ -62,7 +61,7 @@ function ProductUpdate({ product }: IProps) {
         ...data
       };
       await productService.update(
-        id,
+        product._id,
         files,
         submitData,
         onUploading
@@ -70,10 +69,7 @@ function ProductUpdate({ product }: IProps) {
       message.success('Changes saved.');
       Router.push('/model/my-store');
     } catch (e) {
-      // TODO - check and show error here
-      message.error(
-        getResponseError(e) || 'Something went wrong, please try again!'
-      );
+      showError(e);
     } finally {
       setSubmitting(false);
     }
