@@ -112,7 +112,7 @@ export class FileService {
     }
     const thumbnails = [];
 
-    if (options.generateThumbnail && multerData.mimetype.includes('image') && options.uploadImmediately) {
+    if (multerData.mimetype.includes('image') && options.uploadImmediately && options.generateThumbnail) {
       const thumbBuffer = await this.imageService.createThumbnail(
         multerData.path,
         options.thumbnailSize || { width: 500, height: 500 }
@@ -143,32 +143,30 @@ export class FileService {
         });
       }
     }
-
     // other file not image
     if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-      const buffer = !multerData.mimetype.includes('image') ? readFileSync(multerData.path) : await this.imageService.replaceWithoutExif(multerData.path);
-      if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-        const upload = await this.s3StorageService.upload(
-          formatFileName(multerData),
-          fileUploadOptions.acl,
-          buffer,
-          multerData.mimetype
-        );
-        if (upload.Key && upload.Location) {
-          absolutePath = upload.Key;
-          path = upload.Location;
-        }
-        metadata = {
-          ...metadata,
-          bucket: upload.Bucket,
-          endpoint: S3Service.getEndpoint()
-        };
-        // remove old file once upload s3 done
-        existsSync(multerData.path) && unlinkSync(multerData.path);
-      } else {
-        server = Storage.DiskStorage;
+      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path) : readFileSync(multerData.path);
+      const upload = await this.s3StorageService.upload(
+        formatFileName(multerData),
+        fileUploadOptions.acl,
+        buffer,
+        multerData.mimetype
+      );
+      if (upload.Key && upload.Location) {
+        absolutePath = upload.Key;
+        path = upload.Location;
       }
+      metadata = {
+        ...metadata,
+        bucket: upload.Bucket,
+        endpoint: S3Service.getEndpoint()
+      };
+      // remove old file once upload s3 done
+      existsSync(multerData.path) && unlinkSync(multerData.path);
+    } else {
+      server = Storage.DiskStorage;
     }
+
     const data = {
       type,
       name: multerData.filename,
@@ -513,6 +511,7 @@ export class FileService {
       return;
     }
     const fileData = event.data.file as FileDto;
+    if (fileData.mimeType.includes('mp3')) return;
     const options = event.data.options || {};
     const publicDir = this.config.get('file.publicDir');
     let audioPath = '';

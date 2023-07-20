@@ -1,5 +1,4 @@
 import LoginForm from '@components/auth/login-form';
-import { ImageWithFallback } from '@components/common/base/image-fallback';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
@@ -11,6 +10,8 @@ import { connect, ConnectedProps } from 'react-redux';
 import nextCookie from 'next-cookies';
 
 import { NextPageContext } from 'next/types';
+import Image from 'next/image';
+import Link from 'next/link';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -51,28 +52,25 @@ function Login({
           <Row>
             <Col xs={24} sm={24} md={12} lg={12}>
               <div className={`${style['content-left']}`}>
-                <ImageWithFallback
-                  options={{
-                    alt: 'welcome-placeholder'
-                  }}
+                <Image
+                  alt="welcome-placeholder"
+                  fill
                   src={loginPlaceholderImage || '/auth-img.png'}
-                  fallbackSrc="/auth-img.png"
                 />
               </div>
             </Col>
             <Col xs={24} sm={24} md={12} lg={12}>
               <div className={`${style['content-right']}`}>
                 <div className={style.logo}>
-                  <a href="/auth/login">
+                  <Link href="/auth/login">
                     {logo ? (
-                      <ImageWithFallback
-                        options={{
-                          alt: 'logo'
-                        }}
+                      <Image
+                        alt="logo"
+                        fill
                         src={logo}
                       />
                     ) : siteName}
-                  </a>
+                  </Link>
                 </div>
                 <p className="text-center">
                   <small>Sign up to make money and interact with your fans!</small>

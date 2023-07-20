@@ -74,6 +74,22 @@
     top: 0;
     right: 0;
   }
+
+  .switch-theme {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    :global {
+      .anticon {
+        font-size: 20px;
+      }
+    }
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+  }
 }
 
 .profile-user {

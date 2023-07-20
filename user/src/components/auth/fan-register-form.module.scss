@@ -58,10 +58,7 @@
 
     &.left {
       img {
-        width: 90%;
-        height: auto;
-        object-fit: cover;
-        object-position: center;
+        object-fit: contain;
       }
       @media (max-width: var.$screenMobile) {
         display: none;

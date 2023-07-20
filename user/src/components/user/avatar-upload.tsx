@@ -1,4 +1,5 @@
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
+import { authService } from '@services/auth.service';
 import { message, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
@@ -26,12 +27,11 @@ function beforeUpload(file) {
 interface IProps {
   image?: string;
   uploadUrl?: string;
-  headers?: any;
   onUploaded?: Function;
 }
 
 export function AvatarUpload({
-  image, uploadUrl, headers, onUploaded
+  image, uploadUrl, onUploaded
 }: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [imageUrl, setImageUrl] = useState<string>('/no-avatar.png');
@@ -47,13 +47,13 @@ export function AvatarUpload({
     }
     if (info.file.status === 'done') {
       // Get this url from response in real world.
-      getBase64(info.file.originFileObj, (imageUrl) => {
-        setImageUrl(imageUrl);
+      getBase64(info.file.originFileObj, (url: string) => {
+        setImageUrl(url);
         setLoading(false);
         onUploaded
           && onUploaded({
             response: info.file.response,
-            base64: imageUrl
+            base64: url
           });
       });
     }
@@ -68,10 +68,10 @@ export function AvatarUpload({
         reader.onload = () => resolve(reader.result);
       });
     }
-    const image = new Image();
-    image.src = src;
+    const img = new Image();
+    img.src = src;
     const imgWindow = window.open(src);
-    imgWindow.document.write(image.outerHTML);
+    imgWindow.document.write(img.outerHTML);
   };
 
   return (
@@ -87,7 +87,7 @@ export function AvatarUpload({
           beforeUpload={beforeUpload}
           onChange={handleChange}
           onPreview={onPreview}
-          headers={headers}
+          headers={{ authorization: authService.getToken() }}
         >
           <img
             src={imageUrl}
@@ -102,3 +102,9 @@ export function AvatarUpload({
     </div>
   );
 }
+
+AvatarUpload.defaultProps = {
+  onUploaded: () => {},
+  uploadUrl: '',
+  image: ''
+};

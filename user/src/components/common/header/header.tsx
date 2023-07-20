@@ -10,8 +10,8 @@ import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import style from './header.module.scss';
 
-const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'), { ssr: false });
-const MiddleMenu = dynamic(() => import('./middle-menu'), { ssr: false });
+const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
+const MiddleMenu = dynamic(() => import('./middle-menu'));
 
 const mapStates = (state: any) => ({
   user: state.user.current

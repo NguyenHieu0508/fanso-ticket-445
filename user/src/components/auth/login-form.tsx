@@ -82,8 +82,7 @@ function LoginForm({
             {' '}
             <Link href="/page/help">Help Center</Link>
             {' '}
-            for any help if you are not able to login with your
-            existing
+            for any help if you are not able to login with your existing
             {' '}
             {siteName || 'Fanso'}
             {' '}

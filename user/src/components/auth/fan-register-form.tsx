@@ -14,8 +14,7 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import useSettings from 'src/hooks/use-settings';
 
-import { ImageWithFallback } from '@components/common/base/image-fallback';
-
+import Image from 'next/image';
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -62,13 +61,10 @@ function FanRegisterForm() {
           <div
             className="login-content left"
           >
-            <ImageWithFallback
-              options={{
-                width: 500,
-                height: 800
-              }}
+            <Image
+              alt="welcome-placeholder"
+              fill
               src={settings.loginPlaceholderImage || '/auth-img.png'}
-              fallbackSrc="/auth-img.png"
             />
           </div>
         </Col>
@@ -113,6 +109,21 @@ function FanRegisterForm() {
                   ]}
                 >
                   <Input className={style['register-input']} placeholder="Last name" />
+                </Form.Item>
+                <Form.Item
+                  name="username"
+                  label="Username"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    { required: true, message: 'Please input your username!' },
+                    {
+                      pattern: /^[a-z0-9]+$/g,
+                      message: 'Username must contain lowercase alphanumerics only'
+                    },
+                    { min: 3, message: 'Username must containt at least 3 characters' }
+                  ]}
+                >
+                  <Input placeholder="jonh123, smith,..." />
                 </Form.Item>
                 <Form.Item
                   name="email"

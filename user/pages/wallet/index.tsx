@@ -105,7 +105,7 @@ function TokenPackages({ user, settings }: IProps) {
               </span>
             </div>
           </div>
-          <Alert type="warning" style={{ width: '100%', margin: '10px 0' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
+          <Alert type="warning" style={{ maxWidth: '100%', width: 550, margin: '10px auto' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
           <Form
             form={form}
             onFinish={addFund}

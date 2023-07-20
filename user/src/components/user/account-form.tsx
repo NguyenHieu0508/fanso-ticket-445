@@ -202,6 +202,7 @@ function UserAccountFormComponent() {
           <Form.Item
             label="New Password"
             name="password"
+            extra="Leave blank to keep current password"
             rules={[
               {
                 pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
@@ -238,7 +239,6 @@ function UserAccountFormComponent() {
               <AvatarUpload
                 image={user.avatar}
                 uploadUrl={userService.getAvatarUploadUrl()}
-                headers={{ authentication: { token: authService.getToken() } }}
                 onUploaded={uploadAvatar}
               />
             </div>

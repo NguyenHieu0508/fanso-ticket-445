@@ -95,7 +95,7 @@ function ModelRegisterForm({
         { [style.darkmode]: checkDarkmode(theme) }
       )}
       >
-        <h2 className={style.title}>Model Sign Up</h2>
+        <h1 className={style.title}>Model Sign Up</h1>
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>
         </p>
