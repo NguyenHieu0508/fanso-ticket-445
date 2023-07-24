@@ -5,48 +5,57 @@
   height: 85vh;
   position: relative;
   margin: 20px 0;
-}
+  .scrollable {
+    position: relative;
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
+  }
 
-.scrollable {
-  position: relative;
-  overflow-y: scroll;
-  -webkit-overflow-scrolling: touch;
-}
-
-.sidebar {
-  width: 30%;
-  border: 1px solid var.$colorLightBlue;
-}
-
-.chat-content {
-  width: 70%;
-  border: 1px solid var.$colorLightBlue;
-  border-left: none;
-}
-
-
-.footer {
-  background: var.$colorWhite;
-}
-
-@media all and (max-width: var.$screenMobile) {
   .sidebar {
-    width: 100%;
+    width: 30%;
+    border: 1px solid var.$colorLightBlue;
   }
-  .sidebar.active {
-    display: none;
-  }
+
   .chat-content {
-    display: none;
+    width: 70%;
+    border: 1px solid var.$colorLightBlue;
+    border-left: none;
   }
-  .chat-content.active {
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    z-index: 9999;
-    background-color: var.$colorWhite;
+
+
+  .footer {
+    background: var.$colorWhite;
+  }
+
+  @media all and (max-width: var.$screenMobile) {
+    .sidebar {
+      width: 100%;
+    }
+    .sidebar.active {
+      display: none;
+    }
+    .chat-content {
+      display: none;
+    }
+    .chat-content.active {
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      background-color: var.$colorWhite;
+    }
+  }
+  &.darkmode {
+    .sidebar {
+      width: 30%;
+      border-color: var.$darkModeColorBorder;
+    }
+    .chat-content {
+      border-color: var.$darkModeColorBorder;
+    }
   }
 }
+

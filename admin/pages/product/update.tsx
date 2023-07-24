@@ -34,9 +34,9 @@ class ProductUpdate extends PureComponent<IProps> {
     image: File;
     digitalFile: File;
   } = {
-    image: null,
-    digitalFile: null
-  };
+      image: null,
+      digitalFile: null
+    };
 
   async componentDidMount() {
     const { id } = this.props;

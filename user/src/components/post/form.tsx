@@ -3,9 +3,8 @@ import {
   BarChartOutlined, DeleteOutlined,
   PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
-import { VideoPlayer } from '@components/common';
+import { VideoPlayer, Emotions } from '@components/common';
 import UploadList from '@components/file/list-media';
-import { Emotions } from '@components/common';
 import { formatDate } from '@lib/date';
 import { feedService } from '@services/index';
 import {
@@ -18,6 +17,7 @@ import getConfig from 'next/config';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
+import style from './form.module.scss';
 
 import AddPollDurationForm from './add-poll-duration';
 

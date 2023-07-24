@@ -13,7 +13,7 @@ interface IProps {
   onFileReaded?: Function;
 }
 
-export const ImageUploadModel = ({ onFileReaded }: IProps) => {
+export function ImageUploadModel({ onFileReaded }: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [imageUrl, setImageUrl] = useState<string>('/no-avatar.png');
 
@@ -33,7 +33,7 @@ export const ImageUploadModel = ({ onFileReaded }: IProps) => {
     });
     onFileReaded && onFileReaded(file);
     return true;
-  }
+  };
 
   const uploadButton = (
     <div>

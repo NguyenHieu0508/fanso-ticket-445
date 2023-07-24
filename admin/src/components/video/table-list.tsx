@@ -7,7 +7,7 @@ import { ThumbnailVideo } from '@components/video/thumbnail-video';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -116,11 +116,9 @@ export class TableListVideo extends PureComponent<IProps> {
                     }}
                     as={`/video/update?id=${id}`}
                   >
-                    <a>
                       <EditOutlined />
                       {' '}
                       Update
-                    </a>
                   </Link>
                 )
               },

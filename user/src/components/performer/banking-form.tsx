@@ -1,8 +1,10 @@
 import {
   Button, Col, Form, Input, Row, Select
 } from 'antd';
-import { createRef, useEffect, useRef, useState } from 'react';
-import useCountries from 'src/hooks/use-countries';
+import {
+  createRef, useEffect, useRef, useState
+} from 'react';
+import { COUNTRIES } from 'src/constants/countries';
 import { IPerformer } from 'src/interfaces';
 import { utilsService } from 'src/services';
 
@@ -35,7 +37,6 @@ export function PerformerBankingForm({
   user,
   updating
 }: IProps) {
-  const countries = useCountries();
   const formRef = useRef<any>();
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -60,7 +61,7 @@ export function PerformerBankingForm({
     } else {
       formRef.current.setFieldsValue({ city: '' });
     }
-  }
+  };
 
   useEffect(() => {
     if (user?.bankingInformation?.country) {
@@ -69,7 +70,7 @@ export function PerformerBankingForm({
         handleGetCities(user?.bankingInformation?.state, user?.bankingInformation?.country);
       }
     }
-  }, [])
+  }, []);
 
   if (!formRef.current) formRef.current = createRef();
 
@@ -140,7 +141,7 @@ export function PerformerBankingForm({
               optionFilterProp="label"
               onChange={(val: string) => handleGetStates(val)}
             >
-              {countries.map((c) => (
+              {COUNTRIES.map((c) => (
                 <Option key={c.code} value={c.code} label={c.name}>
                   <img alt="flag" src={c?.flag} width="20px" />
                   {' '}

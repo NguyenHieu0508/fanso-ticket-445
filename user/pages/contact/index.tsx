@@ -1,4 +1,4 @@
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
 const ContactForm = dynamic(() => import('@components/contact/contact-form'));
@@ -6,7 +6,7 @@ const ContactForm = dynamic(() => import('@components/contact/contact-form'));
 function ContactPage() {
   return (
     <div className="main-container">
-      <PageTitle title="Contact Us" />
+      <SeoMetaHead pageTitle="Contact Us" />
       <ContactForm />
     </div>
   );

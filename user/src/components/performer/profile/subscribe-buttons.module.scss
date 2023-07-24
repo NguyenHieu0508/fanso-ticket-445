@@ -23,4 +23,8 @@
     outline: none;
     cursor: pointer;
   }
+
+  &.darkmode {
+    border-color: var.$darkModeColorBorder;
+  }
 }

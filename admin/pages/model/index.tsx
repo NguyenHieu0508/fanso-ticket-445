@@ -8,12 +8,10 @@ import {
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/performer/search-filter';
-import { TableTokenChangeLogs } from '@components/user/change-token-change-log';
 import { formatDate } from '@lib/date';
 import { performerService } from '@services/performer.service';
 import {
   Avatar,
-  Modal,
   Table,
   Tag,
   message
@@ -205,11 +203,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/model/update?id=${id}`}
                   >
-                    <a>
                       <EditOutlined />
                       {' '}
                       Update
-                    </a>
                   </Link>
                 )
               },
@@ -235,11 +231,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/feed?performerId=${id}`}
                   >
-                    <a>
                       <FireOutlined />
                       {' '}
                       My Posts
-                    </a>
                   </Link>
                 )
               },
@@ -254,11 +248,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/video?performerId=${id}`}
                   >
-                    <a>
                       <VideoCameraOutlined />
                       {' '}
                       My Videos
-                    </a>
                   </Link>
                 )
               },
@@ -273,11 +265,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/gallery?performerId=${id}`}
                   >
-                    <a>
                       <PictureOutlined />
                       {' '}
                       My Galleries
-                    </a>
                   </Link>
                 )
               },
@@ -292,11 +282,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/photos?performerId=${id}`}
                   >
-                    <a>
                       <PictureOutlined />
                       {' '}
                       My Photos
-                    </a>
                   </Link>
                 )
               },
@@ -311,25 +299,12 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/product?performerId=${id}`}
                   >
-                    <a>
                       <SkinOutlined />
                       {' '}
                       My Products
-                    </a>
                   </Link>
                 )
               }
-              // {
-              //   key: 'change-token-logs',
-              //   name: 'Token balance change logs',
-              //   children: (
-              //     <a aria-hidden onClick={() => openChangeTokenLog(record)}>
-              //       <HistoryOutlined />
-              //       {' '}
-              //       Token Change Logs
-              //     </a>
-              //   )
-              // }
             ]}
           />
         );
@@ -361,15 +336,6 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
             onChange={handleTableChange}
           />
         </div>
-        <Modal
-          title={`Token balance change logs of ${selectedUser?.name || selectedUser?.username || 'N/A'}`}
-          destroyOnClose
-          onCancel={() => setOpenChangeTokenLogModal(false)}
-          visible={openChangeTokenLogModal}
-          footer={null}
-        >
-          <TableTokenChangeLogs sourceId={selectedUser?._id} source="performer" />
-        </Modal>
       </Page>
     </>
   );

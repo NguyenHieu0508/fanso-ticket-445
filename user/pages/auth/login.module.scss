@@ -1,5 +1,4 @@
-@use '../../style/variables.module.scss' as var;
-
+@use "../../style/variables.module.scss" as var;
 
 .login-box {
   min-height: 100vh;
@@ -11,7 +10,7 @@
     img {
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: contain;
     }
 
     @media (max-width: var.$screenMobile) {
@@ -68,11 +67,5 @@
     .ant-checkbox:hover .ant-checkbox-inner {
       border: 1.5px solid var.$colorWhite;
     }
-  }
-  :global .text-center{
-    font-weight: bold;
-  }
-  :global .login-logo{
-    text-align: center;
   }
 }

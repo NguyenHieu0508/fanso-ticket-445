@@ -11,9 +11,11 @@ import {
 } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
-import { connect, ConnectedProps } from 'react-redux';
+import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { MessageIcon, ShareIcon } from 'src/icons';
 
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import ModalTip from '../modal-tip';
 import style from './user-actions-group.module.scss';
 
@@ -36,14 +38,15 @@ function UserActionsGroup({
   performer,
   user,
   loggedIn,
-  onFinish = () => {},
-  onError = () => {}
+  onFinish = () => { },
+  onError = () => { }
 }: Props) {
   const [openTipModal, setOpenTipModal] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [followed, setFollowed] = useState(performer.isFollowed);
   const [bookmarked, setBookmarked] = useState(performer.isBookMarked);
   const router = useRouter();
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const handleFollow = async () => {
     try {
@@ -121,7 +124,11 @@ function UserActionsGroup({
   };
 
   return (
-    <div className={style['actions-grp']}>
+    <div className={classNames(
+      style['actions-grp'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <Tooltip title={followed ? 'Following' : 'Follow'}>
         <Button
           disabled={!user._id || user.isPerformer}

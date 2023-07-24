@@ -3,6 +3,7 @@ import {
   FileDoneOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
 import { VideoPlayer } from '@components/common';
+import { checkDarkmode } from '@lib/string';
 import { performerService, videoService } from '@services/index';
 import {
   Avatar,
@@ -20,11 +21,15 @@ import {
   Switch,
   Upload
 } from 'antd';
+import classNames from 'classnames';
+import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { debounce } from 'lodash';
 import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces/index';
 
 import style from './form-upload.module.scss';
@@ -58,13 +63,15 @@ export function FormUploadVideo(props: IProps) {
   const [selectedTeaser, setSelectedTeaser] = useState(null);
   const [isSale, setIsSale] = useState(false);
   const [isSchedule, setIsSchedule] = useState(false);
-  const [scheduledAt, setScheduledAt] = useState(moment());
+  const [scheduledAt, setScheduledAt] = useState(dayjs());
   const [performers, setPerformers] = useState([]);
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
   const [previewType, setPreviewType] = useState('');
   const [removedTeaser, setRemovedTeaser] = useState(false);
   const [removedThumbnail, setRemovedThumbnail] = useState(false);
+
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const getPerformers = debounce(async (q, performerIds) => {
     try {
@@ -91,7 +98,7 @@ export function FormUploadVideo(props: IProps) {
       setPreviewTeaser(video?.teaser);
       setIsSale(video.isSale);
       setIsSchedule(video.isSchedule);
-      setScheduledAt(video.scheduledAt ? moment(video.scheduledAt) : moment());
+      setScheduledAt(video.scheduledAt ? dayjs(video.scheduledAt) : dayjs());
     }
     getPerformers('', video?.participantIds || [user._id]);
   }, []);
@@ -307,7 +314,7 @@ export function FormUploadVideo(props: IProps) {
                 style={{ width: '100%' }}
                 disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
                 defaultValue={scheduledAt}
-                onChange={(val) => setScheduledAt(val)}
+                onChange={(val) => setScheduledAt(dayjs(val))}
               />
             </Form.Item>
           )}
@@ -320,7 +327,10 @@ export function FormUploadVideo(props: IProps) {
         <Col xs={24} md={8}>
           <Form.Item
             label="Video"
-            className={style['upload-bl']}
+            className={classNames(
+              style['upload-bl'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
             help={
               (previewVideo && (
                 <a
@@ -355,7 +365,10 @@ export function FormUploadVideo(props: IProps) {
         <Col xs={24} md={8}>
           <Form.Item
             label="Teaser"
-            className={style['upload-bl']}
+            className={classNames(
+              style['upload-bl'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
             help={
               (previewTeaser && !removedTeaser && (
                 <a
@@ -390,7 +403,10 @@ export function FormUploadVideo(props: IProps) {
         </Col>
         <Col xs={24} md={8}>
           <Form.Item
-            className={style['upload-bl']}
+            className={classNames(
+              style['upload-bl'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
             label="Thumbnail"
             help={
               (previewThumbnail && !removedThumbnail && (

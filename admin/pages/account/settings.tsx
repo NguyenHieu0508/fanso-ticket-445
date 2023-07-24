@@ -15,30 +15,16 @@ import { utilsService } from '@services/utils.service';
 interface IProps {
   currentUser: IUser;
   updateUser: Function;
-  updating?: boolean;
+  updating: boolean;
   updateCurrentUserAvatar: Function;
   countries: ICountry[];
-  updateSuccess?: boolean;
+  updateSuccess: boolean;
 }
-// eslint-disable-next-line react/require-default-props
 function AccountSettings(props: IProps) {
   const {
-    // eslint-disable-next-line no-shadow
     currentUser, updateUser, updating, updateCurrentUserAvatar, countries, updateSuccess
   } = props;
   const [pwUpdating, setPwUpdating] = useState(false);
-
-  const getInitialProps = async (ctx) => {
-    const resp = await utilsService.countriesList();
-    return {
-      countries: resp.data,
-      ...ctx.query
-    };
-  };
-
-  useEffect(() => {
-    getInitialProps;
-  }, []);
 
   useEffect(() => {
     if (updateSuccess) {
@@ -46,42 +32,28 @@ function AccountSettings(props: IProps) {
     }
   }, [updateSuccess]);
 
-  const onAvatarUploaded = useCallback(
-    (data) => {
-      message.success('Avatar has been updated!');
-      updateCurrentUserAvatar(data.base64);
-    },
-    [updateCurrentUserAvatar]
-  );
+  const onAvatarUploaded = (data) => {
+    message.success('Avatar has been updated!');
+    updateCurrentUserAvatar(data.base64);
+  };
 
-  const submit = useCallback(
-    (data) => {
-      updateUser(data);
-    },
-    [updateUser]
-  );
+  const submit = (data) => {
+    updateUser(data);
+  };
 
-  const updatePassword = useCallback(
-    async (data) => {
-      try {
-        setPwUpdating(true);
-        await authService.updatePassword(data.password);
-        message.success('Password has been updated!');
-      } catch (e) {
-        message.error('An error occurred, please try again!');
-      } finally {
-        setPwUpdating(false);
-      }
-    },
-    [setPwUpdating]
-  );
+  const updatePassword = async (data) => {
+    try {
+      setPwUpdating(true);
+      await authService.updatePassword(data.password);
+      message.success('Password has been updated!');
+    } catch (e) {
+      message.error('An error occurred, please try again!');
+    } finally {
+      setPwUpdating(false);
+    }
+  };
 
-  const uploadHeaders = useMemo(
-    () => ({
-      authorization: authService.getToken()
-    }),
-    []
-  );
+  const uploadHeaders = { authorization: authService.getToken() };
 
   return (
     <>
@@ -115,6 +87,14 @@ function AccountSettings(props: IProps) {
     </>
   );
 }
+
+AccountSettings.getInitialProps = async (ctx) => {
+  const resp = await utilsService.countriesList();
+  return {
+    countries: resp.data,
+    ...ctx.query
+  };
+};
 
 const mapStates = (state: any) => ({
   currentUser: state.user.current,

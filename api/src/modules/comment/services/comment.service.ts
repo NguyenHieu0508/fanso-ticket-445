@@ -1,7 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, PageableData
 } from 'src/kernel';
@@ -87,7 +86,7 @@ export class CommentService {
     if (!comment) {
       throw new EntityNotFoundException();
     }
-    if (comment.createdBy.toString() !== user._id.toString()) {
+    if (!user.isPerformer && (comment.createdBy.toString() !== user._id.toString())) {
       throw new ForbiddenException();
     }
     await this.commentModel.deleteOne({ _id: id });

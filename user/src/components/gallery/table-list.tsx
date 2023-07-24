@@ -110,7 +110,7 @@ export function TableListGallery(props: IProps) {
                 query: { id: record._id }
               }}
             >
-                <EditOutlined />
+              <EditOutlined />
             </Link>
           </Button>
           <Button

@@ -4,13 +4,13 @@ import {
   Form, Input, message, Row, Select
 } from 'antd';
 import { useRef, useState } from 'react';
+import { COUNTRIES } from 'src/constants/countries';
 
 const citystatejson = require('countrycitystatejson');
 
 interface IProps {
   submitting: boolean;
   onFinish: Function;
-  countries: ICountry[];
   onCancel: Function;
 }
 
@@ -20,7 +20,7 @@ const layout = {
 };
 
 export function ShippingAddressForm({
-  submitting, onFinish, countries, onCancel
+  submitting, onFinish, onCancel
 }: IProps) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -76,7 +76,7 @@ export function ShippingAddressForm({
               optionFilterProp="label"
               onChange={(code: string) => handleGetStates(code)}
             >
-              {countries.map((c) => (
+              {COUNTRIES.map((c) => (
                 <Select.Option value={c.code} label={c.name} key={c.code}>
                   <img alt="country_flag" src={c.flag} width="25px" />
                   {' '}

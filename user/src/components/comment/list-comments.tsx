@@ -1,11 +1,16 @@
-import { Spin, message } from 'antd';
-import { IComment, IUser } from 'src/interfaces/index';
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
+import { commentService } from '@services/comment.service';
+import { message, Spin } from 'antd';
+import classNames from 'classnames';
+import {
+  forwardRef, useEffect, useImperativeHandle, useRef, useState
+} from 'react';
+import { useSelector } from 'react-redux';
+import { IComment } from 'src/interfaces/index';
 
 import CommentItem from './comment-item';
 import style from './list-comments.module.scss';
-import { commentService } from '@services/comment.service';
-import { showError } from '@lib/utils';
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 type Props = {
   objectType: string;
@@ -28,6 +33,7 @@ export const ListComments = forwardRef(({
     total: 0
   });
   const offsetRef = useRef(offset);
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const loadComments = async (query = {}) => {
     try {
@@ -35,7 +41,7 @@ export const ListComments = forwardRef(({
       const resp = await commentService.search({
         objectId,
         objectType,
-        limit: limit,
+        limit,
         offset: offsetRef.current,
         ...query
       });
@@ -99,7 +105,11 @@ export const ListComments = forwardRef(({
   }, [objectId]);
 
   return (
-    <div className={style['cmt-list']}>
+    <div className={classNames(
+      style['cmt-list'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       {data.data.map(
         (comment: IComment) => (
           <CommentItem

@@ -8,7 +8,7 @@ import { message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 import {
-  IPerformer, IUtils
+  IPerformer
 } from 'src/interfaces';
 import {
   updateCurrentUserAvatar,
@@ -19,17 +19,16 @@ import {
 import useCountdown from 'src/hooks/use-countdown';
 import Router from 'next/router';
 
+import style from './accountTabs.module.scss';
 
 interface IProps {
   currentUser: IPerformer;
-  updating: boolean;
-  utils: IUtils;
+  updating: boolean
 }
 
 const mapStatesToProps = (state: any) => ({
   currentUser: state.user.current,
-  updating: state.user.updating,
-  utils: { ...state.utils }
+  updating: state.user.updating
 });
 
 const mapDispatchToProps = {
@@ -42,14 +41,12 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
-
 function AccountSettingsTabs({
   handleUpdatePerformer,
   handleUpdateAvt,
   handleUpdateCover,
   currentUser,
-  updating,
-  utils
+  updating
 }: IProps & PropsFromRedux) {
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
@@ -59,25 +56,24 @@ function AccountSettingsTabs({
   useEffect(() => {
     const { msg } = Router.query;
     if (msg) message.info(msg);
-  }, [])
-
+  }, []);
 
   const onAvatarUploaded = (data: any) => {
     message.success('Changes saved');
-    handleUpdateAvt(data.response.data.url)
-  }
+    handleUpdateAvt(data.response.data.url);
+  };
 
   const onCoverUploaded = (data: any) => {
     message.success('Changes saved');
     handleUpdateCover(data.response.data.url);
-  }
+  };
 
   const submit = (data: any) => {
     handleUpdatePerformer({
       ...currentUser,
       ...data
     });
-  }
+  };
 
   const verifyEmail = async () => {
     try {
@@ -85,16 +81,16 @@ function AccountSettingsTabs({
       const resp = await authService.verifyEmail({
         sourceType: 'performer',
         source: currentUser
-      })
+      });
       setCountdown(numCountdown);
       resp.data && resp.data.message && message.success(resp.data.message);
     } catch (e) {
       const error = await e;
       message.success(error?.message || 'An error occurred, please try again later');
     } finally {
-      this.setState({ emailSending: false });
+      setEmailSending(false);
     }
-  }
+  };
 
   const uploadHeaders = {
     authorization: authService.getToken()
@@ -113,9 +109,9 @@ function AccountSettingsTabs({
         options={{
           uploadHeaders,
           avatarUploadUrl: performerService.getAvatarUploadUrl(),
-          onAvatarUploaded: onAvatarUploaded.bind(this),
+          onAvatarUploaded: (d) => onAvatarUploaded(d),
           coverUploadUrl: performerService.getCoverUploadUrl(),
-          onCoverUploaded: onCoverUploaded.bind(this),
+          onCoverUploaded: (d) => onCoverUploaded(d),
           videoUploadUrl: performerService.getVideoUploadUrl()
         }}
       />
@@ -136,7 +132,7 @@ function AccountSettingsTabs({
         user={currentUser}
       />
     }
-  ]
+  ];
   return (
     <>
       {!currentUser.verifiedDocument && (
@@ -147,7 +143,9 @@ function AccountSettingsTabs({
           </p>
         </div>
       )}
-      <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom" />
+      <div className={style.account_tabs}>
+        <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom" />
+      </div>
     </>
   );
 }

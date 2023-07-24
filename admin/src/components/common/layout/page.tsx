@@ -6,6 +6,7 @@ interface IProps {
   loading?: boolean;
   className?: string;
   inner?: boolean;
+  children: any;
 }
 
 export default function Page(props: IProps) {

@@ -6,6 +6,9 @@ import {
 } from 'antd';
 import { PureComponent } from 'react';
 
+import { connect } from 'react-redux';
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
 import style from './list-media.module.scss';
 
 interface IProps {
@@ -14,8 +17,9 @@ interface IProps {
   onAddMore: Function;
   uploading: boolean;
   type?: string;
+  theme?: string;
 }
-export default class UploadList extends PureComponent<IProps> {
+class UploadList extends PureComponent<IProps> {
   state = {
     isShowPreview: false,
     previewUrl: ''
@@ -28,11 +32,15 @@ export default class UploadList extends PureComponent<IProps> {
 
   render() {
     const {
-      files, remove: handleRemove, uploading, type
+      files, remove: handleRemove, uploading, type, theme
     } = this.props;
     const { isShowPreview, previewUrl } = this.state;
     return (
-      <div className={style['f-upload-list']}>
+      <div className={classNames(
+        style['f-upload-list'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      >
         {files && files.map((file) => (
           <div className={style['f-upload-item']} key={file._id || file.uid}>
             <div className={style['f-upload-thumb']}>
@@ -111,3 +119,9 @@ export default class UploadList extends PureComponent<IProps> {
     );
   }
 }
+
+const mapStates = (state: any) => ({
+  theme: state.ui.theme
+});
+
+export default connect(mapStates)(UploadList);

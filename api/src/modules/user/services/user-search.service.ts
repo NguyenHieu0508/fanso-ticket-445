@@ -12,10 +12,10 @@ import { ROLE_ADMIN, STATUS_ACTIVE } from '../constants';
 export class UserSearchService {
   constructor(
     @Inject(forwardRef(() => PerformerBlockService))
-    private readonly performerBlockService:PerformerBlockService,
+    private readonly performerBlockService: PerformerBlockService,
     @Inject(USER_MODEL_PROVIDER)
     private readonly userModel: Model<UserModel>
-  ) {}
+  ) { }
 
   // TODO - should create new search service?
   public async search(
@@ -80,14 +80,25 @@ export class UserSearchService {
         req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
         'i'
       );
-      query.$or = [
-        {
-          name: { $regex: regexp }
-        },
-        {
-          username: { $regex: regexp }
-        }
-      ];
+      if (req.exactMatch) {
+        query.$or = [
+          {
+            name: req.q
+          },
+          {
+            username: req.q
+          }
+        ];
+      } else {
+        query.$or = [
+          {
+            name: { $regex: regexp }
+          },
+          {
+            username: { $regex: regexp }
+          }
+        ];
+      }
     }
     let sort = {};
     if (req.sort && req.sortBy) {

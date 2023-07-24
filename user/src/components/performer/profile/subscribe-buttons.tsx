@@ -1,7 +1,9 @@
 import { IPerformer } from '@interfaces/performer';
 import { useState } from 'react';
-import { connect, ConnectedProps } from 'react-redux';
+import { connect, ConnectedProps, useSelector } from 'react-redux';
 
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import ConfirmSubscription from '../confirm-subscription';
 import style from './subscribe-buttons.module.scss';
 
@@ -24,6 +26,7 @@ function SubscribeButtons({
   loggedIn
 }: Props) {
   const [type, setType] = useState(null);
+  const theme = useSelector((state: any) => state.ui.theme);
 
   const handleSubscribe = (subscriptionType: string) => {
     setType(subscriptionType);
@@ -32,7 +35,11 @@ function SubscribeButtons({
   return (
     <>
       {!performer.isSubscribed && !user.isPerformer && (
-        <div className={style['subscription-bl']}>
+        <div className={classNames(
+          style['subscription-bl'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <h5>Monthly Subscription</h5>
           <button
             type="button"
@@ -48,7 +55,11 @@ function SubscribeButtons({
         </div>
       )}
       {!performer.isSubscribed && !user.isPerformer && (
-        <div className={style['subscription-bl']}>
+        <div className={classNames(
+          style['subscription-bl'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <h5>Yearly Subscription</h5>
           <button
             type="button"
@@ -64,7 +75,11 @@ function SubscribeButtons({
         </div>
       )}
       {performer.isFreeSubscription && !performer.isSubscribed && !user.isPerformer && (
-        <div className={style['subscription-bl']}>
+        <div className={classNames(
+          style['subscription-bl'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <h5>Free Subscription</h5>
           <button
             type="button"

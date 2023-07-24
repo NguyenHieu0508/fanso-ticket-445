@@ -25,9 +25,9 @@ class CreateProduct extends PureComponent {
     image: File;
     digitalFile: File;
   } = {
-    image: null,
-    digitalFile: null
-  };
+      image: null,
+      digitalFile: null
+    };
 
   onUploading(resp: any) {
     this.setState({ uploadPercentage: resp.percentage });

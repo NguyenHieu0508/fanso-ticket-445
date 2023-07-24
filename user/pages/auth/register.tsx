@@ -1,19 +1,24 @@
-import PageTitle from '@components/common/page-title';
+import { ImageWithFallback } from '@components/common';
+import { checkDarkmode } from '@lib/string';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
 import { Button, Col, Row } from 'antd';
+import classNames from 'classnames';
 import Link from 'next/link';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
+import nextCookie from 'next-cookies';
 
-import { ImageWithFallback } from '@components/common';
+import { NextPageContext } from 'next/types';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
-  siteName: state.ui.siteName
+  siteName: state.ui.siteName,
+  theme: state.ui.theme
 });
 
 const mapDispatch = { loginSuccess, updateCurrentUser };
@@ -31,7 +36,8 @@ type IProps = {
 function Register({
   loginPlaceholderImage,
   modelBenefit,
-  userBenefit
+  userBenefit,
+  theme
 }: IProps) {
   const [loginAs, setLoginAs] = useState('user');
 
@@ -41,9 +47,13 @@ function Register({
 
   return (
     <>
-      <PageTitle title="Register" />
+      <SeoMetaHead pageTitle="Register" />
       <div className="main-container">
-        <div className={style['welcome-box']}>
+        <div className={classNames(
+          style['welcome-box'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <Row>
             <Col
               xs={24}
@@ -89,9 +99,9 @@ function Register({
                     Benefits
                   </h3>
                   {loginAs === 'performer' ? (
-                    <div>
-                      {modelBenefit
-                        ? <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
+                    <>
+                      {/* eslint-disable-next-line react/no-danger */}
+                      {modelBenefit ? <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
                         : (
                           <ul>
                             <li>Lightning fast uploading</li>
@@ -110,9 +120,10 @@ function Register({
                       <Link href="/auth/model-register">
                         <Button type="primary">MODEL SIGN UP</Button>
                       </Link>
-                    </div>
+                    </>
                   ) : (
-                    <div>
+                    <>
+                      {/* eslint-disable-next-line react/no-danger */}
                       {userBenefit ? <div dangerouslySetInnerHTML={{ __html: userBenefit }} /> : (
                         <ul>
                           <li>View exclusive content</li>
@@ -128,7 +139,7 @@ function Register({
                       <Link href="/auth/fan-register">
                         <Button type="primary">FAN SIGN UP</Button>
                       </Link>
-                    </div>
+                    </>
                   )}
                 </div>
                 <p className="text-center">
@@ -147,11 +158,16 @@ function Register({
   );
 }
 
-Register.layout = 'blank';
+Register.layout = 'public';
 Register.authenticate = false;
 
-Register.getInitialProps = async (ctx) => {
-  await handleLoggedInRedirect(ctx);
+export const getInitialProps = async (ctx: NextPageContext) => {
+  const { token } = nextCookie(ctx);
+  if (token) {
+    const data = await handleLoggedInRedirect(token);
+    return data;
+  }
+
   try {
     const meta = await settingService.valueByKeys([
       'loginPlaceholderImage',

@@ -1,29 +1,21 @@
 import { PictureOutlined } from '@ant-design/icons';
-import Page from '@components/common/layout/page';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import FormGallery from '@components/gallery/form-gallery';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { photoService } from '@services/index';
 import {
-  message, Spin
+  message
 } from 'antd';
 import getConfig from 'next/config';
 import Router from 'next/router';
-import { PureComponent } from 'react';
+import { NextPageContext } from 'next/types';
+import { useReducer, useState } from 'react';
 import { IGallery } from 'src/interfaces';
 import { galleryService } from 'src/services';
 
 interface IProps {
-  id: string;
-}
-
-interface IStates {
-  submitting: boolean;
   gallery: IGallery;
-  loading: boolean;
-  filesList: any[];
-  uploading: boolean;
 }
 
 function getBase64(img, callback) {
@@ -32,37 +24,23 @@ function getBase64(img, callback) {
   reader.readAsDataURL(img);
 }
 
-class GalleryUpdatePage extends PureComponent<IProps, IStates> {
-  static authenticate = true;
+function GalleryUpdatePage({ gallery }: IProps) {
+  const [submitting, setSubmiting] = useState(false);
+  const [filesList, setFileList] = useState([]);
 
-  static onlyPerformer = true;
+  const [, forceUpdate] = useReducer((s) => s + 1, 0);
 
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
+  const onUploading = (file, resp: any) => {
+    // eslint-disable-next-line no-param-reassign
+    file.percent = resp.percentage;
+    forceUpdate();
+  };
 
-  constructor(props: IProps) {
-    super(props);
-    this.state = {
-      submitting: false,
-      gallery: null,
-      loading: false,
-      filesList: [],
-      uploading: false
-    };
-  }
-
-  componentDidMount() {
-    this.getGallery();
-  }
-
-  async handleUploadPhotos() {
-    const { id } = this.props;
+  const handleUploadPhotos = async () => {
     const data = {
-      galleryId: id,
+      galleryId: gallery._id,
       status: 'active'
     };
-    const { filesList } = this.state;
     const uploadFiles = filesList.filter(
       (f) => !f._id && !['uploading', 'done'].includes(f.status)
     );
@@ -76,7 +54,7 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
         await photoService.uploadImages(
           file as any,
           data,
-          this.onUploading.bind(this, file)
+          (e) => onUploading(file, e)
         );
         file.status = 'done';
         file.response = { status: 'success' };
@@ -85,97 +63,65 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
         message.error(`File ${file?.name} error!`);
       }
     }
-  }
+  };
 
-  onUploading(file, resp: any) {
-    file.percent = resp.percentage;
-    this.forceUpdate();
-  }
-
-  async onFinish(data) {
+  const onFinish = async (data) => {
     try {
-      this.setState({ uploading: true });
-      const { id } = this.props;
-      await galleryService.update(id, data);
-      await this.handleUploadPhotos();
+      setSubmiting(true);
+      await galleryService.update(gallery._id, data);
+      await handleUploadPhotos();
       message.success('Updated successfully');
       Router.push('/model/my-gallery');
     } catch (e) {
-      message.error(getResponseError(e));
-      this.setState({ uploading: false });
-    }
-  }
-
-  async getGallery() {
-    try {
-      const { id } = this.props;
-      await this.setState({ loading: true });
-      const gallery = await (await galleryService.findById(id)).data;
-      this.getPhotosInGallery();
-      this.setState({ gallery });
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
-      Router.back();
+      showError(e);
     } finally {
-      this.setState({ loading: false });
+      setSubmiting(false);
     }
-  }
+  };
 
-  async getPhotosInGallery() {
+  const getPhotosInGallery = async () => {
     try {
-      const { id } = this.props;
-      const photos = await (await photoService.searchPhotosInGallery({ galleryId: id })).data;
-      this.setState({
-        filesList: photos ? photos.data : []
-      });
+      const photos = await (await photoService.searchPhotosInGallery({ galleryId: gallery._id })).data;
+      setFileList(photos?.data || []);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
-      Router.back();
+      showError(e);
     }
-  }
+  };
 
-  async setCover(file) {
+  const setCover = async (file) => {
     if (!file._id) {
       return;
     }
     try {
-      await this.setState({ submitting: true });
+      setSubmiting(true);
       await photoService.setCoverGallery(file._id);
       message.success('Set new cover image success!');
-      this.getPhotosInGallery();
+      getPhotosInGallery();
     } catch (error) {
-      message.error(getResponseError(error));
+      showError(error);
     } finally {
-      this.setState({ submitting: false });
+      setSubmiting(false);
     }
-  }
+  };
 
-  async removePhoto(file) {
-    const { filesList } = this.state;
+  const removePhoto = async (file) => {
     if (!file._id) {
-      this.setState({
-        filesList: filesList.filter((f) => f?.uid !== file?.uid)
-      });
+      setFileList((files) => files.filter((f) => f?.uid !== file?.uid));
       return;
     }
     if (!window.confirm('Are you sure you want to remove this photo?')) return;
     try {
-      await this.setState({ submitting: true });
+      setSubmiting(true);
       await photoService.delete(file._id);
-      message.success('Deleted success');
-      this.setState({
-        filesList: filesList.filter((p) => p._id !== file._id)
-      });
+      setFileList((files) => files.filter((f) => f?._id !== file?._id));
     } catch (error) {
-      message.error(getResponseError(error));
+      showError(error);
     } finally {
-      this.setState({ submitting: false });
+      setSubmiting(false);
     }
-  }
+  };
 
-  async beforeUpload(file, files) {
+  const beforeUpload = (file, files) => {
     const { publicRuntimeConfig: config } = getConfig();
 
     if (file.size / 1024 / 1024 > (config.MAX_SIZE_IMAGE || 5)) {
@@ -185,40 +131,45 @@ class GalleryUpdatePage extends PureComponent<IProps, IStates> {
     getBase64(file, (imageUrl) => {
       // eslint-disable-next-line no-param-reassign
       file.thumbUrl = imageUrl;
-      this.forceUpdate();
+      forceUpdate();
     });
-    const { filesList } = this.state;
-    this.setState({ filesList: [...filesList, ...files] });
+    setFileList((f) => [...f, ...files]);
     return true;
-  }
+  };
 
-  render() {
-    const {
-      gallery, submitting, loading, filesList, uploading
-    } = this.state;
-    return (
-      <>
-        <PageTitle title="Update Gallery" />
-        <div className="main-container">
-          <Page>
-            <PageHeading title="Update Gallery" icon={<PictureOutlined />} />
-            {!loading && gallery && (
-              <FormGallery
-                gallery={gallery}
-                onFinish={this.onFinish.bind(this)}
-                submitting={submitting || uploading}
-                filesList={filesList}
-                handleBeforeUpload={this.beforeUpload.bind(this)}
-                removePhoto={this.removePhoto.bind(this)}
-                setCover={this.setCover.bind(this)}
-              />
-            )}
-            {loading && <div className="text-center"><Spin /></div>}
-          </Page>
-        </div>
-      </>
-    );
-  }
+  return (
+    <>
+      <SeoMetaHead pageTitle="Update Gallery" />
+      <div className="main-container">
+        <PageHeading title="Update Gallery" icon={<PictureOutlined />} />
+        <FormGallery
+          gallery={gallery}
+          onFinish={onFinish}
+          submitting={submitting}
+          filesList={filesList}
+          handleBeforeUpload={beforeUpload}
+          removePhoto={removePhoto}
+          setCover={setCover}
+        />
+      </div>
+    </>
+  );
 }
+
+GalleryUpdatePage.authenticate = true;
+GalleryUpdatePage.onlyPerformer = true;
+
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  try {
+    const gallery = await (await galleryService.findById(`${ctx.query.id}`)).data;
+    return {
+      props: {
+        gallery
+      }
+    };
+  } catch {
+    return { notFound: true };
+  }
+};
 
 export default GalleryUpdatePage;

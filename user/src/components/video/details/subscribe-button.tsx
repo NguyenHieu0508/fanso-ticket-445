@@ -2,9 +2,9 @@ import { IPerformer } from '@interfaces/performer';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
-import style from './subscribe-buttons.module.scss';
 import { Button } from 'antd';
 import ConfirmSubscription from '@components/performer/confirm-subscription';
+import style from './subscribe-buttons.module.scss';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn,
@@ -34,7 +34,7 @@ function VideoSubscribeButtons({
     <>
       {!performer.isSubscribed && !user.isPerformer && (
         <Button
-          className={style["btn-primary"]}
+          className={style['btn-primary']}
           disabled={(!loggedIn || user.isPerformer)}
           onClick={() => handleSubscribe('monthly')}
         >
@@ -46,7 +46,7 @@ function VideoSubscribeButtons({
       )}
       {!performer.isSubscribed && !user.isPerformer && (
         <Button
-          className={style["btn-primary"]}
+          className={style['btn-primary']}
           disabled={(!user._id || user.isPerformer)}
           onClick={() => handleSubscribe('yearly')}
         >

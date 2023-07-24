@@ -1,4 +1,4 @@
-  @use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .login-box {
   min-height: 90vh;
@@ -10,10 +10,9 @@
     margin: 5px 0;
     font-weight: 600;
     color: var.$colorPrimary;
-    
   }
 
-  [class~='ant-select-selector'] {
+  [class~="ant-select-selector"] {
     border-radius: 25px !important;
   }
 
@@ -54,28 +53,13 @@
     max-width: 1100px;
 
     @media (max-width: var.$screenMobile) {
-      padding: unset;
+      padding: 0;
     }
 
-    ul {
-      li {
-        font-weight: 600;
-        padding: 5px 5px 5px 10px;
-      }
-    }
-
-    //model
     &.left {
-      height: 100%;
-      background-image: url('/auth-img.png');
-      background-size: 80%;
-      background-repeat: no-repeat;
-      background-position: center;
-
-      &.fixed {
-        background-size: 70%;
+      img {
+        object-fit: contain;
       }
-
       @media (max-width: var.$screenMobile) {
         display: none;
       }
@@ -85,7 +69,7 @@
     &.right {
       max-width: 400px;
 
-      .register-input{
+      .register-input {
         border-radius: 20px;
         padding: 0 20px;
       }
@@ -130,28 +114,23 @@
         box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
       }
     }
+  }
 
-    &.custom {
-      max-width: 100%;
+  &.darkmode {
+    p {
+      color: var.$darkModeColorTextSecondary;
+    }
+    a {
+      color: var.$themeColor;
     }
   }
-  :global .text-center{
-    font-weight: normal;
-    font-size:14px;
-  }
-  :global .login-content right{
-    text-align: center;
-    font-size: 24px;
-    font-weight: bold;
-    margin: 5px 0;
-    font-family: Merriweather Bold;
-  } 
 }
-.login-form-button{
+
+.login-form-button {
   width: 400px;
   border-radius: 20px;
   height: 47px;
+  @media (max-width: var.$screenMobile) {
+    width: 100%;
+  }
 }
-
-
-

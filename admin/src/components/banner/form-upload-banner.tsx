@@ -1,17 +1,16 @@
 import {
   Form, Input, Select, Upload, Button, message, Progress
 } from 'antd';
-import { IBannerUpdate, IBannerCreate } from 'src/interfaces';
+import { IBanner } from 'src/interfaces';
 import { LoadingOutlined, UploadOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
+import { bannerService } from '@services/banner.service';
+import { useRef, useState } from 'react';
+import Router from 'next/router';
 
 interface IProps {
-  banner?: IBannerUpdate;
-  submit: Function;
-  beforeUpload?: Function;
-  uploading: boolean;
-  uploadPercentage?: number;
+  banner?: IBanner;
 }
 
 const layout = {
@@ -23,7 +22,35 @@ const validateMessages = {
   required: 'This field is required!'
 };
 
-export function FormUploadBanner(props: IProps) {
+export function FormUploadBanner({ banner }: IProps) {
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadPercentage, setUploadPercentage] = useState(0);
+
+  const _banner = useRef<File>(null);
+
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
+  };
+
+  const submit = async (data: any) => {
+    if (!_banner.current) {
+      message.error('Please select a banner!');
+      return;
+    }
+    setUploading(true);
+    try {
+      !banner && await bannerService.uploadBanner(_banner.current, data, onUploading);
+      banner && await bannerService.update(banner._id, data);
+      message.success('Banner has been uploaded');
+      Router.push('/banners');
+    } catch (e) {
+      const err = await e;
+      message.error(err.message || 'An error occurred, please try again!');
+      setUploading(false);
+    }
+  };
+
   const onPreview = async (file) => {
     let src = file.url;
     if (!src) {
@@ -40,8 +67,7 @@ export function FormUploadBanner(props: IProps) {
   };
 
   const handleChange = (info) => {
-    const { beforeUpload: handleBeforeUpload } = props;
-    handleBeforeUpload(info.file.originFileObj);
+    beforeUpload(info.file.originFileObj);
   };
 
   const beforeUpload = (file) => {
@@ -49,14 +75,12 @@ export function FormUploadBanner(props: IProps) {
     const isMaxSize = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isMaxSize) {
       message.error(`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
+      return false;
     }
-    return isMaxSize;
+    _banner.current = file;
+    return true;
   };
 
-  const {
-    banner, submit, uploading, uploadPercentage
-  } = props;
-  const haveBanner = !!banner;
   return (
     <Form
       {...layout}
@@ -71,7 +95,7 @@ export function FormUploadBanner(props: IProps) {
           link: '',
           status: 'active',
           position: 'top'
-        } as IBannerCreate)
+        })
       }
     >
       <Form.Item name="title" rules={[{ required: true, message: 'Please input title of banner!' }]} label="Title">
@@ -120,13 +144,13 @@ export function FormUploadBanner(props: IProps) {
         </Select>
       </Form.Item>
       <Form.Item label="Banner" help="Ratio dimension 4:1 (eg: 1600px:400px)">
-        {haveBanner ? <img src={banner?.photo?.url || './banner-image.jpg'} alt="banner" style={{ width: '100%' }} /> : (
-          <ImgCrop aspect={4 / 1} shape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
+        {!!banner ? <img src={banner?.photo?.url || './banner-image.jpg'} alt="banner" style={{ width: '100%' }} /> : (
+          <ImgCrop aspect={1600 / 400} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
             <Upload
+              customRequest={() => false}
               accept="image/*"
               listType="picture-card"
               showUploadList
-              beforeUpload={beforeUpload}
               onChange={handleChange}
               onPreview={onPreview}
               disabled={uploading}
@@ -139,9 +163,13 @@ export function FormUploadBanner(props: IProps) {
       {uploadPercentage ? <Progress percent={Math.round(uploadPercentage)} /> : null}
       <Form.Item className="text-center">
         <Button type="primary" htmlType="submit" loading={uploading} disabled={uploading}>
-          {haveBanner ? 'Update' : 'Upload'}
+          {!!banner ? 'Update' : 'Upload'}
         </Button>
       </Form.Item>
     </Form>
   );
+}
+
+FormUploadBanner.defaultProps = {
+  banner: null
 }

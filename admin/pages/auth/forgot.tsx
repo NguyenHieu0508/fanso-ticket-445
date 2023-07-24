@@ -74,7 +74,7 @@ function ForgotPassword({ ui }: IProps) {
           </Form>
           <p>
             <Link href="/auth/login">
-              <a style={{ float: 'right' }}>Login</a>
+              Login
             </Link>
           </p>
         </div>

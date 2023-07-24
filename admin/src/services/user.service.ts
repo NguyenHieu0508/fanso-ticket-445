@@ -1,6 +1,6 @@
 import { IUser } from 'src/interfaces';
-import { APIRequest, IResponse } from './api-request';
 import getConfig from 'next/config';
+import { APIRequest, IResponse } from './api-request';
 
 export class UserService extends APIRequest {
   me(headers?: { [key: string]: string }): Promise<IResponse<IUser>> {

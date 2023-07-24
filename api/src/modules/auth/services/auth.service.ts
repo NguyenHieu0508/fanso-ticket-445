@@ -3,8 +3,7 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import * as jwt from 'jsonwebtoken';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -62,7 +61,7 @@ export class AuthService {
     const defaultIterations = 10000;
     const defaultKeyLength = 64;
 
-    return crypto.pbkdf2Sync(pw, salt, defaultIterations, defaultKeyLength, 'sha1').toString('base64');
+    return crypto.pbkdf2Sync(pw || '', salt, defaultIterations, defaultKeyLength, 'sha1').toString('base64');
   }
 
   public async findOne(query: any) {
@@ -226,12 +225,12 @@ export class AuthService {
     return true;
   }
 
-  public async loginTwitter() {
-    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
-    const twitterClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
-    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_CLIENT_ID;
-    const _twitterConsumerSecret = twitterClientSecret || process.env.TWITTER_CLIENT_SECRET;
-    const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
+  public async loginTwitter({ callbackUrl = null }) {
+    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
+    const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
+    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
+    const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
+    const _twitterCallbackUrl = callbackUrl || process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
     const consumer = new oauth.OAuth(
       'https://twitter.com/oauth/request_token',
       'https://twitter.com/oauth/access_token',
@@ -259,15 +258,20 @@ export class AuthService {
     });
   }
 
-  public async twitterLoginCallback(req: any) {
+  public async twitterLoginCallback(payload: Record<string, any>) {
     const {
-      oauthToken, oauthTokenSecret, oauth_verifier, role
-    } = req;
-    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_ID);
-    const twitterClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_CLIENT_SECRET);
-    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_CLIENT_ID;
-    const _twitterConsumerSecret = twitterClientSecret || process.env.TWITTER_CLIENT_SECRET;
-    const _twitterCallbackUrl = process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
+      oauthToken,
+      oauthTokenSecret,
+      // eslint-disable-next-line camelcase
+      oauth_verifier,
+      role,
+      callbackUrl = null
+    } = payload;
+    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
+    const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
+    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
+    const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
+    const _twitterCallbackUrl = callbackUrl || process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
     const consumer = new oauth.OAuth(
       'https://twitter.com/oauth/request_token',
       'https://twitter.com/oauth/access_token',
@@ -347,12 +351,12 @@ export class AuthService {
 
   public async verifyLoginGoogle(payload: AuthGooglePayload) {
     const { tokenId, role } = payload;
-    const googleClientId = await SettingService.getValueByKey(SETTING_KEYS.GOOGLE_CLIENT_ID);
-    const _googleClientId = googleClientId || process.env.GOOGLE_CLIENT_ID;
-    const client = new OAuth2Client(_googleClientId);
+    const googleLoginClientId = await SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID);
+    const _googleLoginClientId = googleLoginClientId || process.env.GOOGLE_LOGIN_CLIENT_ID;
+    const client = new OAuth2Client(_googleLoginClientId);
     const ticket = await client.verifyIdToken({
       idToken: tokenId,
-      audience: _googleClientId
+      audience: _googleLoginClientId
     });
     const profile = ticket.payload;
     if (!profile.email || !profile.email_verified) {
@@ -391,22 +395,35 @@ export class AuthService {
       ...data,
       googleConnected: true
     });
-    const newAuth = await this.createAuthPassword(
-      new AuthCreateDto({
-        source: role || 'user',
-        sourceId: newUser._id,
-        type: 'email',
-        key: profile.email
-      })
-    );
-    await this.oAuthLoginModel.create({
-      source: role || 'user',
+    let newAuth = await this.authModel.findOne({
+      type: 'password',
+      sourceId: newUser._id
+    }) as any;
+    if (!newAuth) {
+      newAuth = await this.createAuthPassword(
+        new AuthCreateDto({
+          source: role || 'user',
+          sourceId: newUser._id,
+          type: 'email',
+          key: profile.email
+        })
+      );
+    }
+    const authData = await this.oAuthLoginModel.findOne({
       sourceId: newUser._id,
       provider: 'google',
-      value: profile,
-      createdAt: new Date(),
-      updatedAt: new Date()
+      'value.email': profile.email
     });
+    if (!authData) {
+      await this.oAuthLoginModel.create({
+        source: role || 'user',
+        sourceId: newUser._id,
+        provider: 'google',
+        value: profile,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
     const token = this.generateJWT(newAuth);
     return { token };
   }

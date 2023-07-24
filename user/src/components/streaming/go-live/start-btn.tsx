@@ -25,7 +25,7 @@ function StartBtn({
 
   const onStop = () => {
     router.push({
-      pathname: '/[username]',
+      pathname: '/profile/[id]',
       query: {
         username: user.username || user._id
       }
@@ -48,26 +48,25 @@ function StartBtn({
         </Button>
         {open && (
           <Modal
-          centered
-          key="update_stream"
-          title="Update stream information"
-          open={openPriceModal}
-          footer={null}
-          onCancel={() => setOpen(false)}
-        >
-          <StreamPriceForm
-            submitting={loading}
-            performer={user}
-            onFinish={(payload) => {
-              setOpen(false);
-              onFinish(payload);
-            }}
-          />
-        </Modal>
+            centered
+            key="update_stream"
+            title="Update stream information"
+            open={openPriceModal}
+            footer={null}
+            onCancel={() => setOpen(false)}
+          >
+            <StreamPriceForm
+              submitting={loading}
+              performer={user}
+              onFinish={(payload) => {
+                setOpen(false);
+                onFinish(payload);
+              }}
+            />
+          </Modal>
         )}
       </>
     );
-
   }
 
   return (
@@ -82,7 +81,7 @@ function StartBtn({
       {' '}
       Stop Broadcasting
     </Button>
-  )
+  );
 }
 
 export default StartBtn;

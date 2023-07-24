@@ -1,23 +1,28 @@
+import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
+import { authService } from '@services/auth.service';
 import {
   Button, Col, Divider,
-  Form, Input, Row, Skeleton, message
+  Form, Input, message,
+  Row, Skeleton
 } from 'antd';
+import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { showError } from '@lib/utils';
-import { useState } from 'react';
-import useSettings from 'src/hooks/use-settings';
-import { authService } from '@services/auth.service';
 import { useRouter } from 'next/router';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import useSettings from 'src/hooks/use-settings';
+
+import Image from 'next/image';
 import style from './fan-register-form.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
-  ssr: false
-});
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 function FanRegisterForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
   const [requesting, setRequesting] = useState(false);
+  const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
 
   const onRegister = async (values) => {
@@ -39,7 +44,11 @@ function FanRegisterForm() {
   if (loading) return <Skeleton.Node />;
 
   return (
-    <div className={style['login-box']}>
+    <div className={classNames(
+      style['login-box'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <p className="text-center">
         <small>
           Do not create an account on this page if you are a model. Models must create an account on
@@ -51,8 +60,13 @@ function FanRegisterForm() {
         <Col xs={24} sm={24} md={6} lg={12}>
           <div
             className="login-content left"
-            style={settings?.loginPlaceholderImage ? { backgroundImage: `url(${settings.loginPlaceholderImage})` } : null}
-          />
+          >
+            <Image
+              alt="welcome-placeholder"
+              fill
+              src={settings.loginPlaceholderImage || '/auth-img.png'}
+            />
+          </div>
         </Col>
         <Col xs={24} sm={24} md={18} lg={12}>
           <div className="login-content right">
@@ -95,6 +109,21 @@ function FanRegisterForm() {
                   ]}
                 >
                   <Input className={style['register-input']} placeholder="Last name" />
+                </Form.Item>
+                <Form.Item
+                  name="username"
+                  label="Username"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    { required: true, message: 'Please input your username!' },
+                    {
+                      pattern: /^[a-z0-9]+$/g,
+                      message: 'Username must contain lowercase alphanumerics only'
+                    },
+                    { min: 3, message: 'Username must containt at least 3 characters' }
+                  ]}
+                >
+                  <Input placeholder="jonh123, smith,..." />
                 </Form.Item>
                 <Form.Item
                   name="email"
@@ -140,25 +169,27 @@ function FanRegisterForm() {
                   <p>
                     By signing up you agree to our
                     {' '}
-                    <a href="/page/terms-of-service" target="_blank">
+                    <Link href="/page/terms-of-service" target="_blank">
                       Terms of Service
-                    </a>
+                    </Link>
                     {' '}
                     and
                     {' '}
-                    <a href="/page/privacy-policy" target="_blank">
+                    <Link href="/page/privacy-policy" target="_blank">
                       Privacy Policy
-                    </a>
+                    </Link>
                     , and confirm that you are at least 18 years old.
                   </p>
                   <p>
                     Have an account already?
+                    &nbsp;
                     <Link href="/auth/login">
                       Log in here.
                     </Link>
                   </p>
                   <p>
                     Are you a model?
+                    &nbsp;
                     <Link href="/auth/model-register">
                       Sign up here.
                     </Link>

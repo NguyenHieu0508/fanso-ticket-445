@@ -52,7 +52,7 @@ function EmailTemplates() {
                 }
               }}
             >
-              <a style={{ fontWeight: 'bold' }}>{record.name}</a>
+             {record.name}
             </Link>
             <br />
             <small>{record.description}</small>
@@ -87,11 +87,9 @@ function EmailTemplates() {
                   }}
                   as={`/email-templates/update?id=${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               </Menu.Item>
             </Menu>

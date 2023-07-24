@@ -46,16 +46,16 @@ function ProductTab({
       ...newFilters
     };
     const resp = await productService.userSearch(query);
-      const newData = [
-        ...dataRef.current,
-        ...resp.data.data
-      ];
-      dataRef.current = newData;
-      setData({
-        items: newData,
-        total: resp.data.total
-      });
-      setLoading(false);
+    const newData = [
+      ...dataRef.current,
+      ...resp.data.data
+    ];
+    dataRef.current = newData;
+    setData({
+      items: newData,
+      total: resp.data.total
+    });
+    setLoading(false);
   };
 
   const handleFilterSearch = (values) => {

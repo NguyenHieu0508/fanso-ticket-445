@@ -1,7 +1,11 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .cmt-like {
   color: var.$colorDarkGrey;
+
+  &.darkmode {
+    color: var.$darkModeColorTextSecondary;
+  }
 
   &.active {
     color: var.$colorPrimary;
@@ -14,12 +18,16 @@
   background-color: unset;
   border: unset;
 
-  [class~='anticon'] {
+  [class~="anticon"] {
     font-size: 20px;
+  }
+
+  &.darkmode {
+    color: var.$darkModeColorTextSecondary;
   }
 
   &:hover,
   &.active {
-    color: var.$themeColor
+    color: var.$themeColor;
   }
 }

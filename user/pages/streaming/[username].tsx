@@ -1,21 +1,24 @@
 import nextCookie from 'next-cookies';
 import { performerService } from '@services/performer.service';
-import { redirect404, redirectTo } from '@lib/utils';
+import { redirectTo } from '@lib/utils';
 import { streamService } from '@services/stream.service';
-import PageTitle from '@components/common/page-title';
 import dynamic from 'next/dynamic';
+import { NextPageContext } from 'next/types';
+import { IPerformer } from '@interfaces/performer';
+import { IStream } from '@interfaces/stream';
+import SeoMetaHead from '@components/common/seo-meta-head';
 
-const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/model-live-wrapper'), {
-  ssr: false
-});
+const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/model-live-wrapper'), { ssr: false });
 
-function ModelLiveStream({
-  performer,
-  stream
-}) {
+interface P {
+  performer: IPerformer;
+  stream: IStream;
+}
+
+function ModelLiveStream({ performer, stream }: P) {
   return (
     <>
-      <PageTitle title={`View live stream of ${performer.username}`} />
+      <SeoMetaHead pageTitle={`View live stream of ${performer?.username}`} />
       <ModelLiveWrapper performer={performer} stream={stream} />
     </>
   );
@@ -23,35 +26,36 @@ function ModelLiveStream({
 
 ModelLiveStream.layout = 'stream';
 ModelLiveStream.authenticate = true;
-ModelLiveStream.getInitialProps = async (ctx) => {
+
+export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
     const headers = { Authorization: token };
     const resp = await performerService.findOne(
-      query.username,
+      `${query.username}`,
       headers
     );
     const performer = resp.data;
 
     if (!performer.isSubscribed) {
-      redirectTo(`/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`, ctx);
-      return;
+      return redirectTo(`/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`);
     }
 
     try {
       const stream = await streamService.joinPublicChat(performer._id, headers);
       return {
-        performer,
-        stream: stream.data
+        props: {
+          performer,
+          stream: stream.data
+        }
       };
     } catch {
-      redirectTo(`/${performer.username}?msg=${encodeURI('Model does not live chat!')}`, ctx);
-      return;
+      return redirectTo(`/${performer.username}?msg=${encodeURI('Model does not live chat!')}`);
     }
   } catch {
-    redirect404(ctx);
+    return { notFound: true };
   }
-}
+};
 
 export default ModelLiveStream;

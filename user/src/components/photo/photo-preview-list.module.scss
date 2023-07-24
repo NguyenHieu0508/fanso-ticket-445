@@ -1,0 +1,27 @@
+
+.list-photos {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  :global .image-view-port {
+    width: 10%;
+    img {
+      border-radius: 6px;
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      object-position: center;
+    }
+    @media (max-width: 500px) {
+      width: 20%;
+    }
+  }
+  
+
+  &.blur {
+    img {
+      filter: blur(20px);
+    }
+  }
+}

@@ -45,7 +45,7 @@ export function TableListVideo(props: IProps) {
             }}
             >
               <Link href={{ pathname: '/video/[id]', query: { id: record.slug || record._id } }}>
-              {title}
+                {title}
               </Link>
             </div>
           </Tooltip>
@@ -113,7 +113,7 @@ export function TableListVideo(props: IProps) {
               }}
               as={`/model/my-video/update?id=${id}`}
             >
-                <EditOutlined />
+              <EditOutlined />
             </Link>
           </Button>
           <Button onClick={() => onDelete(id)} className="danger">

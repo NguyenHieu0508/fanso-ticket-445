@@ -38,10 +38,10 @@ export class SiderMenu extends PureComponent<IProps> {
     this.setState({
       openKeys: newOpenKeys
     });
-  }
+  };
 
   getOpenKeys(menus: any) {
-    const pathname = process.browser ? Router.pathname : '';
+    const pathname = typeof window !== 'undefined' ? Router.pathname : '';
     const withoutQuery = pathname.split('?')[0];
     let found = false;
     let results = [];
@@ -88,11 +88,11 @@ export class SiderMenu extends PureComponent<IProps> {
       <Menu.Item key={item.id}>
         {item.icon}
         <Link href={item.route} as={item.as || item.route}>
-          <a>{item.name}</a>
+          {item.name}
         </Link>
       </Menu.Item>
     );
-  })
+  });
 
   flatten(menus, flattenMenus = []) {
     menus.forEach((m) => {

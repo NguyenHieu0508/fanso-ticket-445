@@ -1,37 +1,38 @@
-import {
-  Button, Col, DatePicker, Divider, Form, Input, Row, Select, Skeleton, message
-} from 'antd';
-import Link from 'next/link';
-
-import { useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import useCountries from 'src/hooks/use-countries';
-import { authService } from '@services/auth.service';
-import moment from 'moment';
 import { ImageUploadModel } from '@components/file';
+import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
+import { authService } from '@services/auth.service';
+import {
+  Button, Col, DatePicker, Divider, Form, Input, message,
+  Row, Select
+} from 'antd';
+import classNames from 'classnames';
+import moment from 'moment';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { ConnectedProps, connect } from 'react-redux';
+import { useRef, useState } from 'react';
+import { connect, ConnectedProps } from 'react-redux';
+import { COUNTRIES } from 'src/constants/countries';
+
 import style from './model-register-form.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
-  ssr: false,
-  loading: () => <Skeleton.Node />
-});
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
-  siteName: state.settings.siteName
+  siteName: state.settings.siteName,
+  theme: state.ui.theme
 });
 const connector = connect(mapStatesToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function ModelRegisterForm({
-  siteName
+  siteName,
+  theme
 }: PropsFromRedux) {
-  const countries = useCountries();
   const router = useRouter();
   const idFile = useRef(null);
   const documentFile = useRef(null);
@@ -55,9 +56,6 @@ function ModelRegisterForm({
         message.error('ID documents are required!');
         return;
       }
-      // data.idVerificationFile = idFile.current;
-      // data.documentVerificationFile = documentFile.current;
-
       const verificationFiles = [{
         fieldname: 'idVerification',
         file: idFile.current
@@ -65,10 +63,8 @@ function ModelRegisterForm({
         fieldname: 'documentVerification',
         file: documentFile.current
       }];
-      // const payload = pick(data.payload, ['name', 'username', 'password',
-      //   'gender', 'email', 'firstName', 'lastName', 'country', 'dateOfBirth']);
       setLoading(true);
-      const resp = await authService.registerPerformer(verificationFiles, data, () => {});
+      const resp = await authService.registerPerformer(verificationFiles, data, () => { });
       const { data: respData } = resp as any;
 
       message.success(
@@ -94,8 +90,12 @@ function ModelRegisterForm({
 
   return (
     <div className="main-container">
-      <div className={`${style['register-box']}`}>
-        <h2 className={style.title}>Model Sign Up</h2>
+      <div className={classNames(
+        style['register-box'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      >
+        <h1 className={style.title}>Model Sign Up</h1>
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>
         </p>
@@ -122,9 +122,7 @@ function ModelRegisterForm({
                       { required: true, message: 'Please input your name!' },
                       {
 
-                        pattern: new RegExp(
-                          /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                        ),
+                        pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                         message: 'First name can not contain number and special character'
                       }
                     ]}
@@ -224,7 +222,7 @@ function ModelRegisterForm({
                 <Col span={12}>
                   <Form.Item name="country" rules={[{ required: true }]}>
                     <Select showSearch optionFilterProp="label">
-                      {countries.map((c) => (
+                      {COUNTRIES.map((c) => (
                         <Option value={c.code} key={c.code} label={c.name}>
                           <img alt="country_flag" src={c.flag} width="25px" />
                           {' '}
@@ -260,7 +258,7 @@ function ModelRegisterForm({
                     rules={[
                       {
 
-                        pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
+                        pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                         message:
                           'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                       },
@@ -334,25 +332,27 @@ function ModelRegisterForm({
             <p>
               By signing up you agree to our
               {' '}
-              <a href="/page/term-of-service" target="_blank">
+              <Link href="/page/term-of-service" target="_blank">
                 Terms of Service
-              </a>
+              </Link>
               {' '}
               and
               {' '}
-              <a href="/page/privacy-policy" target="_blank">
+              <Link href="/page/privacy-policy" target="_blank">
                 Privacy Policy
-              </a>
+              </Link>
               , and confirm that you are at least 18 years old.
             </p>
             <p>
               Have an account already?
+              &nbsp;
               <Link href="/auth/login">
                 Log in here.
               </Link>
             </p>
             <p>
               Are you a fan?
+              &nbsp;
               <Link href="/auth/fan-register">
                 Sign up here.
               </Link>

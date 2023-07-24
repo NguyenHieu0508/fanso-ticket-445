@@ -1,5 +1,4 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { redirect404 } from '@lib/index';
 import {
   galleryService
 } from '@services/index';
@@ -7,8 +6,8 @@ import {
   IGallery
 } from 'src/interfaces';
 import nextCookie from 'next-cookies';
-
 import GalleryDetailsWrapper from '@components/gallery/details/gallery-details-wrapper';
+import { NextPageContext } from 'next';
 
 interface IProps {
   gallery: IGallery;
@@ -27,21 +26,22 @@ function GalleryViewPage({
 }
 
 GalleryViewPage.authenticate = true;
-
 GalleryViewPage.noredirect = true;
 
-GalleryViewPage.getInitialProps = async (ctx) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { id } = ctx.query;
     const { token } = nextCookie(ctx);
-    const res = await galleryService.userViewDetails(id, {
+    const res = await galleryService.userViewDetails(`${id}`, {
       Authorization: token
     });
     return {
-      gallery: res.data
+      props: {
+        gallery: res.data
+      }
     };
   } catch (e) {
-    return redirect404(ctx);
+    return { notFound: true };
   }
 };
 

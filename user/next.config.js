@@ -1,5 +1,3 @@
-const withLess = require('next-with-less');
-
 /**
  * @type { import('next').NextConfig }
  */
@@ -7,7 +5,7 @@ const nextConfig = {
   compress: true,
   // react 18 about strict mode https://reactjs.org/blog/2022/03/29/react-v18.html#new-strict-mode-behaviors
   reactStrictMode: false,
-  distDir: 'dist/.next',
+  distDir: '.next',
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors. in development we need to run yarn lint
@@ -19,10 +17,6 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: `**.${process.env.DOMAIN}`
-      },
-      {
-        protocol: 'https',
-        hostname: '**.xscripts.info'
       }
     ],
     domains: ['localhost']
@@ -37,7 +31,6 @@ const nextConfig = {
     ];
   },
   optimizeFonts: true,
-  experimental: { scrollRestoration: true },
   poweredByHeader: false,
   swcMinify: true,
   serverRuntimeConfig: {
@@ -55,11 +48,4 @@ const nextConfig = {
   }
 };
 
-module.exports = withLess({
-  ...nextConfig,
-  lessLoaderOptions: {
-    lessOptions: {
-      javascriptEnabled: true
-    }
-  }
-});
+module.exports = nextConfig;

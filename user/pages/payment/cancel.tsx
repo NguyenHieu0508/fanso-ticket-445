@@ -1,20 +1,16 @@
 import { HomeOutlined, PhoneOutlined } from '@ant-design/icons';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { Button, Result } from 'antd';
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
 import { IUser } from 'src/interfaces';
 
-interface IProps {
-  user: IUser;
-}
-
-function PaymentCancel(props: IProps) {
+function PaymentCancel() {
   const user = useSelector((state: any) => state.user.current);
 
   return (
     <>
-      <PageTitle title="Payment fail" />
+      <SeoMetaHead pageTitle="Payment fail" />
       <div className="main-container">
         <Result
           status="error"

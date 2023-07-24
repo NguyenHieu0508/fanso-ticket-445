@@ -1,18 +1,14 @@
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
-const PerformerOrderList = dynamic(() => import('@components/performer/list/performer-order-list'), {
-  ssr: false
-});
-
+const PerformerOrderList = dynamic(() => import('@components/performer/list/performer-order-list'));
 
 function ModelOrderPage() {
-
   return (
     <>
-      <PageTitle title="My Orders" />
+      <SeoMetaHead pageTitle="My Orders" />
       <div className="main-container">
         <PageHeading title="My Orders" icon={<ShoppingCartOutlined />} />
         <PerformerOrderList />
@@ -24,7 +20,5 @@ function ModelOrderPage() {
 ModelOrderPage.authenticate = true;
 
 ModelOrderPage.onlyPerformer = true;
-
-ModelOrderPage.getInitialProps = async (ctx) => ctx.query;
 
 export default ModelOrderPage;

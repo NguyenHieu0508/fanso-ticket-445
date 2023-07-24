@@ -1,0 +1,27 @@
+@use '../../../style/variables.module.scss' as var;
+
+.message-list {
+  height: 100%;
+  width: 100%;
+  position: relative;
+
+  .message-list-container {
+    padding: 0 10px;
+    padding-bottom: 50px;
+    overflow-y: auto;
+    max-height: calc(100% - 50px);
+
+    .sub-text {
+      text-align: center;
+      color: var.$colorHighlight;
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+
+      @media all and (max-width: var.$screenMobile) {
+        font-size: 14px;
+      }
+    }
+  }
+
+}

@@ -18,9 +18,9 @@ import {
   ICountry, IPerformer
 } from 'src/interfaces';
 
-import style from './accountFrom.module.scss';
-import useCountries from 'src/hooks/use-countries';
 import useBobyInfo from 'src/hooks/use-body-info';
+import { COUNTRIES } from 'src/constants/countries';
+import style from './accountFrom.module.scss';
 
 const { Option } = Select;
 
@@ -69,7 +69,6 @@ export function PerformerAccountForm({
   onVerifyEmail,
   countTime = 60
 }: IProps) {
-  const countries = useCountries();
   const bodyInfo = useBobyInfo();
 
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
@@ -90,7 +89,7 @@ export function PerformerAccountForm({
       setPreviewVideoUrl(info?.file?.response?.data.url);
       setPreviewVideoName(info?.file?.response?.data.name);
     }
-  }
+  };
 
   const beforeUploadVideo = (file) => {
     const { publicRuntimeConfig: config } = getConfig();
@@ -101,12 +100,12 @@ export function PerformerAccountForm({
     }
     setPreviewVideoName(file.name);
     return true;
-  }
+  };
 
   useEffect(() => {
     setPreviewVideoUrl(user?.welcomeVideoPath);
     setPreviewVideoName(user?.welcomeVideoName);
-  }, [])
+  }, []);
 
   const {
     uploadHeaders,
@@ -324,7 +323,7 @@ export function PerformerAccountForm({
               showSearch
               optionFilterProp="label"
             >
-              {countries.map((c) => (
+              {COUNTRIES.map((c) => (
                 <Option value={c.code} label={c.name} key={c.code}>
                   <img alt="country_flag" src={c.flag} width="25px" />
                   {' '}

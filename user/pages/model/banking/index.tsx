@@ -1,15 +1,14 @@
 import { BankOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
-const BankingSettingsTabs = dynamic(() => import('@components/performer/tabs/bankingTabs'), {
-  ssr: false
-});
+const BankingSettingsTabs = dynamic(() => import('@components/performer/tabs/bankingTabs'));
+
 function BankingSettings() {
   return (
     <>
-      <PageTitle title="Banking (to earn)" />
+      <SeoMetaHead pageTitle="Banking (to earn)" />
       <div className="main-container">
         <PageHeading icon={<BankOutlined />} title="Banking (to earn)" />
         <BankingSettingsTabs />

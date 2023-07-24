@@ -10,18 +10,16 @@ import { useEffect, useRef, useState } from 'react';
 import {
   IGallery
 } from 'src/interfaces';
-
-import style from './gallery.module.less';
 import dynamic from 'next/dynamic';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import { galleryService } from '@services/gallery.service';
+import style from './gallery-details-wrapper.module.scss';
 
-const RelatedGalleries = dynamic(() => import('./related-galleries'), { ssr: false });
-const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'), { ssr: false });
-const BookmarkButon = dynamic(() => import('@components/reaction/bookmark-button'), { ssr: false });
-const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'), { ssr: false });
-// TODO - check https://stackoverflow.com/questions/73781023/how-do-we-type-forwardref-in-a-nextjs-dynamic-import
-import GalleryPhotos from './gallery-photos';
+const RelatedGalleries = dynamic(() => import('./related-galleries'));
+const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'));
+const BookmarkButon = dynamic(() => import('@components/reaction/bookmark-button'));
+const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'));
+const GalleryPhotos = dynamic(() => import('./gallery-photos'));
 
 type Props = {
   gallery: IGallery;

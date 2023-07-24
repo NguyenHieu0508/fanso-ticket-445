@@ -7,7 +7,7 @@ import {
 import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
 
-import style from './player.module.less';
+import style from './player.module.scss';
 
 interface Props {
   tracks: Array<
@@ -22,7 +22,7 @@ interface Props {
 export const Player: React.FC<Props> = ({ tracks }: Props) => {
   const player = useRef<HTMLVideoElement>(null);
 
-  const ref = useRef<videojs.Player>();
+  const ref = useRef<any>();
 
   useEffect(() => {
     ref.current = videojs(player.current, {

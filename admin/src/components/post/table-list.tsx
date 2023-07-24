@@ -9,7 +9,7 @@ import Link from 'next/link';
 import getConfig from 'next/config';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -33,7 +33,7 @@ export function TableListPost(props: IProps) {
               }
             }}
           >
-            <a style={{ fontWeight: 'bold' }}>{record.title}</a>
+            {record.title}
           </Link>
         );
       }
@@ -84,11 +84,9 @@ export function TableListPost(props: IProps) {
                   }}
                   as={`/posts/update?id=${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               </Menu.Item>
               <Menu.Item key="delete" onClick={() => deletePost && deletePost(id)}>

@@ -1,6 +1,6 @@
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormUploadVideo } from '@components/video';
 import { getResponseError } from '@lib/utils';
 import { videoService } from '@services/video.service';
@@ -102,7 +102,7 @@ function UploadVideo(props: IProps) {
   const { user } = props;
   return (
     <>
-      <PageTitle title="Upload Video" />
+      <SeoMetaHead pageTitle="Upload Video" />
       <div className="main-container">
         <PageHeading title="Upload Video" icon={<VideoCameraOutlined />} />
         <FormUploadVideo

@@ -8,7 +8,6 @@ import {
 import { message } from 'antd';
 import { useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
-import useCountries from 'src/hooks/use-countries';
 import {
   IBlockCountries,
   IPerformer
@@ -29,8 +28,6 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
-  const countries = useCountries();
-
   const [submitting, setSubmitting] = useState(false);
 
   const handleUpdateBlockCountries = async (data: IBlockCountries) => {
@@ -57,7 +54,6 @@ function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
       onFinish={handleUpdateBlockCountries}
       updating={submitting}
       blockCountries={performer?.blockCountries || { countryCodes: [] }}
-      countries={countries}
     />
   );
 }

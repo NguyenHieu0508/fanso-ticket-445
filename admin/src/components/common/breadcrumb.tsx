@@ -24,7 +24,7 @@ export function BreadcrumbComponent({ breadcrumbs }: IProps) {
             <Breadcrumb.Item key={b.title + Math.floor(Math.random() * 1000)}>
               {b.href ? (
                 <Link href={b.href}>
-                  <a>{b.title}</a>
+                  {b.title}
                 </Link>
               ) : (
                 b.title

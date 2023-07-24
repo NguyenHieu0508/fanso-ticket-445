@@ -1,6 +1,6 @@
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { IUser } from '@interfaces/user';
-import { redirect404, redirectTo } from '@lib/utils';
+import { redirectTo } from '@lib/utils';
 import { userService } from '@services/user.service';
 import nextCookie from 'next-cookies';
 import dynamic from 'next/dynamic';
@@ -16,7 +16,7 @@ function GoLive({
 }: IPrps) {
   return (
     <>
-      <PageTitle title="Live" />
+      <SeoMetaHead pageTitle="Live" />
       <GoLiveWrapper />
     </>
   );
@@ -25,7 +25,7 @@ function GoLive({
 GoLive.authenticate = true;
 GoLive.onlyPerformer = true;
 
-GoLive.getInitialProps = async (ctx) => {
+export const getServerSideProps = async (ctx) => {
   // check profile if not yet to be verified by admin
   try {
     const { token } = nextCookie(ctx);
@@ -36,15 +36,16 @@ GoLive.getInitialProps = async (ctx) => {
 
     if (!user.verifiedDocument) {
       const path = `/model/account?msg=${encodeURI('Your account is not verified ID documents yet! You could not post any content right now.')}`;
-      redirectTo(path, ctx);
-      return {};
+      return redirectTo(path);
     }
 
     return {
-      user
+      props: {
+        user
+      }
     };
   } catch {
-    return redirect404(ctx);
+    return { notFound: true };
   }
 };
 

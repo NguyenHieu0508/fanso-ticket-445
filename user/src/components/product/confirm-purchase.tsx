@@ -1,19 +1,19 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { IAddress, ICountry, IProduct } from '@interfaces/index';
+import { IAddress, IProduct } from '@interfaces/index';
 import {
   Button, Form, Input, InputNumber, message, Select
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { shippingAddressService } from 'src/services';
 
-import style from './confirm-purchase.module.less';
+import { COUNTRIES } from 'src/constants/countries';
 import { ShippingAddressForm } from './shipping-address-form';
+import style from './confirm-purchase.module.scss';
 
 interface IProps {
   submitting: boolean;
   product: IProduct;
   onFinish: Function;
-  countries: ICountry[];
 }
 
 const layout = {
@@ -22,7 +22,7 @@ const layout = {
 };
 
 export function PurchaseProductForm({
-  submitting, product, onFinish, countries
+  submitting, product, onFinish
 }: IProps) {
   const image = product?.image || '/no-image.jpg';
   const [quantity, setQuantity] = useState(1);
@@ -48,7 +48,7 @@ export function PurchaseProductForm({
   const addNewAddress = async (payload: any) => {
     try {
       setLoading(true);
-      const country = countries.find((c) => c.code === payload.country);
+      const country = COUNTRIES.find((c) => c.code === payload.country);
       const data = { ...payload, country: country.name };
       const resp = await shippingAddressService.create(data);
       addresses.unshift(resp.data);
@@ -182,7 +182,7 @@ export function PurchaseProductForm({
           </h3>
         </div>
       )}
-      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submitting={loading} onFinish={addNewAddress} countries={countries} />}
+      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submitting={loading} onFinish={addNewAddress} />}
     </>
   );
 }

@@ -4,8 +4,6 @@ export * from './grid-card';
 export * from './home-listing';
 export * from './paypalForm';
 export * from './scroll-list';
-export * from './scroll-list';
-export * from './stripe-connect-form';
 export * from './subscriptionForm';
 export * from './table-info';
 export * from './tip-form';

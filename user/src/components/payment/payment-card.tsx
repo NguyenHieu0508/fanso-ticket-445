@@ -2,6 +2,7 @@ import { DeleteOutlined } from '@ant-design/icons';
 import { IPaymentCard } from '@interfaces/payment';
 import { paymentService } from '@services/payment.service';
 import { Button, message } from 'antd';
+import Image from 'next/image';
 import { useState } from 'react';
 
 interface P {
@@ -9,32 +10,33 @@ interface P {
   onRemove: Function;
 }
 
-function icon(brand: string) {
+export function renderCardIcon(brand: string) {
   switch (brand.toLowerCase()) {
     case 'visa':
-      return <img src="/visa-ico.png" alt="visa" height="25px" />;
+      return <Image src="/cards/visa-ico.png" alt="visa" height={40} width={65} />;
     case 'mastercard':
       return (
-        <img src="/mastercard-ico.png" alt="mastercard" height="25px" />
+        <Image src="/cards/mastercard-ico.png" alt="mastercard" height={40} width={65} />
       );
     case 'discover':
       return (
-        <img src="/discover-ico.png" alt="discover" height="25px" />
+        <Image src="/cards/discover-ico.png" alt="discover" height={40} width={65} />
       );
     case 'amex':
       return (
-        <img
-          src="/american-express-ico.png"
+        <Image
+          src="/cards/american-express-ico.png"
           alt="american-express"
-          height="25px"
+          height={40}
+          width={65}
         />
       );
     case 'hipercard':
       return (
-        <img src="/hipercard-ico.png" alt="hipercard" height="25px" />
+        <Image src="/cards/hipercard-ico.png" alt="hipercard" height={40} width={65} />
       );
     case 'elo':
-      return <img src="/elo-ico.png" alt="elo" height="25px" />;
+      return <Image src="/cards/elo-ico.png" alt="elo" height={40} width={65} />;
     default:
       return <span>{brand}</span>;
   }
@@ -67,7 +69,7 @@ export function PaymentCard({ onRemove, card }: P) {
           {`**** **** **** ${card.last4Digits || ''}`}
         </span>
         <small>{`${card.month}/${card.year}`}</small>
-        <span className="card-brand">{icon(card.brand || '')}</span>
+        <span className="card-brand">{renderCardIcon(card.brand || '')}</span>
       </div>
       <div className="card-holder-name">
         {card.holderName || 'Unknown'}

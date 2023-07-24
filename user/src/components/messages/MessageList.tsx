@@ -8,6 +8,8 @@ import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
 import Compose from './Compose';
 import Message from './Message';
 import style from './MessageList.module.scss';
@@ -19,6 +21,7 @@ interface IProps {
   message: any;
   conversation: any;
   currentUser: any;
+  theme: string;
 }
 
 class MessageList extends PureComponent<IProps> {
@@ -150,10 +153,16 @@ class MessageList extends PureComponent<IProps> {
   };
 
   render() {
-    const { conversation, message } = this.props;
+    const { conversation, message, theme } = this.props;
     const { fetching } = message;
     return (
-      <div className={style['message-list']} onScroll={this.handleScroll.bind(this)}>
+      <div
+        className={classNames(
+          style['message-list'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        onScroll={this.handleScroll.bind(this)}
+      >
         {conversation && conversation._id
           ? (
             <>
@@ -161,7 +170,7 @@ class MessageList extends PureComponent<IProps> {
                 <span
                   className={style.recipient}
                   aria-hidden
-                  onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[username]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
+                  onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/profile/[id]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
                 >
                   <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.png'} />
                   {' '}
@@ -176,7 +185,7 @@ class MessageList extends PureComponent<IProps> {
                 {this.renderMessages()}
                 {!fetching && !message.items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
                 {!conversation.isSubscribed && (
-                  <Link href={{ pathname: '/[username]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
+                  <Link href={{ pathname: '/profile/[id]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
                     <div className={style['sub-text']}>Please subscribe to this model to start the conversation!</div>
                   </Link>
                 )}
@@ -210,7 +219,8 @@ const mapStates = (state: any) => {
       fetching
     },
     conversation: activeConversation,
-    currentUser: state.user.current
+    currentUser: state.user.current,
+    theme: state.ui.theme
   };
 };
 

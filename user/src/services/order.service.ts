@@ -9,8 +9,8 @@ export class OrderService extends APIRequest {
     return this.get(this.buildUrl('/orders/users/search', payload));
   }
 
-  findById(id) {
-    return this.get(`/orders/${id}`);
+  findById(id, headers = {}) {
+    return this.get(`/orders/${id}`, headers);
   }
 
   update(id, data) {

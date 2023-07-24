@@ -4,7 +4,7 @@ import { Button, message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { messageService } from 'src/services';
 
-import style from './chat-box.module.less';
+import style from './chat-box.module.scss';
 
 interface IProps {
   resetAllStreamMessage?: Function;
@@ -64,7 +64,7 @@ function ChatBox({
             key: 'chat_content',
             children: activeConversation?.data?.streamId ? (
               <StreamMessenger streamId={activeConversation.data.streamId} />
-              ) : <p className="text-center">Let start a conversation</p>
+            ) : <p className="text-center">Let start a conversation</p>
           }]}
         />
       </div>

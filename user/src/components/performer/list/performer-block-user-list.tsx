@@ -5,7 +5,7 @@ import {
   message, Modal
 } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { blockService } from 'src/services';
+import { blockService, userService } from 'src/services';
 
 import style from './performer-block-user.module.scss';
 
@@ -14,7 +14,7 @@ function PerformerBlockList() {
   const [submitting, setSubmitting] = useState(false);
   const [limit] = useState(10);
   const [offset, setOffset] = useState(0);
-  const [blockUserId, setBlockUserId] = useState('');
+  const [blockUsername, setBlockUsername] = useState('');
   const [userBlockedList, setUserBlockedList] = useState([]);
   const [totalBlockedUsers, setTotalBlockedUsers] = useState(0);
   const [openBlockModal, setOpenBlockModal] = useState(false);
@@ -61,11 +61,16 @@ function PerformerBlockList() {
 
   const handleBlockUser = async (data) => {
     const { reason } = data;
-    if (!blockUserId) {
-      message.error('Please select a user');
+    if (!blockUsername) {
+      message.error('Please enter a username');
       return;
     }
-
+    const userData = (await userService.search({ q: blockUsername, limit: 1, exactMatch: true })).data.data;
+    const blockUserId = (userData?.[0]?._id) ? userData[0]._id : undefined;
+    if (!blockUserId) {
+      message.error('Please enter a valid username');
+      return;
+    }
     try {
       setSubmitting(true);
       await blockService.blockUser({ targetId: blockUserId, target: 'user', reason });
@@ -114,8 +119,8 @@ function PerformerBlockList() {
           wrapperCol={{ span: 24 }}
           className="account-form"
         >
-          <Form.Item label="Please select user you want to block">
-            <SelectUserDropdown onSelect={(val) => setBlockUserId(val)} />
+          <Form.Item label="Please enter the username you want to block">
+            <Input onChange={(e) => setBlockUsername(e.target.value)} />
           </Form.Item>
           <Form.Item
             name="reason"

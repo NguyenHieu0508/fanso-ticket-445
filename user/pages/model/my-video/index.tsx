@@ -1,7 +1,6 @@
 import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
-import { Skeleton } from 'antd';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
 const PerformerVideosList = dynamic(() => import('@components/performer/list/performer-video-list'));
@@ -9,7 +8,7 @@ const PerformerVideosList = dynamic(() => import('@components/performer/list/per
 function Videos() {
   return (
     <>
-      <PageTitle title="My Videos" />
+      <SeoMetaHead pageTitle="My Videos" />
       <div className="main-container">
         <PageHeading title="My Videos" icon={<VideoCameraOutlined />} />
         <PerformerVideosList />

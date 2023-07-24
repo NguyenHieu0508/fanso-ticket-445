@@ -7,9 +7,9 @@ import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 
+import { COUNTRIES } from 'src/constants/countries';
 import style from './card.module.scss';
 import { FollowButton } from './follow-button';
-import useCountries from 'src/hooks/use-countries';
 
 interface IProps {
   performer: IPerformer;
@@ -17,7 +17,6 @@ interface IProps {
 }
 
 export function PerformerCard({ performer, onFollow }: IProps) {
-  const countries = useCountries();
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const handleJoinStream = () => {
@@ -39,7 +38,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
     }, `/streaming/${performer?.username || performer?._id}`);
   };
 
-  const country = countries.find((c) => c.code === performer.country);
+  const country = COUNTRIES.find((c) => c.code === performer.country);
 
   return (
     <div
@@ -63,7 +62,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
         <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
         <Link
           href={{
-            pathname: '/[username]',
+            pathname: '/profile/[id]',
             query: { username: performer?.username || performer?._id }
           }}
           as={`/${performer?.username || performer?._id}`}

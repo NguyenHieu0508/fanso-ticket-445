@@ -1,12 +1,15 @@
-import { Modal, Tooltip } from 'antd';
 import {
   FlagOutlined
 } from '@ant-design/icons';
+import { IPerformer } from '@interfaces/performer';
+import { checkDarkmode } from '@lib/string';
+import { Modal, Tooltip } from 'antd';
+import classNames from 'classnames';
 import { useState } from 'react';
-import { ReportForm } from './report-form';
+import { useSelector } from 'react-redux';
 
 import style from './report-btn.module.scss';
-import { IPerformer } from '@interfaces/performer';
+import { ReportForm } from './report-form';
 
 type IProps = {
   performer?: IPerformer;
@@ -22,12 +25,22 @@ function ReportBtn({
   performerId = null
 }: IProps) {
   const [openModal, setOpenModal] = useState(false);
-
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
-    <button type='button'
-      className={openModal ? `${style['action-ico']} ${style.active}` : style['action-ico']}
-      onClick={() => setOpenModal(true)}>
+      <button
+        type="button"
+        className={
+          classNames(
+            style['action-ico'],
+            {
+              [style.active]: openModal,
+              [style.darkmode]: checkDarkmode(theme)
+            }
+          )
+        }
+        onClick={() => setOpenModal(true)}
+      >
         <Tooltip title="Report"><FlagOutlined /></Tooltip>
       </button>
       <Modal

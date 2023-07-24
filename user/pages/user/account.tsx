@@ -1,134 +1,18 @@
 import { EditOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import UserAccountFormComponent from '@components/user/account-form';
-import { logout } from '@redux/auth/actions';
-import { authService } from '@services/auth.service';
-import { userService } from '@services/user.service';
-import { message } from 'antd';
-import { PureComponent } from 'react';
-import { connect } from 'react-redux';
-import { IUser } from 'src/interfaces/user';
-import { updateCurrentUserAvatar, updatePassword, updateUser } from 'src/redux/user/actions';
 
-interface IProps {
-  user: IUser;
-  updating: boolean;
-  updateUser: Function;
-  updateCurrentUserAvatar: Function;
-  updatePassword: Function;
+function UserAccountSettingPage() {
+  return (
+    <>
+      <SeoMetaHead pageTitle="Edit Profile" />
+      <div className="main-container user-account">
+        <PageHeading title="Edit Profile" icon={<EditOutlined />} />
+        <UserAccountFormComponent />
+      </div>
+    </>
+  );
 }
 
-interface IState {
-  emailSending: boolean;
-  countTime: number;
-}
-
-class UserAccountSettingPage extends PureComponent<IProps, IState> {
-  static authenticate = true;
-
-  _intervalCountdown: any;
-
-  state = {
-    emailSending: false,
-    countTime: 60
-  };
-
-  componentDidUpdate(prevProps, prevState) {
-    if (prevState.countTime === 0) {
-      this._intervalCountdown && clearInterval(this._intervalCountdown);
-      this.setState({ countTime: 60 });
-    }
-  }
-
-  componentWillUnmount() {
-    this._intervalCountdown && clearInterval(this._intervalCountdown);
-  }
-
-  handleCountdown = async () => {
-    const { countTime } = this.state;
-    if (countTime === 0) {
-      clearInterval(this._intervalCountdown);
-      this.setState({ countTime: 60 });
-      return;
-    }
-    this.setState({ countTime: countTime - 1 });
-    this._intervalCountdown = setInterval(this.countDown.bind(this), 1000);
-  };
-
-  onFinish(data) {
-    const { updateUser: handleUpdateUser } = this.props;
-    handleUpdateUser(data);
-  }
-
-  countDown() {
-    const { countTime } = this.state;
-    this.setState({ countTime: countTime - 1 });
-  }
-
-  uploadAvatar(data) {
-    const { updateCurrentUserAvatar: handleUpdateUserAvt } = this.props;
-    handleUpdateUserAvt(data.response.data.url);
-  }
-
-  updatePassword(data: any) {
-    const { updatePassword: handleUpdateUserPw } = this.props;
-    handleUpdateUserPw(data.password);
-  }
-
-  async verifyEmail() {
-    const { user } = this.props;
-    try {
-      await this.setState({ emailSending: true });
-      const resp = await authService.verifyEmail({
-        sourceType: 'user',
-        source: user
-      });
-      this.handleCountdown();
-      resp.data && resp.data.message && message.success(resp.data.message);
-    } catch (e) {
-      const error = await e;
-      message.success(error?.message || 'An error occurred, please try again later');
-    } finally {
-      this.setState({ emailSending: false });
-    }
-  }
-
-  render() {
-    const { user, updating } = this.props;
-    const { countTime, emailSending } = this.state;
-    const uploadHeader = {
-      authorization: authService.getToken()
-    };
-    return (
-      <>
-        <PageTitle title="Edit Profile" />
-        <div className="main-container user-account">
-          <PageHeading title="Edit Profile" icon={<EditOutlined />} />
-          <UserAccountFormComponent
-            onFinish={this.onFinish.bind(this)}
-            updating={updating || emailSending}
-            user={user}
-            options={{
-              uploadHeader,
-              avatarUrl: userService.getAvatarUploadUrl(),
-              uploadAvatar: this.uploadAvatar.bind(this)
-            }}
-            countTime={countTime}
-            onVerifyEmail={this.verifyEmail.bind(this)}
-          />
-        </div>
-      </>
-    );
-  }
-}
-
-const mapStates = (state) => ({
-  user: state.user.current,
-  updating: state.user.updating,
-  updateSuccess: state.user.updateSuccess
-});
-const mapDispatch = {
-  updateUser, updateCurrentUserAvatar, updatePassword, logout
-};
-export default connect(mapStates, mapDispatch)(UserAccountSettingPage);
+export default UserAccountSettingPage;

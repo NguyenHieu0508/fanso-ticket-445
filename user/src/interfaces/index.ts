@@ -4,6 +4,7 @@ export * from './banner';
 export * from './comment';
 export * from './earning';
 export * from './feed';
+export * from './file';
 export * from './gallery';
 export * from './message';
 export * from './payment';

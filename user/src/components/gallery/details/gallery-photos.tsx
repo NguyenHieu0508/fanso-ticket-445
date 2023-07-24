@@ -3,7 +3,9 @@ import { IGallery } from '@interfaces/gallery';
 import { showError } from '@lib/utils';
 import { photoService } from '@services/photo.service';
 import { Button, Spin } from 'antd';
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState
+} from 'react';
 import { useSelector } from 'react-redux';
 
 type Props = {
@@ -13,7 +15,7 @@ type Props = {
 export const GalleryPhotos = forwardRef(({
   gallery
 }: Props, ref) => {
-  console.log('gallery')
+  console.log('gallery');
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({
     total: 0,
@@ -24,9 +26,7 @@ export const GalleryPhotos = forwardRef(({
   const timeout = useRef(null);
   const limit = 40;
   const loggedIn = useSelector((state: any) => state.auth.loggedIn);
-  const viewable = useMemo(() => {
-    return loggedIn && (gallery.isSale && gallery.isBought) || (!gallery.isSale && gallery.isSubscribed);
-  }, [gallery]);
+  const viewable = useMemo(() => loggedIn && (gallery.isSale && gallery.isBought) || (!gallery.isSale && gallery.isSubscribed), [gallery]);
 
   const preloadImages = (items) => {
     items.forEach((img) => {

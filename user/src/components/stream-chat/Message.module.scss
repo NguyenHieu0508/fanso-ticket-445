@@ -1,0 +1,71 @@
+@use '../../../style/variables.module.scss' as var;
+
+.message {
+  display: flex;
+  flex-direction: column;
+
+  .bubble-container {
+    font-size: 14px;
+    display: flex;
+
+    .bubble {
+      margin: 5px 0px;
+      background: var.$themeColor;
+      padding: 10px 15px;
+      border-radius: 10px;
+      max-width: 75%;
+      border-radius: 5px;
+      color: var.$colorWhite;
+
+      :global .anticon-ellipsis {
+        transform: rotate(90deg);
+        font-size: 12px;
+      }
+
+      img {
+        width: 100%;
+        max-width: 320px;
+      }
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      margin: 6px 8px 0 0;
+    }
+  }
+
+  .tip-box {
+    margin: 3px 0;
+    text-align: center;
+  }
+
+  .timestamp {
+    display: flex;
+    justify-content: flex-start;
+    color: var.$colorGrey;
+    font-weight: 600;
+    font-size: 8px;
+    margin: 5px 0px;
+  }
+
+  &.mine {
+    .timestamp {
+      justify-content: flex-end;
+    }
+
+    .bubble-container {
+      justify-content: flex-end;
+
+      .bubble {
+        background: var.$colorConversationBg;
+        max-width: 75%;
+        color: var.$colorBlack;
+      }
+
+      .avatar {
+        margin: 6px 0 0 8px;
+      }
+    }
+  }
+}

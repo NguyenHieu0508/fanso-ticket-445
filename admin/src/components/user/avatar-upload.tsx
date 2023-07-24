@@ -90,7 +90,7 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
     const { loading, imageUrl } = this.state;
     const { headers, uploadUrl } = this.props;
     return (
-    // <ImgCrop rotate shape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
+    <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
       <Upload
         accept="image/*"
         name="avatar"
@@ -110,7 +110,9 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
         />
         {loading ? <LoadingOutlined /> : <CameraOutlined />}
       </Upload>
-    // </ImgCrop>
+    </ImgCrop>
     );
   }
 }
+
+export default AvatarUpload

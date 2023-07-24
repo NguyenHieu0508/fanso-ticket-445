@@ -1,4 +1,4 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../style/variables.module.scss" as var;
 
 .feed-card {
   margin-bottom: 25px;
@@ -23,10 +23,10 @@
           display: inline-flex;
           align-items: center;
 
-          [class~='anticon'] {
+          [class~="anticon"] {
             margin-left: 2px;
             font-size: 16px;
-            color: var.$colorPrimary
+            color: var.$colorPrimary;
           }
 
           .live-status {
@@ -129,7 +129,7 @@
         justify-content: center;
         flex-direction: column;
 
-        [class~='anticon'] {
+        [class~="anticon"] {
           font-size: 32px;
           color: var.$colorWhite;
         }
@@ -213,10 +213,26 @@
         margin: 0 5px;
 
         &.active {
-          color: var.$colorPrimary
+          color: var.$colorPrimary;
         }
       }
     }
-
   }
+
+  &.darkmode {
+    .feed-container {
+      .feed-text {
+        color: var.$darkModeColorTextSecondary;
+      }
+      .lock-content {
+        .lock-middle {
+          :global .ant-btn {
+            background-color: var.$colorSecondary;
+            color: var.$darkModeColorText;
+          }
+        }
+      }
+    }
+  }
+  border-color: var.$darkModeColorBorder;
 }

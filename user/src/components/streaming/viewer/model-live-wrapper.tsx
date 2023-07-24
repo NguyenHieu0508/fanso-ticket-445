@@ -1,22 +1,25 @@
 import { IPerformer } from '@interfaces/performer';
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
-import { Button, Card, Col, Row, message } from 'antd';
+import {
+  Button, Card, Col, Row, message
+} from 'antd';
 import { useRouter } from 'next/router';
-import { forwardRef, useContext, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import {
+  forwardRef, useContext, useEffect, useRef, useState
+} from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { Event, SocketContext } from 'src/socket';
 import TipBtn from '@components/performer/tip-btn';
-import style from './model-live-wrapper.module.scss';
 import { IStream } from '@interfaces/stream';
 import dynamic from 'next/dynamic';
 import ChatBox from '@components/stream-chat/chat-box';
-import PurchaseStreamModal from '../purchase-stream-modal';
 import { messageService } from '@services/message.service';
-import { useDispatch } from 'react-redux';
 import { getStreamConversation, getStreamConversationSuccess, resetStreamMessage } from '@redux/stream-chat/actions';
-import StreamViewerStats from './stream-viewer-stats';
 import { SubscriberProps } from '@components/streaming/agora/subscriber';
+import PurchaseStreamModal from '../purchase-stream-modal';
+import style from './model-live-wrapper.module.scss';
+import StreamViewerStats from './stream-viewer-stats';
 
 type Props = {
   performer: IPerformer;
@@ -81,7 +84,7 @@ function ModelLiveWrapper({
     _timeout.current = setTimeout(() => {
       router.push(
         {
-          pathname: '/[username]',
+          pathname: '/profile/[id]',
           query: { username: performer.username }
         }
       );
@@ -98,7 +101,7 @@ function ModelLiveWrapper({
     }
 
     router.push({
-      href: '/[username]',
+      href: '/profile/[id]',
       query: {
         username: performer.username
       }
@@ -136,7 +139,7 @@ function ModelLiveWrapper({
     }
 
     subscriberRef.current.join();
-  }
+  };
 
   const onStreamStatusChange = (streaming: boolean) => {
     if (!streaming) {

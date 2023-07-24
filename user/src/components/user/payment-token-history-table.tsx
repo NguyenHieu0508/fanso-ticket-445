@@ -32,14 +32,14 @@ function PaymentTableList({
         let query = {};
         switch (record.target) {
           case 'performer':
-            url = '/[username]';
+            url = '/profile/[id]';
             as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
             query = {
               username: record?.performerInfo?.username || record?.performerInfo?._id
             };
             break;
           case 'stream':
-            url = '/[username]';
+            url = '/profile/[id]';
             as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
             query = {
               username: record?.performerInfo?.username || record?.performerInfo?._id

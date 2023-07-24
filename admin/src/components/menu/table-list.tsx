@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -68,11 +68,9 @@ export function TableListMenu({
                   }}
                   as={`/menu/update?id=${record._id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               )
             },

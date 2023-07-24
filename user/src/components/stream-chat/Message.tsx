@@ -3,7 +3,7 @@ import { Divider, Dropdown, Menu } from 'antd';
 import moment from 'moment';
 import React from 'react';
 
-import style from './Message.module.less';
+import style from './Message.module.scss';
 
 interface IProps {
   data: any;

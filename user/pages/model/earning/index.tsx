@@ -1,16 +1,14 @@
 import { DollarOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
+const PerformerEarningList = dynamic(() => import('@components/performer/list/performer-earning-list'));
 
-const PerformerEarningList = dynamic(() => import('@components/performer/list/performer-earning-list'), {
-  ssr: false
-});
 function EarningPage() {
   return (
     <>
-      <PageTitle title="Earnings" />
+      <SeoMetaHead pageTitle="Earnings" />
       <div className="main-container">
         <PageHeading icon={<DollarOutlined />} title="Earnings" />
         <PerformerEarningList />

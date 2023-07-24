@@ -10,7 +10,7 @@ import {
 } from 'src/interfaces';
 import { earningService } from 'src/services';
 
-import style from './performer-earning-list.module.less';
+import style from './performer-earning-list.module.scss';
 
 function PerformerEarningList() {
   const [loading, setLoading] = useState(true);

@@ -3,7 +3,10 @@ import {
   DeleteOutlined, FileDoneOutlined,
   PictureOutlined
 } from '@ant-design/icons';
+import { checkDarkmode } from '@lib/string';
 import { Progress } from 'antd';
+import classNames from 'classnames';
+import { useSelector } from 'react-redux';
 
 import style from './upload-list.module.scss';
 
@@ -14,6 +17,7 @@ interface IProps {
 }
 export default function PhotoUploadList(props: IProps) {
   const { files, remove, setCover } = props;
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <div className="ant-upload-list ant-upload-list-picture">
       {files.length > 0 && files.map((file) => (
@@ -22,7 +26,11 @@ export default function PhotoUploadList(props: IProps) {
           key={file._id || file.uid}
           style={{ height: 'auto' }}
         >
-          <div className={style['photo-upload-list']}>
+          <div className={classNames(
+            style['photo-upload-list'],
+            { [style.darkmode]: checkDarkmode(theme) }
+          )}
+          >
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <div className={style['photo-thumb']}>
                 {file._id && file?.photo?.thumbnails && file?.photo?.thumbnails[0] ? <img src={file?.photo?.thumbnails[0]} alt="thumb" /> : file.uid ? <img alt="thumb" src={file.thumbUrl} /> : <PictureOutlined />}

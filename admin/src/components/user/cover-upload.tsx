@@ -74,13 +74,13 @@ export class CoverUpload extends PureComponent<IProps, IState> {
     }
     onBeforeUpload && onBeforeUpload(file);
     return true;
-  }
+  };
 
   render() {
     const { loading } = this.state;
     const { headers, uploadUrl, options } = this.props;
     return (
-      <ImgCrop aspect={4.5 / 1} shape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
+      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
         <Upload
           accept="image/*"
           name={options.fieldName || 'file'}

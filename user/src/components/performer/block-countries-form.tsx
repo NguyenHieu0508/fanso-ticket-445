@@ -2,7 +2,7 @@
 import {
   Button, Form, Select
 } from 'antd';
-import useCountries from 'src/hooks/use-countries';
+import { COUNTRIES } from 'src/constants/countries';
 import { IBlockCountries } from 'src/interfaces';
 
 const layout = {
@@ -34,7 +34,6 @@ export function PerformerBlockCountriesForm({
   updating,
   onFinish
 }: IProps) {
-  const countries = useCountries();
   return (
     <Form
       {...layout}
@@ -51,15 +50,13 @@ export function PerformerBlockCountriesForm({
           optionFilterProp="label"
           mode="multiple"
         >
-          {countries
-            && countries.length > 0
-            && countries.map((c) => (
-              <Option value={c.code} label={c.name} key={c.code}>
-                <img alt="country_flag" src={c.flag} width="25px" />
-                {' '}
-                {c.name}
-              </Option>
-            ))}
+          {COUNTRIES.map((c) => (
+            <Option value={c.code} label={c.name} key={c.code}>
+              <img alt="country_flag" src={c.flag} width="25px" />
+              {' '}
+              {c.name}
+            </Option>
+          ))}
         </Select>
       </Form.Item>
       <Form.Item className="text-center">

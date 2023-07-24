@@ -3,7 +3,6 @@ import {
   PictureOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
 import FeedForm from '@components/post/form';
 import { IPerformer } from '@interfaces/index';
 import {
@@ -13,6 +12,7 @@ import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 
+import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './create.module.scss';
 
 interface IProps {
@@ -33,7 +33,7 @@ function CreatePost(props: IProps) {
 
   return (
     <>
-      <PageTitle title="New Post" />
+      <SeoMetaHead pageTitle="New Post" />
       <div className="main-container">
         <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} />
         <div>

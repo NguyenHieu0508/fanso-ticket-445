@@ -2,18 +2,16 @@ import {
   BookOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
-
-import style from './bookmarks.module.scss';
 import dynamic from 'next/dynamic';
+import SeoMetaHead from '@components/common/seo-meta-head';
+import style from './bookmarks.module.scss';
 
-const FavoriteVideoTabs = dynamic(() => import('@components/performer/tabs/bookmarksTabs'), {
-  ssr: false
-});
+const FavoriteVideoTabs = dynamic(() => import('@components/performer/tabs/bookmarksTabs'));
+
 function FavoriteVideoPage() {
   return (
     <>
-      <PageTitle title="Bookmarks" />
+      <SeoMetaHead pageTitle="Bookmarks" />
       <div className="main-container">
         <PageHeading title="Bookmarks" icon={<BookOutlined />} />
         <div className={style['user-account']}>

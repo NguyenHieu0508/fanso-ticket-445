@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .register-box {
   min-height: 80vh;
@@ -70,8 +70,19 @@
     }
   }
 
-}
+  :global .ant-select {
+    border-radius: 20px;
+  }
 
+  &.darkmode {
+    p {
+      color: var.$darkModeColorTextSecondary;
+    }
+    a {
+      color: var.$themeColor;
+    }
+  }
+}
 
 .model-photo-verification {
   :global .ant-form-item-control {
@@ -83,11 +94,10 @@
     font-weight: 600;
   }
 
- :global .ant-form-item-explain-connected {
+  :global .ant-form-item-explain-connected {
     font-size: 11px;
   }
 }
-
 
 .id-block {
   display: flex;

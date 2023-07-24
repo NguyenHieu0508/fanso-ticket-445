@@ -2,8 +2,7 @@
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
 import {
   EntityNotFoundException, StringHelper, QueueEventService,
@@ -138,13 +137,22 @@ export class UserService {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
     if (data.email) {
-      const countUserEmail = await this.userModel.countDocuments({
+      const userEmail = await this.userModel.findOne({
         email: data.email.toLowerCase()
       });
-      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
-      if (countUserEmail || countPerformerEmail) {
-        data.email = '';
-        data.verifiedEmail = false;
+      if (userEmail) {
+        if (!userEmail.verifiedEmail) await this.userModel.updateOne({ _id: userEmail._id }, { $set: { verifiedEmail: true } });
+
+        return userEmail;
+      }
+
+      // TODO - this case we should recheck logic
+      const performerEmail = await this.performerService.findByEmail(data.email);
+      if (performerEmail) {
+        if (!performerEmail.verifiedEmail) await this.performerService.updateEmailVerificationStatus(performerEmail._id, true);
+
+        performerEmail.verifiedEmail = true;
+        return performerEmail as any;
       }
     }
     if (data.username) {

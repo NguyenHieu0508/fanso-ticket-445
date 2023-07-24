@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
@@ -64,16 +64,14 @@ export function TableListBanner(props: IProps) {
               children: (
                 <Link
                   href={{
-                    pathname: '/banners/update',
+                    pathname: '/banners/update/[id]',
                     query: { id }
                   }}
-                  as={`/banners/update?id=${id}`}
+                  as={`/banners/update/${id}`}
                 >
-                  <a>
                     <EditOutlined />
                     {' '}
                     Update
-                  </a>
                 </Link>
               )
             },

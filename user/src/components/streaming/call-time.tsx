@@ -1,4 +1,6 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  forwardRef, useEffect, useImperativeHandle, useRef, useState
+} from 'react';
 
 interface ICallTimeProps {
   started?: boolean
@@ -42,11 +44,9 @@ const CallTime = forwardRef(({
     setSec(0);
   };
 
-  const getCurrent = () => {
-    return {
-      sec
-    }
-  };
+  const getCurrent = () => ({
+    sec
+  });
 
   useImperativeHandle(ref, () => ({
     start,

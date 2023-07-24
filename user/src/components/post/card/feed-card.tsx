@@ -5,31 +5,32 @@ import LikeButton from '@components/reaction/like-button';
 import ReportBtn from '@components/report/report-btn';
 import { IFeed } from '@interfaces/feed';
 import { Avatar, message } from 'antd';
-import FeedSlider from '../post-slider';
 
-import style from './feed-card.module.scss';
 import Link from 'next/link';
 import { formatDate } from '@lib/date';
-import DropdownActions from './dropdown-actions';
-import UnlockCover from './unlock-cover';
 import { TickIcon } from 'src/icons';
 import { useRouter } from 'next/router';
-import FeedPolls from './feed-polls';
 import { useSelector } from 'react-redux';
 import CommentButton from '@components/reaction/comment-button';
 import { useState } from 'react';
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
+import FeedPolls from './feed-polls';
+import UnlockCover from './unlock-cover';
+import DropdownActions from './dropdown-actions';
+import style from './feed-card.module.scss';
+import FeedSlider from '../post-slider';
 
 type Props = {
   feed: IFeed;
-  onDeleteSuccess?: Function;
 };
 
 function FeedCard({
-  feed,
-  onDeleteSuccess = () => {}
+  feed
 }: Props) {
   const router = useRouter();
   const user = useSelector((state: any) => state.user.current);
+  const theme = useSelector((state: any) => state.ui.theme);
   const [openComment, setOpenComment] = useState(false);
   const { performer } = feed;
   let canView = (!feed.isSale && feed.isSubscribed)
@@ -61,30 +62,34 @@ function FeedCard({
   };
 
   return (
-    <div className={style['feed-card']}>
+    <div className={classNames(
+      style['feed-card'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <div className={style['feed-top']}>
-        <Link href={{ pathname: '/[username]', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
-        <div className={style['feed-top-left']}>
-          <Avatar alt="per_atv" src={performer?.avatar || '/no-avatar.png'} size={40} />
-          <div className={style['feed-name']}>
-            <h4>
-              {performer?.name || 'N/A'}
-              {' '}
-              {performer?.verifiedAccount && <TickIcon />}
-              &nbsp;&nbsp;
-              {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={handleJoinStream} className={style['live-status']}>Live</a>}
-            </h4>
-            <h5>
-              @
-              {performer?.username || 'n/a'}
-            </h5>
+        <Link href={{ pathname: '/profile/[id]', query: { username: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
+          <div className={style['feed-top-left']}>
+            <Avatar alt="per_atv" src={performer?.avatar || '/no-avatar.png'} size={40} />
+            <div className={style['feed-name']}>
+              <h4>
+                {performer?.name || 'N/A'}
+                {' '}
+                {performer?.verifiedAccount && <TickIcon />}
+                &nbsp;&nbsp;
+                {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={handleJoinStream} className={style['live-status']}>Live</a>}
+              </h4>
+              <h5>
+                @
+                {performer?.username || 'n/a'}
+              </h5>
+            </div>
+            {!performer?.isOnline ? <span className={style['online-status']} /> : <span className={`${style['online-status']} ${style.active}`} />}
           </div>
-          {!performer?.isOnline ? <span className={style['online-status']} /> : <span className={`${style['online-status']} ${style.active}`} />}
-        </div>
         </Link>
         <div className={style['feed-top-right']}>
           <span className={style['feed-time']}>{formatDate(feed.updatedAt, 'MMM DD')}</span>
-          <DropdownActions feed={feed} onDeleteSuccess={onDeleteSuccess} />
+          <DropdownActions feed={feed} />
         </div>
       </div>
       <div className={style['feed-container']}>
@@ -107,7 +112,7 @@ function FeedCard({
             {performer && <TipBtn performer={performer} />}
           </div>
           <div className={style['action-item']}>
-            <ReportBtn target='feed' targetId={feed._id} performerId={feed.fromSourceId} performer={feed.performer} />
+            <ReportBtn target="feed" targetId={feed._id} performerId={feed.fromSourceId} performer={feed.performer} />
             <BookmarkButon objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
           </div>
         </div>

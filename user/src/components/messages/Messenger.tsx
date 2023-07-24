@@ -1,10 +1,11 @@
 import { deactiveConversation } from '@redux/message/actions';
 import { useEffect } from 'react';
-import ConversationList from './ConversationList';
-import MessageList from './MessageList';
+import { useSelector, useDispatch } from 'react-redux';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import style from './Messenger.module.scss';
-import { useSelector } from 'react-redux';
-import { useDispatch } from 'react-redux';
+import MessageList from './MessageList';
+import ConversationList from './ConversationList';
 
 interface IProps {
   toSource?: string;
@@ -16,6 +17,7 @@ function Messenger({
   toId
 }: IProps) {
   const activeConversation = useSelector((state: any) => state.conversation.activeConversation);
+  const theme = useSelector((state: any) => state.ui.theme);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -25,7 +27,11 @@ function Messenger({
   }, []);
 
   return (
-    <div className={style.messenger}>
+    <div className={classNames(
+      style.messenger,
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <div className={!activeConversation._id ? style.sidebar : `${style.sidebar} ${style.active}`}>
         <ConversationList toSource={toSource} toId={toId} />
       </div>

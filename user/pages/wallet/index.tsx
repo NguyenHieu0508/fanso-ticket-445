@@ -94,7 +94,7 @@ function TokenPackages({ user, settings }: IProps) {
             Wallet
           </span>
         </div>
-        <div className={style["purchase-form"]}>
+        <div className={style['purchase-form']}>
           <div className="current-balance">
             <WalletSvg />
             <div className="balance">
@@ -105,7 +105,7 @@ function TokenPackages({ user, settings }: IProps) {
               </span>
             </div>
           </div>
-          <Alert type="warning" style={{ width: '100%', margin: '10px 0' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
+          <Alert type="warning" style={{ maxWidth: '100%', width: 550, margin: '10px auto' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
           <Form
             form={form}
             onFinish={addFund}
@@ -140,7 +140,7 @@ function TokenPackages({ user, settings }: IProps) {
               </small>
             )}
             >
-              <Button.Group className={style["coupon-dc"]}>
+              <Button.Group className={style['coupon-dc']}>
                 <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => setCouponCode(e.target.value)} />
                 {!coupon ? <Button disabled={!couponCode} onClick={() => applyCoupon(couponCode)}>Apply!</Button>
                   : (
@@ -156,7 +156,7 @@ function TokenPackages({ user, settings }: IProps) {
                   )}
               </Button.Group>
             </Form.Item>
-            <Form.Item className={style["total-price"]}>
+            <Form.Item className={style['total-price']}>
               Total:
               <span className="amount">
                 $

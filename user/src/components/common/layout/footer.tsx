@@ -2,7 +2,9 @@ import { settingService } from '@services/setting.service';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { connect, ConnectedProps } from 'react-redux';
+import { connect, ConnectedProps, useSelector } from 'react-redux';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import style from './footer.module.scss';
 
 const mapStates = (state: any) => ({
@@ -25,6 +27,7 @@ function Footer({
   currentUser = null,
   menus = []
 }: IProps) {
+  const theme = useSelector((state: any) => state.ui.theme);
   const [content, setContent] = useState('');
 
   const router = useRouter();
@@ -97,7 +100,13 @@ function Footer({
   }, []);
 
   return (
-    <div className={style['main-footer']} id={customId || 'main-footer'}>
+    <div
+      className={classNames(
+        style['main-footer'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      id={customId || 'main-footer'}
+    >
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}

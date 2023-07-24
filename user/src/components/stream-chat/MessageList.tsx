@@ -8,12 +8,12 @@ import { Spin } from 'antd';
 import moment from 'moment';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { IUser } from 'src/interfaces';
+import { IConversation, IUser } from 'src/interfaces';
 import { Event } from 'src/socket';
 
 import StreamChatCompose from './Compose';
 import Message from './Message';
-import style from './MessageList.module.less';
+import style from './MessageList.module.scss';
 
 interface IProps {
   sendMessage: any;
@@ -44,8 +44,7 @@ class MessageList extends PureComponent<IProps> {
     }
   }
 
-  // eslint-disable-next-line react/sort-comp
-  async handleScroll(conversation, event) {
+  async handleScroll(event: any, conversation: IConversation) {
     const {
       message: { fetching, items, total },
       loadMoreStreamMessages: loadMore
@@ -105,7 +104,6 @@ class MessageList extends PureComponent<IProps> {
       }
 
       if (previous && moment(current.createdAt).startOf('days').diff(moment(previous.createdAt).startOf('days')) > 0) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         showTimestamp = true;
       }
 
@@ -127,7 +125,7 @@ class MessageList extends PureComponent<IProps> {
             isMine={isMine}
             startsSequence={startsSequence}
             endsSequence={endsSequence}
-            showTimestamp={false}
+            showTimestamp={showTimestamp}
             data={current}
           />
         );
@@ -171,10 +169,10 @@ class MessageList extends PureComponent<IProps> {
     return (
       <div
         className={style['message-list']}
-        onScroll={this.handleScroll.bind(this, conversation)}
+        onScroll={(e) => this.handleScroll(e, conversation)}
       >
-        <Event event={`message_created_conversation_${conversation._id}`} handler={this.onMessage.bind(this, 'created')} />
-        <Event event={`message_deleted_conversation_${conversation._id}`} handler={this.onMessage.bind(this, 'deleted')} />
+        <Event event={`message_created_conversation_${conversation._id}`} handler={(data) => this.onMessage('created', data)} />
+        <Event event={`message_deleted_conversation_${conversation._id}`} handler={(data) => this.onMessage('deleted', data)} />
         {/* <Event event={`user_joined_${conversation._id}`} handler={this.onUserJoined.bind(this)} /> */}
         {conversation && conversation._id && (
           <>

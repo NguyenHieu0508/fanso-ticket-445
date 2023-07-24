@@ -49,6 +49,8 @@ const useGoogleLogin = ({
   }
 
   useEffect(() => {
+    if (!clientId) return;
+
     let unmounted = false;
     const onLoadFailure = onScriptLoadFailure || onFailure;
     loadScript(
@@ -73,11 +75,12 @@ const useGoogleLogin = ({
       }
     );
 
+    // eslint-disable-next-line consistent-return
     return () => {
       unmounted = true;
       removeScript(document, 'google-login');
     };
-  }, []);
+  }, [clientId]);
 
   useEffect(() => {
     if (autoLoad) {

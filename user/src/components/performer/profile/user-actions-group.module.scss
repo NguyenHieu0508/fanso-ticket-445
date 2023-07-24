@@ -61,4 +61,16 @@
       }
     }
   }
+
+  &.darkmode {
+    :global .ant-btn {
+      color: var.$colorPrimary;
+      border: 1px solid var.$darkModeColorBorder;
+
+      &.active {
+        background-color: var.$colorPrimary;
+        color: var.$darkModeColorText;
+      }
+    }
+  }
 }

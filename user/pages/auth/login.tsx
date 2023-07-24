@@ -7,11 +7,14 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
+import nextCookie from 'next-cookies';
 
-import { ImageWithFallback } from '@components/common';
+import { NextPageContext } from 'next/types';
+import Image from 'next/image';
+import Link from 'next/link';
 import style from './login.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -49,33 +52,25 @@ function Login({
           <Row>
             <Col xs={24} sm={24} md={12} lg={12}>
               <div className={`${style['content-left']}`}>
-                <ImageWithFallback
-                  options={{
-                    alt: 'welcome-placeholder'
-                  }}
+                <Image
+                  alt="welcome-placeholder"
+                  fill
                   src={loginPlaceholderImage || '/auth-img.png'}
-                  fallbackSrc="/auth-img.png"
                 />
               </div>
             </Col>
             <Col xs={24} sm={24} md={12} lg={12}>
               <div className={`${style['content-right']}`}>
                 <div className={style.logo}>
-                  <a href="/auth/login">
+                  <Link href="/auth/login">
                     {logo ? (
-                      <ImageWithFallback
-                        options={{
-                          alt: 'logo'
-                        }}
+                      <Image
+                        alt="logo"
+                        fill
                         src={logo}
                       />
                     ) : siteName}
-                  </a>
-                </div>
-                <div className="login-logo">
-                        <a href=''>
-                          <img alt="logo" src='https://fanso-api.xscripts.info/settings/ormeb-logo.png' height="80px"></img>
-                        </a>
+                  </Link>
                 </div>
                 <p className="text-center">
                   <small>Sign up to make money and interact with your fans!</small>
@@ -93,11 +88,14 @@ function Login({
 }
 
 Login.authenticate = false;
+Login.layout = 'public';
 
-Login.layout = 'blank';
-
-Login.getInitialProps = async (ctx) => {
-  await handleLoggedInRedirect(ctx);
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  const { token } = nextCookie(ctx);
+  if (token) {
+    const data = await handleLoggedInRedirect(token);
+    return data;
+  }
   try {
     const meta = await settingService.valueByKeys([
       'homeTitle',
@@ -107,19 +105,24 @@ Login.getInitialProps = async (ctx) => {
     ]);
 
     return {
-      title: meta?.homeTitle,
-      metaKeywords: meta?.homeMetaKeywords,
-      metaDescription: meta?.homeMetaDescription,
-      loginPlaceholderImage: meta?.loginPlaceholderImage
+      props: {
+        title: meta?.homeTitle,
+        metaKeywords: meta?.homeMetaKeywords,
+        metaDescription: meta?.homeMetaDescription,
+        loginPlaceholderImage: meta?.loginPlaceholderImage
+      }
+
     };
   } catch {
     return {
-      title: '',
-      metaKeywords: '',
-      metaDescription: '',
-      loginPlaceholderImage: ''
+      props: {
+        title: '',
+        metaKeywords: '',
+        metaDescription: '',
+        loginPlaceholderImage: ''
+      }
     };
   }
 };
 
-export default Login;
+export default connector(Login);

@@ -2,24 +2,25 @@ import { formatDate } from '@lib/date';
 import { Collapse, Descriptions } from 'antd';
 import { useMemo } from 'react';
 import { IPerformer } from 'src/interfaces';
-
-import useCountries from 'src/hooks/use-countries';
+import { COUNTRIES } from 'src/constants/countries';
+import classNames from 'classnames';
+import { useSelector } from 'react-redux';
+import { checkDarkmode } from '@lib/string';
 import style from './table-info.module.scss';
 
 type IProps = {
   performer: IPerformer;
+  theme: string;
 }
 
 export function PerformerInfo({
-  performer
+  performer,
+  theme
 }: IProps) {
-  const countries = useCountries();
   const country = useMemo(() => {
-    const defaultName = { name: 'N/A' };
-    if (!countries.length) return defaultName;
-    const res = countries.find((c) => c.code === performer?.country);
-    return res || defaultName;
-  }, [countries, performer.country]);
+    const res = COUNTRIES.find((c) => c.code === performer?.country);
+    return res;
+  }, [performer.country]);
 
   // const detectURLs = (str: string) => {
   //   const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
@@ -46,7 +47,7 @@ export function PerformerInfo({
 
     return (
       <>
-        <img alt="flag" src={country.flag} width="25px" />
+        {country && <img alt="flag" src={country.flag} width="25px" />}
         &nbsp;
         {country.name}
       </>
@@ -54,7 +55,11 @@ export function PerformerInfo({
   };
 
   return (
-    <div className={style['per-info']}>
+    <div className={classNames(
+      style['per-info'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <Collapse defaultActiveKey={['1']} bordered={false} accordion>
         <Collapse.Panel
           header={renderCountry()}

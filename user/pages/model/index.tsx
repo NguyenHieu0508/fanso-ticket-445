@@ -1,9 +1,8 @@
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import PerformerGridCard from '@components/performer/grid-card';
 import {
-  Col, message,
-  Pagination, Row, Spin
+  Col, message, Pagination, Row, Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';
@@ -44,7 +43,7 @@ function Performers() {
 
   return (
     <>
-      <PageTitle title="Models" />
+      <SeoMetaHead pageTitle="Models" />
       <div className="main-container">
         <PageHeading title="Models" icon={<ModelIcon />} />
         <Row>
@@ -60,7 +59,7 @@ function Performers() {
             <Spin />
           </div>
         )}
-        {total && total > limit ? (
+        {total && total > limit && (
           <Pagination
             showQuickJumper
             defaultCurrent={offset + 1}
@@ -68,7 +67,7 @@ function Performers() {
             pageSize={limit}
             onChange={pageChanged}
           />
-        ) : null}
+        )}
       </div>
     </>
   );

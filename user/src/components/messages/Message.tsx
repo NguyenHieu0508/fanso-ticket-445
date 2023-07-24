@@ -3,6 +3,8 @@ import { Avatar, Image } from 'antd';
 import moment from 'moment';
 import React from 'react';
 
+import { useSelector } from 'react-redux';
+import { checkDarkmode } from '@lib/string';
 import style from './Message.module.scss';
 
 interface IProps {
@@ -19,7 +21,7 @@ export default function Message(props: IProps) {
   const {
     data, isMine, startsSequence, endsSequence, showTimestamp, currentUser, recipient
   } = props;
-
+  const theme = useSelector((state: any) => state.ui.theme);
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
   return (
     <div
@@ -28,7 +30,8 @@ export default function Message(props: IProps) {
         style.message,
         `${isMine ? style.mine : ''}`,
         `${startsSequence ? 'start' : ''}`,
-        `${endsSequence ? 'end' : ''}`
+        `${endsSequence ? 'end' : ''}`,
+        `${checkDarkmode(theme) ? style.darkmode : ''}`
       ].join(' ')}
     >
 

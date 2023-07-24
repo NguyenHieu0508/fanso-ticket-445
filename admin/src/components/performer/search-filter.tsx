@@ -18,7 +18,7 @@ export class SearchFilter extends PureComponent<IProps> {
     verifiedEmail: '',
     verifiedDocument: '',
     verifiedAccount: ''
-  }
+  };
 
   componentDidMount() {
     const { defaultValue } = this.props;

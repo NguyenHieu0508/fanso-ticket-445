@@ -1,4 +1,4 @@
-@use '../../style/variables.module.scss' as var;
+@use "../../style/variables.module.scss" as var;
 
 .welcome-box {
   display: flex;
@@ -73,7 +73,38 @@
       &:hover,
       &.ant-btn-primary {
         color: var.$colorPrimary;
+        background-color: transparent;
         border-bottom: 2px solid var.$colorPrimary;
+      }
+    }
+  }
+
+  &.darkmode {
+    .welcome-content {
+      background-color: var.$darkModeColorBgSecondary;
+      h3 {
+        color: var.$darkModeColorTextSecondary;
+      }
+
+      ul {
+        li {
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
+    }
+    a {
+      color: var.$themeColor;
+    }
+    .switch-btn {
+      :global .ant-btn {
+        color: var.$darkModeColorText;
+
+        &:hover,
+        &.ant-btn-primary {
+          color: var.$colorPrimary;
+          border-bottom: 2px solid var.$colorPrimary;
+          background-color: unset;
+        }
       }
     }
   }

@@ -1,4 +1,3 @@
-import { AudioPlayer } from '@components/common/audio-player';
 import { VideoPlayer } from '@components/common/video-player';
 import { IFeed } from '@interfaces/feed';
 import {
@@ -14,22 +13,14 @@ interface IProps {
 
 export default function FeedSlider({ feed }: IProps) {
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
-  const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
-  const audios = feed.files && feed.files.filter((f) => f.type === 'feed-audio');
+  const video = feed.files && feed.files.find((f) => f.type === 'feed-video');
   let processing = false;
-  videos && videos.forEach((f) => {
-    if (f.status !== 'finished') {
-      processing = true;
-    }
-  });
-  audios && audios.forEach((f) => {
-    if (f.status !== 'finished') {
-      processing = true;
-    }
-  });
+  if (video.status !== 'finished') {
+    processing = true;
+  }
 
   return (
-    <div className={feed.type === 'audio' ? `${style['feed-slider']} ${style.custom}` : style['feed-slider']}>
+    <div className={style['feed-slider']}>
       {!processing && feed.files && feed.files.length && (
         <>
           {images && images.length > 0 && (
@@ -58,9 +49,9 @@ export default function FeedSlider({ feed }: IProps) {
               </Carousel>
             </Image.PreviewGroup>
           )}
-          {videos && videos.length > 0 && videos.map((vid) => (
+          {video && (
             <VideoPlayer
-              key={vid._id}
+              key={video._id}
               {...{
                 autoplay: false,
                 controls: true,
@@ -69,14 +60,13 @@ export default function FeedSlider({ feed }: IProps) {
                 fluid: true,
                 sources: [
                   {
-                    src: vid.url,
+                    src: video.url,
                     type: 'video/mp4'
                   }
                 ]
               }}
             />
-          ))}
-          {audios && audios.length > 0 && audios.map((audio) => <AudioPlayer key={audio._id} source={audio?.url} />)}
+          )}
         </>
       )}
       {processing && (

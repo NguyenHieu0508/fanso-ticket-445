@@ -54,38 +54,36 @@ function BankingSettingsTabs(props: IProps) {
   } = props;
 
   return (
-    <>
-      <Tabs>
-        <Tabs.TabPane
-          tab={(
-            <span>
-              <img src="/banking-ico.png" alt="banking-icon" height="30px" />
-            </span>
+    <Tabs>
+      <Tabs.TabPane
+        tab={(
+          <span>
+            <img src="/banking-ico.png" alt="banking-icon" height="30px" />
+          </span>
           )}
-          key="banking"
-        >
-          <PerformerBankingForm
-            onFinish={(data) => handleUpdateBanking(data)}
-            updating={submitting}
-            user={user}
-          />
-        </Tabs.TabPane>
-        <Tabs.TabPane
-          tab={(
-            <span>
-              <img src="/paypal-ico.png" alt="paypal-icon" height="30px" />
-            </span>
+        key="banking"
+      >
+        <PerformerBankingForm
+          onFinish={(data) => handleUpdateBanking(data)}
+          updating={submitting}
+          user={user}
+        />
+      </Tabs.TabPane>
+      <Tabs.TabPane
+        tab={(
+          <span>
+            <img src="/paypal-ico.png" alt="paypal-icon" height="30px" />
+          </span>
           )}
-          key="paypal"
-        >
-          <PerformerPaypalForm
-            onFinish={(data) => handleUpdatePaypal(data)}
-            updating={submitting}
-            user={user}
-          />
-        </Tabs.TabPane>
-      </Tabs>
-    </>
+        key="paypal"
+      >
+        <PerformerPaypalForm
+          onFinish={(data) => handleUpdatePaypal(data)}
+          updating={submitting}
+          user={user}
+        />
+      </Tabs.TabPane>
+    </Tabs>
   );
 }
 

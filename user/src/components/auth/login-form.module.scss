@@ -39,4 +39,9 @@
     }
   }
 
+  &.darkmode {
+    p {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
 }

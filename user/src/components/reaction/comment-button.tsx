@@ -2,7 +2,11 @@ import {
   CommentOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
-import style from './comment-button.module.scss'
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
+import { useSelector } from 'react-redux';
+
+import style from './comment-button.module.scss';
 
 type IProps = {
   onClick?: Function;
@@ -15,11 +19,18 @@ function CommentButton({
   totalComment = 0,
   active = false
 }: IProps) {
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <button
       onClick={() => onClick()}
       type="button"
-      className={active ? `${style['action-ico']} ${style.active}` : style['action-ico']}
+      className={classNames(
+        style['action-ico'],
+        {
+          [style.active]: active,
+          [style.darkmode]: checkDarkmode(theme)
+        }
+      )}
     >
       {shortenLargeNumber(totalComment)}
       {' '}

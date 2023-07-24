@@ -5,7 +5,6 @@ import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 
-
 const mapStatesToProps = (state: any) => ({
   user: state.user.current
 });

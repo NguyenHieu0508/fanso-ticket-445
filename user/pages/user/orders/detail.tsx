@@ -2,7 +2,7 @@ import {
   EditOutlined, PlusOutlined, ShoppingCartOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { ShippingAddressForm } from '@components/product/shipping-address-form';
 import {
   Button, Descriptions, Divider, message, Modal,
@@ -10,7 +10,7 @@ import {
 } from 'antd';
 import Router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import useCountries from 'src/hooks/use-countries';
+import { COUNTRIES } from 'src/constants/countries';
 import {
   IAddress,
   IOrder
@@ -21,7 +21,6 @@ const { Item } = Descriptions;
 
 function OrderDetailPage() {
   const router = useRouter();
-  const countries = useCountries();
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<IOrder>();
   const [addresses, setAddresses] = useState<IAddress[]>();
@@ -81,7 +80,7 @@ function OrderDetailPage() {
   const addNewAddress = async (payload: any) => {
     try {
       setSubmitting(true);
-      const country = countries.find((c) => c.code === payload.country);
+      const country = COUNTRIES.find((c) => c.code === payload.country);
       const data = { ...payload, country: country.name };
       const resp = await shippingAddressService.create(data);
       setOpenAddAddressModal(false);
@@ -112,7 +111,7 @@ function OrderDetailPage() {
 
   return (
     <>
-      <PageTitle title={`#${order?.orderNumber || ''}`} />
+      <SeoMetaHead pageTitle={`Order #${order?.orderNumber}`} />
       <div className="main-container">
         {!loading && order && (
           <div className="main-container">
@@ -248,7 +247,6 @@ function OrderDetailPage() {
           onCancel={() => setOpenAddAddressModal(false)}
           submitting={submitting}
           onFinish={addNewAddress}
-          countries={countries}
         />
       </Modal>
     </>

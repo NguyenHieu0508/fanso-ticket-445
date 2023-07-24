@@ -1,7 +1,7 @@
 import { HistoryOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import PageTitle from '@components/common/page-title';
 import { SearchFilter } from '@components/common/search-filter';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import PaymentTableList from '@components/user/payment-token-history-table';
 import { getResponseError } from '@lib/utils';
 import { message } from 'antd';
@@ -99,7 +99,7 @@ function PurchasedItemHistoryPage() {
   ];
   return (
     <>
-      <PageTitle title="Wallet Transactions" />
+      <SeoMetaHead pageTitle="Wallet Transactions" />
       <div className="main-container">
         <PageHeading title="Wallet Transactions" icon={<HistoryOutlined />} />
         <SearchFilter

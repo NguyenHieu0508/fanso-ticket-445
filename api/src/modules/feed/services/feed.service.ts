@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, AgendaService,
   QueueEventService, QueueEvent, ForbiddenException, StringHelper
@@ -31,7 +30,6 @@ import {
 import { FeedCreatePayload, FeedSearchRequest, PollCreatePayload } from '../payloads';
 import { FeedModel, PollModel, VoteModel } from '../models';
 import { FEED_PROVIDER, POLL_PROVIDER, VOTE_PROVIDER } from '../providers';
-
 
 @Injectable()
 export class FeedService {

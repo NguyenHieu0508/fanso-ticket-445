@@ -8,8 +8,8 @@ import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 import { followService } from 'src/services';
 
+import { COUNTRIES } from 'src/constants/countries';
 import style from './grid-card.module.scss';
-import useCountries from 'src/hooks/use-countries';
 
 interface IProps {
   performer: IPerformer;
@@ -17,7 +17,6 @@ interface IProps {
 }
 
 function PerformerGridCard({ performer, user }: IProps) {
-  const countries = useCountries();
   const [isFollowed, setIsFollowed] = useState(false);
   const [requesting, setRequesting] = useState(false);
 
@@ -49,7 +48,7 @@ function PerformerGridCard({ performer, user }: IProps) {
     }
   };
 
-  const country = countries && countries.length && countries.find((c) => c.code === performer.country);
+  const country = COUNTRIES.find((c) => c.code === performer.country);
 
   return (
     <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/no-avatar.png'})` }}>
@@ -74,7 +73,7 @@ function PerformerGridCard({ performer, user }: IProps) {
       </div>
       <Link
         href={{
-          pathname: '/[username]',
+          pathname: '/profile/[id]',
           query: { username: performer?.username || performer?._id }
         }}
         as={`/${performer?.username || performer?._id}`}

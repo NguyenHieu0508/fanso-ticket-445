@@ -1,0 +1,460 @@
+@use "./variables.module.scss" as var;
+
+body.dark {
+  background-color: var.$darkModeColorBgBody;
+  color: var.$darkModeColorTextSecondary;
+
+  a {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  .ant-breadcrumb {
+    span {
+      .ant-breadcrumb-link,
+      .ant-breadcrumb-separator {
+        color: var.$themeColor !important;
+      }
+    }
+
+    & > span:last-child {
+      .ant-breadcrumb-link {
+        color: var.$darkModeColorText !important;
+      }
+    }
+  }
+
+  .ant-btn-default,
+  .ant-btn {
+    background-color: var.$darkModeColorInput;
+    border-color: var.$darkModeColorBorder;
+    color: var.$darkModeColorText;
+    &.primary,
+    &.ant-btn-primary {
+      background-color: var.$colorPrimary;
+    }
+    &.secondary,
+    &.ant-btn-secondary {
+      background-color: var.$colorSecondary;
+    }
+    &.info,
+    &.ant-btn-info {
+      background-color: var.$colorInfo;
+    }
+    &.danger,
+    &.ant-btn-dangerous {
+      background-color: var.$colorError;
+    }
+    &:disabled {
+      background-color: var.$darkModeColorBg;
+      color: var.$darkModeColorTextPlaceHolder;
+    }
+  }
+
+  .ant-checkbox-wrapper {
+    color: var.$darkModeColorTextSecondary;
+    .ant-checkbox-inner {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+    }
+    .ant-checkbox-checked > .ant-checkbox-inner {
+      background-color: var.$themeColor;
+    }
+  }
+
+  .ant-descriptions {
+    .ant-descriptions-item-label {
+      color: var.$darkModeColorTextSecondary;
+    }
+    .ant-descriptions-item-content {
+      color: var.$darkModeColorText;
+    }
+  }
+
+  .ant-divider {
+    &[role="separator"] {
+      border-color: var.$darkModeColorBorder;
+    }
+    .ant-divider-inner-text {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .ant-drawer {
+    .ant-drawer-title {
+      color: var.$darkModeColorText;
+    }
+
+    .ant-drawer-close {
+      color: var.$darkModeColorTextSecondary;
+    }
+
+    .ant-drawer-wrapper-body {
+      background-color: var.$darkModeColorBgSecondary;
+    }
+  }
+
+  .ant-dropdown {
+    border-color: var.$darkModeColorBorder;
+    .ant-dropdown-menu {
+      background-color: var.$darkModeColorInput;
+      .ant-dropdown-menu-item {
+        .ant-dropdown-menu-title-content {
+          color: var.$darkModeColorTextSecondary;
+          svg {
+            color: var.$themeColor;
+          }
+        }
+        &:hover {
+          background-color: var.$darkModeColorInputSecondary;
+          .ant-dropdown-menu-title-content {
+            color: var.$darkModeColorText;
+          }
+        }
+      }
+    }
+  }
+
+  .ant-empty {
+    .ant-empty-description {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .ant-float-btn {
+    background-color: var.$darkModeColorInput;
+    .ant-badge {
+      .ant-float-btn-body {
+        background-color: var.$darkModeColorInput;
+        svg {
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
+    }
+  }
+
+  .ant-form-item {
+    .ant-form-item-control-input-content,
+    label {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .ant-form-item-explain {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  [class^="ant-input"]:not(.ant-input-data-count) {
+    background-color: var.$darkModeColorInput;
+    border-color: var.$darkModeColorBorder;
+    color: var.$darkModeColorTextSecondary;
+    &::placeholder {
+      color: var.$darkModeColorTextPlaceHolder;
+    }
+    svg {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .ant-input-data-count {
+    color: var.$darkModeColorTextPlaceHolder;
+  }
+
+  .ant-layout {
+    background-color: var.$darkModeColorBg;
+    color: var.$darkModeColorText;
+  }
+
+  .ant-message {
+    .ant-message-notice {
+      .ant-message-notice-content {
+        background-color: var.$darkModeColorInput;
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
+  }
+
+  .ant-modal-root {
+    .ant-modal-wrap {
+      .ant-modal-content {
+        background-color: var.$darkModeColorBgSecondary;
+        border-color: var.$darkModeColorBorder;
+        .ant-modal-header {
+          background-color: var.$darkModeColorBgSecondary;
+          .ant-modal-title {
+            color: var.$darkModeColorText;
+          }
+        }
+        .ant-modal-close {
+          color: var.$themeColor;
+        }
+        .ant-modal-body {
+          background-color: var.$darkModeColorBgSecondary;
+          border-color: var.$darkModeColorBorder;
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
+    }
+  }
+
+  .ant-pagination {
+    button span {
+      color: var.$darkModeColorTextSecondary;
+    }
+    .ant-pagination-item {
+      background: var.$darkModeColorInput;
+      a {
+        color: var.$darkModeColorTextSecondary;
+      }
+      &.ant-pagination-item-active {
+        a {
+          color: var.$colorPrimary;
+        }
+      }
+    }
+  }
+
+  .ant-picker {
+    background-color: var.$darkModeColorInput !important;
+    border-color: var.$darkModeColorBorder !important;
+    [class^="ant-picker"] {
+      color: var.$darkModeColorTextSecondary;
+      input {
+        color: var.$darkModeColorTextSecondary;
+        &::placeholder {
+          color: var.$darkModeColorTextPlaceHolder;
+        }
+      }
+      svg {
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
+    .ant-picker-clear {
+      background: var.$darkModeColorInput;
+    }
+  }
+
+  .ant-picker-dropdown {
+    .ant-picker-panel-container {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+      [class$="panel"] {
+        .ant-picker-header {
+          color: var.$darkModeColorTextSecondary;
+          button {
+            color: var.$darkModeColorTextSecondary;
+          }
+        }
+        .ant-picker-body {
+          th {
+            color: var.$darkModeColorTextSecondary;
+          }
+          .ant-picker-cell {
+            color: var.$darkModeColorTextPlaceHolder;
+            &.ant-picker-cell-disabled {
+              color: var.$darkModeColorTextPlaceHolder;
+              &::before {
+                background-color: var.$darkModeColorBgSecondary;
+              }
+            }
+          }
+          .ant-picker-cell-in-view {
+            color: var.$darkModeColorTextSecondary;
+          }
+          .ant-picker-cell-in-range,
+          .ant-picker-cell-range-start,
+          .ant-picker-cell-range-end {
+            &::before {
+              background-color: var.$colorPrimary;
+            }
+          }
+        }
+      }
+      .ant-picker-today-btn {
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
+  }
+
+  .ant-popover {
+    .ant-popover-content {
+      .ant-popover-inner {
+        background-color: var.$darkModeColorInput;
+        .ant-popover-title {
+          color: var.$darkModeColorText;
+        }
+        .ant-popover-inner-content {
+          color: var.$darkModeColorTextSecondary;
+        }
+      }
+    }
+  }
+
+  .ant-radio-group {
+    .ant-radio-inner {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+    }
+    .ant-radio-checked > .ant-radio-inner {
+      background-color: var.$themeColor;
+    }
+  }
+
+  .ant-result {
+    [class^="ant-result"] {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .ant-select {
+    .ant-select-selector {
+      background-color: var.$darkModeColorInput;
+      border-color: var.$darkModeColorBorder;
+      [class^="ant-select"] {
+        color: var.$darkModeColorTextSecondary;
+        input {
+          color: var.$darkModeColorTextSecondary;
+          &::placeholder {
+            color: var.$darkModeColorTextPlaceHolder;
+          }
+        }
+      }
+    }
+    svg {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .ant-select-dropdown {
+    background-color: var.$darkModeColorInput;
+    border-color: var.$darkModeColorBorder;
+    div {
+      color: var.$darkModeColorTextSecondary;
+      .ant-select-item {
+        &:hover {
+          background-color: var.$darkModeColorInputSecondary;
+        }
+        &.ant-select-item-option-selected {
+          background-color: var.$themeColor;
+          .ant-select-item-option-content {
+            color: var.$darkModeColorText;
+          }
+        }
+      }
+    }
+  }
+
+  .ant-statistic {
+    .ant-statistic-title {
+      color: var.$darkModeColorTextSecondary;
+    }
+    .ant-statistic-content {
+      color: var.$darkModeColorText;
+    }
+  }
+
+  .ant-switch,
+  .ant-switch:hover {
+    background: var.$darkModeColorInput;
+    &.ant-switch-checked,
+    &.ant-switch-checked:hover {
+      background: var.$themeColor;
+    }
+  }
+
+  .ant-table-content {
+    table {
+      border-color: var.$darkModeColorBorder;
+      thead {
+        tr {
+          .ant-table-cell {
+            background: var.$darkModeColorInput;
+            border-color: var.$darkModeColorBorder;
+            color: var.$darkModeColorText;
+            &:hover {
+              background: var.$darkModeColorInputSecondary;
+            }
+            &::before {
+              z-index: -1;
+            }
+          }
+        }
+      }
+      tbody {
+        .ant-table-placeholder {
+          .ant-table-cell {
+            background: var.$darkModeColorBgSecondary;
+            border-color: var.$darkModeColorBorder;
+            color: var.$darkModeColorTextPlaceHolder;
+          }
+        }
+        .ant-table-row {
+          &:hover > td {
+            background: var.$darkModeColorInput;
+          }
+          .ant-table-cell {
+            background: var.$darkModeColorBgSecondary;
+            border-color: var.$darkModeColorBorder;
+            color: var.$darkModeColorTextSecondary;
+          }
+        }
+      }
+    }
+  }
+
+  .ant-tabs {
+    color: var.$darkModeColorText;
+    .ant-tabs-tab {
+      .ant-tabs-tab-btn {
+        .tab-name {
+          color: var.$themeColor;
+        }
+      }
+    }
+    .ant-tabs-tab-active {
+      .ant-tabs-tab-btn {
+        .tab-name {
+          color: var.$darkModeColorText;
+        }
+      }
+    }
+  }
+
+  .ant-upload {
+    color: var.$darkModeColorTextSecondary;
+    [class^="ant-upload"] {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .img-crop-control {
+    button {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
+  .page-heading {
+    a {
+      color: var.$darkModeColorText;
+    }
+  }
+
+  .poll-form {
+    .poll-top {
+      color: var.$darkModeColorTextSecondary;
+      a {
+        color: var.$colorPrimary;
+      }
+    }
+  }
+
+  .seo-block {
+    .seo-title {
+      color: var.$darkModeColorText;
+    }
+  }
+
+  input:-webkit-autofill {
+    -webkit-text-fill-color: var.$darkModeColorTextSecondary;
+    caret-color: var.$darkModeColorTextSecondary;
+  }
+}

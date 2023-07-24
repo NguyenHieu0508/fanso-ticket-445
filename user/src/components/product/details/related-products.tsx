@@ -1,8 +1,8 @@
 import { Col, Row, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import { productService } from '@services/product.service';
-import { ProductCard } from '../product-card';
 import { IProduct } from '@interfaces/product';
+import { ProductCard } from '../product-card';
 
 type Props = {
   productId: string;

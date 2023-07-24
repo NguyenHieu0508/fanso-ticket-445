@@ -7,8 +7,8 @@ import { Button } from 'antd';
 import Link from 'next/link';
 import { IFeed } from 'src/interfaces';
 
-import style from './grid-card.module.scss';
 import { useSelector } from 'react-redux';
+import style from './grid-card.module.scss';
 
 interface IProps {
   feed: IFeed;
@@ -42,16 +42,16 @@ export function FeedGridCard({ feed }: IProps) {
           </div>
           <div className={style['card-bottom']}>
             <div className={style.stats}>
-              <a>
+              <span>
                 <HeartOutlined />
                 {' '}
                 {feed.totalLike > 0 ? shortenLargeNumber(feed.totalLike) : 0}
-              </a>
-              <a>
+              </span>
+              <span>
                 <CommentOutlined />
                 {' '}
                 {feed.totalComment > 0 ? shortenLargeNumber(feed.totalComment) : 0}
-              </a>
+              </span>
             </div>
             {feed.files && feed.files.length > 0 && (
               <span className={style['count-media-item']}>
