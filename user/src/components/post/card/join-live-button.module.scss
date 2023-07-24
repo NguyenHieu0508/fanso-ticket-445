@@ -1,0 +1,13 @@
+@use '../../../../style/variables.module.scss' as var;
+
+.live-status {
+  color: var.$colorSecondary;
+  animation-name: scaling;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+  animation-delay: 0s;
+  animation-direction: alternate;
+  animation-iteration-count: infinite;
+  animation-fill-mode: none;
+  animation-play-state: running;
+}

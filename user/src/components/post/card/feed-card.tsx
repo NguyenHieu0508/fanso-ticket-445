@@ -1,25 +1,27 @@
-import CommentWrapper from '@components/comment/comment-wrapper';
 import TipBtn from '@components/performer/tip-btn';
 import BookmarkButon from '@components/reaction/bookmark-button';
 import LikeButton from '@components/reaction/like-button';
 import ReportBtn from '@components/report/report-btn';
+import CommentButton from '@components/reaction/comment-button';
 import { IFeed } from '@interfaces/feed';
-import { Avatar, message } from 'antd';
-
+import { Avatar, Button, message } from 'antd';
 import Link from 'next/link';
 import { formatDate } from '@lib/date';
 import { TickIcon } from 'src/icons';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
-import CommentButton from '@components/reaction/comment-button';
 import { useState } from 'react';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import FeedPolls from './feed-polls';
 import UnlockCover from './unlock-cover';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
-import FeedSlider from '../post-slider';
+
+const JoinStreamButton = dynamic(() => import('./join-live-button'));
+const FeedSlider = dynamic(() => import('../post-slider'));
+const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'));
 
 type Props = {
   feed: IFeed;
@@ -42,25 +44,6 @@ function FeedCard({
     canView = false;
   }
 
-  const handleJoinStream = () => {
-    if (!user._id) {
-      message.error('Please log in or register!');
-      return;
-    }
-    if (user.isPerformer) return;
-    if (!feed?.isSubscribed) {
-      message.error('Please subscribe to this model!');
-      return;
-    }
-    router.push({
-      pathname: '/streaming/details',
-      query: {
-        performer: JSON.stringify(feed?.performer),
-        username: feed?.performer?.username || feed?.performer?._id
-      }
-    }, `/streaming/${feed?.performer?.username || feed?.performer?._id}`);
-  };
-
   return (
     <div className={classNames(
       style['feed-card'],
@@ -77,7 +60,7 @@ function FeedCard({
                 {' '}
                 {performer?.verifiedAccount && <TickIcon />}
                 &nbsp;&nbsp;
-                {performer?.live > 0 && user?._id !== performer?._id && <a aria-hidden onClick={handleJoinStream} className={style['live-status']}>Live</a>}
+                {performer?.live > 0 && user?._id !== performer?._id && <JoinStreamButton performer={performer} />}
               </h4>
               <h5>
                 @
@@ -95,7 +78,7 @@ function FeedCard({
       <div className={style['feed-container']}>
         <div className={style['feed-text']}>
           {feed.text}
-          <FeedPolls feed={feed} />
+          {feed.polls.length > 0 && <FeedPolls feed={feed} />}
         </div>
         {canView && (
           <div className="feed-content">

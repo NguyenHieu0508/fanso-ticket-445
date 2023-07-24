@@ -1,10 +1,15 @@
 import { VideoPlayer } from '@components/common';
+import { IFile } from '@interfaces/file';
 import { Button, Modal } from 'antd';
 import { useState } from 'react';
 
+type P = {
+  teaser: IFile
+}
+
 function ViewTeaserBtn({
   teaser
-}) {
+}: P) {
   const [openModal, setOpenModal] = useState(false);
 
   return (
@@ -12,6 +17,7 @@ function ViewTeaserBtn({
       <Button className="teaser-btn" type="link" onClick={() => setOpenModal(true)}>
         View teaser
       </Button>
+      {openModal && (
       <Modal
         key="teaser_video"
         title="Teaser video"
@@ -38,6 +44,7 @@ function ViewTeaserBtn({
           }}
         />
       </Modal>
+      )}
     </>
   );
 }

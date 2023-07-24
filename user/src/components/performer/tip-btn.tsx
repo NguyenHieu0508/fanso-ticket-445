@@ -7,7 +7,6 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-
 import { Button } from 'antd';
 import style from './tip-btn.module.scss';
 
@@ -41,11 +40,13 @@ function TipBtn({
         {' '}
         Send tip
       </Button>
+      {openModal && (
       <ModalTip
         onClose={() => setOpenModal(false)}
         performer={performer}
         open={openModal}
       />
+      )}
     </>
   );
 }

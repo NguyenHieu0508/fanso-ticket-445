@@ -63,8 +63,6 @@ function UnlockCover({
             Pay
             {' '}
             <Price amount={feed.price} />
-            {' '}
-
           </Button>
         )}
         {(feed.isSale && !feed.price && !user._id) && (
@@ -111,7 +109,6 @@ function UnlockCover({
           </span>
         </div>
       )}
-
       {showModal && <ConfirmSubscription performer={feed.performer} subscriptionType="monthly" showModal />}
     </div>
   );

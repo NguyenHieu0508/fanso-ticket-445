@@ -92,4 +92,9 @@ export function ModalTip({
   );
 }
 
+ModalTip.defaultProps = {
+  open: false,
+  onClose: () => {}
+};
+
 export default connector(ModalTip);
