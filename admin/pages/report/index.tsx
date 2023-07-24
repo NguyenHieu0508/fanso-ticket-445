@@ -39,7 +39,7 @@ export default class index extends PureComponent {
         totalReport: resp.data.total
       });
     } catch (error) {
-      message.error(error?.message || 'An error occured. Please try again.');
+      message.error(error?.message || ' No reports found.');
     } finally {
       this.setState({ loading: false });
     }
