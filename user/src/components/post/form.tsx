@@ -17,10 +17,8 @@ import getConfig from 'next/config';
 import Router from 'next/router';
 import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
-import style from './form.module.scss';
-
 import AddPollDurationForm from './add-poll-duration';
-
+import './form.module.scss';
 const { TextArea } = Input;
 
 const layout = {
@@ -516,7 +514,7 @@ export default class FeedForm extends PureComponent<IProps> {
                 </Button>
               </Upload>
             ]}
-            <Button disabled={(!!(feed && feed._id))} type="primary" onClick={this.onAddPoll.bind(this)}>
+            <Button style={{ marginTop: 5 }}disabled={(!!(feed && feed._id))} type="primary" onClick={this.onAddPoll.bind(this)}>
               <BarChartOutlined style={{ transform: 'rotate(90deg)' }} />
               {' '}
               Add polls
@@ -539,20 +537,23 @@ export default class FeedForm extends PureComponent<IProps> {
             </Form.Item>
           )}
           <div className="submit-btns">
-            <Button
-              className="primary"
-              htmlType="submit"
-              loading={uploading}
-              disabled={uploading}
-              style={{ marginRight: 10 }}
-            >
-              SUBMIT
-            </Button>
+            <div className='submit-btn'>
+              <Button
+                className="primary"
+                htmlType="submit"
+                loading={uploading}
+                disabled={uploading}
+                style={{ marginTop: 5 }}
+              >
+                SUBMIT
+              </Button>
+            </div>
             {(!feed || !feed._id) && (
               <Button
                 onClick={() => discard()}
                 className="secondary"
                 disabled={uploading}
+                style={{ marginTop: 5 }}
               >
                 DISCARD
               </Button>

@@ -49,6 +49,7 @@
   background-color: var.$colorLightBlue;
 
   .poll-top {
+    margin-top: 5px;
     padding: 5px 0;
     display: flex;
     justify-content: space-between;
@@ -170,4 +171,7 @@
 
 .submit-btns {
   margin: 15px 0;
+  .submit-btn {
+    margin-top: 5px;
+  }
 }

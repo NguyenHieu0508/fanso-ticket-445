@@ -15,7 +15,7 @@ export default function FeedSlider({ feed }: IProps) {
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
   const video = feed.files && feed.files.find((f) => f.type === 'feed-video');
   let processing = false;
-  if (video.status !== 'finished') {
+  if (video?.status !== 'finished') {
     processing = true;
   }
 
