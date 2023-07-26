@@ -135,9 +135,9 @@ function Categories() {
                   }}
                   as={`/model/category/update?id=${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               </Menu.Item>
               <Menu.Item
