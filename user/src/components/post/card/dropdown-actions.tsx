@@ -3,6 +3,7 @@ import {
 } from '@ant-design/icons';
 import { IFeed } from '@interfaces/feed';
 import {
+  Button,
   Divider, Dropdown, Menu, MenuProps, message
 } from 'antd';
 import Link from 'next/link';
@@ -105,9 +106,9 @@ function DropdownActions({
 
   return (
     <Dropdown menu={{ items }}>
-      <a aria-hidden className={style['dropdown-options']} onClick={(e) => e.preventDefault()}>
+      <Button aria-hidden className={style['dropdown-options']} onClick={(e) => e.preventDefault()}>
         <MoreOutlined />
-      </a>
+      </Button>
     </Dropdown>
   );
 }
