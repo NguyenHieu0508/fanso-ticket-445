@@ -203,9 +203,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/model/update?id=${id}`}
                   >
-                      <EditOutlined />
-                      {' '}
-                      Update
+                    <EditOutlined />
+                    {' '}
+                    Update
                   </Link>
                 )
               },
@@ -231,9 +231,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/feed?performerId=${id}`}
                   >
-                      <FireOutlined />
-                      {' '}
-                      My Posts
+                    <FireOutlined />
+                    {' '}
+                    My Posts
                   </Link>
                 )
               },
@@ -248,9 +248,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/video?performerId=${id}`}
                   >
-                      <VideoCameraOutlined />
-                      {' '}
-                      My Videos
+                    <VideoCameraOutlined />
+                    {' '}
+                    My Videos
                   </Link>
                 )
               },
@@ -265,9 +265,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/gallery?performerId=${id}`}
                   >
-                      <PictureOutlined />
-                      {' '}
-                      My Galleries
+                    <PictureOutlined />
+                    {' '}
+                    My Galleries
                   </Link>
                 )
               },
@@ -282,9 +282,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/photos?performerId=${id}`}
                   >
-                      <PictureOutlined />
-                      {' '}
-                      My Photos
+                    <PictureOutlined />
+                    {' '}
+                    My Photos
                   </Link>
                 )
               },
@@ -299,9 +299,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                     }}
                     as={`/product?performerId=${id}`}
                   >
-                      <SkinOutlined />
-                      {' '}
-                      My Products
+                    <SkinOutlined />
+                    {' '}
+                    My Products
                   </Link>
                 )
               }

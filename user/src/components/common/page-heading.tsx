@@ -5,13 +5,14 @@ import Router from 'next/router';
 
 interface IProps {
   title: string;
-  icon?: any
+  icon?: any;
+  action?: Function
 }
 
-function PageHeading({ title, icon }: IProps) {
+function PageHeading({ title, icon, action }: IProps) {
   return (
     <h1 className="page-heading">
-      <span aria-hidden onClick={() => Router.back()}>
+      <span aria-hidden onClick={() => action()}>
         {icon || <ArrowLeftOutlined />}
         {' '}
         {title}
@@ -21,7 +22,8 @@ function PageHeading({ title, icon }: IProps) {
 }
 
 PageHeading.defaultProps = {
-  icon: null
+  icon: null,
+  action: () => Router.back()
 };
 
 export default PageHeading;

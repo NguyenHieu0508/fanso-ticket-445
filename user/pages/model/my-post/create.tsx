@@ -35,7 +35,7 @@ function CreatePost(props: IProps) {
     <>
       <SeoMetaHead pageTitle="New Post" />
       <div className="main-container">
-        <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} />
+        <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => Router.push('model/my-post')} />
         <div>
           {!chosenType ? (
             <div className={style['story-switch-type']}>
