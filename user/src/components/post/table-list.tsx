@@ -114,7 +114,7 @@ function FeedList({
         <Button className="info" key="edit">
           <Link
             key="edit"
-            href={{ pathname: '/model/my-post/edit', query: { id: record._id } }}
+            href={{ pathname: '/creator/my-post/edit', query: { id: record._id } }}
           >
             <EditOutlined />
           </Link>

@@ -71,7 +71,7 @@ function GalleryUpdatePage({ gallery }: IProps) {
       await galleryService.update(gallery._id, data);
       await handleUploadPhotos();
       message.success('Updated successfully');
-      Router.push('/model/my-gallery');
+      Router.push('/creator/my-gallery');
     } catch (e) {
       showError(e);
     } finally {

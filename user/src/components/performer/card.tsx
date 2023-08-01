@@ -26,7 +26,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
     }
     if (user.isPerformer) return;
     if (!performer?.isSubscribed) {
-      message.error('Please subscribe to this model!');
+      message.error('Please subscribe to this creator!');
       return;
     }
     Router.push({

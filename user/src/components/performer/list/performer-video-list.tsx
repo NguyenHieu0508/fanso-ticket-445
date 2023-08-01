@@ -105,7 +105,7 @@ function PerformerVideosList() {
           </Col>
           <Col lg={8} xs={24} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
             <Button className="primary">
-              <Link href="/model/my-video/upload">
+              <Link href="/creator/my-video/upload">
                 <UploadOutlined />
                 {' '}
                 Upload new
@@ -113,7 +113,7 @@ function PerformerVideosList() {
             </Button>
             &nbsp;
             <Button className="secondary">
-              <Link href="/model/my-video/bulk-upload">
+              <Link href="/creator/my-video/bulk-upload">
                 <UploadOutlined />
                 {' '}
                 Bulk upload

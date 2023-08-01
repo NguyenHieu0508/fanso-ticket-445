@@ -238,7 +238,7 @@ function FavoriteVideoTabs() {
           <h4>
             {totalPerformers > 0 && totalPerformers}
             {' '}
-            {totalPerformers > 1 ? 'MODELS' : 'MODEL'}
+            {totalPerformers > 1 ? 'CREATORS' : 'CREATOR'}
           </h4>
         </div>
         <ScrollListPerformers

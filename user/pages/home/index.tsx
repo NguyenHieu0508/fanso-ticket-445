@@ -107,12 +107,12 @@ function HomePage(props: IProps) {
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
-              {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/model/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
+              {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/creator/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               {streams?.length > 0 && (
                 <div className={style['visit-history']}>
                   <h2 className={style['top-story']}>
                     <span>Live Videos</span>
-                    <Link href="/model"><small>View all</small></Link>
+                    <Link href="/creator"><small>View all</small></Link>
                   </h2>
                   <div className={style['story-list']}>
                     {streams.length > 0 && streams.map((s) => (
@@ -127,7 +127,7 @@ function HomePage(props: IProps) {
                   <Alert
                     type="warning"
                     message={(
-                      <Link href="/model">
+                      <Link href="/creator">
                         <SearchOutlined />
                         {' '}
                         Find someone to follow

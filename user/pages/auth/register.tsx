@@ -89,12 +89,12 @@ function Register({
                     type={loginAs === 'performer' ? 'primary' : 'default'}
                     onClick={() => handleSwitch('performer')}
                   >
-                    Model Signup
+                    Creator Signup
                   </Button>
                 </div>
                 <div className={style['welcome-content']}>
                   <h3>
-                    {loginAs === 'user' ? 'Fan' : 'Model'}
+                    {loginAs === 'user' ? 'Fan' : 'Creator'}
                     {' '}
                     Benefits
                   </h3>
@@ -107,8 +107,8 @@ function Register({
                             <li>Lightning fast uploading</li>
                             <li>Multi-video uploading</li>
                             <li>Chat with fans</li>
-                            <li>Cross-over-content between models</li>
-                            <li>Individual model store</li>
+                            <li>Cross-over-content between creators</li>
+                            <li>Individual creator store</li>
                             <li>
                               Affiliate program for blogs to promote your
                               content
@@ -117,8 +117,8 @@ function Register({
                             <li>(Deduct 5% when gained from affiliates)</li>
                           </ul>
                         )}
-                      <Link href="/auth/model-register">
-                        <Button type="primary">MODEL SIGN UP</Button>
+                      <Link href="/auth/creator-register">
+                        <Button type="primary">CREATOR SIGN UP</Button>
                       </Link>
                     </>
                   ) : (
@@ -130,8 +130,8 @@ function Register({
                           <li>Monthly and Yearly subscriptions</li>
                           <li>Fast and reliable buffering and viewing</li>
                           <li>Multiple solution options to choose from</li>
-                          <li>Chat with model</li>
-                          <li>Access model&apos;s personal store</li>
+                          <li>Chat with creator</li>
+                          <li>Access creator&apos;s personal store</li>
                           <li>Search and filter capabilities</li>
                           <li>Favorite your video for future viewing</li>
                         </ul>

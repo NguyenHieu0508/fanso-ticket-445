@@ -35,7 +35,7 @@ export const getServerSideProps = async (ctx) => {
     const user = resp.data;
 
     if (!user.verifiedDocument) {
-      const path = `/model/account?msg=${encodeURI('Your account is not verified ID documents yet! You could not post any content right now.')}`;
+      const path = `/creator/account?msg=${encodeURI('Your account is not verified ID documents yet! You could not post any content right now.')}`;
       return redirectTo(path);
     }
 

@@ -42,7 +42,7 @@ function PayoutRequestCreatePage(props: IProps) {
       const body = { ...data, source: 'performer' };
       await payoutRequestService.create(body);
       message.success('Your payout request was sent!');
-      Router.push('/model/payout-request');
+      Router.push('/creator/payout-request');
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'Error occurred, please try again later');

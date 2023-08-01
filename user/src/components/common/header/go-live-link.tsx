@@ -12,8 +12,8 @@ function GoLiveLink() {
   if (!data.agoraEnable || !data.agoraAppId) return null;
 
   return (
-    <Link href={{ pathname: '/model/live' }} as="/model/live">
-      <div className={router.asPath === '/model/live' ? 'menu-item active' : 'menu-item'}>
+    <Link href={{ pathname: '/creator/live' }} as="/creator/live">
+      <div className={router.asPath === '/creator/live' ? 'menu-item active' : 'menu-item'}>
         <LiveIcon />
         {' '}
         Go Live

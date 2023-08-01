@@ -18,7 +18,7 @@ function EditPost({ feed }: IProps) {
     <>
       <SeoMetaHead pageTitle="Edit Post" />
       <div className="main-container">
-        <PageHeading icon={<ArrowLeftOutlined />} title=" Edit Post" action={() => Router.push('model/my-post')} />
+        <PageHeading icon={<ArrowLeftOutlined />} title=" Edit Post" action={() => Router.push('/creator/my-post')} />
         <div>
           <FeedForm feed={feed} />
         </div>

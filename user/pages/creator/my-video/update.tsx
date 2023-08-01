@@ -95,7 +95,7 @@ function VideoUpdate(props: IProps) {
       );
 
       message.success('Your video has been updated');
-      Router.replace('/model/my-video');
+      Router.replace('/creator/my-video');
     } catch (error) {
       message.error(getResponseError(error) || 'An error occurred, please try again!');
     } finally {

@@ -90,7 +90,7 @@ function DropdownActions({
       {
         key: `edit_${feed._id}`,
         label: (
-          <Link href={{ pathname: '/model/my-post/edit', query: { id: feed._id } }}>
+          <Link href={{ pathname: '/creator/my-post/edit', query: { id: feed._id } }}>
             Edit post
           </Link>
         )

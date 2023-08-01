@@ -70,7 +70,7 @@ function PayoutRequestUpdatePage(props: IProps) {
       };
       await payoutRequestService.update(payout._id, body);
       message.success('Changes saved!');
-      Router.push('/model/payout-request');
+      Router.push('/creator/payout-request');
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'Error occurred, please try again later');

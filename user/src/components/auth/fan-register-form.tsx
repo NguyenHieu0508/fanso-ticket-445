@@ -51,9 +51,9 @@ function FanRegisterForm() {
     >
       <p className="text-center">
         <small>
-          Do not create an account on this page if you are a model. Models must create an account on
+          Do not create an account on this page if you are a creator. Creators must create an account on
           {' '}
-          <a href="/auth/model-register">this link</a>
+          <a href="/auth/creator-register">this link</a>
         </small>
       </p>
       <Row>
@@ -188,9 +188,9 @@ function FanRegisterForm() {
                     </Link>
                   </p>
                   <p>
-                    Are you a model?
+                    Are you a creator?
                     &nbsp;
-                    <Link href="/auth/model-register">
+                    <Link href="/auth/creator-register">
                       Sign up here.
                     </Link>
                   </p>

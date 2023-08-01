@@ -108,7 +108,7 @@ function PerformerProductsList() {
           </Col>
           <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
             <Button className="secondary">
-              <Link href="/model/my-store/create">
+              <Link href="/creator/my-store/create">
                 New Product
               </Link>
             </Button>

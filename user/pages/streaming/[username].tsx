@@ -51,7 +51,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
         }
       };
     } catch {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Model does not live chat!')}`);
+      return redirectTo(`/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`);
     }
   } catch {
     return { notFound: true };

@@ -106,7 +106,7 @@ export function TableListGallery(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/model/my-gallery/update',
+                pathname: '/creator/my-gallery/update',
                 query: { id: record._id }
               }}
             >

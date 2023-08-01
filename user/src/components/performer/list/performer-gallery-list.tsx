@@ -95,7 +95,7 @@ function PerformerGalleriesList() {
           </Col>
           <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
             <Button className="secondary">
-              <Link href="/model/my-gallery/create">
+              <Link href="/creator/my-gallery/create">
                 <PlusOutlined />
                 {' '}
                 Create New

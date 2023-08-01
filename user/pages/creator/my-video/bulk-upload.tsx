@@ -127,7 +127,7 @@ class BulkUploadVideo extends PureComponent<IProps> {
       }
     }
     message.success('Videos have been uploaded!');
-    Router.push('/model/my-video');
+    Router.push('/creator/my-video');
   }
 
   render() {

@@ -60,8 +60,8 @@ export function MiddleMenu({
           // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
             {currentUser?.isPerformer && (
-              <li className={router.pathname === '/model/my-post/create' ? style.active : ''}>
-                <Link href="/model/my-post/create">
+              <li className={router.pathname === '/creator/my-post/create' ? style.active : ''}>
+                <Link href="/creator/my-post/create">
                   <PlusIcon />
                 </Link>
               </li>
@@ -69,8 +69,8 @@ export function MiddleMenu({
           </>
         )}
         {currentUser._id && !currentUser.isPerformer && (
-          <li key="model" className={router.pathname === '/model' ? style.active : ''}>
-            <Link href="/model">
+          <li key="model" className={router.pathname === '/creator' ? style.active : ''}>
+            <Link href="/creator">
               <ModelIcon />
             </Link>
           </li>

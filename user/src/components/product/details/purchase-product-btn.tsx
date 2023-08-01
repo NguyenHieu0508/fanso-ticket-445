@@ -30,7 +30,7 @@ function PurchaseProductBtn({
       message.error('Please log in or register!');
     }
     if (user.isPerformer) {
-      message.error('Models cannot purchase theirs own products!');
+      message.error('Creators cannot purchase theirs own products!');
       return;
     }
 
