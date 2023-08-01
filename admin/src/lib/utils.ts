@@ -103,7 +103,6 @@ export function redirectLogin(ctx) {
   }
 
   ctx.res.clearCookie && ctx.res.clearCookie('token');
-  ctx.res.clearCookie && ctx.res.clearCookie('role');
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
 }

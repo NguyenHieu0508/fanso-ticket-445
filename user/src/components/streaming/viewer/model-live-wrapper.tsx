@@ -84,8 +84,8 @@ function ModelLiveWrapper({
     _timeout.current = setTimeout(() => {
       router.push(
         {
-          pathname: '/profile/[id]',
-          query: { username: performer.username }
+          pathname: '/[creatorId]',
+          query: { creatorId: performer.username }
         }
       );
     }, 10 * 1000);
@@ -101,9 +101,9 @@ function ModelLiveWrapper({
     }
 
     router.push({
-      href: '/profile/[id]',
+      href: '/[creatorId]',
       query: {
-        username: performer.username
+        creatorId: performer.username
       }
     });
     // reset everything here?

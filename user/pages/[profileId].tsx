@@ -33,7 +33,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token = '' } = nextCookie(ctx);
-    const performer = await performerService.findOne(`${query.username}`, {
+    const performer = await performerService.findOne(`${query.profileId}`, {
       Authorization: token
     });
     return {
