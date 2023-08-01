@@ -28,7 +28,7 @@ export function PerformerSubscriptionForm({
   onFinish, user, updating
 }: IProps) {
   const [isFreeSubscription, setIsFreeSubscription] = useState(false);
-  const { paymentGateway } = useSelector((state: any) => state.settings) as ISettings;
+  const { paymentGateway, minimumSubscriptionPrice, maximumSubscriptionPrice } = useSelector((state: any) => state.settings) as ISettings;
   useEffect(() => {
     setIsFreeSubscription(!!user?.isFreeSubscription);
   }, []);
@@ -66,14 +66,14 @@ export function PerformerSubscriptionForm({
             label="Monthly Subscription Price"
             rules={[{ required: true }]}
           >
-            <InputNumber min={paymentGateway === 'ccbill' ? 2.95 : 1} max={paymentGateway === 'ccbill' ? 300 : 10000} />
+            <InputNumber min={paymentGateway === 'ccbill' ? 2.95 : minimumSubscriptionPrice} max={paymentGateway === 'ccbill' ? 300 : maximumSubscriptionPrice} />
           </Form.Item>
           <Form.Item
             name="yearlyPrice"
             label="Yearly Subscription Price"
             rules={[{ required: true }]}
           >
-            <InputNumber min={paymentGateway === 'ccbill' ? 2.95 : 1} max={paymentGateway === 'ccbill' ? 300 : 10000} />
+            <InputNumber min={paymentGateway === 'ccbill' ? 2.95 : minimumSubscriptionPrice} max={paymentGateway === 'ccbill' ? 300 : maximumSubscriptionPrice} />
           </Form.Item>
           <Form.Item
             key="publicChatPrice"

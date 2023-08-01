@@ -61,7 +61,9 @@ export const SETTING_KEYS = {
   AGORA_ENABLE: 'agoraEnable',
   CCBILL_SINGLE_SUB_ACCOUNT_NUMBER: 'ccbillSingleSubAccountNumber',
   CCBILL_RECURRING_SUB_ACCOUNT_NUMBER: 'ccbillRecurringSubAccountNumber',
-  PAYMENT_GATEWAY: 'paymentGateway'
+  PAYMENT_GATEWAY: 'paymentGateway',
+  MINIMUM_SUBSCRIPTION_PRICE: 'minimumSubscriptionPrice',
+  MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice'
 };
 
 export const MENU_SECTION = {
