@@ -7,25 +7,26 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Button } from 'antd';
+import { Button, Tooltip } from 'antd';
 import style from './tip-btn.module.scss';
 
-const ModalTip = dynamic(() => import('./modal-tip'));
+const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
 
 type Props = {
   performer: IPerformer;
 };
 
-function TipBtn({
+function TipPerformerButton({
   performer
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
-      <Button
-        aria-hidden
-        className={
+      <Tooltip title="Send Tip">
+        <Button
+          aria-hidden
+          className={
           classNames(
             style['action-ico'],
             {
@@ -33,13 +34,13 @@ function TipBtn({
             }
           )
         }
-        onClick={() => setOpenModal(true)}
-
-      >
-        <DollarOutlined />
-        {' '}
-        Send tip
-      </Button>
+          onClick={() => setOpenModal(true)}
+        >
+          <DollarOutlined />
+          {' '}
+          Send tip
+        </Button>
+      </Tooltip>
       {openModal && (
       <ModalTip
         onClose={() => setOpenModal(false)}
@@ -51,4 +52,4 @@ function TipBtn({
   );
 }
 
-export default TipBtn;
+export default TipPerformerButton;

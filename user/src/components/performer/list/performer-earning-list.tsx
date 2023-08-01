@@ -1,4 +1,4 @@
-import { TableListEarning } from '@components/performer/table-earning';
+import { TableListEarning } from '@components/earning/table-earning';
 import { getResponseError } from '@lib/utils';
 import {
   message, Statistic

@@ -6,7 +6,8 @@ import {
   TwitterIcon,
   TwitterShareButton
 } from 'react-share';
-
+import { ShareIcon } from 'src/icons';
+import { Popover, Button } from 'antd';
 import style from './share-profile.module.scss';
 
 const mapStates = (state: any) => ({
@@ -23,7 +24,8 @@ type IProps = {
 
 function SocialSharePerformer({ performer, siteName }: IProps) {
   const shareUrl = `${window.location.origin}/${performer?.username || performer?._id}`;
-  return (
+
+  const shareContent = (
     <div className={style['social-share-btns']}>
       <FacebookShareButton url={shareUrl} quote={performer?.bio || ''} hashtag={`#${performer?.username} #${performer?.name}`}>
         <FacebookIcon size={40} round />
@@ -32,6 +34,14 @@ function SocialSharePerformer({ performer, siteName }: IProps) {
         <TwitterIcon size={40} round />
       </TwitterShareButton>
     </div>
+  );
+
+  return (
+    <Popover title="Share to social network" content={shareContent} trigger="click">
+      <Button className="normal">
+        <ShareIcon />
+      </Button>
+    </Popover>
   );
 }
 

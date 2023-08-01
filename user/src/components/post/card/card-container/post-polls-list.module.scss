@@ -11,7 +11,7 @@
 
   .p-item {
     display: flex;
-    background-color: var.$colorAliceblue;
+    background-color: var.$colorLightBlue;
     padding: 5px;
     border-radius: 3px;
     justify-content: space-between;
@@ -41,14 +41,14 @@
 
   &.darkmode {
     .p-item {
-      background-color: var.$darkmode-light-blue;
-      color: var.$darkmode-black;
+      background-color: var.$darkmodeColorLightBlue;
+      color: var.$darkmodeColorBlack;
     }
     .progress-bar {
-      background-color: var.$darkmode-light-pink;
+      background-color: var.$darkModeColorInputSecondary;
     }
     .total-vote {
-      color: var.$darkmode-black;
+      color: var.$darkmodeColorBlack;
     }
   }
 }

@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { IUser } from '@interfaces/user';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import style from './post-polls-list.module.less';
+import style from './post-polls-list.module.scss';
 
 interface Props {
   feed: IFeed;

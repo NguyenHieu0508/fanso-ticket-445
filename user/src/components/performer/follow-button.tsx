@@ -3,17 +3,20 @@ import { IPerformer } from '@interfaces/performer';
 import { IUser } from '@interfaces/user';
 import { followService } from '@services/follow.service';
 import { Button, message, Tooltip } from 'antd';
+import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
 interface P {
   performer: IPerformer;
   onFollow?: Function;
+  classes?: string;
 }
 
-export function FollowButton({ performer, onFollow }: P) {
+export function FollowButton({ performer, onFollow, classes }: P) {
   const [isFollowed, setIsFollowed] = useState(performer.isFollowed);
   const user = useSelector((state: any) => state.user.current) as IUser;
+
   const handleFollow = async () => {
     if (user.isPerformer) return;
     if (!user._id) {
@@ -36,8 +39,20 @@ export function FollowButton({ performer, onFollow }: P) {
   };
 
   return (
-    <Button onClick={() => handleFollow()} className={!isFollowed ? 'follow-btn' : 'follow-btn active'}>
+    <Button
+      onClick={() => handleFollow()}
+      className={classNames(classes, 'follow-btn', {
+        active: isFollowed
+      })}
+    >
       {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
     </Button>
   );
 }
+
+FollowButton.defaultProps = {
+  onFollow: () => {},
+  classes: ''
+};
+
+export default FollowButton;

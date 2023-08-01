@@ -1,8 +1,8 @@
-@use '../../../style/variables.module.scss' as var;
+@use '../../../../style/variables.module.scss' as var;
 
-.per-info {
-  :global .ant-collapse{
-    [class~='ant-collapse-header'] {
+.about-block {
+  :global .ant-collapse {
+    .ant-collapse-header {
       padding: 12px 0;
       color: var.$colorSecondary;
       font-weight: 600;
@@ -13,14 +13,14 @@
         padding: 0 0 12px;
       }
     }
-  }
 
-  [class~='ant-collapse-item'] {
-    border: none;
-  }
+    .ant-collapse-item {
+      border: none;
+    }
 
-  [class~='ant-collapse-borderless'] {
-    background-color: transparent;
+    .ant-collapse-borderless {
+      background-color: transparent;
+    }
   }
 
   .bio {

@@ -1,5 +1,4 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
-import ProfileContainer from '@components/performer/profile/profile-container';
 import { IPerformer } from '@interfaces/performer';
 import { performerService } from '@services/performer.service';
 import { message } from 'antd';
@@ -7,6 +6,9 @@ import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
 import { useEffect } from 'react';
 import { NextPageContext } from 'next/types';
+import dynamic from 'next/dynamic';
+
+const ProfileContainer = dynamic(() => import('@components/performer/profile/profile-container'));
 
 type IProps = {
   performer: IPerformer;

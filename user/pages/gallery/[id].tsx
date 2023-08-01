@@ -1,9 +1,9 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import {
-  galleryService
+  galleryService, photoService
 } from '@services/index';
 import {
-  IGallery
+  IGallery, IPhotos
 } from 'src/interfaces';
 import nextCookie from 'next-cookies';
 import GalleryDetailsWrapper from '@components/gallery/details/gallery-details-wrapper';
@@ -11,16 +11,18 @@ import { NextPageContext } from 'next';
 
 interface IProps {
   gallery: IGallery;
+  photos: IPhotos[];
+  relatedGalleries: IGallery[];
 }
 
 function GalleryViewPage({
-  gallery
+  gallery, relatedGalleries, photos
 }: IProps) {
   const thumbUrl = gallery.coverPhoto?.url;
   return (
     <>
       <SeoMetaHead item={gallery} imageUrl={thumbUrl || ''} />
-      <GalleryDetailsWrapper gallery={gallery} />
+      <GalleryDetailsWrapper gallery={gallery} relatedGalleries={relatedGalleries} photos={photos} />
     </>
   );
 }
@@ -29,20 +31,35 @@ GalleryViewPage.authenticate = true;
 GalleryViewPage.noredirect = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
+  const { query } = ctx;
+  const { token } = nextCookie(ctx);
   try {
-    const { id } = ctx.query;
-    const { token } = nextCookie(ctx);
-    const res = await galleryService.userViewDetails(`${id}`, {
-      Authorization: token
-    });
+    const [gallery, photos, relatedGalleries] = await Promise.all([
+      galleryService.userViewDetails(`${query.id}`, {
+        Authorization: token || ''
+      }),
+      photoService.userSearch({
+        galleryId: query.id,
+        limit: 200
+      }),
+      galleryService.userSearch({
+        excludedId: query.id,
+        limit: 24
+      })
+    ]);
     return {
       props: {
-        gallery: res.data
+        gallery: gallery?.data,
+        photos: photos?.data?.data || [],
+        relatedGalleries: relatedGalleries?.data?.data || []
       }
     };
   } catch (e) {
     return { notFound: true };
   }
 };
+
+GalleryViewPage.authenticate = true;
+GalleryViewPage.noredirect = true;
 
 export default GalleryViewPage;

@@ -16,7 +16,7 @@ import {
   videoService
 } from 'src/services';
 
-import style from './bookmarksTabs.module.scss';
+import style from './tabs.module.scss';
 
 function FavoriteVideoTabs() {
   const [loading, setLoading] = useState(false);
@@ -171,88 +171,90 @@ function FavoriteVideoTabs() {
   };
 
   return (
-    <Tabs
-      defaultActiveKey={tab || 'feeds'}
-      size="large"
-      onChange={(value) => onTabsChange(value)}
-    >
-      <Tabs.TabPane tab={<FireOutlined />} key="feeds">
-        <div className={style['heading-tab']}>
-          <h4>
-            {totalFeeds > 0 && totalFeeds}
-            {' '}
-            {totalFeeds > 1 ? 'POSTS' : 'POST'}
-          </h4>
-        </div>
-      </Tabs.TabPane>
-      <Tabs.TabPane tab={<VideoCameraOutlined />} key="videos">
-        <div className={style['heading-tab']}>
-          <h4>
-            {totalVideos > 0 && totalVideos}
-            {' '}
-            {totalVideos > 1 ? 'VIDEOS' : 'VIDEO'}
-          </h4>
-        </div>
-        <ScrollListVideo
-          items={videos.map((f) => f.objectInfo)}
-          loading={loading}
-          canLoadMore={totalVideos > videos.length}
-          loadMore={handlePageChange.bind(this, 'videos')}
-          notFoundText="No bookmarked videos found"
-        />
-      </Tabs.TabPane>
-      <Tabs.TabPane tab={<PictureOutlined />} key="galleries">
-        <div className={style['heading-tab']}>
-          <h4>
-            {totalGalleries > 0 && totalGalleries}
-            {' '}
-            {totalGalleries > 1 ? 'GALLERIES' : 'GALLERY'}
-          </h4>
-        </div>
-        <ScrollListGallery
-          items={galleries.map((f) => f.objectInfo)}
-          loading={loading}
-          canLoadMore={totalGalleries > galleries.length}
-          loadMore={handlePageChange.bind(this, 'galleries')}
-          notFoundText="No bookmarked galleries found"
-        />
-      </Tabs.TabPane>
-      <Tabs.TabPane tab={<ShopOutlined />} key="products">
-        <div className={style['heading-tab']}>
-          <h4>
-            {totalProducts > 0 && totalProducts}
-            {' '}
-            {totalProducts > 1 ? 'PRODUCTS' : 'PRODUCT'}
-          </h4>
-        </div>
-        <ScrollListProduct
-          loading={loading}
-          items={products.map((p) => p.objectInfo)}
-          canLoadMore={totalProducts > products.length}
-          loadMore={handlePageChange.bind(this, 'products')}
-          notFoundText="No bookmarked products found"
-        />
-      </Tabs.TabPane>
-      <Tabs.TabPane tab={<ModelIcon />} key="performers">
-        <div className={style['heading-tab']}>
-          <h4>
-            {totalPerformers > 0 && totalPerformers}
-            {' '}
-            {totalPerformers > 1 ? 'CREATORS' : 'CREATOR'}
-          </h4>
-        </div>
-        <ScrollListPerformers
-          loading={loading}
-          performers={performers.map((p) => p.objectInfo)}
-          total={totalPerformers}
-          loadMore={handlePageChange.bind(
-            this,
-            'performers'
-          )}
-          notFoundText="No bookmarked profiles found"
-        />
-      </Tabs.TabPane>
-    </Tabs>
+    <div className={style.account_tabs}>
+      <Tabs
+        defaultActiveKey={tab || 'feeds'}
+        size="large"
+        onChange={(value) => onTabsChange(value)}
+      >
+        <Tabs.TabPane tab={<FireOutlined />} key="feeds">
+          <div className={style['heading-tab']}>
+            <h4>
+              {totalFeeds > 0 && totalFeeds}
+              {' '}
+              {totalFeeds > 1 ? 'POSTS' : 'POST'}
+            </h4>
+          </div>
+        </Tabs.TabPane>
+        <Tabs.TabPane tab={<VideoCameraOutlined />} key="videos">
+          <div className={style['heading-tab']}>
+            <h4>
+              {totalVideos > 0 && totalVideos}
+              {' '}
+              {totalVideos > 1 ? 'VIDEOS' : 'VIDEO'}
+            </h4>
+          </div>
+          <ScrollListVideo
+            items={videos.map((f) => f.objectInfo)}
+            loading={loading}
+            canLoadMore={totalVideos > videos.length}
+            loadMore={handlePageChange.bind(this, 'videos')}
+            notFoundText="No bookmarked videos found"
+          />
+        </Tabs.TabPane>
+        <Tabs.TabPane tab={<PictureOutlined />} key="galleries">
+          <div className={style['heading-tab']}>
+            <h4>
+              {totalGalleries > 0 && totalGalleries}
+              {' '}
+              {totalGalleries > 1 ? 'GALLERIES' : 'GALLERY'}
+            </h4>
+          </div>
+          <ScrollListGallery
+            items={galleries.map((f) => f.objectInfo)}
+            loading={loading}
+            canLoadMore={totalGalleries > galleries.length}
+            loadMore={handlePageChange.bind(this, 'galleries')}
+            notFoundText="No bookmarked galleries found"
+          />
+        </Tabs.TabPane>
+        <Tabs.TabPane tab={<ShopOutlined />} key="products">
+          <div className={style['heading-tab']}>
+            <h4>
+              {totalProducts > 0 && totalProducts}
+              {' '}
+              {totalProducts > 1 ? 'PRODUCTS' : 'PRODUCT'}
+            </h4>
+          </div>
+          <ScrollListProduct
+            loading={loading}
+            items={products.map((p) => p.objectInfo)}
+            canLoadMore={totalProducts > products.length}
+            loadMore={handlePageChange.bind(this, 'products')}
+            notFoundText="No bookmarked products found"
+          />
+        </Tabs.TabPane>
+        <Tabs.TabPane tab={<ModelIcon />} key="performers">
+          <div className={style['heading-tab']}>
+            <h4>
+              {totalPerformers > 0 && totalPerformers}
+              {' '}
+              {totalPerformers > 1 ? 'CREATORS' : 'CREATOR'}
+            </h4>
+          </div>
+          <ScrollListPerformers
+            loading={loading}
+            performers={performers.map((p) => p.objectInfo)}
+            total={totalPerformers}
+            loadMore={handlePageChange.bind(
+              this,
+              'performers'
+            )}
+            notFoundText="No bookmarked profiles found"
+          />
+        </Tabs.TabPane>
+      </Tabs>
+    </div>
   );
 }
 

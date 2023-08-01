@@ -8,89 +8,72 @@ import {
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import {
-  IGallery
+  IGallery, IPhotos, IUser
 } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import PerformerAvatar from '@components/performer/performer-avatar';
-import { galleryService } from '@services/gallery.service';
+import { useSelector } from 'react-redux';
+import Router from 'next/router';
 import style from './gallery-details-wrapper.module.scss';
 
 const RelatedGalleries = dynamic(() => import('./related-galleries'));
 const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'));
 const BookmarkButon = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'));
-const GalleryPhotos = dynamic(() => import('./gallery-photos'));
+const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'));
 
 type Props = {
   gallery: IGallery;
+  photos: IPhotos[];
+  relatedGalleries: IGallery[];
 };
 
 function GalleryDetailsWrapper({
-  gallery
+  gallery, relatedGalleries, photos
 }: Props) {
-  const [g, setG] = useState(gallery);
-  const photosRef = useRef(null);
-  const viewable = (g.isSale && g.isBought) || (!g.isSale && g.isSubscribed);
-
-  const onPurchasedSuccess = async () => {
-    // reload gallery
-    try {
-      const res = await galleryService.userViewDetails(g._id);
-      setG(res.data);
-      photosRef.current.reload();
-    } catch (e) {
-      window.location.reload();
-    }
-  };
-
-  useEffect(() => {
-    setG(gallery);
-  }, [gallery]);
+  const user = useSelector((state: any) => state.user.current) as IUser;
+  const viewable = (gallery.isSale && gallery.isBought) || (!gallery.isSale && gallery.isSubscribed) || user?._id === gallery?.performerId;
 
   return (
     <>
       <div className="main-container">
-        <PageHeading icon={<PictureOutlined />} title={g.title || 'Gallery'} />
+        <PageHeading icon={<PictureOutlined />} title={gallery?.title || 'Gallery'} />
         <div className={style['gal-stats']}>
-          <a>
+          <span>
             <EyeOutlined />
             &nbsp;
-            {shortenLargeNumber(g.stats.views || 0)}
-          </a>
-          <a>
+            {shortenLargeNumber(gallery?.stats.views || 0)}
+          </span>
+          <span>
             <CalendarOutlined />
             &nbsp;
-            {formatDate(g.updatedAt, 'll')}
-          </a>
+            {formatDate(gallery?.updatedAt, 'll')}
+          </span>
         </div>
-        <div className={style['photo-carousel']}>
-          <GalleryPhotos gallery={g} ref={photosRef} />
+        <div className={style['photo-grid']}>
+          {photos && photos.length > 0 && <PhotoPreviewList isBlur={!user?._id || !viewable} photos={photos} />}
           {!viewable && (
             <div className="text-center" style={{ margin: '20px 0' }}>
-              {g.isSale && !g.isBought && (
-                <PurchaseGalleryBtn gallery={g} onSuccess={onPurchasedSuccess} />
+              {gallery?.isSale && !gallery?.isBought && (
+                <PurchaseGalleryBtn gallery={gallery} onSuccess={() => Router.push({ }, `/gallery/${gallery?.slug || gallery?._id}`, { shallow: false, scroll: true })} />
               )}
-              {!g.isSale && !g.isSubscribed && (
+              {!gallery?.isSale && !gallery?.isSubscribed && (
                 <div
                   style={{ padding: '25px 5px' }}
                   className={style.subscription}
                 >
                   <h3>Subscribe to view full content</h3>
-                  <SubscribeButtons performer={g.performer} />
+                  <SubscribeButtons performer={gallery?.performer} />
                 </div>
               )}
             </div>
           )}
         </div>
       </div>
-      <div className="vid-split">
-        <div className="main-container">
-          <div className="vid-act">
-            <PerformerAvatar performer={g.performer} />
-            <div className="act-btns">
-              <BookmarkButon objectId={g._id} objectType="gallery" bookmarked={g.isBookMarked} />
-            </div>
-          </div>
+      <div className="main-container">
+        <div className={style['page-middle']}>
+          <PerformerAvatar performer={gallery?.performer} />
+          <BookmarkButon objectId={gallery?._id} objectType="gallery" bookmarked={gallery?.isBookMarked} />
         </div>
       </div>
       <div className="main-container">
@@ -98,12 +81,12 @@ function GalleryDetailsWrapper({
           defaultActiveKey="description"
         >
           <Tabs.TabPane tab="Description" key="description">
-            <p>{g.description || 'No description...'}</p>
+            <p>{gallery?.description || 'No description...'}</p>
           </Tabs.TabPane>
         </Tabs>
-        <div className="related-items">
-          <h4 className="ttl-1">You may also like</h4>
-          <RelatedGalleries galleryId={g._id} performerId={g.performerId} />
+        <div className={style['related-items']}>
+          <h4 className={style['r-title']}>You may also like</h4>
+          <RelatedGalleries galleries={relatedGalleries} />
         </div>
       </div>
     </>

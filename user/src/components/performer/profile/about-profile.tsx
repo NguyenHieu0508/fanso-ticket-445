@@ -4,16 +4,15 @@ import { useMemo } from 'react';
 import { IPerformer } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
-import { useSelector } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
-import style from './table-info.module.scss';
+import style from './about-profile.module.scss';
 
 type IProps = {
   performer: IPerformer;
   theme: string;
 }
 
-export function PerformerInfo({
+export function AboutPerformer({
   performer,
   theme
 }: IProps) {
@@ -56,7 +55,7 @@ export function PerformerInfo({
 
   return (
     <div className={classNames(
-      style['per-info'],
+      style['about-block'],
       { [style.darkmode]: checkDarkmode(theme) }
     )}
     >
@@ -94,4 +93,4 @@ export function PerformerInfo({
   );
 }
 
-export default PerformerInfo;
+export default AboutPerformer;

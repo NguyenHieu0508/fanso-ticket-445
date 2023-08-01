@@ -19,7 +19,7 @@ import {
 import useCountdown from 'src/hooks/use-countdown';
 import Router from 'next/router';
 
-import style from './accountTabs.module.scss';
+import style from './tabs.module.scss';
 
 interface IProps {
   currentUser: IPerformer;

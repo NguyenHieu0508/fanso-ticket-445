@@ -1,6 +1,6 @@
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import PerformerGridCard from '@components/performer/grid-card';
+import PerformerGridCard from '@components/performer/card/grid-card';
 import {
   Col, message, Pagination, Row, Spin
 } from 'antd';

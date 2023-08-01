@@ -1,26 +1,22 @@
-import {
-  BookOutlined, DollarOutlined, HeartFilled, HeartOutlined
-} from '@ant-design/icons';
-import ShareButtons from '@components/performer/share-profile';
 import { IPerformer } from '@interfaces/performer';
-import { showError } from '@lib/utils';
-import { followService } from '@services/follow.service';
-import { reactionService } from '@services/reaction.service';
 import {
-  Button, message, Popover, Tooltip
+  Button, Tooltip
 } from 'antd';
 import { useRouter } from 'next/router';
-import { useState } from 'react';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
-import { MessageIcon, ShareIcon } from 'src/icons';
+import { MessageIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import ModalTip from '../modal-tip';
+import dynamic from 'next/dynamic';
 import style from './user-actions-group.module.scss';
 
+const FollowButton = dynamic(() => import('../follow-button'), { ssr: false });
+const TipPerformerButton = dynamic(() => import('../tip/tip-btn'), { ssr: false });
+const BookmarkButon = dynamic(() => import('@components/action-buttons/bookmark-button'), { ssr: false });
+const ShareButtons = dynamic(() => import('../share-profile'), { ssr: false });
+
 const mapStates = (state: any) => ({
-  loggedIn: state.auth.loggedIn,
   user: state.user.current
 });
 
@@ -30,98 +26,14 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type Props = {
   performer: IPerformer;
-  onFinish?: Function;
-  onError?: Function;
 } & PropsFromRedux;
 
 function UserActionsGroup({
   performer,
-  user,
-  loggedIn,
-  onFinish = () => { },
-  onError = () => { }
+  user
 }: Props) {
-  const [openTipModal, setOpenTipModal] = useState(false);
-  const [requesting, setRequesting] = useState(false);
-  const [followed, setFollowed] = useState(performer.isFollowed);
-  const [bookmarked, setBookmarked] = useState(performer.isBookMarked);
   const router = useRouter();
   const theme = useSelector((state: any) => state.ui.theme);
-
-  const handleFollow = async () => {
-    try {
-      if (!loggedIn) {
-        message.error('Please log in or register!');
-        return;
-      }
-      if (requesting || user.isPerformer) return;
-      setRequesting(true);
-      if (!followed) {
-        await followService.create(performer._id);
-        setFollowed(true);
-        onFinish({
-          action: 'follow',
-          value: true
-        });
-      } else {
-        await followService.delete(performer._id);
-        setFollowed(false);
-        // TODO - handle reload post
-        onFinish({
-          action: 'follow',
-          value: false
-        });
-      }
-    } catch (e) {
-      showError(e);
-      onError({
-        action: 'follow',
-        err: e
-      });
-    } finally {
-      setRequesting(false);
-    }
-  };
-
-  const handleBookmark = async () => {
-    try {
-      if (requesting || user.isPerformer) return;
-
-      setRequesting(true);
-      if (!bookmarked) {
-        await reactionService.create({
-          objectId: performer._id,
-          // TODO - change me
-          action: 'bookmark',
-          objectType: 'performer'
-        });
-        setBookmarked(true);
-        onFinish({
-          action: 'bookmark',
-          value: true
-        });
-      } else {
-        await reactionService.delete({
-          objectId: performer._id,
-          action: 'bookmark',
-          objectType: 'performer'
-        });
-        setBookmarked(false);
-        onFinish({
-          action: 'bookmark',
-          value: false
-        });
-      }
-    } catch (e) {
-      showError(e);
-      onError({
-        action: 'bookmark',
-        err: e
-      });
-    } finally {
-      setRequesting(false);
-    }
-  };
 
   return (
     <div className={classNames(
@@ -129,23 +41,8 @@ function UserActionsGroup({
       { [style.darkmode]: checkDarkmode(theme) }
     )}
     >
-      <Tooltip title={followed ? 'Following' : 'Follow'}>
-        <Button
-          disabled={!user._id || user.isPerformer}
-          className={bookmarked ? style.active : ''}
-          onClick={() => handleFollow()}
-        >
-          {followed ? <HeartFilled /> : <HeartOutlined />}
-        </Button>
-      </Tooltip>
-      <Tooltip title="Send Tip">
-        <Button
-          disabled={!user._id || user.isPerformer}
-          onClick={() => setOpenTipModal(true)}
-        >
-          <DollarOutlined />
-        </Button>
-      </Tooltip>
+      <FollowButton performer={performer} />
+      <TipPerformerButton performer={performer} />
       <Tooltip title="Send Message">
         <Button
           disabled={!user._id || user.isPerformer}
@@ -160,22 +57,8 @@ function UserActionsGroup({
           <MessageIcon />
         </Button>
       </Tooltip>
-      <Tooltip title={bookmarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>
-        <Button
-          disabled={!user._id || user.isPerformer}
-          className={bookmarked ? style.active : ''}
-          onClick={handleBookmark}
-        >
-          <BookOutlined />
-        </Button>
-      </Tooltip>
-      <Popover title="Share to social network" content={<ShareButtons performer={performer} />}>
-        <Button className="normal">
-          <ShareIcon />
-        </Button>
-      </Popover>
-
-      <ModalTip performer={performer} open={openTipModal} onClose={() => setOpenTipModal(false)} />
+      <BookmarkButon objectId={performer?._id} objectType="performer" bookmarked={!!performer?.isBookMarked} />
+      <ShareButtons performer={performer} />
     </div>
   );
 }

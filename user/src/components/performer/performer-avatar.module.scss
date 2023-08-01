@@ -1,0 +1,35 @@
+@use '../../../style/variables.module.scss' as var;
+
+.creator-grp {
+  display: inline-flex;
+
+  .avatar {
+    width: 65px;
+    height: 65px;
+    border: 1px solid var.$colorPrimary;
+  }
+
+  .name-grp {
+    display: inline-flex;
+    flex-direction: column;
+
+    .name {
+      font-size: 15px;
+    }
+
+    .username {
+      font-size: 12px;
+    }
+
+    .anticon {
+      font-size: 14px;
+      margin-left: 2px;
+      color: var.$themeColor;
+    }
+
+    &:hover {
+      opacity: 0.9;
+      color: var.$colorPrimary;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import PerformerCard from '@components/performer/grid-card';
+import PerformerCard from '@components/performer/card/grid-card';
 import {
   Alert, Col, Row, Spin
 } from 'antd';

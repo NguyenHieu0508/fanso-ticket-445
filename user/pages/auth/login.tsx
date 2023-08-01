@@ -1,4 +1,3 @@
-import LoginForm from '@components/auth/login-form';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
@@ -15,6 +14,7 @@ import Link from 'next/link';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
+const LoginForm = dynamic(() => import('@components/auth/login-form'));
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,

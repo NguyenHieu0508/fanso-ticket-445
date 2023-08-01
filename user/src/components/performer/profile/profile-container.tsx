@@ -4,7 +4,7 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Image, Layout, message, Tabs
+  Image, message, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -13,9 +13,7 @@ import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
-import { useEffect } from 'react';
 import { checkDarkmode } from '@lib/string';
-import { PerformerInfo } from '../table-info';
 import style from './profile.module.scss';
 
 const GalleryTab = dynamic(() => import('./gallery-tab'));
@@ -25,6 +23,7 @@ const SubscribeButtons = dynamic(() => import('./subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 const VideoTab = dynamic(() => import('./video-tab'));
 
+const AboutPerformer = dynamic(() => import('./about-profile'));
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
 
 const { TabPane } = Tabs;
@@ -48,12 +47,6 @@ function ProfileContainer({
 }: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
-
-  const onTabClick = (t) => {
-    // setFilter(initialFilter);
-    // setGrid(false);
-    // setTab(t);
-  };
 
   // TODO - move to other component
   const handleJoinStream = () => {
@@ -99,12 +92,12 @@ function ProfileContainer({
   ];
 
   return (
-    <Layout className={
+    <div className={
       classNames({
         [style['performer-profile']]: true,
         [style.darkmode]: checkDarkmode(theme)
       })
-}
+    }
     >
       <div className="main-container">
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
@@ -144,9 +137,7 @@ function ProfileContainer({
             </div>
           </div>
           <UserActionsGroup performer={performer} />
-          <div className={user.isPerformer ? `mar-0 ${style['pro-desc']}` : style['pro-desc']}>
-            <PerformerInfo performer={performer} theme={theme} />
-          </div>
+          <AboutPerformer performer={performer} theme={theme} />
           <SubscribeButtons performer={performer} />
         </div>
       </div>
@@ -157,12 +148,11 @@ function ProfileContainer({
             defaultActiveKey="post"
             items={items}
             size="large"
-            onTabClick={(t: string) => onTabClick(t)}
           />
         </div>
       </div>
       <ModalWelcomeVideo performer={performer} />
-    </Layout>
+    </div>
   );
 }
 

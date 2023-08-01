@@ -1,4 +1,3 @@
-import TipBtn from '@components/performer/tip-btn';
 import BookmarkButon from '@components/action-buttons/bookmark-button';
 import LikeButton from '@components/action-buttons/like-button';
 import ReportBtn from '@components/report/report-btn';
@@ -16,11 +15,12 @@ import dynamic from 'next/dynamic';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
-const JoinStreamButton = dynamic(() => import('./join-live-button'));
-const FeedSlider = dynamic(() => import('../post-slider'));
-const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'));
+const FeedSlider = dynamic(() => import('./card-container/post-slider'));
 const LockContentMiddle = dynamic(() => import('./card-container/lock-content-middle'));
 const FeedPolls = dynamic(() => import('./card-container/post-polls-list'));
+const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
+const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false });
+const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
 
 type Props = {
   feed: IFeed;

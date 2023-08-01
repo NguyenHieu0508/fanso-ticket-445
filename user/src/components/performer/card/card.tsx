@@ -9,7 +9,7 @@ import { IPerformer, IUser } from 'src/interfaces';
 
 import { COUNTRIES } from 'src/constants/countries';
 import style from './card.module.scss';
-import { FollowButton } from './follow-button';
+import { FollowButton } from '../follow-button';
 
 interface IProps {
   performer: IPerformer;
@@ -52,7 +52,6 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           <span className={style['card-free']}>Free</span>
         )}
         {performer?.live > 0 && <span className={style['live-status']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
-
         <span className={style['card-age']}>
           {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
         </span>

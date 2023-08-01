@@ -74,6 +74,7 @@ function HomePage(props: IProps) {
   const {
     user, settings, banners, streams
   } = props;
+
   const topBanners = banners && banners.length > 0 && banners.filter((b) => b.position === 'top');
 
   return (

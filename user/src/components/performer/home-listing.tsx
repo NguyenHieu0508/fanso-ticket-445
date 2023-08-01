@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
 
-import PerformerCard from './card';
+import PerformerCard from './card/card';
 import style from './home-listing.module.scss';
 
 const HomeFooter = dynamic(() => (import('@components/common/footer')), { ssr: false });
@@ -28,12 +28,12 @@ export function HomePerformers({ showFooter }: IProps) {
   const getPerformers = async () => {
     try {
       setFetching(true);
-      const performers = await (
+      const data = await (
         await performerService.randomSearch({
           isFreeSubscription
         })
       ).data.data;
-      setPerformers(performers.filter((p) => p._id !== user._id));
+      setPerformers(data.filter((p) => p._id !== user._id));
     } catch (e) {
       const err = await e;
       message.error(getResponseError(err));
