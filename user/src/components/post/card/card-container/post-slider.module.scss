@@ -1,4 +1,4 @@
-@import '../../../../style/default.less';
+@use "../../../../../style/variables.module.scss" as var;
 
 .feed-slider {
   position: relative;
@@ -30,8 +30,8 @@
     }
 
     .slick-arrow {
-      background-color: @pink !important;
-      color: @white !important;
+      background-color: var.$colorPrimary;
+      color: @white;
       height: 36px;
       width: 36px;
       line-height: 40px;
@@ -66,7 +66,7 @@
     border-radius: 6px;
   }
 
-  @media screen and (max-width: @mobile-screen) {
+  @media screen and (max-width: var.$screenMobile) {
     height: 320px;
   }
 }

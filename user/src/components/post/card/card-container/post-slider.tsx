@@ -8,7 +8,7 @@ import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
 import { IFile } from '@interfaces/file';
 import { isMobile } from 'react-device-detect';
-import style from './post-slider.module.less';
+import style from './post-slider.module.scss';
 
 const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'));
 const VideoPlayer = dynamic(() => import('@components/common/video-player'));

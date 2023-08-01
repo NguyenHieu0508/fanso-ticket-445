@@ -155,8 +155,8 @@ function UserMenuDrawer({
               Edit Profile
             </div>
           </Link>
-          <Link href={{ pathname: '/creator/block-user' }}>
-            <div className={router.pathname === '/creator/block-user' ? 'menu-item active' : 'menu-item'}>
+          <Link href={{ pathname: '/creator/blacklist' }}>
+            <div className={router.pathname === '/creator/blacklist' ? 'menu-item active' : 'menu-item'}>
               <BlockOutlined />
               {' '}
               Blacklist
