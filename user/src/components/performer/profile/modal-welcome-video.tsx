@@ -58,6 +58,7 @@ function ModalWelcomeVideo({
         key: `${performer._id}`,
         controls: true,
         playsinline: true,
+        fluid: true,
         sources: [
           {
             src: performer.welcomeVideoPath,

@@ -12,14 +12,17 @@ import {
 } from 'antd';
 import moment from 'moment';
 import getConfig from 'next/config';
-import { useEffect, useState } from 'react';
-import {
-  IBody,
-  ICountry, IPerformer
-} from 'src/interfaces';
+import { useState } from 'react';
+import { IPerformer } from 'src/interfaces';
 
 import useBobyInfo from 'src/hooks/use-body-info';
 import { COUNTRIES } from 'src/constants/countries';
+import { performerService } from '@services/performer.service';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateCurrentUserAvatar, updateCurrentUserCover, updatePerformer } from '@redux/user/actions';
+import { validateMessages } from '@lib/message';
+import { authService } from '@services/auth.service';
+import useCountdown from 'src/hooks/use-countdown';
 import style from './accountFrom.module.scss';
 
 const { Option } = Select;
@@ -31,51 +34,25 @@ const layout = {
 
 const { TextArea } = Input;
 
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  },
-  number: {
-    range: 'Must be between ${min} and ${max}'
-  }
-};
-
 interface IProps {
-  onFinish: Function;
-  onVerifyEmail: Function;
-  countTime: number;
   user: IPerformer;
-  updating: boolean;
-  options?: {
-    uploadHeaders?: any;
-    avatarUploadUrl?: string;
-    onAvatarUploaded?: Function;
-    coverUploadUrl?: string;
-    onCoverUploaded?: Function;
-    beforeUpload?: Function;
-    videoUploadUrl?: string;
-    onVideoUploaded?: Function;
-    uploadPercentage?: number;
-  };
 }
 
 export function PerformerAccountForm({
-  onFinish,
-  user,
-  updating,
-  options,
-  onVerifyEmail,
-  countTime = 60
+  user
 }: IProps) {
   const bodyInfo = useBobyInfo();
+  const numCountdown = 60;
+  const { countTime, setCountdown } = useCountdown();
 
+  const { updating } = useSelector((state: any) => state.user);
+  const [submiting, setSubmiting] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadVideoPercentage, setUploadVideoPercentage] = useState(0);
-  const [previewVideoUrl, setPreviewVideoUrl] = useState(null);
-  const [previewVideoName, setPreviewVideoName] = useState(null);
+  const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
+  const [previewVideoName, setPreviewVideoName] = useState(user?.welcomeVideoName || '');
   const [isShowPreview, setIsShowPreview] = useState(false);
+  const dispatch = useDispatch();
 
   const handleVideoChange = (info: any) => {
     info.file && info.file.percent && setUploadVideoPercentage(info.file.percent);
@@ -102,19 +79,39 @@ export function PerformerAccountForm({
     return true;
   };
 
-  useEffect(() => {
-    setPreviewVideoUrl(user?.welcomeVideoPath);
-    setPreviewVideoName(user?.welcomeVideoName);
-  }, []);
+  const onAvatarUploaded = (data: any) => {
+    message.success('Changes saved');
+    dispatch(updateCurrentUserAvatar(data.response.data.url));
+  };
 
-  const {
-    uploadHeaders,
-    avatarUploadUrl,
-    onAvatarUploaded,
-    coverUploadUrl,
-    onCoverUploaded,
-    videoUploadUrl
-  } = options;
+  const onCoverUploaded = (data: any) => {
+    message.success('Changes saved');
+    dispatch(updateCurrentUserCover(data.response.data.url));
+  };
+
+  const verifyEmail = async () => {
+    try {
+      setSubmiting(true);
+      const resp = await authService.verifyEmail({
+        sourceType: 'performer',
+        source: { _id: user._id, email: user.email }
+      });
+      setCountdown(numCountdown);
+      resp.data && resp.data.message && message.success(resp.data.message);
+    } catch (e) {
+      const error = await e;
+      message.success(error?.message || 'An error occurred, please try again later');
+    } finally {
+      setSubmiting(false);
+    }
+  };
+
+  const submit = (data: any) => {
+    dispatch(updatePerformer({
+      ...user,
+      ...data
+    }));
+  };
 
   const { publicRuntimeConfig: config } = getConfig();
 
@@ -122,7 +119,7 @@ export function PerformerAccountForm({
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={onFinish.bind(this)}
+      onFinish={(val) => submit(val)}
       validateMessages={validateMessages}
       initialValues={{
         ...user,
@@ -144,16 +141,14 @@ export function PerformerAccountForm({
       >
         <div className={style['avatar-upload']}>
           <AvatarUpload
-            headers={uploadHeaders}
-            uploadUrl={avatarUploadUrl}
+            uploadUrl={performerService.getAvatarUploadUrl()}
             onUploaded={onAvatarUploaded}
             image={user.avatar}
           />
         </div>
         <div className="cover-upload">
           <CoverUpload
-            headers={uploadHeaders}
-            uploadUrl={coverUploadUrl}
+            uploadUrl={performerService.getCoverUploadUrl()}
             onUploaded={onCoverUploaded}
             image={user.cover}
             options={{ fieldName: 'cover' }}
@@ -169,9 +164,7 @@ export function PerformerAccountForm({
             rules={[
               { required: true, message: 'Please input your first name!' },
               {
-                pattern: new RegExp(
-                  /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                ),
+                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                 message:
                   'First name can not contain number and special character'
               }
@@ -188,9 +181,7 @@ export function PerformerAccountForm({
             rules={[
               { required: true, message: 'Please input your last name!' },
               {
-                pattern: new RegExp(
-                  /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                ),
+                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                 message:
                   'Last name can not contain number and special character'
               }
@@ -207,7 +198,7 @@ export function PerformerAccountForm({
             rules={[
               { required: true, message: 'Please input your display name!' },
               {
-                pattern: new RegExp(/^(?=.*\S).+$/g),
+                pattern: /^(?=.*\S).+$/g,
                 message:
                   'Display name can not contain only whitespace'
               },
@@ -216,7 +207,6 @@ export function PerformerAccountForm({
                 message: 'Display name must containt at least 3 characters'
               }
             ]}
-            hasFeedback
           >
             <Input />
           </Form.Item>
@@ -229,13 +219,12 @@ export function PerformerAccountForm({
             rules={[
               { required: true, message: 'Please input your username!' },
               {
-                pattern: new RegExp(/^[a-z0-9]+$/g),
+                pattern: /^[a-z0-9]+$/g,
                 message:
                   'Username must contain lowercase alphanumerics only'
               },
               { min: 3, message: 'Username must containt at least 3 characters' }
             ]}
-            hasFeedback
           >
             <Input placeholder="user1, john99,..." />
           </Form.Item>
@@ -257,9 +246,9 @@ export function PerformerAccountForm({
                     content={(
                       <Button
                         type="primary"
-                        onClick={() => onVerifyEmail()}
-                        disabled={updating || countTime < 60}
-                        loading={updating || countTime < 60}
+                        onClick={() => verifyEmail()}
+                        disabled={submiting || countTime < 60}
+                        loading={submiting || countTime < 60}
                       >
                         Click here to
                         {' '}
@@ -277,7 +266,6 @@ export function PerformerAccountForm({
               </span>
             )}
             rules={[{ type: 'email' }, { required: true, message: 'Please input your email address!' }]}
-            hasFeedback
             validateTrigger={['onChange', 'onBlur']}
           >
             <Input disabled={user.googleConnected} />
@@ -338,7 +326,6 @@ export function PerformerAccountForm({
             label="Date of Birth"
             name="dateOfBirth"
             validateTrigger={['onChange', 'onBlur']}
-            hasFeedback
             rules={[
               {
                 required: true,
@@ -372,10 +359,9 @@ export function PerformerAccountForm({
           <Form.Item
             label="New Password"
             name="password"
-            hasFeedback
             rules={[
               {
-                pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
+                pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                 message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
               }
             ]}
@@ -388,7 +374,6 @@ export function PerformerAccountForm({
             label="Confirm new Password"
             name="confirm"
             dependencies={['password']}
-            hasFeedback
             rules={[
               ({ getFieldValue }) => ({
                 validator(rule, value) {
@@ -509,8 +494,8 @@ export function PerformerAccountForm({
               listType="picture-card"
               className="avatar-uploader"
               showUploadList={false}
-              action={videoUploadUrl}
-              headers={uploadHeaders}
+              action={performerService.getVideoUploadUrl()}
+              headers={{ authorization: authService.getToken() }}
               beforeUpload={(file) => beforeUploadVideo(file)}
               onChange={handleVideoChange}
             >
@@ -552,10 +537,11 @@ export function PerformerAccountForm({
         </Col>
       </Row>
       <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-        <Button className="primary" type="primary" htmlType="submit" loading={updating || isUploadingVideo} disabled={updating || isUploadingVideo}>
+        <Button className="primary" type="primary" htmlType="submit" loading={isUploadingVideo} disabled={updating || isUploadingVideo}>
           Save Changes
         </Button>
       </Form.Item>
+      {isShowPreview && (
       <Modal
         width={767}
         footer={null}
@@ -580,6 +566,9 @@ export function PerformerAccountForm({
           }}
         />
       </Modal>
+      )}
     </Form>
   );
 }
+
+export default PerformerAccountForm;

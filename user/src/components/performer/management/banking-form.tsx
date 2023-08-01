@@ -29,7 +29,7 @@ const validateMessages = {
 interface IProps {
   onFinish: Function;
   user: IPerformer;
-  updating?: boolean;
+  updating: boolean;
 }
 
 export function PerformerBankingForm({
@@ -214,3 +214,5 @@ export function PerformerBankingForm({
     </Form>
   );
 }
+
+export default PerformerBankingForm;

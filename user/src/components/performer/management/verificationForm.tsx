@@ -114,3 +114,5 @@ export function PerformerVerificationForm(props: IProps) {
     </Form>
   );
 }
+
+export default PerformerVerificationForm;

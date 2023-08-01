@@ -14,10 +14,12 @@ const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
 
 type Props = {
   performer: IPerformer;
+  hideText?: boolean;
+  classes?: string;
 };
 
-function TipPerformerButton({
-  performer
+export function TipPerformerButton({
+  performer, hideText, classes
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
@@ -28,7 +30,8 @@ function TipPerformerButton({
           aria-hidden
           className={
           classNames(
-            style['action-ico'],
+            classes,
+            style['tip-btn'],
             {
               [style.darkmode]: checkDarkmode(theme)
             }
@@ -37,8 +40,7 @@ function TipPerformerButton({
           onClick={() => setOpenModal(true)}
         >
           <DollarOutlined />
-          {' '}
-          Send tip
+          {!hideText && <span className={style.txt}>Send tip</span>}
         </Button>
       </Tooltip>
       {openModal && (
@@ -51,5 +53,10 @@ function TipPerformerButton({
     </>
   );
 }
+
+TipPerformerButton.defaultProps = {
+  hideText: false,
+  classes: ''
+};
 
 export default TipPerformerButton;

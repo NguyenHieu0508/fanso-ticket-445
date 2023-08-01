@@ -42,7 +42,7 @@ function UserActionsGroup({
     )}
     >
       <FollowButton performer={performer} />
-      <TipPerformerButton performer={performer} />
+      <TipPerformerButton performer={performer} hideText />
       <Tooltip title="Send Message">
         <Button
           disabled={!user._id || user.isPerformer}

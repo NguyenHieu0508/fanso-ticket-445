@@ -78,12 +78,9 @@ function FeedCard({
           {feed.text}
         </div>
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
-        {canView && (
-          <div className="feed-content">
-            <FeedSlider feed={feed} />
-          </div>
-        )}
-        {!canView && <LockContentMiddle feed={feed} />}
+        {canView ? (
+          <FeedSlider feed={feed} />
+        ) : <LockContentMiddle feed={feed} />}
       </div>
       <div className="feed-bottom">
         <div className={style['feed-actions']}>

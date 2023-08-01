@@ -1,7 +1,6 @@
 import { SendOutlined, SmileOutlined } from '@ant-design/icons';
 import { Emotions } from '@components/common';
 import { ImageMessageUpload } from '@components/messages/uploadPhoto';
-import { TipPerformerForm } from '@components/performer/tip-form';
 import { checkDarkmode } from '@lib/string';
 import { sendMessage, sentFileSuccess } from '@redux/message/actions';
 import { updateBalance } from '@redux/user/actions';
@@ -85,30 +84,6 @@ class Compose extends PureComponent<IProps> {
     });
   }
 
-  async sendTip(price) {
-    const { currentUser, conversation, updateBalance: handleUpdateBalance } = this.props;
-    if (currentUser.balance < price) {
-      message.error('Your wallet balance is not enough');
-      Router.push('/wallet');
-      return;
-    }
-    if (price <= 0) {
-      message.error('Choose or Enter the tip Amount from the options above');
-      return;
-    }
-    try {
-      await this.setState({ submitting: true });
-      await tokenTransctionService.sendTip(conversation?.recipientInfo?._id, { conversationId: conversation?._id, price });
-      message.success('Thank you for the tip');
-      handleUpdateBalance({ token: -price });
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occurred, please try again later');
-    } finally {
-      this.setState({ submitting: false, openTipModal: false });
-    }
-  }
-
   render() {
     const {
       disabled, sendMessageStatus: status, conversation, currentUser, ui
@@ -167,18 +142,6 @@ class Compose extends PureComponent<IProps> {
             <SendOutlined />
           </div>
         </div>
-        <Modal
-          key="tip_performer"
-          className="subscription-modal"
-          title={null}
-          width={600}
-          open={openTipModal}
-          onOk={() => this.setState({ openTipModal: false })}
-          footer={null}
-          onCancel={() => this.setState({ openTipModal: false })}
-        >
-          <TipPerformerForm performer={conversation.recipientInfo} submitting={submitting} onFinish={this.sendTip.bind(this)} />
-        </Modal>
       </div>
     );
   }

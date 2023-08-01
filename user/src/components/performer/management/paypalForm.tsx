@@ -20,11 +20,10 @@ const validateMessages = {
 interface IProps {
   onFinish: Function;
   user: IPerformer;
-  updating?: boolean;
+  updating: boolean;
 }
 
-export function PerformerPaypalForm(props: IProps) {
-  const { onFinish, user, updating } = props;
+export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
   return (
     <Form
       {...layout}
@@ -71,3 +70,5 @@ export function PerformerPaypalForm(props: IProps) {
     </Form>
   );
 }
+
+export default PerformerPaypalForm;

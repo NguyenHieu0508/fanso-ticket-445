@@ -1,6 +1,6 @@
 import {
   PerformerBlockCountriesForm
-} from '@components/performer/block-countries-form';
+} from '@components/performer/management/block-countries-form';
 import { updateUserSuccess } from '@redux/user/actions';
 import {
   blockService

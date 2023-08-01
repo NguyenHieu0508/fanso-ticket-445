@@ -1,8 +1,9 @@
+import { updatePerformer } from '@redux/user/actions';
 import {
   Button, Col, Form, InputNumber, Row, Switch
 } from 'antd';
-import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 
 const layout = {
@@ -19,27 +20,33 @@ const validateMessages = {
 };
 
 interface IProps {
-  onFinish: Function;
   user: IPerformer;
-  updating: boolean;
 }
 
 export function PerformerSubscriptionForm({
-  onFinish, user, updating
+  user
 }: IProps) {
-  const [isFreeSubscription, setIsFreeSubscription] = useState(false);
-  const { paymentGateway, minimumSubscriptionPrice, maximumSubscriptionPrice } = useSelector((state: any) => state.settings) as ISettings;
-  useEffect(() => {
-    setIsFreeSubscription(!!user?.isFreeSubscription);
-  }, []);
+  const dispatch = useDispatch();
+  const { updating } = useSelector((state: any) => state.user);
+  const [isFreeSubscription, setIsFreeSubscription] = useState(!!user?.isFreeSubscription);
+  const {
+    paymentGateway,
+    minimumSubscriptionPrice,
+    maximumSubscriptionPrice
+  } = useSelector((state: any) => state.settings) as ISettings;
+
+  const submit = (data: any) => {
+    dispatch(updatePerformer({
+      ...user,
+      ...data
+    }));
+  };
 
   return (
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={(values) => {
-        onFinish(values);
-      }}
+      onFinish={(values) => submit(values)}
       validateMessages={validateMessages}
       initialValues={user}
       labelAlign="left"
@@ -93,3 +100,5 @@ export function PerformerSubscriptionForm({
     </Form>
   );
 }
+
+export default PerformerSubscriptionForm;

@@ -12,8 +12,11 @@ function PostTab({
 }: Props) {
   const [total, setTotal] = useState(0);
   const [isGrid, setGrid] = useState(false);
+  const [filters, setFilters] = useState({ performerId: performer._id });
 
-  const handleFilterSearch = () => {};
+  const handleFilterSearch = (values) => {
+    setFilters({ ...values, performerId: performer._id });
+  };
 
   return (
     <>
@@ -27,7 +30,7 @@ function PostTab({
       </div>
       <div className={isGrid ? 'main-container' : 'main-container custom'}>
         <ScrollListFeed
-          query={{ performerId: performer._id }}
+          query={filters}
           getTotal={(t) => setTotal(t)}
           isGrid={isGrid}
         />

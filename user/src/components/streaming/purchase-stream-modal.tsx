@@ -59,43 +59,43 @@ export function PurchaseStreamModal({
   return (
     <>
       {openPurchaseModal && (
-      <Modal
-        centered
-        key="confirm_join_stream"
-        title={`Join ${performer.username} live chat`}
-        open={openPurchaseModal}
-        footer={null}
-        destroyOnClose
-        closable={false}
-        maskClosable={false}
-        onCancel={() => onCancel()}
-      >
-        <div className="text-center">
-          <div className="tip-performer">
-            <img alt="p-avt" src={(performer?.avatar) || '/no-avatar.png'} style={{ width: '100px', borderRadius: '50%' }} />
-            <div>
-              {performer?.name || 'N/A'}
-              <br />
-              <small>
-                @
-                {performer?.username || 'n/a'}
-              </small>
+        <Modal
+          centered
+          key="confirm_join_stream"
+          title={`Join ${performer.username} live chat`}
+          open={openPurchaseModal}
+          footer={null}
+          destroyOnClose
+          closable={false}
+          maskClosable={false}
+          onCancel={() => onCancel()}
+        >
+          <div className="text-center">
+            <div className="tip-performer">
+              <img alt="p-avt" src={(performer?.avatar) || '/no-avatar.png'} style={{ width: '100px', borderRadius: '50%' }} />
+              <div>
+                {performer?.name || 'N/A'}
+                <br />
+                <small>
+                  @
+                  {performer?.username || 'n/a'}
+                </small>
+              </div>
             </div>
+            <Form
+              {...layout}
+              name="nest-messages"
+              onFinish={purchaseStream}
+            >
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <Button className="primary" htmlType="submit" loading={submitting} disabled={submitting} block>
+                  Confirm to join this session for $
+                  {(stream.price || 0).toFixed(2)}
+                </Button>
+              </div>
+            </Form>
           </div>
-          <Form
-            {...layout}
-            name="nest-messages"
-            onFinish={purchaseStream}
-          >
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <Button className="primary" htmlType="submit" loading={submitting} disabled={submitting} block>
-                Confirm to join this session for $
-                {(stream.price || 0).toFixed(2)}
-              </Button>
-            </div>
-          </Form>
-        </div>
-      </Modal>
+        </Modal>
       )}
     </>
   );

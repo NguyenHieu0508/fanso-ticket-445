@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
 
+import classNames from 'classnames';
 import PerformerCard from './card/card';
 import style from './home-listing.module.scss';
 
@@ -68,9 +69,14 @@ export function HomePerformers({ showFooter }: IProps) {
         </Carousel>
       </div>
       {!fetching && !performers?.length && <p className="text-center">No profile was found</p>}
-      <div className={!showFooter ? style['home-footer'] : `${style['home-footer']} ${style.active}`}>
+      <div className={classNames(style['home-footer'], {
+        [style.active]: showFooter
+      })}
+      >
         <HomeFooter customId="home-footer" />
       </div>
     </div>
   );
 }
+
+export default HomePerformers;

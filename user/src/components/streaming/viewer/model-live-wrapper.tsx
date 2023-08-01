@@ -10,7 +10,6 @@ import {
 } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Event, SocketContext } from 'src/socket';
-import TipBtn from '@components/performer/tip-btn';
 import { IStream } from '@interfaces/stream';
 import dynamic from 'next/dynamic';
 import ChatBox from '@components/stream-chat/chat-box';
@@ -26,6 +25,8 @@ type Props = {
   stream: IStream;
 };
 
+const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'));
+
 const AgoraProvider = dynamic(() => import('src/agora/AgoraProvider'), {
   ssr: false
 });
@@ -37,11 +38,10 @@ const ForwardedSubscriber = forwardRef((props: SubscriberProps, ref) => (
   <Subscriber {...props} forwardedRef={ref} />
 ));
 
-// eslint-disable-next-line no-shadow
-enum STREAM_EVENT {
-  JOIN_BROADCASTER = 'join-broadcaster',
-  MODEL_LEFT = 'model-left'
-}
+const STREAM_EVENT = {
+  JOIN_BROADCASTER: 'join-broadcaster',
+  MODEL_LEFT: 'model-left'
+};
 
 function ModelLiveWrapper({
   performer,

@@ -71,8 +71,7 @@ function DropdownActions({
       label: (
         <a
           aria-hidden
-          onClick={(e) => {
-            e.preventDefault();
+          onClick={() => {
             copyLink();
           }}
         >

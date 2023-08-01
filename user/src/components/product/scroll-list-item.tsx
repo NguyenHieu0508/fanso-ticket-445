@@ -12,10 +12,9 @@ interface IProps {
   notFoundText?: string;
 }
 
-function ScrollListProduct(props: IProps) {
-  const {
-    items = [], loadMore, canLoadMore = false, loading = false, notFoundText
-  } = props;
+export function ScrollListProduct({
+  items, loadMore, canLoadMore, loading, notFoundText
+}: IProps) {
   return (
     <InfiniteScroll
       dataLength={items.length}
@@ -28,12 +27,16 @@ function ScrollListProduct(props: IProps) {
       <PerformerListProduct products={items} />
       {!loading && !items.length && (
         <div className="main-container custom">
-          <Alert className="text-center" type="info" message={notFoundText || 'No product was found'} />
+          <Alert className="text-center" type="info" message={notFoundText} />
         </div>
       )}
       {loading && <div className="text-center"><Spin /></div>}
     </InfiniteScroll>
   );
 }
+
+ScrollListProduct.defaultProps = {
+  notFoundText: 'No product was found'
+};
 
 export default ScrollListProduct;

@@ -1,7 +1,7 @@
 import { IPhotos } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
-import style from './style.module.less';
+import style from './photo-preview-list.module.scss';
 
 const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'));
 const PhotoLightBox = dynamic(() => import('@components/common/image-lightbox-provider'));

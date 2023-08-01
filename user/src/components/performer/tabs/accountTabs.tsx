@@ -1,11 +1,5 @@
-import {
-  PerformerAccountForm, PerformerSubscriptionForm, PerformerVerificationForm
-} from '@components/performer';
-import {
-  authService, performerService
-} from '@services/index';
 import { message, Tabs } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 import {
   IPerformer
@@ -15,20 +9,20 @@ import {
   updateCurrentUserCover,
   updatePerformer
 } from 'src/redux/user/actions';
-
-import useCountdown from 'src/hooks/use-countdown';
 import Router from 'next/router';
-
+import dynamic from 'next/dynamic';
 import style from './tabs.module.scss';
+
+const PerformerAccountForm = dynamic(() => import('@components/performer/management/accountForm'));
+const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management/subscriptionForm'));
+const PerformerVerificationForm = dynamic(() => import('@components/performer/management/verificationForm'));
 
 interface IProps {
   currentUser: IPerformer;
-  updating: boolean
 }
 
 const mapStatesToProps = (state: any) => ({
-  currentUser: state.user.current,
-  updating: state.user.updating
+  currentUser: state.user.current
 });
 
 const mapDispatchToProps = {
@@ -42,93 +36,32 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function AccountSettingsTabs({
-  handleUpdatePerformer,
-  handleUpdateAvt,
-  handleUpdateCover,
-  currentUser,
-  updating
+  currentUser
 }: IProps & PropsFromRedux) {
-  const numCountdown = 60;
-  const { countTime, setCountdown } = useCountdown();
-
-  const [emailSending, setEmailSending] = useState(false);
-
   useEffect(() => {
     const { msg } = Router.query;
     if (msg) message.info(msg);
   }, []);
 
-  const onAvatarUploaded = (data: any) => {
-    message.success('Changes saved');
-    handleUpdateAvt(data.response.data.url);
-  };
-
-  const onCoverUploaded = (data: any) => {
-    message.success('Changes saved');
-    handleUpdateCover(data.response.data.url);
-  };
-
-  const submit = (data: any) => {
-    handleUpdatePerformer({
-      ...currentUser,
-      ...data
-    });
-  };
-
-  const verifyEmail = async () => {
-    try {
-      setEmailSending(true);
-      const resp = await authService.verifyEmail({
-        sourceType: 'performer',
-        source: currentUser
-      });
-      setCountdown(numCountdown);
-      resp.data && resp.data.message && message.success(resp.data.message);
-    } catch (e) {
-      const error = await e;
-      message.success(error?.message || 'An error occurred, please try again later');
-    } finally {
-      setEmailSending(false);
-    }
-  };
-
-  const uploadHeaders = {
-    authorization: authService.getToken()
-  };
-
   const tabItems = [
     {
       key: 'basic',
-      label: <span>Basic Settings</span>,
+      label: 'Basic Settings',
       children: <PerformerAccountForm
-        onFinish={submit}
-        updating={updating || emailSending}
-        countTime={countTime}
-        onVerifyEmail={verifyEmail}
         user={currentUser}
-        options={{
-          uploadHeaders,
-          avatarUploadUrl: performerService.getAvatarUploadUrl(),
-          onAvatarUploaded: (d) => onAvatarUploaded(d),
-          coverUploadUrl: performerService.getCoverUploadUrl(),
-          onCoverUploaded: (d) => onCoverUploaded(d),
-          videoUploadUrl: performerService.getVideoUploadUrl()
-        }}
       />
     },
     {
       key: 'verification',
-      label: <span>ID Documents</span>,
+      label: 'ID Documents',
       children: <PerformerVerificationForm
         user={currentUser}
       />
     },
     {
       key: 'subscription',
-      label: <span>Pricing Settings</span>,
+      label: 'Pricing Settings',
       children: <PerformerSubscriptionForm
-        onFinish={submit}
-        updating={updating}
         user={currentUser}
       />
     }
@@ -144,7 +77,7 @@ function AccountSettingsTabs({
         </div>
       )}
       <div className={style.account_tabs}>
-        <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" className="nav-tabs custom" />
+        <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" />
       </div>
     </>
   );
