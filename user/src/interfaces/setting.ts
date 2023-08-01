@@ -14,4 +14,6 @@ export interface ISettings {
   stripePublishableKey: string;
   agoraEnable: boolean;
   paymentGateway: string;
+  minimumSubscriptionPrice: number;
+  maximumSubscriptionPrice: number;
 }

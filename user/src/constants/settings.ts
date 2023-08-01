@@ -8,7 +8,9 @@ export const SETTING_KEYS = {
   STRIPE_PUBLISHABLE_KEY: 'stripePublishableKey',
   AGORA_APPID: 'agoraAppId',
   AGORA_ENABLE: 'agoraEnable',
-  PAYMENT_GATEWAY: 'paymentGateway'
+  PAYMENT_GATEWAY: 'paymentGateway',
+  MINIMUM_SUBSCRIPTION_PRICE: 'minimumSubscriptionPrice',
+  MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice'
 };
 
 export const MENU_SECTION = {
