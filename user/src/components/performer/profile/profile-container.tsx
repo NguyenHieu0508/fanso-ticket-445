@@ -63,7 +63,7 @@ function ProfileContainer({
     }
     if (user.isPerformer) return;
     if (!performer?.isSubscribed) {
-      message.error('Please subscribe to this model!');
+      message.error('Please subscribe to this creator!');
       return;
     }
     router.push({
@@ -136,7 +136,7 @@ function ProfileContainer({
                 )}
                 &nbsp;
                 {performer.live > 0 && user?._id !== performer._id && <a aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</a>}
-                {user?._id === performer._id && <Link href="/model/account"><EditOutlined className="primary-color" /></Link>}
+                {user?._id === performer._id && <Link href="/creator/account"><EditOutlined className="primary-color" /></Link>}
               </h4>
               <h5 style={{ textTransform: 'none' }}>
                 {`@${performer.username || 'n/a'}`}

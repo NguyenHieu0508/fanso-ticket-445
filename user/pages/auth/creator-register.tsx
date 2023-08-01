@@ -9,7 +9,7 @@ const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-
 function ModelRegister() {
   return (
     <>
-      <SeoMetaHead pageTitle="Model sign up" />
+      <SeoMetaHead pageTitle="Creator sign up" />
       <ModelRegisterForm />
     </>
   );

@@ -186,10 +186,10 @@ class MessageList extends PureComponent<IProps> {
                 {!fetching && !message.items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
                 {!conversation.isSubscribed && (
                   <Link href={{ pathname: '/profile/[id]', query: { username: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
-                    <div className={style['sub-text']}>Please subscribe to this model to start the conversation!</div>
+                    <div className={style['sub-text']}>Please subscribe to this creator to start the conversation!</div>
                   </Link>
                 )}
-                {conversation.isBlocked && <div className={style['sub-text']}>This model has blocked you!</div>}
+                {conversation.isBlocked && <div className={style['sub-text']}>This creator has blocked you!</div>}
               </div>
               <Compose disabled={!conversation.isSubscribed || conversation.isBlocked} conversation={conversation} />
             </>

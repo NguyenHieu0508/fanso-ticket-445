@@ -111,7 +111,7 @@ export class SearchFilter extends PureComponent<IProps> {
         {searchWithPerformer && (
           <Col lg={8} md={8} xs={12}>
             <SelectPerformerDropdown
-              placeholder="Search model here"
+              placeholder="Search creator here"
               style={{ width: '100%' }}
               onSelect={(val) => this.setState({ performerId: val || '' }, () => onSubmit(this.state))}
             />

@@ -117,7 +117,7 @@ function OrderDetailPage() {
           <div className="main-container">
             <PageHeading title={`#${order?.orderNumber}`} icon={<ShoppingCartOutlined />} />
             <Descriptions>
-              <Item key="seller" label="Model">
+              <Item key="seller" label="Creator">
                 {order?.performerInfo?.name || order?.performerInfo?.username || 'N/A'}
               </Item>
               <Item key="name" label="Product">

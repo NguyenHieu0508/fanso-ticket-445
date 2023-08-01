@@ -12,7 +12,7 @@ function PostListing() {
       <div className="main-container">
         <div className="page-heading" style={{ display: 'flex', justifyContent: 'space-between' }}>
           <PageHeading title="My Posts" icon={<FireOutlined />} />
-          <Link href="/model/my-post/create">
+          <Link href="/creator/my-post/create">
             <PlusCircleOutlined />
             {' '}
             New Post

@@ -108,10 +108,10 @@ export function TableListVideo(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/model/my-video/update',
+                pathname: '/creator/my-video/update',
                 query: { id }
               }}
-              as={`/model/my-video/update?id=${id}`}
+              as={`/creator/my-video/update?id=${id}`}
             >
               <EditOutlined />
             </Link>

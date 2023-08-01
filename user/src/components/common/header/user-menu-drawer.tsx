@@ -111,7 +111,7 @@ function UserMenuDrawer({
               </span>
             </div>
             <div className={style['sub-info']}>
-              <a aria-hidden className={style['user-balance']} onClick={() => (!currentUser?.isPerformer ? Router.push('/wallet') : Router.push('/model/earning'))}>
+              <a aria-hidden className={style['user-balance']} onClick={() => (!currentUser?.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}>
                 <WalletSvg />
                 {' '}
                 $
@@ -119,7 +119,7 @@ function UserMenuDrawer({
                 {!currentUser?.isPerformer && <PlusCircleOutlined />}
               </a>
               {currentUser.isPerformer ? (
-                <Link href="/model/my-subscriber">
+                <Link href="/creator/my-subscriber">
                   <StarOutlined />
                   Subscribers
                   {' '}
@@ -148,80 +148,80 @@ function UserMenuDrawer({
               My Profile
             </div>
           </Link>
-          <Link href="/model/account">
-            <div className={router.pathname === '/model/account' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/account">
+            <div className={router.pathname === '/creator/account' ? 'menu-item active' : 'menu-item'}>
               <UserOutlined />
               {' '}
               Edit Profile
             </div>
           </Link>
-          <Link href={{ pathname: '/model/block-user' }}>
-            <div className={router.pathname === '/model/block-user' ? 'menu-item active' : 'menu-item'}>
+          <Link href={{ pathname: '/creator/block-user' }}>
+            <div className={router.pathname === '/creator/block-user' ? 'menu-item active' : 'menu-item'}>
               <BlockOutlined />
               {' '}
               Blacklist
             </div>
           </Link>
-          <Link href={{ pathname: '/model/block-countries' }}>
-            <div className={router.pathname === '/model/block-countries' ? 'menu-item active' : 'menu-item'}>
+          <Link href={{ pathname: '/creator/block-countries' }}>
+            <div className={router.pathname === '/creator/block-countries' ? 'menu-item active' : 'menu-item'}>
               <StopOutlined />
               {' '}
               Block Countries
             </div>
           </Link>
-          <Link href={{ pathname: '/model/banking' }}>
-            <div className={router.pathname === '/model/banking' ? 'menu-item active' : 'menu-item'}>
+          <Link href={{ pathname: '/creator/banking' }}>
+            <div className={router.pathname === '/creator/banking' ? 'menu-item active' : 'menu-item'}>
               <BankOutlined />
               {' '}
               Banking (to earn)
             </div>
           </Link>
           <Divider />
-          <Link href="/model/my-post">
-            <div className={router.pathname === '/model/my-post' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/my-post">
+            <div className={router.pathname === '/creator/my-post' ? 'menu-item active' : 'menu-item'}>
               <FireOutlined />
               {' '}
               My Feeds
             </div>
           </Link>
-          <Link href="/model/my-video">
-            <div className={router.pathname === '/model/my-video' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/my-video">
+            <div className={router.pathname === '/creator/my-video' ? 'menu-item active' : 'menu-item'}>
               <VideoCameraOutlined />
               {' '}
               My Videos
             </div>
           </Link>
-          <Link href="/model/my-store">
-            <div className={router.pathname === '/model/my-store' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/my-store">
+            <div className={router.pathname === '/creator/my-store' ? 'menu-item active' : 'menu-item'}>
               <ShoppingOutlined />
               {' '}
               My Products
             </div>
           </Link>
-          <Link href="/model/my-gallery">
-            <div className={router.pathname === '/model/my-gallery' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/my-gallery">
+            <div className={router.pathname === '/creator/my-gallery' ? 'menu-item active' : 'menu-item'}>
               <PictureOutlined />
               {' '}
               My Galleries
             </div>
           </Link>
           <Divider />
-          <Link href={{ pathname: '/model/my-order' }}>
-            <div className={router.pathname === '/model/my-order' ? 'menu-item active' : 'menu-item'}>
+          <Link href={{ pathname: '/creator/my-order' }}>
+            <div className={router.pathname === '/creator/my-order' ? 'menu-item active' : 'menu-item'}>
               <ShoppingCartOutlined />
               {' '}
               Order History
             </div>
           </Link>
-          <Link href="/model/earning">
-            <div className={router.pathname === '/model/earning' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/earning">
+            <div className={router.pathname === '/creator/earning' ? 'menu-item active' : 'menu-item'}>
               <DollarOutlined />
               {' '}
               Earning History
             </div>
           </Link>
-          <Link href="/model/payout-request">
-            <div className={router.pathname === '/model/payout-request' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/payout-request">
+            <div className={router.pathname === '/creator/payout-request' ? 'menu-item active' : 'menu-item'}>
               <NotificationOutlined />
               {' '}
               Payout Requests

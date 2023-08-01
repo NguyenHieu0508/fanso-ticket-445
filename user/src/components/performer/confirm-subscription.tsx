@@ -147,12 +147,12 @@ function ConfirmSubscriptionPerformerForm({
               <li>
                 <CheckSquareOutlined />
                 {' '}
-                Full access to this model&apos;s exclusive content
+                Full access to this creator&apos;s exclusive content
               </li>
               <li>
                 <CheckSquareOutlined />
                 {' '}
-                Direct message with this model
+                Direct message with this creator
               </li>
               <li>
                 <CheckSquareOutlined />

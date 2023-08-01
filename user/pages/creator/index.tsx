@@ -43,9 +43,9 @@ function Performers() {
 
   return (
     <>
-      <SeoMetaHead pageTitle="Models" />
+      <SeoMetaHead pageTitle="Creators" />
       <div className="main-container">
-        <PageHeading title="Models" icon={<ModelIcon />} />
+        <PageHeading title="Creators" icon={<ModelIcon />} />
         <Row>
           {performers && performers.length > 0 && performers.map((p) => (
             <Col xs={12} sm={12} md={8} lg={6} key={p._id}>

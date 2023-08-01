@@ -79,7 +79,7 @@ function CreateProduct(props: IProps) {
         onUploading
       );
       message.success('New product was successfully created');
-      Router.push('/model/my-store');
+      Router.push('/creator/my-store');
     } catch (error) {
       message.error(
         getResponseError(error) || 'Something went wrong, please try again!'

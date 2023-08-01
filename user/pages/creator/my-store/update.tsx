@@ -67,7 +67,7 @@ function ProductUpdate({ product }: IProps) {
         onUploading
       );
       message.success('Changes saved.');
-      Router.push('/model/my-store');
+      Router.push('/creator/my-store');
     } catch (e) {
       showError(e);
     } finally {

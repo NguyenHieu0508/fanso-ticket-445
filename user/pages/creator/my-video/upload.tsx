@@ -89,7 +89,7 @@ function UploadVideo(props: IProps) {
         onUploading
       )) as IResponse;
       message.success('Your video has been uploaded');
-      Router.replace('/model/my-video');
+      Router.replace('/creator/my-video');
     } catch (error) {
       message.error(
         getResponseError(error) || 'An error occurred, please try again!'

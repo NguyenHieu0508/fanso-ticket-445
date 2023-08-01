@@ -39,7 +39,7 @@ export function SelectPerformerDropdown(props: IProps) {
     <Select
       showSearch
       defaultValue={defaultValue}
-      placeholder="Type to search model..."
+      placeholder="Type to search creator..."
       style={style}
       onSearch={(val) => loadPerformers(val)}
       onChange={(val) => onSelect(val)}
@@ -48,7 +48,7 @@ export function SelectPerformerDropdown(props: IProps) {
       disabled={disabled}
     >
       <Select.Option value="" key="default">
-        All Model
+        All Creator
       </Select.Option>
       {data && data.length > 0 && data.map((u) => (
         <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>

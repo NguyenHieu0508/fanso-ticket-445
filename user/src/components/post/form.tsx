@@ -19,6 +19,7 @@ import { PureComponent } from 'react';
 import { IFeed } from 'src/interfaces';
 import AddPollDurationForm from './add-poll-duration';
 import './form.module.scss';
+
 const { TextArea } = Input;
 
 const layout = {
@@ -121,7 +122,7 @@ export default class FeedForm extends PureComponent<IProps> {
       await this.setState({ uploading: true });
       !feed ? await feedService.create({ ...values, type }) : await feedService.update(feed._id, { ...values, type: feed.type });
       message.success('Posted successfully!');
-      Router.push('/model/my-post');
+      Router.push('/creator/my-post');
     } catch {
       message.success('Something went wrong, please try again later');
       this.setState({ uploading: false });
@@ -514,7 +515,7 @@ export default class FeedForm extends PureComponent<IProps> {
                 </Button>
               </Upload>
             ]}
-            <Button style={{ marginTop: 5 }}disabled={(!!(feed && feed._id))} type="primary" onClick={this.onAddPoll.bind(this)}>
+            <Button style={{ marginTop: 5 }} disabled={(!!(feed && feed._id))} type="primary" onClick={this.onAddPoll.bind(this)}>
               <BarChartOutlined style={{ transform: 'rotate(90deg)' }} />
               {' '}
               Add polls
@@ -537,7 +538,7 @@ export default class FeedForm extends PureComponent<IProps> {
             </Form.Item>
           )}
           <div className="submit-btns">
-            <div className='submit-btn'>
+            <div className="submit-btn">
               <Button
                 className="primary"
                 htmlType="submit"
