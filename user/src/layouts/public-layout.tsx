@@ -2,7 +2,7 @@ import { FloatButton, Layout } from 'antd';
 import dynamic from 'next/dynamic';
 import style from './primary-layout.module.scss';
 
-const Footer = dynamic(() => import('@components/common/layout/footer'));
+const Footer = dynamic(() => import('@components/common/footer'));
 
 interface IProps {
   children: any;

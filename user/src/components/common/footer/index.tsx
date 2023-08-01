@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import style from './footer.module.scss';
+import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,

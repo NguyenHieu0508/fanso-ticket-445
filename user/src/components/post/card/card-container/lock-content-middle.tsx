@@ -13,13 +13,13 @@ import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
 import ConfirmSubscription from '@components/performer/confirm-subscription';
 import ViewTeaserBtn from './view-teaser-btn';
-import style from './feed-card.module.scss';
+import style from './lock-content-middle.module.scss';
 
 type Props = {
   feed: IFeed;
 };
 
-function UnlockCover({
+function LockContentMiddle({
   feed
 }: Props) {
   const [isHovered, setHover] = useState(false);
@@ -114,4 +114,4 @@ function UnlockCover({
   );
 }
 
-export default UnlockCover;
+export default LockContentMiddle;

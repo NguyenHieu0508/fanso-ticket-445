@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
+import videojs from 'video.js';
 import style from './video-player.module.scss';
 
 export function VideoPlayer(props: any) {
@@ -58,3 +58,5 @@ export function VideoPlayer(props: any) {
     </div>
   );
 }
+
+export default VideoPlayer;

@@ -5,11 +5,11 @@ import { shortenLargeNumber } from '@lib/number';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import { useSelector } from 'react-redux';
-
+import { Button } from 'antd';
 import style from './comment-button.module.scss';
 
 type IProps = {
-  onClick?: Function;
+  onClick: Function;
   totalComment?: number;
   active?: boolean;
 };
@@ -21,9 +21,8 @@ function CommentButton({
 }: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
   return (
-    <button
+    <Button
       onClick={() => onClick()}
-      type="button"
       className={classNames(
         style['action-ico'],
         {
@@ -35,8 +34,13 @@ function CommentButton({
       {shortenLargeNumber(totalComment)}
       {' '}
       <CommentOutlined />
-    </button>
+    </Button>
   );
 }
+
+CommentButton.defaultProps = {
+  totalComment: 0,
+  active: false
+};
 
 export default CommentButton;

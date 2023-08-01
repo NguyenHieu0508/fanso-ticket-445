@@ -8,7 +8,7 @@ import Router from 'next/router';
 export default function Custom404() {
   return (
     <Result
-      status="error"
+      status="404"
       title="404"
       subTitle={'Sorry, we can\'t find this page'}
       extra={[

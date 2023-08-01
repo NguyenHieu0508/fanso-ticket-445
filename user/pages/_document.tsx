@@ -22,7 +22,6 @@ class CustomDocument extends Document {
           <link rel="icon" href={settings.favicon || '/favicon.ico'} sizes="64x64" />
           <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
           <meta charSet="utf-8" />
-          <link href="https://vjs.zencdn.net/8.0.4/video-js.css" rel="stylesheet" />
         </Head>
         <body>
           <Main />

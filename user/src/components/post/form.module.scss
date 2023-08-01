@@ -16,30 +16,6 @@
     }
   }
 
-  .grp-colors {
-    z-index: 9;
-    position: absolute;
-    bottom: 5px;
-    right: 35px;
-
-   :global .anticon {
-      font-size: 22px;
-      color:var.$themeColor;
-    }
-
-    .colors {
-      position: absolute;
-      top: 50%;
-      right: 0;
-      display: none;
-    }
-
-    &:hover {
-      .colors {
-        display: block;
-      }
-    }
-  }
 }
 
 .poll-form {

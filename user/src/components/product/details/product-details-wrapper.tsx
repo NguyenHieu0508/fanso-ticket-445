@@ -9,7 +9,7 @@ import {
 } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 
-import BookmarkButon from '@components/reaction/bookmark-button';
+import BookmarkButon from '@components/action-buttons/bookmark-button';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import Price from '@components/common/price';
 

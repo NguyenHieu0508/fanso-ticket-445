@@ -1,4 +1,5 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../../style/variables.module.scss" as var;
+
 
 .feed-polls {
   max-width: 400px;
@@ -36,5 +37,18 @@
     margin-bottom: 15px;
     font-size: 10px;
     color: var.$colorGray
+  }
+
+  &.darkmode {
+    .p-item {
+      background-color: var.$darkmode-light-blue;
+      color: var.$darkmode-black;
+    }
+    .progress-bar {
+      background-color: var.$darkmode-light-pink;
+    }
+    .total-vote {
+      color: var.$darkmode-black;
+    }
   }
 }

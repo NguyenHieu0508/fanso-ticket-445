@@ -1,6 +1,6 @@
 import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
-import LikeButton from '@components/reaction/like-button';
+import LikeButton from '@components/action-buttons/like-button';
 import { checkDarkmode } from '@lib/string';
 import { Dropdown, Menu } from 'antd';
 import classNames from 'classnames';

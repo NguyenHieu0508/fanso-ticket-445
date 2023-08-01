@@ -5,7 +5,7 @@ import {
 import CommentWrapper from '@components/comment/comment-wrapper';
 import PageHeading from '@components/common/page-heading';
 import PerformerAvatar from '@components/performer/performer-avatar';
-import ReactionButtons from '@components/reaction/reaction-buttons';
+import ReactionButtons from '@components/action-buttons/reaction-buttons';
 import { IPerformer } from '@interfaces/performer';
 import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';

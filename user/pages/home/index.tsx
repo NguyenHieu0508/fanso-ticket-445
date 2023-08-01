@@ -2,7 +2,6 @@ import {
   CloseOutlined,
   SearchOutlined
 } from '@ant-design/icons';
-import { Banner } from '@components/common';
 import { HomePerformers } from '@components/performer';
 import ScrollListFeed from '@components/post/scroll-list';
 import { checkDarkmode } from '@lib/string';
@@ -26,6 +25,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './home.module.scss';
 
 const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'));
+const Banners = dynamic(() => import('@components/common/banner'), { ssr: true });
 
 interface IProps {
   banners: IBanner[];
@@ -84,7 +84,7 @@ function HomePage(props: IProps) {
         { [style.darkmode]: checkDarkmode(theme) }
       )}
       >
-        <Banner banners={topBanners} />
+        <Banners banners={topBanners} />
         <div className="main-container">
           <div className={style['home-heading']}>
             <h3>

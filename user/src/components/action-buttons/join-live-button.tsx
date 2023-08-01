@@ -4,7 +4,7 @@ import { Button, message } from 'antd';
 import Router from 'next/router';
 import style from './join-live-button.module.scss';
 
-type p = {
+type P = {
   feed: IFeed;
   user: IUser;
 }
@@ -29,7 +29,7 @@ export function JoinStreamButton({ feed, user }: P) {
     }, `/streaming/${feed?.performer?.username || feed?.performer?._id}`);
   };
 
-  return <Button aria-hidden onClick={handleJoinStream} className={style['live-status']}>Live</Button>;
+  return <Button onClick={handleJoinStream} className={style['live-status']}>Live</Button>;
 }
 
 export default JoinStreamButton;

@@ -240,7 +240,7 @@ select:-webkit-autofill:focus {
   overflow: auto;
 
   table {
-    border: 1px solid var.$colorBorderSplit;
+    border: 1px solid #dee2e6;
     border-radius: 0;
   }
 }
@@ -248,7 +248,7 @@ select:-webkit-autofill:focus {
 .ant-table-tbody > tr > td,
 .ant-table-thead > tr > th {
   padding: 10px 5px;
-  border: 1px solid var.$colorBorderSplit;
+  border: 1px solid #dee2e6;
 }
 
 .ant-table-container table > thead > tr:first-child th:first-child {
@@ -422,7 +422,7 @@ select:-webkit-autofill:focus {
   input {
     height: 40px;
     background-color: var.$colorWhite;
-    border: 1px solid var.$colorBorderSelect;
+    border: 1px solid #ced4da;
     border-radius: 3px;
   }
 
@@ -432,7 +432,7 @@ select:-webkit-autofill:focus {
     color: var.$colorBlack;
     background-color: var.$colorWhite;
     background-clip: padding-box;
-    border: 1px solid var.$colorBorderSelect;
+    border: 1px solid #ced4da;
     border-radius: 0.25rem;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     padding: 5px 11px;

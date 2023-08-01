@@ -13,7 +13,7 @@ import { IPerformer } from 'src/interfaces';
 import PerformerCard from './card';
 import style from './home-listing.module.scss';
 
-const HomeFooter = dynamic(() => (import('@components/common/layout/footer')), { ssr: false });
+const HomeFooter = dynamic(() => (import('@components/common/footer')), { ssr: false });
 
 interface IProps {
   showFooter: boolean;

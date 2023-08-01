@@ -39,14 +39,14 @@
 
     &:hover {
       .ant-badge-count {
-        background: var.$colorHover;
+        background: var.$colorPrimary;
       }
 
       a {
-        color: var.$colorHover;
+        color: var.$colorWhite;
       }
 
-      border-color: var.$colorHover;
+      border-color: var.$colorPrimary;
     }
 
     a {

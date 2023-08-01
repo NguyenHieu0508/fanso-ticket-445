@@ -11,7 +11,7 @@ import Script from 'next/script';
 import style from './primary-layout.module.scss';
 
 const Header = dynamic(() => import('@components/common/header/header'));
-const Footer = dynamic(() => import('@components/common/layout/footer'));
+const Footer = dynamic(() => import('@components/common/footer'));
 
 interface DefaultProps {
   children: any;

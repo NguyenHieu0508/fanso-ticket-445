@@ -1,27 +1,30 @@
 import { Spin } from 'antd';
-import dynamic from 'next/dynamic';
 import {
   PlusCircleOutlined, MinusCircleOutlined, RotateLeftOutlined, RotateRightOutlined
 } from '@ant-design/icons';
 import { PhotoProvider } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
-import { IFile } from '@interfaces/file';
 
-const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
-
-interface IProps {
-  photos: IFile[];
+type P = {
+  children: any
 }
 
-function PostPhotosPreview({
-  photos
-}: IProps) {
+export function PhotoLightBox({ children }: P) {
   return (
     <PhotoProvider
       maskClosable={false}
       pullClosable
       speed={() => 300}
       easing={() => 'ease-in-out'}
+      onVisibleChange={(visible) => {
+        const { innerWidth } = window;
+        const isValid = innerWidth <= 1680 && innerWidth >= 1200;
+        if (isValid) {
+          visible && document.body.classList.remove('zoomed');
+          !visible && document.body.classList.add('zoomed');
+        }
+      }}
+      // eslint-disable-next-line react/no-unstable-nested-components
       toolbarRender={({
         onScale, scale, rotate, onRotate
       }) => (
@@ -35,20 +38,9 @@ function PostPhotosPreview({
       loadingElement={<Spin />}
       brokenElement={<p style={{ color: '#fff' }}>Oops! Photo is broken</p>}
     >
-      {photos.map((photo) => (
-        <ImageWithPreview
-          key={photo._id}
-          options={{
-            quality: 60,
-            width: 1080,
-            height: 634,
-            alt: 'post-photo'
-          }}
-          fallbackSrc="/no-image.jpg"
-          src={photo?.url || '/no-image.jpg'}
-        />
-      ))}
+      {children}
     </PhotoProvider>
   );
 }
-export default PostPhotosPreview;
+
+export default PhotoLightBox;
