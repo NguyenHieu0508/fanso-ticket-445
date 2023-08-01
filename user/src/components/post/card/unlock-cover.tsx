@@ -73,9 +73,9 @@ function UnlockCover({
             className="secondary"
             onClick={() => {
               router.push({
-                pathname: '/profile/[id]',
+                pathname: '/[creatorId]',
                 query: {
-                  username: feed.performer?.username || feed.performer?._id
+                  creatorId: feed.performer?.username || feed.performer?._id
                 }
               });
             }}

@@ -141,7 +141,7 @@ function UserMenuDrawer({
         <div className="profile-menu-item">
           <GoLiveLink />
           <Divider />
-          <Link href={{ pathname: '/profile/[id]', query: { username: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
+          <Link href={{ pathname: '/[creatorId]', query: { creatorId: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
             <div className={router.asPath === `/${currentUser.username || currentUser._id}` ? 'menu-item active' : 'menu-item'}>
               <HomeIcon />
               {' '}
@@ -155,21 +155,21 @@ function UserMenuDrawer({
               Edit Profile
             </div>
           </Link>
-          <Link href={{ pathname: '/model/block-user' }}>
+          <Link href='/model/block-user'>
             <div className={router.pathname === '/model/block-user' ? 'menu-item active' : 'menu-item'}>
               <BlockOutlined />
               {' '}
               Blacklist
             </div>
           </Link>
-          <Link href={{ pathname: '/model/block-countries' }}>
+          <Link href='/model/block-countries'>
             <div className={router.pathname === '/model/block-countries' ? 'menu-item active' : 'menu-item'}>
               <StopOutlined />
               {' '}
               Block Countries
             </div>
           </Link>
-          <Link href={{ pathname: '/model/banking' }}>
+          <Link href="/model/banking">
             <div className={router.pathname === '/model/banking' ? 'menu-item active' : 'menu-item'}>
               <BankOutlined />
               {' '}
@@ -206,7 +206,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <Link href={{ pathname: '/model/my-order' }}>
+          <Link href='/model/my-order'>
             <div className={router.pathname === '/model/my-order' ? 'menu-item active' : 'menu-item'}>
               <ShoppingCartOutlined />
               {' '}
@@ -253,14 +253,14 @@ function UserMenuDrawer({
             </div>
           </Link>
           )}
-          <Link href="/user/bookmarks" as="/user/bookmarks">
+          <Link href="/user/bookmarks">
             <div className={router.pathname === '/user/bookmarks' ? 'menu-item active' : 'menu-item'}>
               <BookOutlined />
               {' '}
               Bookmarks
             </div>
           </Link>
-          <Link href="/user/my-subscription" as="/user/my-subscription">
+          <Link href="/user/my-subscription">
             <div className={router.pathname === '/user/my-subscription' ? 'menu-item active' : 'menu-item'}>
               <HeartOutlined />
               {' '}
@@ -268,21 +268,21 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <Link href="/user/orders" as="/user/orders">
+          <Link href="/user/orders">
             <div className={router.pathname === '/user/orders' ? 'menu-item active' : 'menu-item'}>
               <ShoppingCartOutlined />
               {' '}
               Order History
             </div>
           </Link>
-          <Link href="/user/payment-history" as="/user/payment-history">
+          <Link href="/user/payment-history">
             <div className={router.pathname === '/user/payment-history' ? 'menu-item active' : 'menu-item'}>
               <HistoryOutlined />
               {' '}
               Payment History
             </div>
           </Link>
-          <Link href="/user/wallet-transaction" as="/user/wallet-transaction">
+          <Link href="/user/wallet-transaction">
             <div className={router.pathname === '/user/wallet-transaction' ? 'menu-item active' : 'menu-item'}>
               <DollarOutlined />
               {' '}
