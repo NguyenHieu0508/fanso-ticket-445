@@ -10,7 +10,7 @@ interface IProps {
   onSearch: any;
 }
 
-export default function ConversationSearch({ onSearch }: IProps) {
+export function ConversationSearch({ onSearch }: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
   return (
     <div className={classNames(
@@ -28,3 +28,5 @@ export default function ConversationSearch({ onSearch }: IProps) {
     </div>
   );
 }
+
+export default ConversationSearch;

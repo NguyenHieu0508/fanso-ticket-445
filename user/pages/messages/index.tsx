@@ -9,7 +9,7 @@ function Messages() {
   const distpatch = useDispatch();
   const router = useRouter();
 
-  const { toSource = '', toId = '' } = router.query;
+  const { toSource, toId } = router.query;
 
   useEffect(() => () => {
     distpatch(resetMessageState());
@@ -18,7 +18,7 @@ function Messages() {
   return (
     <div className="main-container">
       <SeoMetaHead pageTitle="Messages" />
-      <Messenger toSource={`${toSource}`} toId={`${toId}`} />
+      <Messenger toSource={`${toSource || ''}`} toId={`${toId || ''}`} />
     </div>
   );
 }

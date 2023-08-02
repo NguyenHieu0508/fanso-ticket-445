@@ -73,9 +73,9 @@ function LockContentMiddle({
             className="secondary"
             onClick={() => {
               router.push({
-                pathname: '/[creatorId]',
+                pathname: '/[profileId]',
                 query: {
-                  creatorId: feed.performer?.username || feed.performer?._id
+                  profileId: feed.performer?.username || feed.performer?._id
                 }
               });
             }}

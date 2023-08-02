@@ -17,9 +17,6 @@ import {
   loadMoreMessages,
   loadMoreMessagesSuccess,
   readMessages,
-  searchConversations,
-  searchConversationsFail,
-  searchConversationsSuccess,
   sendMessage,
   sendMessageFail,
   sendMessageSuccess,
@@ -38,19 +35,6 @@ const conversationSagas = [
         // TODO - alert error
         const error = yield Promise.resolve(e);
         yield put(getConversationsFail(error));
-      }
-    }
-  },
-  {
-    on: searchConversations,
-    * worker(data: IReduxAction<Record<string, string>>) {
-      try {
-        const resp = yield messageService.getConversations(data.payload);
-        yield put(searchConversationsSuccess(resp.data));
-      } catch (e) {
-        // TODO - alert error
-        const error = yield Promise.resolve(e);
-        yield put(searchConversationsFail(error));
       }
     }
   },

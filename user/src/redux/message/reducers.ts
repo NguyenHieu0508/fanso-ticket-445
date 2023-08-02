@@ -1,9 +1,10 @@
 import { createReducers } from '@lib/redux';
-import { merge, uniq } from 'lodash';
-import { IReduxAction } from 'src/interfaces';
+import { findIndex, merge, uniq } from 'lodash';
+import { IMessage, IReduxAction } from 'src/interfaces';
 
 import {
   deactiveConversation,
+  deleteMessageSuccess,
   fetchingMessage,
   getConversationDetailSuccess,
   getConversations,
@@ -12,11 +13,7 @@ import {
   loadMessagesSuccess,
   loadMoreMessagesSuccess,
   readMessages,
-  receiveMessageSuccess,
   resetMessageState,
-  searchConversations,
-  searchConversationsFail,
-  searchConversationsSuccess,
   sendMessage,
   sendMessageFail,
   sendMessageSuccess,
@@ -97,62 +94,6 @@ const conversationReducer = [
   },
   {
     on: getConversationsFail,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      return {
-        ...nextState,
-        list: {
-          requesting: false,
-          error: data.payload,
-          data: [],
-          total: 0,
-          success: false
-        },
-        mapping: {},
-        activeConversation: {}
-      };
-    }
-  },
-  {
-    on: searchConversations,
-    reducer(state: any) {
-      const nextState = { ...state };
-      return {
-        ...nextState,
-        list: {
-          requesting: true,
-          error: null,
-          data: [],
-          total: 0,
-          success: false
-        },
-        mapping: {},
-        activeConversation: {}
-      };
-    }
-  },
-  {
-    on: searchConversationsSuccess,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      const { list, mapping } = nextState;
-      const { data: items, total } = data.payload;
-      const Ids = items.map((c) => c._id);
-      list.data = Ids;
-      list.total = total;
-      list.success = true;
-      list.requesting = false;
-      list.error = false;
-      items.forEach((c) => {
-        mapping[c._id] = c;
-      });
-      return {
-        ...nextState
-      };
-    }
-  },
-  {
-    on: searchConversationsFail,
     reducer(state: any, data: IReduxAction<any>) {
       const nextState = { ...state };
       return {
@@ -282,7 +223,9 @@ const messageReducer = [
     reducer(state: any, data: IReduxAction<any>) {
       const nextState = { ...state };
       if (!nextState.conversationMap[data.payload.conversationId] || !nextState.conversationMap[data.payload.conversationId].items) {
-        nextState.conversationMap[data.payload.conversationId].items = [];
+        nextState.conversationMap[data.payload.conversationId] = {
+          items: []
+        };
       }
       nextState.conversationMap[data.payload.conversationId].items.push(
         data.payload
@@ -307,22 +250,6 @@ const messageReducer = [
           success: false,
           error: data.payload
         }
-      };
-    }
-  },
-  {
-    on: receiveMessageSuccess,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      if (!nextState.conversationMap[data.payload.conversationId]) {
-        return { ...nextState };
-      }
-      nextState.conversationMap[data.payload.conversationId].items.push(
-        data.payload
-      );
-      return {
-        ...nextState,
-        receiveMessage: data.payload
       };
     }
   },
@@ -357,6 +284,21 @@ const messageReducer = [
           total: 0,
           requesting: false
         };
+      }
+      return {
+        ...nextState
+      };
+    }
+  },
+  {
+    on: deleteMessageSuccess,
+    reducer(state: any, data: IReduxAction<any>) {
+      const nextState = { ...state };
+      const { conversationId, _id } = data.payload as IMessage;
+      if (nextState.conversationMap[conversationId] && nextState.conversationMap[conversationId].items) {
+        const i = findIndex(nextState.conversationMap[conversationId].items, (item: any) => item && item._id === _id);
+        nextState.conversationMap[conversationId].items[i].text = 'Message deleted!';
+        nextState.conversationMap[conversationId].items[i].isDeleted = true;
       }
       return {
         ...nextState

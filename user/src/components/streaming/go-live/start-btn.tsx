@@ -25,9 +25,9 @@ function StartBtn({
 
   const onStop = () => {
     router.push({
-      pathname: '/[creatorId]',
+      pathname: '/[profileId]',
       query: {
-        creatorId: user.username || user._id
+        profileId: user.username || user._id
       }
     });
   };

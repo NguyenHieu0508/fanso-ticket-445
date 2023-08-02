@@ -17,10 +17,9 @@ interface IProps {
   recipient: IUser;
 }
 
-export default function Message(props: IProps) {
-  const {
-    data, isMine, startsSequence, endsSequence, showTimestamp, currentUser, recipient
-  } = props;
+export function Message({
+  data, isMine, startsSequence, endsSequence, showTimestamp, currentUser, recipient
+}: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
   return (
@@ -50,3 +49,5 @@ export default function Message(props: IProps) {
     </div>
   );
 }
+
+export default Message;

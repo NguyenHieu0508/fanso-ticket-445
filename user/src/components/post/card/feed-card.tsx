@@ -49,7 +49,7 @@ function FeedCard({
     )}
     >
       <div className={style['feed-top']}>
-        <Link href={{ pathname: '/[creatorId]', query: { creatorId: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
+        <Link href={{ pathname: '/[profileId]', query: { profileId: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
           <div className={style['feed-top-left']}>
             <Avatar alt="per_atv" src={performer?.avatar || '/no-avatar.png'} size={40} />
             <div className={style['feed-name']}>

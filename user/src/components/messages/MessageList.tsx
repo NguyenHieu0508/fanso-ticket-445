@@ -4,73 +4,62 @@ import { Avatar, Button, Spin } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
 import Router from 'next/router';
-import { createRef, PureComponent } from 'react';
+import { useRef } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
+import { IConversation } from '@interfaces/message';
+import { IUser } from '@interfaces/user';
 import Compose from './Compose';
 import Message from './Message';
 import style from './MessageList.module.scss';
 
 interface IProps {
   deactiveConversation: Function;
-  sendMessage: any;
   loadMoreMessages: Function;
-  message: any;
-  conversation: any;
-  currentUser: any;
+  messageState: any;
+  conversation: IConversation;
+  currentUser: IUser;
   theme: string;
 }
 
-class MessageList extends PureComponent<IProps> {
-  private messagesRef = createRef<HTMLDivElement>();
+let onScrolling = false;
 
-  onScrolling = false;
+export function MessageList({
+  deactiveConversation: onDeactiveConversation,
+  loadMoreMessages: handleLoadMoreMessages,
+  messageState,
+  conversation,
+  currentUser,
+  theme
+}: IProps) {
+  const messagesRef = useRef<HTMLDivElement>();
+  const offset = useRef(0);
 
-  state = {
-    offset: 0,
-    onLoadMore: false
-  };
+  const { fetching, items, total } = messageState;
 
-  componentDidUpdate(prevProps) {
-    const { conversation, sendMessage } = this.props;
-    if (prevProps.conversation && prevProps.conversation._id !== conversation._id) {
-      // eslint-disable-next-line react/no-did-update-set-state
-      this.setState({ offset: 0, onLoadMore: false });
-    }
-    if (prevProps?.sendMessage?.data?._id !== sendMessage?.data?._id) {
-      // eslint-disable-next-line react/no-did-update-set-state
-      this.setState({ onLoadMore: false });
-    }
-  }
-
-  async handleScroll(event) {
-    const { message, loadMoreMessages: handleLoadMore, conversation } = this.props;
-    const { offset } = this.state;
-    const { fetching, items, total } = message;
+  const handleScroll = (event) => {
     const canloadmore = total > items.length;
     const ele = event.target;
     if (!canloadmore) return;
     if (ele.scrollTop === 0 && conversation._id && !fetching && canloadmore) {
-      this.setState({ offset: offset + 1, onLoadMore: true });
-      handleLoadMore({
+      offset.current += 1;
+      handleLoadMoreMessages({
         conversationId: conversation._id,
         limit: 25,
-        offset: (offset + 1) * 25
+        offset: offset.current * 25
       });
       setTimeout(() => {
-        const getMeTo = document.getElementById(items[0]._id);
-        getMeTo && getMeTo.scrollIntoView({ behavior: 'auto', block: 'center' });
+        const scrollToId = document.getElementById(items[0]._id);
+        scrollToId && scrollToId.scrollIntoView({ behavior: 'auto', block: 'center' });
       }, 1000);
     }
-  }
+  };
 
-  renderMessages = () => {
-    const { message, currentUser, conversation } = this.props;
-    const recipientInfo = conversation && conversation.recipientInfo;
-    const messages = message.items;
+  const renderMessages = () => {
+    const { items: messages } = messageState;
     let i = 0;
     const messageCount = messages.length;
     const tempMessages = [];
@@ -114,13 +103,13 @@ class MessageList extends PureComponent<IProps> {
       if (current._id) {
         tempMessages.push(
           <Message
-            key={i}
+            key={current.isDeleted ? `${current._id}_deleted` : `${current._id}`}
             isMine={isMine}
             startsSequence={startsSequence}
             endsSequence={endsSequence}
             showTimestamp={showTimestamp}
             data={current}
-            recipient={recipientInfo}
+            recipient={conversation?.recipientInfo}
             currentUser={currentUser}
           />
         );
@@ -128,80 +117,71 @@ class MessageList extends PureComponent<IProps> {
       // Proceed to the next message.
       i += 1;
     }
-    this.scrollToBottom();
+    scrollToBottom();
     return tempMessages;
   };
 
-  scrollToBottom = () => {
-    const {
-      message: { fetching }
-    } = this.props;
-    const { onLoadMore } = this.state;
-    if (onLoadMore || this.onScrolling || fetching) return;
-    const ele = this.messagesRef.current as HTMLDivElement;
+  const scrollToBottom = () => {
+    if (onScrolling || fetching) return;
+    const ele = messagesRef.current as HTMLDivElement;
     if (ele && ele.scrollTop === ele.scrollHeight) return;
-    this.onScrolling = true;
+    onScrolling = true;
     window.setTimeout(() => {
-      this.onScrolling = false;
+      onScrolling = false;
       ele && ele.scrollTo({ top: ele.scrollHeight, behavior: 'smooth' });
     }, 400);
   };
 
-  onClose = () => {
-    const { deactiveConversation: handleDeactive, conversation } = this.props;
-    conversation?._id && handleDeactive(conversation._id);
+  const onClose = () => {
+    conversation?._id && onDeactiveConversation(conversation._id);
   };
 
-  render() {
-    const { conversation, message, theme } = this.props;
-    const { fetching } = message;
-    return (
-      <div
-        className={classNames(
-          style['message-list'],
-          { [style.darkmode]: checkDarkmode(theme) }
-        )}
-        onScroll={this.handleScroll.bind(this)}
-      >
-        {conversation && conversation._id
-          ? (
-            <>
-              <div aria-hidden className={style['mess-recipient']}>
-                <span
-                  className={style.recipient}
-                  aria-hidden
-                  onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[creatorId]', query: { creatorId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
-                >
-                  <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.png'} />
-                  {' '}
-                  {conversation?.recipientInfo?.name || conversation?.recipientInfo?.username || 'N/A'}
-                  {' '}
-                  {conversation?.recipientInfo?.verifiedAccount && <TickIcon />}
-                </span>
-                <Button type="link" onClick={() => this.onClose()} className={style['close-btn']}><ArrowLeftOutlined /></Button>
-              </div>
-              <div className={style['message-list-container']} ref={this.messagesRef as any}>
-                {fetching && <div className="text-center" style={{ margin: '30px 0' }}><Spin /></div>}
-                {this.renderMessages()}
-                {!fetching && !message.items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
-                {!conversation.isSubscribed && (
-                  <Link href={{ pathname: '/[creatorId]', query: { creatorId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
-                    <div className={style['sub-text']}>Please subscribe to this creator to start the conversation!</div>
-                  </Link>
-                )}
-                {conversation.isBlocked && <div className={style['sub-text']}>This creator has blocked you!</div>}
-              </div>
-              <Compose disabled={!conversation.isSubscribed || conversation.isBlocked} conversation={conversation} />
-            </>
-          )
-          : <p className="text-center" style={{ margin: '30px 0' }}>Click on conversation to start</p>}
-      </div>
-    );
-  }
+  return (
+    <div
+      className={classNames(
+        style['message-list'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      onScroll={handleScroll}
+    >
+      {conversation && conversation._id
+        ? (
+          <>
+            <div aria-hidden className={style['mess-recipient']}>
+              <span
+                className={style.recipient}
+                aria-hidden
+                onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
+              >
+                <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.png'} />
+                {' '}
+                {conversation?.recipientInfo?.name || conversation?.recipientInfo?.username || 'N/A'}
+                {' '}
+                {conversation?.recipientInfo?.verifiedAccount && <TickIcon />}
+              </span>
+              <Button type="link" onClick={() => onClose()} className={style['close-btn']}><ArrowLeftOutlined /></Button>
+            </div>
+            <div className={style['message-list-container']} ref={messagesRef as any}>
+              {fetching && <div className="text-center" style={{ margin: '30px 0' }}><Spin /></div>}
+              {renderMessages()}
+              {!fetching && !items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
+              {!conversation.isSubscribed && (
+              <Link href={{ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
+                <div className={style['sub-text']}>Please subscribe to this creator to start the conversation!</div>
+              </Link>
+              )}
+              {conversation.isBlocked && <div className={style['sub-text']}>This creator has blocked you!</div>}
+            </div>
+            <Compose disabled={!conversation.isSubscribed || conversation.isBlocked} conversation={conversation} />
+          </>
+        )
+        : <p className="text-center" style={{ margin: '30px 0' }}>Click on conversation to start</p>}
+    </div>
+  );
 }
 
 const mapStates = (state: any) => {
-  const { conversationMap, sendMessage } = state.message;
+  const { conversationMap } = state.message;
   const { activeConversation } = state.conversation;
   const messages = conversationMap[activeConversation._id]
     ? conversationMap[activeConversation._id].items || []
@@ -212,7 +192,6 @@ const mapStates = (state: any) => {
   const fetching = conversationMap[activeConversation._id]
     ? conversationMap[activeConversation._id].fetching || false : false;
   return {
-    sendMessage,
     message: {
       items: messages,
       total: totalMessages,

@@ -61,8 +61,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
         <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
         <Link
           href={{
-            pathname: '/[creatorId]',
-            query: { creatorId: performer?.username || performer?._id }
+            pathname: '/[profileId]',
+            query: { profileId: performer?.username || performer?._id }
           }}
           as={`/${performer?.username || performer?._id}`}
         >

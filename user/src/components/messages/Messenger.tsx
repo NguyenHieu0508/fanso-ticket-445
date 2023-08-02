@@ -1,11 +1,16 @@
-import { deactiveConversation } from '@redux/message/actions';
-import { useEffect } from 'react';
+import { deactiveConversation, sendMessageSuccess } from '@redux/message/actions';
+import { useContext, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import dynamic from 'next/dynamic';
+import { Skeleton, Spin } from 'antd';
+import { SocketContext } from 'src/socket';
+import { IMessage } from '@interfaces/message';
 import style from './Messenger.module.scss';
-import MessageList from './MessageList';
-import ConversationList from './ConversationList';
+
+const MessageList = dynamic(() => (import('./MessageList')), { ssr: false, loading: () => <Skeleton avatar paragraph={{ rows: 10 }} /> });
+const ConversationList = dynamic(() => (import('./ConversationList')), { ssr: false, loading: () => <Spin /> });
 
 interface IProps {
   toSource?: string;
@@ -19,12 +24,32 @@ function Messenger({
   const activeConversation = useSelector((state: any) => state.conversation.activeConversation);
   const theme = useSelector((state: any) => state.ui.theme);
   const dispatch = useDispatch();
+  const { socket } = useContext(SocketContext);
+
+  const onMessage = (message: IMessage, event = 'created') => {
+    if (!message) {
+      return;
+    }
+    event === 'created' && dispatch(sendMessageSuccess(message));
+    // handle delete
+    // event === 'deleted' && dispatch(sendMessageSuccess(message));
+  };
 
   useEffect(() => {
     if (!toSource && !toId) {
       dispatch(deactiveConversation());
     }
   }, []);
+
+  useEffect(() => {
+    socket && socket.on('message_created', (data) => onMessage(data, 'created'));
+    socket && socket.on('message_deleted', (data) => onMessage(data, 'deleted'));
+
+    return () => {
+      socket && socket.off('message_created', (data) => onMessage(data, 'created'));
+      socket && socket.off('message_deleted', (data) => onMessage(data, 'deleted'));
+    };
+  }, [socket]);
 
   return (
     <div className={classNames(
@@ -35,11 +60,19 @@ function Messenger({
       <div className={!activeConversation._id ? style.sidebar : `${style.sidebar} ${style.active}`}>
         <ConversationList toSource={toSource} toId={toId} />
       </div>
-      <div className={!activeConversation._id ? style['chat-content'] : `${style['chat-content']} ${style.active}`}>
+      <div className={classNames(style['chat-content'], {
+        [style.active]: activeConversation._id
+      })}
+      >
         <MessageList />
       </div>
     </div>
   );
 }
+
+Messenger.defaultProps = {
+  toSource: '',
+  toId: ''
+};
 
 export default Messenger;

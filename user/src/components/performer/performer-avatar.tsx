@@ -9,8 +9,8 @@ function PerformerAvatar({
   return (
     <Link
       href={{
-        pathname: '/[creatorId]',
-        query: { creatorId: performer?.username || performer?._id }
+        pathname: '/[profileId]',
+        query: { profileId: performer?.username || performer?._id }
       }}
     >
       <div className={style['creator-grp']}>

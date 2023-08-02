@@ -32,17 +32,17 @@ function PaymentTableList({
         let query = {};
         switch (record.target) {
           case 'performer':
-            url = '/[creatorId]';
+            url = '/[profileId]';
             as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
             query = {
-              creatorId: record?.performerInfo?.username || record?.performerInfo?._id
+              profileId: record?.performerInfo?.username || record?.performerInfo?._id
             };
             break;
           case 'stream':
-            url = '/[creatorId]';
+            url = '/[profileId]';
             as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
             query = {
-              creatorId: record?.performerInfo?.username || record?.performerInfo?._id
+              profileId: record?.performerInfo?.username || record?.performerInfo?._id
             };
             break;
           case 'message':
