@@ -5,8 +5,8 @@ import { SocketUserService } from 'src/modules/socket/services/socket-user.servi
 import { StreamService } from 'src/modules/stream/services';
 import { MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL } from '../constants';
 import { MessageDto } from '../dtos';
-import { CONVERSATION_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
-import { ConversationModel, NotificationMessageModel } from '../models';
+import { CONVERSATION_MODEL_PROVIDER, MESSAGE_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
+import { ConversationModel, NotificationMessageModel, MessageModel } from '../models';
 
 const MESSAGE_NOTIFY = 'MESSAGE_NOTIFY';
 const MESSAGE_STREAM_NOTIFY = 'MESSAGE_STREAM_NOTIFY';
@@ -20,6 +20,8 @@ export class MessageListener {
     private readonly conversationModel: Model<ConversationModel>,
     @Inject(NOTIFICATION_MESSAGE_MODEL_PROVIDER)
     private readonly NotificationModel: Model<NotificationMessageModel>,
+    @Inject(MESSAGE_MODEL_PROVIDER)
+    private readonly messageModel: Model<MessageModel>,
     private readonly queueEventService: QueueEventService,
     private readonly socketUserService: SocketUserService
   ) {
@@ -47,16 +49,21 @@ export class MessageListener {
     const recipient = conversation.recipients.find(
       (r) => r.sourceId.toString() !== message.senderId.toString()
     );
-    await this.updateLastMessage(conversation, message);
     if (event.eventName === MESSAGE_EVENT.CREATED) {
       await this.updateNotification(conversation, recipient);
       await this.handleSent(recipient.sourceId, message);
+      await this.updateLastMessage(conversation, message);
     } else if (event.eventName === MESSAGE_EVENT.DELETED) {
+      const lastMessage = await this.messageModel
+        .findOne({ conversationId: conversation._id })
+        .sort({ createdAt: -1 })
+        .lean();
       await this.handleDelete(recipient.sourceId, message);
+      await this.updateLastMessage(conversation, lastMessage);
     }
   }
 
-  private async updateLastMessage(conversation, message: MessageDto): Promise<void> {
+  private async updateLastMessage(conversation, message: MessageDto | MessageModel): Promise<void> {
     const lastMessage = StringHelper.truncate(message.text || '', 30);
     const lastSenderId = message.senderId;
     const lastMessageCreatedAt = message.createdAt;
