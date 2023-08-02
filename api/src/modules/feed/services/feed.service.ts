@@ -75,12 +75,13 @@ export class FeedService {
   }
 
   private async scheduleFeed(job: any, done: any) {
+    job.remove();
     try {
       const feeds = await this.feedModel.find({
         isSchedule: true,
         scheduleAt: { $lte: new Date() }
       }).lean();
-      feeds.reduce(async (lp, feed) => {
+      await feeds.reduce(async (lp, feed) => {
         await lp;
         const v = new FeedDto(feed);
         this.feedModel.updateOne(
@@ -110,10 +111,13 @@ export class FeedService {
       // eslint-disable-next-line no-console
       console.log('Schedule feed error', e);
     } finally {
-      job.remove();
-      this.agenda.schedule('1 hour from now', SCHEDULE_FEED_AGENDA, {});
+      this.agenda.schedule('30 minutes from now', SCHEDULE_FEED_AGENDA, {});
       typeof done === 'function' && done();
     }
+  }
+
+  public async find(query) {
+    return this.feedModel.find(query);
   }
 
   public async findById(id) {

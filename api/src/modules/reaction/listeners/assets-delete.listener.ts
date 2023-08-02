@@ -3,10 +3,12 @@ import { QueueEvent, QueueEventService } from 'src/kernel';
 import { Model } from 'mongoose';
 import { EVENT } from 'src/kernel/constants';
 import { DELETED_ASSETS_CHANNEL } from 'src/modules/performer-assets/constants';
+import { COMMENT_CHANNEL } from 'src/modules/comment/contants';
 import { REACT_MODEL_PROVIDER } from '../providers/reaction.provider';
 import { ReactionModel } from '../models/reaction.model';
 
 const DELETE_ASSETS_REACTION_TOPIC = 'DELETE_ASSETS_REACTION_TOPIC';
+const DELETE_COMMENT_REACTION_TOPIC = 'DELETE_COMMENT_REACTION_TOPIC';
 
 @Injectable()
 export class DeleteAssetsListener {
@@ -18,6 +20,11 @@ export class DeleteAssetsListener {
     this.queueEventService.subscribe(
       DELETED_ASSETS_CHANNEL,
       DELETE_ASSETS_REACTION_TOPIC,
+      this.handleDeleteData.bind(this)
+    );
+    this.queueEventService.subscribe(
+      COMMENT_CHANNEL,
+      DELETE_COMMENT_REACTION_TOPIC,
       this.handleDeleteData.bind(this)
     );
   }

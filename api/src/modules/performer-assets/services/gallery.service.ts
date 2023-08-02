@@ -124,6 +124,10 @@ export class GalleryService {
     return GalleryDto.fromModel(gallery);
   }
 
+  public async find(query) {
+    return this.galleryModel.find(query);
+  }
+
   public async findByIds(ids: string[] | Types.ObjectId[]): Promise<GalleryDto[]> {
     const galleries = await this.galleryModel.find({
       _id: {

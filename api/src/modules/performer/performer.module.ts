@@ -46,8 +46,8 @@ import { FollowModule } from '../follow/follow.module';
     PerformerService,
     PerformerSearchService,
     PerformerAssetsListener,
-    PerformerConnectedListener,
-    UpdatePerformerStatusListener
+    PerformerConnectedListener
+    // UpdatePerformerStatusListener
   ],
   controllers: [
     CategoryController,

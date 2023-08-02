@@ -86,6 +86,7 @@ export class VideoService {
   }
 
   private async scheduleVideo(job: any, done: any): Promise<void> {
+    job.remove();
     try {
       const videos = await this.PerformerVideoModel.find({
         isSchedule: true,
@@ -119,10 +120,13 @@ export class VideoService {
       // eslint-disable-next-line no-console
       console.log('Schedule video error', e);
     } finally {
-      job.remove();
       this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
       typeof done === 'function' && done();
     }
+  }
+
+  public async find(query) {
+    return this.PerformerVideoModel.find(query);
   }
 
   public async findById(id: string | Types.ObjectId) {
