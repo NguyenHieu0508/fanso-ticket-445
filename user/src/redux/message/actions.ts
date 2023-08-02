@@ -17,6 +17,16 @@ export const {
 } = createAsyncAction('sendMessage', 'SEND_MESSAGE');
 
 export const {
+  deletePrivateMessage,
+  deletePrivateMessageSuccess,
+  deletePrivateMessageFail
+} = createAsyncAction('deletePrivateMessage', 'DELETE_PRIVATE_MESSAGE');
+
+export const {
+  receiveMessageSuccess
+} = createAsyncAction('receiveMessageSuccess', 'RECEIVE_MESSAGE_SUCCESS');
+
+export const {
   sentFileSuccess
 } = createAsyncAction('sentFileSuccess', 'SENT_FILE_SUCCESS');
 

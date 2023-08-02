@@ -1,10 +1,14 @@
 import { IUser } from '@interfaces/index';
-import { Avatar, Image } from 'antd';
+import {
+  Avatar, Button, Dropdown, Image, MenuProps, Popover
+} from 'antd';
 import moment from 'moment';
 import React from 'react';
+import { MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
+import { deletePrivateMessage } from '@redux/message/actions';
 import style from './Message.module.scss';
 
 interface IProps {
@@ -21,7 +25,27 @@ export function Message({
   data, isMine, startsSequence, endsSequence, showTimestamp, currentUser, recipient
 }: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
+  const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
+
+  const items: MenuProps['items'] = [
+    {
+      key: 'delete',
+      label: (
+        <>
+          <DeleteOutlined />
+          {' '}
+          Delete
+        </>
+      )
+    }
+  ];
+
+  const onClick: MenuProps['onClick'] = ({ key }) => {
+    if (key === 'delete') {
+      dispatch(deletePrivateMessage({ messageId: data._id }));
+    }
+  };
   return (
     <div
       id={data._id}
@@ -33,9 +57,15 @@ export function Message({
         `${checkDarkmode(theme) ? style.darkmode : ''}`
       ].join(' ')}
     >
-
       {data.text && (
         <div className={style['bubble-container']}>
+          {isMine && (
+            <div className={style['bubble-action']}>
+              <Dropdown menu={{ items, onClick }} placement="bottomRight">
+                <MoreOutlined />
+              </Dropdown>
+            </div>
+          )}
           {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/no-avatar.png'} />}
           <div className={style.bubble} title={friendlyTimestamp}>
             {!data.imageUrl && data.text}

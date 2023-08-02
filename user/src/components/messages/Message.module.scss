@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .message {
   display: flex;
@@ -7,6 +7,12 @@
   .bubble-container {
     font-size: 14px;
     display: flex;
+
+    .bubble-action {
+      display: flex;
+      align-items: center;
+      margin: 0px 10px;
+    }
 
     .bubble {
       margin: 5px 0px;
@@ -68,7 +74,7 @@
     &.mine {
       .bubble-container {
         .bubble {
-          background: var.$darkModeColorInput;
+          background: var.$darkModeColorBgSecondary;
           color: var.$darkModeColorTextSecondary;
         }
       }

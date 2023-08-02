@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, ForbiddenException, HttpException, forwardRef
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { QueueEventService, EntityNotFoundException } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileDto } from 'src/modules/file';
@@ -17,6 +16,7 @@ import {
 import { MESSAGE_MODEL_PROVIDER } from '../providers/message.provider';
 import { MessageCreatePayload } from '../payloads/message-create.payload';
 import {
+  CONVERSATION_TYPE,
   MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL, MESSAGE_TYPE
 } from '../constants';
 import { MessageDto } from '../dtos';
@@ -168,10 +168,12 @@ export class MessageService {
     message.fileId && await this.fileService.remove(message.fileId);
     if (message.conversationId) {
       const conversation = await this.conversationService.findById(message.conversationId);
+      const channel = (conversation.type === CONVERSATION_TYPE.PRIVATE) ? MESSAGE_CHANNEL : MESSAGE_PRIVATE_STREAM_CHANNEL;
+      const data = (conversation.type === CONVERSATION_TYPE.PRIVATE) ? message : { message, conversation };
       await this.queueEventService.publish({
-        channel: MESSAGE_PRIVATE_STREAM_CHANNEL,
+        channel,
         eventName: MESSAGE_EVENT.DELETED,
-        data: { message, conversation }
+        data
       });
     }
     return message;

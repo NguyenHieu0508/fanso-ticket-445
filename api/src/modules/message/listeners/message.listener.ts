@@ -36,7 +36,7 @@ export class MessageListener {
   }
 
   private async handleMessage(event: QueueEvent): Promise<void> {
-    if (event.eventName !== MESSAGE_EVENT.CREATED) return;
+    if (![MESSAGE_EVENT.CREATED, MESSAGE_EVENT.DELETED].includes(event.eventName)) return;
     const message = event.data as MessageDto;
 
     const conversation = await this.conversationModel
@@ -47,9 +47,13 @@ export class MessageListener {
     const recipient = conversation.recipients.find(
       (r) => r.sourceId.toString() !== message.senderId.toString()
     );
-    await this.updateNotification(conversation, recipient);
-    await this.handleSent(recipient.sourceId, message);
     await this.updateLastMessage(conversation, message);
+    if (event.eventName === MESSAGE_EVENT.CREATED) {
+      await this.updateNotification(conversation, recipient);
+      await this.handleSent(recipient.sourceId, message);
+    } else if (event.eventName === MESSAGE_EVENT.DELETED) {
+      await this.handleDelete(recipient.sourceId, message);
+    }
   }
 
   private async updateLastMessage(conversation, message: MessageDto): Promise<void> {
@@ -110,6 +114,10 @@ export class MessageListener {
 
   private async handleSent(recipientId, message): Promise<void> {
     await this.socketUserService.emitToUsers(recipientId, 'message_created', message);
+  }
+
+  private async handleDelete(recipientId, message): Promise<void> {
+    await this.socketUserService.emitToUsers(recipientId, 'message_deleted', message);
   }
 
   private async handleStreamMessage(event: QueueEvent): Promise<void> {

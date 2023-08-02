@@ -1,5 +1,5 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { deactiveConversation, loadMoreMessages } from '@redux/message/actions';
+import { deactiveConversation, deletePrivateMessageSuccess, loadMoreMessages } from '@redux/message/actions';
 import { Avatar, Button, Spin } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
@@ -10,7 +10,8 @@ import { TickIcon } from 'src/icons';
 
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
-import { IConversation } from '@interfaces/message';
+import { Event } from 'src/socket';
+import { IMessage, IConversation } from '@interfaces/message';
 import { IUser } from '@interfaces/user';
 import Compose from './Compose';
 import Message from './Message';
@@ -23,6 +24,7 @@ interface IProps {
   conversation: IConversation;
   currentUser: IUser;
   theme: string;
+  deletePrivateMessageSuccess: Function;
 }
 
 let onScrolling = false;
@@ -30,6 +32,7 @@ let onScrolling = false;
 export function MessageList({
   deactiveConversation: onDeactiveConversation,
   loadMoreMessages: handleLoadMoreMessages,
+  deletePrivateMessageSuccess: deleteMessage,
   messageState,
   conversation,
   currentUser,
@@ -136,6 +139,10 @@ export function MessageList({
     conversation?._id && onDeactiveConversation(conversation._id);
   };
 
+  const onMessageDelete = (message: IMessage) => {
+    deleteMessage(message);
+  };
+
   return (
     <div
       className={classNames(
@@ -147,6 +154,7 @@ export function MessageList({
       {conversation && conversation._id
         ? (
           <>
+            <Event event="message_deleted" handler={onMessageDelete} />
             <div aria-hidden className={style['mess-recipient']}>
               <span
                 className={style.recipient}
@@ -192,7 +200,7 @@ const mapStates = (state: any) => {
   const fetching = conversationMap[activeConversation._id]
     ? conversationMap[activeConversation._id].fetching || false : false;
   return {
-    message: {
+    messageState: {
       items: messages,
       total: totalMessages,
       fetching
@@ -203,5 +211,5 @@ const mapStates = (state: any) => {
   };
 };
 
-const mapDispatch = { loadMoreMessages, deactiveConversation };
+const mapDispatch = { loadMoreMessages, deactiveConversation, deletePrivateMessageSuccess };
 export default connect(mapStates, mapDispatch)(MessageList);

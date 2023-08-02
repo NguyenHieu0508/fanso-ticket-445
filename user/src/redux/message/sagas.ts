@@ -6,6 +6,9 @@ import { put, select } from 'redux-saga/effects';
 import { IReduxAction } from 'src/interfaces';
 
 import {
+  deletePrivateMessage,
+  deletePrivateMessageFail,
+  deletePrivateMessageSuccess,
   fetchingMessage,
   getConversationDetail,
   getConversationDetailSuccess,
@@ -148,6 +151,18 @@ const messageSagas = [
         yield put(sendMessageSuccess(resp.data));
       } catch (e) {
         yield put(sendMessageFail(e));
+      }
+    }
+  },
+  {
+    on: deletePrivateMessage,
+    * worker(req: IReduxAction<any>) {
+      try {
+        const { messageId } = req.payload;
+        const resp = yield messageService.deleteMessage(messageId);
+        yield put(deletePrivateMessageSuccess(resp.data));
+      } catch (e) {
+        yield put(deletePrivateMessageFail(e));
       }
     }
   }

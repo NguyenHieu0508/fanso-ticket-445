@@ -4,6 +4,9 @@ import { IMessage, IReduxAction } from 'src/interfaces';
 
 import {
   deactiveConversation,
+  deletePrivateMessage,
+  deletePrivateMessageFail,
+  deletePrivateMessageSuccess,
   deleteMessageSuccess,
   fetchingMessage,
   getConversationDetailSuccess,
@@ -37,6 +40,7 @@ const initialMessageState = {
   // conversationId => { fetching: boolean, items: [] }
   conversationMap: {},
   sendMessage: {},
+  deleteMessage: {},
   receiveMessage: {}
 };
 
@@ -247,6 +251,48 @@ const messageReducer = [
         ...state,
         sendMessage: {
           sending: false,
+          success: false,
+          error: data.payload
+        }
+      };
+    }
+  },
+  {
+    on: deletePrivateMessage,
+    reducer(state: any) {
+      return {
+        ...state,
+        deleteMessage: {
+          deleting: true
+        }
+      };
+    }
+  },
+  {
+    on: deletePrivateMessageSuccess,
+    reducer(state: any, data: any) {
+      const nextState = { ...state };
+      const conversation = nextState.conversationMap[data.payload.conversationId];
+      if (conversation && conversation.items) {
+        conversation.items.splice(conversation.items.findIndex((i) => i._id === data.payload._id), 1);
+      }
+      return {
+        ...state,
+        deleteMessage: {
+          deleting: false,
+          success: true,
+          data: data.payload
+        }
+      };
+    }
+  },
+  {
+    on: deletePrivateMessageFail,
+    reducer(state: any, data: any) {
+      return {
+        ...state,
+        deleteMessage: {
+          deleting: false,
           success: false,
           error: data.payload
         }
