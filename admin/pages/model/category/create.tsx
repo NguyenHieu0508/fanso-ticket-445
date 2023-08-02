@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 // import { performerCategoryService } from '@services/perfomer-category.service';
 import Router from 'next/router';
+import { performerCategoryService } from '@services/perfomer-category.service';
 
 interface IFormValue {
   name: string;
@@ -23,14 +24,10 @@ interface IFormValue {
 function CategoryCreate() {
   const [submiting, setSubmiting] = useState(false);
 
-  const submit = async () => {
+  const submit = async (data) => {
     try {
       setSubmiting(true);
-
-      // const submitData = {
-      //   ...data
-      // };
-      // const resp = await performerCategoryService.create(submitData);
+      await performerCategoryService.create(data);
       message.success('Created successfully');
       // TODO - redirect
       Router.push(

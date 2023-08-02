@@ -10,7 +10,7 @@ export class PerformerCategoryService extends APIRequest {
     return this.post('/admin/performer-categories', payload);
   }
 
-  search(query: IPerformerCategorySearch) {
+  search(query?: IPerformerCategorySearch) {
     return this.get(
       this.buildUrl('/admin/performer-categories/search', query as any)
     );

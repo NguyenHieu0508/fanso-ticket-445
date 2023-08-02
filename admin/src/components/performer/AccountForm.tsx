@@ -20,7 +20,8 @@ import {
   ICountry,
   ILangguges,
   IPhoneCodes,
-  IBody
+  IBody,
+  IPerformerCategory
 } from 'src/interfaces';
 import { UploadOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
@@ -61,6 +62,7 @@ interface IProps {
   performer?: IPerformer;
   submiting: boolean;
   countries: ICountry[];
+  categories: IPerformerCategory[];
   languages: ILangguges[];
   phoneCodes: IPhoneCodes[];
   bodyInfo: IBody
@@ -125,6 +127,7 @@ export class AccountForm extends PureComponent<IProps> {
       onFinish,
       submiting,
       countries,
+      categories,
       onUploaded,
       bodyInfo,
       onBeforeUpload
@@ -330,6 +333,17 @@ export class AccountForm extends PureComponent<IProps> {
                 {genders.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={12}>
+            <Form.Item name="categoryIds" label="Categories">
+              <Select showSearch mode="multiple">
+                {categories.map((s) => (
+                  <Select.Option key={s._id} value={s._id}>
+                    {s.name}
                   </Select.Option>
                 ))}
               </Select>

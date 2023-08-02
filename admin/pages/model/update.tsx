@@ -8,7 +8,7 @@ import { SubscriptionForm } from '@components/performer/Subcription';
 import { CommissionSettingForm } from '@components/performer/commission-setting';
 import { PerformerPaypalForm } from '@components/performer/paypalForm';
 import { UpdatePaswordForm } from '@components/user/update-password-form';
-import { authService, performerService } from '@services/index';
+import { authService, performerCategoryService, performerService } from '@services/index';
 import { utilsService } from '@services/utils.service';
 import { Tabs, message } from 'antd';
 import { omit } from 'lodash';
@@ -21,18 +21,20 @@ import {
   ICountry,
   ILangguges,
   IPerformer,
+  IPerformerCategory,
   IPhoneCodes
 } from 'src/interfaces';
 
 interface IProps {
   id: string;
   countries: ICountry[];
+  categories: IPerformerCategory[];
   languages: ILangguges[];
   phoneCodes: IPhoneCodes[];
   bodyInfo: IBody;
 }
 function PerformerUpdate({
-  id, countries, languages, phoneCodes, bodyInfo
+  id, countries, categories, languages, phoneCodes, bodyInfo
 }: IProps) {
   const [pwUpdating, setPwUpdating] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -158,6 +160,7 @@ function PerformerUpdate({
                 performer={performer}
                 submiting={updating}
                 countries={countries}
+                categories={categories}
                 languages={languages}
                 bodyInfo={bodyInfo}
                 phoneCodes={phoneCodes}
@@ -217,14 +220,16 @@ function PerformerUpdate({
 }
 
 PerformerUpdate.getInitialProps = async (ctx) => {
-  const [countries, languages, phoneCodes, bodyInfo] = await Promise.all([
+  const [countries, categories, languages, phoneCodes, bodyInfo] = await Promise.all([
     utilsService.countriesList(),
+    performerCategoryService.search(),
     utilsService.languagesList(),
     utilsService.phoneCodesList(),
     utilsService.bodyInfo()
   ]);
   return {
     countries: countries?.data || [],
+    categories: categories?.data.data || [],
     languages: languages?.data || [],
     phoneCodes: phoneCodes?.data || [],
     bodyInfo: bodyInfo?.data,

@@ -12,7 +12,7 @@ import {
 } from 'antd';
 import moment from 'moment';
 import getConfig from 'next/config';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 import useBobyInfo from 'src/hooks/use-body-info';
@@ -23,6 +23,8 @@ import { updateCurrentUserAvatar, updateCurrentUserCover, updatePerformer } from
 import { validateMessages } from '@lib/message';
 import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
+import { IPerformerCategory } from '@interfaces/performer-category';
+import { performerCategoryService } from '@services/perfomer-category.service';
 import style from './accountFrom.module.scss';
 
 const { Option } = Select;
@@ -47,6 +49,7 @@ export function PerformerAccountForm({
 
   const { updating } = useSelector((state: any) => state.user);
   const [submiting, setSubmiting] = useState(false);
+  const [categories, setCategories] = useState<IPerformerCategory[]>([]);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadVideoPercentage, setUploadVideoPercentage] = useState(0);
   const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
@@ -114,6 +117,15 @@ export function PerformerAccountForm({
   };
 
   const { publicRuntimeConfig: config } = getConfig();
+
+  const getPerformerCategories = async () => {
+    const resp = await performerCategoryService.search();
+    setCategories(resp.data.data);
+  };
+
+  useEffect(() => {
+    getPerformerCategories();
+  }, []);
 
   return (
     <Form
@@ -282,6 +294,17 @@ export function PerformerAccountForm({
               {bodyInfo?.genders?.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col lg={12} md={12} xs={24}>
+          <Form.Item name="categoryIds" label="Categories">
+            <Select showSearch mode="multiple">
+              {categories.map((s) => (
+                <Select.Option key={s._id} value={s._id}>
+                  {s.name}
                 </Select.Option>
               ))}
             </Select>

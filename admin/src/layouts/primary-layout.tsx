@@ -132,23 +132,6 @@ function PrimaryLayout({
       ]
     },
     {
-      id: 'category',
-      name: 'Category',
-      icon: <AreaChartOutlined />,
-      children: [
-        {
-          id: 'Category-list',
-          name: 'All category',
-          route: '/model/category'
-        },
-        {
-          id: 'Category-create',
-          name: 'Create New',
-          route: '/model/category/create'
-        }
-      ]
-    },
-    {
       id: 'banner',
       name: 'Banners',
       icon: <FileImageOutlined />,
@@ -196,6 +179,23 @@ function PrimaryLayout({
           name: 'Create new',
           id: 'create-performers',
           route: '/model/create'
+        }
+      ]
+    },
+    {
+      id: 'category',
+      name: 'Category',
+      icon: <AreaChartOutlined />,
+      children: [
+        {
+          id: 'Category-list',
+          name: 'All category',
+          route: '/model/category'
+        },
+        {
+          id: 'Category-create',
+          name: 'Create New',
+          route: '/model/category/create'
         }
       ]
     },

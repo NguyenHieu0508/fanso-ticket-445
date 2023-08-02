@@ -1,6 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { StringHelper, EntityNotFoundException } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { CategoryModel } from '../models';

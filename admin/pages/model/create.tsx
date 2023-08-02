@@ -2,7 +2,7 @@ import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/performer/AccountForm';
 import { getResponseError } from '@lib/utils';
-import { performerService } from '@services/index';
+import { performerCategoryService, performerService } from '@services/index';
 import { utilsService } from '@services/utils.service';
 import { Layout, message } from 'antd';
 import Head from 'next/head';
@@ -11,18 +11,20 @@ import { useState } from 'react';
 import {
   IBody,
   ICountry, ILangguges,
+  IPerformerCategory,
   IPhoneCodes
 } from 'src/interfaces';
 
 interface IProps {
   countries: ICountry[];
+  categories: IPerformerCategory[];
   languages: ILangguges[];
   phoneCodes: IPhoneCodes[];
   bodyInfo: IBody;
 }
 
 function PerformerCreate({
-  countries, languages, phoneCodes, bodyInfo
+  countries, languages, phoneCodes, bodyInfo, categories
 }: IProps) {
   const [creating, setCreating] = useState(false);
   let _avatar: File;
@@ -80,6 +82,7 @@ function PerformerCreate({
           onFinish={submit}
           submiting={creating}
           countries={countries}
+          categories={categories}
           languages={languages}
           phoneCodes={phoneCodes}
           bodyInfo={bodyInfo}
@@ -91,14 +94,16 @@ function PerformerCreate({
 }
 
 PerformerCreate.getInitialProps = async () => {
-  const [countries, languages, phoneCodes, bodyInfo] = await Promise.all([
+  const [countries, categories, languages, phoneCodes, bodyInfo] = await Promise.all([
     utilsService.countriesList(),
+    performerCategoryService.search(),
     utilsService.languagesList(),
     utilsService.phoneCodesList(),
     utilsService.bodyInfo()
   ]);
   return {
     countries: countries?.data || [],
+    categories: categories?.data.data || [],
     languages: languages?.data || [],
     phoneCodes: phoneCodes?.data || [],
     bodyInfo: bodyInfo?.data

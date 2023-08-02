@@ -11,10 +11,12 @@ import moment from 'moment';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
 
+import { IPerformerCategory } from '@interfaces/performer-category';
+import { performerCategoryService } from '@services/perfomer-category.service';
 import style from './model-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -37,6 +39,7 @@ function ModelRegisterForm({
   const idFile = useRef(null);
   const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<IPerformerCategory[]>([]);
 
   const onFileReaded = (file: File, type: string) => {
     if (file && type === 'idFile') {
@@ -87,6 +90,15 @@ function ModelRegisterForm({
       setLoading(false);
     }
   };
+
+  const getPerformerCategories = async () => {
+    const resp = await performerCategoryService.search();
+    setCategories(resp.data.data);
+  };
+
+  useEffect(() => {
+    getPerformerCategories();
+  }, []);
 
   return (
     <div className="main-container">
@@ -228,6 +240,21 @@ function ModelRegisterForm({
                           {' '}
                           {c.name}
                         </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="categoryIds"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[{ required: true, message: 'Please select your categories' }]}
+                  >
+                    <Select showSearch mode="multiple">
+                      {categories.map((s) => (
+                        <Select.Option key={s._id} value={s._id}>
+                          {s.name}
+                        </Select.Option>
                       ))}
                     </Select>
                   </Form.Item>

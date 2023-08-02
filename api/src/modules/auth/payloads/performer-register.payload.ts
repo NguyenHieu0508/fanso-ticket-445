@@ -6,7 +6,8 @@ import {
   IsNotEmpty,
   IsIn,
   MinLength,
-  IsBoolean
+  IsBoolean,
+  IsArray
 } from 'class-validator';
 import { Username } from 'src/modules/user/validators/username.validator';
 import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
@@ -17,94 +18,100 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name?: string;
+    name?: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName?: string;
+    firstName?: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName?: string;
+    lastName?: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @Validate(Username)
   @IsNotEmpty()
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @MinLength(6)
-  password?: string;
+    password?: string;
 
   @ApiProperty()
   @IsString()
   @IsIn([PERFORMER_STATUSES.ACTIVE, PERFORMER_STATUSES.INACTIVE, PERFORMER_STATUSES.PENDING])
   @IsOptional()
-  status = PERFORMER_STATUSES.ACTIVE;
+    status = PERFORMER_STATUSES.ACTIVE;
 
   @ApiProperty()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone?: string;
+    phone?: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phoneCode?: string; // international code prefix
+    phoneCode?: string; // international code prefix
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  avatarId?: Types.ObjectId;
+    avatarId?: Types.ObjectId;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail?: boolean;
+    verifiedEmail?: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedAccount?: boolean;
+    verifiedAccount?: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  idVerificationId?: Types.ObjectId;
+    idVerificationId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  documentVerificationId?: Types.ObjectId;
+    documentVerificationId?: Types.ObjectId;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  gender?: string;
+    gender?: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+    categoryIds?: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  dateOfBirth: string;
+    dateOfBirth: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  invitationId: string | Types.ObjectId;
+    invitationId: string | Types.ObjectId;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  referralId: string | Types.ObjectId;
+    referralId: string | Types.ObjectId;
 }
