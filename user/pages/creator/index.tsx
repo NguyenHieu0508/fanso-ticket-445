@@ -1,13 +1,15 @@
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import PerformerGridCard from '@components/performer/card/grid-card';
-import PerformerAdvancedFilter from '@components/performer/common/performer-advanced-filter';
+import dynamic from 'next/dynamic';
 import {
   Col, message, Pagination, Row, Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
+
+const PerformerAdvancedFilter = dynamic(() => import('@components/performer/common/performer-advanced-filter'));
 
 function Performers() {
   const [offset, setOffset] = useState(0);
