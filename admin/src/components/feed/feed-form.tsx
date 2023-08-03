@@ -323,9 +323,9 @@ export default function FormFeed(props: IProps) {
       >
         <Form.Item
           name="fromSourceId"
-          label="Select model"
+          label="Select creator"
           rules={[
-            { required: true, message: 'Please select a model!' }]}
+            { required: true, message: 'Please select a creator!' }]}
         >
           <SelectPerformerDropdown
             showAll

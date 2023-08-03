@@ -212,7 +212,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
           })
         }
       >
-        <Form.Item name="performerId" label="Model">
+        <Form.Item name="performerId" label="Creator">
           <SelectPerformerDropdown
             showAll
             defaultValue={video?.performerId || ''}

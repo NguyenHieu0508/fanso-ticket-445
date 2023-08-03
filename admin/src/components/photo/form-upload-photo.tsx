@@ -83,7 +83,7 @@ export function FormUploadPhoto(props: IProps) {
       {...layout}
       onFinish={(data) => {
         if (!data.performerId) {
-          message.error('Please select model!');
+          message.error('Please select creator!');
           return;
         }
         if (!data.galleryId) {

@@ -79,7 +79,7 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
   }, [filter, sortBy, sort]);
 
   const handleDelete = async (performer) => {
-    if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this model'}`)) return;
+    if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this creator'}`)) return;
     try {
       await performerService.delete(performer._id);
       await search(pagination.current);
@@ -198,10 +198,10 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
                 children: (
                   <Link
                     href={{
-                      pathname: '/model/update',
+                      pathname: '/creator/update',
                       query: { id }
                     }}
-                    as={`/model/update?id=${id}`}
+                    as={`/creator/update?id=${id}`}
                   >
                     <EditOutlined />
                     {' '}
@@ -315,9 +315,9 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
   return (
     <>
       <Head>
-        <title>Models</title>
+        <title>Creators</title>
       </Head>
-      <BreadcrumbComponent breadcrumbs={[{ title: 'Models' }]} />
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Creators' }]} />
       <Page>
         <SearchFilter
           onSubmit={handleFilter}

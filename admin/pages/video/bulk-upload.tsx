@@ -117,7 +117,7 @@ function BulkUploadVideo({ performerId }: IProps) {
             performerId: performerId || ''
           }}
         >
-          <Form.Item name="performerId" label="Model" rules={[{ required: true }]}>
+          <Form.Item name="performerId" label="Creator" rules={[{ required: true }]}>
             <SelectPerformerDropdown
               onSelect={(val) => setFormVal('performerId', val)}
               disabled={uploading}

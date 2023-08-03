@@ -123,7 +123,7 @@ function Earning() {
             <Statistic title="Platform Earnings" prefix="$" value={statsState?.totalSiteCommission || 0} precision={2} />
           </Col>
           <Col span={8}>
-            <Statistic title="Models Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
+            <Statistic title="Creators Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
           </Col>
         </Row>
         <SearchFilter

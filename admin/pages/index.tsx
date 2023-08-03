@@ -38,18 +38,18 @@ function Dashboard() {
   });
   const [fetching, setFetching] = useState(true);
 
-  const getStats = async() => {
+  const getStats = async () => {
     try {
-      const stats = await utilsService.statistics()
-      setStats(stats.data)
+      const stats = await utilsService.statistics();
+      setStats(stats.data);
     } finally {
-      setFetching(false)
+      setFetching(false);
     }
-  }
+  };
 
   useEffect(() => {
-    getStats()
-  },[])
+    getStats();
+  }, []);
 
   return (
     <Layout>
@@ -94,10 +94,10 @@ function Dashboard() {
           </Link>
         </Col>
         <Col md={8} xs={12}>
-          <Link href={{ pathname: '/model', query: { status: 'active' } }}>
+          <Link href={{ pathname: '/creator', query: { status: 'active' } }}>
             <Card loading={fetching}>
               <Statistic
-                title="ACTIVE MODELS"
+                title="ACTIVE CREATORS"
                 value={stats.totalActivePerformers}
                 valueStyle={{ color: '#009688' }}
                 prefix={<BarChartOutlined />}
@@ -107,10 +107,10 @@ function Dashboard() {
 
         </Col>
         <Col md={8} xs={12}>
-          <Link href={{ pathname: '/model', query: { status: 'inactive' } }}>
+          <Link href={{ pathname: '/creator', query: { status: 'inactive' } }}>
             <Card loading={fetching}>
               <Statistic
-                title="INACTIVE MODELS"
+                title="INACTIVE CREATORS"
                 value={stats.totalInactivePerformers}
                 valueStyle={{ color: '#009688' }}
                 prefix={<BarChartOutlined />}
@@ -119,10 +119,10 @@ function Dashboard() {
           </Link>
         </Col>
         <Col md={8} xs={12}>
-          <Link href={{ pathname: '/model', query: { verifiedDocument: false } }}>
+          <Link href={{ pathname: '/creator', query: { verifiedDocument: false } }}>
             <Card loading={fetching}>
               <Statistic
-                title="NOT VERIFIED ID MODELS"
+                title="NOT VERIFIED ID CREATORS"
                 value={stats.totalPendingPerformers}
                 valueStyle={{ color: '#009688' }}
                 prefix={<BarChartOutlined />}
@@ -230,7 +230,7 @@ function Dashboard() {
           <Link href="/earnings">
             <Card loading={fetching}>
               <Statistic
-                title="MODEL'S EARNINGS"
+                title="CREATOR'S EARNINGS"
                 value={`${stats?.totalNetPrice.toFixed(2)}`}
                 valueStyle={{ color: '#fb2b2b' }}
                 prefix="$"
@@ -277,7 +277,6 @@ function Dashboard() {
       </Row>
     </Layout>
   );
-
 }
 
 export default Dashboard;

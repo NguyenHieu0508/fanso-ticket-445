@@ -32,7 +32,7 @@ const reportTableList = ({
       )
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render: (performer) => (

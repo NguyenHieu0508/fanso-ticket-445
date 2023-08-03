@@ -22,7 +22,6 @@ interface IProps {
   countries: ICountry[]
 }
 
-
 function PayoutDetailPage({
   request, countries
 }: IProps) {
@@ -35,10 +34,9 @@ function PayoutDetailPage({
     remainingUnpaidTokens: 0
   });
 
-
   const onUpdate = async () => {
     try {
-      setSubmiting(true)
+      setSubmiting(true);
       await payoutRequestService.update(request._id, {
         status,
         adminNote
@@ -49,7 +47,7 @@ function PayoutDetailPage({
       const err = await Promise.resolve(e);
       message.error(getResponseError(err), 10);
     } finally {
-      setSubmiting(false)
+      setSubmiting(false);
     }
   };
 
@@ -58,7 +56,7 @@ function PayoutDetailPage({
       const resp = await payoutRequestService.calculate({
         performerId
       });
-      setStats(resp.data)
+      setStats(resp.data);
     } catch (e) {
       const err = await Promise.resolve(e);
       message.error(getResponseError(err));
@@ -112,7 +110,7 @@ function PayoutDetailPage({
               </Space>
             </div>
             <p>
-              Model:
+              Creator:
               {' '}
               <strong>
                 <Avatar src={request?.sourceInfo?.avatar || '/no-avatar.png'} />
@@ -132,7 +130,7 @@ function PayoutDetailPage({
               {formatDate(request.createdAt)}
             </p>
             <p>
-              Note from the model
+              Note from the creator
               {' '}
               {request.requestNote}
             </p>
@@ -197,10 +195,10 @@ function PayoutDetailPage({
                 {' '}
                 {paymentAccountInfo?.country ? (
                   <span>
-                        <img src={country?.flag} alt="flag" width="20px" />
-                        {' '}
-                        {country?.name}
-                      </span>
+                    <img src={country?.flag} alt="flag" width="20px" />
+                    {' '}
+                    {country?.name}
+                  </span>
                 ) : 'N/A' }
               </p>
             </div>
@@ -231,7 +229,7 @@ function PayoutDetailPage({
               </Select>
             </div>
             <div style={{ marginBottom: '10px' }}>
-              <p>Note to the model: </p>
+              <p>Note to the creator: </p>
               <Input.TextArea
                 defaultValue={adminNote}
                 style={{ width: '100%' }}

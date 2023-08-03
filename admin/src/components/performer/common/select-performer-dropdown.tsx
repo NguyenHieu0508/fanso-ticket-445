@@ -50,7 +50,7 @@ export class SelectPerformerDropdown extends PureComponent<IProps> {
         <Select
           showSearch
           defaultValue={defaultValue}
-          placeholder="Type to search model here"
+          placeholder="Type to search creator here"
           style={style}
           onSearch={this.loadPerformers.bind(this)}
           onChange={(val) => onSelect(val)}
@@ -59,7 +59,7 @@ export class SelectPerformerDropdown extends PureComponent<IProps> {
           disabled={disabled}
         >
           <Select.Option value="" key="default" disabled={showAll}>
-            {showAll ? 'Select a model' : 'All models'}
+            {showAll ? 'Select a creator' : 'All creators'}
           </Select.Option>
           {data && data.length > 0 && data.map((u) => (
             <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>

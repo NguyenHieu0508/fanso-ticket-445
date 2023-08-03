@@ -140,11 +140,11 @@ function PerformerUpdate({
   return (
     <>
       <Head>
-        <title>Model update</title>
+        <title>Creator update</title>
       </Head>
       <BreadcrumbComponent
         breadcrumbs={[
-          { title: 'Models', href: '/model' },
+          { title: 'Creators', href: '/creator' },
           { title: performer?.name || performer?.username || '' },
           { title: 'Update' }
         ]}

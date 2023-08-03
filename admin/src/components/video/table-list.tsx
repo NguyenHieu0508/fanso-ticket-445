@@ -30,7 +30,7 @@ export class TableListVideo extends PureComponent<IProps> {
         }
       },
       {
-        title: 'Model',
+        title: 'Creator',
         dataIndex: 'performer',
         render(data, record) {
           return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;
@@ -116,9 +116,9 @@ export class TableListVideo extends PureComponent<IProps> {
                     }}
                     as={`/video/update?id=${id}`}
                   >
-                      <EditOutlined />
-                      {' '}
-                      Update
+                    <EditOutlined />
+                    {' '}
+                    Update
                   </Link>
                 )
               },

@@ -167,18 +167,18 @@ function PrimaryLayout({
     },
     {
       id: 'performers',
-      name: 'Models',
+      name: 'Creators',
       icon: <WomanOutlined />,
       children: [
         {
-          name: 'All models',
+          name: 'All Creators',
           id: 'performers',
-          route: '/model'
+          route: '/creator'
         },
         {
           name: 'Create new',
           id: 'create-performers',
-          route: '/model/create'
+          route: '/creator/create'
         }
       ]
     },
@@ -190,12 +190,12 @@ function PrimaryLayout({
         {
           id: 'Category-list',
           name: 'All category',
-          route: '/model/category'
+          route: '/creator/category'
         },
         {
           id: 'Category-create',
           name: 'Create New',
-          route: '/model/category/create'
+          route: '/creator/category/create'
         }
       ]
     },

@@ -83,7 +83,7 @@ function PurchasedItemHistoryPage() {
     },
     {
       key: 'tip',
-      text: 'Model Tip'
+      text: 'Creator Tip'
     },
     {
       key: 'stream_tip',
