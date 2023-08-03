@@ -416,6 +416,10 @@ select:-webkit-autofill:focus {
     .filter-item {
       padding: 2px 5px;
       width: 33.33%;
+
+      &.custom {
+        width: 22.22%;
+      }
     }
   }
 
@@ -434,7 +438,9 @@ select:-webkit-autofill:focus {
     background-clip: padding-box;
     border: 1px solid #ced4da;
     border-radius: 0.25rem;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    transition:
+      border-color 0.15s ease-in-out,
+      box-shadow 0.15s ease-in-out;
     padding: 5px 11px;
     min-height: 40px;
 
