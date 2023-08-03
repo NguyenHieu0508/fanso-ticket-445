@@ -115,7 +115,7 @@ function ConfirmSubscriptionPerformerForm({
             <h2>
               Subscribe
               {' '}
-              <span className="username">{`@${performer?.username}` || 'the model'}</span>
+              <span className="username">{`@${performer?.username}` || 'the creator'}</span>
             </h2>
             {subscriptionType === 'monthly' && (
             <h3>
