@@ -11,17 +11,20 @@ import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { IUser } from '@interfaces/user';
 import style from './like-button.module.scss';
 
 type Props = {
   liked?: boolean;
   totalLike?: number;
+  performerId?: string;
   objectType: string;
   objectId: string;
   displayType?: string;
 };
 
 function LikeButton({
+  performerId,
   objectType,
   objectId,
   liked = false,
@@ -33,9 +36,14 @@ function LikeButton({
   const [total, setTotal] = useState(totalLike);
 
   const theme = useSelector((state: any) => state.ui.theme);
+  const user = useSelector((state: any) => state.user.current) as IUser;
 
   const onReaction = async () => {
     try {
+      if (performerId === user._id && objectType === 'comment') {
+        message.error("You can't like your own comment!");
+        return;
+      }
       setLoading(true);
       if (!isLiked) {
         await reactionService.create({ objectId, objectType, action: 'like' });
@@ -73,7 +81,7 @@ function LikeButton({
             [style.darkmode]: checkDarkmode(theme)
           }
         )}
-        onClick={onReaction}
+        onClick={onReaction.bind(this)}
       >
         <HeartOutlined />
         {' '}
@@ -95,7 +103,7 @@ function LikeButton({
             }
           )
         }
-        onClick={onReaction}
+        onClick={onReaction.bind(this)}
       >
         <HeartOutlined />
         {' '}
@@ -114,7 +122,7 @@ function LikeButton({
           [style.darkmode]: checkDarkmode(theme)
         }
       )}
-      onClick={onReaction}
+      onClick={onReaction.bind(this)}
       disabled={loading}
     >
       {shortenLargeNumber(total)}
