@@ -4,6 +4,7 @@ import {
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
 import { Types } from 'mongoose';
+import { Transform } from 'class-transformer';
 
 export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
@@ -11,6 +12,7 @@ export class PerformerSearchPayload extends SearchRequest {
     isFreeSubscription: any;
 
   @ApiProperty()
+  @Transform(({ value }) => decodeURI(value))
   @IsString()
   @IsOptional()
     q: string;
@@ -85,6 +87,7 @@ export class PerformerSearchPayload extends SearchRequest {
     butt: string;
 
   @ApiProperty()
+  @Transform(({ value }) => decodeURI(value))
   @IsString()
   @IsOptional()
     ethnicity: string;

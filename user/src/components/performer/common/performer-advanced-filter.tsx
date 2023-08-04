@@ -265,9 +265,9 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All weights
             </Select.Option>
-            {weights.map((i) => (
-              <Select.Option key={i.text} value={i.text}>
-                {i.text}
+            {weights.map((s) => (
+              <Select.Option key={s.value} value={s.value}>
+                {s.text}
               </Select.Option>
             ))}
           </Select>
