@@ -91,7 +91,7 @@ function CommentItem({
           </div>
           <p className="cmt-text">{item.content}</p>
           <div className="cmt-action">
-            <LikeButton objectId={item._id} objectType="comment" totalLike={item.totalLike || 0} />
+            <LikeButton objectId={item._id} objectType="comment" performerId={item.creator._id} totalLike={item.totalLike || 0} />
             {canReply && <a aria-hidden className={!isReply ? 'cmt-reply' : 'cmt-reply active'} onClick={() => setIsReply(!isReply)}>Reply</a>}
           </div>
           <div className={isReply ? `${style['reply-bl-form']} ${style.active}` : style['reply-bl-form']}>
