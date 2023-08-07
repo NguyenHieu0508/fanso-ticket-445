@@ -52,7 +52,7 @@ export function FeedForm({
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
-  const [teaserId, setTeaserId] = useState<string>(feed.teaserId);
+  const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -203,11 +203,12 @@ export function FeedForm({
     formValues.fileIds = _fileIds;
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
+    formValues.type = type;
 
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
       message.success('Posted successfully!');
-      Router.push('/my-post');
+      Router.push('/creator/my-post');
     } catch {
       message.success('Something went wrong, please try again later');
       setUploading(false);
