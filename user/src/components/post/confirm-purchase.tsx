@@ -1,22 +1,52 @@
-import { IFeed } from '@interfaces/index';
+import { IFeed, IUser } from '@interfaces/index';
+import { showError } from '@lib/utils';
+import { tokenTransctionService } from '@services/token-transaction.service';
 import {
-  Avatar,
-  Button
+  Avatar,Button, Modal, message
 } from 'antd';
+import Router from 'next/router';
+import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 interface IProps {
   feed: IFeed;
-  onFinish: Function;
-  submitting: boolean;
+  open: boolean;
+  onClose: Function;
 }
 
 export function PurchaseFeedForm(props: IProps) {
   const {
-    onFinish, submitting = false, feed
+     feed, open, onClose
   } = props;
+  const user = useSelector((state: any) => state.user.current) as IUser;
+
+  const onPurchase = async() => {
+    try {
+      // current balance < feed.price -> show alert
+      if (user.balance < feed.price) {
+        message.error('You have an insufficient wallet balance. Please top up.');
+        Router.push('/wallet');
+        return;
+      }
+      const resp = await tokenTransctionService.purchaseFeed(feed._id, {})
+      console.log(resp);
+      window.location.reload()
+    } catch(e) {
+      showError(e)
+    }
+  }
 
   return (
+    <Modal
+    key="purchase_feed"
+    width={600}
+    centered
+    maskClosable={false}
+    title={null}
+    open={open}
+    footer={null}
+    onCancel={() => onClose()}
+  >
     <div className="confirm-purchase-form">
       <div className="left-col">
         <Avatar src={feed?.performer?.avatar || '/no-avatar.png'} />
@@ -36,7 +66,7 @@ export function PurchaseFeedForm(props: IProps) {
           Unlock Content
         </h2>
         <h3>
-          <span className="price">{(feed.price || 0).toFixed(2)}</span>
+          <span className="price">{(feed?.price || 0).toFixed(2)}</span>
           {' '}
           USD
         </h3>
@@ -45,13 +75,16 @@ export function PurchaseFeedForm(props: IProps) {
         </p>
         <Button
           className="primary"
-          disabled={submitting}
-          loading={submitting}
-          onClick={() => onFinish()}
+          // disabled={submitting}
+          // loading={submitting}
+          onClick={() => onPurchase()}
         >
           CONFIRM TO UNLOCK
         </Button>
       </div>
     </div>
+    </Modal>
   );
 }
+
+export default PurchaseFeedForm

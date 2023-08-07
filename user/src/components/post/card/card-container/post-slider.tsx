@@ -49,7 +49,7 @@ export default function FeedSlider({ feed }: IProps) {
               options={{
                 quality: 60,
                 width: 930,
-                height: photo?.width && photo?.height && (930 / (Number(photo?.width) / Number(photo?.height))),
+                height: 1000,
                 alt: 'post-photo',
                 style: photo?.width > photo.height ? { maxHeight: isMobile ? 266 : 636 } : { maxHeight: 'auto' }
               }}

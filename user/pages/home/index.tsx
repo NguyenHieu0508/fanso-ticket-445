@@ -35,7 +35,7 @@ interface IProps {
 }
 
 function isInViewport(el) {
-  const rect = el.getBoundingClientRect();
+  const rect = el?.getBoundingClientRect();
   const bodyHeight = window.innerHeight || document.documentElement.clientHeight;
   return (
     rect.bottom <= bodyHeight + 250

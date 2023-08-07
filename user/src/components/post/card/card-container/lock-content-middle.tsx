@@ -11,9 +11,11 @@ import { Button } from 'antd';
 import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
-import ConfirmSubscription from '@components/performer/confirm-subscription';
 import ViewTeaserBtn from './view-teaser-btn';
 import style from './lock-content-middle.module.scss';
+import dynamic from 'next/dynamic';
+
+const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'));
 
 type Props = {
   feed: IFeed;
@@ -109,7 +111,7 @@ function LockContentMiddle({
           </span>
         </div>
       )}
-      {showModal && <ConfirmSubscription performer={feed.performer} subscriptionType="monthly" showModal />}
+      {showModal && <ConfirmPurchase feed={feed} open={showModal} onClose={() => setShowModal(false)} />}
     </div>
   );
 }
