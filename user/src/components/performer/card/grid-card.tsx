@@ -51,42 +51,42 @@ function PerformerGridCard({ performer, user }: IProps) {
   const country = COUNTRIES.find((c) => c.code === performer.country);
 
   return (
-    <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/no-avatar.png'})` }}>
-      <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
-      {performer?.live > 0 && <div className={style['live-status']}>Live</div>}
-      {!user?.isPerformer && (
-        <a aria-hidden onClick={() => handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
-          {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
-        </a>
-      )}
-      <div className={style['card-stat']}>
-        <span>
-          {shortenLargeNumber(performer?.score || 0)}
-          {' '}
-          <StarOutlined />
-        </span>
-        {performer?.dateOfBirth && (
-          <span>
-            {dobToAge(performer?.dateOfBirth)}
-          </span>
+    <Link
+      href={{
+        pathname: '/[profileId]',
+        query: { profileId: performer?.username || performer?._id }
+      }}
+      as={`/${performer?.username || performer?._id}`}
+    >
+      <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/no-avatar.png'})` }}>
+        <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
+        {performer?.live > 0 && <div className={style['live-status']}>Live</div>}
+        {!user?.isPerformer && (
+          <a aria-hidden onClick={() => handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
+            {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
+          </a>
         )}
-      </div>
-      <Link
-        href={{
-          pathname: '/[profileId]',
-          query: { profileId: performer?.username || performer?._id }
-        }}
-        as={`/${performer?.username || performer?._id}`}
-      >
+        <div className={style['card-stat']}>
+          <span>
+            {shortenLargeNumber(performer?.score || 0)}
+            {' '}
+            <StarOutlined />
+          </span>
+          {performer?.dateOfBirth && (
+            <span>
+              {dobToAge(performer?.dateOfBirth)}
+            </span>
+          )}
+        </div>
         <div className={style['model-name']}>
           {country && (
-            <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+          <img alt="performer-country" className={style['model-country']} src={country?.flag} />
           )}
           {performer?.name || performer?.username || 'N/A'}
           {performer?.verifiedAccount && <TickIcon />}
         </div>
-      </Link>
-    </div>
+      </div>
+    </Link>
   );
 }
 
