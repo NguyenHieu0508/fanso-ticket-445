@@ -28,7 +28,7 @@ export function TableListProduct({
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performer',
       render(data) {
         return <span>{data?.name || data?.username || 'N/A'}</span>;
@@ -108,9 +108,9 @@ export function TableListProduct({
                   }}
                   as={`/product/update?id=${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },

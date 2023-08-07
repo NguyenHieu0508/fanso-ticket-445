@@ -43,7 +43,7 @@ export function TableListSubscription({
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       render(data, records) {
         return (

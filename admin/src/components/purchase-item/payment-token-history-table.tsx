@@ -71,7 +71,7 @@ function PaymentTableList({
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render(data, record) {
@@ -123,7 +123,7 @@ function PaymentTableList({
           case 'product':
             return <Tag color="#FFCF00">Product</Tag>;
           case 'tip':
-            return <Tag color="#dc3545">Model Tip</Tag>;
+            return <Tag color="#dc3545">Creator Tip</Tag>;
           case 'gift':
             return <Tag color="#dc2244">Gift</Tag>;
           case 'message':

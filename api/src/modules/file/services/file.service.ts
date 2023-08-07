@@ -100,8 +100,8 @@ export class FileService {
     fileUploadOptions?: IFileUploadOptions
   ): Promise<FileDto> {
     const options = { ...fileUploadOptions } || {};
-    const publicDir = this.config.get('file.publicDir');
-    const photoDir = this.config.get('file.photoDir');
+
+    const { publicDir, photoDir } = getConfig('file');
     const checkS3Settings = await this.s3StorageService.checkSetting();
     let absolutePath = multerData.path;
     let path = multerData.path.replace(publicDir, '');
@@ -166,7 +166,6 @@ export class FileService {
     } else {
       server = Storage.DiskStorage;
     }
-
     const data = {
       type,
       name: multerData.filename,
@@ -232,7 +231,7 @@ export class FileService {
       if (existsSync(fp.absolutePath)) {
         unlinkSync(fp.absolutePath);
       } else {
-        const publicDir = this.config.get('file.publicDir');
+        const { publicDir } = getConfig('file');
         const filePublic = join(publicDir, fp.path);
         existsSync(filePublic) && unlinkSync(filePublic);
       }
@@ -268,7 +267,7 @@ export class FileService {
           if (existsSync(fp.absolutePath)) {
             unlinkSync(fp.absolutePath);
           } else {
-            const publicDir = this.config.get('file.publicDir');
+            const { publicDir } = getConfig('file');
             const filePublic = join(publicDir, fp.path);
             existsSync(filePublic) && unlinkSync(filePublic);
           }
@@ -299,7 +298,7 @@ export class FileService {
     if (existsSync(file.absolutePath)) {
       unlinkSync(file.absolutePath);
     } else {
-      const publicDir = this.config.get('file.publicDir');
+      const { publicDir } = getConfig('file');
       const filePublic = join(publicDir, file.path);
       existsSync(filePublic) && unlinkSync(filePublic);
     }
@@ -348,8 +347,7 @@ export class FileService {
     const fileData = event.data.file as FileDto;
     const options = event.data.options || {};
     // get thumb of the file, then convert to mp4
-    const publicDir = this.config.get('file.publicDir');
-    const videoDir = this.config.get('file.videoDir');
+    const { publicDir, videoDir } = getConfig('file');
     let videoPath = '';
     let newAbsolutePath = '';
     let newPath = '';
@@ -513,7 +511,7 @@ export class FileService {
     const fileData = event.data.file as FileDto;
     if (fileData.mimeType.includes('mp3')) return;
     const options = event.data.options || {};
-    const publicDir = this.config.get('file.publicDir');
+    const { publicDir } = getConfig('file');
     let audioPath = '';
     let newAbsolutePath = '';
     let newPath = '';
@@ -647,8 +645,7 @@ export class FileService {
     const fileData = event.data.file as FileDto;
     let { metadata = {}, server } = fileData;
     const options = event.data.options || {};
-    const publicDir = this.config.get('file.publicDir');
-    const photoDir = this.config.get('file.photoDir');
+    const { publicDir, photoDir } = getConfig('file');
     let photoPath = '';
     let thumbnailAbsolutePath = '';
     let thumbnailPath = '';
@@ -807,7 +804,7 @@ export class FileService {
       const file = await this.fileModel.findById(decoded.fileId);
       if (!file) throw new EntityNotFoundException();
       let filePath;
-      const publicDir = this.config.get('file.publicDir');
+      const { publicDir } = getConfig('file');
       if (existsSync(file.absolutePath)) {
         filePath = file.absolutePath;
       } else if (existsSync(join(publicDir, file.path))) {

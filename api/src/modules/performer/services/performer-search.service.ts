@@ -10,7 +10,6 @@ import { PerformerDto, IPerformerResponse } from '../dtos';
 import { PerformerSearchPayload } from '../payloads';
 import { PERFORMER_STATUSES } from '../constants';
 
-
 @Injectable()
 export class PerformerSearchService {
   constructor(
@@ -143,6 +142,9 @@ export class PerformerSearchService {
     }
     if (req.isFreeSubscription) {
       query.isFreeSubscription = req.isFreeSubscription === 'true';
+    }
+    if (req.categoryIds) {
+      query.categoryIds = { $in: [req.categoryIds] };
     }
     if (user?._id && req.followed === 'true') {
       const follows = await this.followService.find({

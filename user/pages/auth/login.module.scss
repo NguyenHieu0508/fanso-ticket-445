@@ -27,9 +27,11 @@
 
     .logo {
       text-align: center;
+      position: relative;
+      height: 80px;
+      width: auto;
+
       img {
-        height: 80px;
-        width: auto;
         object-fit: contain;
       }
     }

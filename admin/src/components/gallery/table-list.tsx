@@ -27,7 +27,7 @@ export function TableListGallery({
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performer',
       render(data, record) {
         return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;
@@ -94,9 +94,9 @@ export function TableListGallery({
                   }}
                   as={`/photos?galleryId=${record._id}`}
                 >
-                    <EyeOutlined />
-                    {' '}
-                    View photos
+                  <EyeOutlined />
+                  {' '}
+                  View photos
                 </Link>
               )
             },
@@ -114,9 +114,9 @@ export function TableListGallery({
                   }}
                   as={`/photos/bulk-upload?galleryId=${record._id}&performerId=${record.performerId}`}
                 >
-                    <PlusOutlined />
-                    {' '}
-                    Add Photos
+                  <PlusOutlined />
+                  {' '}
+                  Add Photos
                 </Link>
               )
             },
@@ -131,9 +131,9 @@ export function TableListGallery({
                   }}
                   as={`/gallery/update?id=${record._id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },

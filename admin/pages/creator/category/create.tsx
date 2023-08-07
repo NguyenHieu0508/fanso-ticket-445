@@ -32,9 +32,9 @@ function CategoryCreate() {
       // TODO - redirect
       Router.push(
         {
-          pathname: '/model/category'
+          pathname: '/creator/category'
         },
-        '/model/category'
+        '/creator/category'
       );
     } catch (e) {
       // TODO - check and show error here
@@ -57,7 +57,7 @@ function CategoryCreate() {
             <HomeOutlined />
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link href="/model/category">
+            <Link href="/creator/category">
               Categories
             </Link>
           </Breadcrumb.Item>

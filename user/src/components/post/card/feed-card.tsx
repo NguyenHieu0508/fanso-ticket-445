@@ -85,7 +85,7 @@ function FeedCard({
       <div className="feed-bottom">
         <div className={style['feed-actions']}>
           <div className={style['action-item']}>
-            <LikeButton objectId={feed._id} objectType="feed" totalLike={feed.totalLike} liked={feed.isLiked} />
+            <LikeButton objectId={feed._id} objectType="feed" performerId={feed.fromSourceId} totalLike={feed.totalLike} liked={feed.isLiked} />
             <CommentButton totalComment={feed.totalComment} active={openComment} onClick={() => setOpenComment(!openComment)} />
             {performer && <TipBtn performer={performer} />}
           </div>

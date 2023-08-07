@@ -18,7 +18,7 @@ export function TableListFeed(props: IProps) {
   const { deleteFeed } = props;
   const columns = [
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'name',
       render(data, record) {
         return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;
@@ -111,9 +111,9 @@ export function TableListFeed(props: IProps) {
                   }}
                   as={`/feed/update?id=${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },

@@ -75,7 +75,7 @@ export function PerformerDocument(props: IProps) {
             name="verifiedDocument"
             label="Verified ID Documents?"
             valuePropName="checked"
-            help="Allow model to start posting contents"
+            help="Allow creator to start posting contents"
           >
             <Switch />
           </Form.Item>

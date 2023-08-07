@@ -4,130 +4,138 @@ import {
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
 import { Types } from 'mongoose';
+import { Transform } from 'class-transformer';
 
 export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsOptional()
-  isFreeSubscription: any;
+    isFreeSubscription: any;
+
+  @ApiProperty()
+  @Transform(({ value }) => decodeURI(value))
+  @IsString()
+  @IsOptional()
+    q: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  q: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    age: string;
+
+  @ApiProperty()
+  @IsOptional()
+    performerIds: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  age: string;
-
-  @ApiProperty()
-  @IsOptional()
-  performerIds: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  gender: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
+    verifiedEmail: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  verifiedEmail: string;
+    verifiedDocument: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  verifiedDocument: string;
+    verifiedAccount: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  verifiedAccount: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    height: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  height: string;
+    weight: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  weight: string;
+    hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  hair: string;
+    pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  pubicHair: string;
+    butt: string;
+
+  @ApiProperty()
+  @Transform(({ value }) => decodeURI(value))
+  @IsString()
+  @IsOptional()
+    ethnicity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  butt: string;
+    bodyType: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  ethnicity: string;
+    eyes: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  bodyType: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  eyes: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  sexualOrientation: string;
+    sexualOrientation: string;
 
   @ApiProperty()
   @IsOptional()
   @IsDateString()
-  fromAge: string
+    fromAge: string;
 
   @ApiProperty()
   @IsOptional()
   @IsDateString()
-  toAge: string;
+    toAge: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  role: string;
+    role: string;
 
   ids: Types.ObjectId[] | string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  streamingStatus: string;
+    streamingStatus: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  followed: string;
+    followed: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    categoryIds: string;
 }

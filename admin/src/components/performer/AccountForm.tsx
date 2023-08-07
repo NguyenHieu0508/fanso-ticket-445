@@ -565,7 +565,7 @@ export class AccountForm extends PureComponent<IProps> {
               name="verifiedDocument"
               label="Verified ID Documents?"
               valuePropName="checked"
-              help="Allow model to start posting contents"
+              help="Allow creator to start posting contents"
             >
               <Switch />
             </Form.Item>
@@ -575,7 +575,7 @@ export class AccountForm extends PureComponent<IProps> {
               name="verifiedAccount"
               label="Verified Account?"
               valuePropName="checked"
-              help="Display verification tick beside model name"
+              help="Display verification tick beside creator name"
             >
               <Switch />
             </Form.Item>

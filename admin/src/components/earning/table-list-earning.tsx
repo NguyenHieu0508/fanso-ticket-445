@@ -14,7 +14,7 @@ interface IProps {
 export function TableListEarning(props: IProps) {
   const columns = [
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performer',
       render(performerInfo) {
@@ -86,7 +86,7 @@ export function TableListEarning(props: IProps) {
       }
     },
     {
-      title: 'Model Earnings',
+      title: 'Creator Earnings',
       dataIndex: 'netPrice',
       render(netPrice) {
         return (
