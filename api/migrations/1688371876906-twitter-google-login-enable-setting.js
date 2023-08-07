@@ -75,7 +75,7 @@ module.exports.up = async function up(next) {
     'googleLoginClientId',
     'googleLoginClientSecret',
     'googleLoginEnabled',
-    'twiterHr',
+    'twitterHr',
     'twitterLoginClientId',
     'twitterLoginClientSecret',
     'twitterLoginEnabled'
