@@ -10,6 +10,8 @@ import { connect, ConnectedProps } from 'react-redux';
 
 import style from './modal-tip.module.scss';
 import { TipPerformerForm } from './tip-form';
+import { useSelector } from 'react-redux';
+import { IUser } from '@interfaces/user';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn
@@ -38,6 +40,7 @@ export function ModalTip({
 }: Props) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const user = useSelector((state: any) => state.user.current) as IUser;
 
   const sendTip = async (price: number) => {
     try {
@@ -50,8 +53,7 @@ export function ModalTip({
         return;
       }
       setLoading(true);
-      const profile = await userService.me();
-      if (profile.data.balance < price) {
+      if (user.balance < price) {
         message.error('You have an insufficient wallet balance. Please top up.');
         router.push('/wallet');
         return;
