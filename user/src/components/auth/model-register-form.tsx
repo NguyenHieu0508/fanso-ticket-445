@@ -244,6 +244,7 @@ function ModelRegisterForm({
                     </Select>
                   </Form.Item>
                 </Col>
+                {categories.length > 0 && (
                 <Col span={12}>
                   <Form.Item
                     name="categoryIds"
@@ -259,6 +260,7 @@ function ModelRegisterForm({
                     </Select>
                   </Form.Item>
                 </Col>
+                )}
                 <Col span={12}>
                   <Form.Item
                     name="gender"
