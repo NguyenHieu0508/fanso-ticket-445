@@ -62,9 +62,9 @@ function PerformerGridCard({ performer, user }: IProps) {
         <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
         {performer?.live > 0 && <div className={style['live-status']}>Live</div>}
         {!user?.isPerformer && (
-        <a aria-hidden onClick={() => handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
-          {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
-        </a>
+          <a aria-hidden onClick={() => handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
+            {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
+          </a>
         )}
         <div className={style['card-stat']}>
           <span>
@@ -73,9 +73,9 @@ function PerformerGridCard({ performer, user }: IProps) {
             <StarOutlined />
           </span>
           {performer?.dateOfBirth && (
-          <span>
-            {dobToAge(performer?.dateOfBirth)}
-          </span>
+            <span>
+              {dobToAge(performer?.dateOfBirth)}
+            </span>
           )}
         </div>
         <div className={style['model-name']}>
