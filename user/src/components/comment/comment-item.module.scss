@@ -69,6 +69,7 @@
     .cmt-text {
       color: var.$colorDarkGrey;
       margin: 0 0 5px;
+      word-wrap: break-word;
       white-space: pre-line;
     }
   }
