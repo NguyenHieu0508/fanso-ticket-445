@@ -82,7 +82,7 @@
       font-size: 12px;
       color: var.$colorDarkGrey;
       white-space: pre-line;
-
+      overflow-wrap: break-word;
       &::first-letter {
         text-transform: capitalize;
       }
@@ -137,5 +137,4 @@
     }
     border-bottom: var.$darkModeColorBorder;
   }
- 
 }

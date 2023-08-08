@@ -1,4 +1,21 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../style/variables.module.scss" as var;
+
+.follow-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: transparent;
+  border: none;
+  opacity: 0.8;
+  color: var.$colorWhite;
+  font-weight: 500;
+  font-size: 25px;
+  z-index: 10;
+
+  &.active {
+    color: var.$colorPrimary;
+  }
+}
 
 .grid-card {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
@@ -11,6 +28,7 @@
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;
   margin-bottom: 38px;
+  z-index: 2;
 
   .card-stat {
     width: 100%;
@@ -60,22 +78,6 @@
     text-transform: uppercase;
   }
 
-  .follow-btn {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    background-color: transparent;
-    border: none;
-    opacity: 0.8;
-    color: var.$colorWhite;
-    font-weight: 500;
-    font-size: 25px;
-
-    &.active {
-      color: var.$colorPrimary;
-    }
-  }
-
   .model-name {
     position: absolute;
     top: 100%;
@@ -96,7 +98,7 @@
     align-items: center;
     justify-content: center;
 
-    [class~='anticon'] {
+    [class~="anticon"] {
       margin-left: 2px;
     }
 

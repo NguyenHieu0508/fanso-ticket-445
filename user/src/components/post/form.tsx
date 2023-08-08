@@ -203,11 +203,12 @@ export function FeedForm({
     formValues.fileIds = _fileIds;
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
+    formValues.type = type;
 
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
       message.success('Posted successfully!');
-      Router.push('/my-post');
+      Router.push('/creator/my-post');
     } catch {
       message.success('Something went wrong, please try again later');
       setUploading(false);

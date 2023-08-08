@@ -56,6 +56,18 @@ function UserMenuDrawer({
   const router = useRouter();
   const { getSocket } = useContext(SocketContext);
 
+  const handleChangeRoute = () => {
+    setOpenProfile(false);
+  };
+
+  useEffect(() => {
+    router.events.on('routeChangeStart', handleChangeRoute);
+
+    return () => {
+      router.events.off('routeChangeStart', handleChangeRoute);
+    };
+  });
+
   const beforeLogout = () => {
     const token = authService.getToken();
     const socket = getSocket();

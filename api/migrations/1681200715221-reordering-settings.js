@@ -39,7 +39,7 @@ module.exports.up = async function up(next) {
   ]);
 
   // email tab
-  await reorderSettings('general', [
+  await reorderSettings('email', [
     'adminEmail',
     'senderEmail'
   ]);
@@ -73,7 +73,7 @@ module.exports.up = async function up(next) {
     autoload: false
   });
   await DB.collection(COLLECTION.SETTING).insertOne({
-    key: 'twiterHr',
+    key: 'twitterHr',
     value: null,
     name: 'Twitter Login',
     description: 'Provide login info for Twitter',
@@ -87,7 +87,7 @@ module.exports.up = async function up(next) {
     'googleHr',
     'googleClientId',
     'googleClientSecret',
-    'twiterHr',
+    'twitterHr',
     'twitterClientId',
     'twitterLoginClientSecret'
   ]);
