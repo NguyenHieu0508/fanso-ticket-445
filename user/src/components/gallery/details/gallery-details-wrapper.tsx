@@ -18,7 +18,7 @@ import style from './gallery-details-wrapper.module.scss';
 
 const RelatedGalleries = dynamic(() => import('./related-galleries'));
 const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'));
-const BookmarkButon = dynamic(() => import('@components/action-buttons/bookmark-button'));
+const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'));
 const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'));
 
@@ -73,7 +73,7 @@ function GalleryDetailsWrapper({
       <div className="main-container">
         <div className={style['page-middle']}>
           <PerformerAvatar performer={gallery?.performer} />
-          <BookmarkButon objectId={gallery?._id} objectType="gallery" bookmarked={gallery?.isBookMarked} />
+          <BookmarkButton objectId={gallery?._id} objectType="gallery" bookmarked={gallery?.isBookMarked} />
         </div>
       </div>
       <div className="main-container">

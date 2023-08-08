@@ -1,4 +1,4 @@
-import BookmarkButon from './bookmark-button';
+import BookmarkButton from './bookmark-button';
 import CommentButton from './comment-button';
 import LikeButton from './like-button';
 
@@ -28,7 +28,7 @@ function ReactionButtons({
   return (
     <div className="act-btns">
       <LikeButton objectType={objectType} objectId={objectId} liked={isLiked} totalLike={totalLike} />
-      <BookmarkButon objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
+      <BookmarkButton objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
       <CommentButton onClick={onCommentClick} active={activeComment} totalComment={totalComment} />
     </div>
   );
