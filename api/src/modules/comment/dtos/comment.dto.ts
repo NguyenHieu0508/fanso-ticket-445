@@ -16,6 +16,12 @@ export class CommentDto {
 
   creator?: any;
 
+  object?: any;
+
+  isAuth?: boolean;
+
+  recipientId?: Types.ObjectId;
+
   objectType?: string;
 
   isLiked?: boolean;
@@ -35,6 +41,9 @@ export class CommentDto {
         'createdAt',
         'updatedAt',
         'creator',
+        'object',
+        'isAuth',
+        'recipientId',
         'objectType',
         'isLiked',
         'totalReply',

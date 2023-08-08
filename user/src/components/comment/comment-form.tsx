@@ -40,6 +40,7 @@ export function CommentForm({
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
   const theme = useSelector((state: any) => state.ui.theme);
 
+  // eslint-disable-next-line consistent-return
   const onFinish = async (values: ICreateComment) => {
     try {
       const data = { ...values };
@@ -61,7 +62,7 @@ export function CommentForm({
       data.objectType = objectType || 'video';
       const res = await commentService.create(data);
       formRef.current.resetFields();
-      onSuccess(res.data);
+      onSuccess({ ...res.data, isAuth: true });
       setSubmitting(false);
       message.success('Commented successfully');
     } catch (e) {

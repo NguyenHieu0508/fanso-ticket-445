@@ -7,6 +7,7 @@ import {
 import { EVENT } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
+import { FeedService } from 'src/modules/feed/services';
 import { CommentModel } from '../models/comment.model';
 import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 import {
@@ -25,11 +26,13 @@ export class CommentService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
     @Inject(COMMENT_MODEL_PROVIDER)
     private readonly commentModel: Model<CommentModel>,
     private readonly queueEventService: QueueEventService,
     private readonly reactionService: ReactionService
-  ) {}
+  ) { }
 
   public async increaseComment(commentId, num = 1) {
     await this.commentModel.updateOne({ _id: commentId }, { $inc: { totalReply: num } });
@@ -43,6 +46,23 @@ export class CommentService {
     comment.createdBy = user._id;
     comment.createdAt = new Date();
     comment.updatedAt = new Date();
+
+    let resp;
+    switch (comment.objectType) {
+      case 'feed':
+        // eslint-disable-next-line no-case-declarations
+        resp = await this.feedService.findById(comment.objectId);
+        comment.recipientId = resp.fromSourceId;
+        break;
+      case 'comment':
+        // eslint-disable-next-line no-case-declarations
+        resp = await this.findById(comment.objectId);
+        comment.recipientId = resp.recipientId;
+        break;
+      default:
+        break;
+    }
+
     const newComment = await this.commentModel.create(comment);
     await this.queueEventService.publish(
       new QueueEvent({
@@ -59,6 +79,11 @@ export class CommentService {
     // eslint-disable-next-line no-nested-ternary
     returnData.creator = (userInfo && new UserDto(userInfo).toResponse()) || (performerInfo && new PerformerDto(performerInfo).toResponse());
     return returnData;
+  }
+
+  public async findById(id) {
+    const data = await this.commentModel.findById(id);
+    return data;
   }
 
   public async update(
@@ -100,6 +125,14 @@ export class CommentService {
     return comment;
   }
 
+  public async findByIds(ids: any[]): Promise<CommentDto[]> {
+    const users = await this.commentModel
+      .find({ _id: { $in: ids } })
+      .lean()
+      .exec();
+    return users.map((u) => new CommentDto(u));
+  }
+
   public async search(
     req: CommentSearchRequestPayload,
     user: UserDto
@@ -121,6 +154,7 @@ export class CommentService {
     ]);
     const comments = data.map((d) => new CommentDto(d));
     const commentIds = data.map((d) => d._id);
+
     const UIds = data.map((d) => d.createdBy);
     const [users, performers, reactions] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
@@ -136,7 +170,9 @@ export class CommentService {
         ? new PerformerDto(performer).toSearchResponse()
         : (userComment ? new UserDto(userComment).toResponse() : null);
       comment.isLiked = !!liked;
+      comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
     });
+
     return {
       data: comments,
       total

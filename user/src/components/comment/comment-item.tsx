@@ -56,7 +56,8 @@ function CommentItem({
               <span>{item?.creator?.name || item?.creator?.username || 'N/A'}</span>
               <span className="cmt-time">{moment(item.createdAt).fromNow()}</span>
             </span>
-            {user.isPerformer && (
+            {/* performer */}
+            {user && user?.isPerformer && item?.isAuth && (
               <Dropdown overlay={(
                 <Menu key={`menu_cmt_${item._id}`}>
                   <Menu.Item key={`delete_cmt_${item._id}`} onClick={() => onDelete(item)}>
@@ -72,7 +73,8 @@ function CommentItem({
                 </a>
               </Dropdown>
             )}
-            {!user.isPerformer && user._id === item.createdBy && (
+            {/* user */}
+            {user && !user.isPerformer && user._id === item.createdBy && (
               <Dropdown overlay={(
                 <Menu key={`menu_cmt_${item._id}`}>
                   <Menu.Item key={`delete_cmt_${item._id}`} onClick={() => onDelete(item)}>
