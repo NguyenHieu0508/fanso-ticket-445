@@ -135,7 +135,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
         </Head>
         <BreadcrumbComponent breadcrumbs={[{ title: 'Subscriptions' }]} />
         <Page>
-          <SearchFilter searchWithPerformer onSubmit={this.handleFilter.bind(this)} />
+          <SearchFilter searchWithPerformer onSubmit={this.handleFilter.bind(this)} keyword keywordPlaceholder="Filter by ID" />
           <div style={{ marginBottom: '20px' }} />
           <div className="table-responsive">
             <TableListSubscription
