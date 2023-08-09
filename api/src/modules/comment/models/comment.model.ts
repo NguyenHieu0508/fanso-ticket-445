@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class CommentModel extends Document {
   objectId: Types.ObjectId;
@@ -9,6 +8,8 @@ export class CommentModel extends Document {
   creator?: any;
 
   objectType?: string;
+
+  recipientId: Types.ObjectId;
 
   createdBy: Types.ObjectId;
 

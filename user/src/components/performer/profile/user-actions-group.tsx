@@ -13,7 +13,7 @@ import style from './user-actions-group.module.scss';
 
 const FollowButton = dynamic(() => import('../follow-button'), { ssr: false });
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'), { ssr: false });
-const BookmarkButon = dynamic(() => import('@components/action-buttons/bookmark-button'), { ssr: false });
+const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'), { ssr: false });
 const ShareButtons = dynamic(() => import('../share-profile'), { ssr: false });
 
 const mapStates = (state: any) => ({
@@ -57,7 +57,7 @@ function UserActionsGroup({
           <MessageIcon />
         </Button>
       </Tooltip>
-      <BookmarkButon objectId={performer?._id} objectType="performer" bookmarked={!!performer?.isBookMarked} />
+      <BookmarkButton objectId={performer?._id} objectType="performer" bookmarked={!!performer?.isBookMarked} />
       <ShareButtons performer={performer} />
     </div>
   );

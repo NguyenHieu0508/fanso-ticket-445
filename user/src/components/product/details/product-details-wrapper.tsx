@@ -9,7 +9,7 @@ import {
 } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 
-import BookmarkButon from '@components/action-buttons/bookmark-button';
+import BookmarkButton from '@components/action-buttons/bookmark-button';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import Price from '@components/common/price';
 
@@ -67,7 +67,7 @@ function ProductDetailsWrapper({
               <PerformerAvatar performer={product.performer} />
             </div>
             <div className="act-btns">
-              <BookmarkButon objectId={product._id} objectType="product" bookmarked={product.isBookMarked} />
+              <BookmarkButton objectId={product._id} objectType="product" bookmarked={product.isBookMarked} />
             </div>
           </div>
         </div>

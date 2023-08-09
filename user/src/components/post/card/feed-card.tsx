@@ -1,4 +1,4 @@
-import BookmarkButon from '@components/action-buttons/bookmark-button';
+import BookmarkButton from '@components/action-buttons/bookmark-button';
 import LikeButton from '@components/action-buttons/like-button';
 import ReportBtn from '@components/report/report-btn';
 import CommentButton from '@components/action-buttons/comment-button';
@@ -91,7 +91,7 @@ function FeedCard({
           </div>
           <div className={style['action-item']}>
             <ReportBtn target="feed" targetId={feed._id} performerId={feed.fromSourceId} performer={feed.performer} />
-            <BookmarkButon objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
+            <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
           </div>
         </div>
         {openComment && (

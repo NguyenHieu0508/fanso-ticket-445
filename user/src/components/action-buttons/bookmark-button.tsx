@@ -18,7 +18,7 @@ type Props = {
   classes?: string;
 };
 
-export function BookmarkButon({
+export function BookmarkButton({
   classes,
   objectType,
   objectId,
@@ -72,8 +72,8 @@ export function BookmarkButon({
   );
 }
 
-BookmarkButon.defaultProps = {
+BookmarkButton.defaultProps = {
   classes: ''
 };
 
-export default BookmarkButon;
+export default BookmarkButton;
