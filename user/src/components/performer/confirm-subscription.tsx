@@ -57,7 +57,8 @@ function ConfirmSubscriptionPerformerForm({
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType,
         performerId: performer._id,
-        paymentGateway
+        paymentGateway,
+        cardId
       });
       if (paymentGateway === 'ccbill' && subscriptionType !== 'free') {
         window.location.href = resp?.data?.paymentUrl;

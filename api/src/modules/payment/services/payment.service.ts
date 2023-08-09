@@ -522,13 +522,13 @@ export class PaymentService {
     const { type, data } = payload;
     if (type === 'payment_intent.created') return { ok: true };
     const transactionId = data?.object?.metadata?.transactionId;
-    const stripeInvoiceId = data?.object?.invoice || data?.object?.id;
-    if (!stripeInvoiceId && !transactionId) {
+    const invoiceId = data?.object?.invoice || data?.object?.id;
+    if (!invoiceId && !transactionId) {
       throw new HttpException('Missing invoiceId or transactionId', 404);
     }
     let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
     if (!transaction) {
-      transaction = stripeInvoiceId && await this.TransactionModel.findOne({ stripeInvoiceId });
+      transaction = invoiceId && await this.TransactionModel.findOne({ invoiceId });
     }
     if (!transaction) throw new HttpException('Transaction was not found', 404);
 

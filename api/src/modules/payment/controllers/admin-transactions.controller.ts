@@ -21,7 +21,7 @@ import { IPaymentResponse } from '../dtos';
 export class AdminPaymentTransactionController {
   constructor(private readonly paymentService: PaymentSearchService) {}
 
-  @Get('/search')
+  @Get('/admin/search')
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)

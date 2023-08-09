@@ -22,7 +22,7 @@ import { IPaymentResponse } from '../dtos';
 export class PaymentTransactionController {
   constructor(private readonly paymentService: PaymentSearchService) {}
 
-  @Get('/search')
+  @Get('/user/search')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
