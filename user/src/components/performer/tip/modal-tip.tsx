@@ -6,12 +6,11 @@ import { userService } from '@services/user.service';
 import { message, Modal } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
-import { connect, ConnectedProps } from 'react-redux';
+import { connect, ConnectedProps, useSelector } from 'react-redux';
 
+import { IUser } from '@interfaces/user';
 import style from './modal-tip.module.scss';
 import { TipPerformerForm } from './tip-form';
-import { useSelector } from 'react-redux';
-import { IUser } from '@interfaces/user';
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn
@@ -49,7 +48,7 @@ export function ModalTip({
         return;
       }
       if (price <= 0) {
-        message.error('Choose or Enter the tip Amount from the options above');
+        message.error('Choose or Enter the tip Amount from the options');
         return;
       }
       setLoading(true);
