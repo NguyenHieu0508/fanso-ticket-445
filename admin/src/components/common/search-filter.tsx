@@ -8,6 +8,7 @@ import { SelectGalleryDropdown } from '@components/gallery/common/select-gallery
 const { RangePicker } = DatePicker;
 interface IProps {
   keyword?: boolean;
+  keywordPlaceholder?: string;
   onSubmit?: Function;
   keyFilter?: string;
   statuses?: {
@@ -56,6 +57,7 @@ export class SearchFilter extends PureComponent<IProps> {
       dateRange,
       sourceType,
       keyword,
+      keywordPlaceholder,
       type,
       defaultType,
       defaultStatus
@@ -65,7 +67,7 @@ export class SearchFilter extends PureComponent<IProps> {
         {keyword ? (
           <Col lg={6} md={8}>
             <Input
-              placeholder="Enter keyword"
+              placeholder={keywordPlaceholder || 'Enter keyword'}
               onChange={(evt) => this.setState({ q: evt.target.value })}
               onPressEnter={() => onSubmit(this.state)}
             />

@@ -1,9 +1,12 @@
 import { IPerformer } from '@interfaces/performer';
 import { useState } from 'react';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import {
+  connect, ConnectedProps, useDispatch, useSelector
+} from 'react-redux';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import { setSubscription } from '@redux/subscription/actions';
 import ConfirmSubscription from '../confirm-subscription';
 import style from './subscribe-buttons.module.scss';
 
@@ -27,9 +30,12 @@ function SubscribeButtons({
 }: Props) {
   const [type, setType] = useState(null);
   const theme = useSelector((state: any) => state.ui.theme);
+  const { showModal } = useSelector((state: any) => state.subscription);
+  const dispatch = useDispatch();
 
   const handleSubscribe = (subscriptionType: string) => {
     setType(subscriptionType);
+    dispatch(setSubscription({ showModal: true }));
   };
 
   return (
@@ -97,7 +103,7 @@ function SubscribeButtons({
         </div>
       )}
 
-      {type && <ConfirmSubscription performer={performer} subscriptionType={type} showModal />}
+      {type && <ConfirmSubscription performer={performer} subscriptionType={type} showModal={showModal} />}
     </>
   );
 }

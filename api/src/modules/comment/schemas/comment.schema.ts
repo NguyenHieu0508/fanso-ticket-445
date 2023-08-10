@@ -4,7 +4,7 @@ export const CommentSchema = new mongoose.Schema({
   content: String,
   objectType: {
     type: String,
-    default: 'video',
+    default: 'video', // it can be feed, comment, photo, etc...
     index: true
   },
   objectId: {
@@ -18,6 +18,10 @@ export const CommentSchema = new mongoose.Schema({
   totalLike: {
     type: Number,
     default: 0
+  },
+  recipientId: {
+    type: mongoose.Schema.Types.ObjectId,
+    index: true
   },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,

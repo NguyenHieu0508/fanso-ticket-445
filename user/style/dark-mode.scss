@@ -404,6 +404,7 @@ body.dark {
   .ant-tabs {
     color: var.$darkModeColorText;
     .ant-tabs-tab {
+      color: var.$darkModeColorTextSecondary;
       .ant-tabs-tab-btn {
         .tab-name {
           color: var.$themeColor;

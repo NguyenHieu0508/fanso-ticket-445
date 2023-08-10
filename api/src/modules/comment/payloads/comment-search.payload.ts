@@ -1,8 +1,10 @@
+import { IsString } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
-import { Types } from 'mongoose';
 
 export class CommentSearchRequestPayload extends SearchRequest {
-  objectId?: string | Types.ObjectId;
+  @IsString()
+    objectId: string;
 
-  objectType?: string
+  @IsString()
+    objectType: string;
 }

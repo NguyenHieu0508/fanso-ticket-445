@@ -1,11 +1,10 @@
 /* eslint-disable no-await-in-loop */
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   PageableData,
   EntityNotFoundException
 } from 'src/kernel';
-import { Types } from 'mongoose';
 import { UserService, UserSearchService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserDto } from 'src/modules/user/dtos';
@@ -133,9 +132,7 @@ export class SubscriptionService {
       query.subscriptionType = req.subscriptionType;
     }
     if (req.q) {
-      const usersSearch = await this.userSearchService.searchByKeyword({ q: req.q } as UserSearchRequestPayload);
-      const Ids = usersSearch ? usersSearch.map((u) => u._id) : [];
-      query.userId = { $in: Ids };
+      query.subscriptionId = new RegExp(req.q, 'i');
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
