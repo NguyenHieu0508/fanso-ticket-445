@@ -48,7 +48,7 @@ export function FeedForm({
   const [expiredPollAt, setExpiredPollAt] = useState<any>(moment().endOf('day').add(7, 'days').toDate());
   // eslint-disable-next-line no-nested-ternary
   const [intendedFor, setIntendedFor] = useState(!feed?.isSale ? 'subscriber' : feed?.isSale && feed?.price ? 'sale' : 'follower');
-  const [text, setText] = useState('');
+  const [text, setText] = useState(feed?.text);
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
@@ -198,12 +198,13 @@ export function FeedForm({
       _thumbnailId = resp.data._id;
     }
 
+    formValues.isSale = intendedFor === 'sale';
     formValues.pollIds = pollIds;
     formValues.pollExpiredAt = expiredPollAt;
     formValues.fileIds = _fileIds;
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
-    formValues.type = type;
+    formValues.type = feed?.type || type;
 
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
