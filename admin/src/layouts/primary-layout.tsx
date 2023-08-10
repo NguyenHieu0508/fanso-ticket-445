@@ -420,11 +420,12 @@ function PrimaryLayout({
           onClose={() => onCollapseChange(!collapsed)}
           open={!collapsed}
           placement="left"
-          width={257}
+          width="fit-content"
           style={{
             padding: 0,
             height: '100vh'
           }}
+          className={style['mobile-drawer']}
         >
           <Sider {...siderProps} />
         </Drawer>

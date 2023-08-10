@@ -1,15 +1,8 @@
-@use '../../../../style/vars.module.scss' as var;
+@use "../../../../style/vars.module.scss" as var;
 
 .sider {
   box-shadow: fade(var.$colorPrimary, 10%) 0 0 28px 0;
   z-index: 10;
-  :global {
-    .ant-layout-sider-children {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-  }
 }
 
 .brand {
@@ -89,7 +82,6 @@
 }
 
 .switchTheme {
-  width: 100%;
   height: 48px;
   display: flex;
   justify-content: space-between;

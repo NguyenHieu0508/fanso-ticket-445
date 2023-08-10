@@ -1,3 +1,5 @@
+@use "../../style/vars.module.scss" as var;
+
 .paypal-payout {
   input {
     width: 100%;
@@ -6,5 +8,17 @@
     padding: 4px 15px;
     margin-bottom: 15px;
     outline: none;
+  }
+}
+
+.creator-note {
+  overflow-wrap: break-word;
+}
+
+.payout-stats {
+  @media (max-width: var.$screenMobile) {
+    :global .ant-space {
+      flex-direction: column;
+    }
   }
 }

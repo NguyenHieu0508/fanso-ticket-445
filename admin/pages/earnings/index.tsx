@@ -1,13 +1,14 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import {
-  message, Statistic, Row, Col
+  message, Statistic, Row, Col, Space
 } from 'antd';
 import Page from '@components/common/layout/page';
 import { earningService } from '@services/earning.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListEarning } from '@components/earning/table-list-earning';
 import { BreadcrumbComponent } from '@components/common';
+import style from './earnings.module.scss';
 
 interface IEarningStatResponse {
   totalSiteCommission: number;
@@ -115,17 +116,13 @@ function Earning() {
       </Head>
       <BreadcrumbComponent breadcrumbs={[{ title: 'Earnings Report' }]} />
       <Page>
-        <Row gutter={16} style={{ marginBottom: '10px' }}>
-          <Col span={8}>
+        <div className={style['earning-stats']}>
+          <Space size="large">
             <Statistic title="Total Earnings" prefix="$" value={statsState?.totalGrossPrice || 0} precision={2} />
-          </Col>
-          <Col span={8}>
             <Statistic title="Platform Earnings" prefix="$" value={statsState?.totalSiteCommission || 0} precision={2} />
-          </Col>
-          <Col span={8}>
             <Statistic title="Creators Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
-          </Col>
-        </Row>
+          </Space>
+        </div>
         <SearchFilter
           type={type}
           onSubmit={handleFilter}
