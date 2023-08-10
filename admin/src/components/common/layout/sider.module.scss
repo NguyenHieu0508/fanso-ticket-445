@@ -1,4 +1,4 @@
-@use '../../../../style/vars.module.scss' as var;
+@use "../../../../style/vars.module.scss" as var;
 
 .sider {
   box-shadow: fade(var.$colorPrimary, 10%) 0 0 28px 0;
@@ -89,7 +89,7 @@
 }
 
 .switchTheme {
-  width: 100%;
+  width: calc(100% - 16px);
   height: 48px;
   display: flex;
   justify-content: space-between;

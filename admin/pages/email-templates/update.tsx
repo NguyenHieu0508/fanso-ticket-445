@@ -112,7 +112,7 @@ function EmailTemplateUpdate({ id }: IProps) {
               </Select>
             </Form.Item>
 
-            <Form.Item wrapperCol={{ offset: 4 }}>
+            <Form.Item wrapperCol={{ pull: 0 }}>
               <Button
                 type="primary"
                 htmlType="submit"

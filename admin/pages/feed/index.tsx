@@ -26,7 +26,7 @@ class Feeds extends PureComponent<IProps> {
     pagination: {} as any,
     searching: false,
     list: [] as any,
-    limit: 10,
+    limit: 1,
     filter: {} as any,
     sortBy: 'createdAt',
     sort: 'desc'

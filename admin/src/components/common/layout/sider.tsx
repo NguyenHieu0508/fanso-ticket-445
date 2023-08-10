@@ -30,13 +30,13 @@ function Sider(props: ISiderProps) {
       collapsible
       collapsed={collapsed}
       // onBreakpoint={!isMobile && onCollapseChange}
-      className={style.slider}
+      className={style.sider}
     >
       <div className={style.brand}>
         <Link href="/">
-            <div className={style.logo}>
-              {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
-            </div>
+          <div className={style.logo}>
+            {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
+          </div>
         </Link>
       </div>
 

@@ -87,7 +87,7 @@ function PayoutDetailPage({
           />
           <Page>
             <h1>Payout Request Details</h1>
-            <div style={{ margin: '20px 0', textAlign: 'center', width: '100%' }}>
+            <div style={{ margin: '20px 0', textAlign: 'center', width: '100%' }} className={style['payout-stats']}>
               <Space size="large">
                 <Statistic
                   prefix="$"
@@ -129,8 +129,8 @@ function PayoutDetailPage({
               {' '}
               {formatDate(request.createdAt)}
             </p>
-            <p>
-              Note from the creator
+            <p className={style['creator-note']}>
+              Note from the creator:
               {' '}
               {request.requestNote}
             </p>
