@@ -74,7 +74,7 @@ function CommentItem({
               <span className="cmt-time">{moment(item.createdAt).fromNow()}</span>
             </span>
             {user && item?.isAuth && (
-              <Dropdown menu={{ items }} open overlayClassName={style['cmt-handle-options']}>
+              <Dropdown menu={{ items }} overlayClassName={style['cmt-handle-options']}>
                 <a aria-hidden className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
                   <MoreOutlined />
                 </a>
