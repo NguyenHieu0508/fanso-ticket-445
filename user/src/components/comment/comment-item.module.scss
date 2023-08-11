@@ -18,7 +18,7 @@
     flex-direction: column;
     padding: 0 10px;
     padding-right: 30px;
-    
+
 
     .cmt-user {
       font-size: 13px;
@@ -78,10 +78,12 @@
     :global .cmt-content {
       .cmt-reply {
         color: var.$darkModeColorTextSecondary;
+
         &.active {
           color: var.$colorPrimary;
         }
       }
+
       .cmt-text {
         color: var.$darkModeColorTextSecondary;
       }
@@ -118,4 +120,25 @@
 .reply-bl-list {
   padding-left: 45px;
   transition: all 0.3 ease-in-out;
+}
+
+.cmt-handle-options {
+  :global .ant-dropdown-menu {
+    .ant-dropdown-menu-item {
+      padding: 0;
+
+      .ant-dropdown-menu-title-content {
+        .ant-menu {
+          background-color: var.$colorWhite;
+          border: none;
+
+          .ant-menu-item {
+            .ant-menu-title-content {
+              color: var.$colorBlack;
+            }
+          }
+        }
+      }
+    }
+  }
 }

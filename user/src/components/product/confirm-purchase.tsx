@@ -1,5 +1,5 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { IAddress, IProduct } from '@interfaces/index';
+import { IAddress, ICountry, IProduct } from '@interfaces/index';
 import {
   Button, Form, Input, InputNumber, message, Select
 } from 'antd';
@@ -14,6 +14,7 @@ interface IProps {
   submitting: boolean;
   product: IProduct;
   onFinish: Function;
+  countries: ICountry[];
 }
 
 const layout = {
@@ -22,7 +23,7 @@ const layout = {
 };
 
 export function PurchaseProductForm({
-  submitting, product, onFinish
+  submitting, product, onFinish, countries
 }: IProps) {
   const image = product?.image || '/no-image.jpg';
   const [quantity, setQuantity] = useState(1);

@@ -94,6 +94,7 @@ async function updateSettingsStore(store, settings) {
     updateSettings(
       pick(settings, [
         SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
+        SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.GOOGLE_ANALYTICS_CODE,
