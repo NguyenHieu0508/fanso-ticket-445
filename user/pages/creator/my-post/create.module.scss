@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .story-switch-type {
   display: flex;
@@ -52,6 +52,14 @@
 
     @media screen and (max-width: var.$screenMobile) {
       padding: 50px 5px;
+    }
+  }
+
+  &.darkmode {
+    .type-item {
+      p {
+        color: var.$colorWhite;
+      }
     }
   }
 }

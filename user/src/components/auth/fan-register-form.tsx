@@ -1,4 +1,3 @@
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
@@ -6,7 +5,6 @@ import {
   Form, Input, message,
   Row, Skeleton
 } from 'antd';
-import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -44,11 +42,7 @@ function FanRegisterForm() {
   if (loading) return <Skeleton.Node />;
 
   return (
-    <div className={classNames(
-      style['login-box'],
-      { [style.darkmode]: checkDarkmode(theme) }
-    )}
-    >
+    <div className={style['login-box']}>
       <p className="text-center">
         <small>
           Do not create an account on this page if you are a creator. Creators must create an account on

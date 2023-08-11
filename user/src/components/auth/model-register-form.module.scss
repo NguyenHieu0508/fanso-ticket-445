@@ -73,15 +73,6 @@
   :global .ant-select {
     border-radius: 20px;
   }
-
-  &.darkmode {
-    p {
-      color: var.$darkModeColorTextSecondary;
-    }
-    a {
-      color: var.$themeColor;
-    }
-  }
 }
 
 .model-photo-verification {

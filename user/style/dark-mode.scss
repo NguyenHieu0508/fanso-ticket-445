@@ -5,6 +5,10 @@ body.dark {
   color: var.$darkModeColorTextSecondary;
 
   a {
+    color: var.$themeColor;
+  }
+
+  p {
     color: var.$darkModeColorTextSecondary;
   }
 
@@ -28,6 +32,9 @@ body.dark {
     background-color: var.$darkModeColorInput;
     border-color: var.$darkModeColorBorder;
     color: var.$darkModeColorText;
+    a {
+      color: var.$darkModeColorText;
+    }
     &.primary,
     &.ant-btn-primary {
       background-color: var.$colorPrimary;
@@ -133,6 +140,9 @@ body.dark {
   }
 
   .ant-form-item {
+    .ant-form-item-extra {
+      color: var.$darkModeColorTextSecondary;
+    }
     .ant-form-item-control-input-content,
     label {
       color: var.$darkModeColorTextSecondary;

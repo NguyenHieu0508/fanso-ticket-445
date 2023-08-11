@@ -23,6 +23,7 @@ import {
 } from 'src/services';
 import { SocketContext } from 'src/socket';
 
+import classNames from 'classnames';
 import GoLiveLink from './go-live-link';
 import style from './user-menu-drawer.module.scss';
 
@@ -104,7 +105,10 @@ function UserMenuDrawer({
         onClose={() => setOpenProfile(false)}
         open={openProfile}
         key="profile-drawer"
-        className={style['profile-drawer']}
+        className={classNames(
+          style['profile-drawer'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
         width={280}
         title={(
           <>
