@@ -60,7 +60,7 @@ function UserCreate({ countries }: IProps) {
       </Head>
       <Page>
         <AccountForm
-          onFinish={submit}
+          onFinish={submit.bind(this)}
           updating={creating}
           options={{
             beforeUpload: onBeforeUpload.bind(this)

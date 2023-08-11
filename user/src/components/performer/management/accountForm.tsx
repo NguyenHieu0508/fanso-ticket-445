@@ -390,6 +390,11 @@ export function PerformerAccountForm({
             ]}
           >
             <Input.Password placeholder="New password" />
+            <p
+              style={{ fontSize: '10px', fontWeight: 'lighter' }}
+            >
+              Keep it blank for current password
+            </p>
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
