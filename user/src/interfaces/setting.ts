@@ -16,4 +16,6 @@ export interface ISettings {
   paymentGateway: string;
   minimumSubscriptionPrice: number;
   maximumSubscriptionPrice: number;
+  freeSubscriptionEnabled: boolean;
+  freeSubscriptionDuration: number;
 }

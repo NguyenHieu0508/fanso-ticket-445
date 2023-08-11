@@ -11,18 +11,20 @@ const settings = [
     value: 2.95,
     name: 'Minimum subscription price',
     public: true,
-    group: 'pricing',
+    group: 'subscription',
     editable: true,
-    type: 'number'
+    type: 'number',
+    autoload: true
   },
   {
     key: SETTING_KEYS.MAXIMUM_SUBSCRIPTION_PRICE,
     value: 300,
     name: 'Maximum subscription price',
     public: true,
-    group: 'pricing',
+    group: 'subscription',
     editable: true,
-    type: 'number'
+    type: 'number',
+    autoload: true
   }
 ];
 

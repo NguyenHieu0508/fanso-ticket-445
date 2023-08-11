@@ -1,11 +1,13 @@
 import { Injectable, Inject, HttpException } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { EntityNotFoundException, QueueEventService, QueueEvent } from 'src/kernel';
+import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
+import { PerformerModel } from 'src/modules/performer/models';
 import { SettingModel } from '../models';
 import { SETTING_MODEL_PROVIDER } from '../providers';
 import { SettingCreatePayload, SettingUpdatePayload } from '../payloads';
 import { SettingDto } from '../dtos';
-import { SETTING_CHANNEL } from '../constants';
+import { SETTING_CHANNEL, SETTING_KEYS } from '../constants';
 import { MenuService } from './menu.service';
 
 @Injectable()
@@ -18,6 +20,8 @@ export class SettingService {
   constructor(
     @Inject(SETTING_MODEL_PROVIDER)
     private readonly settingModel: Model<SettingModel>,
+    @Inject(PERFORMER_MODEL_PROVIDER)
+    private readonly performerModel: Model<PerformerModel>,
     private readonly queueEventService: QueueEventService,
     private readonly menuService: MenuService
   ) {
@@ -100,6 +104,12 @@ export class SettingService {
     data.description && setting.set('description', data.description);
     data.name && setting.set('name', data.name);
     setting.set('value', data.value);
+    if (key === SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED && data.value === false) {
+      await this.performerModel.updateMany({}, { $set: { isFreeSubscription: false } });
+    }
+    if (key === SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) {
+      await this.performerModel.updateMany({}, { $set: { durationFreeSubscriptionDays: data.value } });
+    }
     await setting.save();
     const dto = new SettingDto(setting);
     dto.oldValue = oldValue;

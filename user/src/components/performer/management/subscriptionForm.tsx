@@ -2,7 +2,7 @@ import { updatePerformer } from '@redux/user/actions';
 import {
   Button, Col, Form, InputNumber, Row, Switch
 } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 
@@ -32,9 +32,10 @@ export function PerformerSubscriptionForm({
   const {
     paymentGateway,
     minimumSubscriptionPrice,
-    maximumSubscriptionPrice
+    maximumSubscriptionPrice,
+    freeSubscriptionEnabled,
+    freeSubscriptionDuration
   } = useSelector((state: any) => state.settings) as ISettings;
-
   const submit = (data: any) => {
     dispatch(updatePerformer({
       ...user,
@@ -56,17 +57,20 @@ export function PerformerSubscriptionForm({
       <Row>
         <Col xl={12} md={12} xs={24}>
           <Form.Item name="isFreeSubscription" valuePropName="checked">
-            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => setIsFreeSubscription(val)} />
+            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => setIsFreeSubscription(val)} disabled={!freeSubscriptionEnabled} />
           </Form.Item>
           {isFreeSubscription && (
-          <Form.Item
-            name="durationFreeSubscriptionDays"
-            label="Duration (days)"
-            help="Try free subscription for xx days"
-            rules={[{ required: true }]}
-          >
-            <InputNumber min={1} />
-          </Form.Item>
+          <p>
+            User can try
+            <b>
+              {' '}
+              {freeSubscriptionDuration}
+              {' '}
+              days
+              {' '}
+            </b>
+            of free subscription before subscribe to a subscription.
+          </p>
           )}
           <Form.Item
             name="monthlyPrice"
