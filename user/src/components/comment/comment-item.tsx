@@ -2,7 +2,7 @@ import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
 import LikeButton from '@components/action-buttons/like-button';
 import { checkDarkmode } from '@lib/string';
-import { Dropdown, Menu } from 'antd';
+import { Dropdown, Menu, MenuProps } from 'antd';
 import classNames from 'classnames';
 import moment from 'moment';
 import { useRef, useState } from 'react';
@@ -14,7 +14,9 @@ import ListComments from './list-comments';
 
 interface IProps {
   item: IComment;
+  // eslint-disable-next-line react/require-default-props
   onDelete?: Function;
+  // eslint-disable-next-line react/require-default-props
   canReply?: boolean;
 }
 
@@ -40,6 +42,21 @@ function CommentItem({
     setTotalReply(totalReply + 1);
   };
 
+  const items: MenuProps['items'] = [
+    {
+      key: item._id,
+      label: (
+        <Menu key={`menu_cmt_${item._id}`}>
+          <Menu.Item key={`delete_cmt_${item._id}`} onClick={() => onDelete(item)}>
+            <a>
+              Delete
+            </a>
+          </Menu.Item>
+        </Menu>
+      )
+    }
+  ];
+
   return (
     <div>
       <div
@@ -56,35 +73,8 @@ function CommentItem({
               <span>{item?.creator?.name || item?.creator?.username || 'N/A'}</span>
               <span className="cmt-time">{moment(item.createdAt).fromNow()}</span>
             </span>
-            {/* performer */}
-            {user && user?.isPerformer && item?.isAuth && (
-              <Dropdown overlay={(
-                <Menu key={`menu_cmt_${item._id}`}>
-                  <Menu.Item key={`delete_cmt_${item._id}`} onClick={() => onDelete(item)}>
-                    <a>
-                      Delete
-                    </a>
-                  </Menu.Item>
-                </Menu>
-              )}
-              >
-                <a aria-hidden className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
-                  <MoreOutlined />
-                </a>
-              </Dropdown>
-            )}
-            {/* user */}
-            {user && !user.isPerformer && user._id === item.createdBy && (
-              <Dropdown overlay={(
-                <Menu key={`menu_cmt_${item._id}`}>
-                  <Menu.Item key={`delete_cmt_${item._id}`} onClick={() => onDelete(item)}>
-                    <a>
-                      Delete
-                    </a>
-                  </Menu.Item>
-                </Menu>
-              )}
-              >
+            {user && item?.isAuth && (
+              <Dropdown menu={{ items }} open overlayClassName={style['cmt-handle-options']}>
                 <a aria-hidden className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
                   <MoreOutlined />
                 </a>
