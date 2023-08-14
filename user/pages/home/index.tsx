@@ -38,7 +38,7 @@ function isInViewport(el) {
   const rect = el?.getBoundingClientRect();
   const bodyHeight = window.innerHeight || document.documentElement.clientHeight;
   return (
-    rect.bottom <= bodyHeight + 250
+    rect?.bottom <= bodyHeight + 250
   );
 }
 
