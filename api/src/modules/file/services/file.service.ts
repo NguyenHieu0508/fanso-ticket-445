@@ -145,7 +145,7 @@ export class FileService {
     }
     // other file not image
     if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path) : readFileSync(multerData.path);
+      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
       const upload = await this.s3StorageService.upload(
         formatFileName(multerData),
         fileUploadOptions.acl,
@@ -696,7 +696,7 @@ export class FileService {
         thumbnailAbsolutePath = join(photoDir, thumbName);
         writeFileSync(join(photoDir, thumbName), thumbBuffer);
       }
-      const buffer = await this.imageService.replaceWithoutExif(photoPath);
+      const buffer = await this.imageService.replaceWithoutExif(photoPath, fileData.mimeType);
       // upload file to s3
       if (fileData.server === Storage.S3 && checkS3Settings) {
         const upload = await this.s3StorageService.upload(

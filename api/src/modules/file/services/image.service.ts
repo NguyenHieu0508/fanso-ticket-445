@@ -27,8 +27,8 @@ export class ImageService {
     return sharp(filePath).metadata();
   }
 
-  public async replaceWithoutExif(filePath: string) {
-    return sharp(filePath)
+  public async replaceWithoutExif(filePath: string, mimeType: string) {
+    return sharp(filePath, { animated: mimeType === 'image/gif' })
       .rotate()
       .toBuffer();
   }
