@@ -1,5 +1,9 @@
 @use "../../style/vars.module.scss" as var;
 
+.primary-layout {
+  display: block;
+}
+
 .backTop {
   right: 50px;
 

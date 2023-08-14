@@ -412,7 +412,7 @@ function PrimaryLayout({
   };
 
   return (
-    <Layout>
+    <Layout className={style['primary-layout']}>
       {isMobile ? (
         <Drawer
           maskClosable

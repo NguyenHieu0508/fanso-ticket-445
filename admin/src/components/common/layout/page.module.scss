@@ -1,16 +1,16 @@
-@use '../../../../style/vars.module.scss' as var;
+@use "../../../../style/vars.module.scss" as var;
 
 .contentInner {
   background: #fff;
   padding: 24px;
   box-shadow: var.$shadow1;
-  min-height: 'calc(100vh - 230px)';
+  min-height: calc(100vh - 230px);
   position: relative;
 }
 
 @media (max-width: 767px) {
   .contentInner {
     padding: 12px;
-    min-height: 'calc(100vh - 160px)';
+    min-height: calc(100vh - 160px);
   }
 }
