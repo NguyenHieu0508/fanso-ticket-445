@@ -4,6 +4,7 @@ import Image from 'next/image';
 import {
   LeftOutlined, RightOutlined
 } from '@ant-design/icons';
+import style from './banner.module.scss';
 
 interface IProps {
   banners: IBanner[];
@@ -21,6 +22,7 @@ export function Banners({ banners }: IProps) {
       dots={false}
       prevArrow={<LeftOutlined />}
       nextArrow={<RightOutlined />}
+      className={style['banner-carousel']}
     >
       {banners.map((item) => (
         // eslint-disable-next-line jsx-a11y/control-has-associated-label
