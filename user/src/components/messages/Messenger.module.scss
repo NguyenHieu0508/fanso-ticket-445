@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 .messenger {
   display: flex;
   width: 100%;
@@ -21,7 +21,6 @@
     border: 1px solid var.$colorLightBlue;
     border-left: none;
   }
-
 
   .footer {
     background: var.$colorWhite;
@@ -50,7 +49,6 @@
   }
   &.darkmode {
     .sidebar {
-      width: 30%;
       border-color: var.$darkModeColorBorder;
     }
     .chat-content {
@@ -58,4 +56,3 @@
     }
   }
 }
-
