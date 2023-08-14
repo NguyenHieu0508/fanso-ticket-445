@@ -77,7 +77,6 @@ export function FormUploadBanner({ banner = null }: IProps) {
   };
 
   const handleChange = (info) => {
-    console.log(info);
     beforeUpload(info.file.originFileObj);
   };
 
