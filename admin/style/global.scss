@@ -14,7 +14,16 @@ body {
   height: 4px;
 }
 
-.table-responsive,
+.table-responsive {
+  @media (max-width: 1000px) {
+    width:100%;
+    max-width: 1400px;
+    height: 200px;
+    overflow: auto;
+    overflow-x: hidden;
+  }
+}
+
 .ant-table {
   overflow: auto;
 }
