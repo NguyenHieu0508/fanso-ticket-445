@@ -169,6 +169,14 @@ select:-webkit-autofill:focus {
   padding: 0 10px;
 }
 
+.ant-picker-dropdown {
+  @media (max-width: var.$screenMobile) {
+    .ant-picker-panels {
+      flex-direction: column;
+    }
+  }
+}
+
 .infinite-scroll-component {
   overflow: unset !important;
 }
