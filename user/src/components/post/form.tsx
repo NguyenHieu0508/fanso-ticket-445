@@ -165,7 +165,7 @@ export function FeedForm({
     if (fileList.length > 0) {
       await fileList.reduce(async (lp, fileItem) => {
         await lp;
-        if (!['uploading', 'done'].includes(fileItem.status) || !fileItem._id) {
+        if (!['uploading', 'done'].includes(fileItem.status) && !fileItem._id) {
           try {
             const result = fileItem;
             result.status = 'uploading';
