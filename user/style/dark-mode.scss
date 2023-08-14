@@ -57,6 +57,16 @@ body.dark {
     }
   }
 
+  .ant-card {
+    background-color: var.$darkModeColorBg;
+    .ant-card-meta-title {
+      color: var.$darkModeColorText;
+    }
+    .ant-card-meta-description {
+      color: var.$darkModeColorTextSecondary;
+    }
+  }
+
   .ant-checkbox-wrapper {
     color: var.$darkModeColorTextSecondary;
     .ant-checkbox-inner {
