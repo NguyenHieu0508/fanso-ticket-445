@@ -22,8 +22,7 @@ const validateMessages = {
   required: 'This field is required!'
 };
 
-export function FormUploadBanner({ banner }: IProps) {
-
+export function FormUploadBanner({ banner = null }: IProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadPercentage, setUploadPercentage] = useState(0);
 
@@ -66,10 +65,6 @@ export function FormUploadBanner({ banner }: IProps) {
     imgWindow.document.write(image.outerHTML);
   };
 
-  const handleChange = (info) => {
-    beforeUpload(info.file.originFileObj);
-  };
-
   const beforeUpload = (file) => {
     const { publicRuntimeConfig: config } = getConfig();
     const isMaxSize = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
@@ -79,6 +74,11 @@ export function FormUploadBanner({ banner }: IProps) {
     }
     _banner.current = file;
     return true;
+  };
+
+  const handleChange = (info) => {
+    console.log(info);
+    beforeUpload(info.file.originFileObj);
   };
 
   return (
@@ -144,7 +144,7 @@ export function FormUploadBanner({ banner }: IProps) {
         </Select>
       </Form.Item>
       <Form.Item label="Banner" help="Ratio dimension 4:1 (eg: 1600px:400px)">
-        {!!banner ? <img src={banner?.photo?.url || './banner-image.jpg'} alt="banner" style={{ width: '100%' }} /> : (
+        {banner ? <img src={banner?.photo?.url || './banner-image.jpg'} alt="banner" style={{ width: '100%' }} /> : (
           <ImgCrop aspect={1600 / 400} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
             <Upload
               customRequest={() => false}
@@ -163,13 +163,9 @@ export function FormUploadBanner({ banner }: IProps) {
       {uploadPercentage ? <Progress percent={Math.round(uploadPercentage)} /> : null}
       <Form.Item className="text-center">
         <Button type="primary" htmlType="submit" loading={uploading} disabled={uploading}>
-          {!!banner ? 'Update' : 'Upload'}
+          {banner ? 'Update' : 'Upload'}
         </Button>
       </Form.Item>
     </Form>
   );
-}
-
-FormUploadBanner.defaultProps = {
-  banner: null
 }

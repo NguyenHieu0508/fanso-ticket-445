@@ -1,5 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
-
+@use "../../../style/variables.module.scss" as var;
 
 .suggestion-bl {
   position: -webkit-sticky;
@@ -36,7 +35,7 @@
         position: relative;
 
         &::after {
-          content: '';
+          content: "";
           border-bottom: 2px solid;
           width: 20px;
           height: 0;
@@ -59,10 +58,14 @@
       top: -23px;
       right: 40px;
       left: unset;
-      padding: 12px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background-color: var.$colorPrimary;
       opacity: 0.8;
+      font-size: 10px;
+      line-height: 26px;
+      color: white;
 
       &::before {
         background-size: 10px;
@@ -81,10 +84,14 @@
       top: -23px;
       right: 0px;
       left: unset;
-      padding: 12px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background-color: var.$colorPrimary;
       opacity: 0.8;
+      font-size: 10px;
+      line-height: 26px;
+      color: white;
 
       &::before {
         background-size: 10px;
@@ -127,7 +134,6 @@
     }
 
     :global .ant-carousel {
-
       .slick-prev {
         right: 32px;
       }

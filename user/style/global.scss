@@ -555,59 +555,59 @@ select:-webkit-autofill:focus {
   margin-right: 5px;
 }
 
-.ant-carousel {
-  .slick-prev {
-    top: calc(50% - 15px);
-    left: 0;
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 15px;
-    z-index: 1;
+// .ant-carousel {
+//   .slick-prev {
+//     top: calc(50% - 15px);
+//     left: 0;
+//     background-color: rgba(0, 0, 0, 0.2);
+//     padding: 15px;
+//     z-index: 1;
 
-    &:hover,
-    &:focus {
-      background-color: rgba(0, 0, 0, 0.5);
-    }
+//     &:hover,
+//     &:focus {
+//       background-color: rgba(0, 0, 0, 0.5);
+//     }
 
-    &::before {
-      background-image: url(/left-arrow.png);
-      background-size: 13px;
-      display: inline-block;
-      width: 15px;
-      height: 15px;
-      content: "";
-      background-repeat: no-repeat;
-      position: absolute;
-      left: 8px;
-      top: 8px;
-    }
-  }
+//     &::before {
+//       background-image: url(/left-arrow.png);
+//       background-size: 13px;
+//       display: inline-block;
+//       width: 15px;
+//       height: 15px;
+//       content: "";
+//       background-repeat: no-repeat;
+//       position: absolute;
+//       left: 8px;
+//       top: 8px;
+//     }
+//   }
 
-  .slick-next {
-    top: calc(50% - 15px);
-    right: 0;
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 15px;
-    z-index: 1;
+//   .slick-next {
+//     top: calc(50% - 15px);
+//     right: 0;
+//     background-color: rgba(0, 0, 0, 0.2);
+//     padding: 15px;
+//     z-index: 1;
 
-    &:hover,
-    &:focus {
-      background-color: rgba(0, 0, 0, 0.5);
-    }
+//     &:hover,
+//     &:focus {
+//       background-color: rgba(0, 0, 0, 0.5);
+//     }
 
-    &::before {
-      background-image: url(/right-arrow.png);
-      background-size: 13px;
-      display: inline-block;
-      width: 15px;
-      height: 15px;
-      content: "";
-      background-repeat: no-repeat;
-      position: absolute;
-      left: 8px;
-      top: 8px;
-    }
-  }
-}
+//     &::before {
+//       background-image: url(/right-arrow.png);
+//       background-size: 13px;
+//       display: inline-block;
+//       width: 15px;
+//       height: 15px;
+//       content: "";
+//       background-repeat: no-repeat;
+//       position: absolute;
+//       left: 8px;
+//       top: 8px;
+//     }
+//   }
+// }
 
 .cover-upload {
   float: right;
