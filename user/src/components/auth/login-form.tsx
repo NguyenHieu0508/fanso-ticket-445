@@ -1,9 +1,7 @@
-import { checkDarkmode } from '@lib/string';
 import { login } from '@redux/auth/actions';
 import {
   Button, Divider, Form, Input
 } from 'antd';
-import classNames from 'classnames';
 import Link from 'next/link';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 
@@ -32,11 +30,7 @@ function LoginForm({
 }: PropsFromRedux) {
   const theme = useSelector((state: any) => state.ui.theme);
   return (
-    <div className={classNames(
-      style['login-form'],
-      { [style.darkmode]: checkDarkmode(theme) }
-    )}
-    >
+    <div className={style['login-form']}>
       <Form
         name="normal_login"
         className={style['login-form']}

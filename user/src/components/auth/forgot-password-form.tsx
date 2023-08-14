@@ -1,11 +1,9 @@
 import { ImageWithFallback } from '@components/common';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { authService } from '@services/index';
 import {
   Button, Col, Form, Input, message, Row, Skeleton
 } from 'antd';
-import classNames from 'classnames';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -41,11 +39,7 @@ function ForgotPasswordForm() {
   if (loading) return <Skeleton.Node />;
 
   return (
-    <div className={classNames(
-      style['login-box'],
-      { [style.darkmode]: checkDarkmode(theme) }
-    )}
-    >
+    <div className={style['login-box']}>
       <Row>
         <Col
           xs={24}

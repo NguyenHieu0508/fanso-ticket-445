@@ -10,9 +10,11 @@ import {
 } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
+import { connect, useSelector } from 'react-redux';
 
 import SeoMetaHead from '@components/common/seo-meta-head';
+import { checkDarkmode } from '@lib/index';
+import classNames from 'classnames';
 import style from './create.module.scss';
 
 interface IProps {
@@ -22,6 +24,7 @@ interface IProps {
 function CreatePost(props: IProps) {
   const [chosenType, setChosenType] = useState(false);
   const [type, setType] = useState('');
+  const theme = useSelector((state: any) => state.ui.theme);
 
   useEffect(() => {
     const { user } = props;
@@ -38,7 +41,11 @@ function CreatePost(props: IProps) {
         <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => Router.push('/creator/my-post')} />
         <div>
           {!chosenType ? (
-            <div className={style['story-switch-type']}>
+            <div className={classNames(
+              style['story-switch-type'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
+            >
               <div aria-hidden className={`${style['type-item']} ${style.left}`} onClick={() => { setType('photo'); setChosenType(true); }}>
                 <span><PictureOutlined /></span>
                 <p>Create a Photo post</p>

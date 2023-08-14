@@ -14,7 +14,6 @@ interface IProps {
   submitting: boolean;
   product: IProduct;
   onFinish: Function;
-  countries: ICountry[];
 }
 
 const layout = {
@@ -23,7 +22,7 @@ const layout = {
 };
 
 export function PurchaseProductForm({
-  submitting, product, onFinish, countries
+  submitting, product, onFinish
 }: IProps) {
   const image = product?.image || '/no-image.jpg';
   const [quantity, setQuantity] = useState(1);

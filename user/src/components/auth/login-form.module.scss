@@ -1,4 +1,4 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .login-form {
   max-width: 400px;
@@ -36,12 +36,6 @@
         border: none !important;
         box-shadow: none !important;
       }
-    }
-  }
-
-  &.darkmode {
-    p {
-      color: var.$darkModeColorTextSecondary;
     }
   }
 }

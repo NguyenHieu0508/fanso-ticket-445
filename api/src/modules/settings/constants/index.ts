@@ -62,6 +62,8 @@ export const SETTING_KEYS = {
   CCBILL_SINGLE_SUB_ACCOUNT_NUMBER: 'ccbillSingleSubAccountNumber',
   CCBILL_RECURRING_SUB_ACCOUNT_NUMBER: 'ccbillRecurringSubAccountNumber',
   PAYMENT_GATEWAY: 'paymentGateway',
+  FREE_SUBSCRIPTION_ENABLED: 'freeSubscriptionEnabled',
+  FREE_SUBSCRIPTION_DURATION: 'freeSubscriptionDuration',
   MINIMUM_SUBSCRIPTION_PRICE: 'minimumSubscriptionPrice',
   MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice'
 };

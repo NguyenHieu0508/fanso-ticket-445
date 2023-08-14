@@ -1,12 +1,10 @@
 import { ImageUploadModel } from '@components/file';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
   Button, Col, DatePicker, Divider, Form, Input, message,
   Row, Select
 } from 'antd';
-import classNames from 'classnames';
 import moment from 'moment';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -102,11 +100,7 @@ function ModelRegisterForm({
 
   return (
     <div className="main-container">
-      <div className={classNames(
-        style['register-box'],
-        { [style.darkmode]: checkDarkmode(theme) }
-      )}
-      >
+      <div className={style['register-box']}>
         <h1 className={style.title}>Creator Sign Up</h1>
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>

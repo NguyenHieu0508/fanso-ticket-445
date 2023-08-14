@@ -1,11 +1,10 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../style/variables.module.scss" as var;
 
 .menu-profile {
   cursor: pointer;
 }
 
 .profile-drawer {
-
   :global .ant-drawer-body {
     padding: 10px 15px 60px;
 
@@ -59,9 +58,8 @@
         margin: 0 5px;
         font-size: 18px;
 
-
         svg {
-          height: unset
+          height: unset;
         }
       }
     }
@@ -89,6 +87,15 @@
     position: absolute;
     bottom: 15px;
     right: 15px;
+  }
+
+  &.darkmode {
+    :global {
+      .ant-drawer-body a,
+      .ant-drawer-title a {
+        color: var.$darkModeColorTextSecondary;
+      }
+    }
   }
 }
 

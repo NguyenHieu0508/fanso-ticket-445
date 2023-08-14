@@ -9,6 +9,8 @@ export const SETTING_KEYS = {
   AGORA_APPID: 'agoraAppId',
   AGORA_ENABLE: 'agoraEnable',
   PAYMENT_GATEWAY: 'paymentGateway',
+  FREE_SUBSCRIPTION_ENABLED: 'freeSubscriptionEnabled',
+  FREE_SUBSCRIPTION_DURATION: 'freeSubscriptionDuration',
   MINIMUM_SUBSCRIPTION_PRICE: 'minimumSubscriptionPrice',
   MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice'
 };
