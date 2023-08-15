@@ -1,7 +1,9 @@
-import { VideoPlayer } from '@components/common';
 import { IPerformer } from '@interfaces/performer';
 import { Button, Modal } from 'antd';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
+
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
 
 type Props = {
   performer: IPerformer
@@ -54,7 +56,7 @@ function ModalWelcomeVideo({
         </Button>
       ]}
     >
-      <VideoPlayer {...{
+      <VideoPlayer options={{
         key: `${performer._id}`,
         controls: true,
         playsinline: true,

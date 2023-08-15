@@ -1,7 +1,9 @@
-import { VideoPlayer } from '@components/common';
 import { IFile } from '@interfaces/file';
 import { Button, Modal } from 'antd';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
+
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
 
 type P = {
   teaser: IFile
@@ -30,7 +32,7 @@ function ViewTeaserBtn({
       >
         <VideoPlayer
           key={teaser?._id}
-          {...{
+          options={{
             autoplay: true,
             controls: true,
             playsinline: true,

@@ -2,11 +2,21 @@ import { useEffect, useRef } from 'react';
 import 'video.js/dist/video-js.css';
 import videojs from 'video.js';
 import style from './video-player.module.scss';
+// import { useInView } from 'react-intersection-observer';
+// import { isMobile } from 'react-device-detect';
 
-export function VideoPlayer(props: any) {
+type P = {
+  options: any;
+  onReady?: Function;
+}
+
+export function VideoPlayer({ options, onReady }: P) {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
-  const { options, onReady } = props;
+
+  // const { ref, inView } = useInView({
+  //   threshold: isMobile ? 0.95 : 0.85
+  // });
 
   useEffect(() => {
     // Make sure Video.js player is only initialized once
@@ -50,13 +60,25 @@ export function VideoPlayer(props: any) {
     };
   }, [playerRef]);
 
+  // to autoplay on view
+  // useEffect(() => {
+  //   const player = playerRef.current;
+  //   if (player && options.autoplay) {
+  //     inView && player.play();
+  //     !inView && player.pause();
+  //   }
+  // }, [inView]);
+
+
   return (
     <div className={style['videojs-player']}>
-      <div data-vjs-player>
-        <div ref={videoRef} />
-      </div>
+        <div  data-vjs-player ref={videoRef} />
     </div>
   );
 }
+
+VideoPlayer.defaultProps = {
+  onReady: () => {}
+};
 
 export default VideoPlayer;

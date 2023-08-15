@@ -1,6 +1,4 @@
 import { SendOutlined, SmileOutlined } from '@ant-design/icons';
-import { Emotions } from '@components/common';
-import ImageMessageUpload from '@components/messages/uploadPhoto';
 import { checkDarkmode } from '@lib/string';
 import { sendMessage, sentFileSuccess } from '@redux/message/actions';
 import { authService, messageService } from '@services/index';
@@ -12,9 +10,12 @@ import {
   useEffect, useRef, useState
 } from 'react';
 import { connect, useDispatch } from 'react-redux';
-import { IConversation, IUIConfig, IUser } from 'src/interfaces';
-
+import { IConversation, IUser } from 'src/interfaces';
 import style from './Compose.module.scss';
+import dynamic from 'next/dynamic';
+
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
+const ImageMessageUpload = dynamic(() => (import('@components/messages/uploadPhoto')), { ssr: false })
 
 interface IProps {
   theme: string;

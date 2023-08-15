@@ -1,6 +1,4 @@
 import { IVideo } from '@interfaces/video';
-
-import { VideoPlayer } from '@components/common';
 import { Button, Spin, message } from 'antd';
 import { formatDate } from '@lib/date';
 import dynamic from 'next/dynamic';
@@ -9,8 +7,10 @@ import { useSelector } from 'react-redux';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { showError } from '@lib/utils';
 import style from './video-player.module.scss';
+import { ImageWithFallback } from '@components/common';
 
-const VideoSubscribeButtons = dynamic(() => import('../../video/details/subscribe-button'));
+const VideoSubscribeButtons = dynamic(() => import('@components/video/details/subscribe-button'), { ssr: false });
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 type Props = {
   video: IVideo
@@ -86,7 +86,11 @@ function VideoDetailPlayer({
     if (!video.teaser) {
       return (
         <div className="video-thumbs">
-          <img alt="thumbnail" src={thumbUrl} />
+          <ImageWithFallback options={{
+            width: 500,
+            height: 500,
+            style: { borderRadius: 20, width: '100%' }
+          }} alt="thumbnail" src={thumbUrl} />
         </div>
       );
     }
@@ -103,7 +107,7 @@ function VideoDetailPlayer({
       );
     }
 
-    return <VideoPlayer {...teaserOptions} />;
+    return <VideoPlayer options={teaserOptions} />;
   };
 
   if (viewable) {
@@ -115,7 +119,7 @@ function VideoDetailPlayer({
           Video file is currently on processing
         </div>
       </div>
-    ) : <VideoPlayer {...videoJsOptions} />;
+    ) : <VideoPlayer options={videoJsOptions} />;
   }
 
   return (

@@ -2,7 +2,6 @@ import {
   GoogleOutlined,
   TwitterOutlined, UploadOutlined
 } from '@ant-design/icons';
-import { VideoPlayer } from '@components/common';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
@@ -31,6 +30,7 @@ import style from './accountFrom.module.scss';
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
 
 const { Option } = Select;
 
@@ -587,7 +587,7 @@ export function PerformerAccountForm({
         centered
       >
         <VideoPlayer
-          {...{
+          options={{
             autoplay: true,
             controls: true,
             playsinline: true,
