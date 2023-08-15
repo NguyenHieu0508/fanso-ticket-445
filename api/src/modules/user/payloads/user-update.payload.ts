@@ -1,5 +1,5 @@
 import {
-  IsString, IsOptional, IsEmail, Validate, IsIn
+  IsString, IsOptional, IsEmail, Validate, IsIn, IsBoolean, IsNumber
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Username } from '../validators/username.validator';
@@ -9,46 +9,73 @@ export class UserUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsOptional()
   @IsEmail()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @IsIn(GENDERS)
   @IsOptional()
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  password: string;
+    password: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    verifiedEmail: boolean;
+}
+
+export class AdminUpdatePayload extends UserUpdatePayload {
+  @ApiProperty()
+  @IsString({ each: true })
+  @IsOptional()
+    roles: string[];
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    verifiedEmail: boolean;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsOptional()
+    balance: number;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    password: string;
 }

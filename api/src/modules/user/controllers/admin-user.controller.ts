@@ -23,9 +23,8 @@ import { DataResponse } from 'src/kernel';
 import { AuthService } from 'src/modules/auth/services';
 import {
   UserSearchRequestPayload,
-  UserAuthCreatePayload,
   UserCreatePayload,
-  UserAuthUpdatePayload
+  UserUpdatePayload
 } from '../payloads';
 
 import { UserDto, IUserResponse } from '../dtos';
@@ -58,11 +57,9 @@ export class AdminUserController {
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
-    @Body() payload: UserAuthCreatePayload
+    @Body() payload: UserCreatePayload
   ): Promise<DataResponse<IUserResponse>> {
-    const user = await this.userService.create(new UserCreatePayload(payload), {
-      roles: payload.roles
-    });
+    const user = await this.userService.create(payload);
 
     if (payload.password) {
       // generate auth if have pw, otherwise will create random and send to user email?
@@ -83,7 +80,7 @@ export class AdminUserController {
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
-    @Body() payload: UserAuthUpdatePayload,
+    @Body() payload: UserUpdatePayload,
     @Param('id') userId: string
   ): Promise<DataResponse<any>> {
     const data = await this.userService.adminUpdate(userId, payload);
