@@ -38,7 +38,7 @@ const validateMessages = {
 };
 
 export default function FormFeed(props: IProps) {
-  let formRef: any;
+  const [formRef] = Form.useForm()
 
   let pollIds = [];
 
@@ -64,7 +64,6 @@ export default function FormFeed(props: IProps) {
   const forceUpdate = useCallback(() => updateState({} as any), []);
 
   useEffect(() => {
-    if (!formRef) formRef = useRef();
     const { feed } = props;
     if (feed) {
       setType(feed.type);
@@ -140,8 +139,7 @@ export default function FormFeed(props: IProps) {
   };
 
   const setFormVal = async (field: string, val: any) => {
-    const instance = formRef.current as FormInstance;
-    await instance.setFieldsValue({
+    formRef.setFieldsValue({
       [field]: val
     });
   };
@@ -304,13 +302,12 @@ export default function FormFeed(props: IProps) {
     return false;
   };
 
-  if (!formRef) formRef = useRef();
   const { feed, onDelete } = props;
   return (
     <div className={style['feed-form']}>
       <Form
         {...layout}
-        ref={formRef}
+        form={formRef}
         onFinish={(values) => {
           submit(values);
         }}

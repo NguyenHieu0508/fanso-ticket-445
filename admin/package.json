@@ -11,8 +11,6 @@
     "prebuild": "cross-env NODE_ENV=production ts-node --project ./tsconfig.node.json ./scripts/genAntdCss.tsx"
   },
   "dependencies": {
-    "@ckeditor/ckeditor5-build-classic": "^38.1.0",
-    "@ckeditor/ckeditor5-react": "^6.1.0",
     "@reduxjs/toolkit": "^1.9.5",
     "antd": "^5.5.2",
     "antd-img-crop": "^4.12.2",
@@ -39,6 +37,8 @@
     "redux-saga": "^1.2.3",
     "reselect": "^4.1.8",
     "video.js": "^8.3.0",
+    "suneditor": "^2.45.1",
+    "suneditor-react": "^3.6.1",
     "xhr2": "^0.2.1"
   },
   "devDependencies": {

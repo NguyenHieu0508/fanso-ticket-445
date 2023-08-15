@@ -1,11 +1,11 @@
 import { formatDate } from '@lib/date';
 import { Collapse, Descriptions } from 'antd';
-import { useMemo } from 'react';
 import { IPerformer } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import style from './about-profile.module.scss';
+import { ImageWithFallback } from '@components/common';
 
 type IProps = {
   performer: IPerformer;
@@ -16,29 +16,21 @@ export function AboutPerformer({
   performer,
   theme
 }: IProps) {
-  const country = useMemo(() => {
-    const res = COUNTRIES.find((c) => c.code === performer?.country);
-    return res;
-  }, [performer.country]);
-
-  // const detectURLs = (str: string) => {
-  //   const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
-  //   return str.match(urlRegex);
-  // };
+  const country = performer.country && COUNTRIES.find((c) => c.code === performer?.country);
 
   const replaceURLs = (str: string) => {
     if (!str) return 'No bio yet';
 
-    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
-    const result = str.replace(urlRegex, (url: string) => {
-      let hyperlink = url;
-      if (!hyperlink.match('^https?:\\/\\/')) {
-        hyperlink = `http://${hyperlink}`;
-      }
-      return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-    });
+    // const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
+    // const result = str.replace(urlRegex, (url: string) => {
+    //   let hyperlink = url;
+    //   if (!hyperlink.match('^https?:\\/\\/')) {
+    //     hyperlink = `http://${hyperlink}`;
+    //   }
+    //   return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    // });
 
-    return result;
+    return str;
   };
 
   const renderCountry = () => {
@@ -46,9 +38,13 @@ export function AboutPerformer({
 
     return (
       <>
-        {country && <img alt="flag" src={country.flag} width="25px" />}
-        &nbsp;
-        {country.name}
+        {country && <ImageWithFallback
+          options={{
+            width: 25,
+            height: 25
+          }} alt="flag" src={country.flag} />}
+          &nbsp;
+        {country?.name || ''}
       </>
     );
   };
@@ -64,7 +60,7 @@ export function AboutPerformer({
           header={renderCountry()}
           key="1"
         >
-          <p
+          <div
             className={style.bio}
             // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={{ __html: replaceURLs(performer?.bio) }}

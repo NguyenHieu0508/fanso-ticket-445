@@ -2,8 +2,8 @@ import { PureComponent } from 'react';
 import dynamic from 'next/dynamic';
 import Loader from '@components/common/base/loader';
 
-const PrimaryLayout = dynamic(() => import('./primary-layout'), { ssr: false, loading: () => <Loader /> });
-const PublicLayout = dynamic(() => import('./public-layout'), { ssr: false, loading: () => <Loader /> });
+const PrimaryLayout = dynamic(() => import('./primary-layout'));
+const PublicLayout = dynamic(() => import('./public-layout'));
 
 interface DefaultProps {
   children: any;
