@@ -1,7 +1,7 @@
 import { LoadingOutlined, PaperClipOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
 import getConfig from 'next/config';
-import { PureComponent } from 'react';
+import { PureComponent, useState } from 'react';
 
 import style from './uploadPhoto.module.scss';
 
@@ -28,51 +28,57 @@ interface IProps {
   disabled?: boolean;
 }
 
-export class ImageMessageUpload extends PureComponent<IProps, IState> {
-  state = {
-    loading: false
-  };
+function ImageMessageUpload({
+  imageUrl,
+  uploadUrl,
+  headers,
+  onUploaded,
+  options,
+  messageData,
+  disabled
+}: IProps) {
+  const [loading, setLoading] = useState(false);
 
-  handleChange = (info: any) => {
+  const handleChange = (info: any) => {
     if (info.file.status === 'uploading') {
-      this.setState({ loading: true });
+      setLoading(true);
       return;
     }
     if (info.file.status === 'done') {
-      const { onUploaded } = this.props;
-      this.setState({ loading: false });
+      setLoading(false);
       onUploaded && onUploaded({
         response: info.file.response
       });
     }
   };
 
-  render() {
-    const { disabled, options = {} } = this.props;
-    const { loading } = this.state;
-
-    const uploadButton = (
-      <div>
+  return (
+    <Upload
+      disabled={loading || disabled}
+      accept={'image/*'}
+      name={options.fieldName || 'file'}
+      className={style['avatar-uploader']}
+      showUploadList={false}
+      action={uploadUrl}
+      beforeUpload={beforeUpload}
+      onChange={handleChange}
+      headers={headers}
+      data={messageData}
+    >
+      <div className={style['upload-icon']}>
         {loading ? <LoadingOutlined /> : <PaperClipOutlined />}
       </div>
-    );
-    const { headers, uploadUrl, messageData } = this.props;
-    return (
-      <Upload
-        disabled={loading || disabled}
-        accept={'image/*'}
-        name={options.fieldName || 'file'}
-        listType="picture-card"
-        className={style['avatar-uploader']}
-        showUploadList={false}
-        action={uploadUrl}
-        beforeUpload={beforeUpload}
-        onChange={this.handleChange}
-        headers={headers}
-        data={messageData}
-      >
-        {uploadButton}
-      </Upload>
-    );
-  }
+    </Upload>
+  );
 }
+
+ImageMessageUpload.defaultProps = {
+  imageUrl: null,
+  uploadUrl: null,
+  headers: null,
+  options: null,
+  messageData: null,
+  disabled: null
+};
+
+export default ImageMessageUpload;

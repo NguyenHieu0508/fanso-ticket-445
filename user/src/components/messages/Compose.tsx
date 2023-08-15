@@ -1,9 +1,9 @@
 import { SendOutlined, SmileOutlined } from '@ant-design/icons';
 import { Emotions } from '@components/common';
-// import { ImageMessageUpload } from '@components/messages/uploadPhoto';
+import ImageMessageUpload from '@components/messages/uploadPhoto';
 import { checkDarkmode } from '@lib/string';
 import { sendMessage, sentFileSuccess } from '@redux/message/actions';
-import { authService } from '@services/index';
+import { authService, messageService } from '@services/index';
 import {
   Input, Popover
 } from 'antd';
@@ -11,7 +11,7 @@ import classNames from 'classnames';
 import {
   useEffect, useRef, useState
 } from 'react';
-import { connect } from 'react-redux';
+import { connect, useDispatch } from 'react-redux';
 import { IConversation, IUIConfig, IUser } from 'src/interfaces';
 
 import style from './Compose.module.scss';
@@ -31,6 +31,7 @@ function Compose({
   sendMessage: handleSendMessage
 }: IProps) {
   const _input = useRef() as any;
+  const dispatch = useDispatch();
 
   const [text, setText] = useState('');
 
@@ -56,14 +57,13 @@ function Compose({
     setText(`${text} ${emoji} `);
   };
 
-  // const onPhotoUploaded = (data: any) => {
-  //   const { sentFileSuccess: handleSendFile } = this.props;
-  //   if (!data || !data.response) {
-  //     return;
-  //   }
-  //   const imageUrl = data.response.data && data.response.data.imageUrl;
-  //   handleSendFile({ ...data.response.data, ...{ imageUrl } });
-  // };
+  const onPhotoUploaded = (data: any) => {
+    if (!data || !data.response) {
+      return;
+    }
+    const imageUrl = data.response.data && data.response.data.imageUrl;
+    dispatch(sentFileSuccess({ ...data.response.data, ...{ imageUrl } }));
+  };
 
   const send = () => {
     if (!text || disabled) return;
@@ -96,24 +96,22 @@ function Compose({
           <SmileOutlined />
         </div>
       </Popover>
-      {/* <div className={style['grp-icons']}>
-          <div className={style['grp-file-icon']}>
-            <ImageMessageUpload
-              disabled={disabled}
-              headers={uploadHeaders}
-              uploadUrl={messageService.getMessageUploadUrl()}
-              onUploaded={this.onPhotoUploaded}
-              options={{ fieldName: 'message-photo' }}
-              messageData={{
-                text: 'sent a photo',
-                conversationId: conversation && conversation._id,
-                recipientId: conversation && conversation.recipientInfo && conversation.recipientInfo._id,
-                recipientType: currentUser && currentUser.isPerformer ? 'user' : 'performer'
-              }}
-            />
-          </div>
-        </div> */}
-      <div className={style['grp-icons']} style={{ paddingRight: 0 }}>
+      <div className={style['grp-icons']}>
+        <ImageMessageUpload
+          disabled={disabled}
+          headers={uploadHeaders}
+          uploadUrl={messageService.getMessageUploadUrl()}
+          onUploaded={onPhotoUploaded}
+          options={{ fieldName: 'message-photo' }}
+          messageData={{
+            text: 'sent a photo',
+            conversationId: conversation && conversation._id,
+            recipientId: conversation && conversation.recipientInfo && conversation.recipientInfo._id,
+            recipientType: currentUser && currentUser.isPerformer ? 'user' : 'performer'
+          }}
+        />
+      </div>
+      <div className={style['grp-icons']} style={{ padding: 0 }}>
         <div aria-hidden className={style['grp-send']} onClick={send}>
           <SendOutlined />
         </div>

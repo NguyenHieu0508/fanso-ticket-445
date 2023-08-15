@@ -1,7 +1,7 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .avatar-uploader {
-  [class~='ant-upload'] {
+  [class~="ant-upload"] {
     width: auto;
     height: auto;
     background: transparent;
@@ -14,6 +14,11 @@
       height: 20px;
       object-fit: cover;
     }
+  }
+
+  .upload-icon {
+    height: fit-content;
+    font-size: 22px;
   }
 
   :global .ant-upload-select.ant-upload-select-picture-card .anticon {

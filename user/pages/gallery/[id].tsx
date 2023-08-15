@@ -34,22 +34,22 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   const { query } = ctx;
   const { token } = nextCookie(ctx);
   try {
-    const [gallery, photos, relatedGalleries] = await Promise.all([
-      galleryService.userViewDetails(`${query.id}`, {
-        Authorization: token || ''
-      }),
+    const gallery = await galleryService.userViewDetails(`${query.id}`, {
+      Authorization: token || ''
+    });
+    const [photos, relatedGalleries] = await Promise.all([
       photoService.userSearch({
-        galleryId: query.id,
+        galleryId: gallery.data._id,
         limit: 200
       }),
       galleryService.userSearch({
-        excludedId: query.id,
+        excludedId: gallery.data._id,
         limit: 24
       })
     ]);
     return {
       props: {
-        gallery: gallery?.data,
+        gallery: gallery.data,
         photos: photos?.data?.data || [],
         relatedGalleries: relatedGalleries?.data?.data || []
       }
