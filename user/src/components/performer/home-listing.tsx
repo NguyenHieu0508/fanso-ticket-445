@@ -47,13 +47,13 @@ export function HomePerformers({ showFooter }: IProps) {
     getPerformers();
   }, [isFreeSubscription]);
 
-  const chunkPerformers = chunk(performers, 2);
+  const chunkPerformers = chunk(performers, 4);
 
   return (
     <div className={style['suggestion-bl']}>
       <div className={style['sug-top']}>
         <span className={style['sug-text']}>SUGGESTIONS</span>
-        <span className={style['btns-grp']} style={{ textAlign: performers.length < 3 ? 'right' : 'left' }}>
+        <span className={style['btns-grp']} style={{ textAlign: performers.length < 5 ? 'right' : 'left' }}>
           <a aria-hidden className={style['free-btn']} onClick={() => setIsFree(true)}><Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}><TagOutlined className={isFreeSubscription ? 'active' : ''} /></Tooltip></a>
           <a aria-hidden className={style['reload-btn']} onClick={() => setIsFree('')}><Tooltip title="Refresh"><SyncOutlined spin={fetching} /></Tooltip></a>
         </span>
