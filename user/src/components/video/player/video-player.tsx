@@ -69,10 +69,9 @@ export function VideoPlayer({ options, onReady }: P) {
   //   }
   // }, [inView]);
 
-
   return (
     <div className={style['videojs-player']}>
-        <div  data-vjs-player ref={videoRef} />
+      <div data-vjs-player ref={videoRef} />
     </div>
   );
 }

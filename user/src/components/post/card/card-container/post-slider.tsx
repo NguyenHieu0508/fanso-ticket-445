@@ -8,10 +8,10 @@ import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
 import { IFile } from '@interfaces/file';
 import { isMobile } from 'react-device-detect';
-import style from './post-slider.module.scss';
 import { useState } from 'react';
+import style from './post-slider.module.scss';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'), { ssr: false });
 const PhotoLightBox = dynamic(() => import('@components/common/image-lightbox-provider'));
 
@@ -47,7 +47,7 @@ export default function FeedSlider({ feed }: IProps) {
           prevArrow={<LeftOutlined />}
           nextArrow={<RightOutlined />}
         >
-           {images && images.length > 0 && images.map((photo) => {
+          {images && images.length > 0 && images.map((photo) => {
             const height = photo?.width && photo?.height && (defaultWidth / (Number(photo?.width) / Number(photo?.height))) || 500;
             return (
               <ImageWithPreview

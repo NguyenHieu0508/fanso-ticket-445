@@ -6,8 +6,8 @@ import { sendStreamMessage } from '@redux/stream-chat/actions';
 import { Input, message, Popover } from 'antd';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
-import style from './Compose.module.scss';
 import dynamic from 'next/dynamic';
+import style from './Compose.module.scss';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
 

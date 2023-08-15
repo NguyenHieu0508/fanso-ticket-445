@@ -468,12 +468,6 @@ body.dark {
     }
   }
 
-  .seo-block {
-    .seo-title {
-      color: var.$darkModeColorText;
-    }
-  }
-
   input:-webkit-autofill {
     -webkit-text-fill-color: var.$darkModeColorTextSecondary;
     caret-color: var.$darkModeColorTextSecondary;

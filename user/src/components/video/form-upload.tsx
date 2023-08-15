@@ -30,11 +30,11 @@ import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces/index';
-import style from './form-upload.module.scss';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
+import style from './form-upload.module.scss';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 interface IProps {
   user: IPerformer;

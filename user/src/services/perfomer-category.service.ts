@@ -1,7 +1,6 @@
 import {
   IPerformerCategoryCreate,
-  IPerformerCategoryUpdate,
-  IPerformerCategorySearch
+  IPerformerCategoryUpdate
 } from '@interfaces/performer-category';
 import { APIRequest } from './api-request';
 
@@ -10,9 +9,9 @@ export class PerformerCategoryService extends APIRequest {
     return this.post('/admin/performer-categories', payload);
   }
 
-  search(query?: IPerformerCategorySearch) {
+  search(query?: any) {
     return this.get(
-      this.buildUrl('/admin/performer-categories/search', query as any)
+      this.buildUrl('/admin/performer-categories/search', query)
     );
   }
 

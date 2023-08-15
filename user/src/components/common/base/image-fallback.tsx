@@ -11,7 +11,9 @@ interface IProps {
   fallbackSrc?: string;
 }
 
-export function ImageWithFallback({ src, alt, fallbackSrc, options }: IProps) {
+export function ImageWithFallback({
+  src, alt, fallbackSrc, options
+}: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
   const [inView, setInView] = useState(false);
 

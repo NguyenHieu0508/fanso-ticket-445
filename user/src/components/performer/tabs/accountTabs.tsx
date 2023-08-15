@@ -11,6 +11,7 @@ import {
 } from 'src/redux/user/actions';
 import Router from 'next/router';
 import dynamic from 'next/dynamic';
+import { IPerformerCategory } from '@interfaces/performer-category';
 import style from './tabs.module.scss';
 
 const PerformerAccountForm = dynamic(() => import('@components/performer/management/accountForm'));
@@ -19,6 +20,7 @@ const PerformerVerificationForm = dynamic(() => import('@components/performer/ma
 
 interface IProps {
   currentUser: IPerformer;
+  categories: IPerformerCategory[];
 }
 
 const mapStatesToProps = (state: any) => ({
@@ -36,7 +38,7 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function AccountSettingsTabs({
-  currentUser
+  currentUser, categories
 }: IProps & PropsFromRedux) {
   useEffect(() => {
     const { msg } = Router.query;
@@ -49,6 +51,7 @@ function AccountSettingsTabs({
       label: 'Basic Settings',
       children: <PerformerAccountForm
         user={currentUser}
+        categories={categories}
       />
     },
     {

@@ -3,7 +3,7 @@ import { Button, Modal } from 'antd';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 type P = {
   teaser: IFile

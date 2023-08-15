@@ -14,12 +14,12 @@ import Router from 'next/router';
 import { useReducer, useState } from 'react';
 import { IFeed } from 'src/interfaces';
 import { debounce } from 'lodash';
+import dynamic from 'next/dynamic';
 import AddPollDurationForm from './add-poll-duration';
 import style from './form.module.scss';
-import dynamic from 'next/dynamic';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false })
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
 
 const { TextArea } = Input;
 

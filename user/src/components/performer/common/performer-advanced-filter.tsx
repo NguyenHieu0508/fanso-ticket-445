@@ -4,10 +4,14 @@ import {
 } from 'antd';
 import { isNil, omitBy } from 'lodash';
 import { ArrowUpOutlined, ArrowDownOutlined, FilterOutlined } from '@ant-design/icons';
-import { ICountry, IBody } from '@interfaces/index';
 import { utilsService } from '@services/utils.service';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { performerCategoryService } from '@services/perfomer-category.service';
+import classNames from 'classnames';
+import { COUNTRIES } from 'src/constants';
+import { ImageWithFallback } from '@components/common';
+import useBobyInfo from 'src/hooks/use-body-info';
+import style from './performer-advanced-filter.module.scss';
 
 interface IProps {
   onSubmit: Function;
@@ -17,9 +21,8 @@ function PerformerAdvancedFilter({
   onSubmit
 }: IProps) {
   const [showMore, setShowMore] = useState(false);
-  const [bodyInfo, setBodyInfo] = useState<IBody>({} as IBody);
-  const [countries, setCountries] = useState<ICountry[]>([]);
   const [categories, setCategories] = useState<IPerformerCategory[]>([]);
+  const bodyInfo = useBobyInfo();
 
   const {
     heights = [], weights = [], bodyTypes = [], genders = [], sexualOrientations = [], ethnicities = [],
@@ -34,13 +37,9 @@ function PerformerAdvancedFilter({
   };
 
   const getData = async () => {
-    const [bodyInfoResp, countriesResp, categoriesResp] = await Promise.all([
-      utilsService.bodyInfo(),
-      utilsService.countriesList(),
+    const [categoriesResp] = await Promise.all([
       performerCategoryService.search()
     ]);
-    setBodyInfo(bodyInfoResp);
-    setCountries(countriesResp);
     setCategories(categoriesResp.data.data);
   };
 
@@ -53,7 +52,7 @@ function PerformerAdvancedFilter({
       style={{ width: '100%' }}
       onValuesChange={handleSubmit.bind(this)}
     >
-      <div className="filter-block custom">
+      <div className={classNames(style['filter-block'], style.custom)}>
         <Form.Item className="filter-item" name="q">
           <Input
             placeholder="Enter keyword"
@@ -124,7 +123,6 @@ function PerformerAdvancedFilter({
             </Select.Option>
           </Select>
         </Form.Item>
-        {countries && countries.length > 0 && (
         <Form.Item className="filter-item" name="country">
           <Select
             style={{ width: '100%' }}
@@ -136,16 +134,22 @@ function PerformerAdvancedFilter({
             <Select.Option key="All" label="" value="">
               All countries
             </Select.Option>
-            {countries.map((c) => (
+            {COUNTRIES.map((c) => (
               <Select.Option key={c.code} label={c.name} value={c.code}>
-                <img alt="flag" src={c.flag} width="25px" />
+                <ImageWithFallback
+                  options={{
+                    width: 25,
+                    height: 25
+                  }}
+                  alt="flag"
+                  src={c.flag}
+                />
                 &nbsp;
                 {c.name}
               </Select.Option>
             ))}
           </Select>
         </Form.Item>
-        )}
         <Form.Item className="filter-item" name="gender">
           <Select
             style={{ width: '100%' }}

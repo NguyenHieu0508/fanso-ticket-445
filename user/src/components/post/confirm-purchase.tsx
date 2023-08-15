@@ -2,7 +2,7 @@ import { IFeed, IUser } from '@interfaces/index';
 import { showError } from '@lib/utils';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import {
-  Avatar,Button, Modal, message
+  Avatar, Button, Modal, message
 } from 'antd';
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
@@ -16,11 +16,11 @@ interface IProps {
 
 export function PurchaseFeedForm(props: IProps) {
   const {
-     feed, open, onClose
+    feed, open, onClose
   } = props;
   const user = useSelector((state: any) => state.user.current) as IUser;
 
-  const onPurchase = async() => {
+  const onPurchase = async () => {
     try {
       // current balance < feed.price -> show alert
       if (user.balance < feed.price) {
@@ -28,63 +28,63 @@ export function PurchaseFeedForm(props: IProps) {
         Router.push('/wallet');
         return;
       }
-      const resp = await tokenTransctionService.purchaseFeed(feed._id, {})
+      const resp = await tokenTransctionService.purchaseFeed(feed._id, {});
       console.log(resp);
-      window.location.reload()
-    } catch(e) {
-      showError(e)
+      window.location.reload();
+    } catch (e) {
+      showError(e);
     }
-  }
+  };
 
   return (
     <Modal
-    key="purchase_feed"
-    width={600}
-    centered
-    maskClosable={false}
-    title={null}
-    open={open}
-    footer={null}
-    onCancel={() => onClose()}
-  >
-    <div className="confirm-purchase-form">
-      <div className="left-col">
-        <Avatar src={feed?.performer?.avatar || '/no-avatar.png'} />
-        <div className="p-name">
-          {feed?.performer?.name || 'N/A'}
-          {' '}
-          {feed?.performer?.verifiedAccount && <TickIcon className="primary-color" />}
+      key="purchase_feed"
+      width={600}
+      centered
+      maskClosable={false}
+      title={null}
+      open={open}
+      footer={null}
+      onCancel={() => onClose()}
+    >
+      <div className="confirm-purchase-form">
+        <div className="left-col">
+          <Avatar src={feed?.performer?.avatar || '/no-avatar.png'} />
+          <div className="p-name">
+            {feed?.performer?.name || 'N/A'}
+            {' '}
+            {feed?.performer?.verifiedAccount && <TickIcon className="primary-color" />}
+          </div>
+          <div className="p-username">
+            @
+            {feed?.performer?.username || 'n/a'}
+          </div>
+          <img className="lock-icon" src="/lock-icon.png" alt="lock" />
         </div>
-        <div className="p-username">
-          @
-          {feed?.performer?.username || 'n/a'}
-        </div>
-        <img className="lock-icon" src="/lock-icon.png" alt="lock" />
-      </div>
-      <div className="right-col">
-        <h2>
-          Unlock Content
-        </h2>
-        <h3>
-          <span className="price">{(feed?.price || 0).toFixed(2)}</span>
-          {' '}
-          USD
-        </h3>
-        <p className="description">
-          {feed.text}
-        </p>
-        <Button
-          className="primary"
+        <div className="right-col">
+          <h2>
+            Unlock Content
+          </h2>
+          <h3>
+            <span className="price">{(feed?.price || 0).toFixed(2)}</span>
+            {' '}
+            USD
+          </h3>
+          <p className="description">
+            {feed.text}
+          </p>
+          <Button
+            className="primary"
           // disabled={submitting}
           // loading={submitting}
-          onClick={() => onPurchase()}
-        >
-          CONFIRM TO UNLOCK
-        </Button>
+            onClick={() => onPurchase()}
+          >
+            CONFIRM TO UNLOCK
+          </Button>
+        </div>
       </div>
-    </div>
     </Modal>
   );
 }
 
-export default PurchaseFeedForm
+export default PurchaseFeedForm;

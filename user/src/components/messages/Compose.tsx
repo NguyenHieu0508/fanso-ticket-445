@@ -11,11 +11,11 @@ import {
 } from 'react';
 import { connect, useDispatch } from 'react-redux';
 import { IConversation, IUser } from 'src/interfaces';
-import style from './Compose.module.scss';
 import dynamic from 'next/dynamic';
+import style from './Compose.module.scss';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
-const ImageMessageUpload = dynamic(() => (import('@components/messages/uploadPhoto')), { ssr: false })
+const ImageMessageUpload = dynamic(() => (import('@components/messages/uploadPhoto')), { ssr: false });
 
 interface IProps {
   theme: string;

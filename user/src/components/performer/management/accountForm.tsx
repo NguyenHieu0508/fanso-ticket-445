@@ -11,7 +11,7 @@ import {
 } from 'antd';
 import moment from 'moment';
 import getConfig from 'next/config';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 import useBobyInfo from 'src/hooks/use-body-info';
@@ -23,14 +23,13 @@ import { validateMessages } from '@lib/message';
 import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
-import { performerCategoryService } from '@services/perfomer-category.service';
 import dynamic from 'next/dynamic';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 const { Option } = Select;
 
@@ -39,14 +38,13 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const { TextArea } = Input;
-
 interface IProps {
   user: IPerformer;
+  categories: IPerformerCategory[];
 }
 
 export function PerformerAccountForm({
-  user
+  user, categories
 }: IProps) {
   const _bio = useRef(user?.bio || '');
   const bodyInfo = useBobyInfo();
@@ -55,7 +53,6 @@ export function PerformerAccountForm({
 
   const { updating } = useSelector((state: any) => state.user);
   const [submiting, setSubmiting] = useState(false);
-  const [categories, setCategories] = useState<IPerformerCategory[]>([]);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadVideoPercentage, setUploadVideoPercentage] = useState(0);
   const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
@@ -123,15 +120,6 @@ export function PerformerAccountForm({
   };
 
   const { publicRuntimeConfig: config } = getConfig();
-
-  const getPerformerCategories = async () => {
-    const resp = await performerCategoryService.search();
-    setCategories(resp.data.data);
-  };
-
-  useEffect(() => {
-    getPerformerCategories();
-  }, []);
 
   return (
     <Form

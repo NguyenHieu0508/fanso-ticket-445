@@ -8,10 +8,10 @@ import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
-import style from './list-media.module.scss';
 import dynamic from 'next/dynamic';
+import style from './list-media.module.scss';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 interface IProps {
   remove: Function;
@@ -95,7 +95,8 @@ class UploadList extends PureComponent<IProps> {
             </Upload>
           </div>
         )}
-        {isShowPreview && <Modal
+        {isShowPreview && (
+        <Modal
           width={767}
           footer={null}
           onOk={() => this.setState({ isShowPreview: false })}
@@ -117,7 +118,8 @@ class UploadList extends PureComponent<IProps> {
               ]
             }}
           />
-        </Modal>}
+        </Modal>
+        )}
       </div>
     );
   }

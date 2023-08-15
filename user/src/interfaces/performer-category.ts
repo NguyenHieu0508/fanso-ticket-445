@@ -19,8 +19,3 @@ export interface IPerformerCategoryUpdate {
   ordering: number;
   description: string;
 }
-
-export interface IPerformerCategorySearch extends ISearch {
-  sort: string;
-  sortBy: string;
-}

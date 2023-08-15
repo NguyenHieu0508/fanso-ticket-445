@@ -14,8 +14,8 @@ import {
 } from 'react';
 import { useSelector } from 'react-redux';
 import { ICreateComment } from 'src/interfaces/comment';
-import style from './comment-form.module.scss';
 import dynamic from 'next/dynamic';
+import style from './comment-form.module.scss';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
 

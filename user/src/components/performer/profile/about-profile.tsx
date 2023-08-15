@@ -4,8 +4,8 @@ import { IPerformer } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import style from './about-profile.module.scss';
 import { ImageWithFallback } from '@components/common';
+import style from './about-profile.module.scss';
 
 type IProps = {
   performer: IPerformer;
@@ -38,11 +38,16 @@ export function AboutPerformer({
 
     return (
       <>
-        {country && <ImageWithFallback
+        {country && (
+        <ImageWithFallback
           options={{
             width: 25,
             height: 25
-          }} alt="flag" src={country.flag} />}
+          }}
+          alt="flag"
+          src={country.flag}
+        />
+        )}
           &nbsp;
         {country?.name || ''}
       </>
