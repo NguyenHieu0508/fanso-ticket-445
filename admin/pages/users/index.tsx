@@ -158,9 +158,9 @@ function Users({ status, verifiedEmail }: IProps) {
                     }}
                     as={`/users/update?id=${id}`}
                   >
-                      <EditOutlined />
-                      {' '}
-                      Update
+                    <EditOutlined />
+                    {' '}
+                    Update
                   </Link>
                 )
               },

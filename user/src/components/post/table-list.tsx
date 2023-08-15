@@ -46,7 +46,7 @@ function FeedList({
           >
             {record.type === 'photo' && (
             <span>
-              {images.length || 1}
+              {images?.length || 1}
               {' '}
               <FileImageOutlined />
               {' '}
