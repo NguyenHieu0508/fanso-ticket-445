@@ -84,6 +84,10 @@ function PerformerPostListing() {
     {
       key: 'photo',
       text: 'Photo'
+    },
+    {
+      key: 'scheduled-streaming',
+      text: 'Scheduled Streaming'
     }
   ];
   return (
