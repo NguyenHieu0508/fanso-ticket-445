@@ -5,7 +5,8 @@ import {
   Validate,
   IsIn,
   IsNotEmpty,
-  IsBoolean
+  IsBoolean,
+  IsNumber
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Username } from '../validators/username.validator';
@@ -15,62 +16,64 @@ export class UserCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
   @IsNotEmpty()
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @IsIn(GENDERS)
   @IsOptional()
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
+
+  @ApiProperty()
+  @IsString({ each: true })
+  @IsOptional()
+    roles: string[];
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail: boolean;
+    verifiedEmail: boolean;
 
-  constructor(params: Partial<UserCreatePayload>) {
-    if (params) {
-      this.verifiedEmail = params.verifiedEmail;
-      this.firstName = params.firstName;
-      this.lastName = params.lastName;
-      this.name = params.name;
-      this.email = params.email;
-      this.username = params.username;
-      this.gender = params.gender;
-      this.country = params.country;
-    }
-  }
+  @ApiProperty()
+  @IsNumber()
+  @IsOptional()
+    balance: number;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    password: string;
 }
