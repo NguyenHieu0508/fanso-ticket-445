@@ -1,4 +1,4 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../style/variables.module.scss" as var;
 
 .vid-duration {
   display: flex;
@@ -8,5 +8,23 @@
   a {
     font-size: 12px;
     color: var.$colorDarkGrey;
+  }
+}
+
+.vid-act {
+  padding: 0 20px;
+  background-color: var.$colorLightGrey;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 25px;
+  :global .ant-btn {
+    background-color: var.$colorWhite;
+  }
+  &.darkmode {
+    background-color: var.$darkModeColorBgSecondary;
+    :global .ant-btn {
+      background-color: var.$darkModeColorInput;
+    }
   }
 }

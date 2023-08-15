@@ -14,6 +14,9 @@ import { shortenLargeNumber } from '@lib/number';
 import { Tabs } from 'antd';
 import { useState } from 'react';
 
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/index';
+import { useSelector } from 'react-redux';
 import RelatedVideos from './related-videos';
 import style from './video-details-wrapper.module.scss';
 import VideoDetailPlayer from './video-player';
@@ -28,7 +31,7 @@ function VideoDetailsWrapper({
   video
 }: Props) {
   const [activeTab, setActiveTab] = useState('description');
-
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
       <div className="main-container">
@@ -53,7 +56,11 @@ function VideoDetailsWrapper({
       </div>
       <div className="vid-split">
         <div className="main-container">
-          <div className="vid-act">
+          <div className={classNames(
+            style['vid-act'],
+            { [style.darkmode]: checkDarkmode(theme) }
+          )}
+          >
             <PerformerAvatar performer={video.performer} />
             <ReactionButtons
               objectId={video._id}

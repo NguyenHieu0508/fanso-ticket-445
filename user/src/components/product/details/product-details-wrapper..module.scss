@@ -1,4 +1,4 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../style/variables.module.scss" as var;
 
 .prod-card {
   display: flex;
@@ -8,9 +8,9 @@
     img {
       width: 450px;
       max-width: 100%;
-      -webkit-box-shadow: 1px 1px 2px 0px rgba(0,0,0,0.75);
-      -moz-box-shadow: 1px 1px 2px 0px rgba(0,0,0,0.75);
-      box-shadow: 1px 1px 2px 0px rgba(0,0,0,0.75);
+      -webkit-box-shadow: 1px 1px 2px 0px rgba(0, 0, 0, 0.75);
+      -moz-box-shadow: 1px 1px 2px 0px rgba(0, 0, 0, 0.75);
+      box-shadow: 1px 1px 2px 0px rgba(0, 0, 0, 0.75);
       overflow: hidden;
       border-radius: 10px;
     }
@@ -24,7 +24,7 @@
       background-color: var.$colorSecondary;
       width: auto;
       padding: 0.2em 2em;
-      clip-path: polygon(0px 0px,0px 100%,100% 100%,90% 50%,100% 0);
+      clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
       font-size: 12px;
       font-weight: 600;
       margin: 5px 0;
@@ -34,18 +34,18 @@
       right: auto;
       left: 0px;
       top: 40px;
-      color: var.$colorWhite;;
+      color: var.$colorWhite;
       line-height: 2em;
       background-color: var.$colorPrimary;
       width: auto;
       padding: 0.2em 2em;
-      clip-path: polygon(0px 0px,0px 100%,100% 100%,90% 50%,100% 0);
+      clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
       font-size: 12px;
       font-weight: 600;
       margin: 5px 0;
       text-transform: capitalize;
     }
-    [class~='ant-image-mask'] {
+    [class~="ant-image-mask"] {
       border-radius: 7px;
     }
   }
@@ -53,7 +53,7 @@
     width: 100%;
     padding: 0 20px;
     .prod-name {
-      color: var.$colorBlack;;
+      color: var.$colorBlack;
       font-size: 1.2em;
       font-weight: 600;
       text-transform: capitalize;
@@ -71,4 +71,22 @@
   font-size: 28px;
   color: var.$colorPrimary;
   font-weight: 600;
+}
+
+.prod-act {
+  padding: 0 20px;
+  background-color: var.$colorLightGrey;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 10px;
+  :global .ant-btn {
+    background-color: var.$colorWhite;
+  }
+  &.darkmode {
+    background-color: var.$darkModeColorBgSecondary;
+    :global .ant-btn {
+      background-color: var.$darkModeColorInput;
+    }
+  }
 }
