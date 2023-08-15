@@ -127,7 +127,8 @@ class Feeds extends PureComponent<IProps> {
       { key: '', text: 'All Posts' },
       { key: 'video', text: 'Video Posts' },
       { key: 'photo', text: 'Photo Posts' },
-      { key: 'text', text: 'Text Posts' }
+      { key: 'text', text: 'Text Posts' },
+      { key: 'scheduled-streaming', text: 'Scheduled Streaming Posts' }
     ] : [];
 
     return (
