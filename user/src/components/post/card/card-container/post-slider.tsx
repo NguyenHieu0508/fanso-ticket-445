@@ -48,10 +48,8 @@ export default function FeedSlider({ feed }: IProps) {
               key={photo._id}
               options={{
                 quality: 60,
-                width: 930,
-                height: 1000,
                 alt: 'post-photo',
-                style: photo?.width > photo.height ? { maxHeight: isMobile ? 266 : 636 } : { maxHeight: 'auto' }
+                style: { width: '100%', height: '320px' }
               }}
               fallbackSrc="/no-image.jpg"
               src={photo?.url || '/no-image.jpg'}
