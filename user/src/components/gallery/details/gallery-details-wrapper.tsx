@@ -2,7 +2,7 @@ import {
   CalendarOutlined, EyeOutlined, PictureOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { formatDate, shortenLargeNumber } from '@lib/index';
+import { checkDarkmode, formatDate, shortenLargeNumber } from '@lib/index';
 import {
   Tabs
 } from 'antd';
@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import { useSelector } from 'react-redux';
 import Router from 'next/router';
+import classNames from 'classnames';
 import style from './gallery-details-wrapper.module.scss';
 
 const RelatedGalleries = dynamic(() => import('./related-galleries'));
@@ -32,6 +33,7 @@ function GalleryDetailsWrapper({
   gallery, relatedGalleries, photos
 }: Props) {
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const theme = useSelector((state: any) => state.ui.theme);
   const viewable = (gallery.isSale && gallery.isBought) || (!gallery.isSale && gallery.isSubscribed) || user?._id === gallery?.performerId;
 
   return (
@@ -71,7 +73,11 @@ function GalleryDetailsWrapper({
         </div>
       </div>
       <div className="main-container">
-        <div className={style['page-middle']}>
+        <div className={classNames(
+          style['page-middle'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <PerformerAvatar performer={gallery?.performer} />
           <BookmarkButton objectId={gallery?._id} objectType="gallery" bookmarked={gallery?.isBookMarked} />
         </div>
