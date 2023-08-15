@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic';
 import { IFile } from '@interfaces/file';
 import { isMobile } from 'react-device-detect';
 import style from './post-slider.module.scss';
+import { useState } from 'react';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false })
 const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'), { ssr: false });
@@ -19,6 +20,7 @@ interface IProps {
 }
 
 export default function FeedSlider({ feed }: IProps) {
+  const [_, setUpdate] = useState(1);
   const images = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-photo');
   const videos = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-video');
   let processing = false;
@@ -65,6 +67,7 @@ export default function FeedSlider({ feed }: IProps) {
             !processing
               ? (
                 <VideoPlayer
+                  onReady={() => setUpdate((s) => s + 1)}
                   key={vid._id}
                   options={{
                     autoplay: false,

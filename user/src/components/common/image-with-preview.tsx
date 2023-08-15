@@ -35,6 +35,7 @@ export function ImageWithPreview({ src, fallbackSrc = '/no-image.jpg', options }
           {...options}
           src={imgSrc}
           placeholder="blur"
+          sizes="100vw"
           blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
           onError={() => {
             setImgSrc(fallbackSrc);
