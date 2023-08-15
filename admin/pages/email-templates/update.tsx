@@ -9,7 +9,7 @@ import Head from 'next/head';
 import { HomeOutlined } from '@ant-design/icons';
 import { useEffect, useRef, useState } from 'react';
 
-const WYSIWYG = dynamic(() => import('@components/wysiwyg'), {
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
 
@@ -96,10 +96,7 @@ function EmailTemplateUpdate({ id }: IProps) {
             </Form.Item>
 
             <Form.Item label="Content">
-              <WYSIWYG
-                onChange={contentChange}
-                html={_content.current}
-              />
+              <WYSIWYG onChange={contentChange} content={_content.current} />
               <p><i>{template?.description}</i></p>
             </Form.Item>
             <Form.Item

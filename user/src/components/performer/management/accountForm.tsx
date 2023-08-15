@@ -12,7 +12,7 @@ import {
 } from 'antd';
 import moment from 'moment';
 import getConfig from 'next/config';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 import useBobyInfo from 'src/hooks/use-body-info';
@@ -25,7 +25,12 @@ import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { performerCategoryService } from '@services/perfomer-category.service';
+import dynamic from 'next/dynamic';
 import style from './accountFrom.module.scss';
+
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
+  ssr: false
+});
 
 const { Option } = Select;
 
@@ -43,6 +48,7 @@ interface IProps {
 export function PerformerAccountForm({
   user
 }: IProps) {
+  const _bio = useRef(user?.bio || '');
   const bodyInfo = useBobyInfo();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
@@ -374,8 +380,9 @@ export function PerformerAccountForm({
                 message: 'Please enter your bio!'
               }
             ]}
+            extra="Tell people something about you..."
           >
-            <TextArea rows={3} placeholder="Tell people something about you..." />
+            <WYSIWYG content={_bio.current} onChange={(html) => { _bio.current = html; }} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
