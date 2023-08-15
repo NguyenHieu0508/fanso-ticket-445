@@ -19,7 +19,6 @@
     padding: 0 10px;
     padding-right: 30px;
 
-
     .cmt-user {
       font-size: 13px;
       font-weight: 600;
@@ -123,6 +122,7 @@
 }
 
 .cmt-handle-options {
+  cursor: pointer;
   :global .ant-dropdown-menu {
     .ant-dropdown-menu-item {
       padding: 0;
