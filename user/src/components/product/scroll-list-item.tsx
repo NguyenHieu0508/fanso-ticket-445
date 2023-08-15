@@ -2,10 +2,10 @@ import { Spin } from 'antd';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { IProduct } from 'src/interfaces';
 
-import { PerformerListProduct } from './performer-list-product';
 import { useEffect, useRef, useState } from 'react';
 import { showError } from '@lib/utils';
 import { productService } from '@services/product.service';
+import { PerformerListProduct } from './performer-list-product';
 
 interface IProps {
   query?: any;

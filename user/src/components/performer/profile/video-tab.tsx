@@ -19,7 +19,7 @@ function VideoTab({
     performerId: performer._id
   };
   const [filter, setFilter] = useState(initialFilter);
-  const [total, setTotal] = useState(performer?.stats?.totalVideos || 0)
+  const [total, setTotal] = useState(performer?.stats?.totalVideos || 0);
 
   const handleFilterSearch = (values) => {
     const newFilters = { ...filter, ...values };
@@ -39,7 +39,7 @@ function VideoTab({
       <div className="main-container">
         <ScrollListVideo
           query={filter}
-          getTotal={t => setTotal(t)}
+          getTotal={(t) => setTotal(t)}
         />
       </div>
     </>

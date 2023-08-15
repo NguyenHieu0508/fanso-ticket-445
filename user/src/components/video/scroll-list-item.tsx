@@ -1,10 +1,10 @@
 import { Alert, Spin } from 'antd';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { IVideo } from 'src/interfaces';
-import PerformerListVideo from './performer-list';
 import { useEffect, useRef, useState } from 'react';
 import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
+import PerformerListVideo from './performer-list';
 
 interface IProps {
   query?: any;
@@ -29,7 +29,7 @@ function ScrollListVideo({ query, getTotal }: IProps) {
       setTotal(resp.data.total);
       getTotal && getTotal(resp.data.total);
     } catch (e) {
-      showError( e);
+      showError(e);
     } finally {
       setFetching(false);
     }
@@ -66,6 +66,6 @@ function ScrollListVideo({ query, getTotal }: IProps) {
 ScrollListVideo.defaultProps = {
   query: {},
   getTotal: () => {}
-}
+};
 
 export default ScrollListVideo;

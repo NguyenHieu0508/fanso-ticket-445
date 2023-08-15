@@ -19,7 +19,7 @@ function ProductTab({
     performerId: performer._id
   };
   const [filter, setFilter] = useState(initialFilter);
-  const [total, setTotal] = useState(performer?.stats?.totalProducts || 0)
+  const [total, setTotal] = useState(performer?.stats?.totalProducts || 0);
 
   const handleFilterSearch = (values) => {
     const newFilters = { ...filter, ...values };

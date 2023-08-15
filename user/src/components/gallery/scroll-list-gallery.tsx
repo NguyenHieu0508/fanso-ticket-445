@@ -5,10 +5,10 @@ import {
 } from 'antd';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
-import GalleryCard from './gallery-card';
 import { useEffect, useRef, useState } from 'react';
 import { galleryService } from '@services/gallery.service';
 import { showError } from '@lib/utils';
+import GalleryCard from './gallery-card';
 
 interface IProps {
   query?: any;
@@ -33,7 +33,7 @@ function ScrollListGallery({ query, getTotal }: IProps) {
       setTotal(resp.data.total);
       getTotal && getTotal(resp.data.total);
     } catch (e) {
-      showError( e);
+      showError(e);
     } finally {
       setFetching(false);
     }
@@ -50,18 +50,18 @@ function ScrollListGallery({ query, getTotal }: IProps) {
   }, [query]);
 
   return (
-      <InfiniteScroll
+    <InfiniteScroll
       dataLength={items.length}
       hasMore={total > items.length}
       loader={null}
       next={() => {
         !fetching && getMore();
       }}
-        endMessage={null}
-        scrollThreshold={0.9}
-      >
-        <Row>
-          {items.length > 0
+      endMessage={null}
+      scrollThreshold={0.9}
+    >
+      <Row>
+        {items.length > 0
             && items.map((gallery: IGallery) => (
               <Col
                 xs={12}
@@ -74,14 +74,14 @@ function ScrollListGallery({ query, getTotal }: IProps) {
                 <GalleryCard gallery={gallery} />
               </Col>
             ))}
-        </Row>
-        {!fetching && !items.length && (
+      </Row>
+      {!fetching && !items.length && (
         <div className="text-center">
-         No gallery was found
+          No gallery was found
         </div>
       )}
       {fetching && <div className="text-center"><Spin /></div>}
-      </InfiniteScroll>
+    </InfiniteScroll>
   );
 }
 
