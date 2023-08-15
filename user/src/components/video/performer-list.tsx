@@ -1,10 +1,10 @@
 import { Col, Row } from 'antd';
 import { IVideo } from 'src/interfaces/video';
 
-import { VideoCard } from '.';
+import { VideoCard } from './video-card';
 
 interface IProps {
-  videos: any;
+  videos: IVideo[];
 }
 
 function PerformerListVideo({ videos }: IProps) {
