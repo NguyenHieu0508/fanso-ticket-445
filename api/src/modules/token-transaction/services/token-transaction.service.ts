@@ -97,28 +97,36 @@ export class TokenTransactionService {
   ) {
     const product = await this.productService.findById(id);
     if (!product) throw new EntityNotFoundException();
-    if (user.balance < product.price) throw new NotEnoughMoneyException();
+
     const quantity = payload.quantity || 1;
+    const totalPrice = quantity * product?.price || 0;
+
+    if (user.balance < totalPrice) {
+      throw new NotEnoughMoneyException();
+    }
+
     if (product.type === PRODUCT_TYPE.PHYSICAL && quantity > product.stock) {
       throw new OverProductStockException();
     }
-    const storeProducts = [];
-    let totalPrice = 0;
-    totalPrice += quantity * product.price;
-    storeProducts.push({
-      quantity,
-      price: quantity * product.price,
-      name: product.name,
-      description: `purchase product ${product.name} x${quantity}`,
-      productId: product._id,
-      productType: product.type,
-      performerId: product.performerId
-    });
+
+    const storeProducts = [
+      {
+        quantity,
+        price: totalPrice,
+        name: product.name,
+        description: `purchase product ${product.name} x${quantity}`,
+        productId: product._id,
+        productType: product.type,
+        performerId: product.performerId
+      }
+    ];
+
     const transaction = await this.createPaymentTokenProduct(
       storeProducts,
       totalPrice,
       user
     );
+
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
       new QueueEvent({
@@ -130,6 +138,7 @@ export class TokenTransactionService {
         }
       })
     );
+
     return transaction;
   }
 
