@@ -130,11 +130,12 @@ export function UserTableListSubscription({
       render(_id, record: ISubscription) {
         return (
           <>
-            {record.status === 'active' && nowIsBefore(record.expiredAt) ? (
+            {record.status === 'active' && nowIsBefore(record.expiredAt) && (
               <Button danger onClick={() => cancelSubscription(record)}>
                 Cancel
               </Button>
-            ) : (
+            )}
+            {!nowIsBefore(record.expiredAt) && (
               <Button type="primary" onClick={() => activeSubscription(record)}>
                 Activate
               </Button>
