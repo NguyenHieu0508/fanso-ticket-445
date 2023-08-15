@@ -1,11 +1,16 @@
 @use '../../../style/variables.module.scss' as var;
 
 .videojs-player {
+  div[data-vjs-player="true"] { 
+    height: 100%;
+    width: 100%;
+  }
   :global .video-js {
     background-color: var.$colorBlack;
     border-radius: 24px;
     overflow: hidden;
-    padding-top: max(56.25%);
+    width: 100%;
+    height: 100%;
 
     .vjs-big-play-button {
       color: var.$colorWhite;
@@ -45,11 +50,11 @@
 
     .vjs-progress-control {
       .vjs-progress-holder {
-        // background-color: var.$colorLightPink;
+        background-color: var.$colorPrimary;
       }
 
       .vjs-play-progress.vjs-slider-bar {
-        // background-color: @pink;
+        background-color: var.$colorPrimary;
       }
     }
 
@@ -86,7 +91,7 @@
     }
 
     .vjs-volume-level {
-      // background-color: @pink;
+      background-color: var.$colorPrimary;
     }
 
     @media screen and (max-width: var.$screenMobile) {
@@ -97,10 +102,8 @@
 
   :global {
     .vjs-fluid:not(.vjs-audio-only-mode) {
-      padding-top: max(56.25%);
-
-      @media screen and (max-width: var.$screenMobile) {
-        padding-top: max(100%);
+      @media screen and (min-width: var.$tablet-screen) {
+        padding-top: max(56.25%);
       }
     }
   }

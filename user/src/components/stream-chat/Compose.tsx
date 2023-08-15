@@ -1,14 +1,15 @@
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { Emotions } from '@components/common';
 import { IPerformer } from '@interfaces/performer';
 import { sendStreamMessage } from '@redux/stream-chat/actions';
 import { Input, message, Popover } from 'antd';
 import { createRef, PureComponent } from 'react';
 import { connect } from 'react-redux';
-
+import dynamic from 'next/dynamic';
 import style from './Compose.module.scss';
+
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
 
 const { TextArea } = Input;
 interface IProps {
@@ -99,11 +100,6 @@ class StreamChatCompose extends PureComponent<IProps> {
             </div>
           </Popover>
         </div>
-        {/* <div className={style['grp-icons']} style={{ padding: 0 }}>
-          <div className={style['grp-emotions']}>
-            <GiftsStreamBox performerId={conversation.performerId} />
-          </div>
-        </div> */}
         <div className={style['grp-icons']} style={{ paddingRight: 0 }}>
           <div aria-hidden className={style['grp-send']} onClick={this.send.bind(this)}>
             <SendOutlined />

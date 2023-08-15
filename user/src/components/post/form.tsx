@@ -1,9 +1,7 @@
 import {
   DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
-import { VideoPlayer, Emotions } from '@components/common';
 import UploadList from '@components/file/list-media';
-import { formatDate } from '@lib/date';
 import { feedService } from '@services/index';
 import {
   Button, Col,
@@ -16,8 +14,12 @@ import Router from 'next/router';
 import { useReducer, useState } from 'react';
 import { IFeed } from 'src/interfaces';
 import { debounce } from 'lodash';
+import dynamic from 'next/dynamic';
 import AddPollDurationForm from './add-poll-duration';
 import style from './form.module.scss';
+
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
 
 const { TextArea } = Input;
 
@@ -457,7 +459,7 @@ export function FeedForm({
         destroyOnClose
       >
         <VideoPlayer
-          {...{
+          options={{
             autoplay: true,
             controls: true,
             playsinline: true,

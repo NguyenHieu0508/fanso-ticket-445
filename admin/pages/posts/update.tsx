@@ -10,7 +10,7 @@ import { postService } from '@services/post.service';
 import Loader from '@components/common/base/loader';
 import dynamic from 'next/dynamic';
 
-const WYSIWYG = dynamic(() => import('@components/wysiwyg'), {
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
 
@@ -93,7 +93,7 @@ function PostUpdate({ id }: IProps) {
               <Input.TextArea rows={3} />
             </Form.Item>
             <Form.Item label="Content">
-              <WYSIWYG onChange={contentChange} html={_content.current} />
+              <WYSIWYG onChange={contentChange} content={_content.current} />
             </Form.Item>
             <Form.Item name="status" label="Status" rules={[{ required: true }]}>
               <Select>

@@ -1,11 +1,11 @@
 import { ReadOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { IPostResponse } from '@interfaces/post';
 import { postService } from '@services/post.service';
-import Head from 'next/head';
-import Script from 'next/script';
-import { useEffect } from 'react';
+import { NextPageContext } from 'next';
 import { connect } from 'react-redux';
+import style from './style.module.scss';
 
 interface IProps {
   ui: any;
@@ -21,41 +21,34 @@ declare global {
 function PostDetail({
   ui, post
 }: IProps) {
-  useEffect(() => {
-    if (window.iframely) {
-      document.querySelectorAll('oembed[url]').forEach((element: any) => {
-        window.iframely.load(element, element.attributes.url.value);
-      });
-      document.querySelectorAll('div[data-oembed-url]').forEach((element: any) => {
-        // Discard the static media preview from the database (empty the <div data-oembed-url="...">).
-        while (element.firstChild) {
-          element.removeChild(element.firstChild);
-        }
+  // useEffect(() => {
+  //   if (window.iframely) {
+  //     document.querySelectorAll('oembed[url]').forEach((element: any) => {
+  //       window.iframely.load(element, element.attributes.url.value);
+  //     });
+  //     document.querySelectorAll('div[data-oembed-url]').forEach((element: any) => {
+  //       // Discard the static media preview from the database (empty the <div data-oembed-url="...">).
+  //       while (element.firstChild) {
+  //         element.removeChild(element.firstChild);
+  //       }
 
-        // Generate the media preview using Iframely.
-        window.iframely.load(element, element.dataset.oembedUrl);
-      });
-    }
-  }, []);
+  //       // Generate the media preview using Iframely.
+  //       window.iframely.load(element, element.dataset.oembedUrl);
+  //     });
+  //   }
+  // }, []);
 
   return (
     <>
-      <Head>
-        <title>
-          {`${ui?.siteName} | ${post?.title || ''}`}
-        </title>
-        <Script src="//cdn.iframe.ly/embed.js?api_key=7c5c0f5ad6ebf92379ec3e" />
-      </Head>
+      <SeoMetaHead pageTitle={post?.title || ''} />
+      {/* <Script src="//cdn.iframe.ly/embed.js?api_key=7c5c0f5ad6ebf92379ec3e" /> */}
       <div className="main-container">
-        <div className="page-container">
-          <PageHeading title={post?.title || 'Page was not found'} icon={<ReadOutlined />} />
-          <div
-            className="page-content"
+        <PageHeading title={post?.title || 'Page was not found'} icon={<ReadOutlined />} />
+        <div
+          className={style['page-content']}
             // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: post?.content }}
-          />
-
-        </div>
+          dangerouslySetInnerHTML={{ __html: post?.content }}
+        />
       </div>
     </>
   );
@@ -63,15 +56,14 @@ function PostDetail({
 
 PostDetail.authenticate = true;
 PostDetail.noredirect = true;
-PostDetail.getInitialProps = async (ctx: any) => {
+
+PostDetail.getInitialProps = async (ctx: NextPageContext) => {
   const { query } = ctx;
   try {
-    const post = await (await postService.findById(query.id)).data;
+    const post = await (await postService.findById(`${query.id}`)).data;
     return { post };
-  } catch (e) {
-    ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/404' });
-    ctx.res.end && ctx.res.end();
-    return {};
+  } catch {
+    return { notFound: true };
   }
 };
 

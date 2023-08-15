@@ -17,7 +17,8 @@ function ModelRegister() {
 
 ModelRegister.layout = 'public';
 ModelRegister.authenticate = false;
-ModelRegister.getInitialProps = async (ctx: NextPageContext) => {
+
+ModelRegister.getServerSideProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);
   if (token) {
     const data = await handleLoggedInRedirect(token);

@@ -4,6 +4,7 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
+  Button,
   Image, message, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
@@ -103,9 +104,9 @@ function ProfileContainer({
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
           <div className={style['bg-2nd']}>
             <div className={style['top-banner']}>
-              <a aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
+              <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
                 <ArrowLeftOutlined />
-              </a>
+              </Button>
               <StatsRow performer={performer} />
             </div>
           </div>

@@ -8,10 +8,11 @@ import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
 import { IFile } from '@interfaces/file';
 import { isMobile } from 'react-device-detect';
+import { useState } from 'react';
 import style from './post-slider.module.scss';
 
-const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'));
-const VideoPlayer = dynamic(() => import('@components/common/video-player'));
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
+const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'), { ssr: false });
 const PhotoLightBox = dynamic(() => import('@components/common/image-lightbox-provider'));
 
 interface IProps {
@@ -19,6 +20,7 @@ interface IProps {
 }
 
 export default function FeedSlider({ feed }: IProps) {
+  const [_, setUpdate] = useState(1);
   const images = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-photo');
   const videos = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-video');
   let processing = false;
@@ -27,6 +29,8 @@ export default function FeedSlider({ feed }: IProps) {
       processing = true;
     }
   });
+
+  const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 930;
 
   return (
     <div className={style['feed-slider']}>
@@ -43,30 +47,32 @@ export default function FeedSlider({ feed }: IProps) {
           prevArrow={<LeftOutlined />}
           nextArrow={<RightOutlined />}
         >
-          {images && images.length > 0 && images.map((photo) => (
-            <ImageWithPreview
-              key={photo._id}
-              options={{
-                quality: 60,
-                width: 930,
-                height: 1000,
-                alt: 'post-photo',
-                style: photo?.width > photo.height ? { maxHeight: isMobile ? 266 : 636 } : { maxHeight: 'auto' }
-              }}
-              fallbackSrc="/no-image.jpg"
-              src={photo?.url || '/no-image.jpg'}
-            />
-          ))}
+          {images && images.length > 0 && images.map((photo) => {
+            const height = photo?.width && photo?.height && (defaultWidth / (Number(photo?.width) / Number(photo?.height))) || 500;
+            return (
+              <ImageWithPreview
+                key={photo._id}
+                options={{
+                  quality: 80,
+                  width: defaultWidth,
+                  height,
+                  alt: 'post-photo'
+                }}
+                fallbackSrc="/no-image.jpg"
+                src={photo?.url || '/no-image.jpg'}
+              />
+            );
+          })}
           {videos && videos.length > 0 && videos.map((vid) => (
             !processing
               ? (
                 <VideoPlayer
+                  onReady={() => setUpdate((s) => s + 1)}
                   key={vid._id}
                   options={{
                     autoplay: false,
                     controls: true,
                     playsinline: true,
-                    poster: feed?.thumbnail?.url,
                     fluid: true,
                     sources: [
                       {

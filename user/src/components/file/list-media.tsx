@@ -1,5 +1,4 @@
 import { DeleteOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
-import { VideoPlayer } from '@components/common';
 import {
   Button, Image, Modal,
   Progress, Tooltip, Upload
@@ -9,7 +8,10 @@ import { PureComponent } from 'react';
 import { connect } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import style from './list-media.module.scss';
+
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 interface IProps {
   remove: Function;
@@ -19,6 +21,7 @@ interface IProps {
   type?: string;
   theme?: string;
 }
+
 class UploadList extends PureComponent<IProps> {
   state = {
     isShowPreview: false,
@@ -92,6 +95,7 @@ class UploadList extends PureComponent<IProps> {
             </Upload>
           </div>
         )}
+        {isShowPreview && (
         <Modal
           width={767}
           footer={null}
@@ -101,7 +105,7 @@ class UploadList extends PureComponent<IProps> {
           destroyOnClose
         >
           <VideoPlayer
-            {...{
+            options={{
               autoplay: true,
               controls: true,
               playsinline: true,
@@ -115,6 +119,7 @@ class UploadList extends PureComponent<IProps> {
             }}
           />
         </Modal>
+        )}
       </div>
     );
   }
