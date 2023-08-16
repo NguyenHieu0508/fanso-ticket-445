@@ -47,15 +47,10 @@ export class UserUpdatePayload {
   @IsOptional()
     country: string;
 
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    password: string;
-
-  @ApiProperty()
-  @IsBoolean()
-  @IsOptional()
-    verifiedEmail: boolean;
+    @ApiProperty()
+    @IsString()
+    @IsOptional()
+      password: string;
 }
 
 export class AdminUpdatePayload extends UserUpdatePayload {
@@ -73,9 +68,4 @@ export class AdminUpdatePayload extends UserUpdatePayload {
   @IsNumber()
   @IsOptional()
     balance: number;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    password: string;
 }
