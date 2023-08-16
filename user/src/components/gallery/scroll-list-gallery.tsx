@@ -5,32 +5,63 @@ import {
 } from 'antd';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
+import { useEffect, useRef, useState } from 'react';
+import { galleryService } from '@services/gallery.service';
+import { showError } from '@lib/utils';
 import GalleryCard from './gallery-card';
 
 interface IProps {
-  items: IGallery[];
-  canLoadMore: boolean;
-  loadMore: Function;
-  loading: boolean;
-  notFoundText?: string;
+  query?: any;
+  getTotal?: Function;
 }
 
-function ScrollListGallery(props: IProps) {
-  const {
-    items = [], loadMore, canLoadMore = false, loading = false, notFoundText
-  } = props;
+function ScrollListGallery({ query, getTotal }: IProps) {
+  const [fetching, setFetching] = useState(true);
+  const [items, setItems] = useState<IGallery[]>([]);
+  const [total, setTotal] = useState(0);
+  const offset = useRef<number>(0);
+
+  const getItems = async (more = false) => {
+    try {
+      setFetching(true);
+      const resp = await galleryService.userSearch({
+        limit: 12,
+        offset: offset.current * 12,
+        ...query
+      });
+      !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
+      setTotal(resp.data.total);
+      getTotal && getTotal(resp.data.total);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const getMore = () => {
+    offset.current += 1;
+    getItems(true);
+  };
+
+  useEffect(() => {
+    offset.current = 0;
+    getItems();
+  }, [query]);
+
   return (
-    <>
-      <InfiniteScroll
-        dataLength={items.length}
-        hasMore={canLoadMore}
-        loader={null}
-        next={loadMore.bind(this)}
-        endMessage={null}
-        scrollThreshold={0.9}
-      >
-        <Row>
-          {items.length > 0
+    <InfiniteScroll
+      dataLength={items.length}
+      hasMore={total > items.length}
+      loader={null}
+      next={() => {
+        !fetching && getMore();
+      }}
+      endMessage={null}
+      scrollThreshold={0.9}
+    >
+      <Row>
+        {items.length > 0
             && items.map((gallery: IGallery) => (
               <Col
                 xs={12}
@@ -43,15 +74,14 @@ function ScrollListGallery(props: IProps) {
                 <GalleryCard gallery={gallery} />
               </Col>
             ))}
-        </Row>
-      </InfiniteScroll>
-      {!loading && !items.length && (
-        <div className="main-container custom">
-          <Alert className="text-center" type="info" message={notFoundText || 'No gallery was found'} />
+      </Row>
+      {!fetching && !items.length && (
+        <div className="text-center">
+          No gallery was found
         </div>
       )}
-      {loading && <div className="text-center"><Spin /></div>}
-    </>
+      {fetching && <div className="text-center"><Spin /></div>}
+    </InfiniteScroll>
   );
 }
 

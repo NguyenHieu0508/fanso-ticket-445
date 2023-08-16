@@ -4,7 +4,6 @@ import {
 } from 'antd';
 import { isNil, omitBy } from 'lodash';
 import { ArrowUpOutlined, ArrowDownOutlined, FilterOutlined } from '@ant-design/icons';
-import { utilsService } from '@services/utils.service';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { performerCategoryService } from '@services/perfomer-category.service';
 import classNames from 'classnames';
@@ -138,8 +137,8 @@ function PerformerAdvancedFilter({
               <Select.Option key={c.code} label={c.name} value={c.code}>
                 <ImageWithFallback
                   options={{
-                    width: 25,
-                    height: 25
+                    width: 40,
+                    height: 40
                   }}
                   alt="flag"
                   src={c.flag}

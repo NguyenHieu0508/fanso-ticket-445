@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import useCountdown from 'src/hooks/use-countdown';
 import useSettings from 'src/hooks/use-settings';
 
+import Image from 'next/image';
 import style from './contact.module.scss';
 
 const { TextArea } = Input;
@@ -53,12 +54,10 @@ function ContactForm() {
           lg={12}
         >
           <div className={`${style['content-left']}`}>
-            <ImageWithFallback
-              options={{
-                alt: 'welcome-placeholder'
-              }}
+            <Image
+              fill
+              alt="welcome-placeholder"
               src={settings.loginPlaceholderImage || '/auth-img.png'}
-              fallbackSrc="/auth-img.png"
             />
           </div>
         </Col>

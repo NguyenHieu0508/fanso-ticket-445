@@ -1,6 +1,6 @@
-import { ImageWithFallback } from '@components/common';
 import Link from 'next/link';
 import { TickIcon } from 'src/icons';
+import { ImageWithFallback } from '@components/common';
 import style from './performer-avatar.module.scss';
 
 function PerformerAvatar({
@@ -19,9 +19,9 @@ function PerformerAvatar({
             width: 100,
             height: 100,
             style: { width: 65, height: 65, borderRadius: '50%' },
-            alt: 'Avatar',
             className: style.avatar
           }}
+          alt="Avatar"
           fallbackSrc="/no-avatar.png"
           src={performer?.avatar || '/no-avatar.png'}
         />

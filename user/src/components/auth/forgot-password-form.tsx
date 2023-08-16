@@ -11,6 +11,7 @@ import useCountdown from 'src/hooks/use-countdown';
 import useSettings from 'src/hooks/use-settings';
 import { IForgot } from 'src/interfaces';
 
+import Image from 'next/image';
 import style from './forgot-password-form.module.scss';
 
 function ForgotPasswordForm() {
@@ -48,12 +49,10 @@ function ForgotPasswordForm() {
           lg={12}
         >
           <div className={`${style['content-left']}`}>
-            <ImageWithFallback
-              options={{
-                alt: 'welcome-placeholder'
-              }}
+            <Image
+              fill
+              alt="welcome-placeholder"
               src={settings.loginPlaceholderImage || '/auth-img.png'}
-              fallbackSrc="/auth-img.png"
             />
           </div>
         </Col>
@@ -69,8 +68,10 @@ function ForgotPasswordForm() {
                 {logo ? (
                   <ImageWithFallback
                     options={{
-                      alt: 'logo'
+                      width: 100,
+                      height: 100
                     }}
+                    alt="logo"
                     src={logo}
                   />
                 ) : siteName}
