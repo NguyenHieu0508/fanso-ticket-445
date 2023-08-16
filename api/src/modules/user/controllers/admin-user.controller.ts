@@ -24,7 +24,7 @@ import { AuthService } from 'src/modules/auth/services';
 import {
   UserSearchRequestPayload,
   UserCreatePayload,
-  UserUpdatePayload
+  AdminUpdatePayload
 } from '../payloads';
 
 import { UserDto, IUserResponse } from '../dtos';
@@ -80,7 +80,7 @@ export class AdminUserController {
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
-    @Body() payload: UserUpdatePayload,
+    @Body() payload: AdminUpdatePayload,
     @Param('id') userId: string
   ): Promise<DataResponse<any>> {
     const data = await this.userService.adminUpdate(userId, payload);

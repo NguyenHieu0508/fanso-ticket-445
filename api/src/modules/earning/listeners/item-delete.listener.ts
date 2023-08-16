@@ -4,7 +4,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { EVENT } from 'src/kernel/constants';
 // import { PERFORMER_FEED_CHANNEL } from 'src/modules/feed/constants';
 // import { FeedDto } from 'src/modules/feed/dtos';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
 import { PerformerModel } from 'src/modules/performer/models';
 import {
@@ -19,7 +19,6 @@ import { ORDER_STATUS, REFUND_ORDER_CHANNEL } from 'src/modules/order/constants'
 import { OrderDto } from 'src/modules/order/dtos';
 import { ORDER_MODEL_PROVIDER } from 'src/modules/order/providers';
 import { OrderModel } from 'src/modules/order/models';
-import { Types } from 'mongoose';
 import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 import { EarningModel } from '../models/earning.model';
 
@@ -135,9 +134,9 @@ export class HandleDeleteItemListener {
       this.orderModel.updateOne({ transactionId }, { deliveryStatus: ORDER_STATUS.REFUNDED }),
       this.tokenTransactionModel.updateOne({ _id: transactionId }, { status: PURCHASE_ITEM_STATUS.REFUNDED }),
       this.userModel.updateOne({ _id: earning.userId }, { $inc: { balance: earning.grossPrice } }),
-      this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } }),
+      this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.netPrice } }),
       this.notifyUserBalance(earning),
-      this.notifyPerformerBalance(earning.performerId, -earning.grossPrice),
+      this.notifyPerformerBalance(earning.performerId, -earning.netPrice),
       this.earningModel.deleteOne({ _id: earning._id })
     ]);
   }

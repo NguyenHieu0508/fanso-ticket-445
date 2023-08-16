@@ -17,7 +17,7 @@ import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
 import { UserModel } from '../models';
 import { USER_MODEL_PROVIDER } from '../providers';
-import { UserUpdatePayload, UserCreatePayload } from '../payloads';
+import { UserUpdatePayload, UserCreatePayload, AdminUpdatePayload } from '../payloads';
 import { UserDto } from '../dtos';
 import { DELETE_USER_CHANNEL, ROLE_USER, STATUS_ACTIVE } from '../constants';
 import { EmailHasBeenTakenException } from '../exceptions';
@@ -240,7 +240,7 @@ export class UserService {
     return file;
   }
 
-  public async adminUpdate(id: string | Types.ObjectId, payload: UserUpdatePayload): Promise<any> {
+  public async adminUpdate(id: string | Types.ObjectId, payload: AdminUpdatePayload): Promise<any> {
     const user = await this.userModel.findById(id);
     if (!user) {
       throw new EntityNotFoundException();
@@ -282,14 +282,6 @@ export class UserService {
         source: 'user',
         sourceId: user._id,
         type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (data.username && data.username.trim() !== user.username) {
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'username'
       });
     }
     return newUser;
