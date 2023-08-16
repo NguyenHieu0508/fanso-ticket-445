@@ -22,7 +22,7 @@ function Profile({
 
   useEffect(() => {
     const interval = setInterval(async () => {
-      const creatorStatus = (await performerService.search({ performerIds: [performer._id] })).data.data[0] as IPerformer;
+      const creatorStatus = (await performerService.search({ performerIds: [performer._id] }))?.data?.data[0] as IPerformer;
       if (creatorStatus?.live > 0) {
         clearInterval(interval);
         setLive(creatorStatus?.live);
