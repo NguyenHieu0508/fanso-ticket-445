@@ -4,7 +4,7 @@ import { performerService } from '@services/performer.service';
 import { message } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 
@@ -18,6 +18,20 @@ function Profile({
   performer
 }: IProps) {
   const router = useRouter();
+  const [live, setLive] = useState(performer?.live);
+
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const creatorStatus = (await performerService.search({ performerIds: [performer._id] })).data.data[0] as IPerformer;
+      if (creatorStatus?.live > 0) {
+        clearInterval(interval);
+        setLive(creatorStatus?.live);
+      }
+    }, 10000);
+    () => {
+      clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     if (router.query.msg) message.info(router.query.msg);
@@ -25,8 +39,8 @@ function Profile({
 
   return (
     <>
-      <SeoMetaHead item={performer} />
-      <ProfileContainer performer={performer} />
+      <SeoMetaHead item={{ ...performer, live }} />
+      <ProfileContainer performer={{ ...performer, live }} />
     </>
   );
 }
