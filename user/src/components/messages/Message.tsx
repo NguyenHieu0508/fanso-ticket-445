@@ -68,9 +68,11 @@ export function Message({
           )}
           {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/no-avatar.png'} />}
           <div className={style.bubble} title={friendlyTimestamp}>
-            {!data.imageUrl && data.text}
+            {!data.fileUrl && data.text}
             {' '}
-            {data.imageUrl && <Image alt="" src={data.imageUrl} preview />}
+            {data.fileUrl && data.type === 'photo' && <Image alt="" src={data.fileUrl} preview />}
+            {data.fileUrl && data.type === 'video' && <video src={data.fileUrl} controls style={{ maxHeight: 200 }} />}
+            {data.fileUrl && data.type === 'audio' && <audio src={data.fileUrl} controls />}
           </div>
           {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.png'} className="avatar" />}
         </div>

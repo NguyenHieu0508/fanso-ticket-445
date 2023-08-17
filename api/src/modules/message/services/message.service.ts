@@ -81,13 +81,20 @@ export class MessageService {
       recipient
     );
     if (!file) throw new HttpException('File is valid!', 400);
-    if (!file.isImage()) {
+    if (!file.isImage() && !file.isVideo() && !file.isAudio()) {
       await this.fileService.removeIfNotHaveRef(file._id);
-      throw new HttpException('Invalid image!', 400);
+      throw new HttpException('Invalid file!', 400);
+    }
+    // todo - test file type
+    let fileType = MESSAGE_TYPE.PHOTO;
+    if (file.mimeType.includes('video')) {
+      fileType = MESSAGE_TYPE.VIDEO;
+    } else if (file.mimeType.includes('audio')) {
+      fileType = MESSAGE_TYPE.AUDIO;
     }
     const message = await this.messageModel.create({
       ...payload,
-      type: MESSAGE_TYPE.PHOTO,
+      type: fileType,
       senderId: sender.sourceId,
       fileId: file._id,
       senderSource: sender.source,
@@ -100,7 +107,7 @@ export class MessageService {
     });
 
     const dto = new MessageDto(message);
-    dto.imageUrl = file.getUrl();
+    dto.fileUrl = file.getUrl();
     await this.queueEventService.publish({
       channel: MESSAGE_CHANNEL,
       eventName: MESSAGE_EVENT.CREATED,
@@ -134,15 +141,14 @@ export class MessageService {
         .skip(req.offset),
       this.messageModel.countDocuments(query)
     ]);
-
-    const fileIds = data.map((d) => d.fileId);
+    const fileIds = data.map((d) => d.fileId); // [id, id, id]
     const files = await this.fileService.findByIds(fileIds);
     const messages = data.map((m) => new MessageDto(m));
     messages.forEach((message) => {
       if (message.fileId) {
         const file = files.find((f) => f._id.toString() === message.fileId.toString());
         // eslint-disable-next-line no-param-reassign
-        message.imageUrl = file ? file.getUrl() : null;
+        message.fileUrl = file ? file.getUrl() : null;
       }
     });
 
