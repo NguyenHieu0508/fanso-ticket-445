@@ -19,7 +19,7 @@ interface Props {
   >;
 }
 
-export const Player: React.FC<Props> = ({ tracks }: Props) => {
+export function Player({ tracks }: Props) {
   const player = useRef<HTMLVideoElement>(null);
 
   const ref = useRef<any>();
@@ -62,7 +62,7 @@ export const Player: React.FC<Props> = ({ tracks }: Props) => {
       />
     </div>
   );
-};
+}
 
 Player.defaultProps = {};
 Player.displayName = 'AgoraPlayer';
