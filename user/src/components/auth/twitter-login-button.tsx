@@ -68,7 +68,7 @@ function TwitterLoginButton() {
       onClick={() => loginTwitter()}
       className={style['twitter-button']}
     >
-      <TwitterOutlined />
+      <img src="/static/twitter.svg" alt="" width="18px" height="18px" />
       {' '}
       LOG IN / SIGN UP WITH TWITTER
     </Button>
