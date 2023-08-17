@@ -8,6 +8,7 @@ import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
 
 import style from './player.module.scss';
+import 'video.js/dist/video-js.css';
 
 interface Props {
   tracks: Array<
