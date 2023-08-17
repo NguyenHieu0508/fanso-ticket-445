@@ -1,5 +1,5 @@
 import {
-  DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined
+  DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, AudioOutlined, UploadOutlined
 } from '@ant-design/icons';
 import UploadList from '@components/file/list-media';
 import { feedService } from '@services/index';
@@ -17,6 +17,10 @@ import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import AddPollDurationForm from './add-poll-duration';
 import style from './form.module.scss';
+import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
+import { convertBlobUrlToFile } from '@lib/file';
+import classNames from 'classnames';
+
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
@@ -31,6 +35,12 @@ const layout = {
 const validateMessages = {
   required: 'This field is required!'
 };
+function getBase64(img, callback) {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+}
+
 
 interface IProps {
   type?: string;
@@ -56,6 +66,10 @@ export function FeedForm({
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
+  const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
+  const [audioUrl, setAudioUrl] = useState(feed?.files[0]?.url || '');
+  const [timeRecord, setTimeRecord] = useState(0);
+  const [isRecord, setIsRecord] = useState(false);
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
   const [formRef] = Form.useForm();
@@ -119,6 +133,55 @@ export function FeedForm({
     setThumbnail(file);
     return true;
   };
+  const beforeUploadAudio = async (file) => {
+    if (!(file.type).includes('audio') && !(file.type).includes('video')) {
+      message.error('Only mp3 or mp4 files are uploaded');
+      return false;
+    }
+
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    audio.src = URL.createObjectURL(file);
+
+    // eslint-disable-next-line func-names
+    audio.onloadedmetadata = function () {
+      window.URL.revokeObjectURL(audio.src);
+      if (audio.duration <= 900.99) {
+        if (fileList[0]) {
+          setAudioUrl('');
+          setFileList([]);
+        }
+        getBase64(file, (url) => {
+          setAudioUrl(url);
+        });
+        setFileList([file]);
+        return true;
+      }
+      message.error('The maximum duration of an audio file is 15 minutes');
+      return false;
+    };
+    // audio.src = URL.createObjectURL(file);
+    return true;
+  };
+
+  const beforeUploadRecord = async (blob) => {
+    // delete if there are files
+    if (fileList[0]) {
+      setAudioUrl('');
+      setFileList([]);
+    }
+    const file = blob && await convertBlobUrlToFile(blob, `record_audio_${new Date().getTime()}`);
+    setFileList([file]);
+    setAudioUrl(blob);
+    return true;
+  };
+  const onStartStopRecord = (value) => {
+    setIsRecord(value);
+  };
+
+  const getTimeRecord = (timer) => {
+    setTimeRecord(timer);
+  };
 
   const beforeUploadteaser = async (file) => {
     const { publicRuntimeConfig: config } = getConfig();
@@ -176,6 +239,10 @@ export function FeedForm({
               resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
             } else {
               resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
+            }
+            if ((type).includes('audio') && ((fileItem.type).includes('audio') || (fileItem.type).includes('video'))) {
+              resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
+              _fileIds = [resp.data._id];
             }
             result._id = resp.data._id;
             _fileIds = [..._fileIds, ...[resp.data._id]];
@@ -247,7 +314,7 @@ export function FeedForm({
             </Popover>
           </div>
         </Form.Item>
-        {['video', 'photo'].includes(feed?.type || type) && (
+        {['video', 'photo', 'audio'].includes(feed?.type || type) && (
           <Form.Item>
             <Radio.Group value={intendedFor} onChange={(e) => setIntendedFor(e.target.value)}>
               <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
@@ -270,6 +337,43 @@ export function FeedForm({
               onAddMore={beforeUploadFiles}
               uploading={uploading}
             />
+          </Form.Item>
+        )}
+        {['audio'].includes(type) && (
+          <Form.Item>
+            <AudioRecorder getTimeRecord={getTimeRecord} isActive={openAudioRecorder} onStartStopRecord={onStartStopRecord} onFinish={(file) => beforeUploadRecord(file)} onClose={() => setOpenAudioRecorder(false)} />
+            {audioUrl && (
+              <div className="audio-wrapper">
+                <div className="audio-file">
+                  <PreviewAudioPlayer source={audioUrl} />
+                  <Button
+                    type="primary"
+                    onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
+                  >
+                    <DeleteOutlined />
+                  </Button>
+                </div>
+              </div>
+            )}
+            <div>
+              <Upload
+                className="audio-upload-btn"
+                key="upload_record"
+                customRequest={() => false}
+                accept="audio/*, video/*"
+                beforeUpload={beforeUploadAudio}
+                maxCount={1}
+                disabled={uploading || isRecord || openAudioRecorder}
+                showUploadList={false}
+              >
+                <Button>
+                  <UploadOutlined />
+                  {' '}
+                  Upload record
+                </Button>
+              </Upload>
+              <Button disabled={uploading || isRecord} onClick={() => setOpenAudioRecorder(!openAudioRecorder)} className={classNames('record-btn', { active: openAudioRecorder })}><AudioOutlined /></Button>
+            </div>
           </Form.Item>
         )}
         <Row>
@@ -321,10 +425,10 @@ export function FeedForm({
                 );
               })}
               {!feed && pollList.length > 1 && (
-              <p style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <a aria-hidden onClick={() => setPollList(pollList.concat(['']))}>Add another option</a>
-                <a aria-hidden onClick={onClearPolls}>Clear polls</a>
-              </p>
+                <p style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <a aria-hidden onClick={() => setPollList(pollList.concat(['']))}>Add another option</a>
+                  <a aria-hidden onClick={onClearPolls}>Clear polls</a>
+                </p>
               )}
             </div>
           </Col>
@@ -372,7 +476,7 @@ export function FeedForm({
           )}
         </Row>
         <div className={style['submit-btns']}>
-          {['video', 'photo'].includes(feed?.type || type) && [
+          {['video', 'photo', 'audio'].includes(feed?.type || type) && [
             <Upload
               key="upload_thumb"
               customRequest={() => true}
@@ -450,29 +554,29 @@ export function FeedForm({
         </div>
       </Form>
       {isShowPreviewTeaser && (
-      <Modal
-        width={767}
-        footer={null}
-        onOk={() => setIsShowPreviewTeaser(false)}
-        onCancel={() => setIsShowPreviewTeaser(false)}
-        open={isShowPreviewTeaser}
-        destroyOnClose
-      >
-        <VideoPlayer
-          options={{
-            autoplay: true,
-            controls: true,
-            playsinline: true,
-            fluid: true,
-            sources: [
-              {
-                src: teaser?.url,
-                type: 'video/mp4'
-              }
-            ]
-          }}
-        />
-      </Modal>
+        <Modal
+          width={767}
+          footer={null}
+          onOk={() => setIsShowPreviewTeaser(false)}
+          onCancel={() => setIsShowPreviewTeaser(false)}
+          open={isShowPreviewTeaser}
+          destroyOnClose
+        >
+          <VideoPlayer
+            options={{
+              autoplay: true,
+              controls: true,
+              playsinline: true,
+              fluid: true,
+              sources: [
+                {
+                  src: teaser?.url,
+                  type: 'video/mp4'
+                }
+              ]
+            }}
+          />
+        </Modal>
       )}
     </div>
   );
@@ -481,7 +585,7 @@ export function FeedForm({
 FeedForm.defaultProps = {
   type: 'text',
   feed: null,
-  discard: () => {}
+  discard: () => { }
 };
 
 export default FeedForm;

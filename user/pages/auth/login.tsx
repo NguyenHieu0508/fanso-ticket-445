@@ -40,6 +40,7 @@ function Login({
   logo,
   siteName
 }: Props) {
+  console.log(loginPlaceholderImage);
   return (
     <>
       <SeoMetaHead
