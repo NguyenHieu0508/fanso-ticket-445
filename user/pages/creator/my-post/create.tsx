@@ -1,6 +1,6 @@
 import {
   FireOutlined,
-  PictureOutlined, VideoCameraOutlined, AudioOutlined, 
+  PictureOutlined, VideoCameraOutlined, AudioOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import FeedForm from '@components/post/form';
@@ -54,11 +54,11 @@ function CreatePost(props: IProps) {
                 <span><VideoCameraOutlined /></span>
                 <p>Create a Video post</p>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.bottom}`} onClick={() => { setType('text'); setChosenType(true); }}>
+              <div aria-hidden className={`${style['type-item']} ${style['bottom-left']}`} onClick={() => { setType('text'); setChosenType(true); }}>
                 <span>Aa</span>
                 <p>Create a Text post</p>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.middle}`} onClick={() => { setType('audio'); setChosenType(true); }}>
+              <div aria-hidden className={`${style['type-item']} ${style['bottom-right']}`} onClick={() => { setType('audio'); setChosenType(true); }}>
                 <span><AudioOutlined /></span>
                 <p>Create a Audio post</p>
               </div>

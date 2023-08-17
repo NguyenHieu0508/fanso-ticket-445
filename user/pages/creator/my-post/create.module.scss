@@ -27,20 +27,19 @@
     }
 
     &.left {
-      background: linear-gradient(90deg, #4158D0 , #C850C0 , #FFCC70);
+      background: linear-gradient(90deg, var.$themeColor 10%, var.$colorPrimary 50%, var.$themeColor 90%);
     }
 
     &.right {
       background: linear-gradient(180deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorOrange 90%);
     }
 
-    &.middle {
-      background: linear-gradient(180deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorOrange 90%);
+    &.bottom-left {
+      background: linear-gradient(180deg, var.$colorInfo 10%, var.$colorProcessing 50%, var.$colorInfo 90%);
     }
 
-    &.bottom{
-      background: linear-gradient(280deg, #FBDA61 , #FF5ACD);
-
+    &.bottom-right {
+      background: linear-gradient(180deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorOrange 90%);
     }
     span {
       padding: 5px 10px;
