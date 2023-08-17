@@ -15,6 +15,7 @@ import { streamService } from '@services/stream.service';
 import { showError } from '@lib/utils';
 import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
 import Price from '@components/common/price';
+import { useRouter } from 'next/router';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
 
@@ -48,6 +49,7 @@ function GoLiveWrapper() {
   const callTimeRef = useRef(null);
   const setDurationStreamTimeOut = useRef(null);
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const updateStreamDuration = async () => {
     setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
@@ -72,6 +74,16 @@ function GoLiveWrapper() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const onStop = async () => {
+    leavePublicRoom();
+    router.push({
+      pathname: '/[profileId]',
+      query: {
+        profileId: user.username || user._id
+      }
+    });
   };
 
   const onStreamStatusChange = (started: boolean) => {
@@ -142,7 +154,8 @@ function GoLiveWrapper() {
               <StartBtn
                 initialized={initialized}
                 loading={loading}
-                onFinish={onStart}
+                onStart={onStart}
+                onStop={onStop}
               />
             </div>
             <EditStream stream={activeStream} />

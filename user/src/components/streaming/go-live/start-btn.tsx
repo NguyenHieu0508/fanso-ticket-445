@@ -3,7 +3,6 @@ import { Button, Modal } from 'antd';
 import {
   PlayCircleOutlined
 } from '@ant-design/icons';
-import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';
 import StreamPriceForm from '../set-price-session';
@@ -11,26 +10,18 @@ import StreamPriceForm from '../set-price-session';
 type Props = {
   initialized: boolean;
   loading: boolean;
-  onFinish: Function;
+  onStart: Function;
+  onStop: Function;
 };
 
 function StartBtn({
   initialized,
   loading,
-  onFinish
+  onStart,
+  onStop
 }: Props) {
   const [openPriceModal, setOpen] = useState(false);
-  const router = useRouter();
   const user = useSelector((state: any) => state.user.current);
-
-  const onStop = () => {
-    router.push({
-      pathname: '/[profileId]',
-      query: {
-        profileId: user.username || user._id
-      }
-    });
-  };
 
   if (!initialized) {
     return (
@@ -60,7 +51,7 @@ function StartBtn({
               performer={user}
               onFinish={(payload) => {
                 setOpen(false);
-                onFinish(payload);
+                onStart(payload);
               }}
             />
           </Modal>
@@ -73,7 +64,7 @@ function StartBtn({
     <Button
       key="start-btn"
       className="primary"
-      onClick={onStop}
+      onClick={onStop.bind(this)}
       disabled={loading}
       block
     >
