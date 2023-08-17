@@ -8,6 +8,7 @@ import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
 
 import style from './player.module.scss';
+import 'video.js/dist/video-js.css';
 
 interface Props {
   tracks: Array<
@@ -19,7 +20,7 @@ interface Props {
   >;
 }
 
-export const Player: React.FC<Props> = ({ tracks }: Props) => {
+export function Player({ tracks }: Props) {
   const player = useRef<HTMLVideoElement>(null);
 
   const ref = useRef<any>();
@@ -62,7 +63,7 @@ export const Player: React.FC<Props> = ({ tracks }: Props) => {
       />
     </div>
   );
-};
+}
 
 Player.defaultProps = {};
 Player.displayName = 'AgoraPlayer';
