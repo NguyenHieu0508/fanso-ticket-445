@@ -49,11 +49,12 @@ function ForgotPasswordForm() {
           lg={12}
         >
           <div className={`${style['content-left']}`}>
-            <Image
+            {/* <Image
               fill
               alt="welcome-placeholder"
               src={settings.loginPlaceholderImage || '/auth-img.png'}
-            />
+            /> */}
+            <img src="/auth-img.png" alt="" />
           </div>
         </Col>
         <Col
