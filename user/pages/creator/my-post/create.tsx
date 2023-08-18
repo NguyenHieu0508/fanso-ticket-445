@@ -1,36 +1,31 @@
 import {
-  FireOutlined,
-  PictureOutlined, VideoCameraOutlined
+  FireOutlined, PictureOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import FeedForm from '@components/post/form';
 import { IPerformer } from '@interfaces/index';
-import {
-  message
-} from 'antd';
-import Router from 'next/router';
+import { message } from 'antd';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { connect, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { checkDarkmode } from '@lib/index';
 import classNames from 'classnames';
 import style from './create.module.scss';
 
-interface IProps {
-  user: IPerformer;
-}
+function CreatePost() {
+  const router = useRouter();
+  const theme = useSelector((state: any) => state.ui.theme);
+  const user: IPerformer = useSelector((state: any) => state.user.current);
 
-function CreatePost(props: IProps) {
   const [chosenType, setChosenType] = useState(false);
   const [type, setType] = useState('');
-  const theme = useSelector((state: any) => state.ui.theme);
 
   useEffect(() => {
-    const { user } = props;
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
-      Router.back();
+      router.back();
     }
   }, []);
 
@@ -38,7 +33,7 @@ function CreatePost(props: IProps) {
     <>
       <SeoMetaHead pageTitle="New Post" />
       <div className="main-container">
-        <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => Router.push('/creator/my-post')} />
+        <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => router.push('/creator/my-post')} />
         <div>
           {!chosenType ? (
             <div className={classNames(
@@ -54,9 +49,13 @@ function CreatePost(props: IProps) {
                 <span><VideoCameraOutlined /></span>
                 <p>Create a Video post</p>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.middle}`} onClick={() => { setType('text'); setChosenType(true); }}>
+              <div aria-hidden className={`${style['type-item']} ${style.left_bottom}`} onClick={() => { setType('text'); setChosenType(true); }}>
                 <span>Aa</span>
                 <p>Create a Text post</p>
+              </div>
+              <div aria-hidden className={`${style['type-item']} ${style.right_bottom}`} onClick={() => router.push('/creator/my-post/schedulelive-streaming')}>
+                <span>Aa</span>
+                <p>Create a Scheduled stream</p>
               </div>
             </div>
           ) : (<FeedForm type={type} discard={() => { setType(''); setChosenType(false); }} />)}
@@ -70,7 +69,4 @@ CreatePost.authenticate = true;
 
 CreatePost.onlyPerformer = true;
 
-const mapStates = (state) => ({
-  user: { ...state.user.current }
-});
-export default connect(mapStates)(CreatePost);
+export default CreatePost;

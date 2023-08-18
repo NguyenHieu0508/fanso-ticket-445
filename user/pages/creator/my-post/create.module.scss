@@ -34,7 +34,12 @@
       background: linear-gradient(180deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorOrange 90%);
     }
 
-    &.middle {
+    &.left_bottom {
+      margin: auto;
+      background: linear-gradient(180deg, var.$colorSecondary 10%, var.$colorOrange 50%, var.$colorSecondary 90%);
+    }
+
+    &.right_bottom {
       margin: auto;
       background: linear-gradient(180deg, var.$colorInfo 10%, var.$colorProcessing 50%, var.$colorInfo 90%);
     }

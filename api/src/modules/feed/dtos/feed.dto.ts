@@ -71,6 +71,8 @@ export class FeedDto {
 
   scheduleAt: Date;
 
+  streamingScheduled: Date;
+
   targetId: Types.ObjectId;
 
   isFollowed: boolean;
@@ -115,6 +117,7 @@ export class FeedDto {
         'status',
         'isSchedule',
         'scheduleAt',
+        'streamingScheduled',
         'targetId',
         'isFollowed'
       ])
