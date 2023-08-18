@@ -53,5 +53,15 @@ export default {
     'public',
     'digital-products',
     'protected'
+  ),
+  messageFileDir: join(__dirname, '..', '..', 'public', 'message-files'),
+  // protected with auth and some permissions, will check via http-auth-module
+  messageFileProtectedDir: join(
+    __dirname,
+    '..',
+    '..',
+    'public',
+    'message-files',
+    'protected'
   )
 };

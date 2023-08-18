@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic';
 import { IFile } from '@interfaces/file';
 import { isMobile } from 'react-device-detect';
 import { useState } from 'react';
+import { PreviewAudioPlayer } from '@components/file';
 import style from './post-slider.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -23,6 +24,7 @@ export default function FeedSlider({ feed }: IProps) {
   const [_, setUpdate] = useState(1);
   const images = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-photo');
   const videos = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-video');
+  const audios = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-audio');
   let processing = false;
   videos && videos.forEach((f) => {
     if (f.status !== 'finished') {
@@ -63,6 +65,9 @@ export default function FeedSlider({ feed }: IProps) {
               />
             );
           })}
+          {audios && audios.length > 0 && audios.map((aud) => (
+            <PreviewAudioPlayer source={aud.url} />
+          ))}
           {videos && videos.length > 0 && videos.map((vid) => (
             !processing
               ? (

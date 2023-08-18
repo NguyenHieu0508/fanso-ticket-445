@@ -20,13 +20,13 @@ export class MessageDto {
 
   updatedAt: Date;
 
-  imageUrl?: string;
+  fileUrl?: string;
 
-  senderInfo?: any
+  senderInfo?: any;
 
   constructor(data?: Partial<MessageDto>) {
     Object.assign(this, pick(data, [
-      '_id', 'conversationId', 'type', 'fileId', 'imageUrl', 'senderInfo',
+      '_id', 'conversationId', 'type', 'fileId', 'fileUrl', 'senderInfo',
       'text', 'senderId', 'meta', 'createdAt', 'updatedAt'
     ]));
   }

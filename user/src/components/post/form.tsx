@@ -15,12 +15,11 @@ import { useReducer, useState } from 'react';
 import { IFeed } from 'src/interfaces';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
-import AddPollDurationForm from './add-poll-duration';
-import style from './form.module.scss';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
 import classNames from 'classnames';
-
+import style from './form.module.scss';
+import AddPollDurationForm from './add-poll-duration';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
@@ -40,7 +39,6 @@ function getBase64(img, callback) {
   reader.addEventListener('load', () => callback(reader.result));
   reader.readAsDataURL(img);
 }
-
 
 interface IProps {
   type?: string;
@@ -237,10 +235,9 @@ export function FeedForm({
             let resp: any = {};
             if (fileItem.type.indexOf('image') > -1) {
               resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
-            } else {
+            } else if (fileItem.type.indexOf('video') > -1) {
               resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
-            }
-            if ((type).includes('audio') && ((fileItem.type).includes('audio') || (fileItem.type).includes('video'))) {
+            } else if (fileItem.type.indexOf('audio') > -1) {
               resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
               _fileIds = [resp.data._id];
             }
