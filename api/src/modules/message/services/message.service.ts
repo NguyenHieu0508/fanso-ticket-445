@@ -134,15 +134,15 @@ export class MessageService {
       throw new HttpException('Invalid file!', 400);
     }
     // todo - test file type
-    let fileType = MESSAGE_TYPE.PHOTO;
-    if (file.mimeType.includes('video')) {
-      fileType = MESSAGE_TYPE.VIDEO;
-    } else if (file.mimeType.includes('audio')) {
-      fileType = MESSAGE_TYPE.AUDIO;
-    }
+    // let fileType = MESSAGE_TYPE.PHOTO;
+    // if (file.mimeType.includes('video')) {
+    //   fileType = MESSAGE_TYPE.VIDEO;
+    // } else if (file.mimeType.includes('audio')) {
+    //   fileType = MESSAGE_TYPE.AUDIO;
+    // }
     const message = await this.messageModel.create({
       ...payload,
-      type: fileType,
+      // type: fileType,
       senderId: sender.sourceId,
       fileId: file._id,
       senderSource: sender.source,
@@ -191,11 +191,11 @@ export class MessageService {
       this.messageModel.countDocuments(query)
     ]);
 
-    const fileIds = uniq(flatten(data.map((d) => d.fileIds)));
-    const files = await this.fileService.findByIds(fileIds);
+    const fileIds = uniq(flatten(data.map((d) => d?.fileIds)));
+    const files = fileIds && await this.fileService.findByIds(fileIds);
     const messages = data.map((m) => new MessageDto(m));
     messages.forEach((m) => {
-      if (m.fileIds && m.fileIds.length > 0 && files && files.length > 0) {
+      if (m?.fileIds && m.fileIds?.length > 0 && files && files.length > 0) {
         const _files = files.filter((f) => (`${m.fileIds}`).includes(`${f._id}`));
         // eslint-disable-next-line no-param-reassign
         m.files = _files.map((file) => {

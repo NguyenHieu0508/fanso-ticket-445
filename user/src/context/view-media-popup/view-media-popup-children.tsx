@@ -39,6 +39,8 @@ function ViewMediaPopupChildren() {
         ]
       }
     ) : null)) : [];
+  const fileVideo = content && content.length > 0 && content.find((s) => s.type.includes('video'));
+
   return show && slides.length && slides.length > 0 && (
     <Lightbox
       open={show}

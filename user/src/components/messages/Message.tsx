@@ -73,13 +73,13 @@ export function Message({
             className={classNames(style.bubble, { [style.media]: data?.files && data.files.length > 0 })}
             title={friendlyTimestamp}
           >
-            {data.type === 'media' && data.files && data.files.length > 0 && (
+            {data?.type === 'media' && data?.files && data.files?.length > 0 && (
             <div className={style['media-viewer']}>
               <MessageMediaSlider files={data.files} />
             </div>
             )}
-            <div className={classNames({ [style['message-text']]: data.fileIds.length > 0 })}>
-              {data.text}
+            <div className={classNames({ [style['message-text']]: data?.fileIds?.length > 0 })}>
+              {data?.text}
             </div>
           </div>
 
