@@ -1,6 +1,8 @@
 export const MESSAGE_TYPE = {
   TEXT: 'text',
   PHOTO: 'photo',
+  VIDEO: 'video',
+  AUDIO: 'audio',
   NOTIFY: 'notify',
   TIP: 'tip',
   MEDIA: 'media'

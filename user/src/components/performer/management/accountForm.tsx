@@ -296,7 +296,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="categoryIds" label="Categories">
             <Select showSearch mode="multiple">
-              {categories.map((s) => (
+              {categories?.map((s) => (
                 <Select.Option key={s._id} value={s._id}>
                   {s.name}
                 </Select.Option>

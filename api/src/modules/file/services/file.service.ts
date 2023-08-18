@@ -602,7 +602,7 @@ export class FileService {
             status: 'finished',
             absolutePath: newAbsolutePath,
             path: newPath,
-            duration: parseInt(meta.format.duration, 10),
+            duration: parseInt(meta?.format?.duration, 10) || null,
             mimeType: 'audio/mp3',
             name: fileData.name.replace(`.${fileData.mimeType.split('audio/')[1]}`, '.mp3'),
             metadata,

@@ -4,3 +4,5 @@ export * from './image-upload-model';
 export * from './list-media';
 export * from './upload-list';
 export * from './video-upload-list';
+export * from './audio-recorder';
+export * from './preview-audio-player';

@@ -21,7 +21,7 @@ import style from './Compose.module.scss';
 import MessageUploadMedia from './MessageUploadMedia';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
-const ImageMessageUpload = dynamic(() => (import('@components/messages/uploadPhoto')), { ssr: false });
+const FileMessageUpload = dynamic(() => (import('@components/messages/uploadFile')), { ssr: false });
 
 interface IProps {
   conversation: IConversation;

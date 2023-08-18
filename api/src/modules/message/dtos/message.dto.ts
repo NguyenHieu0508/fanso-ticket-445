@@ -24,7 +24,7 @@ export class MessageDto {
 
   updatedAt: Date;
 
-  imageUrl?: string;
+  fileUrl?: string;
 
   senderInfo?: any;
 
