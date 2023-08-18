@@ -1,7 +1,6 @@
 const { DB, COLLECTION } = require('./lib');
 
-module.exports = async () => {
-  // update FileIds and Type message
+module.exports.up = async function (next) {
   const messages = await DB.collection(COLLECTION.MESSAGES).find({}).toArray();
 
   if (!messages.length) return;
@@ -28,4 +27,9 @@ module.exports = async () => {
       }
     );
   }, Promise.resolve());
+  next();
+};
+
+module.exports.down = function (next) {
+  next();
 };
