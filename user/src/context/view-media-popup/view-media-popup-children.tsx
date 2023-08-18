@@ -39,7 +39,6 @@ function ViewMediaPopupChildren() {
         ]
       }
     ) : null)) : [];
-  const fileVideo = content && content.length > 0 && content.find((s) => s.type.includes('video'));
 
   return show && slides.length && slides.length > 0 && (
     <Lightbox
@@ -50,6 +49,18 @@ function ViewMediaPopupChildren() {
       plugins={[Zoom, Video, Thumbnails,
         Captions, Counter, Download
       ]}
+      animation={{ zoom: 3000 }}
+      zoom={{
+        maxZoomPixelRatio: 100,
+        zoomInMultiplier: 2,
+        doubleTapDelay: 300,
+        doubleClickDelay: 300,
+        doubleClickMaxStops: 2,
+        keyboardMoveDistance: 50,
+        wheelZoomDistanceFactor: 100,
+        pinchZoomDistanceFactor: 100,
+        scrollToZoom: true
+      }}
       carousel={{ preload: slides.length > 3 ? 2 : 1 }}
       thumbnails={{
         position: 'bottom',

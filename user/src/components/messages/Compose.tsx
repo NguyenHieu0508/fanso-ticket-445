@@ -18,10 +18,9 @@ import { IConversation, IUser } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { showError } from '@lib/utils';
 import style from './Compose.module.scss';
-import MessageUploadMedia from './MessageUploadMedia';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
-const FileMessageUpload = dynamic(() => (import('@components/messages/uploadFile')), { ssr: false });
+const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false });
 
 interface IProps {
   conversation: IConversation;
@@ -62,7 +61,6 @@ function Compose({
     forceUpdate();
   };
 
-
   const onKeyDown = (evt) => {
     if (evt.keyCode === 13) {
       send();
@@ -77,7 +75,6 @@ function Compose({
     if (disabled) return;
     setText(`${text} ${emoji} `);
   };
-
 
   const onSubmit = async () => {
     try {
@@ -140,10 +137,6 @@ function Compose({
 
     onSubmit();
     return true;
-  };
-
-  const uploadHeaders = {
-    authorization: authService.getToken()
   };
 
   const handleOpenUploadMedia = () => {
