@@ -122,7 +122,7 @@ function TokenPackages({ user, settings }: IProps) {
               label="Enter Amount"
               rules={[{ required: true, message: 'Amount is required!' }]}
             >
-              <InputNumber onChange={(val) => setAmount(val)} style={{ width: '100%' }} min={1} max={10000} />
+              <InputNumber type="number" onChange={(val) => setAmount(val)} style={{ width: '100%' }} min={1} max={10000} />
             </Form.Item>
             <Form.Item
               name="cardId"
