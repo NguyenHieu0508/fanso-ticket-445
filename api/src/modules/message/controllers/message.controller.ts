@@ -18,10 +18,13 @@ import {
 } from '@nestjs/common';
 import { DataResponse, getConfig } from 'src/kernel';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
-import { MultiFileUploadInterceptor, FilesUploaded } from 'src/modules/file';
+import {
+  MultiFileUploadInterceptor, FilesUploaded, FileUploaded, FileUploadInterceptor, FileDto
+} from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
+import { AuthService } from 'src/modules/auth/services';
 import { MessageService, NotificationMessageService } from '../services';
 import {
   MessageListRequest, MessageCreatePayload, PrivateMessageCreatePayload
@@ -32,6 +35,7 @@ import { MessageDto } from '../dtos';
 @Controller('messages')
 export class MessageController {
   constructor(
+    private readonly authService: AuthService,
     private readonly messageService: MessageService,
     private readonly notificationMessageService: NotificationMessageService
   ) { }
@@ -84,6 +88,56 @@ export class MessageController {
     return DataResponse.ok(message);
   }
 
+  @Post('/public/file/photo')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseInterceptors(
+    FileUploadInterceptor(
+      'message-photo',
+      'file',
+      {
+        destination: getConfig('file').messageDir,
+        acl: S3ObjectCannelACL.PublicRead,
+        server: Storage.S3
+      }
+    )
+  )
+  async validatePublicPhoto(
+    @FileUploaded() file: FileDto
+  ) {
+    await this.messageService.validatePhotoFile(file, true);
+    return DataResponse.ok({
+      ...file.toResponse(),
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/private/file/video')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseInterceptors(
+    FileUploadInterceptor(
+      'message-video',
+      'file',
+      {
+        destination: getConfig('file').messageDir,
+        acl: S3ObjectCannelACL.PublicRead,
+        server: Storage.S3
+      }
+    )
+  )
+  async createVideoFileMessage(
+    @FileUploaded() file: FileDto
+  ) {
+    await this.messageService.validateVideoFile(file);
+    return DataResponse.ok({
+      ...file.toResponse(),
+      url: file.getUrl()
+    });
+  }
+
   @Post('/read-all/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
@@ -112,13 +166,16 @@ export class MessageController {
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async loadMessages(
-    @Query() req: MessageListRequest,
+    @Query() query: MessageListRequest,
     @Param('conversationId') conversationId: string,
-    @CurrentUser() user: UserDto
+    @CurrentUser() user: UserDto,
+    @Request() req: any
   ): Promise<DataResponse<any>> {
     // eslint-disable-next-line no-param-reassign
-    req.conversationId = conversationId;
-    const data = await this.messageService.loadMessages(req, user);
+    query.conversationId = conversationId;
+    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
+    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
+    const data = await this.messageService.loadPrivateMessages(query, user, jwToken);
     return DataResponse.ok(data);
   }
 
@@ -137,7 +194,8 @@ export class MessageController {
       {
         source: req.authUser.source,
         sourceId: req.authUser.sourceId
-      }
+      },
+      req.jwToken
     );
     return DataResponse.ok(data);
   }

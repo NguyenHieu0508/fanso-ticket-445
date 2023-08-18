@@ -1,7 +1,7 @@
 import { LoadingOutlined, PaperClipOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
 import getConfig from 'next/config';
-import { PureComponent, useState } from 'react';
+import { useState } from 'react';
 
 import style from './uploadPhoto.module.scss';
 
@@ -14,12 +14,7 @@ function beforeUpload(file) {
   return isLt5M;
 }
 
-interface IState {
-  loading: boolean;
-}
-
 interface IProps {
-  imageUrl?: string;
   uploadUrl?: string;
   headers?: any;
   onUploaded: Function;
@@ -29,7 +24,6 @@ interface IProps {
 }
 
 function ImageMessageUpload({
-  imageUrl,
   uploadUrl,
   headers,
   onUploaded,
@@ -73,7 +67,6 @@ function ImageMessageUpload({
 }
 
 ImageMessageUpload.defaultProps = {
-  imageUrl: null,
   uploadUrl: null,
   headers: null,
   options: null,

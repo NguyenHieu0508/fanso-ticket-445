@@ -2,14 +2,16 @@ import {
   Injectable, Inject, ForbiddenException, HttpException, forwardRef
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
-import { QueueEventService, EntityNotFoundException } from 'src/kernel';
+import { QueueEventService, EntityNotFoundException, getConfig } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileDto } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
+import { Storage } from 'src/modules/storage/contants';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserService } from 'src/modules/user/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { flatten, uniq } from 'lodash';
 import {
   MessageModel, IRecipient
 } from '../models';
@@ -17,6 +19,7 @@ import { MESSAGE_MODEL_PROVIDER } from '../providers/message.provider';
 import { MessageCreatePayload } from '../payloads/message-create.payload';
 import {
   CONVERSATION_TYPE,
+  DELETE_MESSAGE_CHANNEL,
   MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL, MESSAGE_TYPE
 } from '../constants';
 import { MessageDto } from '../dtos';
@@ -38,10 +41,35 @@ export class MessageService {
     private readonly fileService: FileService
   ) { }
 
+  public async validatePhotoFile(
+    file: FileDto,
+    isPublic = false
+  ) {
+    if (!file.isImage()) {
+      await this.fileService.remove(file._id);
+      throw new HttpException('Invalid photo file', 422);
+    }
+    await this.fileService.queueProcessPhoto(file._id, {
+      thumbnailSize: !isPublic ? getConfig('image').blurThumbnail : getConfig('image').originThumbnail
+    });
+  }
+
+  public async validateVideoFile(video: FileDto): Promise<any> {
+    if (!video.isVideo()) {
+      await this.fileService.remove(video._id);
+      throw new HttpException('Invalid video file', 422);
+    }
+    await this.fileService.queueProcessVideo(video._id, {
+      count: 1
+    });
+    return true;
+  }
+
   public async createPrivateMessage(
     conversationId: string | Types.ObjectId,
     payload: MessageCreatePayload,
-    sender: IRecipient
+    sender: IRecipient,
+    jwToken: string
   ) {
     const conversation = await this.conversationService.findById(
       conversationId
@@ -61,7 +89,27 @@ export class MessageService {
       senderSource: sender.source,
       conversationId: conversation._id
     });
+    if (message.fileIds && message.fileIds.length) {
+      await Promise.all(message.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
+        itemId: message._id,
+        itemType: REF_TYPE.MESSAGE
+      })));
+    }
+    const files = message.fileIds ? await this.fileService.findByIds(message.fileIds) : [];
     const dto = new MessageDto(message);
+    dto.files = files && files.length > 0 && files.map((file) => {
+      // track server s3 or local, assign jwToken if local
+      let fileUrl = file.getUrl(true);
+      if (file.server !== Storage.S3) {
+        fileUrl = `${file.getUrl()}?messageId=${message._id}&token=${jwToken}`;
+      }
+      return {
+        ...file.toResponse(),
+        thumbnails: file.getThumbnails(),
+        url: fileUrl
+      };
+    });
+
     await this.queueEventService.publish({
       channel: MESSAGE_CHANNEL,
       eventName: MESSAGE_EVENT.CREATED,
@@ -109,7 +157,7 @@ export class MessageService {
     return dto;
   }
 
-  public async loadMessages(req: MessageListRequest, user: UserDto) {
+  public async loadPrivateMessages(req: MessageListRequest, user: UserDto, jwToken: string) {
     const conversation = await this.conversationService.findById(
       req.conversationId
     );
@@ -120,11 +168,12 @@ export class MessageService {
     const found = conversation.recipients.find(
       (recipient) => recipient.sourceId.toString() === user._id.toString()
     );
+
     if (!found) {
       throw new EntityNotFoundException();
     }
 
-    const query = { conversationId: conversation._id };
+    const query = { conversationId: conversation._id } as any;
     const [data, total] = await Promise.all([
       this.messageModel
         .find(query)
@@ -135,14 +184,25 @@ export class MessageService {
       this.messageModel.countDocuments(query)
     ]);
 
-    const fileIds = data.map((d) => d.fileId);
+    const fileIds = uniq(flatten(data.map((d) => d.fileIds)));
     const files = await this.fileService.findByIds(fileIds);
     const messages = data.map((m) => new MessageDto(m));
-    messages.forEach((message) => {
-      if (message.fileId) {
-        const file = files.find((f) => f._id.toString() === message.fileId.toString());
+    messages.forEach((m) => {
+      if (m.fileIds && m.fileIds.length > 0 && files && files.length > 0) {
+        const _files = files.filter((f) => (`${m.fileIds}`).includes(`${f._id}`));
         // eslint-disable-next-line no-param-reassign
-        message.imageUrl = file ? file.getUrl() : null;
+        m.files = _files.map((file) => {
+          let fileUrl = file.getUrl(true);
+          // track server s3 or local, assign jwtoken if local
+          if (file.server !== Storage.S3) {
+            fileUrl = `${file.getUrl()}?messageId=${m._id}&token=${jwToken}`;
+          }
+          return {
+            ...file.toResponse(),
+            thumbnails: file.getThumbnails(),
+            url: fileUrl
+          };
+        });
       }
     });
 
@@ -164,17 +224,24 @@ export class MessageService {
     ) {
       throw new ForbiddenException();
     }
-    await this.messageModel.deleteOne({ _id: message._id });
-    message.fileId && await this.fileService.remove(message.fileId);
     if (message.conversationId) {
       const conversation = await this.conversationService.findById(message.conversationId);
       const channel = (conversation.type === CONVERSATION_TYPE.PRIVATE) ? MESSAGE_CHANNEL : MESSAGE_PRIVATE_STREAM_CHANNEL;
       const data = (conversation.type === CONVERSATION_TYPE.PRIVATE) ? message : { message, conversation };
-      await this.queueEventService.publish({
-        channel,
-        eventName: MESSAGE_EVENT.DELETED,
-        data
-      });
+      await Promise.all([
+        this.queueEventService.publish({
+          channel,
+          eventName: MESSAGE_EVENT.DELETED,
+          data
+        }),
+        this.queueEventService.publish({
+          channel: DELETE_MESSAGE_CHANNEL,
+          eventName: MESSAGE_EVENT.DELETED,
+          data: {
+            messageId: message._id
+          }
+        })
+      ]);
     }
     return message;
   }

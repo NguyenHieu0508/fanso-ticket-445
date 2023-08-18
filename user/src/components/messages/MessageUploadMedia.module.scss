@@ -1,0 +1,257 @@
+@use "../../../style/variables.module.scss" as var;
+
+.message-upload-list {
+  display: flex;
+  flex-wrap: nowrap;
+  background: #fafafa;
+  width: 100%;
+  gap: 10px;
+  padding: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+
+  .list-files {
+    display: flex;
+    overflow: auto;
+    gap: 10px;
+
+    .f-upload-item {
+      position: relative;
+      background-color: #f9f9f9;
+      background-position: center;
+      background-size: cover;
+      height: 180px;
+      width: 120px;
+      border-radius: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+
+      .desc-video-upload {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        font-size: 12px;
+
+        .f-upload-name {
+          padding: 0 14px;
+          display: none;
+        }
+
+        .f-upload-size {
+          display: none;
+        }
+      }
+
+      :global .ant-progress {
+        position: absolute;
+        left: 5px;
+        bottom: 0;
+        width: 100%;
+        margin: 0;
+        margin-inline: 0;
+      }
+
+      .f-remove {
+        position: absolute;
+        right: 0px;
+        top: 0px;
+        border: none;
+
+        :global .ant-btn-primary {
+          border-radius: 0;
+          background-color: #000;
+          border: none;
+          border-radius: 0 6px;
+        }
+      }
+
+      :global .ant-progress-inner {
+        height: 6px;
+      }
+
+      .f-upload-thumb {
+        border-radius: 6px 6px 6px 6px;
+        overflow: hidden;
+        height: 180px;
+        width: 120px;
+        display: block;
+      }
+
+      .f-thumb-vid {
+        border-radius: 6px 6px 6px 6px;
+        overflow: hidden;
+        position: relative;
+        height: 100%;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #f0f0f0;
+        cursor: pointer;
+
+        &:hover {
+          background-color: var.$colorLightGrey;
+        }
+
+        .play-button {
+          color: var.$themeColor;
+          width: 32px !important;
+        }
+      }
+
+      .f-loading-upload {
+        height: 100%;
+        display: flex;
+        background-color: var.$colorLightGrey;
+        cursor: no-drop;
+        border-radius: 5px;
+
+        div {
+          margin: auto
+        }
+      }
+
+      .f-upload-preview-vid {
+        height: 100%;
+        width: 100%;
+        padding: 0;
+
+        &.uploading {
+          cursor: no-drop !important;
+          opacity: 0.8;
+        }
+
+        video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .f-upload-thumb-preview {
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 100%;
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          cursor: pointer;
+          font-size: 40px;
+          color: white;
+
+          &:hover {
+            opacity: 0.6;
+          }
+        }
+
+      }
+
+      .f-thumb-uploading-vid {
+        height: 100%;
+        cursor: no-drop;
+        object-fit: cover;
+      }
+
+      .f-upload-name {
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        width: 120px;
+      }
+
+      .f-upload-size {
+        font-size: 8px;
+      }
+
+      .f-uploading-item {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+      }
+
+      // @media screen and (max-width: @mobile-screen) {
+      //   height: 170px;
+      //   width: 30%;
+      //   margin-right: 0;
+      // }
+    }
+  }
+
+
+
+  .add-more {
+    display: flex;
+    align-self: center;
+    justify-content: center;
+    background-color: rgba(76, 173, 234, 0.1);
+    border-radius: 5px;
+    border: 1.5px dashed var.$colorPrimary;
+    cursor: pointer;
+
+    .loading-upload {
+      height: 180px;
+      width: 120px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: no-drop;
+    }
+
+    :global .ant-upload {
+      height: 180px;
+      width: 120px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      span {
+        color: var.$colorPrimary;
+      }
+    }
+    :global .anticon {
+      font-size: 40px;
+      color: var.$colorPrimary;
+      margin: auto;
+    }
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    // @media screen and (max-width: @mobile-screen) {
+    //   margin-bottom: 10px;
+    //   height: 170px;
+    //   width: 30%;
+    // }
+  }
+
+
+  // @media screen and (max-width: @mobile-screen) {
+  //   gap: 17px;
+
+  // &::-webkit-scrollbar {
+  //   display: none;
+  // }
+  // }
+}
+
+.preview-upload-video {
+  :global .ant-modal-body {
+    div {
+      video {
+        background: var.$colorLightGrey;
+        max-height: 50vh;
+      }
+    }
+  }
+}
