@@ -2,15 +2,13 @@ import { StopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
-import { IPerformer } from 'src/interfaces';
+import { useSelector } from 'react-redux';
 
 const PerformerBlockCountriesList = dynamic(() => import('@components/performer/list/performer-block-countries-list'));
 
-interface IProps {
-  performer: IPerformer;
-}
 
-function BlockCountries({ performer }: IProps) {
+function BlockCountries() {
+  const performer = useSelector((state:any)=> state.user.current)
   return (
     <>
       <SeoMetaHead pageTitle="Block Countries" />
