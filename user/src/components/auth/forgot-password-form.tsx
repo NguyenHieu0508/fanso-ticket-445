@@ -11,7 +11,7 @@ import useCountdown from 'src/hooks/use-countdown';
 import useSettings from 'src/hooks/use-settings';
 import { IForgot } from 'src/interfaces';
 
-import Image from 'next/image';
+// import Image from 'next/image';
 import style from './forgot-password-form.module.scss';
 
 function ForgotPasswordForm() {

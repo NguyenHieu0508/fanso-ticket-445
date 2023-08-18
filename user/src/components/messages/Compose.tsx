@@ -2,20 +2,16 @@ import { SendOutlined, SmileOutlined } from '@ant-design/icons';
 import { checkDarkmode } from '@lib/string';
 import { sendMessage, sentFileSuccess } from '@redux/message/actions';
 import { authService, messageService } from '@services/index';
-import {
-  Input, Popover
-} from 'antd';
+import { Input, Popover } from 'antd';
 import classNames from 'classnames';
-import {
-  useEffect, useRef, useState
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { connect, useDispatch } from 'react-redux';
 import { IConversation, IUser } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import style from './Compose.module.scss';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
-const ImageMessageUpload = dynamic(() => (import('@components/messages/uploadPhoto')), { ssr: false });
+const FileMessageUpload = dynamic(() => (import('@components/messages/uploadFile')), { ssr: false });
 
 interface IProps {
   theme: string;
@@ -98,14 +94,14 @@ function Compose({
         </div>
       </Popover>
       <div className={style['grp-icons']}>
-        <ImageMessageUpload
+        <FileMessageUpload
           disabled={disabled}
           headers={uploadHeaders}
           uploadUrl={messageService.getMessageUploadUrl()}
           onUploaded={onPhotoUploaded}
-          options={{ fieldName: 'message-photo' }}
+          options={{ fieldName: 'message-file' }}
           messageData={{
-            text: 'sent a photo',
+            text: 'sent a file',
             conversationId: conversation && conversation._id,
             recipientId: conversation && conversation.recipientInfo && conversation.recipientInfo._id,
             recipientType: currentUser && currentUser.isPerformer ? 'user' : 'performer'

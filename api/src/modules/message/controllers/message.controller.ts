@@ -40,13 +40,12 @@ export class MessageController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
   @UseInterceptors(
-    // TODO - check and support multiple files!!!
     MultiFileUploadInterceptor([
       {
-        type: 'message-photo',
-        fieldName: 'message-photo',
+        type: 'message-file',
+        fieldName: 'message-file',
         options: {
-          destination: getConfig('file').imageDir,
+          destination: getConfig('file').messageFileDir,
           uploadImmediately: true,
           generateThumbnail: true,
           thumbnailSize: {
@@ -60,7 +59,7 @@ export class MessageController {
     ])
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async createPrivateFileMessage(
+  async createPrivateVideoMessage(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: PrivateMessageCreatePayload,
     @Request() req: any
@@ -78,7 +77,7 @@ export class MessageController {
         source: payload.recipientType,
         sourceId: payload.recipientId
       },
-      files['message-photo'],
+      files['message-file'],
       payload
     );
     return DataResponse.ok(message);
