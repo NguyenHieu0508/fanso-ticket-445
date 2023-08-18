@@ -42,7 +42,9 @@ export function AudioRecorder({
   };
 
   useEffect(() => {
-    onFinish(audioResult);
+    if (audioResult) {
+      onFinish(audioResult);
+    }
   }, [audioResult]);
 
   useEffect(() => {

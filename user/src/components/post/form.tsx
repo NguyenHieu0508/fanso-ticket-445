@@ -335,7 +335,7 @@ export function FeedForm({
             />
           </Form.Item>
         )}
-        {['audio'].includes(type) && (
+        {['audio'].includes(feed?.type || type) && (
           <Form.Item>
             {audioUrl && (
               <div className={style['audio-wrapper']}>
@@ -352,7 +352,13 @@ export function FeedForm({
               </div>
             )}
             <div className={style['audio-actions']}>
-              <AudioRecorder getTimeRecord={getTimeRecord} isActive={openAudioRecorder} onStartStopRecord={onStartStopRecord} onFinish={(file) => beforeUploadRecord(file)} onClose={() => setOpenAudioRecorder(false)} />
+              <AudioRecorder
+                getTimeRecord={getTimeRecord}
+                isActive={openAudioRecorder}
+                onStartStopRecord={onStartStopRecord}
+                onFinish={(file) => beforeUploadRecord(file)}
+                onClose={() => setOpenAudioRecorder(false)}
+              />
 
               <Upload
                 className={style['audio-upload-btn']}
