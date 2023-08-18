@@ -15,9 +15,9 @@ interface IProps {
   getTimeRecord: Function;
 }
 
-export const AudioRecorder = ({
+export function AudioRecorder({
   onFinish, isActive, onClose, onStartStopRecord, getTimeRecord
-}: IProps) => {
+}: IProps) {
   const {
     audioResult,
     timer,
@@ -90,4 +90,4 @@ export const AudioRecorder = ({
       </div>
     </div>
   );
-};
+}
