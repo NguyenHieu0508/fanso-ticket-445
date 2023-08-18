@@ -11,7 +11,7 @@ import {
 import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { IFeed } from 'src/interfaces';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
@@ -66,7 +66,7 @@ export function FeedForm({
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
   const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
   const [audioUrl, setAudioUrl] = useState(feed?.files[0]?.url || '');
-  const [timeRecord, setTimeRecord] = useState(0);
+  const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -239,7 +239,6 @@ export function FeedForm({
               resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
             } else if (fileItem.type.indexOf('audio') > -1) {
               resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
-              _fileIds = [resp.data._id];
             }
             result._id = resp.data._id;
             _fileIds = [..._fileIds, ...[resp.data._id]];
@@ -338,12 +337,12 @@ export function FeedForm({
         )}
         {['audio'].includes(type) && (
           <Form.Item>
-            <AudioRecorder getTimeRecord={getTimeRecord} isActive={openAudioRecorder} onStartStopRecord={onStartStopRecord} onFinish={(file) => beforeUploadRecord(file)} onClose={() => setOpenAudioRecorder(false)} />
             {audioUrl && (
-              <div className="audio-wrapper">
-                <div className="audio-file">
+              <div className={style['audio-wrapper']}>
+                <div className={style['audio-file']}>
                   <PreviewAudioPlayer source={audioUrl} />
                   <Button
+                    className={style['audio-remove']}
                     type="primary"
                     onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
                   >
@@ -352,9 +351,11 @@ export function FeedForm({
                 </div>
               </div>
             )}
-            <div>
+            <div className={style['audio-actions']}>
+              <AudioRecorder getTimeRecord={getTimeRecord} isActive={openAudioRecorder} onStartStopRecord={onStartStopRecord} onFinish={(file) => beforeUploadRecord(file)} onClose={() => setOpenAudioRecorder(false)} />
+
               <Upload
-                className="audio-upload-btn"
+                className={style['audio-upload-btn']}
                 key="upload_record"
                 customRequest={() => false}
                 accept="audio/*, video/*"
@@ -369,7 +370,6 @@ export function FeedForm({
                   Upload record
                 </Button>
               </Upload>
-              <Button disabled={uploading || isRecord} onClick={() => setOpenAudioRecorder(!openAudioRecorder)} className={classNames('record-btn', { active: openAudioRecorder })}><AudioOutlined /></Button>
             </div>
           </Form.Item>
         )}
