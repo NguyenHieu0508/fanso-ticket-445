@@ -7,11 +7,11 @@ import 'react-photo-view/dist/react-photo-view.css';
 import { useState } from 'react';
 import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
 import { ImageWithFallback } from '@components/common';
-import style from './MessageSlider.module.scss';
 import MessageImageBlurBgWithFallback from './MessageImageBlurBgWithFallback';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
+import style from './MessageSlider.module.scss';
 
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 interface IProps {
   files: any;
 }
