@@ -130,7 +130,7 @@ function Compose({
       message.error('Select file upload!');
       return false;
     }
-    if (!text || !text.trim()) {
+    if (!isOpenUploadMedia && !text.trim()) {
       message.error('Enter your message!');
       return false;
     }
