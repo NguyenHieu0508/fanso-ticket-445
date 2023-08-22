@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^1.9.5",
+    "@sarafhbk/react-audio-recorder": "^1.1.2",
     "antd": "^5.5.2",
     "antd-img-crop": "^4.12.2",
     "dayjs": "^1.11.8",
@@ -36,9 +37,9 @@
     "redux-actions": "^3.0.0",
     "redux-saga": "^1.2.3",
     "reselect": "^4.1.8",
-    "video.js": "^8.3.0",
     "suneditor": "^2.45.1",
     "suneditor-react": "^3.6.1",
+    "video.js": "^8.3.0",
     "xhr2": "^0.2.1"
   },
   "devDependencies": {
