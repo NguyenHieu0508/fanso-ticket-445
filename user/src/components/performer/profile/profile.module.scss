@@ -35,6 +35,8 @@
 
         .arrow-back {
           font-size: 22px;
+          display: flex;
+          align-items: center;
           color: var.$colorWhite;
           border: none;
           background-color: rgba(66, 66, 66, 0.3);
@@ -77,6 +79,7 @@
       align-items: flex-end;
       position: relative;
       width: 100%;
+      padding: 0 10px;
 
       .online-status {
         width: 12px;
@@ -84,8 +87,8 @@
         background-color: var.$colorSuccess;
         border-radius: 50%;
         position: absolute;
-        bottom: 25px;
-        left: 89px;
+        bottom: 22px;
+        left: 97px;
 
         &.off {
           background-color: var.$colorGray;
@@ -162,7 +165,7 @@
 
         .online-status {
           bottom: 15px;
-          left: 65px;
+          left: 75px;
         }
       }
     }
