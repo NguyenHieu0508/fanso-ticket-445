@@ -25,11 +25,16 @@ export interface IFeed {
     pollExpiredAt: Date;
     isBookMarked: boolean;
     thumbnail: {
+        _id: string;
         url: string;
         thumbnails: string[]
     };
     teaser: {
+        _id: string;
         url: string;
+        name: string;
+        percent: number;
+        size: number;
         thumbnails: string[]
     };
     isSchedule: boolean;

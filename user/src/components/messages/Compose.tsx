@@ -3,7 +3,7 @@ import {
 } from '@ant-design/icons';
 import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
-import { authService, messageService } from '@services/index';
+import { messageService } from '@services/index';
 import {
   Button,
   Input, Popover, Tooltip, message
@@ -14,7 +14,7 @@ import {
   useRef, useState
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { IConversation, IUser } from 'src/interfaces';
+import { IConversation } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { showError } from '@lib/utils';
 import style from './Compose.module.scss';
