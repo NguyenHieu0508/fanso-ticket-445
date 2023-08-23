@@ -104,10 +104,8 @@ function DropdownActions({
   }
 
   return (
-    <Dropdown menu={{ items }}>
-      <Button aria-hidden className={style['dropdown-options']} onClick={(e) => e.preventDefault()}>
-        <MoreOutlined />
-      </Button>
+    <Dropdown menu={{ items }} className={style['dropdown-options']}>
+      <MoreOutlined />
     </Dropdown>
   );
 }

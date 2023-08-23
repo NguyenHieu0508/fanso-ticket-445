@@ -137,21 +137,21 @@ export function TableListSubscription({
       dataIndex: 'status',
       render(data, records: ISubscription) {
         return (
-          <span>
-            {records?.status === 'active' && nowIsBefore(records.expiredAt) ? (
+          <>
+            {records?.status === 'active' && nowIsBefore(records.expiredAt) && (
               <Button type="primary" onClick={() => onCancelSubscription(records)}>
                 <StopOutlined />
                 {' '}
                 Cancel
               </Button>
-            ) : (
-              <Button type="primary" onClick={() => onRenewSubscription(records)}>
+            )}
+            {!nowIsBefore(records.expiredAt) && ( <Button type="primary" onClick={() => onRenewSubscription(records)}>
                 <RightCircleOutlined />
                 {' '}
                 Activate
               </Button>
             )}
-          </span>
+          </>
         );
       }
     }

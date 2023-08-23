@@ -1,4 +1,4 @@
-@use '../../../style/vars.module.scss' as var;
+@use "../../../style/vars.module.scss" as var;
 
 .feed-form {
   .feed-input {
@@ -29,7 +29,7 @@
     .f-remove {
       position: absolute;
       right: 5px;
-      top: 5px
+      top: 5px;
     }
 
     .f-upload-thumb {
@@ -43,7 +43,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background: '#fff';
+        background: "#fff";
 
         .anticon {
           color: var.$colorText;
@@ -112,7 +112,7 @@
     }
 
     a {
-      color: '#fff';
+      color: "#fff";
       padding: 1px 7px;
       border-radius: 50%;
       background-color: var.$colorPrimaryBg;
@@ -124,7 +124,7 @@
   }
 
   .form-item-no-pad {
-    [class~='ant-col'] {
+    [class~="ant-col"] {
       padding: 5px 0 !important;
     }
   }
@@ -135,4 +135,22 @@
   margin: 10px auto;
   width: 200px;
   display: flex;
+}
+
+.audio-wrapper {
+  margin: 10px 0;
+  .audio-file {
+    display: flex;
+    align-items: center;
+    .audio-remove {
+      margin: 0 10px;
+    }
+  }
+}
+
+.audio-actions {
+  display: flex;
+  .audio-upload-btn {
+    margin: 0 10px;
+  }
 }

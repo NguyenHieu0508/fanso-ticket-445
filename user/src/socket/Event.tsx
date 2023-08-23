@@ -42,4 +42,8 @@ export function Event({
   return null;
 }
 
+Event.defaultProps = {
+  handleRouterChange: false
+};
+
 export default Event;

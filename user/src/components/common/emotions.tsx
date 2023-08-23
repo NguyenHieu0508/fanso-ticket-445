@@ -5,7 +5,7 @@ interface IProps {
   onEmojiClick: Function;
 }
 
-export function Emotions({ onEmojiClick }: IProps) {
+function Emotions({ onEmojiClick }: IProps) {
   const { theme } = useSelector((state: any) => state.ui);
   return (
     <Picker

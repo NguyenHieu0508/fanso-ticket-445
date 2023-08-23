@@ -16,7 +16,7 @@ import { getResponseError } from '@lib/utils';
 import dynamic from 'next/dynamic';
 import { PaymentSettingsForm } from '@components/setting/payment-settings';
 
-const WYSIWYG = dynamic(() => import('@components/wysiwyg'), {
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
 
@@ -205,7 +205,7 @@ class Settings extends PureComponent {
       case 'text-editor':
         return (
           <Form.Item label={setting.name} key={setting._id} help={setting.description}>
-            <WYSIWYG onChange={this.handleTextEditerContentChange.bind(this, setting.key)} html={this[setting.key]} />
+            <WYSIWYG onChange={this.handleTextEditerContentChange.bind(this, setting.key)} content={setting?.value} />
           </Form.Item>
         );
       case 'boolean':

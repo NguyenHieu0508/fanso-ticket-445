@@ -1,11 +1,7 @@
 import {
   FireOutlined, PictureOutlined, ShopOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-import ScrollListGallery from '@components/gallery/scroll-list-gallery';
-import ScrollListPerformers from '@components/performer/scroll-list';
 // import ScrollListFeed from '@components/post/scroll-list';
-import ScrollListProduct from '@components/product/scroll-list-item';
-import { ScrollListVideo } from '@components/video';
 import {
   message, Tabs
 } from 'antd';
@@ -17,6 +13,12 @@ import {
 } from 'src/services';
 
 import style from './tabs.module.scss';
+import dynamic from 'next/dynamic';
+
+const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false })
+const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false })
+const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false })
+const ScrollListPerformers = dynamic(() => (import('@components/performer/scroll-list')), { ssr: false })
 
 function FavoriteVideoTabs() {
   const [loading, setLoading] = useState(false);
@@ -40,142 +42,11 @@ function FavoriteVideoTabs() {
   const [totalProducts, setTotalProducts] = useState(0);
   const [tab, setTab] = useState('feeds');
 
-  const getBookmarkedPosts = async () => {
-    try {
-      setLoading(true);
-      const resp = await feedService.getBookmark({
-        limit,
-        offset: currentPage.feed * limit
-      });
-      setFeeds(resp.data.data);
-      setTotalFeeds(resp.data.total);
-    } catch (error) {
-      message.error('Server error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getBookmarkedPosts();
-  }, []);
-
-  const getBookmarkedVideos = async () => {
-    try {
-      setLoading(true);
-      const resp = await videoService.getBookmarks({
-        limit,
-        offset: currentPage.video * limit
-      });
-      setVideos(resp.data.data);
-      setTotalVideos(resp.data.total);
-    } catch (error) {
-      message.error('Server error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getBookmarkedGalleries = async () => {
-    try {
-      setLoading(true);
-      const resp = await galleryService.getBookmarks({
-        limit,
-        offset: currentPage.gallery * limit
-      });
-      setGalleries(resp.data.data);
-      setTotalGalleries(resp.data.total);
-    } catch (error) {
-      message.error('Server error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getBookmarkedProducts = async () => {
-    try {
-      setLoading(true);
-      const resp = await productService.getBookmarked({
-        limit,
-        offset: currentPage.product * limit
-      });
-      setProducts(resp.data.data);
-      setTotalProducts(resp.data.total);
-    } catch (error) {
-      message.error('Server error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getBookmarkedPerformers = async () => {
-    try {
-      setLoading(true);
-      const resp = await performerService.getBookmarked({
-        limit,
-        offset: currentPage.performer * limit
-      });
-      setPerformers(resp.data.data);
-      setTotalPerformers(resp.data.total);
-    } catch (error) {
-      message.error('Server error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handlePageChange = async (
-    key: 'feeds' | 'videos' | 'galleries' | 'products' | 'performers'
-  ) => {
-    setCurrentPage({ ...currentPage, [key]: currentPage[key] + 1 });
-
-    if (key === 'feeds') {
-      getBookmarkedPosts();
-    }
-    if (key === 'videos') {
-      getBookmarkedVideos();
-    }
-    if (key === 'galleries') {
-      getBookmarkedGalleries();
-    }
-    if (key === 'products') {
-      getBookmarkedProducts();
-    }
-    if (key === 'performers') {
-      getBookmarkedPerformers();
-    }
-  };
-
-  const loadData = async (key: string) => {
-    if (key === 'feeds' || undefined) {
-      await getBookmarkedPosts();
-    }
-    if (key === 'videos') {
-      await getBookmarkedVideos();
-    }
-    if (key === 'galleries') {
-      await getBookmarkedGalleries();
-    }
-    if (key === 'products') {
-      await getBookmarkedProducts();
-    }
-    if (key === 'performers') {
-      await getBookmarkedPerformers();
-    }
-  };
-
-  const onTabsChange = async (key: string) => {
-    // await this.setState({ ...initialState, tab: key });
-    setTab(key);
-    loadData(key);
-  };
-
   return (
     <div className={style.account_tabs}>
       <Tabs
         defaultActiveKey={tab || 'feeds'}
         size="large"
-        onChange={(value) => onTabsChange(value)}
       >
         <Tabs.TabPane tab={<FireOutlined />} key="feeds">
           <div className={style['heading-tab']}>
@@ -195,11 +66,7 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListVideo
-            items={videos.map((f) => f.objectInfo)}
-            loading={loading}
-            canLoadMore={totalVideos > videos.length}
-            loadMore={handlePageChange.bind(this, 'videos')}
-            notFoundText="No bookmarked videos found"
+            query={{}}
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab={<PictureOutlined />} key="galleries">
@@ -211,11 +78,7 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListGallery
-            items={galleries.map((f) => f.objectInfo)}
-            loading={loading}
-            canLoadMore={totalGalleries > galleries.length}
-            loadMore={handlePageChange.bind(this, 'galleries')}
-            notFoundText="No bookmarked galleries found"
+            query={{}}
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab={<ShopOutlined />} key="products">
@@ -227,11 +90,7 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListProduct
-            loading={loading}
-            items={products.map((p) => p.objectInfo)}
-            canLoadMore={totalProducts > products.length}
-            loadMore={handlePageChange.bind(this, 'products')}
-            notFoundText="No bookmarked products found"
+            query={{}}
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab={<ModelIcon />} key="performers">
@@ -243,14 +102,7 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListPerformers
-            loading={loading}
-            performers={performers.map((p) => p.objectInfo)}
-            total={totalPerformers}
-            loadMore={handlePageChange.bind(
-              this,
-              'performers'
-            )}
-            notFoundText="No bookmarked profiles found"
+            query={{}}
           />
         </Tabs.TabPane>
       </Tabs>

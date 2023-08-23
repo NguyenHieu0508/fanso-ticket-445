@@ -2,7 +2,6 @@ import {
   CameraOutlined, DeleteOutlined,
   FileDoneOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
-import { VideoPlayer } from '@components/common';
 import { checkDarkmode } from '@lib/string';
 import { performerService, videoService } from '@services/index';
 import {
@@ -31,8 +30,11 @@ import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces/index';
-
+import dynamic from 'next/dynamic';
+import { ImageWithFallback } from '@components/common';
 import style from './form-upload.module.scss';
+
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 interface IProps {
   user: IPerformer;
@@ -129,7 +131,7 @@ export function FormUploadVideo(props: IProps) {
       >
         {['teaser', 'video'].includes(previewType) && (
           <VideoPlayer
-            {...{
+            options={{
               autoplay: true,
               controls: true,
               playsinline: true,
@@ -144,11 +146,14 @@ export function FormUploadVideo(props: IProps) {
           />
         )}
         {previewType === 'thumbnail' && (
-          <img
+          <ImageWithFallback
+            options={{
+              width: 200,
+              height: 200,
+              style: { borderRadius: 5, width: '100%', objectFit: 'cover' }
+            }}
             src={previewUrl}
             alt="thumbnail"
-            width="100%"
-            style={{ borderRadius: 5 }}
           />
         )}
       </Modal>

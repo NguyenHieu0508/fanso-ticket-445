@@ -35,6 +35,11 @@ import moment from 'moment';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
 import style from './AccountForm.module.scss';
+import dynamic from 'next/dynamic';
+
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
+  ssr: false
+});
 
 const layout = {
   labelCol: { span: 24 },
@@ -69,6 +74,8 @@ interface IProps {
 }
 
 export class AccountForm extends PureComponent<IProps> {
+  _bio = '';
+
   state = {
     isUploadingVideo: false,
     uploadVideoPercentage: 0,
@@ -80,11 +87,15 @@ export class AccountForm extends PureComponent<IProps> {
 
   componentDidMount() {
     const { performer } = this.props;
-    this.setState({
-      previewVideoUrl: performer?.welcomeVideoPath,
-      previewVideoName: performer?.welcomeVideoName,
-      coverUrl: performer?.cover || ''
-    });
+    if (performer) {
+      this._bio = performer.bio;
+      this.setState({
+        previewVideoUrl: performer?.welcomeVideoPath || '',
+        previewVideoName: performer?.welcomeVideoName || '',
+        coverUrl: performer?.cover || ''
+      });
+    }
+   
   }
 
   handleVideoChange = (info: any) => {
@@ -155,11 +166,15 @@ export class AccountForm extends PureComponent<IProps> {
       authorization: authService.getToken()
     };
     const { publicRuntimeConfig: config } = getConfig();
+
     return (
       <Form
         {...layout}
         name="form-performer"
-        onFinish={onFinish.bind(this)}
+        onFinish={(val) => {
+          val.bio = this._bio;
+          onFinish(val)
+        }}
         onFinishFailed={() => message.error('Please complete the required fields')}
         validateMessages={validateMessages}
         initialValues={
@@ -530,7 +545,7 @@ export class AccountForm extends PureComponent<IProps> {
           </Col>
           <Col xs={24} md={24}>
             <Form.Item name="bio" label="Bio">
-              <TextArea rows={3} />
+              <WYSIWYG  onChange={(html) => { this._bio = html }} content={this._bio} />
             </Form.Item>
           </Col>
           {/* <Form.Item

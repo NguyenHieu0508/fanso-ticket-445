@@ -13,6 +13,9 @@ import BookmarkButton from '@components/action-buttons/bookmark-button';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import Price from '@components/common/price';
 
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
 import style from './product-details-wrapper..module.scss';
 
 const PurchaseProductBtn = dynamic(() => import('./purchase-product-btn'));
@@ -25,6 +28,7 @@ type Props = {
 function ProductDetailsWrapper({
   product
 }: Props) {
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
       <div className="main-container">
@@ -62,7 +66,11 @@ function ProductDetailsWrapper({
       </div>
       <div className="vid-split">
         <div className="main-container">
-          <div className="vid-act">
+          <div className={classNames(
+            style['prod-act'],
+            { [style.darkmode]: checkDarkmode(theme) }
+          )}
+          >
             <div className="o-w-ner">
               <PerformerAvatar performer={product.performer} />
             </div>

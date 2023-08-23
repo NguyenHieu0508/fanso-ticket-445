@@ -145,7 +145,7 @@ export class FileService {
     }
     // other file not image
     if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path) : readFileSync(multerData.path);
+      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
       const upload = await this.s3StorageService.upload(
         formatFileName(multerData),
         fileUploadOptions.acl,
@@ -205,6 +205,42 @@ export class FileService {
         }
       }
     );
+  }
+
+  public async removeMany(fileIds: string[] | Types.ObjectId[]) {
+    const files = await this.fileModel.find({ _id: { $in: fileIds } });
+    if (!files.length) {
+      return false;
+    }
+    // eslint-disable-next-line no-restricted-syntax
+    for (const file of files) {
+      // eslint-disable-next-line no-await-in-loop
+      await this.fileModel.deleteOne({ _id: file._id });
+      const filePaths = [
+        {
+          absolutePath: file.absolutePath,
+          path: file.path
+        }
+      ].concat(file.thumbnails || []);
+
+      if (file.server === Storage.S3) {
+        const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
+        // eslint-disable-next-line no-await-in-loop
+        await this.s3StorageService.deleteObjects({ Objects: del });
+        return true;
+      }
+
+      filePaths.forEach((fp) => {
+        if (existsSync(fp.absolutePath)) {
+          unlinkSync(fp.absolutePath);
+        } else {
+          const publicDir = this.config.get('file.publicDir');
+          const filePublic = join(publicDir, fp.path);
+          existsSync(filePublic) && unlinkSync(filePublic);
+        }
+      });
+    }
+    return true;
   }
 
   public async remove(fileId: string | Types.ObjectId) {
@@ -566,7 +602,7 @@ export class FileService {
             status: 'finished',
             absolutePath: newAbsolutePath,
             path: newPath,
-            duration: parseInt(meta.format.duration, 10),
+            duration: parseInt(meta?.format?.duration, 10) || null,
             mimeType: 'audio/mp3',
             name: fileData.name.replace(`.${fileData.mimeType.split('audio/')[1]}`, '.mp3'),
             metadata,
@@ -696,7 +732,7 @@ export class FileService {
         thumbnailAbsolutePath = join(photoDir, thumbName);
         writeFileSync(join(photoDir, thumbName), thumbBuffer);
       }
-      const buffer = await this.imageService.replaceWithoutExif(photoPath);
+      const buffer = await this.imageService.replaceWithoutExif(photoPath, fileData.mimeType);
       // upload file to s3
       if (fileData.server === Storage.S3 && checkS3Settings) {
         const upload = await this.s3StorageService.upload(

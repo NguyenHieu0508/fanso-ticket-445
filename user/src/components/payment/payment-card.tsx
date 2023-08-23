@@ -11,7 +11,7 @@ interface P {
 }
 
 export function renderCardIcon(brand: string) {
-  switch (brand.toLowerCase()) {
+  switch (brand?.toLowerCase()) {
     case 'visa':
       return <Image src="/cards/visa-ico.png" alt="visa" height={40} width={65} />;
     case 'mastercard':

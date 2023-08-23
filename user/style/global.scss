@@ -119,17 +119,6 @@ select:-webkit-autofill:focus {
   font-size: 10px;
 }
 
-.page-container {
-  .page-content {
-    padding: 5px 0;
-    color: var.$colorDarkGrey;
-
-    ul li {
-      list-style: auto;
-    }
-  }
-}
-
 .main-container {
   margin: auto;
   max-width: 1080px;
@@ -169,6 +158,14 @@ select:-webkit-autofill:focus {
   padding: 0 10px;
 }
 
+.ant-picker-dropdown {
+  @media (max-width: var.$screenMobile) {
+    .ant-picker-panels {
+      flex-direction: column;
+    }
+  }
+}
+
 .infinite-scroll-component {
   overflow: unset !important;
 }
@@ -183,6 +180,7 @@ select:-webkit-autofill:focus {
   margin: 20px 0 10px;
 
   span {
+    margin-right: 7px;
     cursor: pointer;
     text-transform: capitalize;
   }
@@ -389,79 +387,6 @@ select:-webkit-autofill:focus {
   color: var.$colorPrimary;
 }
 
-.filter-block {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-
-  .filter-item {
-    width: 100%;
-    padding: 5px;
-  }
-
-  &.hide {
-    display: none;
-  }
-
-  &.custom {
-    flex-wrap: wrap;
-
-    .filter-item {
-      padding: 2px 5px;
-      width: 33.33%;
-
-      &.custom {
-        width: 22.22%;
-      }
-    }
-  }
-
-  input {
-    height: 40px;
-    background-color: var.$colorWhite;
-    border: 1px solid #ced4da;
-    border-radius: 3px;
-  }
-
-  .ant-select-selector {
-    font-weight: 400;
-    line-height: 1.5;
-    color: var.$colorBlack;
-    background-color: var.$colorWhite;
-    background-clip: padding-box;
-    border: 1px solid #ced4da;
-    border-radius: 0.25rem;
-    transition:
-      border-color 0.15s ease-in-out,
-      box-shadow 0.15s ease-in-out;
-    padding: 5px 11px;
-    min-height: 40px;
-
-    .ant-select-selection-item {
-      line-height: 3;
-    }
-  }
-
-  button {
-    height: 40px;
-  }
-
-  @media screen and (max-width: var.$screenMobile) {
-    &.custom {
-      flex-wrap: wrap;
-
-      .filter-item {
-        width: 50%;
-
-        &.custom {
-          width: 100%;
-        }
-      }
-    }
-  }
-}
-
 .ant-btn.primary {
   background-image: linear-gradient(0deg, var.$themeColor, var.$colorPrimary);
   color: var.$colorWhite;
@@ -547,59 +472,59 @@ select:-webkit-autofill:focus {
   margin-right: 5px;
 }
 
-.ant-carousel {
-  .slick-prev {
-    top: calc(50% - 15px);
-    left: 0;
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 15px;
-    z-index: 1;
+// .ant-carousel {
+//   .slick-prev {
+//     top: calc(50% - 15px);
+//     left: 0;
+//     background-color: rgba(0, 0, 0, 0.2);
+//     padding: 15px;
+//     z-index: 1;
 
-    &:hover,
-    &:focus {
-      background-color: rgba(0, 0, 0, 0.5);
-    }
+//     &:hover,
+//     &:focus {
+//       background-color: rgba(0, 0, 0, 0.5);
+//     }
 
-    &::before {
-      background-image: url(/left-arrow.png);
-      background-size: 13px;
-      display: inline-block;
-      width: 15px;
-      height: 15px;
-      content: "";
-      background-repeat: no-repeat;
-      position: absolute;
-      left: 8px;
-      top: 8px;
-    }
-  }
+//     &::before {
+//       background-image: url(/left-arrow.png);
+//       background-size: 13px;
+//       display: inline-block;
+//       width: 15px;
+//       height: 15px;
+//       content: "";
+//       background-repeat: no-repeat;
+//       position: absolute;
+//       left: 8px;
+//       top: 8px;
+//     }
+//   }
 
-  .slick-next {
-    top: calc(50% - 15px);
-    right: 0;
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 15px;
-    z-index: 1;
+//   .slick-next {
+//     top: calc(50% - 15px);
+//     right: 0;
+//     background-color: rgba(0, 0, 0, 0.2);
+//     padding: 15px;
+//     z-index: 1;
 
-    &:hover,
-    &:focus {
-      background-color: rgba(0, 0, 0, 0.5);
-    }
+//     &:hover,
+//     &:focus {
+//       background-color: rgba(0, 0, 0, 0.5);
+//     }
 
-    &::before {
-      background-image: url(/right-arrow.png);
-      background-size: 13px;
-      display: inline-block;
-      width: 15px;
-      height: 15px;
-      content: "";
-      background-repeat: no-repeat;
-      position: absolute;
-      left: 8px;
-      top: 8px;
-    }
-  }
-}
+//     &::before {
+//       background-image: url(/right-arrow.png);
+//       background-size: 13px;
+//       display: inline-block;
+//       width: 15px;
+//       height: 15px;
+//       content: "";
+//       background-repeat: no-repeat;
+//       position: absolute;
+//       left: 8px;
+//       top: 8px;
+//     }
+//   }
+// }
 
 .cover-upload {
   float: right;
@@ -764,6 +689,7 @@ select:-webkit-autofill:focus {
   h4 {
     white-space: nowrap;
     font-size: 20px;
+    margin-left: 10px;
   }
 }
 

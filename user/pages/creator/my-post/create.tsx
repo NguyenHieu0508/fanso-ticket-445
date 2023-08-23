@@ -1,5 +1,5 @@
 import {
-  FireOutlined, PictureOutlined, VideoCameraOutlined
+  FireOutlined, PictureOutlined, VideoCameraOutlined, AudioOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import FeedForm from '@components/post/form';
@@ -49,9 +49,13 @@ function CreatePost() {
                 <span><VideoCameraOutlined /></span>
                 <p>Create a Video post</p>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.left_bottom}`} onClick={() => { setType('text'); setChosenType(true); }}>
+              <div aria-hidden className={`${style['type-item']} ${style['bottom-left']}`} onClick={() => { setType('text'); setChosenType(true); }}>
                 <span>Aa</span>
                 <p>Create a Text post</p>
+              </div>
+              <div aria-hidden className={`${style['type-item']} ${style['bottom-right']}`} onClick={() => { setType('audio'); setChosenType(true); }}>
+                <span><AudioOutlined /></span>
+                <p>Create a Audio post</p>
               </div>
               <div aria-hidden className={`${style['type-item']} ${style.right_bottom}`} onClick={() => router.push('/creator/my-post/schedulelive-streaming')}>
                 <span>Aa</span>

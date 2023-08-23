@@ -7,10 +7,13 @@ import { InView } from 'react-intersection-observer';
 interface IProps {
   options: any;
   src: string;
+  alt: string;
   fallbackSrc?: string;
 }
 
-export function ImageWithFallback({ src, fallbackSrc, options }: IProps) {
+export function ImageWithFallback({
+  src, alt, fallbackSrc, options
+}: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
   const [inView, setInView] = useState(false);
 
@@ -27,6 +30,7 @@ export function ImageWithFallback({ src, fallbackSrc, options }: IProps) {
       <Image
         priority={inView}
         {...options}
+        alt={alt}
         width={0}
         height={0}
         sizes="100vw"

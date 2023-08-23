@@ -13,6 +13,7 @@ import classNames from 'classnames';
 import { Event } from 'src/socket';
 import { IMessage, IConversation } from '@interfaces/message';
 import { IUser } from '@interfaces/user';
+import ViewMediaPopupContainer from 'src/context/view-media-popup/view-media-popup-container';
 import Compose from './Compose';
 import Message from './Message';
 import style from './MessageList.module.scss';
@@ -105,16 +106,18 @@ export function MessageList({
       }
       if (current._id) {
         tempMessages.push(
-          <Message
-            key={current.isDeleted ? `${current._id}_deleted` : `${current._id}`}
-            isMine={isMine}
-            startsSequence={startsSequence}
-            endsSequence={endsSequence}
-            showTimestamp={showTimestamp}
-            data={current}
-            recipient={conversation?.recipientInfo}
-            currentUser={currentUser}
-          />
+          <ViewMediaPopupContainer>
+            <Message
+              key={current.isDeleted ? `${current._id}_deleted` : `${current._id}`}
+              isMine={isMine}
+              startsSequence={startsSequence}
+              endsSequence={endsSequence}
+              showTimestamp={showTimestamp}
+              data={current}
+              recipient={conversation?.recipientInfo}
+              currentUser={currentUser}
+            />
+          </ViewMediaPopupContainer>
         );
       }
       // Proceed to the next message.

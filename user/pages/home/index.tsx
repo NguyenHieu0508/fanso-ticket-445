@@ -38,15 +38,20 @@ function isInViewport(el) {
   const rect = el?.getBoundingClientRect();
   const bodyHeight = window.innerHeight || document.documentElement.clientHeight;
   return (
-    rect.bottom <= bodyHeight + 250
+    rect?.bottom <= bodyHeight + 250
   );
 }
 
 function HomePage(props: IProps) {
+  const {
+    user, settings, banners, streams
+  } = props;
+
   const [keyword, setKeyword] = useState('');
   const [openSearch, setOpenSearch] = useState(false);
   const [showFooter, setShowFooter] = useState(true);
   const [totalFeeds, setTotalFeeds] = useState(0);
+  const [streamList, setStreamList] = useState(streams);
 
   const theme = useSelector((state: any) => state.ui.theme);
 
@@ -60,20 +65,23 @@ function HomePage(props: IProps) {
     }
   };
 
+  const getStream = async () => {
+    const streamData = (await streamService.search({ limit: 99 }))?.data?.data;
+    setStreamList(streamData);
+  };
+
   useEffect(() => {
     window.addEventListener('scroll', handleScroll);
+    const streamInterval = setInterval(getStream, 10000);
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      clearInterval(streamInterval);
     };
   }, []);
 
   const onSearchFeed = debounce(async (e) => {
     setKeyword(e);
   }, 600);
-
-  const {
-    user, settings, banners, streams
-  } = props;
 
   const topBanners = banners && banners.length > 0 && banners.filter((b) => b.position === 'top');
 
@@ -109,33 +117,33 @@ function HomePage(props: IProps) {
           <div className={style['home-container']}>
             <div className={style['left-container']}>
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/creator/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
-              {streams?.length > 0 && (
-                <div className={style['visit-history']}>
-                  <h2 className={style['top-story']}>
-                    <span>Live Videos</span>
-                    <Link href="/creator"><small>View all</small></Link>
-                  </h2>
-                  <div className={style['story-list']}>
-                    {streams.length > 0 && streams.map((s) => (
-                      <StreamListItem stream={s} user={user} key={s._id} />
-                    ))}
-                    {/* {!streams?.length && <p className="text-center" style={{ margin: '30px 0' }}>No live for now</p>} */}
-                  </div>
+              {streamList?.length > 0 && (
+              <div className={style['visit-history']}>
+                <h2 className={style['top-story']}>
+                  <span>Live Videos</span>
+                  <Link href="/creator"><small>View all</small></Link>
+                </h2>
+                <div className={style['story-list']}>
+                  {streamList.length > 0 && streamList.map((s) => (
+                    <StreamListItem stream={s} user={user} key={s._id} />
+                  ))}
+                  {/* {!streams?.length && <p className="text-center" style={{ margin: '30px 0' }}>No live for now</p>} */}
                 </div>
+              </div>
               )}
               {!totalFeeds && (
-                <div className="main-container custom text-center" style={{ margin: '10px 0' }}>
-                  <Alert
-                    type="warning"
-                    message={(
-                      <Link href="/creator">
-                        <SearchOutlined />
-                        {' '}
-                        Find someone to follow
-                      </Link>
+              <div className="main-container custom text-center" style={{ margin: '10px 0' }}>
+                <Alert
+                  type="warning"
+                  message={(
+                    <Link href="/creator">
+                      <SearchOutlined />
+                      {' '}
+                      Find someone to follow
+                    </Link>
                     )}
-                  />
-                </div>
+                />
+              </div>
               )}
               <ScrollListFeed
                 query={{

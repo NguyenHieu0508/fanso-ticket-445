@@ -1,42 +1,73 @@
-import { Alert, Spin } from 'antd';
+import { Spin } from 'antd';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { IProduct } from 'src/interfaces';
 
+import { useEffect, useRef, useState } from 'react';
+import { showError } from '@lib/utils';
+import { productService } from '@services/product.service';
 import { PerformerListProduct } from './performer-list-product';
 
 interface IProps {
-  items: IProduct[];
-  canLoadMore: boolean;
-  loadMore: Function;
-  loading: boolean;
-  notFoundText?: string;
+  query?: any;
+  getTotal?: Function;
 }
 
 export function ScrollListProduct({
-  items, loadMore, canLoadMore, loading, notFoundText
+  query, getTotal
 }: IProps) {
+  const [fetching, setFetching] = useState(true);
+  const [items, setItems] = useState<IProduct[]>([]);
+  const [total, setTotal] = useState(0);
+  const offset = useRef<number>(0);
+
+  const getItems = async (more = false) => {
+    try {
+      setFetching(true);
+      const resp = await productService.userSearch({
+        limit: 12,
+        offset: offset.current * 12,
+        ...query
+      });
+      !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
+      setTotal(resp.data.total);
+      getTotal && getTotal(resp.data.total);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const getMore = () => {
+    offset.current += 1;
+    getItems(true);
+  };
+
+  useEffect(() => {
+    offset.current = 0;
+    getItems();
+  }, [query]);
+
   return (
     <InfiniteScroll
       dataLength={items.length}
-      hasMore={canLoadMore}
+      hasMore={total > items.length}
       loader={null}
-      next={loadMore.bind(this)}
+      next={() => {
+        !fetching && getMore();
+      }}
       endMessage={null}
       scrollThreshold={0.9}
     >
       <PerformerListProduct products={items} />
-      {!loading && !items.length && (
-        <div className="main-container custom">
-          <Alert className="text-center" type="info" message={notFoundText} />
+      {!fetching && !items.length && (
+        <div className="text-center">
+          No product was found
         </div>
       )}
-      {loading && <div className="text-center"><Spin /></div>}
+      {fetching && <div className="text-center"><Spin /></div>}
     </InfiniteScroll>
   );
 }
-
-ScrollListProduct.defaultProps = {
-  notFoundText: 'No product was found'
-};
 
 export default ScrollListProduct;

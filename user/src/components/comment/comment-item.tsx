@@ -45,15 +45,8 @@ function CommentItem({
   const items: MenuProps['items'] = [
     {
       key: item._id,
-      label: (
-        <Menu key={`menu_cmt_${item._id}`}>
-          <Menu.Item key={`delete_cmt_${item._id}`} onClick={() => onDelete(item)}>
-            <a>
-              Delete
-            </a>
-          </Menu.Item>
-        </Menu>
-      )
+      label: 'Delete',
+      onClick: () => onDelete(item)
     }
   ];
 
@@ -74,10 +67,8 @@ function CommentItem({
               <span className="cmt-time">{moment(item.createdAt).fromNow()}</span>
             </span>
             {user && item?.isAuth && (
-              <Dropdown menu={{ items }} overlayClassName={style['cmt-handle-options']}>
-                <a aria-hidden className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
-                  <MoreOutlined />
-                </a>
+              <Dropdown menu={{ items }} className={style['cmt-handle-options']}>
+                <MoreOutlined />
               </Dropdown>
             )}
           </div>

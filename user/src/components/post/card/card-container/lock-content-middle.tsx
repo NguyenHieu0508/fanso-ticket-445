@@ -11,9 +11,9 @@ import { Button } from 'antd';
 import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
+import dynamic from 'next/dynamic';
 import ViewTeaserBtn from './view-teaser-btn';
 import style from './lock-content-middle.module.scss';
-import dynamic from 'next/dynamic';
 
 const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'));
 

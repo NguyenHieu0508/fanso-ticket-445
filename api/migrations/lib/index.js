@@ -13,7 +13,8 @@ exports.COLLECTION = {
   EMAIL_TEMPLATE: 'emailtemplates',
   PAYMENT: 'paymenttransactions',
   OAUTH_SOCIALS_LOGIN: 'oauthSocialslogin',
-  USER_SUBSCRIPTIONS: 'usersubscriptions'
+  USER_SUBSCRIPTIONS: 'usersubscriptions',
+  MESSAGES: 'messages'
 };
 
 exports.DB = mongoose.connection;

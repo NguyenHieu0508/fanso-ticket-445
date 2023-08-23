@@ -43,9 +43,8 @@
 
   .message-list-container {
     padding: 0 10px;
-    padding-bottom: 50px;
     overflow-y: auto;
-    max-height: calc(100% - 50px);
+    max-height: calc(100% - 90px);
 
     .sub-text {
       text-align: center;

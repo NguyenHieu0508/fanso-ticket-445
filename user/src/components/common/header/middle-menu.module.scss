@@ -1,4 +1,4 @@
-@use '../../../../style/variables.module.scss' as var;
+@use "../../../../style/variables.module.scss" as var;
 
 .nav-bar {
   padding: 2px 5px;
@@ -21,7 +21,7 @@
     font-size: 15px;
     font-weight: 600;
 
-    [class~='ant-badge-count'] {
+    [class~="ant-badge-count"] {
       background: var.$themeColor;
       font-size: 11px;
       box-shadow: none;
@@ -43,7 +43,7 @@
       }
 
       a {
-        color: var.$colorWhite;
+        color: var.$colorPrimary;
       }
 
       border-color: var.$colorPrimary;
@@ -57,7 +57,7 @@
     cursor: pointer;
     transition: all 0.3s ease-in-out;
 
-    [class~='anticon'] {
+    [class~="anticon"] {
       font-size: 25px;
     }
 

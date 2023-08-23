@@ -1,5 +1,5 @@
 import {
-  SyncOutlined, TagOutlined
+  SyncOutlined, TagOutlined, LeftOutlined, RightOutlined
 } from '@ant-design/icons';
 import { getResponseError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
@@ -59,7 +59,13 @@ export function HomePerformers({ showFooter }: IProps) {
         </span>
       </div>
       <div className="sug-content">
-        <Carousel swipeToSlide arrows dots={false}>
+        <Carousel
+          swipeToSlide
+          arrows
+          dots={false}
+          prevArrow={<LeftOutlined />}
+          nextArrow={<RightOutlined />}
+        >
           {chunkPerformers.length > 0 && chunkPerformers.map((arr: any, index) => (
             // eslint-disable-next-line react/no-array-index-key
             <div key={`newaa_${index}`}>

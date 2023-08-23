@@ -140,7 +140,7 @@ export function AccountForm({
         </Col>
         <Col xs={12} md={12}>
           <Form.Item name="balance" label="Wallet Balance">
-            <InputNumber style={{ width: '100%' }} />
+            <InputNumber type="number" style={{ width: '100%' }} />
           </Form.Item>
         </Col>
         <Col xs={12} md={12}>

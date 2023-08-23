@@ -23,8 +23,6 @@ import {
   FileDto
 } from 'src/modules/file';
 import { DataResponse, getConfig } from 'src/kernel';
-import { UserCreatePayload } from 'src/modules/user/payloads';
-import { STATUS_ACTIVE, ROLE_USER } from 'src/modules/user/constants';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
 import { Response } from 'express';
@@ -50,10 +48,7 @@ export class RegisterController {
   async userRegister(
     @Body() req: UserRegisterPayload
   ): Promise<DataResponse<{ message: string }>> {
-    const user = await this.userService.create(new UserCreatePayload(req), {
-      status: STATUS_ACTIVE,
-      roles: ROLE_USER
-    });
+    const user = await this.userService.create({ ...req, roles: ['user'] } as any);
     await this.authService.createAuthPassword(new AuthCreateDto({
       source: 'user',
       sourceId: user._id,

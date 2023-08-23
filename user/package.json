@@ -13,6 +13,7 @@
   "dependencies": {
     "@emoji-mart/react": "^1.1.1",
     "@reduxjs/toolkit": "^1.9.5",
+    "@sarafhbk/react-audio-recorder": "^1.1.2",
     "@stripe/react-stripe-js": "^2.1.1",
     "@stripe/stripe-js": "^1.54.1",
     "agora-rtc-sdk-ng": "^4.18.0",
@@ -48,7 +49,10 @@
     "sass": "^1.63.6",
     "sharp": "^0.32.1",
     "socket.io-client": "^4.7.0",
-    "video.js": "^8.3.0"
+    "suneditor": "^2.45.1",
+    "suneditor-react": "^3.6.1",
+    "video.js": "^8.3.0",
+    "yet-another-react-lightbox": "^3.12.1"
   },
   "devDependencies": {
     "@ant-design/static-style-extract": "^1.0.1",

@@ -27,6 +27,8 @@
       [class~='anticon'] {
         font-size: 32px;
         color: var.$colorWhite;
+        display: grid;
+        justify-content: space-around;
       }
 
       [class~='ant-btn'] {

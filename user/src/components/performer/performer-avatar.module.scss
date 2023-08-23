@@ -1,7 +1,9 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 .creator-grp {
-  display: inline-flex;
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
 
   .avatar {
     width: 65px;
@@ -10,6 +12,7 @@
   }
 
   .name-grp {
+    margin-left: 10px;
     display: inline-flex;
     flex-direction: column;
 

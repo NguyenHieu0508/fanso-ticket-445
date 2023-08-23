@@ -2,7 +2,6 @@ import {
   GoogleOutlined,
   TwitterOutlined, UploadOutlined
 } from '@ant-design/icons';
-import { VideoPlayer } from '@components/common';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
@@ -12,7 +11,7 @@ import {
 } from 'antd';
 import moment from 'moment';
 import getConfig from 'next/config';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 import useBobyInfo from 'src/hooks/use-body-info';
@@ -24,8 +23,13 @@ import { validateMessages } from '@lib/message';
 import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
-import { performerCategoryService } from '@services/perfomer-category.service';
+import dynamic from 'next/dynamic';
 import style from './accountFrom.module.scss';
+
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
+  ssr: false
+});
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 const { Option } = Select;
 
@@ -34,22 +38,21 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const { TextArea } = Input;
-
 interface IProps {
   user: IPerformer;
+  categories: IPerformerCategory[];
 }
 
 export function PerformerAccountForm({
-  user
+  user, categories
 }: IProps) {
+  const _bio = useRef(user?.bio || '');
   const bodyInfo = useBobyInfo();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
   const { updating } = useSelector((state: any) => state.user);
   const [submiting, setSubmiting] = useState(false);
-  const [categories, setCategories] = useState<IPerformerCategory[]>([]);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadVideoPercentage, setUploadVideoPercentage] = useState(0);
   const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
@@ -117,15 +120,6 @@ export function PerformerAccountForm({
   };
 
   const { publicRuntimeConfig: config } = getConfig();
-
-  const getPerformerCategories = async () => {
-    const resp = await performerCategoryService.search();
-    setCategories(resp.data.data);
-  };
-
-  useEffect(() => {
-    getPerformerCategories();
-  }, []);
 
   return (
     <Form
@@ -302,7 +296,7 @@ export function PerformerAccountForm({
         <Col lg={12} md={12} xs={24}>
           <Form.Item name="categoryIds" label="Categories">
             <Select showSearch mode="multiple">
-              {categories.map((s) => (
+              {categories?.map((s) => (
                 <Select.Option key={s._id} value={s._id}>
                   {s.name}
                 </Select.Option>
@@ -374,8 +368,9 @@ export function PerformerAccountForm({
                 message: 'Please enter your bio!'
               }
             ]}
+            extra="Tell people something about you..."
           >
-            <TextArea rows={3} placeholder="Tell people something about you..." />
+            <WYSIWYG content={_bio.current} onChange={(html) => { _bio.current = html; }} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -580,7 +575,7 @@ export function PerformerAccountForm({
         centered
       >
         <VideoPlayer
-          {...{
+          options={{
             autoplay: true,
             controls: true,
             playsinline: true,

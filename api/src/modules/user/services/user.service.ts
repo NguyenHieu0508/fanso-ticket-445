@@ -17,9 +17,7 @@ import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
 import { UserModel } from '../models';
 import { USER_MODEL_PROVIDER } from '../providers';
-import {
-  UserUpdatePayload, UserAuthUpdatePayload, UserAuthCreatePayload, UserCreatePayload
-} from '../payloads';
+import { UserUpdatePayload, UserCreatePayload, AdminUpdatePayload } from '../payloads';
 import { UserDto } from '../dtos';
 import { DELETE_USER_CHANNEL, ROLE_USER, STATUS_ACTIVE } from '../constants';
 import { EmailHasBeenTakenException } from '../exceptions';
@@ -97,7 +95,7 @@ export class UserService {
     return data;
   }
 
-  public async create(data: UserCreatePayload | UserAuthCreatePayload, options = {} as any): Promise<UserModel> {
+  public async create(data: UserCreatePayload): Promise<UserModel> {
     if (!data || !data.email) {
       throw new EntityNotFoundException();
     }
@@ -118,8 +116,8 @@ export class UserService {
     user.username = data.username ? data.username.trim().toLowerCase() : `user${StringHelper.randomString(8, '0123456789')}`;
     user.createdAt = new Date();
     user.updatedAt = new Date();
-    user.roles = options.roles || ['user'];
-    user.status = options.status || STATUS_ACTIVE;
+    user.status = STATUS_ACTIVE;
+
     if (!user.name) {
       user.name = [user.firstName || '', user.lastName || ''].join(' ');
     }
@@ -242,7 +240,7 @@ export class UserService {
     return file;
   }
 
-  public async adminUpdate(id: string | Types.ObjectId, payload: UserAuthUpdatePayload): Promise<any> {
+  public async adminUpdate(id: string | Types.ObjectId, payload: AdminUpdatePayload): Promise<any> {
     const user = await this.userModel.findById(id);
     if (!user) {
       throw new EntityNotFoundException();
@@ -284,14 +282,6 @@ export class UserService {
         source: 'user',
         sourceId: user._id,
         type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (data.username && data.username.trim() !== user.username) {
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'username'
       });
     }
     return newUser;

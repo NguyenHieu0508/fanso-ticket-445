@@ -1,48 +1,80 @@
 import PerformerCard from '@components/performer/card/grid-card';
+import { showError } from '@lib/utils';
+import { performerService } from '@services/performer.service';
 import {
   Alert, Col, Row, Spin
 } from 'antd';
+import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { IPerformer } from 'src/interfaces';
 
 interface IProps {
-  performers: IPerformer[];
-  total: number;
-  loadMore(): Function;
-  loading: boolean;
-  // eslint-disable-next-line react/require-default-props
-  notFoundText?: string;
+  query: any;
+  getTotal?: Function;
 }
 
 function ScrollListPerformers({
-  loadMore, performers, total, loading, notFoundText
+  query, getTotal
 }: IProps) {
+  const [fetching, setFetching] = useState(true);
+  const [items, setItems] = useState<IPerformer[]>([]);
+  const [total, setTotal] = useState(0);
+  const offset = useRef<number>(0);
+
+  const getItems = async (more = false) => {
+    try {
+      setFetching(true);
+      const resp = await performerService.search({
+        limit: 12,
+        offset: offset.current * 12,
+        ...query
+      });
+      !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
+      setTotal(resp.data.total);
+      getTotal && getTotal(resp.data.total);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const getMore = () => {
+    offset.current += 1;
+    getItems(true);
+  };
+
+  useEffect(() => {
+    offset.current = 0;
+    getItems();
+  }, [query]);
+
+
   return (
-    <>
       <InfiniteScroll
-        dataLength={performers.length}
-        hasMore={performers && performers.length < total}
-        loader={null}
-        next={loadMore}
+       dataLength={items.length}
+       hasMore={total > items.length}
+       loader={null}
+       next={() => {
+         !fetching && getMore();
+       }}
         endMessage={null}
         scrollThreshold={0.9}
       >
-        <Row>
-          {performers.length > 0
-            && performers.map((p: any) => (
+        {items.length > 0 && <Row>
+          {items.map((p: any) => (
               <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
                 <PerformerCard performer={p} />
               </Col>
             ))}
-        </Row>
-      </InfiniteScroll>
-      {!performers.length && !loading && <div className="main-container custom text-center"><Alert type="info" message={notFoundText || 'No profile was found'} /></div>}
-      {loading && (
+        </Row>}
+        {!items.length && !fetching && <div className="text-center">No profile was found</div>}
+      {fetching && (
         <div className="text-center">
           <Spin />
         </div>
       )}
-    </>
+      </InfiniteScroll>
   );
 }
 
