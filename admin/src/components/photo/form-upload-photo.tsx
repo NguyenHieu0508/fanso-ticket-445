@@ -106,7 +106,7 @@ export function FormUploadPhoto(props: IProps) {
         } as IPhotoCreate)
       }
     >
-      <Form.Item name="performerId" label="Performer" rules={[{ required: true }]}>
+      <Form.Item name="performerId" label="Creators" rules={[{ required: true }]}>
         <SelectPerformerDropdown
           defaultValue={selectedPerformerId || ''}
           onSelect={(val) => setFormVal('performerId', val)}

@@ -161,7 +161,7 @@ const settings = [
   {
     key: SETTING_KEYS.PERFORMER_VERIFY_NUMBER,
     value: 5,
-    name: 'Verification model account',
+    name: 'Verification creators account',
     description:
       'Minimum number of subscribers required in order to get verified',
     type: 'number',
