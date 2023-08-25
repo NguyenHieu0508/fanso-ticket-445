@@ -8,9 +8,9 @@ module.exports.up = async function (next) {
     await lastPromise;
     const detail = await DB.collection(COLLECTION.MESSAGES).findOne({ _id: message._id });
 
-    if (!detail) return;
+    if (!detail) return Promise.resolve();
 
-    if (message?.type === 'media' || !message?.fileId || message?.fileIds?.length > 0) return;
+    if (message?.type === 'media' || !message?.fileId || message?.fileIds?.length > 0) return Promise.resolve();
     await DB.collection(COLLECTION.MESSAGES).updateOne(
       { _id: detail._id },
       {
@@ -26,6 +26,7 @@ module.exports.up = async function (next) {
         upsert: true
       }
     );
+    return Promise.resolve();
   }, Promise.resolve());
   next();
 };
