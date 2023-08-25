@@ -32,7 +32,8 @@ function Menus() {
       setPagination({
         ...pagination,
         total: resp.data.total,
-        pageSize: limit
+        pageSize: limit,
+        responsive: Boolean
       });
     } catch (e) {
       message.error('An error occurred, please try again!');

@@ -1,3 +1,4 @@
+@use './vars.module.scss' as var;
 body {
   margin: 0;
   height: 100%;
@@ -132,7 +133,7 @@ a:focus {
   }
 }
 
-@media (max-width: var(--mobile-screen)) {
+@media (max-width: var.$screenMobile) {
 
   textarea:focus,
   input:focus {
@@ -148,3 +149,28 @@ a:focus {
     font-size: 12px;
   }
 }
+.ant-picker-dropdown {
+  @media (max-width: var.$screenTablet) {
+    .ant-picker-panels {
+      display: inline-flex;
+      flex-direction: column;
+      max-width: 100%;
+      display: none;
+    }
+  }
+}
+
+  @media (max-width: var.$screenMobile) {
+    .ant-picker-panels {
+      display: inline-flex;
+      flex-direction: column;
+      max-width: 100%;
+      display: none;
+    }
+    .ant-table-wrapper .ant-table-pagination-right{
+      justify-content: space-between;
+    }
+    .ant-form-item .ant-form-item-control:first-child:not([class^="'ant-col-'"]):not([class*="' ant-col-'"]){
+      padding-bottom: 30px;
+    }
+  }
