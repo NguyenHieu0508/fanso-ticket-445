@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class FeedModel extends Document {
   _id: Types.ObjectId;
@@ -43,6 +42,8 @@ export class FeedModel extends Document {
   isSchedule: boolean;
 
   scheduleAt: Date;
+
+  streamingScheduled: Date;
 
   pinnedAt: Date;
 

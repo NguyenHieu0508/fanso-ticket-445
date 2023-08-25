@@ -61,6 +61,8 @@ export function FeedForm({
   const [text, setText] = useState(feed?.text);
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
+  const [thumbnailBlob, setThumbnailBlob] = useState<any>(null);
+
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
@@ -128,6 +130,8 @@ export function FeedForm({
       message.error(`File is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
       return false;
     }
+
+    setThumbnailBlob(URL.createObjectURL(file));
     setThumbnail(file);
     return true;
   };
@@ -436,12 +440,12 @@ export function FeedForm({
             </div>
           </Col>
           {openPollDuration && <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />}
-          {thumbnail && (
+          {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={8} xs={12}>
               <Form.Item label="Thumbnail">
                 <div style={{ position: 'relative' }}>
                   <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2 }}><DeleteOutlined /></Button>
-                  <Image alt="thumbnail" src={thumbnail?.url} width="150px" />
+                  <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} width="150px" />
                 </div>
               </Form.Item>
             </Col>

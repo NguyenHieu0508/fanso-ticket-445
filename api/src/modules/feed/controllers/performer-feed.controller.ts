@@ -30,7 +30,6 @@ import {
 } from '../payloads';
 import { FeedDto } from '../dtos';
 import { FeedService, FeedFileService } from '../services';
-import { MissingFieldsException } from '../exceptions';
 
 @Injectable()
 @Controller('performer/feeds')
@@ -51,9 +50,6 @@ export class PerformerFeedController {
     @Body() payload: FeedCreatePayload,
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
-    if (user.roles && user.roles.includes('admin') && !payload.fromSourceId) {
-      throw new MissingFieldsException();
-    }
     const data = await this.feedService.create(payload, user);
     return DataResponse.ok(data);
   }

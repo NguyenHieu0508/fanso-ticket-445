@@ -10,7 +10,7 @@ import FeedCard from './card/feed-card';
 import { FeedGridCard } from './card/grid-card';
 
 interface IProps {
-  query: any;
+  query: any; // todo - defind interface
   isGrid?: boolean;
   getTotal?: Function;
 }
