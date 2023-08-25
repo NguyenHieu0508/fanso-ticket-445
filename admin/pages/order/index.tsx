@@ -35,7 +35,8 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
       await setPagination({
         ...pagination,
         total: resp.data.total,
-        pageSize: limit
+        pageSize: limit,
+        responsive: Boolean
       });
       await setSearching(false);
     } catch (e) {

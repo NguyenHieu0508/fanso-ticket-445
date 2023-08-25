@@ -18,6 +18,7 @@ interface IStates {
   pagination: {
     total: number;
     pageSize: number;
+    responsive: BooleanConstructor
   };
   sort: {
     sortBy: string;
@@ -38,7 +39,8 @@ class PayoutRequestPage extends PureComponent<IProps, IStates> {
       offset: 0,
       pagination: {
         total: 0,
-        pageSize: 10
+        pageSize: 10,
+        responsive: Boolean
       },
       sort: {
         sortBy: 'updatedAt',
@@ -103,7 +105,7 @@ class PayoutRequestPage extends PureComponent<IProps, IStates> {
       });
       await this.setState({
         data: resp.data.data,
-        pagination: { ...pagination, total: resp.data.total }
+        pagination: { ...pagination, total: resp.data.total, responsive: Boolean }
       });
     } catch (e) {
       this.showError(e);

@@ -483,6 +483,11 @@
     redux-thunk "^2.4.2"
     reselect "^4.1.8"
 
+"@sarafhbk/react-audio-recorder@^1.1.2":
+  version "1.1.2"
+  resolved "https://registry.yarnpkg.com/@sarafhbk/react-audio-recorder/-/react-audio-recorder-1.1.2.tgz#e847c05c40ef2afbcdca2a2656fc86977d96ccd6"
+  integrity sha512-PcTqJE81PZq8Z76aXgAZT32EW6m9Orj2mzKCymq2Qoe4iQVQLqu5mOu3x94E3IeSuriiT0jaY4jpN4i6DcQRBA==
+
 "@swc/helpers@0.5.1":
   version "0.5.1"
   resolved "https://registry.yarnpkg.com/@swc/helpers/-/helpers-0.5.1.tgz#e9031491aa3f26bfcc974a67f48bd456c8a5357a"

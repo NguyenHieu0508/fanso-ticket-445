@@ -33,7 +33,7 @@ function Videos({ performerId }: IProps) {
       });
       setSearching(false);
       setList(resp.data.data);
-      setPagination({ ...pagination, total: resp.data.total, pageSize: limit });
+      setPagination({ ...pagination, total: resp.data.total, pageSize: limit,responsive: Boolean });
     } catch (e) {
       message.error('An error occurred, please try again!');
       await setSearching(false);
