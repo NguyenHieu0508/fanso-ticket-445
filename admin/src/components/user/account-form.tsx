@@ -2,7 +2,7 @@
 import {
   Form, Input, Button, Select, Switch, Row, Col, InputNumber
 } from 'antd';
-import { IUser, ICountry } from 'src/interfaces';
+import { IUser } from 'src/interfaces';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import getConfig from 'next/config';
 
@@ -33,7 +33,6 @@ interface IProps {
     beforeUpload?: Function;
     avatarUrl?: string
   };
-  countries: ICountry[];
 }
 
 export function AccountForm({

@@ -4,7 +4,7 @@ import {
   Input, Space, Statistic, Divider, Avatar
 } from 'antd';
 import Head from 'next/head';
-import { PureComponent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ICountry, IPayoutRequest } from 'src/interfaces';
 import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
@@ -12,7 +12,6 @@ import { payoutRequestService, utilsService } from 'src/services';
 import Router from 'next/router';
 import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
-import getConfig from 'next/config';
 import style from './detail.module.scss';
 
 const { Content } = Layout;
@@ -69,7 +68,6 @@ function PayoutDetailPage({
 
   const { paymentAccountInfo } = request;
   const country = countries && countries.find((c) => c.code === paymentAccountInfo?.country);
-  const { publicRuntimeConfig: config } = getConfig();
   return (
     <Layout>
       <Head>
@@ -137,9 +135,9 @@ function PayoutDetailPage({
             <Divider />
             {request.paymentAccountType === 'paypal' && (
               <div>
-                <h2>Confirm payout via Paypal</h2>
+                <h2>Paypal Transfer</h2>
                 <p>
-                  Account:
+                  Paypal Account:
                   {' '}
                   {paymentAccountInfo?.value?.email || 'N/A'}
                 </p>
@@ -147,7 +145,7 @@ function PayoutDetailPage({
                   Amount: $
                   {(request.requestTokens || 0).toFixed(2)}
                 </p>
-                <form action={config.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
+                {/* <form action={config.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
                   <input type="hidden" name="cmd" value="_xclick" />
                   <input type="hidden" name="return" value={window.location.href} />
                   <input type="hidden" name="cancel_return" value={window.location.href} />
@@ -157,13 +155,13 @@ function PayoutDetailPage({
                   <input type="hidden" name="currency_code" value="USD" />
                   <input type="hidden" name="amount" value={(request.requestTokens || 0) * (request.tokenConversionRate || 1)} />
                   <input disabled={request?.status !== 'pending'} type="image" src="/paypal-pay-btn.png" name="submit" alt="PayPal" style={{ width: 180 }} />
-                </form>
+                </form> */}
               </div>
             )}
             {request.paymentAccountType === 'banking' && (
             <div>
               <h2>
-                Confirm transfer via Banking
+                Bank Transfer
               </h2>
               <p>
                 Bank name:
@@ -240,6 +238,8 @@ function PayoutDetailPage({
             </div>
             <div style={{ marginBottom: '10px', display: 'flex' }}>
               <Button
+                disabled={submiting}
+                loading={submiting}
                 type="primary"
                 onClick={onUpdate}
               >

@@ -7,35 +7,28 @@ import { utilsService } from '@services/utils.service';
 import { Layout, message } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  IBody,
-  ICountry, ILangguges,
-  IPerformerCategory,
-  IPhoneCodes
+  IPerformerCategory
 } from 'src/interfaces';
 
 interface IProps {
-  countries: ICountry[];
   categories: IPerformerCategory[];
-  languages: ILangguges[];
-  phoneCodes: IPhoneCodes[];
-  bodyInfo: IBody;
 }
 
 function PerformerCreate({
-  countries, languages, phoneCodes, bodyInfo, categories
+  categories
 }: IProps) {
   const [creating, setCreating] = useState(false);
-  let _avatar: File;
-  let _cover: File;
+  const _avatar = useRef(null);
+  const _cover = useRef(null);
 
   const onBeforeUpload = async (file: File, field = 'avatar') => {
     if (field === 'avatar') {
-      _avatar = file;
+      _avatar.current = file;
     }
     if (field === 'cover') {
-      _cover = file;
+      _cover.current = file;
     }
   };
 
@@ -51,10 +44,10 @@ function PerformerCreate({
         ...data
       });
       if (_avatar) {
-        await performerService.uploadAvatar(_avatar, resp.data._id);
+        await performerService.uploadAvatar(_avatar.current, resp.data._id);
       }
       if (_cover) {
-        await performerService.uploadCover(_cover, resp.data._id);
+        await performerService.uploadCover(_cover.current, resp.data._id);
       }
       message.success('Created successfully');
       Router.push(
@@ -81,11 +74,7 @@ function PerformerCreate({
         <AccountForm
           onFinish={submit}
           submiting={creating}
-          countries={countries}
           categories={categories}
-          languages={languages}
-          phoneCodes={phoneCodes}
-          bodyInfo={bodyInfo}
           onBeforeUpload={onBeforeUpload}
         />
       </Page>

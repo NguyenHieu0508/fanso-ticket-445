@@ -3,18 +3,16 @@ import { useState, useEffect } from 'react';
 import { Tabs, message } from 'antd';
 import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/user/account-form';
-import { IUser, ICountry } from 'src/interfaces';
+import { IUser } from 'src/interfaces';
 import { authService, userService } from '@services/index';
 import { UpdatePaswordForm } from '@components/user/update-password-form';
 import Loader from '@components/common/base/loader';
-import { utilsService } from '@services/utils.service';
 
 interface IProps {
   id: string;
-  countries: ICountry[];
 }
 
-function UserUpdate({ id, countries }: IProps) {
+function UserUpdate({ id }: IProps) {
   const [pwUpdating, setPwUpdating] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -95,7 +93,6 @@ function UserUpdate({ id, countries }: IProps) {
                   onAvatarUploaded: onAvatarUploaded.bind(this),
                   avatarUrl: user?.avatar
                 }}
-                countries={countries}
               />
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>Change password</span>} key="password">
@@ -108,12 +105,8 @@ function UserUpdate({ id, countries }: IProps) {
   );
 }
 
-UserUpdate.getInitialProps = async (ctx) => {
-  const resp = await utilsService.countriesList();
-  return {
-    countries: resp.data,
-    ...ctx.query
-  };
-};
+UserUpdate.getInitialProps = async (ctx) => ({
+  ...ctx.query
+});
 
 export default UserUpdate;

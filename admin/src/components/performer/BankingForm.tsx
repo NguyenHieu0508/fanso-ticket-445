@@ -1,6 +1,7 @@
 import {
   Form, Input, Button, Select, message, Row, Col
 } from 'antd';
+import { COUNTRIES } from 'src/constants';
 import { IBankingSetting, ICountry } from 'src/interfaces';
 
 const layout = {
@@ -24,11 +25,10 @@ interface IProps {
   onFinish: Function;
   bankingInformation: IBankingSetting;
   submitting: boolean;
-  countries: ICountry[];
 }
 
 export function BankingForm({
-  bankingInformation, onFinish, submitting, countries
+  bankingInformation, onFinish, submitting
 }: IProps) {
   return (
     <Form
@@ -69,13 +69,11 @@ export function BankingForm({
             <Select
               showSearch
             >
-              {countries
-                && countries.length > 0
-                && countries.map((country) => (
-                  <Select.Option key={country.code} value={country.code}>
-                    {country.name}
-                  </Select.Option>
-                ))}
+              {COUNTRIES.map((country) => (
+                <Select.Option key={country.code} value={country.code}>
+                  {country.name}
+                </Select.Option>
+              ))}
             </Select>
           </Form.Item>
         </Col>

@@ -1,20 +1,21 @@
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
-import { utilsService, blockCountryService } from '@services/index';
+import { blockCountryService } from '@services/index';
 import {
   Input, Layout, Spin, Switch, Table, message
 } from 'antd';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
+import { COUNTRIES } from 'src/constants';
 
 function BlockCountries() {
   const [searching, setSearching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
-  const [countries, setCountries] = useState([] as any);
+  const [countries, setCountries] = useState(COUNTRIES);
   const [blockCountries, setBlockCountries] = useState([] as any);
 
   const handleFilterCountry = (q) => {
-    setCountries(countries.filter((c) => {
+    setCountries(COUNTRIES.filter((c) => {
       const regex = new RegExp(q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''), 'i');
       return regex.test(c.name);
     }));
@@ -53,12 +54,10 @@ function BlockCountries() {
   const searchCountry = async () => {
     try {
       setSearching(true);
-      const [respCountries, respBlockCountries] = await Promise.all([
-        utilsService.countriesList(),
+      const [respBlockCountries] = await Promise.all([
         blockCountryService.search()
       ]);
       setSearching(false);
-      setCountries(respCountries?.data);
       setBlockCountries(respBlockCountries?.data);
     } catch (e) {
       message.error('An error occurred, please try again!');
@@ -115,11 +114,7 @@ function BlockCountries() {
             <div className="table-responsive">
               <Table
                 pagination={false}
-                dataSource={countries.map((c, index) => {
-                  const d = c;
-                  d.key = index;
-                  return d;
-                })}
+                dataSource={countries.map((c) => ({ ...c, key: c.code }))}
                 columns={columns}
               />
             </div>

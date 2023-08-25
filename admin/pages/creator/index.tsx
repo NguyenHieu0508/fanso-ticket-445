@@ -18,15 +18,13 @@ import {
 } from 'antd';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
-interface IProps {
-  status: string;
-  verifiedDocument: string;
-}
+export default function Performers() {
+  const router = useRouter();
 
-export default function Performers({ status: defaultStatus, verifiedDocument: documentVerified }: IProps) {
   const [pagination, setPagination] = useState({} as any);
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState<IPerformer[]>([]);
@@ -34,15 +32,13 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
   const [filter, setFilter] = useState({} as any);
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
-  const [openChangeTokenLogModal, setOpenChangeTokenLogModal] = useState(false);
-  const [selectedUser, setSelectedUser] = useState({} as IPerformer);
 
-  const search = async (page = 1) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await performerService.search({
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         ...filter,
         sort,
         sortBy
@@ -60,14 +56,10 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
   };
 
   const handleTableChange = (pagi, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagi.current;
-    setPagination(pager);
+    setPagination({ ...pagination, ...pagi });
     setSortBy(sorter.field || 'ordering');
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
-
-    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -76,29 +68,22 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
   };
   useEffect(() => {
     search();
-  }, [filter, sortBy, sort]);
+  }, [filter, sortBy, sort, pagination.current]);
 
   const handleDelete = async (performer) => {
     if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this creator'}`)) return;
     try {
       await performerService.delete(performer._id);
-      await search(pagination.current);
+      search();
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occured, please try again later');
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleOpenChangeTokenLog = async (performer: IPerformer) => {
-    setSelectedUser(performer);
-    setOpenChangeTokenLogModal(true);
-  };
-
   useEffect(() => {
-    setFilter({ status: defaultStatus || '', verifiedDocument: documentVerified || '' });
-    search();
-  }, [defaultStatus, documentVerified]);
+    setFilter({ status: router?.query?.status || '', verifiedDocument: router?.query?.verifiedDocument || '' });
+  }, [JSON.stringify(router.query)]);
 
   const onDelete = handleDelete;
   // const openChangeTokenLog = this.handleOpenChangeTokenLog.bind(this);
@@ -322,8 +307,8 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
         <SearchFilter
           onSubmit={handleFilter}
           defaultValue={{
-            status: defaultStatus || '',
-            verifiedDocument: documentVerified || ''
+            status: `${router?.query?.status || ''}`,
+            verifiedDocument: `${router?.query?.verifiedDocument || ''}`
           }}
         />
         <div className="table-responsive custom">
@@ -340,5 +325,3 @@ export default function Performers({ status: defaultStatus, verifiedDocument: do
     </>
   );
 }
-
-Performers.getInitialProps = async (ctx) => ctx.query;
