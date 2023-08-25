@@ -1,5 +1,5 @@
 import {
-  DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, AudioOutlined, UploadOutlined
+  DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, UploadOutlined
 } from '@ant-design/icons';
 import UploadList from '@components/file/list-media';
 import { feedService } from '@services/index';
@@ -11,13 +11,12 @@ import {
 import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
-import { useEffect, useReducer, useState } from 'react';
+import { useReducer, useState } from 'react';
 import { IFeed } from 'src/interfaces';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
-import classNames from 'classnames';
 import style from './form.module.scss';
 import AddPollDurationForm from './add-poll-duration';
 

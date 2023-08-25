@@ -1,5 +1,4 @@
 import { DeleteOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons';
-import { Emotions } from '@components/common';
 import { feedService } from '@services/index';
 import {
   Button, Col, DatePicker, Row, Select, Upload,
@@ -12,8 +11,11 @@ import { useReducer, useState } from 'react';
 import { IFeed } from 'src/interfaces';
 import { debounce } from 'lodash';
 import dayjs from 'dayjs';
-import AddPollDurationForm from './add-poll-duration';
+import dynamic from 'next/dynamic';
 import style from './form.module.scss';
+
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
+const AddPollDurationForm = dynamic(() => (import('./add-poll-duration')), { ssr: false });
 
 const { TextArea } = Input;
 
