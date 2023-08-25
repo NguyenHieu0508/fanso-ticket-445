@@ -88,21 +88,23 @@ export function MiddleMenu({
           </li>
         )}
         {!currentUser._id && [
-          <li key="logo" className="logo-nav">
-            <Link href="/home">
-              {currentUser.logo ? <img src={currentUser.logo} alt="logo" /> : `${currentUser.siteName}`}
-            </Link>
-          </li>,
-          <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
-            <Link href="/">
-              Log In
-            </Link>
-          </li>,
-          <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-            <Link href="/auth/register">
-              Sign Up
-            </Link>
-          </li>
+            <li key="logo" className="logo-nav">
+              <Link href="/home">
+                {currentUser.logo ? <img src={currentUser.logo} alt="logo" /> : `${currentUser.siteName}`}
+              </Link>
+            </li>,
+            <div style={{display: 'flex'}}>
+              <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
+                <Link href="/">
+                  Log In
+                </Link>
+              </li>
+              <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
+                <Link href="/auth/register">
+                  Sign Up
+                </Link>
+              </li>
+            </div>
         ]}
       </ul>
     </div>

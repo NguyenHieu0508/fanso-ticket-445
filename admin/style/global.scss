@@ -170,7 +170,10 @@ a:focus {
     .ant-table-wrapper .ant-table-pagination-right{
       justify-content: space-between;
     }
-    .ant-form-item .ant-form-item-control:first-child:not([class^="'ant-col-'"]):not([class*="' ant-col-'"]){
-      padding-bottom: 30px;
+    .ant-form-item .ant-form-item-control .ant-form-item-control-input button{
+      margin-bottom: 30px;
+    }
+    .feed-form_audio-file__PDGiU{
+      flex-wrap: wrap;
     }
   }

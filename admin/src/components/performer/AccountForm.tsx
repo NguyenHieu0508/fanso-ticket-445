@@ -629,7 +629,7 @@ export class AccountForm extends PureComponent<IProps> {
             </Col>
           )}
           <Col xs={24} md={24}>
-            <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+            <Form.Item wrapperCol={{ ...layout.wrapperCol}}>
               <Button
                 type="primary"
                 htmlType="submit"

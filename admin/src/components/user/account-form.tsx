@@ -231,7 +231,7 @@ export function AccountForm({
           </Form.Item>
         </Col>
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" loading={updating}>
           Submit
         </Button>

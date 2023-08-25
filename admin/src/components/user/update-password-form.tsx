@@ -27,7 +27,7 @@ export function UpdatePaswordForm({ onFinish, updating = false }: IProps) {
       >
         <Input.Password placeholder="Enter password. At least 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character" />
       </Form.Item>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" loading={updating}>
           Update
         </Button>

@@ -118,7 +118,7 @@ export function BankingForm({
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
-          <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+          <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
             <Button type="primary" htmlType="submit" disabled={submitting} loading={submitting}>
               Submit
             </Button>
