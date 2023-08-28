@@ -140,9 +140,9 @@ export class VideoService {
   }
 
   public getVideoForView(file: FileDto, video: VideoDto, canView: boolean, jwToken: string) {
-    let fileUrl = file.getUrl(canView);
+    let fileUrl = canView ? file.getUrl(canView) : null;
     if (file.server !== Storage.S3) {
-      fileUrl = `${fileUrl}?videoId=${video._id}&token=${jwToken}`;
+      fileUrl = canView ? `${fileUrl}?videoId=${video._id}&token=${jwToken}` : null;
     }
     return {
       name: file.name,
@@ -370,7 +370,10 @@ export class VideoService {
       dto.isBought = true;
       dto.isSubscribed = true;
     }
-    const canView = (!dto.isSale && dto.isSubscribed) || (dto.isSale && dto.isBought);
+    let canView = (!dto.isSale && dto.isSubscribed) || (dto.isSale && dto.isBought);
+    if (video.isSchedule && moment(video.scheduledAt).isBefore(new Date())) {
+      canView = false;
+    }
     dto.thumbnail = thumbnailFile && {
       url: thumbnailFile.getUrl(),
       thumbnails: thumbnailFile.getThumbnails()
@@ -588,6 +591,12 @@ export class VideoService {
     if (user._id.toString() === video.performerId.toString()) {
       return true;
     }
+
+    // check schedule status
+    if (video.isSchedule && moment(video.scheduledAt).isBefore(new Date())) {
+      throw new ForbiddenException();
+    }
+
     if (!video.isSale) {
       // check subscription
       const subscribed = await this.subscriptionService.checkSubscribed(video.performerId, user._id);
