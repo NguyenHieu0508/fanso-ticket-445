@@ -82,4 +82,7 @@
       }
     }
   }
+  @media screen and (max-width: var.$screenMobile) {
+    margin: 0px 5px;
+  }
 }

@@ -12,12 +12,15 @@ import { Event } from 'src/socket';
 
 import { useEffect, useState } from 'react';
 import style from './middle-menu.module.scss';
+import dynamic from 'next/dynamic';
 
 const mapState = (state: any) => ({
   currentUser: state.user.current
 });
 
 const connector = connect(mapState);
+
+const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
@@ -106,6 +109,10 @@ export function MiddleMenu({
               </li>
             </div>
         ]}
+        {currentUser?._id && (
+          <UserMenuDrawer />
+        )}
+        
       </ul>
     </div>
   );

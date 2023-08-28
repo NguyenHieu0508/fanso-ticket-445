@@ -97,7 +97,7 @@ function HomePage(props: IProps) {
                 HOME
               </h3>
               <div className={style['filter-wrapper']}>
-                <span>Filter post:</span>
+                <span className={style['title-filter-wrapper']}>Filter:</span>
                 <Select
                   bordered={false}
                   defaultValue=""
