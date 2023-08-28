@@ -23,7 +23,7 @@ export const withTheme = (node: ReactNode) => (
         fontSize: 13,
         fontSizeSM: 12,
         // border size
-        borderRadius: 3
+        borderRadius: 4
       }
     }}
   >

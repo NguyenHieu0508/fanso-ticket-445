@@ -40,8 +40,7 @@ export class UserFeedController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const { token } = await this.authService.updateAuthSession('user', auth.sourceId as any, 3600);
+    const { token } = req.authUser ? await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600) : { token: '' };
     const data = await this.feedService.userSearchFeeds(query, user, token);
     return DataResponse.ok(data);
   }
@@ -55,8 +54,7 @@ export class UserFeedController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const { token } = await this.authService.updateAuthSession('user', auth.sourceId as any, 3600);
+    const { token } = req.authUser ? await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600) : { token: '' };
     const data = await this.feedService.searchSubscribedPerformerFeeds(query, user, token);
     return DataResponse.ok(data);
   }
@@ -70,8 +68,7 @@ export class UserFeedController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const { token } = await this.authService.updateAuthSession('user', auth.sourceId as any, 3600);
+    const { token } = req.authUser ? await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600) : { token: '' };
     const data = await this.feedService.findOne(id, user, token);
     return DataResponse.ok(data);
   }

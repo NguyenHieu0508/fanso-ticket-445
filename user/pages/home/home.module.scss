@@ -22,12 +22,6 @@
         font-size: 16px;
         margin: 0;
       }
-
-      .filter-wrapper{
-        display: flex;
-        gap: 5px;
-        align-items: center;
-      }
     }
 
     .search-bar-feed {
@@ -74,14 +68,6 @@
       //   margin-left: 5px;
       // }
       
-      .filter-wrapper{
-        position: absolute;
-        left: 20%;
-        width: 42%;
-        .title-filter-wrapper{
-          display: none;
-        }
-      }
       .search-bar-feed {
         right: 10px;
         position: absolute;
@@ -90,7 +76,7 @@
     }
   }
 
-  .ant-carousel {
+  :global .ant-carousel {
     .slick-slide {
       text-align: center;
       overflow: hidden;
@@ -118,6 +104,13 @@
         line-height: calc(100vw / 4)
       }
     }
+  }
+
+
+  .filter-wrapper{
+    display: flex;
+    gap: 5px;
+    align-items: center;
   }
 
   .banner {

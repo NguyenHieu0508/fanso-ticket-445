@@ -39,7 +39,7 @@ export class UserPhotosController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
+    const { token } = req.authUser ? await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600) : { token: '' };
     const data = await this.photoSearchService.searchPhotos(query, user, token);
     return DataResponse.ok(data);
   }
@@ -53,7 +53,7 @@ export class UserPhotosController {
      @CurrentUser() user: UserDto,
      @Request() req: any
   ) {
-    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
+    const { token } = req.authUser ? await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600) : { token: '' };
     const details = await this.photoService.details(id, token, user);
     return DataResponse.ok(details);
   }
