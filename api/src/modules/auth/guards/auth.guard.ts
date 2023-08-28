@@ -18,7 +18,7 @@ export class AuthGuard implements CanActivate {
     if (!decodded) {
       return false;
     }
-    const user = request.user || await this.authService.findBySource({
+    const user = request.user || await this.authService.getSourceFromAuthSession({
       source: decodded.source,
       sourceId: decodded.sourceId
     });

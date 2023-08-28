@@ -67,9 +67,8 @@ export class ReactionController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<ReactionDto>>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.reactionService.getListFeeds(query, user, jwToken);
+    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
+    const data = await this.reactionService.getListFeeds(query, user, token);
     return DataResponse.ok(data);
   }
 
@@ -106,9 +105,8 @@ export class ReactionController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<ReactionDto>>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.reactionService.getListGallery(query, user, jwToken);
+    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
+    const data = await this.reactionService.getListGallery(query, user, token);
     return DataResponse.ok(data);
   }
 

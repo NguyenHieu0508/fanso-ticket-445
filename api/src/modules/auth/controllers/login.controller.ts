@@ -59,7 +59,6 @@ export class LoginController {
       user = await this.performerService.findOne(query) as any;
       source = 'performer';
     }
-
     if (!user) {
       throw new HttpException('This account is not found. Please sign up', 404);
     }

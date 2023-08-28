@@ -67,7 +67,7 @@ implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   async login(client: any, token: string) {
-    const decodeded = this.authService.verifyJWT(token);
+    const decodeded = await this.authService.verifySession(token);
     if (!decodeded) {
       return;
     }
@@ -91,7 +91,7 @@ implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   async logout(client: any, token: string) {
-    const decodeded = this.authService.verifyJWT(token);
+    const decodeded = await this.authService.verifySession(token);
     if (!decodeded) {
       return;
     }
