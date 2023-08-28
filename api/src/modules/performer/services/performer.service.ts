@@ -527,15 +527,7 @@ export class PerformerService {
       await this.authService.updateKey({
         source: 'performer',
         sourceId: newPerformer._id,
-        type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (performer.username && performer.username.trim() !== newPerformer.username) {
-      await this.authService.updateKey({
-        source: 'performer',
-        sourceId: newPerformer._id,
-        type: 'username'
+        key: newPerformer.email
       });
     }
     return true;
@@ -598,15 +590,7 @@ export class PerformerService {
       await this.authService.updateKey({
         source: 'performer',
         sourceId: newPerformer._id,
-        type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (performer.username && performer.username !== newPerformer.username) {
-      await this.authService.updateKey({
-        source: 'performer',
-        sourceId: newPerformer._id,
-        type: 'username'
+        key: newPerformer.email
       });
     }
     return true;

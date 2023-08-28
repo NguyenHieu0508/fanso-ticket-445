@@ -86,7 +86,7 @@ export class LoginController {
       throw new PasswordIncorrectException();
     }
 
-    const expiresIn = req.remember ? 60 * 60 * 24 * 365 : 60 * 60 * 24 * 1;
+    const expiresIn = req.remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 1;
     const { token } = await this.authService.updateAuthSession(source, user._id, expiresIn);
 
     return DataResponse.ok({ token });

@@ -124,15 +124,10 @@ export class AuthService {
       sourceId: data.sourceId
     });
 
-    const user = data.source === 'user'
-      ? await this.userService.findById(data.sourceId)
-      : await this.performerService.findById(data.sourceId);
-    if (!user) return;
-
     await Promise.all(
       auths.map((auth) => {
         // eslint-disable-next-line no-param-reassign
-        auth.key = auth.type === 'email' ? user.email : user.username;
+        auth.key = data.key;
         return auth.save();
       })
     );
@@ -403,7 +398,7 @@ export class AuthService {
         new AuthCreateDto({
           source: role || 'user',
           sourceId: newUser._id,
-          type: 'email',
+          type: 'password',
           key: profile.email
         })
       );
