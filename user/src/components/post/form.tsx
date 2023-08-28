@@ -1,5 +1,5 @@
 import {
-  DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, AudioOutlined, UploadOutlined
+  DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, UploadOutlined
 } from '@ant-design/icons';
 import UploadList from '@components/file/list-media';
 import { feedService } from '@services/index';
@@ -17,7 +17,6 @@ import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
-import classNames from 'classnames';
 import style from './form.module.scss';
 import AddPollDurationForm from './add-poll-duration';
 
@@ -61,12 +60,14 @@ export function FeedForm({
   const [text, setText] = useState(feed?.text);
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
+  const [thumbnailBlob, setThumbnailBlob] = useState<any>(null);
+
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
   const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
   const [audioUrl, setAudioUrl] = useState(feed?.files[0]?.url || '');
-  const [timeRecord, setTimeRecord] = useState(0);
+  const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -128,6 +129,8 @@ export function FeedForm({
       message.error(`File is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
       return false;
     }
+
+    setThumbnailBlob(URL.createObjectURL(file));
     setThumbnail(file);
     return true;
   };
@@ -239,7 +242,6 @@ export function FeedForm({
               resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
             } else if (fileItem.type.indexOf('audio') > -1) {
               resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
-              _fileIds = [resp.data._id];
             }
             result._id = resp.data._id;
             _fileIds = [..._fileIds, ...[resp.data._id]];
@@ -336,14 +338,14 @@ export function FeedForm({
             />
           </Form.Item>
         )}
-        {['audio'].includes(type) && (
+        {['audio'].includes(feed?.type || type) && (
           <Form.Item>
-            <AudioRecorder getTimeRecord={getTimeRecord} isActive={openAudioRecorder} onStartStopRecord={onStartStopRecord} onFinish={(file) => beforeUploadRecord(file)} onClose={() => setOpenAudioRecorder(false)} />
             {audioUrl && (
-              <div className="audio-wrapper">
-                <div className="audio-file">
+              <div className={style['audio-wrapper']}>
+                <div className={style['audio-file']}>
                   <PreviewAudioPlayer source={audioUrl} />
                   <Button
+                    className={style['audio-remove']}
                     type="primary"
                     onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
                   >
@@ -352,9 +354,17 @@ export function FeedForm({
                 </div>
               </div>
             )}
-            <div>
+            <div className={style['audio-actions']}>
+              <AudioRecorder
+                getTimeRecord={getTimeRecord}
+                isActive={openAudioRecorder}
+                onStartStopRecord={onStartStopRecord}
+                onFinish={(file) => beforeUploadRecord(file)}
+                onClose={() => setOpenAudioRecorder(false)}
+              />
+
               <Upload
-                className="audio-upload-btn"
+                className={style['audio-upload-btn']}
                 key="upload_record"
                 customRequest={() => false}
                 accept="audio/*, video/*"
@@ -369,7 +379,6 @@ export function FeedForm({
                   Upload record
                 </Button>
               </Upload>
-              <Button disabled={uploading || isRecord} onClick={() => setOpenAudioRecorder(!openAudioRecorder)} className={classNames('record-btn', { active: openAudioRecorder })}><AudioOutlined /></Button>
             </div>
           </Form.Item>
         )}
@@ -430,12 +439,12 @@ export function FeedForm({
             </div>
           </Col>
           {openPollDuration && <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />}
-          {thumbnail && (
+          {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={8} xs={12}>
               <Form.Item label="Thumbnail">
                 <div style={{ position: 'relative' }}>
                   <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2 }}><DeleteOutlined /></Button>
-                  <Image alt="thumbnail" src={thumbnail?.url} width="150px" />
+                  <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} width="150px" />
                 </div>
               </Form.Item>
             </Col>

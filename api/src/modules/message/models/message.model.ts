@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class MessageModel extends Document {
   conversationId: Types.ObjectId;
@@ -7,6 +6,8 @@ export class MessageModel extends Document {
   type: string;
 
   fileId?: Types.ObjectId;
+
+  fileIds: Types.ObjectId[];
 
   text: string;
 

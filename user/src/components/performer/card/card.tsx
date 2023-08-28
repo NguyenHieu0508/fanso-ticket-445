@@ -81,9 +81,12 @@ export function PerformerCard({ performer, onFollow }: IProps) {
             </p>
           </div>
         </Link>
-        {!user?.isPerformer && (
+        <div className={style['follow-btn']}>
+                  {!user?.isPerformer && (
           <FollowButton performer={performer} onFollow={onFollow} />
         )}
+        </div>
+
       </div>
     </div>
   );

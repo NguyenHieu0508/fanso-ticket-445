@@ -17,6 +17,10 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: `**.${process.env.DOMAIN}`
+      },
+ {
+        protocol: 'https',
+        hostname: `**.xscripts.info`
       }
     ],
     domains: ['localhost']

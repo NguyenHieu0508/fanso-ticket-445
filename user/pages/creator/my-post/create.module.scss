@@ -5,17 +5,18 @@
   flex-wrap: wrap;
   max-width: 660px;
   margin: auto;
-  padding: 10px;
+  gap: 3px;
+  justify-content: center;
 
   .type-item {
-    width: calc(50% - 20px);
+    width: 30%;
     margin: 10px;
     display: flex;
     align-items: center;
     flex-direction: column;
     justify-content: center;
     flex-wrap: wrap;
-    padding: 100px 5px;
+    padding: 70px 10px;
     border-radius: 8px;
     color: var.$colorWhite;
     box-shadow: 1px 1px 5px 0px rgba(0, 0, 0, 0.75);
@@ -34,7 +35,11 @@
       background: linear-gradient(180deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorOrange 90%);
     }
 
-    &.bottom-left {
+    &.left_bottom {
+      background: linear-gradient(180deg, var.$colorSecondary 10%, var.$colorOrange 50%, var.$colorSecondary 90%);
+    }
+
+    &.right_bottom {
       background: linear-gradient(180deg, var.$colorInfo 10%, var.$colorProcessing 50%, var.$colorInfo 90%);
     }
 

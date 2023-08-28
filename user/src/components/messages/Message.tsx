@@ -9,7 +9,9 @@ import { MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
 import { deletePrivateMessage } from '@redux/message/actions';
+import classNames from 'classnames';
 import style from './Message.module.scss';
+import MessageMediaSlider from './MessageSlider';
 
 interface IProps {
   data: any;
@@ -67,13 +69,20 @@ export function Message({
             </div>
           )}
           {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/no-avatar.png'} />}
-          <div className={style.bubble} title={friendlyTimestamp}>
-            {!data.fileUrl && data.text}
-            {' '}
-            {data.fileUrl && data.type === 'photo' && <Image alt="" src={data.fileUrl} preview />}
-            {data.fileUrl && data.type === 'video' && <video src={data.fileUrl} controls style={{ maxHeight: 200 }} />}
-            {data.fileUrl && data.type === 'audio' && <audio src={data.fileUrl} controls />}
+          <div
+            className={classNames(style.bubble, { [style.media]: data?.files && data.files.length > 0 })}
+            title={friendlyTimestamp}
+          >
+            {data?.type === 'media' && data?.files && data.files?.length > 0 && (
+            <div className={style['media-viewer']}>
+              <MessageMediaSlider files={data.files} />
+            </div>
+            )}
+            <div className={classNames({ [style['message-text']]: data?.fileIds?.length > 0 })}>
+              {data?.text}
+            </div>
           </div>
+
           {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.png'} className="avatar" />}
         </div>
       )}

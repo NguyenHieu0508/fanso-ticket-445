@@ -14,36 +14,25 @@ import { Tabs, message } from 'antd';
 import { omit } from 'lodash';
 import Head from 'next/head';
 import {
-  useEffect, useRef, useState
+  useEffect, useState
 } from 'react';
 import {
-  IBody,
-  ICountry,
-  ILangguges,
   IPerformer,
-  IPerformerCategory,
-  IPhoneCodes
+  IPerformerCategory
 } from 'src/interfaces';
 
 interface IProps {
   id: string;
-  countries: ICountry[];
   categories: IPerformerCategory[];
-  languages: ILangguges[];
-  phoneCodes: IPhoneCodes[];
-  bodyInfo: IBody;
 }
 function PerformerUpdate({
-  id, countries, categories, languages, phoneCodes, bodyInfo
+  id, categories
 }: IProps) {
   const [pwUpdating, setPwUpdating] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [performer, setPerformer] = useState({} as IPerformer);
   const [settingUpdating, setSettingUpdating] = useState(false);
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const formRef = useRef<any>(null);
 
   const getPerformer = async () => {
     try {
@@ -159,11 +148,7 @@ function PerformerUpdate({
                 onFinish={submit}
                 performer={performer}
                 submiting={updating}
-                countries={countries}
                 categories={categories}
-                languages={languages}
-                bodyInfo={bodyInfo}
-                phoneCodes={phoneCodes}
               />
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>ID Documents</span>} key="document">
@@ -199,7 +184,6 @@ function PerformerUpdate({
                 submitting={settingUpdating}
                 onFinish={updateBankingSetting}
                 bankingInformation={performer.bankingInformation || null}
-                countries={countries}
               />
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>Paypal</span>} key="paypal">

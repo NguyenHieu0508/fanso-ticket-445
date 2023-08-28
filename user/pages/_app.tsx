@@ -60,6 +60,10 @@ async function auth(
 }
 
 async function loadUser(token, store) {
+  const state = store.getState();
+  if (state.auth && state.auth.loggedIn) {
+    return;
+  }
   try {
     authService.setToken(token);
     const user = await userService.me({

@@ -4,9 +4,9 @@ interface IProps {
   source: string;
 }
 
-export const PreviewAudioPlayer = ({
+export function PreviewAudioPlayer({
   source
-}: IProps) => {
+}: IProps) {
   const audioRef = useRef(null);
 
   const onLoadedMetadata = () => {
@@ -26,4 +26,4 @@ export const PreviewAudioPlayer = ({
       </audio>
     </div>
   );
-};
+}

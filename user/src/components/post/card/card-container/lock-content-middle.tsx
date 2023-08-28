@@ -63,7 +63,7 @@ function LockContentMiddle({
             onClick={() => setShowModal(true)}
           >
             Pay
-            {' '}
+            &nbsp;
             <Price amount={feed.price} />
           </Button>
         )}

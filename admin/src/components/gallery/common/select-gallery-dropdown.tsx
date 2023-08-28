@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Select, message } from 'antd';
+import { Select } from 'antd';
 import { debounce } from 'lodash';
 import { galleryService } from '@services/gallery.service';
+import { showError } from '@lib/message';
 
 interface IProps {
   placeholder?: string;
@@ -12,11 +13,11 @@ interface IProps {
   performerId?: string;
 }
 
-export function SelectGalleryDropdown(props: IProps) {
+export function SelectGalleryDropdown({
+  placeholder, style, onSelect, defaultValue, disabled, performerId
+}: IProps) {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState([] as any);
-
-  const { performerId } = props;
 
   const loadGalleries = debounce(async (q) => {
     try {
@@ -24,8 +25,7 @@ export function SelectGalleryDropdown(props: IProps) {
       const resp = await (await galleryService.search({ q, performerId: performerId || '', limit: 99 })).data;
       setData(resp.data);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred');
+      showError(e);
     } finally {
       setLoading(false);
     }
@@ -35,14 +35,11 @@ export function SelectGalleryDropdown(props: IProps) {
     loadGalleries('');
   }, [performerId]);
 
-  const {
-    style, onSelect, defaultValue, disabled
-  } = props;
   return (
     <Select
       showSearch
       defaultValue={defaultValue || ''}
-      placeholder="Type to search gallery here"
+      placeholder={placeholder || 'Type to search gallery here'}
       style={style}
       onSearch={loadGalleries}
       onChange={(val) => onSelect(val)}

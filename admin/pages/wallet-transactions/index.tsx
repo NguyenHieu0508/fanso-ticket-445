@@ -14,7 +14,8 @@ function PurchasedItemHistoryPage() {
   const [pagination, setPagination] = useState({
     total: 0,
     pageSize: 10,
-    current: 1
+    current: 1,
+    responsive: Boolean
   });
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');

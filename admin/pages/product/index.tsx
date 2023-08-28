@@ -81,7 +81,8 @@ class Products extends PureComponent<IProps> {
         pagination: {
           ...pagination,
           total: resp.data.total,
-          pageSize: limit
+          pageSize: limit,
+          responsive: Boolean
         }
       });
     } catch (e) {

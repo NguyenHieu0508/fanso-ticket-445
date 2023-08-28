@@ -8,7 +8,7 @@ const settings = [
   {
     key: SETTING_KEYS.PERFORMER_COMMISSION,
     value: 0.1,
-    name: 'Performer commission',
+    name: 'Creators commission',
     description: '0.2 means the following split of earnings - platform gets 20%, user gets 80%',
     public: false,
     group: 'commission',

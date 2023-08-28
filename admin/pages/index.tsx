@@ -40,8 +40,8 @@ function Dashboard() {
 
   const getStats = async () => {
     try {
-      const stats = await utilsService.statistics();
-      setStats(stats.data);
+      const resp = await utilsService.statistics();
+      setStats(resp.data);
     } finally {
       setFetching(false);
     }

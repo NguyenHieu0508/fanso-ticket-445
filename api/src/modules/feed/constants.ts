@@ -1,11 +1,12 @@
 /* eslint-disable no-shadow */
-export const FEED_TYPES = ['text', 'video', 'photo', 'audio'];
+export const FEED_TYPES = ['text', 'video', 'photo', 'audio', 'scheduled-streaming'];
 
 export enum FEED_TYPE {
   TEXT = 'text',
   VIDEO = 'video',
   PHOTO = 'photo',
-  AUDIO = 'audio'
+  AUDIO = 'audio',
+  SCHEDULED_STREAMING = 'scheduled-streaming'
 }
 
 export const FEED_SOURCE = {

@@ -31,11 +31,16 @@
       [class~='anticon'] {
         font-size: 32px;
         color: var.$colorWhite;
+        margin: 10px;
+        display: grid;
+        justify-content: space-around;
       }
 
       [class~='ant-btn'] {
         font-size: 11px;
         font-weight: 600;
+        background-color: var.$colorBlack;
+        color: var.$colorWhite;
       }
     }
 
@@ -66,6 +71,9 @@
         z-index: 999;
         display: flex;
 
+        span{
+          padding: 0 2px;
+        }
         a {
           margin-right: 10px;
           color: var.$colorWhite;
@@ -92,6 +100,9 @@
   .feed-grid-card {
     .card-thumb {
       height: 325px;
+      .card-middle [class~='ant-btn'] span{
+        font-size: 8px;
+      }
     }
   }
 }

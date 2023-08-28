@@ -16,5 +16,4 @@ export * from './block-country.service';
 export * from './email-template.service';
 export * from './payout-request.service';
 export * from './token-transaction.service';
-export * from './token-package.service';
 export * from './setting.service';

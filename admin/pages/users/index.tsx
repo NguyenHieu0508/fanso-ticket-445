@@ -45,7 +45,8 @@ function Users({ status, verifiedEmail }: IProps) {
       setList(resp.data.data);
       setPagination({
         ...pagination,
-        total: resp.data.total
+        total: resp.data.total,
+        responsive: Boolean
       });
     } catch (e) {
       message.error('An error occurred, please try again!');

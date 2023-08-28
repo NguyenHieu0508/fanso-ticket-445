@@ -43,14 +43,19 @@
     [class~="anticon"] {
       font-size: 32px;
       color: var.$colorWhite;
+      margin: 10px;
     }
 
     :global .ant-btn {
       &.secondary {
+        border: none;
         border-radius: 25px;
         font-size: 14px;
         font-weight: 600;
         width: auto;
+      }&:hover{
+        color: white;
+        opacity: 0.5;
       }
 
       &.ant-btn-link {

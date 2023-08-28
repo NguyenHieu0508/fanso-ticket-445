@@ -10,15 +10,26 @@
     width: 100%;
     border-bottom: 1px solid var.$colorLightGrey;
 
-    h3 {
-      width: 50%;
-      color: var.$colorGrey;
-      font-size: 16px;
-      margin: 0;
+    .left-side{
+      display: flex;
+      align-items: center;
+      gap: 45px;
+      h3 {
+        color: var.$colorGrey;
+        font-size: 16px;
+        margin: 0;
+      }
+
+      .filter-wrapper{
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
     }
 
     .search-bar-feed {
-      width: 50%;
+      width: 35%;
+      padding-left: 10px;
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -55,10 +66,6 @@
     }
 
     @media screen and (max-width: var.$screenMobile) {
-      h3 {
-        width: 30%;
-      }
-
       .search-bar-feed {
         width: 70%;
       }
@@ -246,7 +253,8 @@
             }
 
             .btns-grp {
-              width: 50%;
+              margin: 100px;
+              width: 30%;
             }
           }
 

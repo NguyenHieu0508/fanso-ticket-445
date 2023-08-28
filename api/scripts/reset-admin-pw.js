@@ -1,8 +1,11 @@
+const { createHash } = require('node:crypto');
+
 const {
   DB, COLLECTION, generateSalt, encryptPassword
 } = require('../migrations/lib');
 
-const defaultPassword = 'adminadmin';
+const purePassword = 'adminadmin';
+const defaultPassword = createHash('md5').update(purePassword).digest('hex');
 
 async function createAuth(newUser, userId, type = 'email') {
   const salt = generateSalt();

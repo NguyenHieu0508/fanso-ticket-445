@@ -14,7 +14,7 @@
   .card-img {
     position: absolute;
     top: calc(50% - 35px);
-    left: 30px;
+    left: 10px;
     z-index: 1;
 
     [class~='ant-avatar'] {
@@ -31,7 +31,7 @@
     border-radius: 50%;
     position: absolute;
     bottom: 20px;
-    left: 85px;
+    left: 65px;
     opacity: 0.8;
     z-index: 1;
 
@@ -74,20 +74,21 @@
   .card-free {
     position: absolute;
     top: 2px;
-    left: 2px;
+    right: 45px;
     border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     color: var.$colorWhite;
     font-size: 8px;
-    padding: 5px 10px;
+    padding: 9px 10px;
     background-image: linear-gradient(to bottom, #04040e00 0%, var.$colorGray 100%);
     line-height: normal;
 
     span {
       margin: 0 5px;
     }
+    
   }
 
   .card-live {
@@ -140,9 +141,10 @@
   }
 
   .follow-btn {
-    position: absolute;
-    top: 5px;
-    right: 5px;
+    // position: absolute;
+    // top: 5px;
+    // right: 0px;
+    float: right;
     color: var.$colorWhite;
     font-size: 20px;
 
@@ -150,7 +152,19 @@
       color: var.$colorPrimary;
     }
   }
-
+  @media  screen and (max-width: var.$screenTablet) and (min-width: var.$screenMobile) {
+    .card-img{
+      top: calc(50% - 30px);
+      [class~='ant-avatar'] {
+        width: 50px;
+        height: 50px;
+      }
+    }
+    .online-status{
+      top: 55%;
+      left: 19%;
+    }
+  }
   @media screen and (max-width: var.$screenMobile) {
     height: 80px;
 
@@ -166,7 +180,7 @@
     .online-status {
       width: 8px;
       height: 8px;
-      left: 75px;
+      left: 58px;
       bottom: 15px;
     }
 

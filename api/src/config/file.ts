@@ -10,6 +10,7 @@ export default {
   documentDir: join(__dirname, '..', '..', 'public', 'documents'),
   // public dir
   videoDir: join(__dirname, '..', '..', 'public', 'videos'),
+  messageDir: join(__dirname, '..', '..', 'public', 'messages'),
   // protected with auth and some permissions, will check via http-auth-module
   videoProtectedDir: join(
     __dirname,

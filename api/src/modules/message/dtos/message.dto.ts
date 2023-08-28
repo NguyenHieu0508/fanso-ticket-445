@@ -10,6 +10,10 @@ export class MessageDto {
 
   fileId: Types.ObjectId;
 
+  fileIds: Types.ObjectId[];
+
+  files:any;
+
   text: string;
 
   senderId: Types.ObjectId;
@@ -26,8 +30,19 @@ export class MessageDto {
 
   constructor(data?: Partial<MessageDto>) {
     Object.assign(this, pick(data, [
-      '_id', 'conversationId', 'type', 'fileId', 'fileUrl', 'senderInfo',
-      'text', 'senderId', 'meta', 'createdAt', 'updatedAt'
+      '_id',
+      'conversationId',
+      'type',
+      'fileId',
+      'fileIds',
+      'files',
+      'imageUrl',
+      'senderInfo',
+      'text',
+      'senderId',
+      'meta',
+      'createdAt',
+      'updatedAt'
     ]));
   }
 }

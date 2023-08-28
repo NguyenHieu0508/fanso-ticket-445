@@ -296,11 +296,11 @@ export class PerformerService {
     payload: PerformerCreatePayload,
     user?: UserDto
   ): Promise<PerformerDto> {
-    const data = omit({
+    const data = {
       ...payload,
       updatedAt: new Date(),
       createdAt: new Date()
-    }, ['balance', 'commissionPercentage']) as any;
+    } as any;
     if (!data.name) {
       // eslint-disable-next-line no-param-reassign
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
@@ -461,7 +461,7 @@ export class PerformerService {
       throw new EntityNotFoundException();
     }
 
-    const data = omit(payload, ['welcomeVideoId', 'welcomeVideoPath', 'avatarId', 'coverId', 'avatarPath', 'coverPath']) as any;
+    const data = { ...payload } as any;
     if (!data.name) {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }

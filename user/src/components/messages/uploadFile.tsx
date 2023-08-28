@@ -49,7 +49,7 @@ function FileMessageUpload({
   return (
     <Upload
       disabled={loading || disabled}
-      accept={'image/*, video/*, audio/*'}
+      accept={'image/*, video/*'}
       name={options.fieldName || 'file'}
       className={style['avatar-uploader']}
       showUploadList={false}

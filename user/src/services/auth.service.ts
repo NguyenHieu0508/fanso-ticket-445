@@ -1,4 +1,5 @@
 import cookie from 'js-cookie';
+import md5 from 'md5';
 import {
   IFanRegister, IForgot, ILogin, IVerifyEmail
 } from 'src/interfaces';
@@ -7,7 +8,12 @@ import { APIRequest, TOKEN } from './api-request';
 
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
-    return this.post('/auth/login', data);
+    // hashm5 password
+    const password = md5(data.password);
+    return this.post('/auth/login', {
+      ...data,
+      password
+    });
   }
 
   public async loginTwitter(options) {
