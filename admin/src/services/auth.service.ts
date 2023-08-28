@@ -1,10 +1,16 @@
 import cookie from 'js-cookie';
+import md5 from 'md5';
 import { ILogin } from 'src/interfaces';
 import { APIRequest, TOKEN } from './api-request';
 
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
-    return this.post('/auth/login', data);
+    // hashm5 password
+    const password = md5(data.password);
+    return this.post('/auth/login', {
+      ...data,
+      password
+    });
   }
 
   setToken(token: string): void {
