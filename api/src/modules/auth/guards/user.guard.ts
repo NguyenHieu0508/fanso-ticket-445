@@ -15,13 +15,18 @@ export class LoadUser implements CanActivate {
     const token = request.headers.authorization || request.query.Authorization;
     if (!token || token === 'null') return true;
 
-    const user = request.user
-      || (await this.authService.getSourceFromJWT(token));
+    const decodded = await this.authService.verifySession(token);
+    if (!decodded) {
+      return false;
+    }
+    const user = request.user || await this.authService.findBySource({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user || user.status !== STATUS.ACTIVE) {
       return false;
     }
     if (!request.user) request.user = user;
-    const decodded = await this.authService.verifyJWT(token);
     request.authUser = request.authUser || decodded;
     if (!request.jwToken) request.jwToken = token;
     return true;

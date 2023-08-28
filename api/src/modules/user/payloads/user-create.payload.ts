@@ -16,64 +16,64 @@ export class UserCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    firstName: string;
+  firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    lastName: string;
+  lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    name: string;
+  name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    phone: string;
+  phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsEmail()
   @IsNotEmpty()
-    email: string;
+  email: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
   @IsNotEmpty()
-    username: string;
+  username: string;
 
   @ApiProperty()
   @IsString()
   @IsIn(GENDERS)
   @IsOptional()
-    gender: string;
+  gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    country: string;
+  country: string;
 
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-    roles: string[];
+  roles: string[];
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    verifiedEmail: boolean;
+  verifiedEmail: boolean;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-    balance: number;
+  balance: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    password: string;
+  password: string;
 }

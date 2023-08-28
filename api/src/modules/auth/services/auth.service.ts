@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import * as jwt from 'jsonwebtoken';
-import { Model, Types } from 'mongoose';
+import { Model, ObjectId, Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -17,12 +17,14 @@ import {
   STATUS_ACTIVE, ROLE_USER, GENDER_MALE
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { randomString } from 'src/kernel/helpers/string.helper';
+import * as moment from 'moment';
 import { AuthErrorException } from '../exceptions';
 import {
-  AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER
+  AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER, AUTH_SESSION_MODEL_PROVIDER
 } from '../providers/auth.provider';
 import {
-  AuthModel, ForgotModel, VerificationModel, OAuthLoginModel
+  AuthModel, ForgotModel, VerificationModel, OAuthLoginModel, AuthSessionModel
 } from '../models';
 import { AuthCreateDto, AuthUpdateDto } from '../dtos';
 import { AuthGooglePayload } from '../payloads';
@@ -45,6 +47,8 @@ export class AuthService {
     private readonly verificationModel: Model<VerificationModel>,
     @Inject(FORGOT_MODEL_PROVIDER)
     private readonly forgotModel: Model<ForgotModel>,
+    @Inject(AUTH_SESSION_MODEL_PROVIDER)
+    private readonly authSessionModel: Model<AuthSessionModel>,
     private readonly mailService: MailerService
   ) {
   }
@@ -305,7 +309,7 @@ export class AuthService {
                 sourceId: oauthModel.sourceId
               });
               if (!authUser) throw new AuthErrorException();
-              const token = this.generateJWT(authUser);
+              const { token } = await this.updateAuthSession(role, oauthModel.sourceId as any);
               return { token };
             }
             const data = {
@@ -323,7 +327,7 @@ export class AuthService {
               ...data,
               roles: [ROLE_USER]
             });
-            const newAuth = await _this.createAuthPassword(
+            await _this.createAuthPassword(
               new AuthCreateDto({
                 source: role || 'user',
                 sourceId: newUser._id,
@@ -339,7 +343,7 @@ export class AuthService {
               createdAt: new Date(),
               updatedAt: new Date()
             });
-            const token = _this.generateJWT(newAuth);
+            const { token } = await this.updateAuthSession(role || 'user', newUser._id);
             return resolver({ token });
           }
         );
@@ -372,7 +376,7 @@ export class AuthService {
         sourceId: oauthModel.sourceId
       });
       if (!authUser) throw new AuthErrorException();
-      const token = this.generateJWT(authUser);
+      const { token } = await this.updateAuthSession(role, oauthModel.sourceId as any);
       return { token };
     }
     const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
@@ -424,7 +428,7 @@ export class AuthService {
         updatedAt: new Date()
       });
     }
-    const token = this.generateJWT(newAuth);
+    const { token } = await this.updateAuthSession(role || 'user', newUser._id);
     return { token };
   }
 
@@ -486,5 +490,40 @@ export class AuthService {
         }
       })
     );
+  }
+
+  public async updateAuthSession(source: string, sourceId: string | ObjectId, expiresInSeconds = 60 * 60 * 24) {
+    const token = randomString(15);
+    const session = await this.authSessionModel.findOne({
+      sourceId: sourceId as any
+    });
+    const expiryAt = moment().add(expiresInSeconds, 'seconds').toDate();
+    if (session) {
+      await this.authSessionModel.updateOne({
+        _id: session._id
+      }, {
+        $set: {
+          token,
+          expiryAt
+        }
+      });
+    } else {
+      await this.authSessionModel.create({
+        source,
+        sourceId,
+        token,
+        expiryAt,
+        createdAt: new Date()
+      });
+    }
+
+    return { token };
+  }
+
+  public async verifySession(token: string) {
+    const session = await this.authSessionModel.findOne({ token });
+    if (!session || moment(session.expiryAt).isBefore(new Date())) return false;
+
+    return session.toObject();
   }
 }
