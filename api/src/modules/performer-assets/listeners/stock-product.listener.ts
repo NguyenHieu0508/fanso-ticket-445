@@ -7,7 +7,6 @@ import { EVENT } from 'src/kernel/constants';
 import { MailerService } from 'src/modules/mailer/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { AuthService } from 'src/modules/auth/services';
-import { pick } from 'lodash';
 import { UserService } from 'src/modules/user/services';
 import { ProductService } from '../services';
 import { PRODUCT_TYPE } from '../constants';
@@ -64,11 +63,11 @@ export class StockProductListener {
   }
 
   public async sendDigitalProductLink(transaction, performer, user, fileId) {
-    const auth = await this.authService.findBySource({ source: 'user', type: 'email', sourceId: transaction.sourceId }) || await this.authService.findBySource({ source: 'user', type: 'username', sourceId: transaction.sourceId });
-    const jwToken = this.authService.generateJWT(pick(auth, ['_id', 'source', 'sourceId']), { expiresIn: 3 * 60 * 60 }); // 3hours expiration
+    const auth = await this.authService.findBySource({ source: 'user', sourceId: transaction.sourceId });
+    const { token } = auth && await this.authService.updateAuthSession('user', auth.sourceId as any, 7200);
     const file = await this.fileService.findById(fileId);
     if (file) {
-      const digitalLink = jwToken ? `${new FileDto(file).getUrl()}?productId=${transaction.targetId}&token=${jwToken}` : new FileDto(file).getUrl();
+      const digitalLink = token ? `${new FileDto(file).getUrl()}?productId=${transaction.targetId}&token=${token}` : new FileDto(file).getUrl();
       user && user.email && await this.mailService.send({
         subject: 'Digital file',
         to: user.email,

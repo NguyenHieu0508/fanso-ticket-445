@@ -13,8 +13,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import style from './login.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
-const LoginForm = dynamic(() => import('@components/auth/login-form'));
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
+const LoginForm = dynamic(() => import('@components/auth/login-form'), { ssr: false });
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,

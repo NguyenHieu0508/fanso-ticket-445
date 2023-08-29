@@ -1,3 +1,4 @@
+import '../style/antd.min.css';
 import '../style/index.scss';
 
 import BaseLayout from '@layouts/base-layout';

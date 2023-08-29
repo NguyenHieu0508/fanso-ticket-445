@@ -4,7 +4,9 @@ import { checkDarkmode } from '@lib/string';
 import {
   bannerService, streamService
 } from '@services/index';
-import { Alert, Input, Select } from 'antd';
+import {
+  Alert, Input, Select, Skeleton
+} from 'antd';
 import classNames from 'classnames';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
@@ -18,9 +20,11 @@ import {
 import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './home.module.scss';
 
-const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'));
+const loading = () => <Skeleton active paragraph={{ rows: 4 }} />;
+
+const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'), { ssr: false, loading });
 const Banners = dynamic(() => import('@components/common/banner'));
-const HomePerformers = dynamic(() => import('@components/performer/home-listing'));
+const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading });
 
 interface IProps {
   banners: IBanner[];
@@ -96,21 +100,6 @@ function HomePage(props: IProps) {
               <h3>
                 HOME
               </h3>
-              <div className={style['filter-wrapper']}>
-                <span className={style['title-filter-wrapper']}>Filter:</span>
-                <Select
-                  bordered={false}
-                  defaultValue=""
-                  onChange={(value) => setType(value)}
-                  style={{ width: 160 }}
-                >
-                  <Select.Option value="">All Posts</Select.Option>
-                  <Select.Option value="video">Video</Select.Option>
-                  <Select.Option value="text">Text</Select.Option>
-                  <Select.Option value="photo">Photo</Select.Option>
-                  <Select.Option value="scheduled-stream">Scheduled Streaming</Select.Option>
-                </Select>
-              </div>
             </div>
             <div className={style['search-bar-feed']}>
               <Input
@@ -129,6 +118,21 @@ function HomePage(props: IProps) {
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
+              <div className={style['filter-wrapper']}>
+                <span className={style['title-filter-wrapper']}>Filter:</span>
+                <Select
+                  bordered={false}
+                  defaultValue=""
+                  onChange={(value) => setType(value)}
+                  style={{ width: 160 }}
+                >
+                  <Select.Option value="">All Posts</Select.Option>
+                  <Select.Option value="video">Video</Select.Option>
+                  <Select.Option value="text">Text</Select.Option>
+                  <Select.Option value="photo">Photo</Select.Option>
+                  <Select.Option value="scheduled-stream">Scheduled Streaming</Select.Option>
+                </Select>
+              </div>
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/creator/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               {streamList?.length > 0 && (
                 <div className={style['visit-history']}>

@@ -2,7 +2,6 @@ import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
 import * as crypto from 'crypto';
-import * as jwt from 'jsonwebtoken';
 import { Model, ObjectId, Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
@@ -125,15 +124,10 @@ export class AuthService {
       sourceId: data.sourceId
     });
 
-    const user = data.source === 'user'
-      ? await this.userService.findById(data.sourceId)
-      : await this.performerService.findById(data.sourceId);
-    if (!user) return;
-
     await Promise.all(
       auths.map((auth) => {
         // eslint-disable-next-line no-param-reassign
-        auth.key = auth.type === 'email' ? user.email : user.username;
+        auth.key = data.key;
         return auth.save();
       })
     );
@@ -152,48 +146,44 @@ export class AuthService {
     if (!pw || !auth || !auth.salt) {
       return false;
     }
-    return this.encryptPassword(pw, auth.salt) === auth.value;
+    const encryptPassword = this.encryptPassword(pw, auth.salt);
+    return encryptPassword === auth.value;
   }
 
-  public generateJWT(auth: any, options: any = {}): string {
-    const newOptions = {
-      // 30d, in miliseconds
-      expiresIn: 60 * 60 * 24 * 7,
-      ...(options || {})
-    };
-    return jwt.sign(
-      {
-        authId: auth._id,
-        source: auth.source,
-        sourceId: auth.sourceId
-      },
-      process.env.TOKEN_SECRET,
-      {
-        expiresIn: newOptions.expiresIn
-      }
-    );
-  }
+  // public generateJWT(auth: any, options: any = {}): string {
+  //   const newOptions = {
+  //     // 30d, in miliseconds
+  //     expiresIn: 60 * 60 * 24 * 7,
+  //     ...(options || {})
+  //   };
+  //   return jwt.sign(
+  //     {
+  //       authId: auth._id,
+  //       source: auth.source,
+  //       sourceId: auth.sourceId
+  //     },
+  //     process.env.TOKEN_SECRET,
+  //     {
+  //       expiresIn: newOptions.expiresIn
+  //     }
+  //   );
+  // }
 
-  public verifyJWT(token: string) {
-    try {
-      return jwt.verify(token, process.env.TOKEN_SECRET);
-    } catch (e) {
-      return false;
-    }
-  }
+  // public verifyJWT(token: string) {
+  //   try {
+  //     return jwt.verify(token, process.env.TOKEN_SECRET);
+  //   } catch (e) {
+  //     return false;
+  //   }
+  // }
 
-  public async getSourceFromJWT(jwtToken: string): Promise<any> {
-    const decodded = this.verifyJWT(jwtToken);
-    if (!decodded) {
-      throw new AuthErrorException();
-    }
-
-    if (decodded.source === 'user') {
-      const user = await this.userService.findById(decodded.sourceId);
+  public async getSourceFromAuthSession(auth: { source: string, sourceId: Types.ObjectId }): Promise<any> {
+    if (auth.source === 'user') {
+      const user = await this.userService.findById(auth.sourceId);
       return new UserDto(user).toResponse(true);
     }
-    if (decodded.source === 'performer') {
-      const user = await this.performerService.findById(decodded.sourceId);
+    if (auth.source === 'performer') {
+      const user = await this.performerService.findById(auth.sourceId);
       return new PerformerDto(user).toResponse(true);
     }
 
@@ -408,7 +398,7 @@ export class AuthService {
         new AuthCreateDto({
           source: role || 'user',
           sourceId: newUser._id,
-          type: 'email',
+          type: 'password',
           key: profile.email
         })
       );

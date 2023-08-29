@@ -4,7 +4,7 @@ import { NextPageContext } from 'next/types';
 import nextCookie from 'next-cookies';
 import SeoMetaHead from '@components/common/seo-meta-head';
 
-const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'));
+const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'), { ssr: false });
 
 function FanRegister() {
   return (

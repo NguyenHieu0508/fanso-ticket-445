@@ -4,7 +4,7 @@ import nextCookie from 'next-cookies';
 import { NextPageContext } from 'next/types';
 import SeoMetaHead from '@components/common/seo-meta-head';
 
-const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'));
+const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'), { ssr: false });
 
 function ModelRegister() {
   return (

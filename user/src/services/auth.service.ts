@@ -70,7 +70,8 @@ export class AuthService extends APIRequest {
     cookie.remove(TOKEN);
   }
 
-  updatePassword(password: string, source?: string) {
+  updatePassword(pw: string, source?: string) {
+    const password = md5(pw);
     return this.put('/auth/users/me/password', { password, source });
   }
 

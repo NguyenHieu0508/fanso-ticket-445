@@ -65,8 +65,8 @@ export class PerformerFeedController {
     @Request() req: any
   ): Promise<DataResponse<PageableData<any>>> {
     const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.search(query, performer, jwToken);
+    const { token } = await this.authService.updateAuthSession('performer', auth.sourceId as any, 3600);
+    const data = await this.feedService.search(query, performer, token);
     return DataResponse.ok(data);
   }
 
@@ -81,8 +81,8 @@ export class PerformerFeedController {
     @Request() req: any
   ): Promise<DataResponse<FeedDto>> {
     const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.findOne(id, user, jwToken);
+    const { token } = await this.authService.updateAuthSession('performer', auth.sourceId as any, 3600);
+    const data = await this.feedService.findOne(id, user, token);
     return DataResponse.ok(data);
   }
 

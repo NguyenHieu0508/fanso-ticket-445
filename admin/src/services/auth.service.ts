@@ -29,7 +29,8 @@ export class AuthService extends APIRequest {
     cookie.remove(TOKEN);
   }
 
-  updatePassword(password: string, userId?: string, source?: string) {
+  updatePassword(pw: string, userId?: string, source?: string) {
+    const password = md5(pw);
     const url = userId ? '/admin/auth/users/password' : '/auth/users/me/password';
     return this.put(url, { userId, password, source });
   }
