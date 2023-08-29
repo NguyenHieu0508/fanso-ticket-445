@@ -63,7 +63,7 @@ export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
             </Form.Item>
           </Col> */}
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 0 }}>
         <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
           Save Changes
         </Button>

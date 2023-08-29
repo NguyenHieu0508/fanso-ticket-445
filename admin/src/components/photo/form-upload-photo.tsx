@@ -154,7 +154,7 @@ export function FormUploadPhoto(props: IProps) {
         )}
         {uploadPercentage ? <Progress percent={uploadPercentage} /> : null}
       </Form.Item>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" loading={uploading}>
           {havePhoto ? 'Update' : 'Upload'}
         </Button>

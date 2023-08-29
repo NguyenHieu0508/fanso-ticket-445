@@ -84,7 +84,7 @@ export class FormSubscription extends PureComponent<IProps> {
             </Select.Option>
           </Select>
         </Form.Item>
-        <Form.Item wrapperCol={{ span: 20, offset: 4 }}>
+        <Form.Item wrapperCol={{ span: 20 }}>
           <Button type="primary" htmlType="submit" loading={submiting}>
             Submit
           </Button>

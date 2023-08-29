@@ -164,7 +164,7 @@ export function FormProduct(props: IProps) {
           </Select.Option>
         </Select>
       </Form.Item>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" loading={uploading}>
           {haveProduct ? 'Update' : 'Upload'}
         </Button>
