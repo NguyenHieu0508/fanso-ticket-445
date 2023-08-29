@@ -4,6 +4,8 @@ import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { ThumbnailPhoto } from '@components/photo/thumbnail-photo';
 import { DropdownAction } from '@components/common/dropdown-action';
+import Image from 'next/image';
+import { IPerformer } from 'src/interfaces';
 
 interface IProps {
   dataSource: any;
@@ -19,10 +21,9 @@ export function TableListPhoto({
 }: IProps) {
   const columns = [
     {
-      title: '',
-      dataIndex: 'thumbnail',
-      render(data, record) {
-        return <ThumbnailPhoto photo={record} />;
+      title: 'Thumb',
+      render(data) {
+        return <ThumbnailPhoto photo={data} />;
       }
     },
     {
@@ -30,14 +31,26 @@ export function TableListPhoto({
       dataIndex: 'title',
       sorter: true
     },
-    // {
-    //   title: 'Token',
-    //   dataIndex: 'token',
-    //   sorter: true,
-    //   render(token: number) {
-    //     return <span>{token}</span>;
-    //   }
-    // },
+    {
+      title: 'Creator',
+      dataIndex: 'performer',
+      render(performer: IPerformer) {
+        return (
+          <>
+            <Image
+              width={50}
+              height={50}
+              sizes="30vw"
+              src={performer?.avatar || '/no-avatar.jpg'}
+              alt="avatar"
+              style={{ borderRadius: '50%' }}
+            />
+            {' '}
+            {performer?.name || performer?.username || 'N/A'}
+          </>
+        );
+      }
+    },
     {
       title: 'Status',
       dataIndex: 'status',
@@ -50,13 +63,6 @@ export function TableListPhoto({
             return <Tag color="red">Inactive</Tag>;
           default: return <Tag color="default">{status}</Tag>;
         }
-      }
-    },
-    {
-      title: 'Performer',
-      dataIndex: 'performer',
-      render(data, record) {
-        return <span>{record.performer && record.performer.username}</span>;
       }
     },
     {
@@ -79,14 +85,14 @@ export function TableListPhoto({
               children: (
                 <Link
                   href={{
-                    pathname: '/photos/update',
+                    pathname: '/photos/update/[id]',
                     query: { id }
                   }}
-                  as={`/photos/update?id=${id}`}
+                  as={`/photos/update/${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },
@@ -94,11 +100,11 @@ export function TableListPhoto({
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </>
               ),
               onClick: () => deletePhoto && deletePhoto(id)
             }
