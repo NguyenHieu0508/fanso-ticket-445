@@ -1,8 +1,8 @@
 import Image from 'next/image';
-import { IPhotoUpdate } from 'src/interfaces';
+import { IPhoto } from 'src/interfaces';
 
 interface IProps {
-  photo?: IPhotoUpdate;
+  photo: IPhoto;
   style?: Record<string, string>;
 }
 
