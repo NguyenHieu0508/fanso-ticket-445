@@ -90,29 +90,29 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
     const { loading, imageUrl } = this.state;
     const { headers, uploadUrl } = this.props;
     return (
-    <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
-      <Upload
-        accept="image/*"
-        name="avatar"
-        listType="picture-card"
-        className={style['avatar-uploader']}
-        showUploadList={false}
-        action={uploadUrl}
-        beforeUpload={this.beforeUpload.bind(this)}
-        onChange={this.handleChange.bind(this)}
-        onPreview={this.onPreview.bind(this)}
-        headers={headers}
-      >
-        <img
-          src={imageUrl}
-          alt="avatar"
-          className="avatar-upload"
-        />
-        {loading ? <LoadingOutlined /> : <CameraOutlined />}
-      </Upload>
-    </ImgCrop>
+      <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
+        <Upload
+          accept="image/*"
+          name="avatar"
+          listType="picture-card"
+          className={style['avatar-uploader']}
+          showUploadList={false}
+          action={uploadUrl}
+          beforeUpload={this.beforeUpload.bind(this)}
+          onChange={this.handleChange.bind(this)}
+          onPreview={this.onPreview.bind(this)}
+          headers={headers}
+        >
+          <img
+            src={imageUrl}
+            alt="avatar"
+            className="avatar-upload"
+          />
+          {loading ? <LoadingOutlined /> : <CameraOutlined />}
+        </Upload>
+      </ImgCrop>
     );
   }
 }
 
-export default AvatarUpload
+export default AvatarUpload;

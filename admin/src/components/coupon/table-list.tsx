@@ -103,9 +103,9 @@ export function TableListCoupon(props: IProps) {
                   }}
                   as={`/coupon/update?id=${record._id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },

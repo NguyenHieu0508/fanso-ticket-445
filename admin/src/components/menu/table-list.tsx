@@ -68,9 +68,9 @@ export function TableListMenu({
                   }}
                   as={`/menu/update?id=${record._id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },

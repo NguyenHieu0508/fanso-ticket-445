@@ -11,8 +11,7 @@ function UploadBanner() {
       </Head>
       <BreadcrumbComponent breadcrumbs={[{ title: 'Banners', href: '/banners' }, { title: 'New banner' }]} />
       <Page>
-        <FormUploadBanner
-        />
+        <FormUploadBanner />
       </Page>
     </>
   );

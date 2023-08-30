@@ -172,7 +172,7 @@ export function PaymentSettingsForm({ settings }: IProps) {
         </>
       )}
 
-      <Form.Item wrapperCol={{ ...layout.wrapperCol}}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" disabled={submitting} loading={submitting}>
           Submit
         </Button>

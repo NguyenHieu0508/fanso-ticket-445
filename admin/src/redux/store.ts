@@ -14,7 +14,6 @@ export interface SagaStore extends Store {
   sagaTask: Task;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function makeStore(ctx: NextPageContext) {
   const reducer = (state: any, action: AnyAction) => {
     if (action.type === HYDRATE) {

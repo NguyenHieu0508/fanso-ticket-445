@@ -17,7 +17,7 @@ interface IEarningStatResponse {
 }
 
 function Earning() {
-  const [pagination, setPagination] = useState({pageSize:10} as any);
+  const [pagination, setPagination] = useState({ pageSize: 10 } as any);
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([] as any);
   const [limit] = useState(10);

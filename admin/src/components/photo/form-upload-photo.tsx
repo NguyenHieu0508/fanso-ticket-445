@@ -1,22 +1,20 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-import { useState, useEffect, useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   Form, Input, Select, Upload, Button, message, Progress
 } from 'antd';
-import { IPhotoUpdate, IPhotoCreate } from 'src/interfaces';
+import { IPhoto } from 'src/interfaces';
 import { CameraOutlined } from '@ant-design/icons';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
-import { FormInstance } from 'antd/lib/form';
-import { ThumbnailPhoto } from '@components/photo/thumbnail-photo';
 import { SelectGalleryDropdown } from '@components/gallery/common/select-gallery-dropdown';
 import getConfig from 'next/config';
+import Image from 'next/image';
+import { getBase64 } from '@lib/file';
+import { photoService } from '@services/photo.service';
+import Router from 'next/router';
+import { showError } from '@lib/message';
 
 interface IProps {
-  photo?: IPhotoUpdate;
-  submit: Function;
-  beforeUpload?: Function;
-  uploading?: boolean;
-  uploadPercentage?: number;
+  photo?: IPhoto;
 }
 
 const layout = {
@@ -28,27 +26,22 @@ const validateMessages = {
   required: 'This field is required!'
 };
 
-function getBase64(img, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
-}
-
-export function FormUploadPhoto(props: IProps) {
+export function FormUploadPhoto({
+  photo
+}: IProps) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadPercentage, setUploadPercentage] = useState(0);
   const [previewImage, setPreviewImage] = useState('');
-  const [selectedPerformerId, setSelectedPerformerId] = useState('');
+  const [selectedPerformerId, setSelectedPerformerId] = useState(photo?.performerId || '');
+  const _file = useRef(null);
+  const [formRef] = Form.useForm();
 
-  let formRef: any;
-
-  useEffect(() => {
-    if (!formRef) formRef = useRef();
-    const { photo } = props;
-    if (photo) setSelectedPerformerId(photo.performerId);
-  }, []);
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
+  };
 
   const setFormVal = (field: string, val: any) => {
-    const instance = formRef.current as FormInstance;
-    instance.setFieldsValue({
+    formRef.setFieldsValue({
       [field]: val
     });
     if (field === 'performerId') setSelectedPerformerId(val);
@@ -56,7 +49,6 @@ export function FormUploadPhoto(props: IProps) {
 
   const beforeUpload = (file) => {
     const { publicRuntimeConfig: config } = getConfig();
-    const { beforeUpload: handleUpload } = props;
     const isMaxSize = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isMaxSize) {
       message.error(`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
@@ -66,18 +58,25 @@ export function FormUploadPhoto(props: IProps) {
       // eslint-disable-next-line no-param-reassign
       setPreviewImage(imageUrl);
     });
-
-    handleUpload(file);
+    _file.current = file;
     return true;
   };
 
-  if (!formRef) formRef = useRef();
-  const {
-    photo, submit, uploading, uploadPercentage
-  } = props;
+  const handleSubmit = async (data: any) => {
+    try {
+      setUploading(true);
+      photo ? await photoService.update(photo._id, data) : await photoService.uploadPhoto(_file.current, data, onUploading);
+      message.success('Updated successfully');
+      Router.push('/gallery');
+    } catch (e) {
+      showError(e);
+      setUploading(false);
+    }
+  };
 
-  const havePhoto = !!photo;
   const { publicRuntimeConfig: config } = getConfig();
+  const urlThumb = photo?.photo?.url || (photo?.photo?.thumbnails && photo?.photo?.thumbnails[0]) || '/no-image.jpg';
+
   return (
     <Form
       {...layout}
@@ -90,11 +89,11 @@ export function FormUploadPhoto(props: IProps) {
           message.error('Please select gallery!');
           return;
         }
-        submit(data);
+        handleSubmit(data);
       }}
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload"
-      ref={formRef}
+      form={formRef}
       validateMessages={validateMessages}
       initialValues={
         photo || ({
@@ -103,7 +102,7 @@ export function FormUploadPhoto(props: IProps) {
           status: 'active',
           performerId: '',
           galleryId: ''
-        } as IPhotoCreate)
+        })
       }
     >
       <Form.Item name="performerId" label="Creators" rules={[{ required: true }]}>
@@ -136,29 +135,51 @@ export function FormUploadPhoto(props: IProps) {
         </Select>
       </Form.Item>
       <Form.Item help={`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`}>
-        {!havePhoto ? (
+        {!photo ? (
           <Upload
             listType="picture-card"
             customRequest={() => false}
             accept={'image/*'}
             multiple={false}
             showUploadList={false}
-            disabled={uploading || havePhoto}
+            disabled={uploading}
             beforeUpload={(file) => beforeUpload(file)}
           >
-            {previewImage ? <img src={previewImage} alt="file" width="100%" /> : null}
+            {previewImage ? (
+              <Image
+                src={previewImage}
+                alt="file"
+                width={250}
+                height={250}
+                sizes="30vw"
+                style={{ width: 'auto' }}
+              />
+            ) : null}
             <CameraOutlined />
           </Upload>
         ) : (
-          <ThumbnailPhoto photo={photo} style={{ width: '250px' }} />
+          <Image
+            src={urlThumb}
+            width={250}
+            height={250}
+            sizes="30vw"
+            style={{ width: 'auto' }}
+            alt="thumb"
+          />
         )}
         {uploadPercentage ? <Progress percent={uploadPercentage} /> : null}
       </Form.Item>
       <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" loading={uploading}>
-          {havePhoto ? 'Update' : 'Upload'}
+          {photo ? 'Update' : 'Upload'}
         </Button>
       </Form.Item>
     </Form>
   );
 }
+
+FormUploadPhoto.defaultProps = {
+  photo: null
+};
+
+export default FormUploadPhoto;

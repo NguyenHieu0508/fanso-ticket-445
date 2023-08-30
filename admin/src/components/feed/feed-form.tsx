@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop */
 import {
-  useState, useCallback
+  useState, useCallback, useReducer
 } from 'react';
 import {
   Upload, message, Button, Tooltip, Select, Image,
@@ -19,7 +19,7 @@ import { formatDate } from '@lib/date';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import getConfig from 'next/config';
 import { VideoPlayer } from '@components/common';
-import { convertBlobUrlToFile } from '@lib/file';
+import { convertBlobUrlToFile, getBase64 } from '@lib/file';
 import dynamic from 'next/dynamic';
 import AddPollDurationForm from './add-poll-duration';
 import style from './feed-form.module.scss';
@@ -33,7 +33,6 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 interface IProps {
-  discard?: Function;
   feed?: IFeed;
   onDelete?: Function;
 }
@@ -41,13 +40,7 @@ const validateMessages = {
   required: 'This field is required!'
 };
 
-function getBase64(img, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
-}
-
-function FormFeed({ feed = null, onDelete = null } : IProps) {
+function FormFeed({ feed, onDelete } : IProps) {
   const [formRef] = Form.useForm();
 
   let pollIds = [];
@@ -55,6 +48,8 @@ function FormFeed({ feed = null, onDelete = null } : IProps) {
   let thumbnailId = feed?.teaserId || null;
 
   let teaserId = feed?.thumbnailId || null;
+
+  const audio = feed?.files && (feed?.files || []).find((f) => f.type.includes('audio'));
 
   const [type, setType] = useState(feed?.type || 'text');
   const [uploading, setUploading] = useState(false);
@@ -71,12 +66,10 @@ function FormFeed({ feed = null, onDelete = null } : IProps) {
   const [intendedFor, setIntendedFor] = useState(!feed?.isSale ? 'subscriber' : feed?.isSale && feed?.price ? 'sale' : 'follower');
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState(false);
   const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(feed?.files?.[0]?.url || '');
-  const [, setTimeRecord] = useState(0);
+  const [audioUrl, setAudioUrl] = useState(audio?.url || '');
+  // const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
-
-  const [, updateState] = useState();
-  const forceUpdate = useCallback(() => updateState({} as any), []);
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
   const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
@@ -118,14 +111,14 @@ function FormFeed({ feed = null, onDelete = null } : IProps) {
       return false;
     }
 
-    const audio = document.createElement('audio');
-    audio.preload = 'metadata';
-    audio.src = URL.createObjectURL(file);
+    const _audio = document.createElement('audio');
+    _audio.preload = 'metadata';
+    _audio.src = URL.createObjectURL(file);
 
     // eslint-disable-next-line func-names
-    audio.onloadedmetadata = function () {
-      window.URL.revokeObjectURL(audio.src);
-      if (audio.duration <= 900.99) {
+    _audio.onloadedmetadata = function () {
+      window.URL.revokeObjectURL(_audio.src);
+      if (_audio.duration <= 900.99) {
         if (fileList[0]) {
           setAudioUrl('');
           setFileList([]);
@@ -139,7 +132,6 @@ function FormFeed({ feed = null, onDelete = null } : IProps) {
       message.error('The maximum duration of an audio file is 15 minutes');
       return false;
     };
-    // audio.src = URL.createObjectURL(file);
     return true;
   };
 
@@ -159,7 +151,7 @@ function FormFeed({ feed = null, onDelete = null } : IProps) {
   };
 
   const getTimeRecord = (timer) => {
-    setTimeRecord(timer);
+    console.log(timer);
   };
 
   const onsubmit = async (values) => {
@@ -633,5 +625,10 @@ function FormFeed({ feed = null, onDelete = null } : IProps) {
     </div>
   );
 }
+
+FormFeed.defaultProps = {
+  feed: null,
+  onDelete: () => {}
+};
 
 export default FormFeed;

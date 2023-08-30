@@ -106,10 +106,10 @@ export function TableListFeed(props: IProps) {
               children: (
                 <Link
                   href={{
-                    pathname: '/feed/update',
+                    pathname: '/feed/update/[id]',
                     query: { id }
                   }}
-                  as={`/feed/update?id=${id}`}
+                  as={`/feed/update/${id}`}
                 >
                   <EditOutlined />
                   {' '}

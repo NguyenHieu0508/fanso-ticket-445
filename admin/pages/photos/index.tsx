@@ -33,8 +33,7 @@ function Photos() {
       setList(resp.data.data);
       setPagination({
         ...pagination,
-        total: resp.data.total,
-        pageSize: limit
+        total: resp.data.total
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
@@ -45,7 +44,7 @@ function Photos() {
 
   useEffect(() => {
     search();
-  }, [query, sortBy, sort, pagination]);
+  }, [JSON.stringify(query), sortBy, sort]);
 
   const handleTableChange = async (page, filters, sorter) => {
     const pager = { ...page };

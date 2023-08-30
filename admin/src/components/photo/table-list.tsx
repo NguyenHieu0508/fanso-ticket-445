@@ -38,10 +38,10 @@ export function TableListPhoto({
         return (
           <>
             <Image
-              width={50}
-              height={50}
+              width={40}
+              height={40}
               sizes="30vw"
-              src={performer?.avatar || '/no-avatar.jpg'}
+              src={performer?.avatar || '/no-avatar.png'}
               alt="avatar"
               style={{ borderRadius: '50%' }}
             />

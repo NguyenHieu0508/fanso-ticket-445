@@ -12,11 +12,11 @@ import {
   Select, Upload,
   message
 } from 'antd';
-import { FormInstance } from 'antd/lib/form';
 import getConfig from 'next/config';
 import Head from 'next/head';
 import Router from 'next/router';
 import {
+  useReducer,
   useRef,
   useState
 } from 'react';
@@ -47,7 +47,8 @@ function BulkUploadPhoto({ galleryId }: IProps) {
   const [fileList, setFileList] = useState<any[]>([]);
   const [selectedPerformerId, setSelectedPerformerId] = useState('');
 
-  const formRef = useRef<FormInstance>(null);
+  const [formRef] = Form.useForm();
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
   // useEffect(() => {
   //   if (!formRef.current) formRef.current = createRef();
@@ -56,12 +57,11 @@ function BulkUploadPhoto({ galleryId }: IProps) {
   const onUploading = (file: any, resp: any) => {
     // eslint-disable-next-line no-param-reassign
     file.percent = resp.percentage;
-    setFileList([...fileList]);
+    forceUpdate();
   };
 
   const setFormVal = (field: string, val: any) => {
-    const instance = formRef.current;
-    instance.setFieldsValue({
+    formRef.setFieldsValue({
       [field]: val
     });
     if (field === 'performerId') setSelectedPerformerId(val);
@@ -122,10 +122,6 @@ function BulkUploadPhoto({ galleryId }: IProps) {
     Router.push('/photos');
   };
 
-  if (!formRef.current) {
-    formRef.current = {} as FormInstance;
-  }
-
   return (
     <>
       <Head>
@@ -137,7 +133,7 @@ function BulkUploadPhoto({ galleryId }: IProps) {
           {...layout}
           onFinish={submit}
           validateMessages={validateMessages}
-          ref={formRef}
+          form={formRef}
           initialValues={{
             status: 'active',
             performerId: selectedPerformerId,

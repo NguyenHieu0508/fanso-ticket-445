@@ -3,6 +3,7 @@ import { formatDate } from '@lib/date';
 import {
   Button, Collapse, Table, Tag
 } from 'antd';
+import Link from 'next/link';
 
 interface IProps {
   items: any[];
@@ -75,9 +76,15 @@ const reportTableList = ({
       title: 'Action',
       key: '_id',
       render: (report) => (
-        <Button type="link">
-          <a href={`/feed/update?id=${report.targetId}`}>View</a>
-        </Button>
+        <Link
+          href={{
+            pathname: '/feed/update/[id]',
+            query: { id: report.targetId }
+          }}
+          as={`/feed/update/${report.targetId}`}
+        >
+          View
+        </Link>
       )
     }
   ];

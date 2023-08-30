@@ -97,7 +97,7 @@ class Feeds extends PureComponent<IProps> {
           ...pagination,
           total: resp.data.total,
           pageSize: limit,
-          responsive: Boolean,
+          responsive: Boolean
         }
       });
     } catch (e) {

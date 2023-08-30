@@ -8,16 +8,14 @@ interface IProps {
 
 export function ThumbnailPhoto({ style, photo }: IProps) {
   const { photo: item } = photo;
-  const urlThumb = item && item.thumbnails && item.thumbnails.length > 0
-    ? item.thumbnails[0]
-    : '/camera.png';
+  const urlThumb = item?.url || (item.thumbnails && item.thumbnails[0]) || '/no-image.jpg';
   return (
     <Image
       src={urlThumb}
       width={65}
       height={65}
       sizes="20vw"
-      style={style || { width: 130 }}
+      style={style || { width: 'auto' }}
       alt="thumb"
     />
   );
