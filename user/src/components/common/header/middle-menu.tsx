@@ -11,8 +11,8 @@ import {
 import { Event } from 'src/socket';
 
 import { useEffect, useState } from 'react';
-import style from './middle-menu.module.scss';
 import dynamic from 'next/dynamic';
+import style from './middle-menu.module.scss';
 
 const mapState = (state: any) => ({
   currentUser: state.user.current
@@ -20,7 +20,7 @@ const mapState = (state: any) => ({
 
 const connector = connect(mapState);
 
-const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
+const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'), { ssr: false });
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
@@ -91,28 +91,28 @@ export function MiddleMenu({
           </li>
         )}
         {!currentUser._id && [
-            <li key="logo" className="logo-nav">
-              <Link href="/home">
-                {currentUser.logo ? <img src={currentUser.logo} alt="logo" /> : `${currentUser.siteName}`}
+          <li key="logo" className="logo-nav">
+            <Link href="/home">
+              {currentUser.logo ? <img src={currentUser.logo} alt="logo" /> : `${currentUser.siteName}`}
+            </Link>
+          </li>,
+          <div style={{ display: 'flex' }}>
+            <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
+              <Link href="/">
+                Log In
               </Link>
-            </li>,
-            <div style={{display: 'flex'}}>
-              <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
-                <Link href="/">
-                  Log In
-                </Link>
-              </li>
-              <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-                <Link href="/auth/register">
-                  Sign Up
-                </Link>
-              </li>
-            </div>
+            </li>
+            <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
+              <Link href="/auth/register">
+                Sign Up
+              </Link>
+            </li>
+          </div>
         ]}
         {currentUser?._id && (
           <UserMenuDrawer />
         )}
-        
+
       </ul>
     </div>
   );

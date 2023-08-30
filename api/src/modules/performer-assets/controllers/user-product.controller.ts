@@ -69,8 +69,7 @@ export class UserProductsController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
-    const downloadLink = await this.productService.generateDownloadLink(id, user, token);
+    const downloadLink = await this.productService.generateDownloadLink(id, user, req.jwToken);
     return DataResponse.ok({
       downloadLink
     });

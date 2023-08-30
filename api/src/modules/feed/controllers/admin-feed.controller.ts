@@ -68,8 +68,7 @@ export class AdminFeedController {
     @CurrentUser() performer: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<any>>> {
-    const { token } = await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
-    const data = await this.feedService.search(query, performer, token);
+    const data = await this.feedService.search(query, performer, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -83,9 +82,7 @@ export class AdminFeedController {
     @Param('id') id: string,
     @Request() req: any
   ): Promise<DataResponse<FeedDto>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const { token } = await this.authService.updateAuthSession('user', auth.sourceId as any, 3600);
-    const data = await this.feedService.findOne(id, user, token);
+    const data = await this.feedService.findOne(id, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -152,9 +149,9 @@ export class AdminFeedController {
   }
 
   @Post('video/upload')
-  @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin')
+  @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileUploadInterceptor('feed-video', 'file', {
       destination: getConfig('file').feedProtectedDir,

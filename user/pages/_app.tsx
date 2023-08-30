@@ -24,8 +24,8 @@ import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
-import withTheme from 'src/theme/with-theme';
 import Script from 'next/script';
+import { StyleProvider } from '@ant-design/cssinjs';
 
 const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
@@ -124,9 +124,9 @@ function Application({
   const { layout } = Component;
   const { store, props } = wrapper.useWrappedStore(rest);
   const state = store.getState();
-  const ga = state.settings?.gaCode;
+  const ga = state?.settings?.gaCode || '';
   return (
-    <Provider store={store}>
+    <>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       </Head>
@@ -142,24 +142,27 @@ function Application({
         }}
       />
       )}
-      <Socket>
-        {withTheme(
-          <BaseLayout layout={layout} maintenance={false}>
-            <main className={myFont.className}>
-              <Component {...props.pageProps} />
-            </main>
-          </BaseLayout>
-        )}
-      </Socket>
-      {ga && (
-      <noscript
+      <Provider store={store}>
+        <Socket>
+          <StyleProvider hashPriority="high">
+            <BaseLayout layout={layout} maintenance={false}>
+              <main className={myFont.className}>
+                <Component {...props.pageProps} />
+              </main>
+            </BaseLayout>
+          </StyleProvider>
+        </Socket>
+        {ga && (
+          <noscript
           // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{
-          __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
-        }}
-      />
-      )}
-    </Provider>
+            dangerouslySetInnerHTML={{
+              __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
+            }}
+          />
+        )}
+      </Provider>
+    </>
+
   );
 }
 
@@ -173,7 +176,7 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
 
     // server side to load settings, once time only
     const [setting] = await Promise.all([
-      settingService.all('all', true)
+      settingService.all()
     ]);
     await updateSettingsStore(store, {
       ...setting.data

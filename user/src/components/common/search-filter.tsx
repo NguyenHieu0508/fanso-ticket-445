@@ -4,6 +4,7 @@ import {
   Input, Row, Select
 } from 'antd';
 import { PureComponent } from 'react';
+import style from './search-filter.module.scss';
 
 const { RangePicker } = DatePicker;
 interface IProps {
@@ -50,7 +51,7 @@ export class SearchFilter extends PureComponent<IProps> {
       subscriptionTypes
     } = this.props;
     return (
-      <Row className="search-filter">
+      <Row className={style['search-filter']}>
         {searchWithKeyword && (
           <Col lg={8} md={8} xs={12}>
             <Input

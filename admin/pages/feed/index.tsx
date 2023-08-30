@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { PureComponent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { feedService } from '@services/feed.service';
@@ -76,10 +76,12 @@ function Feeds() {
   };
 
   useEffect(() => {
-    setFieldsValue({
-      performerId: router?.query?.performerId || '',
-      galleryId: router?.query?.galleryId || ''
-    });
+    if (router?.query?.performerId || router?.query?.galleryId) {
+      setFieldsValue({
+        performerId: router?.query?.performerId || '',
+        galleryId: router?.query?.galleryId || ''
+      });
+    }
   }, [JSON.stringify(router.query)]);
 
   const type = !router?.query?.type ? [
@@ -87,7 +89,7 @@ function Feeds() {
     { key: 'video', text: 'Video Posts' },
     { key: 'photo', text: 'Photo Posts' },
     { key: 'text', text: 'Text Posts' },
-    { key: 'scheduled-streaming', text: 'Scheduled Streaming Posts' }
+    { key: 'scheduled-streaming', text: 'Streaming Posts' }
   ] : [];
 
   return (

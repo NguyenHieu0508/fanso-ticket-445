@@ -64,7 +64,7 @@ export class StockProductListener {
 
   public async sendDigitalProductLink(transaction, performer, user, fileId) {
     const auth = await this.authService.findBySource({ source: 'user', sourceId: transaction.sourceId });
-    const { token } = auth && await this.authService.updateAuthSession('user', auth.sourceId as any, 7200);
+    const token = auth && await this.authService.updateAuthSession('user', auth.sourceId);
     const file = await this.fileService.findById(fileId);
     if (file) {
       const digitalLink = token ? `${new FileDto(file).getUrl()}?productId=${transaction.targetId}&token=${token}` : new FileDto(file).getUrl();

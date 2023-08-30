@@ -2,7 +2,7 @@ import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
 import * as crypto from 'crypto';
-import { Model, ObjectId, Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -299,7 +299,7 @@ export class AuthService {
                 sourceId: oauthModel.sourceId
               });
               if (!authUser) throw new AuthErrorException();
-              const { token } = await this.updateAuthSession(role, oauthModel.sourceId as any);
+              const token = await this.updateAuthSession(role, oauthModel.sourceId);
               return { token };
             }
             const data = {
@@ -333,7 +333,7 @@ export class AuthService {
               createdAt: new Date(),
               updatedAt: new Date()
             });
-            const { token } = await this.updateAuthSession(role || 'user', newUser._id);
+            const token = await this.updateAuthSession(role || 'user', newUser._id);
             return resolver({ token });
           }
         );
@@ -366,7 +366,7 @@ export class AuthService {
         sourceId: oauthModel.sourceId
       });
       if (!authUser) throw new AuthErrorException();
-      const { token } = await this.updateAuthSession(role, oauthModel.sourceId as any);
+      const token = await this.updateAuthSession(role, oauthModel.sourceId);
       return { token };
     }
     const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
@@ -418,7 +418,7 @@ export class AuthService {
         updatedAt: new Date()
       });
     }
-    const { token } = await this.updateAuthSession(role || 'user', newUser._id);
+    const token = await this.updateAuthSession(role || 'user', newUser._id);
     return { token };
   }
 
@@ -482,10 +482,9 @@ export class AuthService {
     );
   }
 
-  public async updateAuthSession(source: string, sourceId: string | ObjectId, expiresInSeconds = 60 * 60 * 24) {
-    const token = randomString(15);
+  public async updateAuthSession(source: string, sourceId: string | Types.ObjectId, expiresInSeconds = 60 * 60 * 24) {
     const session = await this.authSessionModel.findOne({
-      sourceId: sourceId as any
+      sourceId: sourceId
     });
     const expiryAt = moment().add(expiresInSeconds, 'seconds').toDate();
     if (session) {
@@ -493,27 +492,30 @@ export class AuthService {
         _id: session._id
       }, {
         $set: {
-          token,
           expiryAt
         }
       });
-    } else {
-      await this.authSessionModel.create({
-        source,
-        sourceId,
-        token,
-        expiryAt,
-        createdAt: new Date()
-      });
+      return session.token
     }
 
-    return { token };
+    const token = randomString(15);
+    await this.authSessionModel.create({
+      source,
+      sourceId,
+      token,
+      expiryAt,
+      createdAt: new Date()
+    });
+
+
+    return token
   }
 
   public async verifySession(token: string) {
-    const session = await this.authSessionModel.findOne({ token });
-    if (!session || moment(session.expiryAt).isBefore(new Date())) return false;
-
-    return session.toObject();
+    const session = await this.authSessionModel.findOne({ token }).lean();
+    if (!session || moment().isAfter(new Date(session.expiryAt))) {
+      return false;
+    }
+    return session;
   }
 }

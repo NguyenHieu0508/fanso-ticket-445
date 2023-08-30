@@ -2,7 +2,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
-  Col, Divider, Row
+  Col, Divider, Row, Skeleton
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
@@ -13,8 +13,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import style from './login.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), { ssr: false });
-const LoginForm = dynamic(() => import('@components/auth/login-form'), { ssr: false });
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
+  ssr: false,
+  loading: () => <Skeleton paragraph={{ rows: 2 }} active />
+});
+const LoginForm = dynamic(() => import('@components/auth/login-form'), {
+  ssr: false,
+  loading: () => <Skeleton paragraph={{ rows: 5 }} active />
+});
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -40,7 +46,6 @@ function Login({
   logo,
   siteName
 }: Props) {
-  console.log(loginPlaceholderImage);
   return (
     <>
       <SeoMetaHead
@@ -50,38 +55,38 @@ function Login({
       />
       <div className="main-container">
         <div className={style['login-box']}>
-          <Row>
-            <Col xs={24} sm={24} md={12} lg={12}>
-              <div className={`${style['content-left']}`}>
-                <Image
-                  alt="welcome-placeholder"
-                  fill
-                  src={loginPlaceholderImage || '/auth-img.png'}
-                />
-              </div>
-            </Col>
-            <Col xs={24} sm={24} md={12} lg={12}>
-              <div className={`${style['content-right']}`}>
-                <div className={style.logo}>
-                  <Link href="/auth/login">
-                    {logo ? (
-                      <Image
-                        alt="logo"
-                        fill
-                        src={logo}
-                      />
-                    ) : siteName}
-                  </Link>
-                </div>
-                <p className="text-center">
-                  <small>Sign up to make money and interact with your fans!</small>
-                </p>
-                <SocialLoginGroup />
-                <Divider>Or</Divider>
-                <LoginForm />
-              </div>
-            </Col>
-          </Row>
+          <div className={`${style['content-left']}`}>
+            <Image
+              alt="welcome-placeholder"
+              width={1000}
+              height={1000}
+              quality={70}
+              sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+              src={loginPlaceholderImage || '/auth-img.png'}
+            />
+          </div>
+          <div className={`${style['content-right']}`}>
+            <div className={style.logo}>
+              <Link href="/auth/login">
+                {logo ? (
+                  <Image
+                    alt="logo"
+                    width={150}
+                    height={150}
+                    quality={70}
+                    sizes="(max-width: 768px) 50vw, (max-width: 2100px) 50vw"
+                    src={logo}
+                  />
+                ) : siteName}
+              </Link>
+            </div>
+            <p className="text-center">
+              <small>Sign up to make money and interact with your fans!</small>
+            </p>
+            <SocialLoginGroup />
+            <Divider>Or</Divider>
+            <LoginForm />
+          </div>
         </div>
       </div>
     </>
@@ -94,7 +99,7 @@ Login.layout = 'public';
 export const getServerSideProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);
   if (token) {
-    const data = await handleLoggedInRedirect(token);
+    const data = await handleLoggedInRedirect(token, ctx);
     return data;
   }
   try {
@@ -114,7 +119,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
       }
 
     };
-  } catch {
+  } catch (e) {
     return {
       props: {
         title: '',

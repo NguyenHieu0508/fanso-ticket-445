@@ -67,8 +67,7 @@ export class ReactionController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<ReactionDto>>> {
-    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
-    const data = await this.reactionService.getListFeeds(query, user, token);
+    const data = await this.reactionService.getListFeeds(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -105,8 +104,7 @@ export class ReactionController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<ReactionDto>>> {
-    const { token } = req.authUser && await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
-    const data = await this.reactionService.getListGallery(query, user, token);
+    const data = await this.reactionService.getListGallery(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 

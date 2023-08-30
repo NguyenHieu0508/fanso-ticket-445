@@ -111,7 +111,6 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
   );
 }
 
-ModelOrderPage.authenticate = true;
 ModelOrderPage.getInitialProps = async (ctx) => ctx.query;
 
 export default ModelOrderPage;

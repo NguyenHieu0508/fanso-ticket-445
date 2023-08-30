@@ -172,8 +172,7 @@ export class MessageController {
   ): Promise<DataResponse<any>> {
     // eslint-disable-next-line no-param-reassign
     query.conversationId = conversationId;
-    const { token } = await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
-    const data = await this.messageService.loadPrivateMessages(query, user, token);
+    const data = await this.messageService.loadPrivateMessages(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 

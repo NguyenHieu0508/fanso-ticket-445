@@ -70,8 +70,7 @@ export class UserVideosController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const { token } = req.authUser ? await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600) : { token: '' };
-    const details = await this.videoService.userGetDetails(id, user, token);
+    const details = await this.videoService.userGetDetails(id, user, req.jwToken);
     return DataResponse.ok(details);
   }
 }

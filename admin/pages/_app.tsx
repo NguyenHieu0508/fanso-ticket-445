@@ -10,8 +10,7 @@ import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { APIRequest } from '@services/api-request';
 import {
-  authService, settingService,
-  userService
+  authService, settingService, userService
 } from '@services/index';
 import { NextPageContext } from 'next';
 import App from 'next/app';
@@ -44,7 +43,6 @@ async function auth(ctx: NextPageContext, store) {
     });
     // TODO - check permission
     if (user.data && !user.data.roles.includes('admin')) {
-      message.error('You are not administrator!');
       redirectLogin(ctx);
       return;
     }
@@ -64,15 +62,14 @@ async function loadUser(token, store, ctx) {
     authService.setToken(token);
     const { data: user } = await userService.me({ Authorization: token });
     if (!user?.roles || !user.roles.includes('admin')) {
-      message.error('You are not administrator!');
       redirectLogin(ctx);
       return;
     }
 
     store.dispatch(loginSuccess());
     store.dispatch(updateCurrentUser(user));
-  } catch (e) {
-    redirectLogin(ctx);
+  } catch {
+    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   }
 }
 
@@ -103,7 +100,7 @@ function Application({
   );
 }
 
-Application.getInitialProps = wrapper.getInitialAppProps((store) => async (context) => {
+Application.getInitialProps = wrapper.getInitialAppProps((store) => async (context: any) => {
   const { Component, ctx } = context;
   let settings = {};
   if (typeof window === 'undefined') {

@@ -62,12 +62,11 @@ function Register({
               lg={12}
             >
               <div className={`${style['content-left']}`}>
-                {/* <Image
+                <Image
                   fill
                   alt="welcome-placeholder"
                   src={loginPlaceholderImage || '/auth-img.png'}
-                /> */}
-                <img src="/auth-img.png" alt="" />
+                />
               </div>
             </Col>
             <Col
@@ -160,7 +159,7 @@ Register.authenticate = false;
 export const getInitialProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);
   if (token) {
-    const data = await handleLoggedInRedirect(token);
+    const data = await handleLoggedInRedirect(token, ctx);
     return data;
   }
 

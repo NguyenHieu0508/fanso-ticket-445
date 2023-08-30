@@ -8,6 +8,7 @@ import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import useSettings from 'src/hooks/use-settings';
 
+import Image from 'next/image';
 import style from './twitter-login-button.module.scss';
 
 function TwitterLoginButton() {
@@ -68,7 +69,7 @@ function TwitterLoginButton() {
       onClick={() => loginTwitter()}
       className={style['twitter-button']}
     >
-      <img src="/static/twitter.svg" alt="" width="18px" height="18px" />
+      <Image src="/twitter.svg" alt="twitter" quality={30} width={50} height={50} />
       {' '}
       LOG IN / SIGN UP WITH TWITTER
     </Button>

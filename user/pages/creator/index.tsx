@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import {
   Col, message, Pagination, Row, Spin
 } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
 
@@ -54,7 +54,7 @@ function Performers() {
       <SeoMetaHead pageTitle="Creators" />
       <div className="main-container">
         <PageHeading title="Creators" icon={<ModelIcon />} />
-        <PerformerAdvancedFilter onSubmit={handleFilter.bind(this)} />
+        <PerformerAdvancedFilter onSubmit={handleFilter} />
         <Row>
           {performers && performers.length > 0 && performers.map((p) => (
             <Col xs={12} sm={12} md={8} lg={6} key={p._id}>

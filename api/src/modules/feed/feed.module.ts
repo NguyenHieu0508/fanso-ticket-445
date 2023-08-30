@@ -9,8 +9,7 @@ import {
 } from './controllers';
 import {
   ReactionFeedListener, CommentFeedListener, PollFeedListener, UpdatePerformerGenderListener,
-  DeletePerformerFeedListener,
-  StreamFeedListener
+  DeletePerformerFeedListener, StreamFeedListener
 } from './listeners';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
