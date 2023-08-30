@@ -53,7 +53,7 @@ export class UserController {
       await this.authService.createAuthPassword({
         source: 'user',
         sourceId: user._id,
-        type: 'email',
+        type: 'password',
         key: user.email,
         value: payload.password
       });

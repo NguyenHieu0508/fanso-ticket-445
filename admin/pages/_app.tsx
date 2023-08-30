@@ -22,6 +22,7 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import withTheme from 'src/theme/with-theme';
+import { message } from 'antd';
 
 async function auth(ctx: NextPageContext, store) {
   try {
@@ -43,11 +44,33 @@ async function auth(ctx: NextPageContext, store) {
     });
     // TODO - check permission
     if (user.data && !user.data.roles.includes('admin')) {
+      message.error('You are not administrator!');
       redirectLogin(ctx);
       return;
     }
     store.dispatch(loginSuccess());
     store.dispatch(updateCurrentUser(user.data));
+  } catch (e) {
+    redirectLogin(ctx);
+  }
+}
+
+async function loadUser(token, store, ctx) {
+  try {
+    const state = store.getState();
+    if (state.auth && state.auth.loggedIn) {
+      return;
+    }
+    authService.setToken(token);
+    const { data: user } = await userService.me({ Authorization: token });
+    if (!user?.roles || !user.roles.includes('admin')) {
+      message.error('You are not administrator!');
+      redirectLogin(ctx);
+      return;
+    }
+
+    store.dispatch(loginSuccess());
+    store.dispatch(updateCurrentUser(user));
   } catch (e) {
     redirectLogin(ctx);
   }
@@ -82,12 +105,6 @@ function Application({
 
 Application.getInitialProps = wrapper.getInitialAppProps((store) => async (context) => {
   const { Component, ctx } = context;
-  // won't check auth for un-authenticated page such as login, register
-  // use static field in the component
-  const { authenticate } = Component as any;
-  if (authenticate !== false) {
-    await auth(ctx, store);
-  }
   let settings = {};
   if (typeof window === 'undefined') {
     const { serverRuntimeConfig } = getConfig();
@@ -98,6 +115,15 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     settings = resp?.data;
     settings && await updateSettingsStore(store, settings);
   }
+  // won't check auth for un-authenticated page such as login, register
+  // use static field in the component
+  const { noAuthenticate } = Component as any;
+  const { token } = nextCookie(ctx);
+  (context as any).token = token || '';
+  if (token) {
+    // load user if needed
+    await loadUser(token, store, ctx);
+  } else if (!noAuthenticate) await auth(ctx, store);
 
   // Wait for all page actions to dispatch
   const pageProps = {

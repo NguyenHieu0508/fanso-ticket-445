@@ -1,7 +1,8 @@
 import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
-import login from 'pages/auth/login';
-import { loginSuccess, loginFail, logoutSuccess } from './actions';
+import {
+  login, loginSuccess, loginFail, logoutSuccess
+} from './actions';
 
 const initialState = {
   loggedIn: false,

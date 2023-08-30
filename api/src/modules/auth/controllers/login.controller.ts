@@ -63,8 +63,7 @@ export class LoginController {
       throw new HttpException('This account is not found. Please sign up', 404);
     }
     const authPassword = await this.authService.findBySource({
-      sourceId: user._id,
-      type: 'password'
+      sourceId: user._id
     });
     if (!authPassword) {
       throw new HttpException('This account is not found. Please sign up', 404);

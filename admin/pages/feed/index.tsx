@@ -1,167 +1,124 @@
-/* eslint-disable react/no-did-update-set-state */
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { PureComponent, useEffect, useState } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { feedService } from '@services/feed.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListFeed } from '@components/feed/table-list';
 import { BreadcrumbComponent } from '@components/common';
-import { withRouter } from 'next/router';
+import { showError } from '@lib/message';
+import { useRouter } from 'next/router';
+import { usePagination, useSearch } from '@lib/request';
 
-interface IProps {
-  router: any;
-  performerId?: string;
-}
+function Feeds() {
+  const limit = 10;
+  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
+  const { query, setFieldsValue } = useSearch(limit);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([]);
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sort, setSort] = useState('desc');
+  const router = useRouter();
 
-class Feeds extends PureComponent<IProps> {
-  type = '';
-
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'createdAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    const { performerId, router } = this.props;
-    const { filter } = this.state;
-    await this.setState({ filter: { type: router?.query?.type || '' } });
-    if (performerId) {
-      await this.setState({ filter: { ...filter, performerId } });
-    }
-    this.search();
-  }
-
-  async componentDidUpdate(prevProps) {
-    const { performerId, router } = this.props;
-    if (prevProps.router.query.type !== router.query.type) {
-      const { filter } = this.state;
-      await this.setState({ filter: { type: router?.query?.type || '' } });
-      if (performerId) {
-        await this.setState({ filter: { ...filter, performerId } });
-      }
-      this.search();
-    }
-  }
-
-  handleTableChange = async (pagi, filters, sorter) => {
-    const { pagination } = this.state;
-    const pager = { ...pagination };
-    pager.current = pagi.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    const {
-      filter, limit, sort, sortBy, pagination
-    } = this.state;
+  const search = async () => {
     try {
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await feedService.search({
-        ...filter,
+        ...query,
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
-
       });
-      this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit,
-          responsive: Boolean
-        }
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+      showError(e);
+    } finally {
+      setSearching(false);
     }
-  }
+  };
 
-  async deleteFeed(id: string) {
-    const { pagination } = this.state;
+  useEffect(() => {
+    search();
+  }, [JSON.stringify(query), sortBy, sort]);
+
+  const handleTableChange = async (page, filters, sorter) => {
+    const pager = { ...page };
+    pager.current = page.current;
+    setPagination(page);
+    if (sorter) {
+      setSortBy(sorter.field || 'createdAt');
+      // eslint-disable-next-line no-nested-ternary
+      setSort(sorter.order ? sorter.order === 'descend' ? 'desc' : 'asc' : 'desc');
+    }
+  };
+
+  const handleFilter = async (values) => {
+    setFieldsValue(values);
+  };
+
+  const deleteFeed = async (id: string) => {
     if (!window.confirm('All earnings related to this post will be refunded. Are you sure to remove it?')) {
       return;
     }
     try {
       await feedService.delete(id);
       message.success('Post deleted successfully');
-      this.search(pagination.current);
+      search();
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const { performerId } = this.props;
-    const type = !this.type ? [
-      { key: '', text: 'All Posts' },
-      { key: 'video', text: 'Video Posts' },
-      { key: 'photo', text: 'Photo Posts' },
-      { key: 'text', text: 'Text Posts' },
-      { key: 'scheduled-streaming', text: 'Scheduled Streaming Posts' }
-    ] : [];
+  useEffect(() => {
+    setFieldsValue({
+      performerId: router?.query?.performerId || '',
+      galleryId: router?.query?.galleryId || ''
+    });
+  }, [JSON.stringify(router.query)]);
 
-    return (
-      <>
-        <Head>
-          <title>Posts</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Posts' }]} />
-        <Page>
-          <SearchFilter
-            onSubmit={this.handleFilter.bind(this)}
-            dateRange
-            type={type}
-            searchWithPerformer
-            performerId={performerId || ''}
-            defaultType={this.type}
+  const type = !router?.query?.type ? [
+    { key: '', text: 'All Posts' },
+    { key: 'video', text: 'Video Posts' },
+    { key: 'photo', text: 'Photo Posts' },
+    { key: 'text', text: 'Text Posts' },
+    { key: 'scheduled-streaming', text: 'Scheduled Streaming Posts' }
+  ] : [];
+
+  return (
+    <>
+      <Head>
+        <title>Newsfeed Posts</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Newsfeed Posts' }]} />
+      <Page>
+        <SearchFilter
+          onSubmit={handleFilter}
+          dateRange
+          type={type}
+          searchWithPerformer
+          performerId={`${router?.query?.performerId}` || ''}
+          defaultType={`${router?.query?.type}` || ''}
+        />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListFeed
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={pagination}
+            onChange={handleTableChange}
+            deleteFeed={deleteFeed}
           />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListFeed
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-              deleteFeed={this.deleteFeed.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+        </div>
+      </Page>
+    </>
+  );
 }
 
-export default withRouter(Feeds as any);
+export default Feeds;

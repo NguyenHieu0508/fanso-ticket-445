@@ -68,8 +68,7 @@ export class AdminFeedController {
     @CurrentUser() performer: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<any>>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const { token } = await this.authService.updateAuthSession('user', auth.sourceId as any, 3600);
+    const { token } = await this.authService.updateAuthSession('user', req.authUser.sourceId as any, 3600);
     const data = await this.feedService.search(query, performer, token);
     return DataResponse.ok(data);
   }

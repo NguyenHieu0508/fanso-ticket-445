@@ -321,7 +321,7 @@ export class AuthService {
               new AuthCreateDto({
                 source: role || 'user',
                 sourceId: newUser._id,
-                type: 'username',
+                type: 'password',
                 key: profile.screen_name
               })
             );

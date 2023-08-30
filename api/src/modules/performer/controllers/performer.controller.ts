@@ -115,7 +115,7 @@ export class PerformerController {
       await this.authService.createAuthPassword({
         source: 'performer',
         sourceId: performer._id,
-        type: 'email',
+        type: 'password',
         key: performer.email,
         value: payload.password
       });

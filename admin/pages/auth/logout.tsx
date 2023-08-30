@@ -5,7 +5,6 @@ import { logout } from '@redux/auth/actions';
 import Page from '@components/common/layout/page';
 
 interface IProps {
-  sLogout: { success: boolean; };
   logout: Function;
 }
 
@@ -26,9 +25,9 @@ function Logout({ logout: handleLogout }: IProps) {
   );
 }
 
-Logout.authenticate = false;
+Logout.noAuthenticate = true;
 
 const mapStates = (state: any) => ({
-  sLogout: state.auth.logout
+
 });
 export default connect(mapStates, { logout })(Logout);

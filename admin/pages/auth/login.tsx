@@ -96,7 +96,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
 }
 
 Login.layout = 'public';
-Login.authenticate = false;
+Login.noAuthenticate = true;
 
 const mapStates = (state: any) => ({
   loginAuth: state.auth.loginAuth,
