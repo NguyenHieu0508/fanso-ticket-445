@@ -488,7 +488,8 @@ export class FileService {
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
@@ -617,7 +618,8 @@ export class FileService {
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
@@ -783,7 +785,8 @@ export class FileService {
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );

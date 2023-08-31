@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export interface IRefItem {
   itemType: string;
@@ -48,4 +47,6 @@ export class FileModel extends Document {
   acl: string;
 
   metadata: any;
+
+  error: any;
 }

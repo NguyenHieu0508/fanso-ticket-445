@@ -1,4 +1,4 @@
-import { exec } from 'child_process';
+import { spawn } from 'child_process';
 import * as ffmpeg from 'fluent-ffmpeg';
 import { join } from 'path';
 import { StringHelper } from 'src/kernel';
@@ -33,15 +33,26 @@ export class VideoFileService {
           outputOptions += ` -vf scale="${width}:${height}"`;
         }
 
-        const command = `ffmpeg -i ${filePath} ${outputOptions} ${toPath}`;
-        exec(command, (err) => {
-          if (err) {
-            return reject(err);
+        const q = `ffmpeg -i ${filePath} ${outputOptions} ${toPath}`;
+        // use spawn, avoid exception buffer when it is more than 200KB
+        const command = spawn(q, [], {
+          shell: true,
+          // stdin, stdout, stderr
+          stdio: ['ignore', 'ignore', 'pipe']
+        });
+        let e = '';
+        command.stderr.on('data', (data) => {
+          e += data;
+        });
+        command.on('exit', (code) => {
+          if (!code) {
+            resolve({
+              fileName,
+              toPath
+            });
+            return;
           }
-          return resolve({
-            fileName,
-            toPath
-          });
+          reject(new Error(e));
         });
       });
     } catch (e) {
@@ -50,12 +61,15 @@ export class VideoFileService {
   }
 
   public async getMetaData(filePath: string): Promise<any> {
-    return new Promise((resolve, reject) => ffmpeg.ffprobe(filePath, (err, metadata) => {
-      if (err) {
-        return reject(err);
-      }
-      return resolve(metadata);
-    }));
+    return new Promise((resolve, reject) => {
+      ffmpeg.ffprobe(filePath, (err, metadata) => {
+        if (err) {
+          reject(err);
+        } else {
+          resolve(metadata);
+        }
+      });
+    });
   }
 
   public async createThumbs(filePath: string, options: {
@@ -65,17 +79,19 @@ export class VideoFileService {
   }): Promise<string[]> {
     let thumbs = [];
     // eslint-disable-next-line new-cap
-    return new Promise((resolve, reject) => new ffmpeg(filePath)
-      .on('filenames', (filenames) => {
-        thumbs = filenames;
-      })
-      .on('end', () => resolve(thumbs))
-      .on('error', reject)
-      .screenshot({
-        folder: options.toFolder,
-        filename: `${StringHelper.randomString(5)}-%s.png`,
-        count: options.count || 3,
-        size: options.size || '500x500'
-      }));
+    return new Promise((resolve, reject) => {
+      ffmpeg(filePath)
+        .on('filenames', (filenames) => {
+          thumbs = filenames;
+        })
+        .on('end', () => resolve(thumbs))
+        .on('error', reject)
+        .screenshot({
+          folder: options.toFolder,
+          filename: `${StringHelper.randomString(5)}-%s.png`,
+          count: options.count || 3,
+          size: options.size || '250x?'
+        });
+    });
   }
 }
