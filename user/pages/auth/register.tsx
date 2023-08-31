@@ -59,6 +59,7 @@ function Register({
               width={1000}
               height={1000}
               quality={70}
+              alt="placeholder-image"
               sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
               src={loginPlaceholderImage || '/auth-img.png'}
             />
