@@ -20,7 +20,7 @@ function PrimaryLayout({
   children
 }: DefaultProps) {
   const { stripePublishableKey }: ISettings = useSelector((state: any) => state.settings);
-  const stripe = useMemo(() => loadStripe(stripePublishableKey || ''), []);
+  const stripe = useMemo(() => loadStripe(stripePublishableKey || null), []);
 
   const MainStream = (
     <Layout id="primaryLayout">

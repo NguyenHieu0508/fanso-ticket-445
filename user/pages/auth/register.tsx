@@ -3,7 +3,7 @@ import { handleLoggedInRedirect } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
-import { Button, Col, Row } from 'antd';
+import { Button } from 'antd';
 import classNames from 'classnames';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -54,99 +54,85 @@ function Register({
           { [style.darkmode]: checkDarkmode(theme) }
         )}
         >
-          <Row>
-            <Col
-              xs={24}
-              sm={24}
-              md={8}
-              lg={12}
-            >
-              <div className={`${style['content-left']}`}>
-                <Image
-                  fill
-                  alt="welcome-placeholder"
-                  src={loginPlaceholderImage || '/auth-img.png'}
-                />
-              </div>
-            </Col>
-            <Col
-              xs={24}
-              sm={24}
-              md={16}
-              lg={12}
-            >
-              <div className={`${style['content-right']}`}>
-                <div className={style['switch-btn']}>
-                  <Button
-                    type={loginAs === 'user' ? 'primary' : 'default'}
-                    onClick={() => handleSwitch('user')}
-                  >
-                    Fan Signup
-                  </Button>
-                  <Button
-                    type={loginAs === 'performer' ? 'primary' : 'default'}
-                    onClick={() => handleSwitch('performer')}
-                  >
-                    Creator Signup
-                  </Button>
-                </div>
-                <div className={style['welcome-content']}>
-                  <h3>
-                    {loginAs === 'user' ? 'Fan' : 'Creator'}
-                    {' '}
-                    Benefits
-                  </h3>
-                  {loginAs === 'performer' ? (
-                    <>
-                      {/* eslint-disable-next-line react/no-danger */}
-                      <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
-                      <ul>
-                        <li>Lightning fast uploading</li>
-                        <li>Multi-video uploading</li>
-                        <li>Chat with fans</li>
-                        <li>Cross-over-content between models</li>
-                        <li>Individual model store</li>
-                        <li>
-                          Affiliate program for blogs to promote your
-                          content
-                        </li>
-                        <li>80% Standard commission rate</li>
-                        <li>(Deduct 5% when gained from affiliates)</li>
-                      </ul>
-                      <Link href="/auth/creator-register">
-                        <Button type="primary">CREATOR SIGN UP</Button>
-                      </Link>
-                    </>
-                  ) : (
-                    <>
-                      {/* eslint-disable-next-line react/no-danger */}
-                      <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
-                      <ul>
-                        <li>View exclusive content</li>
-                        <li>Monthly and Yearly subscriptions</li>
-                        <li>Fast and reliable buffering and viewing</li>
-                        <li>Multiple solution options to choose from</li>
-                        <li>Chat with model</li>
-                        <li>Access model&apos;s personal store</li>
-                        <li>Search and filter capabilities</li>
-                        <li>Favorite your video for future viewing</li>
-                      </ul>
-                      <Link href="/auth/fan-register">
-                        <Button type="primary">FAN SIGN UP</Button>
-                      </Link>
-                    </>
-                  )}
-                </div>
-                <p className="text-center">
-                  Have an account already?
-                  {' '}
-                  <Link href="/auth/login">
-                    Log in here.
+          <div className={`${style['content-left']}`}>
+            <Image
+              width={1000}
+              height={1000}
+              quality={70}
+              sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+              src={loginPlaceholderImage || '/auth-img.png'}
+            />
+          </div>
+          <div className={`${style['content-right']}`}>
+            <div className={style['switch-btn']}>
+              <Button
+                type={loginAs === 'user' ? 'primary' : 'default'}
+                onClick={() => handleSwitch('user')}
+              >
+                Fan Signup
+              </Button>
+              <Button
+                type={loginAs === 'performer' ? 'primary' : 'default'}
+                onClick={() => handleSwitch('performer')}
+              >
+                Creator Signup
+              </Button>
+            </div>
+            <div className={style['welcome-content']}>
+              <h3>
+                {loginAs === 'user' ? 'Fan' : 'Creator'}
+                {' '}
+                Benefits
+              </h3>
+              {loginAs === 'performer' ? (
+                <>
+                  {/* eslint-disable-next-line react/no-danger */}
+                  <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
+                  <ul>
+                    <li>Lightning fast uploading</li>
+                    <li>Multi-video uploading</li>
+                    <li>Chat with fans</li>
+                    <li>Cross-over-content between models</li>
+                    <li>Individual model store</li>
+                    <li>
+                      Affiliate program for blogs to promote your
+                      content
+                    </li>
+                    <li>80% Standard commission rate</li>
+                    <li>(Deduct 5% when gained from affiliates)</li>
+                  </ul>
+                  <Link href="/auth/creator-register">
+                    <Button type="primary">CREATOR SIGN UP</Button>
                   </Link>
-                </p>
-              </div>
-            </Col>
-          </Row>
+                </>
+              ) : (
+                <>
+                  {/* eslint-disable-next-line react/no-danger */}
+                  <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
+                  <ul>
+                    <li>View exclusive content</li>
+                    <li>Monthly and Yearly subscriptions</li>
+                    <li>Fast and reliable buffering and viewing</li>
+                    <li>Multiple solution options to choose from</li>
+                    <li>Chat with model</li>
+                    <li>Access model&apos;s personal store</li>
+                    <li>Search and filter capabilities</li>
+                    <li>Favorite your video for future viewing</li>
+                  </ul>
+                  <Link href="/auth/fan-register">
+                    <Button type="primary">FAN SIGN UP</Button>
+                  </Link>
+                </>
+              )}
+            </div>
+            <p className="text-center">
+              Have an account already?
+              {' '}
+              <Link href="/auth/login">
+                Log in here.
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </>
@@ -171,9 +157,9 @@ export const getInitialProps = async (ctx: NextPageContext) => {
     ]);
 
     return {
-      userBenefit: meta?.userBenefit,
-      modelBenefit: meta?.modelBenefit,
-      loginPlaceholderImage: meta?.loginPlaceholderImage
+      userBenefit: meta?.userBenefit || '',
+      modelBenefit: meta?.modelBenefit || '',
+      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
     };
   } catch {
     return {

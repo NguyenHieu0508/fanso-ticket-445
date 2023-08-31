@@ -49,6 +49,7 @@ export function ViewPopupProvider({ children }: any) {
   };
 
   const value = useMemo(() => ({ ...state, showPopup, closePopup }), [state, showPopup, closePopup]);
+
   return (
     <ViewPopupContext.Provider value={value}>
       {children}

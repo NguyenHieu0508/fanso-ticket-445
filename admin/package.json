@@ -15,7 +15,7 @@
     "@ant-design/static-style-extract": "^1.0.1",
     "@reduxjs/toolkit": "^1.9.5",
     "@sarafhbk/react-audio-recorder": "^1.1.2",
-    "antd": "^5.8.4",
+    "antd": "5.5.2",
     "antd-img-crop": "^4.12.2",
     "dayjs": "^1.11.8",
     "dotenv": "^16.3.1",

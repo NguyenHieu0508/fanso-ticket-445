@@ -30,8 +30,9 @@ function Error({ statusCode, message }: IProps) {
   );
 }
 
-Error.getInitialProps = ({ res, err }) => {
+Error.getInitialProps = async ({ res, err }) => {
   const statusCode = res?.statusCode || err?.statusCode || 404;
+  console.log(await err);
   return {
     statusCode: res?.statusCode || err?.statusCode || 404,
     message: res?.message || err?.message || `An error ${statusCode} occurred on server`

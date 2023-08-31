@@ -11,7 +11,7 @@ interface IP {
   fallbackSrc?: string;
 }
 
-export function ImageWithPreview({ src, fallbackSrc = '/no-image.jpg', options }: IP) {
+export function ImageWithPreview({ src, fallbackSrc, options }: IP) {
   const [imgSrc, setImgSrc] = useState(src);
   const [inView, setInView] = useState(false);
 
@@ -25,9 +25,7 @@ export function ImageWithPreview({ src, fallbackSrc = '/no-image.jpg', options }
       className={classNames('image-view-port', options?.className || '')}
       style={options?.style || null}
     >
-      <PhotoView
-        src={imgSrc}
-      >
+      <PhotoView src={imgSrc}>
         <Image
           width={0}
           height={0}
@@ -35,7 +33,7 @@ export function ImageWithPreview({ src, fallbackSrc = '/no-image.jpg', options }
           {...options}
           src={imgSrc}
           placeholder="blur"
-          sizes="100vw"
+          sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
           blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
           onError={() => {
             setImgSrc(fallbackSrc);

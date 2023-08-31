@@ -21,6 +21,10 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: '**.xscripts.info'
+      },
+      {
+        protocol: 'https',
+        hostname: '**.googleusercontent.com'
       }
     ],
     domains: ['localhost']

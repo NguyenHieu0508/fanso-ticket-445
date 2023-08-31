@@ -1,7 +1,7 @@
 import { APIRequest } from './api-request';
 
 export class SettingService extends APIRequest {
-  private _settings;
+  private _settings = {} as any;
 
   async all() {
     if (this._settings) {

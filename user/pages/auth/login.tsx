@@ -74,7 +74,7 @@ function Login({
                     width={150}
                     height={150}
                     quality={70}
-                    sizes="(max-width: 768px) 50vw, (max-width: 2100px) 50vw"
+                    sizes="(max-width: 768px) 50vw, (max-width: 2100px) 30vw"
                     src={logo}
                   />
                 ) : siteName}
@@ -112,10 +112,10 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
 
     return {
       props: {
-        title: meta?.homeTitle,
-        metaKeywords: meta?.homeMetaKeywords,
-        metaDescription: meta?.homeMetaDescription,
-        loginPlaceholderImage: meta?.loginPlaceholderImage
+        title: meta?.homeTitle || '',
+        metaKeywords: meta?.homeMetaKeywords || '',
+        metaDescription: meta?.homeMetaDescription || '',
+        loginPlaceholderImage: meta?.loginPlaceholderImage || ''
       }
 
     };

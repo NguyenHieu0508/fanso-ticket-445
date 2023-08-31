@@ -44,7 +44,7 @@ function ViewMediaPopupChildren() {
     <Lightbox
       open={show}
       index={index}
-      close={closePopup.bind(this)}
+      close={closePopup}
       slides={slides}
       plugins={[Zoom, Video, Thumbnails,
         Captions, Counter, Download

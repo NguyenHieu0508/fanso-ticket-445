@@ -13,10 +13,12 @@ import classNames from 'classnames';
 import { Event } from 'src/socket';
 import { IMessage, IConversation } from '@interfaces/message';
 import { IUser } from '@interfaces/user';
-import ViewMediaPopupContainer from 'src/context/view-media-popup/view-media-popup-container';
-import Compose from './Compose';
-import Message from './Message';
+import dynamic from 'next/dynamic';
 import style from './MessageList.module.scss';
+
+const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
+const Message = dynamic(() => import('./Message'), { ssr: false });
+const Compose = dynamic(() => import('./Compose'), { ssr: false });
 
 interface IProps {
   deactiveConversation: Function;

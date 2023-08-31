@@ -21,6 +21,13 @@ export function ImageWithFallback({
     setImgSrc(src);
   }, [src]);
 
+  const opts = {
+    width: 100,
+    height: 100,
+    sizes: '(max-width: 767px) 100vw, (min-width: 768px) 80vw',
+    ...options
+  };
+
   return (
     <InView
       onChange={setInView}
@@ -29,17 +36,14 @@ export function ImageWithFallback({
     >
       <Image
         priority={inView}
-        {...options}
         alt={alt}
-        width={0}
-        height={0}
-        sizes="100vw"
         src={imgSrc}
         placeholder="blur"
         blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
         onError={() => {
           setImgSrc(fallbackSrc);
         }}
+        {...opts}
       />
     </InView>
   );
