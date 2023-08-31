@@ -5,7 +5,7 @@ import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
   Button,
-  Image, message, Tabs
+  Image, message, Skeleton, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -15,19 +15,22 @@ import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import { ImageWithFallback } from '@components/common';
 import style from './profile.module.scss';
 
-const GalleryTab = dynamic(() => import('./gallery-tab'));
-const PostTab = dynamic(() => import('./post-tab'));
-const ProductTab = dynamic(() => import('./product-tab'));
+const loading = () => <Skeleton active paragraph={{ rows: 5 }} />;
+
+const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
+const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
+const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading });
+const PostTab = dynamic(() => import('./post-tab'), { ssr: false, loading });
+const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading });
+const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading });
 const SubscribeButtons = dynamic(() => import('./subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
-const VideoTab = dynamic(() => import('./video-tab'));
 
-const AboutPerformer = dynamic(() => import('./about-profile'));
+const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading });
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
-
-const { TabPane } = Tabs;
 
 const mapStates = (state: any) => ({
   loggedIn: state.auth.loggedIn,
@@ -40,11 +43,11 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type IProps = {
   performer: IPerformer;
+  previousRoute: string;
 } & PropsFromRedux;
 
 function ProfileContainer({
-  performer,
-  user
+  performer, user, previousRoute
 }: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
@@ -102,20 +105,35 @@ function ProfileContainer({
     >
       <div className="main-container">
         <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
-          <div className={style['bg-2nd']}>
-            <div className={style['top-banner']}>
-              <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
-                <ArrowLeftOutlined />
-              </Button>
-              <StatsRow performer={performer} />
-            </div>
-          </div>
+          <PhotoLightBox>
+            <ImageWithPreview
+              options={{
+                quality: 80,
+                width: 1440,
+                height: 200,
+                alt: 'creator-cover',
+                className: style['cover-image'],
+                sizes: '(max-width: 768px) 100vw, (max-width: 2100px) 60vw'
+              }}
+              fallbackSrc="/banner-image.jpg"
+              src={performer?.cover || '/banner-image.jpg'}
+            />
+          </PhotoLightBox>
+          <div className={style['bg-2nd']} />
+          {previousRoute && (
+            <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
+              <ArrowLeftOutlined />
+              BACK
+            </Button>
+          )}
+          <StatsRow performer={performer} />
         </div>
       </div>
       <div className={style['main-profile']}>
         <div className="main-container">
           <div className={style['fl-col']}>
             <Image
+              loading="lazy"
               alt="main-avt"
               src={performer.avatar || '/no-avatar.png'}
               fallback="/no-avatar.png"
@@ -129,7 +147,7 @@ function ProfileContainer({
                   <TickIcon />
                 )}
                 &nbsp;
-                {performer.live > 0 && user?._id !== performer._id && <a aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</a>}
+                {performer.live > 0 && user?._id !== performer._id && <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</Button>}
                 {user?._id === performer._id && <Link href="/creator/account"><EditOutlined className="primary-color" /></Link>}
               </h4>
               <h5 style={{ textTransform: 'none' }}>

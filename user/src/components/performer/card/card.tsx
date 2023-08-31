@@ -57,7 +57,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
             width: 500,
             height: 200,
             quality: 30,
-            className: style['cover-img']
+            className: style['cover-img'],
+            sizes: '(max-width: 767px) 50vw, (min-width: 768px) 30vw'
           }}
           src={performer?.cover || '/banner-image.jpg'}
           fallbackSrc="/banner-image.jpg"

@@ -13,10 +13,11 @@ const ProfileContainer = dynamic(() => import('@components/performer/profile/pro
 
 type IProps = {
   performer: IPerformer;
+  previousRoute: string;
 };
 
 function Profile({
-  performer
+  performer, previousRoute
 }: IProps) {
   const router = useRouter();
   const [live, setLive] = useState(performer?.live);
@@ -43,7 +44,7 @@ function Profile({
   return (
     <>
       <SeoMetaHead item={performer} />
-      <ProfileContainer performer={{ ...performer, live }} />
+      <ProfileContainer performer={{ ...performer, live }} previousRoute={previousRoute} />
     </>
   );
 }
@@ -55,9 +56,11 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     const performer = await performerService.findOne(`${query.profileId}`, {
       Authorization: token
     });
+    const previousRoute = ctx.req.headers?.referer || null;
     return {
       props: {
-        performer: performer?.data
+        performer: performer?.data,
+        previousRoute
       }
     };
   } catch {

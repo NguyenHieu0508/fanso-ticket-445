@@ -13,8 +13,8 @@ import { PreviewAudioPlayer } from '@components/file';
 import style from './post-slider.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
-const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'), { ssr: false });
-const PhotoLightBox = dynamic(() => import('@components/common/image-lightbox-provider'));
+const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
+const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
 
 interface IProps {
   feed: IFeed;
@@ -38,7 +38,7 @@ export default function FeedSlider({ feed }: IProps) {
     <div className={style['feed-slider']}>
       <PhotoLightBox>
         <Carousel
-          effect="scrollx"
+          effect="fade"
           draggable
           swipe
           swipeToSlide
@@ -50,7 +50,7 @@ export default function FeedSlider({ feed }: IProps) {
           nextArrow={<RightOutlined />}
         >
           {images && images.length > 0 && images.map((photo) => {
-            const height = photo?.width && photo?.height && (defaultWidth / (Number(photo?.width) / Number(photo?.height))) || 500;
+            const height = (photo?.width && photo?.height && (defaultWidth / (Number(photo?.width) / Number(photo?.height)))) || 500;
             return (
               <ImageWithPreview
                 key={photo._id}

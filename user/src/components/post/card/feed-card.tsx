@@ -3,7 +3,6 @@ import LikeButton from '@components/action-buttons/like-button';
 import ReportBtn from '@components/report/report-btn';
 import CommentButton from '@components/action-buttons/comment-button';
 import { IFeed } from '@interfaces/feed';
-import { Avatar } from 'antd';
 import Link from 'next/link';
 import { formatDate } from '@lib/date';
 import { TickIcon } from 'src/icons';
@@ -12,12 +11,13 @@ import { useState } from 'react';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
+import { ImageWithFallback } from '@components/common';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
-const FeedSlider = dynamic(() => import('./card-container/post-slider'));
+const FeedSlider = dynamic(() => import('./card-container/post-slider'), { ssr: false });
 const LockContentMiddle = dynamic(() => import('./card-container/lock-content-middle'));
-const FeedPolls = dynamic(() => import('./card-container/post-polls-list'));
+const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ssr: false });
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
 const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false });
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
@@ -30,7 +30,7 @@ function FeedCard({
   feed
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
-  const theme = useSelector((state: any) => state.ui.theme);
+  const { theme } = useSelector((state: any) => state.ui);
   const [openComment, setOpenComment] = useState(false);
   const { performer } = feed;
   let canView = (!feed.isSale && feed.isSubscribed)
@@ -51,7 +51,16 @@ function FeedCard({
       <div className={style['feed-top']}>
         <Link href={{ pathname: '/[profileId]', query: { profileId: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
           <div className={style['feed-top-left']}>
-            <Avatar alt="per_atv" src={performer?.avatar || '/no-avatar.png'} size={40} />
+            <ImageWithFallback
+              options={{
+                width: 100,
+                height: 100,
+                quality: 50
+              }}
+              alt="per_atv"
+              fallbackSrc="/no-avatar.png"
+              src={performer?.avatar || '/no-avatar.png'}
+            />
             <div className={style['feed-name']}>
               <h4>
                 {performer?.name || 'N/A'}

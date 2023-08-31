@@ -3,8 +3,8 @@ import dynamic from 'next/dynamic';
 import classNames from 'classnames';
 import style from './photo-preview-list.module.scss';
 
-const ImageWithPreview = dynamic(() => import('@components/common/image-with-preview'));
-const PhotoLightBox = dynamic(() => import('@components/common/image-lightbox-provider'));
+const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
+const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
 
 interface IProps {
   photos: IPhotos[];

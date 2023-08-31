@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { IVideo } from 'src/interfaces';
 
+import { ImageWithFallback } from '@components/common';
 import style from './video-card.module.scss';
 
 interface IProps {
@@ -43,7 +44,19 @@ export function VideoCard({ video }: IProps) {
           </span>
         )}
         <div className={style['vid-thumb']}>
-          <div className={style['card-bg']} style={{ backgroundImage: `url(${thumbUrl})`, filter: !canView ? 'blur(20px)' : 'blur(0px)' }} />
+          <ImageWithFallback
+            options={{
+              width: 250,
+              height: 250,
+              quality: 70,
+              sizes: '(max-width: 768px) 30vw, (max-width: 2100px) 20vw',
+              className: style['card-bg'],
+              style: { filter: !canView ? 'blur(20px)' : 'blur(0px)' }
+            }}
+            alt="thumb"
+            src={thumbUrl}
+            fallbackSrc="/no-image.jpg"
+          />
           <div className={style['vid-stats']}>
             <span>
               <a>

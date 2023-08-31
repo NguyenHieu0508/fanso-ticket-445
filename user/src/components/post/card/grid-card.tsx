@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { IFeed } from 'src/interfaces';
 
 import { useSelector } from 'react-redux';
+import { ImageWithFallback } from '@components/common';
 import style from './grid-card.module.scss';
 
 interface IProps {
@@ -34,7 +35,19 @@ export function FeedGridCard({ feed }: IProps) {
         href={{ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }}
       >
         <div className={style['card-thumb']}>
-          <div className={style['card-bg']} style={{ backgroundImage: `url(${thumbUrl})`, filter: !canView ? 'blur(20px)' : 'blur(0px)' }} />
+          <ImageWithFallback
+            options={{
+              with: 500,
+              height: 500,
+              quality: 60,
+              className: style['card-bg'],
+              sizes: '(max-width: 767px) 50vw, (min-width: 768px) 20vw',
+              style: { filter: !canView ? 'blur(20px)' : 'blur(0px)' }
+            }}
+            alt="post"
+            src={thumbUrl}
+            fallbackSrc="/leaf.jpg"
+          />
           <div className={style['card-middle']}>
             {canView ? <UnlockOutlined /> : <LockOutlined />}
             {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
