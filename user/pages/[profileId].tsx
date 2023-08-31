@@ -7,6 +7,7 @@ import nextCookie from 'next-cookies';
 import { useEffect, useState } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
+import { authService } from '@services/auth.service';
 
 const ProfileContainer = dynamic(() => import('@components/performer/profile/profile-container'));
 
@@ -21,11 +22,13 @@ function Profile({
   const [live, setLive] = useState(performer?.live);
 
   useEffect(() => {
+    const token = authService.getToken();
     const interval = setInterval(async () => {
-      const creatorStatus = (await performerService.search({ performerIds: [performer._id] }))?.data?.data[0] as IPerformer;
-      if (creatorStatus?.live > 0) {
-        clearInterval(interval);
-        setLive(creatorStatus?.live);
+      const resp = (await performerService.findOne(performer._id, {
+        Authorization: token || ''
+      })).data;
+      if (resp?.live > 0) {
+        setLive(resp?.live);
       }
     }, 10000);
     () => {
@@ -39,7 +42,7 @@ function Profile({
 
   return (
     <>
-      <SeoMetaHead item={{ ...performer, live }} />
+      <SeoMetaHead item={performer} />
       <ProfileContainer performer={{ ...performer, live }} />
     </>
   );

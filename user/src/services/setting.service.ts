@@ -1,7 +1,7 @@
 import { APIRequest } from './api-request';
 
 export class SettingService extends APIRequest {
-  private _settings = {} as any;
+  private _settings;
 
   async all() {
     if (this._settings) {
@@ -9,7 +9,7 @@ export class SettingService extends APIRequest {
     }
     const resp = await this.get(this.buildUrl('/settings/public'));
     this._settings = resp.data;
-    return resp;
+    return this._settings;
   }
 
   contact(data) {

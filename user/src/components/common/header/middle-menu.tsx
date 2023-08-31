@@ -13,9 +13,12 @@ import { Event } from 'src/socket';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import style from './middle-menu.module.scss';
+import ImageWithFallback from '../base/image-fallback';
 
 const mapState = (state: any) => ({
-  currentUser: state.user.current
+  currentUser: state.user.current,
+  logo: state.ui.logo,
+  siteName: state.ui.siteName
 });
 
 const connector = connect(mapState);
@@ -25,7 +28,7 @@ const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'), { ssr: false 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 export function MiddleMenu({
-  currentUser
+  currentUser, logo, siteName
 }: PropsFromRedux) {
   const router = useRouter();
   const [totalNotReadMessage, setTotalNotReadMessage] = useState(0);
@@ -90,29 +93,36 @@ export function MiddleMenu({
             </Link>
           </li>
         )}
-        {!currentUser._id && [
-          <li key="logo" className="logo-nav">
-            <Link href="/home">
-              {currentUser.logo ? <img src={currentUser.logo} alt="logo" /> : `${currentUser.siteName}`}
-            </Link>
-          </li>,
-          <div style={{ display: 'flex' }}>
-            <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
-              <Link href="/">
-                Log In
+        {!currentUser._id ? (
+          <>
+            <li key="logo" className={style['logo-nav']}>
+              <Link href="/home">
+                {logo ? (
+                  <ImageWithFallback
+                    options={{
+                      height: 200,
+                      width: 200
+                    }}
+                    src={logo}
+                    alt="logo"
+                  />
+                ) : `${siteName}`}
               </Link>
             </li>
-            <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-              <Link href="/auth/register">
-                Sign Up
-              </Link>
-            </li>
-          </div>
-        ]}
-        {currentUser?._id && (
-          <UserMenuDrawer />
-        )}
-
+            <div style={{ display: 'flex' }}>
+              <li key="login" className={['/auth/login'].includes(router.pathname) ? 'active' : ''}>
+                <Link href="/">
+                  Log In
+                </Link>
+              </li>
+              <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
+                <Link href="/auth/register">
+                  Sign Up
+                </Link>
+              </li>
+            </div>
+          </>
+        ) : <UserMenuDrawer />}
       </ul>
     </div>
   );

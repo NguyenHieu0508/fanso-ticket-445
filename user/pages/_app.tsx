@@ -179,7 +179,7 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
       settingService.all()
     ]);
     await updateSettingsStore(store, {
-      ...setting.data
+      ...setting
     });
   }
 
