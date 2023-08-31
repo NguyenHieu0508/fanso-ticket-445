@@ -17,12 +17,17 @@
       .ant-tabs-tab {
         width: 50%;
         border-bottom: 1px solid;
-        font-size: 25px;
+        font-size: 24px;
         font-weight: 600;
         color: var.$colorGray;
         justify-content: center;
         margin: 0;
         padding: 8px 25px;
+
+        @media screen and (max-width: var.$screenMobile) {
+          font-size: 12px;
+          padding: 8px 15px;
+        }
       }
     }
     

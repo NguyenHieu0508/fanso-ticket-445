@@ -99,7 +99,8 @@
   .grp-send {
     height: 48px;
     background: var.$themeColor;
-    padding: 12px 15px;
+    padding: 7px 15px;
+    border-radius: 5px;
 
     [class~="anticon"] {
       font-size: 18px;
@@ -109,6 +110,9 @@
 
     &:hover {
       background: var.$colorPrimary;
+    }
+    @media screen and (max-width: var.$screenMobile) {
+      padding: 8px 4px;
     }
   }
 
