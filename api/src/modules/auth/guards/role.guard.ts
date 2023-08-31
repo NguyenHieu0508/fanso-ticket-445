@@ -23,7 +23,6 @@ export class RoleGuard implements CanActivate {
     const token = request.headers.authorization || request.query.Authorization;
     if (!token) return false;
     const decodded = await this.authService.verifySession(token);
-    console.log(111, decodded)
     if (!decodded) {
       return false;
     }

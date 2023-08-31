@@ -8,6 +8,6 @@ interface IProps {
 
 export function CoverGallery({ gallery, style }: IProps) {
   const { coverPhoto } = gallery;
-  const url = coverPhoto?.thumbnails[0] || '/no-image.jpeg';
+  const url = coverPhoto?.thumbnails[0] || '/no-image.jpg';
   return <Image width={60} height={60} sizes="20vw" src={url} style={style || { width: 'auto' }} alt="style" />;
 }
