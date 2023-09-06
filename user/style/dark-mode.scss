@@ -51,10 +51,10 @@ body.dark {
     &.ant-btn-dangerous {
       background-color: var.$colorError;
     }
-    &:disabled {
-      background-color: var.$darkModeColorBg;
-      color: var.$darkModeColorTextPlaceHolder;
-    }
+    // &:disabled {
+    //   background-color: var.$darkModeColorBg;
+    //   color: var.$darkModeColorTextPlaceHolder;
+    // }
   }
 
   .ant-card {

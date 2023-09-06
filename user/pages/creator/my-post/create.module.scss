@@ -57,10 +57,10 @@
       }
     }
 
-    // @media screen and (max-width: var.$screenMobile) {
-    //   padding: 50px 5px;
-    //   width: 100%;
-    // }
+    @media screen and (max-width: var.$screenMobile) {
+      padding: 50px 5px;
+      width: 100%;
+    }
   }
 
   &.darkmode {
