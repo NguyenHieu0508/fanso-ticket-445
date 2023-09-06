@@ -32,6 +32,9 @@
     color: var.$colorBlack;
     outline: thin;
     padding: 5px 10px;
+    @media screen and (max-width: var.$screenMobile) {
+      font-size: 12px;
+    }
   }
 
   .compose-input::placeholder {
@@ -52,6 +55,7 @@
     border: unset;
     display: flex;
     margin: auto;
+    background: none;
 
     &:hover {
       color: unset;
@@ -112,7 +116,7 @@
       background: var.$colorPrimary;
     }
     @media screen and (max-width: var.$screenMobile) {
-      padding: 8px 4px;
+      padding: 8px 15px;
     }
   }
 
