@@ -130,8 +130,11 @@ export const GENDERS = [
   { value: 'transgender', text: 'Trans' }
 ];
 
+
 export const SEXUAL_ORIENTATIONS = [
-  { value: 'heterosexual', text: 'Heterosexual' },
-  { value: 'homosexual', text: 'Homosexual' },
-  { value: 'bisexual', text: 'Bisexual' }
+  { value: 'straight', text: 'Straight' },
+  { value: 'lesbian', text: 'Lesbian' },
+  { value: 'gay', text: 'Gay' },
+  { value: 'bisexual', text: 'Bisexual' },
+  { value: 'transgender', text: 'Transgender' }
 ];
