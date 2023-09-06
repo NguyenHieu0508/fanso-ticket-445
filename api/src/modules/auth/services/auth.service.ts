@@ -2,7 +2,6 @@ import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
 import * as crypto from 'crypto';
-import * as jwt from 'jsonwebtoken';
 import { Model, Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
@@ -17,12 +16,14 @@ import {
   STATUS_ACTIVE, ROLE_USER, GENDER_MALE
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { randomString } from 'src/kernel/helpers/string.helper';
+import * as moment from 'moment';
 import { AuthErrorException } from '../exceptions';
 import {
-  AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER
+  AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER, AUTH_SESSION_MODEL_PROVIDER
 } from '../providers/auth.provider';
 import {
-  AuthModel, ForgotModel, VerificationModel, OAuthLoginModel
+  AuthModel, ForgotModel, VerificationModel, OAuthLoginModel, AuthSessionModel
 } from '../models';
 import { AuthCreateDto, AuthUpdateDto } from '../dtos';
 import { AuthGooglePayload } from '../payloads';
@@ -45,6 +46,8 @@ export class AuthService {
     private readonly verificationModel: Model<VerificationModel>,
     @Inject(FORGOT_MODEL_PROVIDER)
     private readonly forgotModel: Model<ForgotModel>,
+    @Inject(AUTH_SESSION_MODEL_PROVIDER)
+    private readonly authSessionModel: Model<AuthSessionModel>,
     private readonly mailService: MailerService
   ) {
   }
@@ -121,15 +124,10 @@ export class AuthService {
       sourceId: data.sourceId
     });
 
-    const user = data.source === 'user'
-      ? await this.userService.findById(data.sourceId)
-      : await this.performerService.findById(data.sourceId);
-    if (!user) return;
-
     await Promise.all(
       auths.map((auth) => {
         // eslint-disable-next-line no-param-reassign
-        auth.key = auth.type === 'email' ? user.email : user.username;
+        auth.key = data.key;
         return auth.save();
       })
     );
@@ -148,48 +146,44 @@ export class AuthService {
     if (!pw || !auth || !auth.salt) {
       return false;
     }
-    return this.encryptPassword(pw, auth.salt) === auth.value;
+    const encryptPassword = this.encryptPassword(pw, auth.salt);
+    return encryptPassword === auth.value;
   }
 
-  public generateJWT(auth: any, options: any = {}): string {
-    const newOptions = {
-      // 30d, in miliseconds
-      expiresIn: 60 * 60 * 24 * 7,
-      ...(options || {})
-    };
-    return jwt.sign(
-      {
-        authId: auth._id,
-        source: auth.source,
-        sourceId: auth.sourceId
-      },
-      process.env.TOKEN_SECRET,
-      {
-        expiresIn: newOptions.expiresIn
-      }
-    );
-  }
+  // public generateJWT(auth: any, options: any = {}): string {
+  //   const newOptions = {
+  //     // 30d, in miliseconds
+  //     expiresIn: 60 * 60 * 24 * 7,
+  //     ...(options || {})
+  //   };
+  //   return jwt.sign(
+  //     {
+  //       authId: auth._id,
+  //       source: auth.source,
+  //       sourceId: auth.sourceId
+  //     },
+  //     process.env.TOKEN_SECRET,
+  //     {
+  //       expiresIn: newOptions.expiresIn
+  //     }
+  //   );
+  // }
 
-  public verifyJWT(token: string) {
-    try {
-      return jwt.verify(token, process.env.TOKEN_SECRET);
-    } catch (e) {
-      return false;
-    }
-  }
+  // public verifyJWT(token: string) {
+  //   try {
+  //     return jwt.verify(token, process.env.TOKEN_SECRET);
+  //   } catch (e) {
+  //     return false;
+  //   }
+  // }
 
-  public async getSourceFromJWT(jwtToken: string): Promise<any> {
-    const decodded = this.verifyJWT(jwtToken);
-    if (!decodded) {
-      throw new AuthErrorException();
-    }
-
-    if (decodded.source === 'user') {
-      const user = await this.userService.findById(decodded.sourceId);
+  public async getSourceFromAuthSession(auth: { source: string, sourceId: Types.ObjectId }): Promise<any> {
+    if (auth.source === 'user') {
+      const user = await this.userService.findById(auth.sourceId);
       return new UserDto(user).toResponse(true);
     }
-    if (decodded.source === 'performer') {
-      const user = await this.performerService.findById(decodded.sourceId);
+    if (auth.source === 'performer') {
+      const user = await this.performerService.findById(auth.sourceId);
       return new PerformerDto(user).toResponse(true);
     }
 
@@ -305,7 +299,7 @@ export class AuthService {
                 sourceId: oauthModel.sourceId
               });
               if (!authUser) throw new AuthErrorException();
-              const token = this.generateJWT(authUser);
+              const token = await this.updateAuthSession(role, oauthModel.sourceId);
               return { token };
             }
             const data = {
@@ -323,11 +317,11 @@ export class AuthService {
               ...data,
               roles: [ROLE_USER]
             });
-            const newAuth = await _this.createAuthPassword(
+            await _this.createAuthPassword(
               new AuthCreateDto({
                 source: role || 'user',
                 sourceId: newUser._id,
-                type: 'username',
+                type: 'password',
                 key: profile.screen_name
               })
             );
@@ -339,7 +333,7 @@ export class AuthService {
               createdAt: new Date(),
               updatedAt: new Date()
             });
-            const token = _this.generateJWT(newAuth);
+            const token = await this.updateAuthSession(role || 'user', newUser._id);
             return resolver({ token });
           }
         );
@@ -372,7 +366,7 @@ export class AuthService {
         sourceId: oauthModel.sourceId
       });
       if (!authUser) throw new AuthErrorException();
-      const token = this.generateJWT(authUser);
+      const token = await this.updateAuthSession(role, oauthModel.sourceId);
       return { token };
     }
     const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
@@ -404,7 +398,7 @@ export class AuthService {
         new AuthCreateDto({
           source: role || 'user',
           sourceId: newUser._id,
-          type: 'email',
+          type: 'password',
           key: profile.email
         })
       );
@@ -424,7 +418,7 @@ export class AuthService {
         updatedAt: new Date()
       });
     }
-    const token = this.generateJWT(newAuth);
+    const token = await this.updateAuthSession(role || 'user', newUser._id);
     return { token };
   }
 
@@ -486,5 +480,42 @@ export class AuthService {
         }
       })
     );
+  }
+
+  public async updateAuthSession(source: string, sourceId: string | Types.ObjectId, expiresInSeconds = 60 * 60 * 24) {
+    const session = await this.authSessionModel.findOne({
+      sourceId: sourceId
+    });
+    const expiryAt = moment().add(expiresInSeconds, 'seconds').toDate();
+    if (session) {
+      await this.authSessionModel.updateOne({
+        _id: session._id
+      }, {
+        $set: {
+          expiryAt
+        }
+      });
+      return session.token
+    }
+
+    const token = randomString(15);
+    await this.authSessionModel.create({
+      source,
+      sourceId,
+      token,
+      expiryAt,
+      createdAt: new Date()
+    });
+
+
+    return token
+  }
+
+  public async verifySession(token: string) {
+    const session = await this.authSessionModel.findOne({ token }).lean();
+    if (!session || moment().isAfter(new Date(session.expiryAt))) {
+      return false;
+    }
+    return session;
   }
 }

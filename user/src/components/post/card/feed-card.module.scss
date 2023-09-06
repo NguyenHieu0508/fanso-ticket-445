@@ -7,11 +7,18 @@
   .feed-top {
     display: flex;
     justify-content: space-between;
+    margin: 10px 10px 0 10px;
 
     .feed-top-left {
       cursor: pointer;
       display: flex;
       position: relative;
+
+      img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+      }
 
       .feed-name {
         padding: 0 10px;
@@ -43,7 +50,7 @@
         background-color: var.$colorGray;
         border-radius: 50%;
         position: absolute;
-        bottom: 15px;
+        bottom: 12px;
         left: 32px;
 
         &.active {
@@ -78,7 +85,7 @@
 
   .feed-container {
     .feed-text {
-      margin-bottom: 5px;
+      margin: 0 0 5px 15px;
       font-size: 12px;
       color: var.$colorDarkGrey;
       white-space: pre-line;

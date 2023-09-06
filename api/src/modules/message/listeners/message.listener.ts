@@ -1,21 +1,29 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEvent, QueueEventService, StringHelper } from 'src/kernel';
-import { Model, Types } from 'mongoose';
+import {
+  EntityNotFoundException, QueueEvent, QueueEventService, StringHelper
+} from 'src/kernel';
+import { Model } from 'mongoose';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { StreamService } from 'src/modules/stream/services';
-import { MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL } from '../constants';
+import { FileService } from 'src/modules/file/services';
+import {
+  DELETE_MESSAGE_CHANNEL, MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL
+} from '../constants';
 import { MessageDto } from '../dtos';
 import { CONVERSATION_MODEL_PROVIDER, MESSAGE_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
 import { ConversationModel, NotificationMessageModel, MessageModel } from '../models';
 
 const MESSAGE_NOTIFY = 'MESSAGE_NOTIFY';
 const MESSAGE_STREAM_NOTIFY = 'MESSAGE_STREAM_NOTIFY';
+const DELETE_MESSAGE_TOPIC = 'DELETE_MESSAGE_TOPIC';
 
 @Injectable()
 export class MessageListener {
   constructor(
     @Inject(forwardRef(() => StreamService))
     private readonly streamService: StreamService,
+    @Inject(forwardRef(() => FileService))
+    private readonly fileService: FileService,
     @Inject(CONVERSATION_MODEL_PROVIDER)
     private readonly conversationModel: Model<ConversationModel>,
     @Inject(NOTIFICATION_MESSAGE_MODEL_PROVIDER)
@@ -34,6 +42,11 @@ export class MessageListener {
       MESSAGE_PRIVATE_STREAM_CHANNEL,
       MESSAGE_STREAM_NOTIFY,
       this.handleStreamMessage.bind(this)
+    );
+    this.queueEventService.subscribe(
+      DELETE_MESSAGE_CHANNEL,
+      DELETE_MESSAGE_TOPIC,
+      this.handleDeleteMessage.bind(this)
     );
   }
 
@@ -74,6 +87,18 @@ export class MessageListener {
         lastMessageCreatedAt
       }
     });
+  }
+
+  public async handleDeleteMessage(event: QueueEvent) {
+    if (event.eventName !== MESSAGE_EVENT.DELETED) return;
+    const { messageId } = event.data;
+    const message = await this.messageModel.findById(messageId);
+    if (!message) throw new EntityNotFoundException();
+    await Promise.all([
+      this.messageModel.deleteOne({ _id: message._id }),
+      message.fileIds && message.fileIds.length > 0 && this.fileService.removeMany(message.fileIds)
+    ]);
+    // await this.socketUserService.emitToUsers(recipient.sourceId, 'message_deleted', messageDetail);
   }
 
   // eslint-disable-next-line consistent-return

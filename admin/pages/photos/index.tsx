@@ -7,14 +7,10 @@ import { usePagination, useSearch } from '@lib/request';
 import { photoService } from '@services/photo.service';
 import { message } from 'antd';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-interface IProps {
-  performerId: string;
-  galleryId: string;
-}
-
-function Photos({ performerId, galleryId }: IProps) {
+function Photos() {
   const limit = 10;
   const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
   const { query, setFieldsValue } = useSearch(limit);
@@ -22,6 +18,7 @@ function Photos({ performerId, galleryId }: IProps) {
   const [list, setList] = useState([]);
   const [sortBy, setSortBy] = useState('createdAt');
   const [sort, setSort] = useState('desc');
+  const router = useRouter();
 
   const search = async () => {
     try {
@@ -36,8 +33,7 @@ function Photos({ performerId, galleryId }: IProps) {
       setList(resp.data.data);
       setPagination({
         ...pagination,
-        total: resp.data.total,
-        pageSize: limit
+        total: resp.data.total
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
@@ -48,7 +44,7 @@ function Photos({ performerId, galleryId }: IProps) {
 
   useEffect(() => {
     search();
-  }, [query, sortBy, sort, pagination]);
+  }, [JSON.stringify(query), sortBy, sort]);
 
   const handleTableChange = async (page, filters, sorter) => {
     const pager = { ...page };
@@ -64,7 +60,6 @@ function Photos({ performerId, galleryId }: IProps) {
           : 'desc'
       );
     }
-
   };
 
   const handleFilter = async (values) => {
@@ -90,10 +85,10 @@ function Photos({ performerId, galleryId }: IProps) {
 
   useEffect(() => {
     setFieldsValue({
-      performerId: performerId || '',
-      galleryId: galleryId || ''
+      performerId: router?.query?.performerId || '',
+      galleryId: router?.query?.galleryId || ''
     });
-  }, [performerId, galleryId]);
+  }, [JSON.stringify(router.query)]);
 
   const statuses = [
     {
@@ -110,7 +105,6 @@ function Photos({ performerId, galleryId }: IProps) {
     }
   ];
 
-
   return (
     <>
       <Head>
@@ -122,9 +116,9 @@ function Photos({ performerId, galleryId }: IProps) {
           searchWithPerformer
           statuses={statuses}
           onSubmit={handleFilter}
-          performerId={performerId || ''}
+          performerId={`${router?.query?.performerId || ''}`}
           searchWithGallery
-          galleryId={galleryId || ''}
+          galleryId={`${router?.query?.galleryId || ''}`}
         />
         <div style={{ marginBottom: '20px' }} />
         <div className="table-responsive">
@@ -141,7 +135,5 @@ function Photos({ performerId, galleryId }: IProps) {
     </>
   );
 }
-
-Photos.getInitialProps = async (ctx) => ctx.query;
 
 export default Photos;

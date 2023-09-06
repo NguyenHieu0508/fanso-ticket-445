@@ -37,6 +37,10 @@ export const FeedSchema = new Schema({
     type: Date,
     default: Date.now
   },
+  streamingScheduled: {
+    type: Date,
+    default: null
+  },
   orientation: {
     type: String,
     index: true

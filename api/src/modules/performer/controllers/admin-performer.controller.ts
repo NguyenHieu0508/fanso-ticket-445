@@ -47,14 +47,12 @@ export class AdminPerformerController {
     private readonly performerService: PerformerService,
     private readonly performerSearchService: PerformerSearchService,
     @Inject(forwardRef(() => AuthService))
-    private readonly authService: AuthService,
-    @Inject(forwardRef(() => FileService))
-    private readonly fileService: FileService
+    private readonly authService: AuthService
   ) { }
 
   @Get('/search')
-  @Roles('admin')
   @UseGuards(RoleGuard)
+  @Roles('admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
@@ -65,8 +63,8 @@ export class AdminPerformerController {
   }
 
   @Post()
-  @Roles('admin')
   @UseGuards(RoleGuard)
+  @Roles('admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
@@ -84,7 +82,7 @@ export class AdminPerformerController {
         new AuthCreateDto({
           source: 'performer',
           sourceId: performer._id,
-          type: 'email',
+          type: 'password',
           key: performer.email,
           value: password
         })

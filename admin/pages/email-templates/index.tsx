@@ -52,7 +52,7 @@ function EmailTemplates() {
                 }
               }}
             >
-             {record.name}
+              {record.name}
             </Link>
             <br />
             <small>{record.description}</small>
@@ -87,9 +87,9 @@ function EmailTemplates() {
                   }}
                   as={`/email-templates/update?id=${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               </Menu.Item>
             </Menu>

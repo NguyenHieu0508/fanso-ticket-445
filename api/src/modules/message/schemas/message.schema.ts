@@ -12,6 +12,9 @@ export const MessageSchema = new Schema({
     index: true
   },
   fileId: Schema.Types.ObjectId,
+  fileIds: [{
+    type: Schema.Types.ObjectId
+  }],
   text: String,
   senderSource: String,
   senderId: Schema.Types.ObjectId,

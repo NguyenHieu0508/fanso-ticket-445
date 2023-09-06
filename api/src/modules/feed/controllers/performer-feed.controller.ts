@@ -30,7 +30,6 @@ import {
 } from '../payloads';
 import { FeedDto } from '../dtos';
 import { FeedService, FeedFileService } from '../services';
-import { MissingFieldsException } from '../exceptions';
 
 @Injectable()
 @Controller('performer/feeds')
@@ -51,9 +50,6 @@ export class PerformerFeedController {
     @Body() payload: FeedCreatePayload,
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
-    if (user.roles && user.roles.includes('admin') && !payload.fromSourceId) {
-      throw new MissingFieldsException();
-    }
     const data = await this.feedService.create(payload, user);
     return DataResponse.ok(data);
   }
@@ -68,9 +64,7 @@ export class PerformerFeedController {
     @CurrentUser() performer: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<any>>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.search(query, performer, jwToken);
+    const data = await this.feedService.search(query, performer, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -84,9 +78,7 @@ export class PerformerFeedController {
     @Param('id') id: string,
     @Request() req: any
   ): Promise<DataResponse<FeedDto>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.findOne(id, user, jwToken);
+    const data = await this.feedService.findOne(id, user, req.jwToken);
     return DataResponse.ok(data);
   }
 

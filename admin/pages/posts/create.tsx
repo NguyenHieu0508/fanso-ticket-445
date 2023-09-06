@@ -94,7 +94,7 @@ function PostCreate({ type }:IProps) {
               <Select.Option value="draft">Inactive</Select.Option>
             </Select>
           </Form.Item>
-          <Form.Item wrapperCol={{ offset: 4 }}>
+          <Form.Item wrapperCol={{ offset: 0 }}>
             <Button type="primary" htmlType="submit" disabled={submiting} loading={submiting}>
               Submit
             </Button>

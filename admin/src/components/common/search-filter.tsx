@@ -150,6 +150,7 @@ export class SearchFilter extends PureComponent<IProps> {
         {dateRange && (
           <Col lg={6} md={8}>
             <RangePicker
+              showTime
               onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({ fromDate: dateStrings[0], toDate: dateStrings[1] }, () => onSubmit(this.state))}
             />
           </Col>

@@ -3,24 +3,26 @@ import { authService } from '@services/auth.service';
 import {
   Button, Col, Divider,
   Form, Input, message,
-  Row, Skeleton
+  Row
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import useSettings from 'src/hooks/use-settings';
 
 import Image from 'next/image';
+import { IUIConfig } from '@interfaces/ui-config';
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
+type P = {
+  loginPlaceholderImage: string;
+}
 
-function FanRegisterForm() {
-  const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
+function FanRegisterForm({ loginPlaceholderImage }: P) {
   const [requesting, setRequesting] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
+  const { theme } = useSelector((state: any) => state.ui) as IUIConfig;
   const router = useRouter();
 
   const onRegister = async (values) => {
@@ -39,8 +41,6 @@ function FanRegisterForm() {
     }
   };
 
-  if (loading) return <Skeleton.Node />;
-
   return (
     <div className={style['login-box']}>
       <p className="text-center">
@@ -57,8 +57,11 @@ function FanRegisterForm() {
           >
             <Image
               alt="welcome-placeholder"
-              fill
-              src={settings.loginPlaceholderImage || '/auth-img.png'}
+              width={1000}
+              height={1000}
+              quality={70}
+              sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+              src={loginPlaceholderImage || '/auth-img.png'}
             />
           </div>
         </Col>

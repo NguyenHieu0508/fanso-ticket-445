@@ -69,9 +69,9 @@ export function TableListBanner(props: IProps) {
                   }}
                   as={`/banners/update/${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               )
             },

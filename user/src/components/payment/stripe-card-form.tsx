@@ -55,7 +55,7 @@ export function StripeCardForm({
   return (
     <form onSubmit={handleSubmit}>
       <img src="/payment-cards.png" width="100%" alt="stripe-ico" />
-      <div className="stripe-card-form">
+      <div className="stripe-card-form" style={{padding:'25px 0'}}>
         <CardElement
           options={{
             hidePostalCode: true,

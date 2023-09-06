@@ -157,7 +157,7 @@ export function FormMenu({ menu = undefined, onFinish, submiting = false }: IPro
           </Select.Option>
         </Select>
       </Form.Item>
-      <Form.Item wrapperCol={{ span: 20, offset: 4 }}>
+      <Form.Item wrapperCol={{ span: 20, offset: 0 }}>
         <Button type="primary" htmlType="submit" loading={submiting}>
           Submit
         </Button>

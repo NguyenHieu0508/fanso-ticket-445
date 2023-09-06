@@ -8,6 +8,9 @@ import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 
 import { COUNTRIES } from 'src/constants/countries';
+import Image from 'next/image';
+import { ImageWithFallback } from '@components/common';
+import classNames from 'classnames';
 import style from './card.module.scss';
 import { FollowButton } from '../follow-button';
 
@@ -41,50 +44,85 @@ export function PerformerCard({ performer, onFollow }: IProps) {
   const country = COUNTRIES.find((c) => c.code === performer.country);
 
   return (
-    <div
-      className={style['model-card']}
-      style={{
-        backgroundImage: `url(${performer?.cover || '/banner-image.jpg'})`
-      }}
-    >
-      <div className={style.hovering}>
-        {performer?.isFreeSubscription && (
-          <span className={style['card-free']}>Free</span>
-        )}
-        {performer?.live > 0 && <span className={style['live-status']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
-        <span className={style['card-age']}>
-          {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
-        </span>
-        <div className={style['card-img']}>
-          <Avatar alt="avatar" src={performer?.avatar || '/no-avatar.png'} />
-        </div>
-        <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
-        <Link
-          href={{
-            pathname: '/[profileId]',
-            query: { profileId: performer?.username || performer?._id }
+    <div className={style['model-card']}>
+      <Link
+        href={{
+          pathname: '/[profileId]',
+          query: { profileId: performer?.username || performer?._id }
+        }}
+        as={`/${performer?.username || performer?._id}`}
+      >
+        <ImageWithFallback
+          options={{
+            width: 500,
+            height: 200,
+            quality: 30,
+            className: style['cover-img'],
+            sizes: '(max-width: 767px) 50vw, (min-width: 768px) 30vw'
           }}
-          as={`/${performer?.username || performer?._id}`}
-        >
-          <div className={style['model-name']}>
+          src={performer?.cover || '/banner-image.jpg'}
+          fallbackSrc="/banner-image.jpg"
+          alt="cover"
+        />
+      </Link>
+      {performer?.isFreeSubscription && (
+      <span className={style['free-tag']}>Free</span>
+      )}
+      {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
+      <FollowButton performer={performer} onFollow={onFollow} />
+      <Link
+        href={{
+          pathname: '/[profileId]',
+          query: { profileId: performer?.username || performer?._id }
+        }}
+        as={`/${performer?.username || performer?._id}`}
+      >
+        <div className={style['card-avatar']}>
+          <div className={style['avatar-img']}>
+            <ImageWithFallback
+              options={{
+                width: 100,
+                height: 100,
+                quality: 30
+              }}
+              src={performer?.avatar || '/no-avatar.png'}
+              fallbackSrc="/no-avatar.png"
+              alt="avatar"
+            />
+            <span className={classNames(style['online-status'], {
+              [style.active]: performer?.isOnline > 0
+            })}
+            />
+          </div>
+        </div>
+        <div className={style['card-bottom']}>
+          <div className={style['name-grp']}>
             <div className={style.name}>
               {performer?.name || 'N/A'}
               {' '}
               {country && (
-                <img alt="performer-country" className={style['model-country']} src={country?.flag} />
+                <Image
+                  width={40}
+                  height={40}
+                  quality={30}
+                  sizes="(max-width: 768px) 30vw, (max-width: 2100px) 20vw"
+                  alt="performer-country"
+                  className={style['model-country']}
+                  src={country?.flag}
+                />
               )}
               {' '}
               {performer?.verifiedAccount && <TickIcon />}
             </div>
-            <p>
+            <div className={style.username}>
               {`@${performer?.username || 'n/a'}`}
-            </p>
+            </div>
           </div>
-        </Link>
-        {!user?.isPerformer && (
-          <FollowButton performer={performer} onFollow={onFollow} />
-        )}
-      </div>
+          <span className={style.age}>
+            {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
+          </span>
+        </div>
+      </Link>
     </div>
   );
 }

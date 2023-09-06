@@ -200,14 +200,17 @@ export class FeedService {
         feed.isSubscribed = true;
         feed.isBought = true;
       }
-      const canView = (feed.isSale && feed.isBought) || (!feed.isSale && feed.isSubscribed) || (feed.isSale && !feed.price);
+      let canView = (feed.isSale && feed.isBought) || (!feed.isSale && feed.isSubscribed) || (feed.isSale && !feed.price);
+      if (feed.isSchedule && moment(feed.scheduleAt).isBefore(new Date())) {
+        canView = false;
+      }
 
       if (feedFiles.length) {
         feed.files = feedFiles.map((file) => {
           // track server s3 or local, assign jwtoken if local
-          let fileUrl = file.getUrl(canView);
+          let fileUrl = canView ? file.getUrl(canView) : null;
           if (file.server !== Storage.S3) {
-            fileUrl = `${fileUrl}?feedId=${feed._id}&token=${jwToken}`;
+            fileUrl = canView ? `${fileUrl}?feedId=${feed._id}&token=${jwToken}` : null;
           }
           return {
             ...file.toResponse(),
@@ -553,6 +556,12 @@ export class FeedService {
     if (user._id.toString() === feed.fromSourceId.toString()) {
       return true;
     }
+
+    // check schedule status
+    if (feed.isSchedule && moment(feed.scheduleAt).isBefore(new Date())) {
+      throw new ForbiddenException();
+    }
+
     let isSubscribed = false;
     if (!feed.isSale) {
       // check subscription

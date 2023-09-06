@@ -3,7 +3,7 @@ import { APIRequest } from './api-request';
 export class FeedService extends APIRequest {
   uploadAudio(file: File, payload: any, onProgress?: Function) {
     return this.upload(
-      '/feeds/performers/audio/upload',
+      '/performer/feeds/audio/upload',
       [
         {
           fieldname: 'file',
@@ -15,8 +15,8 @@ export class FeedService extends APIRequest {
         customData: payload
       }
     );
-  };
-  
+  }
+
   search(query?: { [key: string]: any }) {
     return this.get(
       this.buildUrl('/performer/feeds', query)

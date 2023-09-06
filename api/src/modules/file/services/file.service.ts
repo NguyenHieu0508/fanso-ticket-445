@@ -207,6 +207,42 @@ export class FileService {
     );
   }
 
+  public async removeMany(fileIds: string[] | Types.ObjectId[]) {
+    const files = await this.fileModel.find({ _id: { $in: fileIds } });
+    if (!files.length) {
+      return false;
+    }
+    // eslint-disable-next-line no-restricted-syntax
+    for (const file of files) {
+      // eslint-disable-next-line no-await-in-loop
+      await this.fileModel.deleteOne({ _id: file._id });
+      const filePaths = [
+        {
+          absolutePath: file.absolutePath,
+          path: file.path
+        }
+      ].concat(file.thumbnails || []);
+
+      if (file.server === Storage.S3) {
+        const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
+        // eslint-disable-next-line no-await-in-loop
+        await this.s3StorageService.deleteObjects({ Objects: del });
+        return true;
+      }
+
+      filePaths.forEach((fp) => {
+        if (existsSync(fp.absolutePath)) {
+          unlinkSync(fp.absolutePath);
+        } else {
+          const publicDir = this.config.get('file.publicDir');
+          const filePublic = join(publicDir, fp.path);
+          existsSync(filePublic) && unlinkSync(filePublic);
+        }
+      });
+    }
+    return true;
+  }
+
   public async remove(fileId: string | Types.ObjectId) {
     const file = await this.fileModel.findOne({ _id: fileId });
     if (!file) {
@@ -452,7 +488,8 @@ export class FileService {
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
@@ -566,7 +603,7 @@ export class FileService {
             status: 'finished',
             absolutePath: newAbsolutePath,
             path: newPath,
-            duration: parseInt(meta.format.duration, 10),
+            duration: parseInt(meta?.format?.duration, 10) || null,
             mimeType: 'audio/mp3',
             name: fileData.name.replace(`.${fileData.mimeType.split('audio/')[1]}`, '.mp3'),
             metadata,
@@ -581,7 +618,8 @@ export class FileService {
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
@@ -747,7 +785,8 @@ export class FileService {
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );

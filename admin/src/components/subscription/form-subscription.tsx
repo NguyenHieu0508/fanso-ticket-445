@@ -64,7 +64,7 @@ export class FormSubscription extends PureComponent<IProps> {
         <Form.Item name="userId" label="User" rules={[{ required: true }]}>
           <SelectUserDropdown onSelect={(val) => this.setFormVal('userId', val)} showAll />
         </Form.Item>
-        <Form.Item name="performerId" label="Performer" rules={[{ required: true }]}>
+        <Form.Item name="performerId" label="Creators" rules={[{ required: true }]}>
           <SelectPerformerDropdown onSelect={(val) => this.setFormVal('performerId', val)} />
         </Form.Item>
         <Form.Item
@@ -84,7 +84,7 @@ export class FormSubscription extends PureComponent<IProps> {
             </Select.Option>
           </Select>
         </Form.Item>
-        <Form.Item wrapperCol={{ span: 20, offset: 4 }}>
+        <Form.Item wrapperCol={{ span: 20 }}>
           <Button type="primary" htmlType="submit" loading={submiting}>
             Submit
           </Button>

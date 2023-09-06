@@ -10,7 +10,6 @@ import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import style from './header.module.scss';
 
-const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 const MiddleMenu = dynamic(() => import('./middle-menu'));
 
 const mapStates = (state: any) => ({
@@ -59,9 +58,6 @@ function Header({
       <div className="main-container">
         <Layout.Header className={style.header} id="layoutHeader">
           <MiddleMenu />
-          {user?._id && (
-            <UserMenuDrawer />
-          )}
         </Layout.Header>
       </div>
     </div>

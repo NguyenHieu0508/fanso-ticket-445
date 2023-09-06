@@ -1,16 +1,16 @@
-@use '../../../style/variables.module.scss' as var;
+@use "../../../style/variables.module.scss" as var;
 
 @keyframes quiet {
   25% {
-    transform: scaleY(.6);
+    transform: scaleY(0.6);
   }
 
   50% {
-    transform: scaleY(.4);
+    transform: scaleY(0.4);
   }
 
   75% {
-    transform: scaleY(.8);
+    transform: scaleY(0.8);
   }
 }
 
@@ -20,11 +20,11 @@
   }
 
   50% {
-    transform: scaleY(.6);
+    transform: scaleY(0.6);
   }
 
   75% {
-    transform: scaleY(.8);
+    transform: scaleY(0.8);
   }
 }
 
@@ -34,7 +34,7 @@
   }
 
   50% {
-    transform: scaleY(.4);
+    transform: scaleY(0.4);
   }
 
   75% {
@@ -43,20 +43,14 @@
 }
 
 .audio-recorder {
-  display: none;
-  &.active {
-    display: block;
-  }
   .recorder {
-    margin: 10px 0;
-    padding: 10px 0;
     .timer {
-      font-size: 24px;
+      margin-left: 10px;
+      font-size: 18px;
       text-align: center;
       font-weight: 600;
     }
     .microphone {
-      margin: 15px 0;
       position: relative;
       display: flex;
       align-items: center;
@@ -65,7 +59,7 @@
         z-index: 0;
         position: absolute;
         height: 50px;
-        background-image: url('/static/sound-wave.gif');
+        background-image: url("/sound-wave.gif");
         background-size: contain;
         background-position: center;
         width: 100%;
@@ -97,7 +91,7 @@
       .ant-btn {
         border: none;
         font-size: 14px;
-        color: #3F8CFF;
+        color: #3f8cff;
         display: inline-flex;
         align-items: center;
         svg {

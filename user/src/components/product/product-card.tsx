@@ -19,7 +19,7 @@ export function ProductCard({ product }: IProps) {
           {product.price > 0 && (
           <span className={style['label-wrapper-price']}>
             $
-            {product.price.toFixed(2)}
+            {(product?.price || 0).toFixed(2)}
           </span>
           )}
           {!product.stock && product.type === 'physical' && (

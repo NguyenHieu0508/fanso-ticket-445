@@ -5,12 +5,13 @@ import style from './video-player.module.scss';
 // import { useInView } from 'react-intersection-observer';
 // import { isMobile } from 'react-device-detect';
 
-type P = {
+type IProps = {
   options: any;
   onReady?: Function;
+  slide?: number
 }
 
-export function VideoPlayer({ options, onReady }: P) {
+export function VideoPlayer({ options, onReady, slide }: IProps) {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
 
@@ -50,6 +51,10 @@ export function VideoPlayer({ options, onReady }: P) {
   }, [options, videoRef]);
 
   useEffect(() => {
+    if (playerRef.current) playerRef.current.pause();
+  }, [slide]);
+
+  useEffect(() => {
     const player = playerRef.current;
 
     return () => {
@@ -77,7 +82,8 @@ export function VideoPlayer({ options, onReady }: P) {
 }
 
 VideoPlayer.defaultProps = {
-  onReady: () => {}
+  onReady: () => {},
+  slide: null
 };
 
 export default VideoPlayer;

@@ -82,7 +82,8 @@ class Galleries extends PureComponent<IProps> {
         pagination: {
           ...pagination,
           total: resp.data.total,
-          pageSize: limit
+          pageSize: limit,
+          responsive: Boolean
         }
       });
     } catch (e) {
@@ -96,7 +97,7 @@ class Galleries extends PureComponent<IProps> {
       pagination
     } = this.state;
     if (!window.confirm('Are you sure you want to delete this album?')) {
-      return false;
+      return;
     }
     try {
       await galleryService.delete(id);
@@ -106,7 +107,6 @@ class Galleries extends PureComponent<IProps> {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-    return undefined;
   }
 
   render() {

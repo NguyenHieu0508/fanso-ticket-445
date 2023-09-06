@@ -59,8 +59,8 @@ export class FormUploadVideo extends PureComponent<IProps> {
           previewVideo: video?.video,
           isSaleVideo: video.isSale,
           previewTeaserVideo: video?.teaser,
-          isSchedule: video.isSchedule,
-          scheduledAt: video.scheduledAt || dayjs().add(1, 'day')
+          isSchedule: !!video?.isSchedule,
+          scheduledAt: video?.scheduledAt || dayjs().add(1, 'day')
         }
       );
     }
@@ -195,7 +195,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
           }
           submit(data);
         }}
-        name="form-upload"
+        name="video-form-upload"
         ref={this.formRef}
         initialValues={
           video || ({
@@ -211,6 +211,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
             isSchedule: false
           })
         }
+        scrollToFirstError
       >
         <Form.Item name="performerId" label="Creator">
           <SelectPerformerDropdown
@@ -306,7 +307,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   {previewVideo?.name || 'Click here to preview'}
                 </a>
                 ))
-                || (selectedVideo && <a>{selectedVideo.name}</a>)
+                || (selectedVideo && <a>{selectedVideo?.name}</a>)
                 || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
               }
             >
@@ -338,7 +339,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewTeaserVideo?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedTeaser && <a>{selectedTeaser.name}</a>)
+                  || (selectedTeaser && <a>{selectedTeaser?.name}</a>)
                   || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
                 }
             >
@@ -371,7 +372,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewThumbnail?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
+                  || (selectedThumbnail && <a>{selectedThumbnail?.name}</a>)
                   || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
                 }
             >

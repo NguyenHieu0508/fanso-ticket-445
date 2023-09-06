@@ -17,10 +17,6 @@ import {
 } from 'antd';
 import {
   IPerformer,
-  ICountry,
-  ILangguges,
-  IPhoneCodes,
-  IBody,
   IPerformerCategory
 } from 'src/interfaces';
 import { UploadOutlined } from '@ant-design/icons';
@@ -34,8 +30,13 @@ import Router from 'next/router';
 import moment from 'moment';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
-import style from './AccountForm.module.scss';
 import dynamic from 'next/dynamic';
+import { validateMessages } from '@lib/message';
+import {
+  BODY_TYPES, BUTTS, COUNTRIES, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
+} from 'src/constants';
+import Image from 'next/image';
+import style from './AccountForm.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
@@ -46,31 +47,13 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  },
-  number: {
-    // eslint-disable-next-line no-template-curly-in-string
-    range: 'Must be between ${min} and ${max}'
-  }
-};
-
-const { TextArea } = Input;
-
 interface IProps {
   onFinish: Function;
   onUploaded?: Function;
   onBeforeUpload?: Function;
   performer?: IPerformer;
   submiting: boolean;
-  countries: ICountry[];
   categories: IPerformerCategory[];
-  languages: ILangguges[];
-  phoneCodes: IPhoneCodes[];
-  bodyInfo: IBody
 }
 
 export class AccountForm extends PureComponent<IProps> {
@@ -95,7 +78,6 @@ export class AccountForm extends PureComponent<IProps> {
         coverUrl: performer?.cover || ''
       });
     }
-   
   }
 
   handleVideoChange = (info: any) => {
@@ -137,23 +119,10 @@ export class AccountForm extends PureComponent<IProps> {
       performer,
       onFinish,
       submiting,
-      countries,
       categories,
       onUploaded,
-      bodyInfo,
       onBeforeUpload
     } = this.props;
-    const {
-      heights = [],
-      weights = [],
-      bodyTypes = [],
-      genders = [],
-      sexualOrientations = [],
-      ethnicities = [],
-      hairs = [],
-      eyes = [],
-      butts = []
-    } = bodyInfo;
     const {
       uploadVideoPercentage,
       isUploadingVideo,
@@ -172,8 +141,9 @@ export class AccountForm extends PureComponent<IProps> {
         {...layout}
         name="form-performer"
         onFinish={(val) => {
+          // eslint-disable-next-line no-param-reassign
           val.bio = this._bio;
-          onFinish(val)
+          onFinish(val);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
         validateMessages={validateMessages}
@@ -345,7 +315,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="gender" label="Gender" required>
               <Select>
-                {genders.map((s) => (
+                {GENDERS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -367,7 +337,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="sexualOrientation" label="Sexual orientation">
               <Select>
-                {sexualOrientations.map((s) => (
+                {SEXUAL_ORIENTATIONS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -434,13 +404,12 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="country" label="Country">
               <Select showSearch>
-                {countries.map((country) => (
-                  <Select.Option key={country.code} value={country.code}>
-                    <span style={{ display: 'flex', alignItems: 'center' }}>
-                      <img src={country.flag} alt="flag" width="20px" />
+                {COUNTRIES.map((country) => (
+                  <Select.Option key={country.code} value={country.code} style={{ display: 'flex', alignItems: 'center' }}>
+
+                    <Image height={20} width={20} src={country.flag} alt="flag" />
                       &nbsp;&nbsp;
-                      {country.name}
-                    </span>
+                    {country.name}
                   </Select.Option>
                 ))}
               </Select>
@@ -469,7 +438,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="ethnicity" label="Ethnicity">
               <Select>
-                {ethnicities.map((s) => (
+                {ETHNICITIES.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -480,7 +449,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="bodyType" label="Body Type">
               <Select>
-                {bodyTypes.map((s) => (
+                {BODY_TYPES.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -491,7 +460,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="height" label="Height">
               <Select showSearch>
-                {heights.map((s) => (
+                {HEIGHTS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -502,7 +471,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="weight" label="Weight">
               <Select showSearch>
-                {weights.map((s) => (
+                {WEIGHTS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -513,7 +482,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="eyes" label="Eyes">
               <Select>
-                {eyes.map((s) => (
+                {EYES.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -524,7 +493,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="hair" label="Hair color">
               <Select>
-                {hairs.map((s) => (
+                {HAIRS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -535,7 +504,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="butt" label="Butt size">
               <Select>
-                {butts.map((s) => (
+                {BUTTS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -545,7 +514,7 @@ export class AccountForm extends PureComponent<IProps> {
           </Col>
           <Col xs={24} md={24}>
             <Form.Item name="bio" label="Bio">
-              <WYSIWYG  onChange={(html) => { this._bio = html }} content={this._bio} />
+              <WYSIWYG onChange={(html) => { this._bio = html; }} content={this._bio} />
             </Form.Item>
           </Col>
           {/* <Form.Item
@@ -660,7 +629,7 @@ export class AccountForm extends PureComponent<IProps> {
             </Col>
           )}
           <Col xs={24} md={24}>
-            <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+            <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
               <Button
                 type="primary"
                 htmlType="submit"

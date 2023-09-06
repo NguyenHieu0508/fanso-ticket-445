@@ -1,5 +1,4 @@
 @use './variables.module.scss' as var;
-@import './antd.min.css';
 @import './global.scss';
 @import './dark-mode.scss';
 
@@ -12,8 +11,7 @@ html {
 }
 
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 2px;
+  width: 5px;
 }
 
 body {

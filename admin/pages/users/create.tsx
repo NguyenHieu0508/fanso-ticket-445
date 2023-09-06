@@ -1,24 +1,19 @@
 import Head from 'next/head';
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
-import { ICountry } from 'src/interfaces';
 import Router from 'next/router';
 import { userService } from '@services/index';
-import { utilsService } from '@services/utils.service';
-import { validateUsername, getResponseError } from '@lib/utils';
+import { validateUsername } from '@lib/utils';
 import { AccountForm } from '@components/user/account-form';
+import { showError } from '@lib/message';
 
-interface IProps {
-  countries: ICountry[];
-}
-
-function UserCreate({ countries }: IProps) {
+function UserCreate() {
   const [creating, setCreating] = useState(false);
-  let _avatar: File;
+  const _avatar = useRef(null);
 
   const onBeforeUpload = (file) => {
-    _avatar = file;
+    _avatar.current = file;
   };
 
   const submit = async (data: any) => {
@@ -35,10 +30,10 @@ function UserCreate({ countries }: IProps) {
 
       setCreating(true);
       const resp = await userService.create(data);
-      message.success('Created successfully');
-      if (_avatar) {
-        await userService.uploadAvatarUser(_avatar, resp.data._id);
+      if (_avatar.current) {
+        await userService.uploadAvatarUser(_avatar.current, resp.data._id);
       }
+      message.success('Created successfully');
       Router.push(
         {
           pathname: '/users'
@@ -46,8 +41,7 @@ function UserCreate({ countries }: IProps) {
         '/users'
       );
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(getResponseError(err) || 'An error occurred, please try again!');
+      showError(e);
     } finally {
       setCreating(false);
     }
@@ -56,7 +50,7 @@ function UserCreate({ countries }: IProps) {
   return (
     <>
       <Head>
-        <title>Create user</title>
+        <title>New User</title>
       </Head>
       <Page>
         <AccountForm
@@ -65,18 +59,10 @@ function UserCreate({ countries }: IProps) {
           options={{
             beforeUpload: onBeforeUpload.bind(this)
           }}
-          countries={countries}
         />
       </Page>
     </>
   );
 }
-
-UserCreate.getInitialProps = async () => {
-  const resp = await utilsService.countriesList();
-  return {
-    countries: resp.data
-  };
-};
 
 export default UserCreate;

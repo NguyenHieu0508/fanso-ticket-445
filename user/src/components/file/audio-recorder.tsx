@@ -4,8 +4,9 @@ import {
   PauseOutlined, AudioOutlined, PlayCircleOutlined, PauseCircleOutlined
 } from '@ant-design/icons';
 import { useEffect } from 'react';
-import './audio-recorder.module.scss';
 import moment from 'moment';
+import classNames from 'classnames';
+import style from './audio-recorder.module.scss';
 
 interface IProps {
   onFinish: Function;
@@ -15,9 +16,9 @@ interface IProps {
   getTimeRecord: Function;
 }
 
-export const AudioRecorder = ({
+export function AudioRecorder({
   onFinish, isActive, onClose, onStartStopRecord, getTimeRecord
-}: IProps) => {
+}: IProps) {
   const {
     audioResult,
     timer,
@@ -41,7 +42,9 @@ export const AudioRecorder = ({
   };
 
   useEffect(() => {
-    onFinish(audioResult);
+    if (audioResult) {
+      onFinish(audioResult);
+    }
   }, [audioResult]);
 
   useEffect(() => {
@@ -55,22 +58,38 @@ export const AudioRecorder = ({
   }, [timer]);
 
   return (
-    <div className={isActive ? 'audio-recorder active' : 'audio-recorder'}>
-      <div className="recorder">
-        {status !== 'idle' && (
-        <div className="timer">
-          {moment.utc(timer * 1000).format('m:ss')}
-        </div>
-        )}
-        <div className="microphone">
-          <div className={status === 'recording' ? 'waves active' : 'waves'} />
+    <div className={style['audio-recorder']}>
+      <div className={style.recorder}>
+        <div className={style.microphone}>
+          <div className={classNames(
+            style.waves,
+            { [style.active]: status === 'recording' }
+          )}
+          />
           <Button className="start-btn" onClick={() => handleStartStop()}>
-            {['recording', 'paused'].includes(status) ? <PauseOutlined /> : <AudioOutlined />}
+            {['recording', 'paused'].includes(status)
+              ? (
+                <>
+                  <PauseOutlined />
+                  {' '}
+                  Stop recording
+                </>
+              ) : (
+                <>
+                  <AudioOutlined />
+                  {' '}
+                  Start recording
+                </>
+              )}
           </Button>
         </div>
-        <p className="mic-txt">Tap to start recording</p>
         {status !== 'idle' && (
-        <div className="btn-grps">
+          <div className={style.timer}>
+            {moment.utc(timer * 1000).format('m:ss')}
+          </div>
+        )}
+        {status !== 'idle' && (
+        <div className={style['btn-grps']}>
           {status === 'recording' && (
           <Button onClick={pauseRecording}>
             <PauseCircleOutlined />
@@ -90,4 +109,4 @@ export const AudioRecorder = ({
       </div>
     </div>
   );
-};
+}

@@ -20,6 +20,7 @@ import {
 } from 'src/modules/user/constants';
 import { PerformerService } from 'src/modules/performer/services';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { randomString } from 'src/kernel/helpers/string.helper';
 import { AuthGooglePayload, LoginByUsernamePayload } from '../payloads';
 import { AuthService } from '../services';
 import {
@@ -53,16 +54,16 @@ export class LoginController {
     };
 
     let user = await this.userService.findOne(query);
+    let source = 'user';
     if (!user) {
       user = await this.performerService.findOne(query) as any;
+      source = 'performer';
     }
-
     if (!user) {
       throw new HttpException('This account is not found. Please sign up', 404);
     }
     const authPassword = await this.authService.findBySource({
-      sourceId: user._id,
-      type: 'password'
+      sourceId: user._id
     });
     if (!authPassword) {
       throw new HttpException('This account is not found. Please sign up', 404);
@@ -84,7 +85,8 @@ export class LoginController {
       throw new PasswordIncorrectException();
     }
 
-    const token = req.remember ? this.authService.generateJWT(authPassword, { expiresIn: 60 * 60 * 24 * 365 }) : this.authService.generateJWT(authPassword, { expiresIn: 60 * 60 * 24 * 1 });
+    const expiresIn = req.remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 1;
+    const token = await this.authService.updateAuthSession(source, user._id, expiresIn);
 
     return DataResponse.ok({ token });
   }

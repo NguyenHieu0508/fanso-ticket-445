@@ -115,7 +115,7 @@ export class PerformerController {
       await this.authService.createAuthPassword({
         source: 'performer',
         sourceId: performer._id,
-        type: 'email',
+        type: 'password',
         key: performer.email,
         value: payload.password
       });
@@ -299,7 +299,9 @@ export class PerformerController {
     @Request() req: any
   ) {
     if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    const auth = await this.authService.verifySession(req.query.token);
+    if (!auth) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({ source: auth.source, sourceId: auth.sourceId });
     if (!user) {
       throw new ForbiddenException();
     }

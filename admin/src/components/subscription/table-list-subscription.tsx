@@ -145,11 +145,12 @@ export function TableListSubscription({
                 Cancel
               </Button>
             )}
-            {!nowIsBefore(records.expiredAt) && ( <Button type="primary" onClick={() => onRenewSubscription(records)}>
-                <RightCircleOutlined />
-                {' '}
-                Activate
-              </Button>
+            {!nowIsBefore(records.expiredAt) && (
+            <Button type="primary" onClick={() => onRenewSubscription(records)}>
+              <RightCircleOutlined />
+              {' '}
+              Activate
+            </Button>
             )}
           </>
         );

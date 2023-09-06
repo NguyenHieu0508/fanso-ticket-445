@@ -84,9 +84,9 @@ export function TableListPost(props: IProps) {
                   }}
                   as={`/posts/update?id=${id}`}
                 >
-                    <EditOutlined />
-                    {' '}
-                    Update
+                  <EditOutlined />
+                  {' '}
+                  Update
                 </Link>
               </Menu.Item>
               <Menu.Item key="delete" onClick={() => deletePost && deletePost(id)}>

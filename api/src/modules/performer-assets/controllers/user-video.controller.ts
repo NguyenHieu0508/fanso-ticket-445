@@ -48,7 +48,12 @@ export class UserVideosController {
     @Request() req: any
   ) {
     if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    const decodded = await this.authService.verifySession(req.query.token);
+    if (!decodded) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user) {
       throw new ForbiddenException();
     }
@@ -65,9 +70,7 @@ export class UserVideosController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const details = await this.videoService.userGetDetails(id, user, jwToken);
+    const details = await this.videoService.userGetDetails(id, user, req.jwToken);
     return DataResponse.ok(details);
   }
 }

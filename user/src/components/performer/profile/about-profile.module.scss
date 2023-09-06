@@ -2,15 +2,23 @@
 
 .about-block {
   :global .ant-collapse {
+    &.ant-collapse-borderless {
+      background-color: transparent;
+    }
     .ant-collapse-header {
       padding: 12px 0;
+      margin-top: 10px;
       color: var.$colorSecondary;
       font-weight: 600;
+      @media (max-width: var.$screenMobile) { 
+        margin-top: 65px;
+      }
     }
 
     .ant-collapse-content {
       .ant-collapse-content-box {
         padding: 0 0 12px;
+        margin: 0 0 0 30px;
       }
     }
 
@@ -39,4 +47,13 @@
       color: var.$darkModeColorTextSecondary;
     }
   }
+
+  :global {
+    .ant-collapse-header-text 
+    {
+      @media (max-width: var.$screenMobile) { 
+        
+    }
+  }
+}
 }

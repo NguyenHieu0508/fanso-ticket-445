@@ -40,9 +40,7 @@ export class UserFeedController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.userSearchFeeds(query, user, jwToken);
+    const data = await this.feedService.userSearchFeeds(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -55,9 +53,7 @@ export class UserFeedController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.searchSubscribedPerformerFeeds(query, user, jwToken);
+    const data = await this.feedService.searchSubscribedPerformerFeeds(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -70,9 +66,7 @@ export class UserFeedController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.findOne(id, user, jwToken);
+    const data = await this.feedService.findOne(id, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
@@ -83,7 +77,9 @@ export class UserFeedController {
     @Request() req: any
   ) {
     if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    const auth = await this.authService.verifySession(req.query.token);
+    if (!auth) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({ source: auth.source, sourceId: auth.sourceId });
     if (!user) {
       throw new ForbiddenException();
     }

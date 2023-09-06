@@ -1,5 +1,5 @@
 import {
-  Form, Input, Button, Layout, message
+  Form, Input, Button, Layout
 } from 'antd';
 import { useEffect } from 'react';
 import { connect } from 'react-redux';
@@ -8,6 +8,7 @@ import { login } from '@redux/auth/actions';
 import Link from 'next/link';
 import getConfig from 'next/config';
 import { IUIConfig } from 'src/interfaces';
+import { showError } from '@lib/message';
 import style from './auth.module.scss';
 
 const FormItem = Form.Item;
@@ -19,16 +20,10 @@ interface IProps {
 }
 
 function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
-  const showErr = async () => {
-    const { error } = loginAuth;
-    const e = await error;
-    message.error(e?.message || 'Error occurred, please try again', 5);
-  };
-
   useEffect(() => {
     const { error } = loginAuth;
-    if (loginAuth?.error !== error) {
-      showErr();
+    if (error) {
+      showError(error);
     }
   }, [loginAuth]);
 
@@ -101,7 +96,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
 }
 
 Login.layout = 'public';
-Login.authenticate = false;
+Login.noAuthenticate = true;
 
 const mapStates = (state: any) => ({
   loginAuth: state.auth.loginAuth,

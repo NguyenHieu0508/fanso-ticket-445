@@ -87,6 +87,22 @@ export class FeedService extends APIRequest {
     );
   }
 
+  uploadAudio(file: File, payload: any, onProgress?: Function) {
+    return this.upload(
+      '/admin/feeds/audio/upload',
+      [
+        {
+          fieldname: 'file',
+          file
+        }
+      ],
+      {
+        onProgress,
+        customData: payload
+      }
+    );
+  }
+
   addPoll(payload) {
     return this.post('/admin/feeds/polls', payload);
   }

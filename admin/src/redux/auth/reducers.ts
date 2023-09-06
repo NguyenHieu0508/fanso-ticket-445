@@ -1,11 +1,11 @@
 import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
-import login from 'pages/auth/login';
-import { loginSuccess, loginFail, logoutSuccess } from './actions';
+import {
+  login, loginSuccess, loginFail, logoutSuccess
+} from './actions';
 
 const initialState = {
   loggedIn: false,
-  authUser: null,
   loginAuth: {
     requesting: false,
     error: null,
@@ -20,7 +20,7 @@ const authReducers = [
     reducer(state: any) {
       return {
         ...state,
-        login: {
+        loginAuth: {
           requesting: false,
           error: null
         }
@@ -33,7 +33,7 @@ const authReducers = [
       return {
         ...state,
         loggedIn: true,
-        login: {
+        loginAuth: {
           requesting: false,
           error: null,
           data: data.payload,
@@ -48,7 +48,7 @@ const authReducers = [
       return {
         ...state,
         loggedIn: false,
-        login: {
+        loginAuth: {
           requesting: false,
           error: data.payload,
           success: false
@@ -61,17 +61,11 @@ const authReducers = [
     reducer(state: any) {
       return {
         ...state,
-        logout: {
-          success: true
+        loginAuth: {
+          success: false,
+          error: null
         },
-        login: {
-          loginAuth: {
-            success: false,
-            error: null
-          }
-        },
-        loggedIn: false,
-        authUser: null
+        loggedIn: false
       };
     }
   }

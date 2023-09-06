@@ -22,18 +22,18 @@ function BannerUpdate({ banner }: IProps) {
         ]}
       />
       <Page>
-        <FormUploadBanner banner={banner}  />
+        <FormUploadBanner banner={banner} />
       </Page>
     </>
   );
 }
 
 BannerUpdate.getInitialProps = async (ctx) => {
-  const {id} = ctx.query;
+  const { id } = ctx.query;
   const resp = await bannerService.findById(id);
   return {
     banner: resp.data
-  }
+  };
 };
 
 export default BannerUpdate;

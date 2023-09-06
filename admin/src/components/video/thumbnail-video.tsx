@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { PureComponent } from 'react';
 import { IVideo } from 'src/interfaces';
 
@@ -10,7 +11,7 @@ export class ThumbnailVideo extends PureComponent<IProps> {
   render() {
     const { video, style } = this.props;
     const { thumbnail, video: media } = video;
-    const url = (media?.thumbnails && media?.thumbnails[0]) || (thumbnail?.thumbnails && thumbnail?.thumbnails[0]) || '/video.png';
-    return <img alt="" src={url} style={style || { width: 50 }} />;
+    const url = (media?.thumbnails && media?.thumbnails[0]) || (thumbnail?.thumbnails && thumbnail?.thumbnails[0]) || '/no-image.jpg';
+    return <Image width={50} height={50} alt="thumb" src={url} style={style || { width: 'auto' }} />;
   }
 }

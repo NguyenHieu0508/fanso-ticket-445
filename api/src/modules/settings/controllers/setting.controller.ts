@@ -43,6 +43,7 @@ export class SettingController {
   async getPublicValueByKeys(
     @Body('keys') keys: string[]
   ): Promise<DataResponse<Record<string, any>>> {
+    console.log(keys, typeof keys)
     if (!Array.isArray(keys)) return null;
     const data = await this.settingService.getPublicValueByKeys(keys);
     return DataResponse.ok(data);
@@ -56,7 +57,7 @@ export class SettingController {
   ): Promise<DataResponse<any>> {
     const data = SettingService.getByKey(key);
     if (!data.public || !data.visible) {
-      throw new HttpException('Error', 400);
+      throw new HttpException('Error', 404);
     }
     return DataResponse.ok({
       value: data.value

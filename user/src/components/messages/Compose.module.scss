@@ -1,7 +1,6 @@
 @use "../../../style/variables.module.scss" as var;
 
-.compose {
-  display: flex;
+.compose-container {
   align-items: center;
   position: absolute;
   width: calc(100% + 2px);
@@ -9,6 +8,11 @@
   left: -1px;
   border: 1px solid var.$colorLightBlue;
   background-color: var.$colorWhite;
+
+  .compose-chat {
+    display: flex;
+    flex-direction: row;
+  }
 
   .toolbar-button {
     color: var.$colorGrey;
@@ -34,6 +38,43 @@
     opacity: 0.3;
   }
 
+  :global .ant-btn-default {
+    border-color: unset;
+    border: 0px;
+
+    &:disabled {
+      border-color: unset;
+      background-color: unset;
+    }
+  }
+
+  .btn-upload-photo {
+    border: unset;
+    display: flex;
+    margin: auto;
+
+    &:hover {
+      color: unset;
+      border-color: unset;
+    }
+
+    :global {
+      .anticon-picture,
+      .anticon-plus-circle {
+        font-size: 22px;
+      }
+    }
+
+  }
+
+  .active {
+    color: var.$colorPrimary;
+  }
+
+  .deactive {
+    color: #666;
+  }
+
   .grp-icons {
     width: 48px;
     height: 48px;
@@ -51,13 +92,15 @@
       .anticon-send {
         margin-left: 15px;
       }
+
     }
   }
 
   .grp-send {
     height: 48px;
     background: var.$themeColor;
-    padding: 12px 15px;
+    padding: 7px 15px;
+    border-radius: 5px;
 
     [class~="anticon"] {
       font-size: 18px;
@@ -68,12 +111,16 @@
     &:hover {
       background: var.$colorPrimary;
     }
+    @media screen and (max-width: var.$screenMobile) {
+      padding: 8px 4px;
+    }
   }
 
   &.stream {
     border-color: var.$colorPrimary;
     border-bottom-left-radius: 3px;
     border-bottom-right-radius: 3px;
+
     .grp-icons {
       .grp-emotions {
         position: relative;
@@ -81,6 +128,7 @@
         top: 0;
       }
     }
+
     .grp-send {
       padding: 5px 15px;
     }
@@ -89,8 +137,10 @@
   &.darkmode {
     border-color: var.$darkModeColorBorder;
     background-color: var.$darkModeColorInput;
+
     .compose-input {
       color: var.$darkModeColorTextSecondary;
+
       &::placeholder {
         color: var.$darkModeColorText;
       }

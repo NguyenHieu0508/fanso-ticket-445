@@ -54,7 +54,11 @@ export class PublicStreamWsGateway {
     if (!conversation) return;
     const { token } = client.handshake.query as any;
     if (!token) return;
-    const user = await this.authService.getSourceFromJWT(token as string);
+    const authUser = token && await this.authService.verifySession(token);
+    const user = authUser && await this.authService.getSourceFromAuthSession({
+      source: authUser.source,
+      sourceId: authUser.sourceId
+    });
     if (!user) return;
     const stream = await this.streamService.findOne({ _id: conversation.streamId });
     if (!stream) return;
@@ -105,10 +109,10 @@ export class PublicStreamWsGateway {
     const conversation = conversationId && await this.conversationService.findById(conversationId);
     if (!conversation) return;
     const { performerId, type } = conversation;
-    const authUser = token && await this.authService.verifyJWT(token as string);
-    let user = await this.performerService.findById(authUser?.sourceId) as any;
+    const authUser = token && await this.authService.verifySession(token as string);
+    let user = authUser && await this.performerService.findById(authUser?.sourceId) as any;
     if (!user) {
-      user = await this.userService.findById(authUser?.sourceId);
+      user = authUser && await this.userService.findById(authUser?.sourceId);
     }
     const roomName = this.streamService.getRoomName(conversationId, type);
     await client.join(roomName);
@@ -191,10 +195,10 @@ export class PublicStreamWsGateway {
     }
 
     const { performerId, type } = conversation;
-    const authUser = token && await this.authService.verifyJWT(token as string);
-    let user = await this.performerService.findById(authUser?.sourceId) as any;
+    const authUser = token && await this.authService.verifySession(token);
+    let user = authUser && await this.performerService.findById(authUser?.sourceId) as any;
     if (!user) {
-      user = await this.userService.findById(authUser?.sourceId);
+      user = authUser && await this.userService.findById(authUser?.sourceId);
     }
     const roomName = this.streamService.getRoomName(conversationId, type);
     await client.leave(roomName);

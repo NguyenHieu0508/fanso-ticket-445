@@ -31,7 +31,7 @@ export function FollowButton({ performer, onFollow, classes }: P) {
         await followService.delete(performer?._id);
         setIsFollowed(false);
       }
-      onFollow && onFollow();
+      onFollow && onFollow(!isFollowed);
     } catch (e) {
       const error = await e;
       message.error(error.message || 'Error occurred, please try again later');
@@ -40,6 +40,7 @@ export function FollowButton({ performer, onFollow, classes }: P) {
 
   return (
     <Button
+      disabled={!!user?.isPerformer}
       onClick={() => handleFollow()}
       className={classNames(classes, 'follow-btn', {
         active: isFollowed

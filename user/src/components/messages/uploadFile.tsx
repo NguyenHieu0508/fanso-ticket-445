@@ -1,25 +1,20 @@
 import { LoadingOutlined, PaperClipOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
 import getConfig from 'next/config';
-import { PureComponent, useState } from 'react';
+import { useState } from 'react';
 
-import style from './uploadPhoto.module.scss';
+import style from './uploadFile.module.scss';
 
 function beforeUpload(file) {
   const { publicRuntimeConfig: config } = getConfig();
   const isLt5M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
   if (!isLt5M) {
-    message.error(`Image is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
+    message.error(`File is too large please provide an file ${config.MAX_SIZE_IMAGE || 5}MB or below`);
   }
   return isLt5M;
 }
 
-interface IState {
-  loading: boolean;
-}
-
 interface IProps {
-  imageUrl?: string;
   uploadUrl?: string;
   headers?: any;
   onUploaded: Function;
@@ -28,8 +23,7 @@ interface IProps {
   disabled?: boolean;
 }
 
-function ImageMessageUpload({
-  imageUrl,
+function FileMessageUpload({
   uploadUrl,
   headers,
   onUploaded,
@@ -55,7 +49,7 @@ function ImageMessageUpload({
   return (
     <Upload
       disabled={loading || disabled}
-      accept={'image/*'}
+      accept={'image/*, video/*'}
       name={options.fieldName || 'file'}
       className={style['avatar-uploader']}
       showUploadList={false}
@@ -72,8 +66,7 @@ function ImageMessageUpload({
   );
 }
 
-ImageMessageUpload.defaultProps = {
-  imageUrl: null,
+FileMessageUpload.defaultProps = {
   uploadUrl: null,
   headers: null,
   options: null,
@@ -81,4 +74,4 @@ ImageMessageUpload.defaultProps = {
   disabled: null
 };
 
-export default ImageMessageUpload;
+export default FileMessageUpload;

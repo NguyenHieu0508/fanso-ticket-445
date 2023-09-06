@@ -87,7 +87,7 @@ function ForgotPassword({ ui }: IProps) {
 }
 
 ForgotPassword.layout = 'public';
-ForgotPassword.authenticate = false;
+ForgotPassword.noAuthenticate = true;
 
 const mapStates = (state: any) => ({
   ui: state.ui

@@ -1,8 +1,11 @@
 export const MESSAGE_TYPE = {
   TEXT: 'text',
   PHOTO: 'photo',
+  VIDEO: 'video',
+  AUDIO: 'audio',
   NOTIFY: 'notify',
-  TIP: 'tip'
+  TIP: 'tip',
+  MEDIA: 'media'
 };
 
 export const CONVERSATION_TYPE = {
@@ -19,3 +22,5 @@ export const MESSAGE_EVENT = {
 };
 
 export const MESSAGE_PRIVATE_STREAM_CHANNEL = 'MESSAGE_PRIVATE_STREAM_CHANNEL';
+
+export const DELETE_MESSAGE_CHANNEL = 'DELETE_MESSAGE_CHANNEL';

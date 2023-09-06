@@ -1,5 +1,4 @@
-import { Schema } from 'mongoose';
-import { Types } from 'mongoose';
+import { Schema, Types } from 'mongoose';
 import { Storage } from 'src/modules/storage/contants';
 
 export const FileSchema = new Schema({
@@ -32,6 +31,7 @@ export const FileSchema = new Schema({
     index: true
   },
   metadata: Schema.Types.Mixed,
+  error: Schema.Types.Mixed,
   createdBy: Types.ObjectId,
   updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },

@@ -8,6 +8,7 @@ import getConfig from 'next/config';
 import { bannerService } from '@services/banner.service';
 import { useRef, useState } from 'react';
 import Router from 'next/router';
+import { showError } from '@lib/message';
 
 interface IProps {
   banner?: IBanner;
@@ -44,8 +45,7 @@ export function FormUploadBanner({ banner = null }: IProps) {
       message.success('Banner has been uploaded');
       Router.push('/banners');
     } catch (e) {
-      const err = await e;
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
       setUploading(false);
     }
   };

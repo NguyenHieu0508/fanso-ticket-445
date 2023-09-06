@@ -95,7 +95,7 @@ function CategoryCreate() {
             <Input.TextArea rows={3} />
           </Form.Item>
 
-          <Button type="primary" htmlType="submit" style={{ float: 'right' }} loading={submiting}>
+          <Button type="primary" htmlType="submit" style={{ marginBottom: '30px' }} loading={submiting}>
             Submit
           </Button>
         </Form>

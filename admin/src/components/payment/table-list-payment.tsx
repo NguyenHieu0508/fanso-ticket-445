@@ -129,7 +129,7 @@ export function TableListPaymentTransaction(props: IProps) {
       title: 'Updated On',
       dataIndex: 'updatedAt',
       sorter: true,
-      fixed: 'right' as 'right',
+      // fixed: 'right' as 'right',
       render(date: Date) {
         return <span>{formatDate(date)}</span>;
       }

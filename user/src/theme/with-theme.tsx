@@ -9,7 +9,7 @@ import {
 
 // read token theme is here https://ant.design/docs/react/customize-theme
 
-export const withTheme = (node: ReactNode) => (
+const withTheme = (node: ReactNode) => (
   <ConfigProvider
     theme={{
       token: {
@@ -23,7 +23,7 @@ export const withTheme = (node: ReactNode) => (
         fontSize: 13,
         fontSizeSM: 12,
         // border size
-        borderRadius: 3
+        borderRadius: 4
       }
     }}
   >

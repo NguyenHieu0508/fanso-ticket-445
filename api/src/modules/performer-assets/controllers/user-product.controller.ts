@@ -7,12 +7,12 @@ import {
   Param,
   Query,
   UseGuards,
-  HttpException,
   Request,
   Inject,
   forwardRef,
   ValidationPipe,
-  UsePipes
+  UsePipes,
+  ForbiddenException
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { AuthGuard, LoadUser } from 'src/modules/auth/guards';
@@ -69,9 +69,7 @@ export class UserProductsController {
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const downloadLink = await this.productService.generateDownloadLink(id, user, jwToken);
+    const downloadLink = await this.productService.generateDownloadLink(id, user, req.jwToken);
     return DataResponse.ok({
       downloadLink
     });
@@ -83,10 +81,15 @@ export class UserProductsController {
   async checkAuth(
     @Request() request: any
   ) {
-    if (!request.query.token) throw new HttpException('Forbiden', 403);
-    const user = await this.authService.getSourceFromJWT(request.query.token as string);
+    if (!request.query.token) throw new ForbiddenException();
+    const decodded = await this.authService.verifySession(request.query.token);
+    if (!decodded) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user) {
-      throw new HttpException('Forbiden', 403);
+      throw new ForbiddenException();
     }
     const valid = await this.productService.checkAuth(request, user);
     return DataResponse.ok(valid);

@@ -15,11 +15,11 @@
     height: 40px;
   }
   [class~='anticon-search'] {
-    font-size: 18px;
-    color: var.$colorGrey;
-    position: absolute;
-    top: calc(50% - 9px);
-    left: 18px;
+      font-size: 18px;
+      color: var.$colorGrey;
+      position: absolute;
+      top: calc(50% - 9px);
+      left: 28px;
   }
   .conversation-search-input {
     background: var.$colorLightGrey;
@@ -27,6 +27,7 @@
     border-radius: 10px;
     border: none;
     font-size: 14px;
+    padding-left: 39px
   }
 
   .conversation-search-input::placeholder {

@@ -64,7 +64,7 @@ export class AdminUserController {
     if (payload.password) {
       // generate auth if have pw, otherwise will create random and send to user email?
       await this.authService.createAuthPassword({
-        type: 'email',
+        type: 'password',
         value: payload.password,
         source: 'user',
         key: payload.email,

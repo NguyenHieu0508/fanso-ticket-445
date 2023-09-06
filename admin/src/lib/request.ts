@@ -88,4 +88,3 @@ export const usePagination = ({ pageSize, current }: Partial<TablePaginationConf
 
   return [pagination, setPagination];
 };
-

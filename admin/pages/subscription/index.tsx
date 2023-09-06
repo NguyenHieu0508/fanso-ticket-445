@@ -18,6 +18,7 @@ interface IStates {
     pageSize: number;
     current: number;
     total: number;
+    responsive: BooleanConstructor
   };
   sort: string;
   sortBy: string;
@@ -33,7 +34,8 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
       pagination: {
         pageSize: 10,
         current: 1,
-        total: 0
+        total: 0,
+        responsive: Boolean
       },
       sort: 'desc',
       sortBy: 'updatedAt',

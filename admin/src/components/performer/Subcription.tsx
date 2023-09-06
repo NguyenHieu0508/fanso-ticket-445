@@ -84,7 +84,7 @@ export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
           </Form.Item>
         </Col>
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
         <Button type="primary" htmlType="submit" disabled={submitting} loading={submitting}>
           Submit
         </Button>

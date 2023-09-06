@@ -48,7 +48,7 @@ export abstract class APIRequest {
 
     if (response.status === 401) {
       if (typeof window !== 'undefined') {
-        Router.push('/login');
+        Router.push('/auth/login');
       }
 
       throw new Error('Please login!');

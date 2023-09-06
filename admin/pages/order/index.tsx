@@ -35,7 +35,8 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
       await setPagination({
         ...pagination,
         total: resp.data.total,
-        pageSize: limit
+        pageSize: limit,
+        responsive: Boolean
       });
       await setSearching(false);
     } catch (e) {
@@ -110,7 +111,6 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
   );
 }
 
-ModelOrderPage.authenticate = true;
 ModelOrderPage.getInitialProps = async (ctx) => ctx.query;
 
 export default ModelOrderPage;

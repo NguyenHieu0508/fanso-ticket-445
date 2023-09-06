@@ -204,19 +204,11 @@ export class UserService {
     }
     await this.userModel.updateOne({ _id: id }, data);
     if (data.email && data.email.toLowerCase() !== eUser.email) {
-      await this.authService.sendVerificationEmail({ _id: eUser._id, email: data?.email.toLowerCase() });
+      await this.authService.sendVerificationEmail({ _id: eUser._id, email: data.email.toLowerCase() });
       await this.authService.updateKey({
         source: 'user',
         sourceId: user._id,
-        type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (data.username && data.username.trim() !== eUser.username) {
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'username'
+        key: data.email
       });
     }
     return user;
@@ -281,7 +273,7 @@ export class UserService {
       await this.authService.updateKey({
         source: 'user',
         sourceId: user._id,
-        type: 'email'
+        key: data.email
       });
     }
     return newUser;

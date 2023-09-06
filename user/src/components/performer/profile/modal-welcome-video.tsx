@@ -1,7 +1,7 @@
 import { IPerformer } from '@interfaces/performer';
 import { Button, Modal } from 'antd';
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
@@ -12,7 +12,7 @@ type Props = {
 function ModalWelcomeVideo({
   performer
 }: Props) {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
 
   const handleViewWelcomeVideo = () => {
     const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
@@ -23,10 +23,20 @@ function ModalWelcomeVideo({
     }
     setShow(false);
   };
+  
 
-  // TODO - check useEffect for above, since I dont see this logic, it doesn't need anymore?
+  useEffect(() => {
+    const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
+   
+    if (!notShownWelcomeVideos?.includes(performer._id)) {
+      console.log(notShownWelcomeVideos)
+      setShow(true)
+    }
+  }, [performer])
 
+  console.log(performer)
   if (!show || !performer.welcomeVideoPath || !performer.activateWelcomeVideo) return null;
+
   return (
     <Modal
       key="welcome-video"
@@ -61,6 +71,7 @@ function ModalWelcomeVideo({
         controls: true,
         playsinline: true,
         fluid: true,
+        autoplay: true,
         sources: [
           {
             src: performer.welcomeVideoPath,

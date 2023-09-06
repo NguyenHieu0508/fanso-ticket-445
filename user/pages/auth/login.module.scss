@@ -1,11 +1,14 @@
 @use "../../style/variables.module.scss" as var;
 
 .login-box {
-  min-height: 100vh;
-  padding: 30px 0;
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  gap: 60px;
 
   .content-left {
     padding: 20px 30px;
+    width: 50%;
 
     img {
       width: 100%;
@@ -20,19 +23,17 @@
 
   .content-right {
     padding: 20px 30px;
-
-    @media (max-width: var.$screenMobile) {
-      padding: unset;
-    }
+    width: 50%;
 
     .logo {
       text-align: center;
-      position: relative;
       height: 80px;
       width: auto;
 
       img {
         object-fit: contain;
+        width: auto;
+        height: 80px;
       }
     }
 
@@ -68,6 +69,11 @@
     .ant-checkbox-wrapper:hover .ant-checkbox-inner,
     .ant-checkbox:hover .ant-checkbox-inner {
       border: 1.5px solid var.$colorWhite;
+    }
+
+    @media (max-width: var.$screenMobile) {
+      padding: 0;
+      width: 100%;
     }
   }
 }

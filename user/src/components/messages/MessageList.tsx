@@ -13,9 +13,12 @@ import classNames from 'classnames';
 import { Event } from 'src/socket';
 import { IMessage, IConversation } from '@interfaces/message';
 import { IUser } from '@interfaces/user';
-import Compose from './Compose';
-import Message from './Message';
+import dynamic from 'next/dynamic';
 import style from './MessageList.module.scss';
+
+const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
+const Message = dynamic(() => import('./Message'), { ssr: false });
+const Compose = dynamic(() => import('./Compose'), { ssr: false });
 
 interface IProps {
   deactiveConversation: Function;
@@ -105,16 +108,18 @@ export function MessageList({
       }
       if (current._id) {
         tempMessages.push(
-          <Message
-            key={current.isDeleted ? `${current._id}_deleted` : `${current._id}`}
-            isMine={isMine}
-            startsSequence={startsSequence}
-            endsSequence={endsSequence}
-            showTimestamp={showTimestamp}
-            data={current}
-            recipient={conversation?.recipientInfo}
-            currentUser={currentUser}
-          />
+          <ViewMediaPopupContainer>
+            <Message
+              key={current.isDeleted ? `${current._id}_deleted` : `${current._id}`}
+              isMine={isMine}
+              startsSequence={startsSequence}
+              endsSequence={endsSequence}
+              showTimestamp={showTimestamp}
+              data={current}
+              recipient={conversation?.recipientInfo}
+              currentUser={currentUser}
+            />
+          </ViewMediaPopupContainer>
         );
       }
       // Proceed to the next message.

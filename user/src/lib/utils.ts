@@ -1,7 +1,5 @@
-import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import { message } from 'antd';
-import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
 export function getResponseError(data: any) {
@@ -22,11 +20,6 @@ export function getResponseError(data: any) {
 }
 
 export function redirectLogin(ctx: NextPageContext) {
-  if (typeof window !== 'undefined') {
-    authService.removeToken();
-    Router.push('/auth/login');
-    return;
-  }
   // fix for production build
   ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
@@ -54,7 +47,7 @@ export async function showError(e, text = 'Something went wrong, please try agai
   message.error(error?.message || text);
 }
 
-export async function handleLoggedInRedirect(token: string) {
+export async function handleLoggedInRedirect(token: string, ctx: NextPageContext) {
   try {
     const user = await userService.me({
       Authorization: token
@@ -64,7 +57,7 @@ export async function handleLoggedInRedirect(token: string) {
     }
     return redirectTo('/home');
   } catch {
-    return { props: {} };
+    return redirectLogin(ctx);
   }
 }
 
