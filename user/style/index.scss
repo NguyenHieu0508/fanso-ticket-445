@@ -49,6 +49,10 @@ h5 {
 
 @media screen and (max-width: var.$screenMobile) {
 
+  body {
+    margin: 0 8px;
+  }
+
   textarea:focus,
   input:focus {
     font-size: 16px !important;
