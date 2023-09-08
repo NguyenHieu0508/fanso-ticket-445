@@ -25,7 +25,7 @@ function Users({ status, verifiedEmail }: IProps) {
   const [pagination, setPagination] = useState({} as any);
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([]);
-  const limit = 10;
+  const limit = 11;
   const [filter, setFilter] = useState({} as any);
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
@@ -40,8 +40,6 @@ function Users({ status, verifiedEmail }: IProps) {
         sort,
         sortBy
       });
-
-      setSearching(false);
       setList(resp.data.data);
       setPagination({
         ...pagination,
@@ -50,6 +48,7 @@ function Users({ status, verifiedEmail }: IProps) {
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
+    } finally {
       setSearching(false);
     }
   };

@@ -180,7 +180,7 @@ function ConfirmSubscriptionPerformerForm({
         </div>
       </Modal>
       )}
-      {submitting && <Loader customText="" />}
+      {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
     </>
   );
 }
