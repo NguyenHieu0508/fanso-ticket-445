@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProduct } from '@interfaces/index';
 import { PurchaseProductForm } from '../confirm-purchase';
+import { useDispatch } from 'react-redux';
+import { updateBalance } from '@redux/user/actions';
 
 type Props = {
   product: IProduct;
@@ -24,6 +26,7 @@ function PurchaseProductBtn({
   const loggedIn = useSelector((state: any) => state.auth.loggedIn);
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const onClick = () => {
     if (!loggedIn) {
@@ -59,7 +62,7 @@ function PurchaseProductBtn({
       message.success('Payment success!');
       router.push('/user/orders');
       // TODO - update my logic
-      // handleUpdateBalance({ token: -gallery.price });
+      dispatch(updateBalance({ token: -product.price }));
       onSuccess(res.data);
       setRequesting(false);
       setOpenModal(false);

@@ -55,7 +55,7 @@
     "suneditor": "^2.45.1",
     "suneditor-react": "^3.6.1",
     "video.js": "^8.3.0",
-    "yet-another-react-lightbox": "^3.12.1"
+    "yet-another-react-lightbox": "^3.12.2"
   },
   "devDependencies": {
     "@types/lodash": "^4.14.195",
