@@ -1,7 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
-import { BankingModel } from './banking.model';
-import { PaymentGatewaySettingModel } from './payment-gateway-setting.model';
+import { Document, Types } from 'mongoose';
 
 export class PerformerModel extends Document {
   _id: Types.ObjectId;
@@ -54,8 +51,6 @@ export class PerformerModel extends Document {
 
   languages: string[];
 
-  agentId: Types.ObjectId;
-
   height: string;
 
   weight: string;
@@ -97,14 +92,8 @@ export class PerformerModel extends Document {
     followers: number;
   };
 
-  bankingInfomation: BankingModel;
-
-  ccbillSetting: PaymentGatewaySettingModel;
-
   // score custom from other info like likes, subscribes, views....
   score: number;
-
-  createdBy: Types.ObjectId;
 
   createdAt: Date;
 
@@ -137,4 +126,6 @@ export class PerformerModel extends Document {
   balance: number;
 
   commissionPercentage: number;
+
+  isFeatured: boolean;
 }

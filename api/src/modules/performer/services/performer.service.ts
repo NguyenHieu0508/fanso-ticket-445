@@ -293,8 +293,7 @@ export class PerformerService {
   }
 
   public async create(
-    payload: PerformerCreatePayload,
-    user?: UserDto
+    payload: PerformerCreatePayload
   ): Promise<PerformerDto> {
     const data = {
       ...payload,
@@ -304,10 +303,6 @@ export class PerformerService {
     if (!data.name) {
       // eslint-disable-next-line no-param-reassign
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
-    }
-    if (!data.username) {
-      // eslint-disable-next-line no-param-reassign
-      data.username = `user${randomString(8, '0123456789')}`;
     }
     const countPerformerUsername = await this.performerModel.countDocuments({
       username: payload.username.trim().toLowerCase()
@@ -325,57 +320,17 @@ export class PerformerService {
       throw new EmailExistedException();
     }
 
-    if (payload.avatarId) {
-      const avatar = await this.fileService.findById(payload.avatarId);
-      if (!avatar) {
-        throw new EntityNotFoundException('Avatar not found!');
-      }
-      // TODO - check for other storaged
-      data.avatarPath = avatar.path;
-    }
-
-    if (payload.coverId) {
-      const cover = await this.fileService.findById(payload.coverId);
-      if (!cover) {
-        throw new EntityNotFoundException('Cover not found!');
-      }
-      // TODO - check for other storaged
-      data.coverPath = cover.path;
-    }
-
-    // TODO - check for category Id, agent
-    if (user) {
-      data.createdBy = user._id;
-    }
-    data.username = data.username ? data.username.trim().toLowerCase() : `model${randomString(8, '0123456789')}`;
+    data.username = data.username ? data.username.trim().toLowerCase() : `user${randomString(8, '0123456789')}`;
     data.email = data.email.toLowerCase();
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
     }
     if (!data.name) {
-      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : 'No_display_name';
+      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
 
     data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
     const performer = await this.performerModel.create(data);
-
-    await Promise.all([
-      payload.idVerificationId
-      && this.fileService.addRef(payload.idVerificationId, {
-        itemId: performer._id as any,
-        itemType: REF_TYPE.PERFORMER
-      }),
-      payload.documentVerificationId
-      && this.fileService.addRef(payload.documentVerificationId, {
-        itemId: performer._id as any,
-        itemType: REF_TYPE.PERFORMER
-      }),
-      payload.avatarId
-      && this.fileService.addRef(payload.avatarId, {
-        itemId: performer._id as any,
-        itemType: REF_TYPE.PERFORMER
-      })
-    ]);
 
     // TODO - fire event?
     return new PerformerDto(performer);
@@ -407,11 +362,9 @@ export class PerformerService {
 
     if (payload.avatarId) {
       const avatar = await this.fileService.findById(payload.avatarId);
-      if (!avatar) {
-        throw new EntityNotFoundException('Avatar not found!');
+      if (avatar) {
+        data.avatarPath = avatar.path;
       }
-      // TODO - check for other storaged
-      data.avatarPath = avatar.path;
     }
     data.username = data.username ? data.username.trim().toLowerCase() : `model${randomString(8, '0123456789')}`;
     data.email = data.email.toLowerCase();
@@ -465,29 +418,33 @@ export class PerformerService {
     if (!data.name) {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
-
-    if (data.email && data.email.toLowerCase() !== performer.email) {
-      const emailCheck = await this.performerModel.countDocuments({
-        email: data.email.toLowerCase(),
-        _id: { $ne: performer._id }
-      });
-      const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: data.email });
+    // check duplicated email
+    data.email = (data.email || '').toLowerCase();
+    if (data.email && data.email !== performer.email) {
+      const [emailCheck, countUserEmail] = await Promise.all([
+        this.performerModel.countDocuments({
+          email: data.email.toLowerCase(),
+          _id: { $ne: performer._id }
+        }),
+        this.userService.checkExistedEmailorUsername({ email: data.email })
+      ]);
       if (emailCheck || countUserEmail) {
         throw new EmailExistedException();
       }
-      data.email = data.email.toLowerCase();
     }
-
-    if (data.username && data.username.trim().toLowerCase() !== performer.username) {
-      const usernameCheck = await this.performerModel.countDocuments({
-        username: data.username.trim().toLowerCase(),
-        _id: { $ne: performer._id }
-      });
-      const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: data.username });
+    // check duplicated username
+    data.username = (data.username || '').trime().toLowerCase();
+    if (data.username && data.username !== performer.username) {
+      const [usernameCheck, countUserUsername] = await Promise.all([
+        this.performerModel.countDocuments({
+          username: data.username,
+          _id: { $ne: performer._id }
+        }),
+        this.userService.checkExistedEmailorUsername({ username: data.username })
+      ]);
       if (usernameCheck || countUserUsername) {
         throw new UsernameExistedException();
       }
-      data.username = data.username.trim().toLowerCase();
     }
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
@@ -509,20 +466,7 @@ export class PerformerService {
         })
       );
     }
-    // // fire event that updated performer gender
-    // if (data.gender !== performer.gender) {
-    //   await this.queueEventService.publish(
-    //     new QueueEvent({
-    //       channel: PERFORMER_UPDATE_GENDER_CHANNEL,
-    //       eventName: EVENT.UPDATED,
-    //       data: {
-    //         ...new PerformerDto(newPerformer),
-    //         oldGender
-    //       }
-    //     })
-    //   );
-    // }
-    if (performer.email && performer.email !== newPerformer.email) {
+    if (newPerformer.email && performer.email !== newPerformer.email) {
       await this.authService.sendVerificationEmail(newPerformer);
       await this.authService.updateKey({
         source: 'performer',
@@ -542,50 +486,44 @@ export class PerformerService {
       throw new EntityNotFoundException();
     }
 
-    const data = omit(payload, ['welcomeVideoId', 'welcomeVideoPath', 'avatarId', 'coverId', 'avatarPath', 'coverPath', 'balance', 'commissionPercentage']) as any;
+    const data = omit(payload, ['balance', 'commissionPercentage']) as any;
     if (!data.name) {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
-    if (data.username && data.username !== performer.username) {
-      const usernameCheck = await this.performerModel.countDocuments({
-        username: data.username.trim().toLowerCase(),
-        _id: { $ne: performer._id }
-      });
-      if (usernameCheck) {
-        throw new UsernameExistedException();
-      }
-      data.username = data.username.trim().toLowerCase();
-    }
+    // check duplicated email
+    data.email = (data.email || '').toLowerCase();
     if (data.email && data.email !== performer.email) {
-      const count = await this.performerModel.countDocuments({
-        email: data.email.toLowerCase(),
-        _id: { $ne: performer._id }
-      });
-      if (count) {
+      const [emailCheck, countUserEmail] = await Promise.all([
+        this.performerModel.countDocuments({
+          email: data.email.toLowerCase(),
+          _id: { $ne: performer._id }
+        }),
+        this.userService.checkExistedEmailorUsername({ email: data.email })
+      ]);
+      if (emailCheck || countUserEmail) {
         throw new EmailExistedException();
       }
-      data.email = data.email.toLowerCase();
+    }
+    // check duplicated username
+    data.username = (data.username || '').trime().toLowerCase();
+    if (data.username && data.username !== performer.username) {
+      const [usernameCheck, countUserUsername] = await Promise.all([
+        this.performerModel.countDocuments({
+          username: data.username,
+          _id: { $ne: performer._id }
+        }),
+        this.userService.checkExistedEmailorUsername({ username: data.username })
+      ]);
+      if (usernameCheck || countUserUsername) {
+        throw new UsernameExistedException();
+      }
     }
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(id);
-    // const oldGender = performer.gender;
-    // // fire event that updated performer gender
-    // if (data.gender !== performer.gender) {
-    //   await this.queueEventService.publish(
-    //     new QueueEvent({
-    //       channel: PERFORMER_UPDATE_GENDER_CHANNEL,
-    //       eventName: EVENT.UPDATED,
-    //       data: {
-    //         ...new PerformerDto(newPerformer),
-    //         oldGender
-    //       }
-    //     })
-    //   );
-    // }
-    if (performer.email && performer.email !== newPerformer.email) {
+    if (newPerformer.email && performer.email !== newPerformer.email) {
       await this.authService.sendVerificationEmail(newPerformer);
       await this.authService.updateKey({
         source: 'performer',
@@ -596,7 +534,7 @@ export class PerformerService {
     return true;
   }
 
-  public async modelCreate(payload): Promise<PerformerModel> {
+  public async socialCreate(payload: PerformerRegisterPayload): Promise<PerformerModel> {
     const data = omit({
       ...payload,
       updatedAt: new Date(),
@@ -607,22 +545,26 @@ export class PerformerService {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
     if (payload.username) {
-      const countPerformerUsername = await this.performerModel.countDocuments({
-        username: payload.username
-      });
-      const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: payload.username });
+      const [countPerformerUsername, countUserUsername] = await Promise.all([
+        this.performerModel.countDocuments({
+          username: payload.username
+        }),
+        this.userService.checkExistedEmailorUsername({ username: payload.username })
+      ]);
       if (countPerformerUsername || countUserUsername) {
         data.username = `model${StringHelper.randomString(8, '0123456789')}`;
       }
     }
     if (payload.email) {
-      const countPerformerEmail = await this.performerModel.countDocuments({
-        email: payload.email
-      });
-      const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
+      const [countPerformerEmail, countUserEmail] = await Promise.all([
+        this.performerModel.countDocuments({
+          email: payload.email
+        }),
+        this.userService.checkExistedEmailorUsername({ email: payload.email })
+      ]);
       if (countPerformerEmail || countUserEmail) {
-        payload.email = '';
-        payload.verifiedEmail = false;
+        data.email = '';
+        data.verifiedEmail = false;
       }
     }
     return this.performerModel.create(data);

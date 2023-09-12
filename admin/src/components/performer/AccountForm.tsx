@@ -163,6 +163,7 @@ export class AccountForm extends PureComponent<IProps> {
               verifiedEmail: false,
               verifiedAccount: false,
               verifiedDocument: false,
+              isFeatured: false,
               balance: 0
             }
         }
@@ -534,7 +535,7 @@ export class AccountForm extends PureComponent<IProps> {
             ))}
           </Select>
         </Form.Item> */}
-          <Col xs={8} md={8}>
+          <Col xs={12} md={6}>
             <Form.Item
               name="verifiedEmail"
               label="Verified Email?"
@@ -544,7 +545,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Switch />
             </Form.Item>
           </Col>
-          <Col xs={8} md={8}>
+          <Col xs={12} md={6}>
             <Form.Item
               name="verifiedDocument"
               label="Verified ID Documents?"
@@ -554,12 +555,22 @@ export class AccountForm extends PureComponent<IProps> {
               <Switch />
             </Form.Item>
           </Col>
-          <Col xs={8} md={8}>
+          <Col xs={12} md={6}>
             <Form.Item
               name="verifiedAccount"
               label="Verified Account?"
               valuePropName="checked"
               help="Display verification tick beside creator name"
+            >
+              <Switch />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={6}>
+            <Form.Item
+              name="isFeatured"
+              label="Featured Account?"
+              valuePropName="checked"
+              help="Display featured tag"
             >
               <Switch />
             </Form.Item>
@@ -645,6 +656,7 @@ export class AccountForm extends PureComponent<IProps> {
             </Form.Item>
           </Col>
         </Row>
+        {isShowPreview && (
         <Modal
           width={767}
           footer={null}
@@ -669,6 +681,7 @@ export class AccountForm extends PureComponent<IProps> {
             }}
           />
         </Modal>
+        )}
       </Form>
     );
   }

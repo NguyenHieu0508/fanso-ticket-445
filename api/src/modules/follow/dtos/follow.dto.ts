@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
-import { IPerformerResponse } from 'src/modules/performer/dtos';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { IUserResponse } from 'src/modules/user/dtos';
 
 export class FollowDto {
@@ -12,7 +12,7 @@ export class FollowDto {
 
   followerInfo: IUserResponse;
 
-  followingInfo: IPerformerResponse;
+  followingInfo: PerformerDto;
 
   createdAt: Date;
 

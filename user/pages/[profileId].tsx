@@ -1,32 +1,36 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { IPerformer } from '@interfaces/performer';
 import { performerService } from '@services/performer.service';
-import { message } from 'antd';
+import { Result, message } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
 import { useEffect, useState } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
-import { authService } from '@services/auth.service';
+import { IError } from '@interfaces/setting';
 
 const ProfileContainer = dynamic(() => import('@components/performer/profile/profile-container'));
 
 type IProps = {
   performer: IPerformer;
   previousRoute: string;
+  error: IError;
 };
 
 function Profile({
-  performer, previousRoute
+  performer, previousRoute, error
 }: IProps) {
+  if (error) {
+    return <Result status={error?.statusCode as any || 404} title={error?.message || 'Not found'} />;
+  }
   const router = useRouter();
   const [live, setLive] = useState(performer?.live);
 
   useEffect(() => {
-    const token = authService.getToken();
+    // const token = authService.getToken();
     const interval = setInterval(async () => {
       const resp = (await performerService.findOne(performer._id, {
-        Authorization: token || ''
+        Authorization: ''
       })).data;
       if (resp?.live > 0) {
         setLive(resp?.live);
@@ -52,9 +56,9 @@ function Profile({
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
-    const { token = '' } = nextCookie(ctx);
+    const { token } = nextCookie(ctx);
     const performer = await performerService.findOne(`${query.profileId}`, {
-      Authorization: token
+      Authorization: token || ''
     });
     const previousRoute = ctx.req.headers?.referer || null;
     return {
@@ -63,8 +67,8 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
         previousRoute
       }
     };
-  } catch {
-    return { notFound: true };
+  } catch (e) {
+    return { error: await e };
   }
 };
 

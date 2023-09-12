@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
-import { IPerformerResponse } from 'src/modules/performer/dtos';
+import { PerformerDto } from 'src/modules/performer/dtos';
 
 export class FeedDto {
   _id: Types.ObjectId | string;
@@ -39,7 +39,7 @@ export class FeedDto {
 
   isBought: boolean;
 
-  performer: IPerformerResponse;
+  performer: PerformerDto;
 
   files: any;
 

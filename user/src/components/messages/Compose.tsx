@@ -11,6 +11,7 @@ import {
 import classNames from 'classnames';
 import {
   useCallback,
+  useReducer,
   useRef, useState
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -39,11 +40,9 @@ function Compose({
   const [typeMessage, setTypeMessage] = useState<string>('text');
   const [isOpenUploadMedia, setIsOpenUploadMedia] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
-
   const [text, setText] = useState('');
 
-  const [, updateState] = useState();
-  const forceUpdate = useCallback(() => updateState({} as any), []);
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
   const resetState = () => {
     setTypeMessage('text');
@@ -81,6 +80,10 @@ function Compose({
       setSubmitting(true);
       // upload file media
       const fileIds = [];
+      if ((files.length) > 6) {
+        message.error('You can upload maximum 6 files!');
+        return;
+      }
       // eslint-disable-next-line no-restricted-syntax
       for (const fileItem of files) {
         // eslint-disable-next-line no-continue
@@ -108,7 +111,7 @@ function Compose({
       }
 
       const payload = {
-        text,
+        text: text || 'Sent a file',
         fileIds,
         type: typeMessage
       };
@@ -165,6 +168,7 @@ function Compose({
           onChange={onChange}
           disabled={disabled || !conversation._id || submitting}
           ref={_input}
+          autoFocus
         />
         <Tooltip title="Icon">
           <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} trigger="click">

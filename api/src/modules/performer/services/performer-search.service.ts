@@ -6,7 +6,7 @@ import { FollowService } from 'src/modules/follow/services/follow.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
-import { PerformerDto, IPerformerResponse } from '../dtos';
+import { PerformerDto, PerformerDto } from '../dtos';
 import { PerformerSearchPayload } from '../payloads';
 import { PERFORMER_STATUSES } from '../constants';
 
@@ -21,7 +21,7 @@ export class PerformerSearchService {
 
   public async adminSearch(
     req: PerformerSearchPayload
-  ): Promise<PageableData<IPerformerResponse>> {
+  ): Promise<PageableData<PerformerDto>> {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
@@ -215,7 +215,7 @@ export class PerformerSearchService {
 
   public async searchByIds(
     req: PerformerSearchPayload
-  ): Promise<PageableData<IPerformerResponse>> {
+  ): Promise<PageableData<PerformerDto>> {
     const query = {} as any;
     if (req.ids) {
       query._id = { $in: req.ids };
@@ -260,7 +260,7 @@ export class PerformerSearchService {
 
   public async topPerformers(
     req: PerformerSearchPayload
-  ): Promise<PageableData<IPerformerResponse>> {
+  ): Promise<PageableData<PerformerDto>> {
     const query = {} as any;
     query.status = 'active';
     if (req.gender) {

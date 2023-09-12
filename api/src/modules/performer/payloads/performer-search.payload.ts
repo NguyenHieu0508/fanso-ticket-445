@@ -3,24 +3,18 @@ import {
 } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { Types } from 'mongoose';
 import { Transform } from 'class-transformer';
 
 export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
-  @IsOptional()
-    isFreeSubscription: any;
-
-  @ApiProperty()
-  @Transform(({ value }) => decodeURI(value))
   @IsString()
   @IsOptional()
-    q: string;
+    isFreeSubscription: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    name: string;
+    isFeatured: string;
 
   @ApiProperty()
   @IsString()
@@ -28,6 +22,7 @@ export class PerformerSearchPayload extends SearchRequest {
     age: string;
 
   @ApiProperty()
+  @IsString({ each: true })
   @IsOptional()
     performerIds: string;
 
@@ -120,13 +115,6 @@ export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    role: string;
-
-  ids: Types.ObjectId[] | string[];
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
     streamingStatus: string;
 
   @ApiProperty()
@@ -135,7 +123,7 @@ export class PerformerSearchPayload extends SearchRequest {
     followed: string;
 
   @ApiProperty()
-  @IsString()
+  @IsString({ each: true })
   @IsOptional()
-    categoryIds: string;
+    categoryIds: string[];
 }

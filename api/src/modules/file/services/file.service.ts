@@ -191,7 +191,7 @@ export class FileService {
   }
 
   public async addRef(
-    fileId: Types.ObjectId,
+    fileId: Types.ObjectId | string,
     ref: {
       itemId: Types.ObjectId;
       itemType: string;

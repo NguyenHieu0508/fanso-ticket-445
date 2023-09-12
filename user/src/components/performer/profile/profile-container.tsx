@@ -15,7 +15,6 @@ import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import { ImageWithFallback } from '@components/common';
 import style from './profile.module.scss';
 
 const loading = () => <Skeleton active paragraph={{ rows: 5 }} />;
@@ -170,7 +169,7 @@ function ProfileContainer({
           />
         </div>
       </div>
-      <ModalWelcomeVideo performer={performer} />
+      {!!performer && <ModalWelcomeVideo performer={performer} />}
     </div>
   );
 }

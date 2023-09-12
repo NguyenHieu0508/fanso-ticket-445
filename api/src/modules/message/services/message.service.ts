@@ -20,7 +20,7 @@ import { MessageCreatePayload } from '../payloads/message-create.payload';
 import {
   CONVERSATION_TYPE,
   DELETE_MESSAGE_CHANNEL,
-  MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL, MESSAGE_TYPE
+  MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL
 } from '../constants';
 import { MessageDto } from '../dtos';
 import { ConversationService } from './conversation.service';
@@ -90,10 +90,10 @@ export class MessageService {
       conversationId: conversation._id
     });
     if (message.fileIds && message.fileIds.length) {
-      await Promise.all(message.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
+      message.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: message._id,
         itemType: REF_TYPE.MESSAGE
-      })));
+      }));
     }
     const files = message.fileIds ? await this.fileService.findByIds(message.fileIds) : [];
     const dto = new MessageDto(message);
@@ -110,52 +110,6 @@ export class MessageService {
       };
     });
 
-    await this.queueEventService.publish({
-      channel: MESSAGE_CHANNEL,
-      eventName: MESSAGE_EVENT.CREATED,
-      data: dto
-    });
-    return dto;
-  }
-
-  public async createPrivateFileMessage(
-    sender: IRecipient,
-    recipient: IRecipient,
-    file: FileDto,
-    payload: MessageCreatePayload
-  ): Promise<MessageDto> {
-    const conversation = await this.conversationService.createPrivateConversation(
-      sender,
-      recipient
-    );
-    if (!file) throw new HttpException('File is valid!', 400);
-    if (!file.isImage() && !file.isVideo() && !file.isAudio()) {
-      await this.fileService.removeIfNotHaveRef(file._id);
-      throw new HttpException('Invalid file!', 400);
-    }
-    // todo - test file type
-    // let fileType = MESSAGE_TYPE.PHOTO;
-    // if (file.mimeType.includes('video')) {
-    //   fileType = MESSAGE_TYPE.VIDEO;
-    // } else if (file.mimeType.includes('audio')) {
-    //   fileType = MESSAGE_TYPE.AUDIO;
-    // }
-    const message = await this.messageModel.create({
-      ...payload,
-      // type: fileType,
-      senderId: sender.sourceId,
-      fileId: file._id,
-      senderSource: sender.source,
-      conversationId: conversation._id
-    });
-    await message.save();
-    await this.fileService.addRef(file._id, {
-      itemType: REF_TYPE.MESSAGE,
-      itemId: message._id
-    });
-
-    const dto = new MessageDto(message);
-    dto.fileUrl = file.getUrl();
     await this.queueEventService.publish({
       channel: MESSAGE_CHANNEL,
       eventName: MESSAGE_EVENT.CREATED,

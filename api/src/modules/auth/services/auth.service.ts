@@ -311,7 +311,7 @@ export class AuthService {
               createdAt: new Date(),
               updatedAt: new Date()
             };
-            const newUser = role === 'performer' ? await _this.performerService.modelCreate({
+            const newUser = role === 'performer' ? await _this.performerService.socialCreate({
               ...data
             }) : await _this.userService.socialCreate({
               ...data,
@@ -385,7 +385,7 @@ export class AuthService {
     const newUser = role === 'user' ? await this.userService.socialCreate({
       ...data,
       roles: [ROLE_USER]
-    }) : await this.performerService.modelCreate({
+    }) : await this.performerService.socialCreate({
       ...data,
       googleConnected: true
     });

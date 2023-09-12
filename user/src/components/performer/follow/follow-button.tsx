@@ -6,6 +6,8 @@ import { Button, message, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { showError } from '@lib/utils';
+import style from './follow-button.module.scss';
 
 interface P {
   performer: IPerformer;
@@ -13,7 +15,8 @@ interface P {
   classes?: string;
 }
 
-export function FollowButton({ performer, onFollow, classes }: P) {
+function FollowButton({ performer, onFollow, classes }: P) {
+  if (!performer) return null;
   const [isFollowed, setIsFollowed] = useState(performer.isFollowed);
   const user = useSelector((state: any) => state.user.current) as IUser;
 
@@ -25,25 +28,24 @@ export function FollowButton({ performer, onFollow, classes }: P) {
     }
     try {
       if (!isFollowed) {
-        await followService.create(performer?._id);
+        await followService.create(performer._id);
         setIsFollowed(true);
       } else {
-        await followService.delete(performer?._id);
+        await followService.delete(performer._id);
         setIsFollowed(false);
       }
       onFollow && onFollow(!isFollowed);
     } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occurred, please try again later');
+      showError(e);
     }
   };
 
   return (
     <Button
       disabled={!!user?.isPerformer}
-      onClick={() => handleFollow()}
-      className={classNames(classes, 'follow-btn', {
-        active: isFollowed
+      onClick={handleFollow}
+      className={classNames(classes, style['follow-btn'], {
+        [style.active]: isFollowed
       })}
     >
       {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}

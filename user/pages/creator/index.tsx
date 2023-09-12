@@ -13,7 +13,7 @@ const PerformerAdvancedFilter = dynamic(() => import('@components/performer/comm
 
 function Performers() {
   const [offset, setOffset] = useState(0);
-  const limit = 12;
+  const [limit, setLimit] = useState(16);
   const [filter, setFilter] = useState({ sortBy: 'live' } as any);
   const [performers, setPerformers] = useState([]);
   const [total, setTotal] = useState(0);
@@ -43,10 +43,11 @@ function Performers() {
 
   useEffect(() => {
     getPerformers();
-  }, [filter, offset]);
+  }, [filter, offset, limit]);
 
-  const pageChanged = async (page: number) => {
+  const pageChanged = async (page: number, pageSize: number) => {
     setOffset(page - 1);
+    setLimit(pageSize);
   };
 
   return (
@@ -68,15 +69,17 @@ function Performers() {
             <Spin />
           </div>
         )}
-        {total && total > limit && (
+        <div className="text-center" style={{ margin: '20px 0' }}>
+          {total > 0 && total > limit && (
           <Pagination
-            showQuickJumper
-            defaultCurrent={offset + 1}
+            current={offset + 1}
             total={total}
             pageSize={limit}
             onChange={pageChanged}
           />
-        )}
+          )}
+        </div>
+
       </div>
     </>
   );

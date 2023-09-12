@@ -9,7 +9,6 @@ import {
   UsePipes,
   ValidationPipe,
   Body,
-  ForbiddenException,
   Get,
   Query,
   Param,
@@ -19,7 +18,7 @@ import {
 import { DataResponse, getConfig } from 'src/kernel';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import {
-  MultiFileUploadInterceptor, FilesUploaded, FileUploaded, FileUploadInterceptor, FileDto
+  FileUploaded, FileUploadInterceptor, FileDto
 } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { CurrentUser, Roles } from 'src/modules/auth';
@@ -27,7 +26,7 @@ import { UserDto } from 'src/modules/user/dtos';
 import { AuthService } from 'src/modules/auth/services';
 import { MessageService, NotificationMessageService } from '../services';
 import {
-  MessageListRequest, MessageCreatePayload, PrivateMessageCreatePayload
+  MessageListRequest, MessageCreatePayload
 } from '../payloads';
 import { MessageDto } from '../dtos';
 
@@ -39,53 +38,6 @@ export class MessageController {
     private readonly messageService: MessageService,
     private readonly notificationMessageService: NotificationMessageService
   ) { }
-
-  @Post('/private/file')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(AuthGuard)
-  @UseInterceptors(
-    MultiFileUploadInterceptor([
-      {
-        type: 'message-file',
-        fieldName: 'message-file',
-        options: {
-          destination: getConfig('file').messageFileDir,
-          uploadImmediately: true,
-          generateThumbnail: true,
-          thumbnailSize: {
-            width: 250,
-            height: 250
-          },
-          acl: S3ObjectCannelACL.PublicRead,
-          server: Storage.S3
-        }
-      }
-    ])
-  )
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async createPrivateVideoMessage(
-    @FilesUploaded() files: Record<string, any>,
-    @Body() payload: PrivateMessageCreatePayload,
-    @Request() req: any
-  ): Promise<DataResponse<MessageDto>> {
-    if (req.authUser.sourceId.toString() === payload.recipientId.toString()) {
-      throw new ForbiddenException();
-    }
-
-    const message = await this.messageService.createPrivateFileMessage(
-      {
-        source: req.authUser.source,
-        sourceId: req.authUser.sourceId
-      },
-      {
-        source: payload.recipientType,
-        sourceId: payload.recipientId
-      },
-      files['message-file'],
-      payload
-    );
-    return DataResponse.ok(message);
-  }
 
   @Post('/public/file/photo')
   @HttpCode(HttpStatus.OK)

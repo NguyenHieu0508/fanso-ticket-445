@@ -35,21 +35,18 @@ const performerSchema = new mongoose.Schema({
     type: Date
   },
   bodyType: {
-    type: String,
-    index: true
+    type: String
   },
   phone: {
     type: String
   },
   phoneCode: String, // international code prefix
   avatarId: {
-    type: mongoose.Schema.Types.ObjectId,
-    index: true
+    type: mongoose.Schema.Types.ObjectId
   },
   avatarPath: String,
   coverId: {
-    type: mongoose.Schema.Types.ObjectId,
-    index: true
+    type: mongoose.Schema.Types.ObjectId
   },
   coverPath: String,
   idVerificationId: {
@@ -88,8 +85,7 @@ const performerSchema = new mongoose.Schema({
     index: true
   },
   country: {
-    type: String,
-    index: true
+    type: String
   },
   city: String,
   state: String,
@@ -100,7 +96,6 @@ const performerSchema = new mongoose.Schema({
       type: String
     }
   ],
-  studioId: mongoose.Schema.Types.ObjectId,
   categoryIds: [
     {
       type: mongoose.Schema.Types.ObjectId,
@@ -108,33 +103,26 @@ const performerSchema = new mongoose.Schema({
     }
   ],
   height: {
-    type: String,
-    index: true
+    type: String
   },
   weight: {
-    type: String,
-    index: true
+    type: String
   },
   bio: String,
   eyes: {
-    type: String,
-    index: true
+    type: String
   },
   hair: {
-    type: String,
-    index: true
+    type: String
   },
   butt: {
-    type: String,
-    index: true
+    type: String
   },
   ethnicity: {
-    type: String,
-    index: true
+    type: String
   },
   sexualOrientation: {
-    type: String,
-    index: true
+    type: String
   },
   isFreeSubscription: {
     type: Boolean,
@@ -198,10 +186,6 @@ const performerSchema = new mongoose.Schema({
       default: 0
     }
   },
-  createdBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    index: true
-  },
   score: {
     type: Number,
     default: 0
@@ -250,6 +234,10 @@ const performerSchema = new mongoose.Schema({
   commissionPercentage: {
     type: Number,
     default: 0.1
+  },
+  isFeatured: {
+    type: Boolean,
+    default: false
   }
 });
 

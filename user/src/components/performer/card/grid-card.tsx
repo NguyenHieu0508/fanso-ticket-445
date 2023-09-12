@@ -1,15 +1,14 @@
-import { HeartFilled, HeartOutlined, StarOutlined } from '@ant-design/icons';
+import { StarOutlined } from '@ant-design/icons';
 import { dobToAge, shortenLargeNumber } from '@lib/index';
-import { message, Tooltip } from 'antd';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
-import { followService } from 'src/services';
-
 import { COUNTRIES } from 'src/constants/countries';
+import { ImageWithFallback } from '@components/common';
+import classNames from 'classnames';
 import style from './grid-card.module.scss';
+import FollowButton from '../follow/follow-button';
 
 interface IProps {
   performer: IPerformer;
@@ -17,46 +16,10 @@ interface IProps {
 }
 
 function PerformerGridCard({ performer, user }: IProps) {
-  const [isFollowed, setIsFollowed] = useState(false);
-  const [requesting, setRequesting] = useState(false);
-
-  useEffect(() => {
-    setIsFollowed(!!performer?.isFollowed);
-  }, []);
-
-  const handleFollow = async () => {
-    if (!user._id) {
-      message.error('Please log in or register!');
-      return;
-    }
-    if (requesting || user.isPerformer) return;
-    try {
-      setRequesting(true);
-      if (!isFollowed) {
-        await followService.create(performer?._id);
-        setIsFollowed(true);
-        setRequesting(false);
-      } else {
-        await followService.delete(performer?._id);
-        setIsFollowed(false);
-        setRequesting(false);
-      }
-    } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occurred, please try again later');
-      setRequesting(false);
-    }
-  };
-
   const country = COUNTRIES.find((c) => c.code === performer.country);
 
   return (
-    <>
-      {!user?.isPerformer && (
-      <a aria-hidden onClick={() => handleFollow()} className={!isFollowed ? style['follow-btn'] : `${style['follow-btn']} ${style.active}`}>
-        {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
-      </a>
-      )}
+    <div className={style['grid-card']}>
       <Link
         href={{
           pathname: '/[profileId]',
@@ -64,32 +27,62 @@ function PerformerGridCard({ performer, user }: IProps) {
         }}
         as={`/${performer?.username || performer?._id}`}
       >
+        <ImageWithFallback
+          options={{
+            width: 260,
+            height: 300,
+            quality: 60,
+            className: style.avatar
+          }}
+          alt="avatar"
+          src={performer?.avatar || '/no-avatar.png'}
+          fallbackSrc="/no-avatar.png"
+        />
+      </Link>
+      <span className={classNames(style['online-status'], {
+        [style.active]: performer?.isOnline > 0
+      })}
+      />
+      {performer?.live > 0 && <span className={style['live-status']}>Live</span>}
+      {performer?.isFeatured && <span className={style['featured-tag']}>Featured</span>}
+      {!user?.isPerformer && (
+      <FollowButton performer={performer} classes={style['follow-btn']} />
+      )}
 
-        <div className={style['grid-card']} style={{ backgroundImage: `url(${performer?.avatar || '/no-avatar.png'})` }}>
-          <span className={performer?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
-          {performer?.live > 0 && <div className={style['live-status']}>Live</div>}
-          <div className={style['card-stat']}>
-            <span>
-              {shortenLargeNumber(performer?.score || 0)}
-              {' '}
-              <StarOutlined />
-            </span>
-            {performer?.dateOfBirth && (
-            <span>
-              {dobToAge(performer?.dateOfBirth)}
-            </span>
-            )}
-          </div>
-          <div className={style['model-name']}>
-            {country && (
-            <img alt="performer-country" className={style['model-country']} src={country?.flag} />
-            )}
-            {performer?.name || performer?.username || 'N/A'}
-            {performer?.verifiedAccount && <TickIcon />}
-          </div>
+      <div className={style['card-stat']}>
+        <span>
+          {shortenLargeNumber(performer?.score || 0)}
+          {' '}
+          <StarOutlined />
+        </span>
+        {performer?.dateOfBirth && (
+        <span>
+          {dobToAge(performer?.dateOfBirth)}
+        </span>
+        )}
+      </div>
+      <Link
+        href={{
+          pathname: '/[profileId]',
+          query: { profileId: performer?.username || performer?._id }
+        }}
+        as={`/${performer?.username || performer?._id}`}
+      >
+        <div className={style['model-name']}>
+          {country && (
+          <ImageWithFallback
+            alt="performer-country"
+            src={country.flag}
+            options={{
+              className: style['model-country']
+            }}
+          />
+          )}
+          {performer?.name || performer?.username || 'N/A'}
+          {performer?.verifiedAccount && <TickIcon />}
         </div>
       </Link>
-    </>
+    </div>
   );
 }
 

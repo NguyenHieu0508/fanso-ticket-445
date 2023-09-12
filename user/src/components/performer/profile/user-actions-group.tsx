@@ -11,7 +11,7 @@ import { checkDarkmode } from '@lib/string';
 import dynamic from 'next/dynamic';
 import style from './user-actions-group.module.scss';
 
-const FollowButton = dynamic(() => import('../follow-button'), { ssr: false });
+const FollowButton = dynamic(() => import('../follow/follow-button'), { ssr: false });
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'), { ssr: false });
 const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'), { ssr: false });
 const ShareButtons = dynamic(() => import('../share-profile'), { ssr: false });

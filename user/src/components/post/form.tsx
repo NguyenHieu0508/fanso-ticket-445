@@ -206,8 +206,8 @@ export function FeedForm({
       return;
     }
 
-    if (fileList.length > 12) {
-      message.error('You can only upload upto 12 files!');
+    if ((fileIds.length + fileList.length) > 12) {
+      message.error('You can upload maximum 12 files!');
       return;
     }
     const formValues = {

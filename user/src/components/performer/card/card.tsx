@@ -12,7 +12,7 @@ import Image from 'next/image';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
 import style from './card.module.scss';
-import { FollowButton } from '../follow-button';
+import FollowButton from '../follow/follow-button';
 
 interface IProps {
   performer: IPerformer;
@@ -41,7 +41,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
     }, `/streaming/${performer?.username || performer?._id}`);
   };
 
-  const country = COUNTRIES.find((c) => c.code === performer.country);
+  const country = performer.country && COUNTRIES.find((c) => c.code === performer.country);
 
   return (
     <div className={style['model-card']}>
@@ -56,7 +56,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           options={{
             width: 500,
             height: 200,
-            quality: 30,
+            quality: 50,
             className: style['cover-img'],
             sizes: '(max-width: 767px) 50vw, (min-width: 768px) 30vw'
           }}
@@ -65,11 +65,12 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           alt="cover"
         />
       </Link>
+      {performer?.isFeatured && <span className={style['featured-tag']}>Featured</span>}
       {performer?.isFreeSubscription && (
       <span className={style['free-tag']}>Free</span>
       )}
       {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
-      <FollowButton performer={performer} onFollow={onFollow} />
+      <FollowButton performer={performer} onFollow={onFollow} classes={style['follow-btn']} />
       <Link
         href={{
           pathname: '/[profileId]',
@@ -108,7 +109,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
                   sizes="(max-width: 768px) 30vw, (max-width: 2100px) 20vw"
                   alt="performer-country"
                   className={style['model-country']}
-                  src={country?.flag}
+                  src={country.flag}
                 />
               )}
               {' '}
@@ -118,9 +119,11 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               {`@${performer?.username || 'n/a'}`}
             </div>
           </div>
+          {performer.dateOfBirth && (
           <span className={style.age}>
             {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
+          )}
         </div>
       </Link>
     </div>

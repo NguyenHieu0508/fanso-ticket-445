@@ -24,7 +24,8 @@ export function ImageWithFallback({
   const opts = {
     width: 100,
     height: 100,
-    sizes: '(max-width: 767px) 100vw, (min-width: 768px) 80vw',
+    quality: 80,
+    sizes: '(max-width: 767px) 100vw, (min-width: 768px) 50vw',
     ...options
   };
 

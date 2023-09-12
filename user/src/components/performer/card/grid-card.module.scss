@@ -1,45 +1,45 @@
 @use "../../../../style/variables.module.scss" as var;
 
-.follow-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background-color: transparent;
-  border: none;
-  opacity: 0.8;
-  color: var.$colorWhite;
-  font-weight: 500;
-  font-size: 25px;
-  z-index: 10;
-
-  &.active {
-    color: var.$colorPrimary;
-  }
-}
-
 .grid-card {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-  position: relative;
-  transition: all 0.3s ease-in-out;
-  height: 325px;
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
-  border-top-left-radius: 5px;
-  border-top-right-radius: 5px;
-  margin-bottom: 38px;
-  z-index: 2;
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
 
-  .card-stat {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    padding: 5px 2px;
-    color: var.$colorWhite;
-    font-size: 11px;
+  .avatar {
+    height: 325px;
+
+    img {
+      object-fit: cover;
+      height: 100%;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    @media screen and (max-width: var.$screenTablet) {
+      height: 280px;
+    }
+
+    @media screen and (max-width: var.$screenMobile) {
+      height: 225px;
+    }
+  }
+
+  .follow-btn {
     position: absolute;
-    bottom: 0;
-    background-image: linear-gradient(to bottom, #9a9a9a00 0%, #292929 100%);
+    right: 0;
+    top: 0;
+  }
+
+  .featured-tag {
+    position: absolute;
+    top: 40px;
+    right: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var.$colorSecondary;
   }
 
   .online-status {
@@ -78,25 +78,36 @@
     text-transform: uppercase;
   }
 
-  .model-name {
+  .card-stat {
+    display: flex;
+    justify-content: space-between;
     position: absolute;
-    top: 100%;
+    bottom: 35px;
     left: 0;
     width: 100%;
+    padding: 5px;
+    color: var.$colorWhite;
+    font-size: 11px;
+    background-image: linear-gradient(to bottom, #9a9a9a00 0%, #292929 100%);
+  }
+
+  .model-name {
+    position: absolute;
+    bottom: 0;
+    left: 0;
     color: var.$colorWhite;
     background-color: var.$colorPrimary;
-    border-bottom-left-radius: 5px;
-    border-bottom-right-radius: 5px;
-    padding: 7px;
+    padding: 6px;
     text-align: center;
     font-weight: 600;
     text-transform: capitalize;
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
 
     [class~="anticon"] {
       margin-left: 2px;
@@ -110,14 +121,13 @@
   }
 
   &:hover {
-    opacity: 0.8;
-  }
+    opacity: 0.9;
 
-  @media screen and (max-width: var.$screenTablet) {
-    height: 280px;
-  }
-
-  @media screen and (max-width: var.$screenMobile) {
-    height: 225px;
+    .avatar {
+      img {
+        transform: scale(1.1);
+        z-index: 0;
+      }
+    }
   }
 }

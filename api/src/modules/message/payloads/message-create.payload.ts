@@ -20,5 +20,5 @@ export class MessageCreatePayload {
   @ApiProperty()
   @IsArray()
   @IsOptional()
-    fileIds?: Types.ObjectId[];
+    fileIds: Types.ObjectId[];
 }

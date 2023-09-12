@@ -37,7 +37,7 @@ import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { PERFORMER_STATUSES } from '../constants';
 import {
   PerformerDto,
-  IPerformerResponse
+  PerformerDto
 } from '../dtos';
 import {
   SelfUpdatePayload,
@@ -69,7 +69,7 @@ export class PerformerController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async me(
     @Request() req: any
-  ): Promise<DataResponse<IPerformerResponse>> {
+  ): Promise<DataResponse<PerformerDto>> {
     const user = await this.performerService.getDetails(req.user._id, req.jwToken);
     return DataResponse.ok(new PerformerDto(user).toResponse(true, false));
   }
@@ -81,7 +81,7 @@ export class PerformerController {
   async usearch(
     @Query() query: PerformerSearchPayload,
     @CurrentUser() currentUser: UserDto
-  ): Promise<DataResponse<PageableData<IPerformerResponse>>> {
+  ): Promise<DataResponse<PageableData<PerformerDto>>> {
     const data = await this.performerSearchService.search(query, currentUser);
     return DataResponse.ok(data);
   }
@@ -107,7 +107,7 @@ export class PerformerController {
     @Body() payload: SelfUpdatePayload,
     @Param('id') performerId: string,
     @Request() req: any
-  ): Promise<DataResponse<IPerformerResponse>> {
+  ): Promise<DataResponse<PerformerDto>> {
     await this.performerService.selfUpdate(performerId, payload);
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
 

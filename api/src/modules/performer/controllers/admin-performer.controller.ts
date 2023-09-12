@@ -27,7 +27,6 @@ import { AuthService } from 'src/modules/auth/services';
 import { AuthCreateDto } from 'src/modules/auth/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
-import { FileService } from 'src/modules/file/services';
 import { UserDto } from 'src/modules/user/dtos';
 import {
   PerformerCreatePayload,
@@ -37,7 +36,7 @@ import {
   CommissionSettingPayload,
   BankingSettingPayload
 } from '../payloads';
-import { PerformerDto, IPerformerResponse } from '../dtos';
+import { PerformerDto } from '../dtos';
 import { PerformerService, PerformerSearchService } from '../services';
 
 @Injectable()
@@ -57,7 +56,7 @@ export class AdminPerformerController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: PerformerSearchPayload
-  ): Promise<DataResponse<PageableData<IPerformerResponse>>> {
+  ): Promise<DataResponse<PageableData<PerformerDto>>> {
     const data = await this.performerSearchService.adminSearch(req);
     return DataResponse.ok(data);
   }
@@ -114,7 +113,7 @@ export class AdminPerformerController {
   async getDetails(
     @Param('id') performerId: string,
     @Request() req: any
-  ): Promise<DataResponse<IPerformerResponse>> {
+  ): Promise<DataResponse<PerformerDto>> {
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
     // TODO - check roles or other to response info
     const data = performer.toResponse(true, true);
