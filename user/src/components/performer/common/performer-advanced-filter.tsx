@@ -52,12 +52,37 @@ function PerformerAdvancedFilter({
       onValuesChange={handleSubmit.bind(this)}
     >
       <div className={classNames(style['filter-block'], style.custom)}>
-        <Form.Item className={style['filter-item']} name="q">
+        <Form.Item className={classNames(style['filter-item'], style['item-30'])} name="q">
           <Input
             placeholder="Enter keyword"
           />
         </Form.Item>
-        <Form.Item className={classNames(style['filter-item'], style.custom)} name="sortBy">
+        <Form.Item className={classNames(style['filter-item'], style['item-20'])} name="isFeatured">
+          <Select style={{ width: '100%' }} defaultValue="">
+            <Select.Option value="">
+              All creators
+            </Select.Option>
+            <Select.Option value="true">
+              Featured
+            </Select.Option>
+            <Select.Option value="false">
+              Non-featured
+            </Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item className={classNames(style['filter-item'], style['item-20'])} name="categoryIds">
+          <Select style={{ width: '100%' }} defaultValue="">
+            <Select.Option value="">
+              All Categories
+            </Select.Option>
+            {categories.map((c) => (
+              <Select.Option key={c._id} value={c._id}>
+                {c.name}
+              </Select.Option>
+            ))}
+          </Select>
+        </Form.Item>
+        <Form.Item className={classNames(style['filter-item'], style['item-10'])} name="sortBy">
           <Select style={{ width: '100%' }} defaultValue="live">
             <Select.Option value="" disabled>
               <FilterOutlined />
@@ -81,19 +106,7 @@ function PerformerAdvancedFilter({
             </Select.Option>
           </Select>
         </Form.Item>
-        <Form.Item className={classNames(style['filter-item'], style.custom)} name="categoryIds">
-          <Select style={{ width: '100%' }} defaultValue="">
-            <Select.Option value="">
-              All Categories
-            </Select.Option>
-            {categories.map((c) => (
-              <Select.Option key={c._id} value={c._id}>
-                {c.name}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
-        <div className={classNames(style['filter-item'], style.custom)}>
+        <Form.Item className={classNames(style['filter-item'], style['item-20'])}>
           <Button
             className="primary"
             style={{ width: '100%' }}
@@ -103,9 +116,12 @@ function PerformerAdvancedFilter({
             {' '}
             {showMore ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
           </Button>
-        </div>
+        </Form.Item>
       </div>
-      <div className={!showMore ? classNames(style['filter-block'], style.hide) : classNames(style['filter-block'], style.custom)}>
+      <div className={classNames(style['filter-block'], {
+        [style.hide]: !showMore
+      })}
+      >
         <Form.Item className={style['filter-item']} name="isFreeSubscription">
           <Select
             style={{ width: '100%' }}

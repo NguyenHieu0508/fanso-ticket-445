@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import {
   Col, message, Pagination, Row, Spin
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
 
