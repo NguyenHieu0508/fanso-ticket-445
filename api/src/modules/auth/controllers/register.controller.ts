@@ -24,10 +24,11 @@ import {
 } from 'src/modules/file';
 import { DataResponse, getConfig } from 'src/kernel';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
-import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
 import { Response } from 'express';
+import { UserRegisterPayload } from 'src/modules/user/payloads';
+import { PerformerRegisterPayload } from 'src/modules/performer/payloads';
 import { AuthCreateDto } from '../dtos';
-import { UserRegisterPayload, EmailVerificationPayload, PerformerRegisterPayload } from '../payloads';
+import { EmailVerificationPayload } from '../payloads';
 import { AuthService } from '../services';
 
 @Controller('auth')
@@ -48,7 +49,7 @@ export class RegisterController {
   async userRegister(
     @Body() req: UserRegisterPayload
   ): Promise<DataResponse<{ message: string }>> {
-    const user = await this.userService.create({ ...req, roles: ['user'] } as any);
+    const user = await this.userService.register(req);
     await this.authService.createAuthPassword(new AuthCreateDto({
       source: 'user',
       sourceId: user._id,
@@ -102,8 +103,7 @@ export class RegisterController {
       }
       const performer = await this.performerService.register({
         ...payload,
-        avatarId: null,
-        status: PERFORMER_STATUSES.ACTIVE,
+        avatarId: '',
         idVerificationId: files?.idVerification?._id as any,
         documentVerificationId: files?.documentVerification?._id as any
       });

@@ -8,8 +8,6 @@ const performerSchema = new mongoose.Schema({
     type: String,
     index: true
   },
-  firstName: String,
-  lastName: String,
   username: {
     type: String,
     index: true,
@@ -31,6 +29,8 @@ const performerSchema = new mongoose.Schema({
     type: String,
     index: true
   },
+  firstName: String,
+  lastName: String,
   dateOfBirth: {
     type: Date
   },
@@ -50,16 +50,13 @@ const performerSchema = new mongoose.Schema({
   },
   coverPath: String,
   idVerificationId: {
-    type: mongoose.Schema.Types.ObjectId,
-    index: true
+    type: mongoose.Schema.Types.ObjectId
   },
   documentVerificationId: {
-    type: mongoose.Schema.Types.ObjectId,
-    index: true
+    type: mongoose.Schema.Types.ObjectId
   },
   welcomeVideoId: {
-    type: mongoose.Schema.Types.ObjectId,
-    index: true
+    type: mongoose.Schema.Types.ObjectId
   },
   welcomeVideoPath: {
     type: String
@@ -81,8 +78,7 @@ const performerSchema = new mongoose.Schema({
     default: false
   },
   gender: {
-    type: String,
-    index: true
+    type: String
   },
   country: {
     type: String
@@ -93,7 +89,8 @@ const performerSchema = new mongoose.Schema({
   address: String,
   languages: [
     {
-      type: String
+      type: String,
+      _id: false
     }
   ],
   categoryIds: [
@@ -216,8 +213,7 @@ const performerSchema = new mongoose.Schema({
   streamingStatus: {
     type: String,
     enum: [PUBLIC_CHAT, PRIVATE_CHAT, GROUP_CHAT, OFFLINE],
-    default: OFFLINE,
-    index: true
+    default: OFFLINE
   },
   twitterConnected: {
     type: Boolean,

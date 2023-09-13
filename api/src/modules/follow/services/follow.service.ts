@@ -17,7 +17,6 @@ import {
 import { FollowDto } from '../dtos/follow.dto';
 import { PerformerService } from '../../performer/services';
 
-
 @Injectable()
 export class FollowService {
   constructor(

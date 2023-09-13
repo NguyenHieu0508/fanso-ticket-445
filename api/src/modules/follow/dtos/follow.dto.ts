@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { IUserResponse } from 'src/modules/user/dtos';
+import { UserDto } from 'src/modules/user/dtos';
 
 export class FollowDto {
   _id: Types.ObjectId;
@@ -10,9 +10,9 @@ export class FollowDto {
 
   followingId: Types.ObjectId;
 
-  followerInfo: IUserResponse;
+  followerInfo?: UserDto;
 
-  followingInfo: PerformerDto;
+  followingInfo?: PerformerDto;
 
   createdAt: Date;
 

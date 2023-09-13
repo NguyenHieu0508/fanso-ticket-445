@@ -6,74 +6,77 @@ import {
   IsIn,
   IsNotEmpty,
   IsBoolean,
-  IsNumber
+  IsNumber,
+  MinLength
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Username } from '../validators/username.validator';
 import { GENDERS } from '../constants';
 
-export class UserCreatePayload {
+export class UserRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
-  @IsOptional()
-  phone: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+    email: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(6)
+    password: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
-  @IsNotEmpty()
-  username: string;
+  @IsOptional()
+    username: string;
 
   @ApiProperty()
   @IsString()
+  @IsOptional()
   @IsIn(GENDERS)
-  @IsOptional()
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
 
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    phone: string;
+}
+
+export class UserCreatePayload extends UserRegisterPayload {
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-  roles: string[];
+    roles: string[];
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail: boolean;
+    verifiedEmail: boolean;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  balance: number;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  password: string;
+    balance: number;
 }

@@ -10,7 +10,6 @@ import { TokenTransactionModel } from '../models';
 import { PaymentTokenSearchPayload } from '../payloads';
 import { TokenTransactionDto } from '../dtos';
 
-
 @Injectable()
 export class TokenTransactionSearchService {
   constructor(

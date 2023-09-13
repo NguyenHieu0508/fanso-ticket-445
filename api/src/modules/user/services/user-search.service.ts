@@ -4,7 +4,7 @@ import { PageableData } from 'src/kernel/common';
 import { PerformerBlockService } from 'src/modules/block/services';
 import { UserModel } from '../models';
 import { USER_MODEL_PROVIDER } from '../providers';
-import { UserDto, IUserResponse } from '../dtos';
+import { UserDto } from '../dtos';
 import { UserSearchRequestPayload } from '../payloads';
 import { ROLE_ADMIN, STATUS_ACTIVE } from '../constants';
 
@@ -20,7 +20,7 @@ export class UserSearchService {
   // TODO - should create new search service?
   public async search(
     req: UserSearchRequestPayload
-  ): Promise<PageableData<IUserResponse>> {
+  ): Promise<PageableData<UserDto>> {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
@@ -70,7 +70,7 @@ export class UserSearchService {
 
   public async performerSearch(
     req: UserSearchRequestPayload
-  ): Promise<PageableData<IUserResponse>> {
+  ): Promise<PageableData<UserDto>> {
     const query = {
       status: STATUS_ACTIVE,
       roles: { $ne: ROLE_ADMIN }

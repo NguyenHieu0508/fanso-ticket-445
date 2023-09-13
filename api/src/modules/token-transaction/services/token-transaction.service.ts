@@ -6,8 +6,7 @@ import {
   QueueEvent
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   VideoService,
   ProductService,
@@ -99,7 +98,7 @@ export class TokenTransactionService {
     if (!product) throw new EntityNotFoundException();
 
     const quantity = payload.quantity || 1;
-    const totalPrice = quantity * product?.price || 0;
+    const totalPrice = quantity * product.price;
 
     if (user.balance < totalPrice) {
       throw new NotEnoughMoneyException();
@@ -385,7 +384,8 @@ export class TokenTransactionService {
         conversationId,
         {
           type: MESSAGE_TYPE.TIP,
-          text: `${user?.name || user?.username} tipped $${price.toFixed(2)}`
+          text: `${user?.name || user?.username} tipped $${price.toFixed(2)}`,
+          fileIds: []
         },
         {
           source: paymentTransaction.source,

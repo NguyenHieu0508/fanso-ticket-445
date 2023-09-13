@@ -36,7 +36,6 @@ import { UserDto } from 'src/modules/user/dtos';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { PERFORMER_STATUSES } from '../constants';
 import {
-  PerformerDto,
   PerformerDto
 } from '../dtos';
 import {

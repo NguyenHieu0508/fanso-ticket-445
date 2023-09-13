@@ -67,14 +67,13 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
-    @CurrentUser() currentUser: UserDto,
     @Body() payload: PerformerCreatePayload
   ): Promise<DataResponse<PerformerDto>> {
     // password should be created in auth module only
     const { password } = payload;
     // eslint-disable-next-line no-param-reassign
     delete payload.password;
-    const performer = await this.performerService.create(payload, currentUser);
+    const performer = await this.performerService.create(payload);
 
     if (password) {
       await this.authService.createAuthPassword(

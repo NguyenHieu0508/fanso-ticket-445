@@ -20,7 +20,7 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
 import {
-  PERFORMER_UPDATE_STATUS_CHANNEL, DELETE_PERFORMER_CHANNEL
+  PERFORMER_UPDATE_STATUS_CHANNEL, DELETE_PERFORMER_CHANNEL, PERFORMER_STATUSES
 } from 'src/modules/performer/constants';
 import { MailerService } from 'src/modules/mailer';
 import { UserDto } from 'src/modules/user/dtos';
@@ -341,6 +341,7 @@ export class PerformerService {
   ): Promise<PerformerDto> {
     const data = omit({
       ...payload,
+      status: PERFORMER_STATUSES.ACTIVE,
       updatedAt: new Date(),
       createdAt: new Date()
     }, ['balance', 'commissionPercentage']) as any;

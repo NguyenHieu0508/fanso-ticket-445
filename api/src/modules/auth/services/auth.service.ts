@@ -13,7 +13,7 @@ import {
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
 import {
-  STATUS_ACTIVE, ROLE_USER, GENDER_MALE
+  STATUS_ACTIVE, GENDER_MALE
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { randomString } from 'src/kernel/helpers/string.helper';
@@ -311,12 +311,8 @@ export class AuthService {
               createdAt: new Date(),
               updatedAt: new Date()
             };
-            const newUser = role === 'performer' ? await _this.performerService.socialCreate({
-              ...data
-            }) : await _this.userService.socialCreate({
-              ...data,
-              roles: [ROLE_USER]
-            });
+            const newUser = role === 'performer' ? await _this.performerService.socialCreate(data as any)
+              : await _this.userService.socialCreate(data as any);
             await _this.createAuthPassword(
               new AuthCreateDto({
                 source: role || 'user',
@@ -382,13 +378,7 @@ export class AuthService {
       gender: GENDER_MALE,
       googleConnected: true
     };
-    const newUser = role === 'user' ? await this.userService.socialCreate({
-      ...data,
-      roles: [ROLE_USER]
-    }) : await this.performerService.socialCreate({
-      ...data,
-      googleConnected: true
-    });
+    const newUser = role === 'user' ? await this.userService.socialCreate(data as any) : await this.performerService.socialCreate(data as any);
     let newAuth = await this.authModel.findOne({
       type: 'password',
       sourceId: newUser._id
@@ -484,7 +474,7 @@ export class AuthService {
 
   public async updateAuthSession(source: string, sourceId: string | Types.ObjectId, expiresInSeconds = 60 * 60 * 24) {
     const session = await this.authSessionModel.findOne({
-      sourceId: sourceId
+      sourceId
     });
     const expiryAt = moment().add(expiresInSeconds, 'seconds').toDate();
     if (session) {
@@ -495,7 +485,7 @@ export class AuthService {
           expiryAt
         }
       });
-      return session.token
+      return session.token;
     }
 
     const token = randomString(15);
@@ -507,8 +497,7 @@ export class AuthService {
       createdAt: new Date()
     });
 
-
-    return token
+    return token;
   }
 
   public async verifySession(token: string) {

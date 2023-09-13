@@ -2,109 +2,82 @@ import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
 
-export interface IUserResponse {
-  _id?: Types.ObjectId;
-  name?: string;
-  username?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-  roles?: string[];
-  avatar?: string;
-  status?: string;
-  gender?: string;
-  balance?: number;
-  country?: string;
-  verifiedEmail?: boolean;
-  twitterConnected?: boolean;
-  googleConnected?: boolean;
-  isOnline?: boolean;
-  stats: {
-    totalSubscriptions: number;
-    following: number;
-  }
-  createdAt?: Date;
-  updatedAt?: Date;
-}
-
 export class UserDto {
   _id: Types.ObjectId;
 
-  name?: string;
+  name: string;
 
-  firstName?: string;
+  firstName: string;
 
-  lastName?: string;
+  lastName: string;
 
-  email?: string;
+  email: string;
 
-  phone?: string;
+  phone: string;
 
   roles: string[] = ['user'];
 
-  avatarId?: Types.ObjectId;
+  avatarId: Types.ObjectId;
 
   stats: {
     totalSubscriptions: number;
     following: number;
-  }
+  };
 
-  avatarPath?: string;
+  avatarPath: string;
 
-  status?: string;
+  status: string;
 
-  username?: string;
+  username: string;
 
-  gender?: string;
+  gender: string;
 
-  balance?: number;
+  balance: number;
 
-  country?: string; // iso code
+  country: string; // iso code
 
-  verifiedEmail?: boolean;
+  verifiedEmail: boolean;
 
-  isOnline?: boolean;
+  isOnline: boolean;
 
-  twitterConnected?: boolean;
+  twitterConnected: boolean;
 
-  googleConnected?: boolean;
+  googleConnected: boolean;
 
   isPerformer?: boolean;
 
-  createdAt?: Date;
+  createdAt: Date;
 
-  updatedAt?: Date;
+  updatedAt: Date;
 
-  constructor(data?: Partial<UserDto>) {
-    data
-      && Object.assign(
-        this,
-        pick(data, [
-          '_id',
-          'name',
-          'firstName',
-          'lastName',
-          'email',
-          'phone',
-          'roles',
-          'avatarId',
-          'avatarPath',
-          'status',
-          'username',
-          'gender',
-          'balance',
-          'country',
-          'verifiedEmail',
-          'isOnline',
-          'stats',
-          'twitterConnected',
-          'googleConnected',
-          'isPerformer',
-          'createdAt',
-          'updatedAt'
-        ])
-      );
+  constructor(data: Partial<any>) {
+    data && Object.assign(
+      this,
+      pick(data, [
+        '_id',
+        'name',
+        'firstName',
+        'lastName',
+        'email',
+        'phone',
+        'roles',
+        'avatarId',
+        'avatarPath',
+        'status',
+        'username',
+        'gender',
+        'balance',
+        'country',
+        'verifiedEmail',
+        'isOnline',
+        'stats',
+        'twitterConnected',
+        'googleConnected',
+        'isPerformer',
+        'createdAt',
+        'updatedAt'
+      ])
+    );
   }
 
   getName() {
@@ -112,7 +85,7 @@ export class UserDto {
     return [this.firstName || '', this.lastName || ''].join(' ');
   }
 
-  toResponse(includePrivateInfo = false, isAdmin?: boolean): IUserResponse {
+  toResponse(includePrivateInfo = false, isAdmin = false) {
     const publicInfo = {
       _id: this._id,
       name: this.getName(),
@@ -124,7 +97,7 @@ export class UserDto {
       country: this.country,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
-    };
+    } as any;
 
     const privateInfo = {
       twitterConnected: this.twitterConnected,
@@ -138,7 +111,7 @@ export class UserDto {
       balance: this.balance,
       roles: this.roles,
       verifiedEmail: this.verifiedEmail
-    };
+    } as any;
 
     if (isAdmin) {
       return {

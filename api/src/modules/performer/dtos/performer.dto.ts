@@ -313,7 +313,7 @@ export class PerformerDto {
     return {
       ...publicInfo,
       ...privateInfo
-    };
+    } as any;
   }
 
   getName() {
@@ -341,7 +341,7 @@ export class PerformerDto {
       isFollowed: this.isFollowed,
       dateOfBirth: this.dateOfBirth,
       isFeatured: this.isFeatured
-    };
+    } as any;
   }
 
   toPublicDetailsResponse() {
@@ -395,6 +395,6 @@ export class PerformerDto {
       isPerformer: true,
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured
-    };
+    } as any;
   }
 }

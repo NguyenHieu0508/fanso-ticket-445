@@ -6,7 +6,7 @@ import { FollowService } from 'src/modules/follow/services/follow.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
-import { PerformerDto, PerformerDto } from '../dtos';
+import { PerformerDto } from '../dtos';
 import { PerformerSearchPayload } from '../payloads';
 import { PERFORMER_STATUSES } from '../constants';
 
@@ -209,25 +209,6 @@ export class PerformerSearchService {
     });
     return {
       data: items,
-      total
-    };
-  }
-
-  public async searchByIds(
-    req: PerformerSearchPayload
-  ): Promise<PageableData<PerformerDto>> {
-    const query = {} as any;
-    if (req.ids) {
-      query._id = { $in: req.ids };
-    }
-
-    const [data, total] = await Promise.all([
-      this.performerModel
-        .find(query),
-      this.performerModel.countDocuments(query)
-    ]);
-    return {
-      data: data.map((item) => new PerformerDto(item).toSearchResponse()),
       total
     };
   }

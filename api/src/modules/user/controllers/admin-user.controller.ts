@@ -27,7 +27,7 @@ import {
   AdminUpdatePayload
 } from '../payloads';
 
-import { UserDto, IUserResponse } from '../dtos';
+import { UserDto } from '../dtos';
 import { UserService, UserSearchService } from '../services';
 
 @Injectable()
@@ -48,7 +48,7 @@ export class AdminUserController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: UserSearchRequestPayload
-  ): Promise<DataResponse<PageableData<IUserResponse>>> {
+  ): Promise<DataResponse<PageableData<UserDto>>> {
     return DataResponse.ok(await this.userSearchService.search(req));
   }
 
@@ -58,7 +58,7 @@ export class AdminUserController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
     @Body() payload: UserCreatePayload
-  ): Promise<DataResponse<IUserResponse>> {
+  ): Promise<DataResponse<UserDto>> {
     const user = await this.userService.create(payload);
 
     if (payload.password) {
@@ -94,7 +94,7 @@ export class AdminUserController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') id: string
-  ): Promise<DataResponse<IUserResponse>> {
+  ): Promise<DataResponse<UserDto>> {
     const user = await this.userService.findById(id);
     // TODO - check roles or other to response info
     return DataResponse.ok(new UserDto(user).toResponse(true));
