@@ -1,13 +1,11 @@
 import { IPerformer } from '@interfaces/performer';
-import { useState } from 'react';
 import {
   connect, ConnectedProps, useDispatch, useSelector
 } from 'react-redux';
-
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import { setSubscription } from '@redux/subscription/actions';
-import ConfirmSubscription from '../confirm-subscription';
+import { Button } from 'antd';
 import style from './subscribe-buttons.module.scss';
 
 const mapStates = (state: any) => ({
@@ -28,14 +26,11 @@ function SubscribeButtons({
   user,
   loggedIn
 }: Props) {
-  const [type, setType] = useState(null);
   const theme = useSelector((state: any) => state.ui.theme);
-  const { showModal } = useSelector((state: any) => state.subscription);
   const dispatch = useDispatch();
 
   const handleSubscribe = (subscriptionType: string) => {
-    setType(subscriptionType);
-    dispatch(setSubscription({ showModal: true }));
+    dispatch(setSubscription({ showModal: true, performer, subscriptionType }));
   };
 
   return (
@@ -47,8 +42,7 @@ function SubscribeButtons({
         )}
         >
           <h5>Monthly Subscription</h5>
-          <button
-            type="button"
+          <Button
             className="sub-btn"
             disabled={(!loggedIn || user.isPerformer)}
             onClick={() => handleSubscribe('monthly')}
@@ -57,7 +51,7 @@ function SubscribeButtons({
             {' '}
             $
             {performer && performer.monthlyPrice.toFixed(2)}
-          </button>
+          </Button>
         </div>
       )}
       {!performer.isSubscribed && !user.isPerformer && (
@@ -67,8 +61,7 @@ function SubscribeButtons({
         )}
         >
           <h5>Yearly Subscription</h5>
-          <button
-            type="button"
+          <Button
             className="sub-btn"
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('yearly')}
@@ -77,7 +70,7 @@ function SubscribeButtons({
             {' '}
             $
             {performer.yearlyPrice.toFixed(2)}
-          </button>
+          </Button>
         </div>
       )}
       {performer.isFreeSubscription && !performer.isSubscribed && !user.isPerformer && (
@@ -87,8 +80,7 @@ function SubscribeButtons({
         )}
         >
           <h5>Free Subscription</h5>
-          <button
-            type="button"
+          <Button
             className="sub-btn"
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('free')}
@@ -99,11 +91,9 @@ function SubscribeButtons({
             {' '}
             {performer.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
             {/* {settings.paymentGateway === 'stripe' && ` THEN ${performer.monthlyPrice.toFixed(2)} PER MONTH`} */}
-          </button>
+          </Button>
         </div>
       )}
-
-      {type && <ConfirmSubscription performer={performer} subscriptionType={type} showModal={showModal} />}
     </>
   );
 }
