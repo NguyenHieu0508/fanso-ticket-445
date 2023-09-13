@@ -6,3 +6,4 @@ export * from './number';
 export * from './redux';
 export * from './string';
 export * from './utils';
+export * from './request';

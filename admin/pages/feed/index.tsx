@@ -26,7 +26,7 @@ function Feeds() {
       const resp = await feedService.search({
         ...query,
         limit,
-        offset: (pagination.current - 1) * limit,
+        offset: (pagination.current - 1) * pagination.pageSize,
         sort,
         sortBy
       });

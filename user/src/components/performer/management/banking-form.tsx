@@ -37,29 +37,29 @@ export function PerformerBankingForm({
   user,
   updating
 }: IProps) {
-  const formRef = useRef<any>();
+  const [formRef] = Form.useForm();
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
 
   const handleGetStates = async (countryCode: string) => {
     const resp = await utilsService.statesList(countryCode);
-    await setStates(resp.data);
+    setStates(resp.data);
     const eState = resp.data.find((s) => s === user?.bankingInformation?.state);
     if (eState) {
-      formRef.current.setFieldsValue({ state: eState });
+      formRef.setFieldsValue({ state: eState });
     } else {
-      formRef.current.setFieldsValue({ state: '', city: '' });
+      formRef.setFieldsValue({ state: '', city: '' });
     }
   };
 
   const handleGetCities = async (state: string, countryCode: string) => {
     const resp = await utilsService.citiesList(countryCode, state);
-    await setCities(resp.data);
+    setCities(resp.data);
     const eCity = resp.data.find((s) => s === user?.bankingInformation?.city);
     if (eCity) {
-      formRef.current.setFieldsValue({ city: eCity });
+      formRef.setFieldsValue({ city: eCity });
     } else {
-      formRef.current.setFieldsValue({ city: '' });
+      formRef.setFieldsValue({ city: '' });
     }
   };
 
@@ -72,8 +72,6 @@ export function PerformerBankingForm({
     }
   }, []);
 
-  if (!formRef.current) formRef.current = createRef();
-
   return (
     <Form
       {...layout}
@@ -83,7 +81,7 @@ export function PerformerBankingForm({
       initialValues={user?.bankingInformation}
       labelAlign="left"
       className="account-form"
-      ref={(ref) => { formRef.current = ref; }}
+      form={formRef}
     >
       <Row>
         <Col xl={12} md={12} xs={12}>
@@ -157,7 +155,7 @@ export function PerformerBankingForm({
               placeholder="Select your state"
               optionFilterProp="label"
               showSearch
-              onChange={(val: string) => handleGetCities(val, formRef.current.getFieldValue('country'))}
+              onChange={(val: string) => handleGetCities(val, formRef.getFieldValue('country'))}
             >
               {states.map((state) => (
                 <Option value={state} label={state} key={state}>

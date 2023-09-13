@@ -41,10 +41,6 @@ export const FeedSchema = new Schema({
     type: Date,
     default: null
   },
-  orientation: {
-    type: String,
-    index: true
-  },
   teaserId: {
     type: Schema.Types.ObjectId
   },
@@ -63,7 +59,6 @@ export const FeedSchema = new Schema({
   isSale: { type: Boolean, default: false },
   price: { type: Number, default: 0 },
   isSchedule: { type: Boolean, default: false },
-  targetId: { type: Schema.Types.ObjectId },
   scheduleAt: { type: Date, default: Date.now },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

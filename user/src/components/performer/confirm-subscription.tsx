@@ -11,13 +11,15 @@ import {
 } from 'antd';
 import Router from 'next/router';
 import {
-  memo, useContext, useEffect, useState
+  useContext, useEffect, useState
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
-import { IPerformer, ITransaction, IUser } from 'src/interfaces';
+import {
+  IPerformer, ISettings, ITransaction, IUser
+} from 'src/interfaces';
 import { SocketContext } from 'src/socket';
-import style from './performer.module.scss';
+import { showError } from '@lib/utils';
 
 interface IProps {
   subscriptionType: string;
@@ -25,17 +27,14 @@ interface IProps {
   showModal: boolean;
 }
 
-function ConfirmSubscriptionPerformerForm({
-  subscriptionType,
-  performer,
-  showModal
-}: IProps) {
+function ConfirmSubscriptionPerformerForm() {
+  const { subscriptionType, performer, showModal }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
-  const paymentGateway = useSelector((state: any) => state.settings.paymentGateway) || 'stripe';
+  const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
   const [submitting, setSubmitting] = useState(false);
   const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
-  const stripe = useStripe();
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
 
   const subscribe = async () => {
@@ -55,7 +54,7 @@ function ConfirmSubscriptionPerformerForm({
       }
       setSubmitting(true);
       const resp = await paymentService.subscribePerformer({
-        type: subscriptionType,
+        type: subscriptionType || 'monthly',
         performerId: performer._id,
         paymentGateway,
         cardId
@@ -64,8 +63,7 @@ function ConfirmSubscriptionPerformerForm({
         window.location.href = resp?.data?.paymentUrl;
       }
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      showError(e);
       dispatch(setSubscription({ showModal: false, performerId: '' }));
       setSubmitting(false);
     }
@@ -86,7 +84,6 @@ function ConfirmSubscriptionPerformerForm({
 
   return (
     <>
-      {showModal && (
       <Modal
         key="subscribe_performer"
         className="subscription-modal"
@@ -179,7 +176,6 @@ function ConfirmSubscriptionPerformerForm({
           </div>
         </div>
       </Modal>
-      )}
       {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
     </>
   );

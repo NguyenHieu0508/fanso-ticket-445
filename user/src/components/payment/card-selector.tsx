@@ -1,9 +1,10 @@
 import { IPaymentCard } from '@interfaces/payment';
+import { renderCardIcon } from '@lib/image';
 import { paymentService } from '@services/payment.service';
 import { Select } from 'antd';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { renderCardIcon } from './payment-card';
 
 interface P {
   onSelect: Function;
@@ -27,7 +28,13 @@ export function CardSelector({ onSelect, defaultValue }: P) {
   }, []);
 
   return (
-    <Select defaultValue={defaultValue} placeholder="Select a payment card" onChange={(val) => onSelect(val)} style={{ width: '100%', marginBottom: 10 }}>
+    <Select
+      defaultValue={defaultValue}
+      placeholder="Select a payment card"
+      onChange={(val) => onSelect(val)}
+      style={{ width: '100%', marginBottom: 10 }}
+    >
+      {!cards.length && <div className="text-center"><Link href="/users/cards">Please add a card</Link></div>}
       {cards.map((c) => (
         <Select.Option key={c._id} value={c.token}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>

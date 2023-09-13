@@ -34,7 +34,12 @@ export function PerformerDocument(props: IProps) {
   };
 
   return (
-    <Form {...layout} name="form-performer" onFinish={(data) => onFinish(data)}>
+    <Form
+      {...layout}
+      name="form-performer"
+      initialValues={performer}
+      onFinish={(data) => onFinish(data)}
+    >
       <Row>
         <Col md={12} xs={24}>
           <Form.Item

@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import { connect } from 'react-redux';
 
 import style from './loader.module.scss';
+import ImageWithFallback from './image-fallback';
 
 interface IProps {
   ui: IUIConfig,
@@ -22,7 +23,17 @@ function Loader(props: IProps) {
     )}
     >
       <div style={{ textAlign: 'center' }}>
-        {ui.logo ? <img alt="loading-ico" src={ui.logo} /> : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
+        {ui.logo ? (
+          <ImageWithFallback
+            options={{
+              width: 100,
+              height: 100,
+              quality: 50
+            }}
+            alt="loading-ico"
+            src={ui.logo}
+          />
+        ) : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
         {customText && <p>{customText}</p>}
       </div>
     </div>
@@ -31,4 +42,5 @@ function Loader(props: IProps) {
 const mapStatesToProps = (state) => ({
   ui: { ...state.ui }
 });
+
 export default connect(mapStatesToProps)(Loader);

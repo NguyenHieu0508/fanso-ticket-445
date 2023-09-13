@@ -13,7 +13,8 @@ import {
   Upload,
   Checkbox,
   Progress,
-  Modal
+  Modal,
+  Divider
 } from 'antd';
 import {
   IPerformer,
@@ -212,9 +213,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true, message: 'Please input your first name!' },
                 {
-                  pattern: new RegExp(
-                    /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                  ),
+                  pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                   message:
                     'First name can not contain number and special character'
                 }
@@ -231,9 +230,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true, message: 'Please input your last name!' },
                 {
-                  pattern: new RegExp(
-                    /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                  ),
+                  pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                   message:
                     'Last name can not contain number and special character'
                 }
@@ -250,7 +247,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true, message: 'Please input your display name!' },
                 {
-                  pattern: new RegExp(/^(?=.*\S).+$/g),
+                  pattern: /^(?=.*\S).+$/g,
                   message: 'Display name can not contain only whitespace'
                 },
                 {
@@ -270,7 +267,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true },
                 {
-                  pattern: new RegExp(/^[a-z0-9]+$/g),
+                  pattern: /^[a-z0-9]+$/g,
                   message: 'Username must contain lowercase alphanumerics only'
                 },
                 { min: 3 }
@@ -279,7 +276,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Unique, lowercase alphanumerics only" />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          <Col xs={24} md={24}>
             <Form.Item
               name="email"
               label="Email"
@@ -288,16 +285,26 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Email address" />
             </Form.Item>
           </Col>
+          <Col xs={24} md={24}>
+            <Form.Item name="bio" label="Bio">
+              <WYSIWYG onChange={(html) => { this._bio = html; }} content={this._bio} />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={12}>
+            <Form.Item name="categoryIds" label="Categories">
+              <Select showSearch mode="multiple">
+                {categories.map((s) => (
+                  <Select.Option key={s._id} value={s._id}>
+                    {s.name}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
           <Col md={12} xs={12}>
             <Form.Item
               label="Date of Birth"
               name="dateOfBirth"
-              rules={[
-                {
-                  required: true,
-                  message: 'Select your date of birth'
-                }
-              ]}
             >
               <DatePicker
                 style={{ width: '100%' }}
@@ -310,26 +317,15 @@ export class AccountForm extends PureComponent<IProps> {
           </Col>
           <Col md={12} xs={12}>
             <Form.Item label="Wallet Balance" name="balance">
-              <InputNumber min={0} style={{ width: '100%' }} />
+              <InputNumber min={0} style={{ width: '100%' }} disabled />
             </Form.Item>
           </Col>
           <Col xs={12} md={12}>
-            <Form.Item name="gender" label="Gender" required>
+            <Form.Item name="gender" label="Gender">
               <Select>
                 {GENDERS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
-            <Form.Item name="categoryIds" label="Categories">
-              <Select showSearch mode="multiple">
-                {categories.map((s) => (
-                  <Select.Option key={s._id} value={s._id}>
-                    {s.name}
                   </Select.Option>
                 ))}
               </Select>
@@ -370,9 +366,7 @@ export class AccountForm extends PureComponent<IProps> {
                 label="Password"
                 rules={[
                   {
-                    pattern: new RegExp(
-                      /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g
-                    ),
+                    pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                     message:
                       'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                   },
@@ -389,9 +383,7 @@ export class AccountForm extends PureComponent<IProps> {
                 label="Confirm password"
                 rules={[
                   {
-                    pattern: new RegExp(
-                      /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g
-                    ),
+                    pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                     message:
                       'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                   },
@@ -436,6 +428,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Enter the zipcode" />
             </Form.Item>
           </Col>
+          <Divider>Mensurement</Divider>
           <Col xs={12} md={12}>
             <Form.Item name="ethnicity" label="Ethnicity">
               <Select>
@@ -513,11 +506,6 @@ export class AccountForm extends PureComponent<IProps> {
               </Select>
             </Form.Item>
           </Col>
-          <Col xs={24} md={24}>
-            <Form.Item name="bio" label="Bio">
-              <WYSIWYG onChange={(html) => { this._bio = html; }} content={this._bio} />
-            </Form.Item>
-          </Col>
           {/* <Form.Item
           name="languages"
           label="Languages"
@@ -535,6 +523,7 @@ export class AccountForm extends PureComponent<IProps> {
             ))}
           </Select>
         </Form.Item> */}
+          <Divider>Advanced</Divider>
           <Col xs={12} md={6}>
             <Form.Item
               name="verifiedEmail"

@@ -8,7 +8,7 @@ import {
   AdminFeedController, PerformerFeedController, UserFeedController
 } from './controllers';
 import {
-  ReactionFeedListener, CommentFeedListener, PollFeedListener, UpdatePerformerGenderListener,
+  ReactionFeedListener, CommentFeedListener, PollFeedListener,
   DeletePerformerFeedListener, StreamFeedListener
 } from './listeners';
 import { FileModule } from '../file/file.module';
@@ -30,11 +30,24 @@ import { FollowModule } from '../follow/follow.module';
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => FollowModule)
   ],
-  providers: [...feedProviders, ...pollProviders, ...voteProviders,
+  providers: [
+    ...feedProviders,
+    ...pollProviders,
+    ...voteProviders,
     FeedService, FeedFileService,
-    ReactionFeedListener, CommentFeedListener, PollFeedListener,
-    UpdatePerformerGenderListener, DeletePerformerFeedListener, StreamFeedListener],
-  controllers: [AdminFeedController, PerformerFeedController, UserFeedController],
-  exports: [...feedProviders, FeedService, FeedFileService]
+    ReactionFeedListener,
+    CommentFeedListener,
+    PollFeedListener,
+    DeletePerformerFeedListener,
+    StreamFeedListener
+  ],
+  controllers: [
+    AdminFeedController,
+    PerformerFeedController,
+    UserFeedController],
+  exports: [
+    ...feedProviders,
+    FeedService
+  ]
 })
 export class FeedModule { }

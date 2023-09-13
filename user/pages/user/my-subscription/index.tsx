@@ -3,7 +3,8 @@ import { SearchFilter } from '@components/common';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { UserTableListSubscription } from '@components/subscription/user-table-list-subscription';
-import { getResponseError } from '@lib/utils';
+import { usePagination, useSearch } from '@lib/request';
+import { showError } from '@lib/utils';
 import { setSubscription } from '@redux/subscription/actions';
 import { subscriptionService } from '@services/index';
 import { message } from 'antd';
@@ -19,43 +20,50 @@ interface IProps {
 }
 
 function SubscriptionPage(props: IProps) {
-  const [subscriptionList, setSubscriptionList] = useState([]);
+  const limit = 10;
+  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
+  const { query, setFieldsValue } = useSearch(limit);
   const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({
-    pageSize: 10,
-    current: 1,
-    total: 0
-  });
-  const [filter, setFilter] = useState({});
+  const [list, setList] = useState([]);
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sort, setSort] = useState('desc');
 
   const getData = async () => {
     try {
       setLoading(true);
       const resp = await subscriptionService.userSearch({
-        ...filter,
-        sort: 'desc',
-        sortBy: 'updatedAt',
+        ...query,
+        sort,
+        sortBy,
         limit: pagination.pageSize,
         offset: (pagination.current - 1) * pagination.pageSize
       });
-      setSubscriptionList(resp.data.data);
+      setList(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });
-    } catch (error) {
-      message.error(
-        getResponseError(error) || 'An error occurred. Please try again.'
-      );
+    } catch (e) {
+      showError(e);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleTabChange = async (data) => {
-    setPagination((p) => ({ ...p, current: data.current }));
+  const handleTableChange = async (page, filters, sorter) => {
+    const pager = { ...page };
+    pager.current = page.current;
+    setPagination(page);
+    if (sorter) {
+      setSortBy(sorter.field || 'createdAt');
+      // eslint-disable-next-line no-nested-ternary
+      setSort(sorter.order
+        ? sorter.order === 'descend'
+          ? 'desc'
+          : 'asc'
+        : 'desc');
+    }
   };
 
-  const handleFilter = async (data) => {
-    setFilter((f) => ({ ...f, ...data }));
-    handleTabChange((d) => ({ ...d, current: 1 }));
+  const handleFilter = async (values) => {
+    setFieldsValue(values);
   };
 
   useEffect(() => {
@@ -92,10 +100,10 @@ function SubscriptionPage(props: IProps) {
         />
         <div className="table-responsive">
           <UserTableListSubscription
-            dataSource={subscriptionList}
+            dataSource={list}
             pagination={pagination}
             loading={loading}
-            onChange={handleTabChange}
+            onChange={handleTableChange}
             rowKey="_id"
             cancelSubscription={cancelSubscription}
             activeSubscription={activeSubscription}

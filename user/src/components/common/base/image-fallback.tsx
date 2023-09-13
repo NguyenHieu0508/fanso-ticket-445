@@ -1,4 +1,4 @@
-import { shimmer, toBase64 } from '@lib/file';
+import { nextImageLoader, shimmer, toBase64 } from '@lib/file';
 import classNames from 'classnames';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -41,6 +41,7 @@ export function ImageWithFallback({
         src={imgSrc}
         placeholder="blur"
         blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
+        loader={nextImageLoader}
         onError={() => {
           setImgSrc(fallbackSrc);
         }}

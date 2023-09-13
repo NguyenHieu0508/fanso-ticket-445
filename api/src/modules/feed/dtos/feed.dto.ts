@@ -3,11 +3,11 @@ import { pick } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
 
 export class FeedDto {
-  _id: Types.ObjectId | string;
+  _id: Types.ObjectId;
 
   type: string;
 
-  fromSourceId: Types.ObjectId | string;
+  fromSourceId: Types.ObjectId;
 
   fromSource: string;
 
@@ -19,9 +19,9 @@ export class FeedDto {
 
   pollDescription: string;
 
-  fileIds: Array<string | Types.ObjectId>;
+  fileIds: Array<Types.ObjectId>;
 
-  pollIds: Array<string | Types.ObjectId>;
+  pollIds: Array<Types.ObjectId>;
 
   pollExpiredAt: Date;
 
@@ -51,8 +51,6 @@ export class FeedDto {
 
   isBookMarked: boolean;
 
-  orientation: string;
-
   teaserId: Types.ObjectId;
 
   teaser: any;
@@ -73,8 +71,6 @@ export class FeedDto {
 
   streamingScheduled: Date;
 
-  targetId: Types.ObjectId;
-
   isFollowed: boolean;
 
   constructor(data: Partial<FeedDto>) {
@@ -83,8 +79,6 @@ export class FeedDto {
       pick(data, [
         '_id',
         'type',
-        'fromRef',
-        'refId',
         'fromSourceId',
         'fromSource',
         'title',
@@ -107,7 +101,6 @@ export class FeedDto {
         'isSubscribed',
         'isBought',
         'pollExpiredAt',
-        'orientation',
         'teaserId',
         'teaser',
         'thumbnailId',
@@ -118,7 +111,6 @@ export class FeedDto {
         'isSchedule',
         'scheduleAt',
         'streamingScheduled',
-        'targetId',
         'isFollowed'
       ])
     );

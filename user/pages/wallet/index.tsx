@@ -14,8 +14,9 @@ import {
 } from 'antd';
 import Router from 'next/router';
 import { useState } from 'react';
-import { connect } from 'react-redux';
+import { connect, useSelector } from 'react-redux';
 import { WalletSvg } from 'src/icons';
+import { showError } from '@lib/utils';
 import style from './wallet.module.scss';
 
 interface IProps {
@@ -29,11 +30,12 @@ const layout = {
 };
 
 function TokenPackages({ user, settings }: IProps) {
+  const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
   const [submitting, setSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
   const [amount, setAmount] = useState(10);
-  const stripe = useStripe();
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const [form] = Form.useForm();
 
   const addFund = async ({ cardId, amount: value }) => {
@@ -56,14 +58,13 @@ function TokenPackages({ user, settings }: IProps) {
       });
       // to confirm 3D secure
       if (settings.paymentGateway === 'stripe') {
-        resp?.data?.stripeClientSecret && stripe.confirmCardPayment(resp?.data?.stripeClientSecret);
+        stripe && resp?.data?.stripeClientSecret && stripe.confirmCardPayment(resp?.data?.stripeClientSecret);
       }
       if (settings.paymentGateway === 'ccbill') {
         window.location.href = resp?.data?.paymentUrl;
       }
     } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
+      showError(e);
       setSubmitting(false);
     }
   };
@@ -73,9 +74,8 @@ function TokenPackages({ user, settings }: IProps) {
       const resp = await paymentService.applyCoupon(code);
       setCoupon(resp.data);
       message.success('Coupon is applied');
-    } catch (error) {
-      const e = await error;
-      message.error(e?.message || 'Error occurred, please try again later');
+    } catch (e) {
+      showError(e);
     }
   };
 

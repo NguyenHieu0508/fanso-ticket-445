@@ -5,12 +5,12 @@ import {
 import { loadStripe } from '@stripe/stripe-js';
 import { Layout, FloatButton } from 'antd';
 import dynamic from 'next/dynamic';
-import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import style from './primary-layout.module.scss';
 
 const Header = dynamic(() => import('@components/common/header/header'));
 const Footer = dynamic(() => import('@components/common/footer'));
+const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/confirm-subscription'), { ssr: false });
 
 interface DefaultProps {
   children: any;
@@ -19,10 +19,9 @@ interface DefaultProps {
 function PrimaryLayout({
   children
 }: DefaultProps) {
-  const { stripePublishableKey }: ISettings = useSelector((state: any) => state.settings);
-  const stripe = useMemo(() => loadStripe(stripePublishableKey || null), []);
+  const { stripePublishableKey, paymentGateway }: ISettings = useSelector((state: any) => state.settings);
 
-  const MainStream = (
+  const MainLayout = (
     <Layout id="primaryLayout">
       <Header />
       <Layout.Content
@@ -32,18 +31,20 @@ function PrimaryLayout({
       </Layout.Content>
       <FloatButton.BackTop className={style.backTop} />
       <Footer />
+      <ConfirmSubscriptionPerformerForm />
     </Layout>
   );
 
-  if (!stripe) {
-    return MainStream;
+  if (paymentGateway === 'stripe' && stripePublishableKey) {
+    const stripe = loadStripe(stripePublishableKey);
+    return (
+      <Elements stripe={stripe}>
+        {MainLayout}
+      </Elements>
+    );
   }
 
-  return (
-    <Elements stripe={stripe}>
-      {MainStream}
-    </Elements>
-  );
+  return MainLayout;
 }
 
 export default PrimaryLayout;

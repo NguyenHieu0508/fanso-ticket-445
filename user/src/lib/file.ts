@@ -15,9 +15,10 @@ export const shimmer = (w = 256, h = 256) => `
 export const toBase64 = (str: string) => (typeof window === 'undefined'
   ? Buffer.from(str).toString('base64')
   : window.btoa(str));
-  
-  export const convertBlobUrlToFile = async (blobUrl: string, fileName: string) => {
-    const blob = await fetch(blobUrl).then((r) => r.blob());
-    return new File([blob], `${fileName}.${blob.type.split('/')[1]}`, { type: blob.type });
-  };
-  
+
+export const convertBlobUrlToFile = async (blobUrl: string, fileName: string) => {
+  const blob = await fetch(blobUrl).then((r) => r.blob());
+  return new File([blob], `${fileName}.${blob.type.split('/')[1]}`, { type: blob.type });
+};
+
+export const nextImageLoader = (({ src, width, quality }) => `${src}?w=${width}&q=${quality || 75}`);

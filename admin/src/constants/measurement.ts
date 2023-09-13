@@ -130,7 +130,6 @@ export const GENDERS = [
   { value: 'transgender', text: 'Trans' }
 ];
 
-
 export const SEXUAL_ORIENTATIONS = [
   { value: 'straight', text: 'Straight' },
   { value: 'lesbian', text: 'Lesbian' },

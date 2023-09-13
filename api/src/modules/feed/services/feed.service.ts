@@ -271,7 +271,6 @@ export class FeedService {
     }
     const feed = await this.feedModel.create({
       ...data,
-      orientation: performer.sexualOrientation,
       fromSource: 'performer',
       fromSourceId
     } as any);
@@ -319,10 +318,6 @@ export class FeedService {
         $gte: moment(req.fromDate).startOf('day').toDate(),
         $lte: moment(req.toDate).endOf('day').toDate()
       };
-    }
-
-    if (req.orientation) {
-      query.orientation = req.orientation;
     }
 
     if (req.type) {
@@ -380,9 +375,6 @@ export class FeedService {
         { text: searchValue }
       ];
     }
-    if (req.orientation) {
-      query.orientation = req.orientation;
-    }
     if (req.type) {
       query.type = req.type;
     }
@@ -391,9 +383,6 @@ export class FeedService {
         $gte: moment(req.fromDate).startOf('day').toDate(),
         $lte: moment(req.toDate).endOf('day').toDate()
       };
-    }
-    if (req.ids) {
-      query._id = { $in: req.ids };
     }
     const sort = {
       updatedAt: -1
@@ -441,9 +430,6 @@ export class FeedService {
     }
     if (req.type) {
       query.type = req.type;
-    }
-    if (req.orientation) {
-      query.orientation = req.orientation;
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {

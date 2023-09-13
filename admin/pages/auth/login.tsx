@@ -9,6 +9,7 @@ import Link from 'next/link';
 import getConfig from 'next/config';
 import { IUIConfig } from 'src/interfaces';
 import { showError } from '@lib/message';
+import Image from 'next/image';
 import style from './auth.module.scss';
 
 const FormItem = Form.Item;
@@ -39,7 +40,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
       <div className={style['form-body']}>
         <div className={style.form}>
           <div className={style.logo}>
-            {ui.logo ? <div><img alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
+            {ui.logo ? <div><Image width={100} height={60} quality={50} sizes="30vw" alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
             <h2>Admin Panel</h2>
           </div>
           <Form
@@ -56,8 +57,9 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
               ]}
             >
               <Input
+                autoFocus
                 disabled={requesting}
-                placeholder="Email address or Username"
+                placeholder="Email/Username"
               />
             </FormItem>
             <FormItem

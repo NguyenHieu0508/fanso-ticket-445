@@ -2,7 +2,7 @@ import { PictureOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import FormGallery from '@components/gallery/form-gallery';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { message } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
@@ -32,7 +32,7 @@ function GalleryCreatePage(props: IProps) {
       message.success('New gallery created successfully');
       Router.replace(`/creator/my-gallery/update?id=${resp.data._id}`);
     } catch (e) {
-      message.error(getResponseError(e) || 'An error occurred, please try again!');
+      showError(e);
     } finally {
       setSubmitting(false);
     }

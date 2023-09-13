@@ -3,7 +3,6 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import {
   useEffect, useState
 } from 'react';
-import getConfig from 'next/config';
 
 const omit = require('lodash/omit');
 

@@ -1,19 +1,22 @@
 import {
   IsString,
-  IsNotEmpty
+  IsNotEmpty,
+  IsOptional
 } from 'class-validator';
-import { Types } from 'mongoose';
 
 export class PaymentGatewaySettingPayload {
   @IsString()
-  performerId: string | Types.ObjectId;
+  @IsOptional()
+    performerId: string;
 
   @IsString()
-  key = 'ccbill';
+  @IsNotEmpty()
+    key: string;
 
   @IsString()
-  status = 'active';
+  @IsOptional()
+    status: string;
 
   @IsNotEmpty()
-  value: any;
+    value: any;
 }

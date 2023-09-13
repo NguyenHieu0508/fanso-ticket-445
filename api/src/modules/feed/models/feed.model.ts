@@ -5,7 +5,7 @@ export class FeedModel extends Document {
 
   type: string;
 
-  fromSourceId: Types.ObjectId | string;
+  fromSourceId: Types.ObjectId;
 
   fromSource: string;
 
@@ -17,9 +17,9 @@ export class FeedModel extends Document {
 
   pollDescription: string;
 
-  fileIds: Array<string | Types.ObjectId>;
+  fileIds: Array<Types.ObjectId>;
 
-  pollIds: Array<string | Types.ObjectId>;
+  pollIds: Array<Types.ObjectId>;
 
   totalLike: number;
 
@@ -28,8 +28,6 @@ export class FeedModel extends Document {
   isSale: boolean;
 
   price: number;
-
-  orientation: string;
 
   teaserId: Types.ObjectId;
 
@@ -46,8 +44,6 @@ export class FeedModel extends Document {
   streamingScheduled: Date;
 
   pinnedAt: Date;
-
-  targetId: Types.ObjectId;
 
   createdAt: Date;
 

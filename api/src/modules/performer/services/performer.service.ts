@@ -434,7 +434,7 @@ export class PerformerService {
       }
     }
     // check duplicated username
-    data.username = (data.username || '').trime().toLowerCase();
+    data.username = (data.username || '').trim().toLowerCase();
     if (data.username && data.username !== performer.username) {
       const [usernameCheck, countUserUsername] = await Promise.all([
         this.performerModel.countDocuments({
@@ -475,7 +475,7 @@ export class PerformerService {
         key: newPerformer.email
       });
     }
-    return true;
+    return new PerformerDto(newPerformer).toResponse(true);
   }
 
   public async selfUpdate(
@@ -506,7 +506,7 @@ export class PerformerService {
       }
     }
     // check duplicated username
-    data.username = (data.username || '').trime().toLowerCase();
+    data.username = (data.username || '').trim().toLowerCase();
     if (data.username && data.username !== performer.username) {
       const [usernameCheck, countUserUsername] = await Promise.all([
         this.performerModel.countDocuments({

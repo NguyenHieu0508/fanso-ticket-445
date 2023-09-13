@@ -12,11 +12,17 @@ export function ThumbnailPhoto({ style, photo }: IProps) {
   return (
     <Image
       src={urlThumb}
-      width={65}
-      height={65}
+      width={60}
+      height={60}
       sizes="20vw"
-      style={style || { width: 'auto' }}
+      style={style}
       alt="thumb"
     />
   );
 }
+
+ThumbnailPhoto.defaultProps = {
+  style: {
+    with: 60, height: 60, objectFit: 'cover', borderRadius: 3
+  }
+};

@@ -28,7 +28,7 @@ export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={() => onFinish()}
+      onFinish={(val) => onFinish({ value: val })}
       validateMessages={validateMessages}
       initialValues={user?.paypalSetting?.value || {
         email: '',

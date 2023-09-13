@@ -286,7 +286,7 @@ export class PerformerController {
     @CurrentUser() user: UserDto
   ) {
     // eslint-disable-next-line no-param-reassign
-    payload.performerId = user._id;
+    payload.performerId = user._id as any;
     const data = await this.performerService.updatePaymentGateway(payload);
     return DataResponse.ok(data);
   }
