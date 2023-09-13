@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { IUser } from '@interfaces/user';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import { showError } from '@lib/utils';
 import style from './post-polls-list.module.scss';
 
 interface Props {
@@ -37,11 +38,10 @@ export function PollsList({ feed }: Props) {
       setPolls((prevPolls) => {
         const newItems = [...prevPolls];
         newItems[index].totalVote += 1;
-        return { polls: newItems };
+        return newItems;
       });
     } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Something went wrong, please try again later');
+      showError(e);
     }
   };
 

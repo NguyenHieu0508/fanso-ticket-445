@@ -76,6 +76,12 @@ export function TipPerformerForm(props: IProps) {
           <Button type={price === 1000 ? 'primary' : 'default'} onClick={() => onChangeValue(1000)}>
             $1000
           </Button>
+          <Button type={price === 5000 ? 'primary' : 'default'} onClick={() => onChangeValue(5000)}>
+            $5000
+          </Button>
+          <Button type={price === 7500 ? 'primary' : 'default'} onClick={() => onChangeValue(7500)}>
+            $7500
+          </Button>
         </div>
         <div className="tip-input">
           <p>Enter tip amount</p>

@@ -1,12 +1,16 @@
+import { ImageWithFallback } from '@components/common';
 import { IFeed, IUser } from '@interfaces/index';
 import { showError } from '@lib/utils';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import {
   Avatar, Button, Modal, message
 } from 'antd';
+import dynamic from 'next/dynamic';
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
+
+const SubscribeButtons = dynamic(() => (import('@components/performer/profile/subscribe-buttons')), { ssr: false });
 
 interface IProps {
   feed: IFeed;
@@ -14,7 +18,7 @@ interface IProps {
   onClose: Function;
 }
 
-export function PurchaseFeedForm(props: IProps) {
+function PurchaseFeedForm(props: IProps) {
   const {
     feed, open, onClose
   } = props;
@@ -29,7 +33,6 @@ export function PurchaseFeedForm(props: IProps) {
         return;
       }
       const resp = await tokenTransctionService.purchaseFeed(feed._id, {});
-      console.log(resp);
       window.location.reload();
     } catch (e) {
       showError(e);
@@ -59,29 +62,44 @@ export function PurchaseFeedForm(props: IProps) {
             @
             {feed?.performer?.username || 'n/a'}
           </div>
-          <img className="lock-icon" src="/lock-icon.png" alt="lock" />
+          <ImageWithFallback
+            options={{
+              className: 'lock-icon'
+            }}
+            src="/lock-icon.png"
+            alt="lock"
+          />
         </div>
-        <div className="right-col">
-          <h2>
-            Unlock Content
-          </h2>
-          <h3>
-            <span className="price">{(feed?.price || 0).toFixed(2)}</span>
-            {' '}
-            USD
-          </h3>
-          <p className="description">
-            {feed.text}
-          </p>
-          <Button
-            className="primary"
+        {feed.isSale ? (
+          <div className="right-col">
+            <h2>
+              Unlock Content
+            </h2>
+            <h3>
+              <span className="price">{(feed?.price || 0).toFixed(2)}</span>
+              {' '}
+              USD
+            </h3>
+            <p className="description">
+              {feed.text}
+            </p>
+            <Button
+              className="primary"
           // disabled={submitting}
           // loading={submitting}
-            onClick={() => onPurchase()}
-          >
-            CONFIRM TO UNLOCK
-          </Button>
-        </div>
+              onClick={() => onPurchase()}
+            >
+              CONFIRM TO UNLOCK
+            </Button>
+          </div>
+        ) : (
+          <div className="right-col">
+            <h2>
+              Subscribe to unlock
+            </h2>
+            <SubscribeButtons performer={feed.performer} />
+          </div>
+        )}
       </div>
     </Modal>
   );

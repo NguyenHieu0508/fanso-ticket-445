@@ -12,10 +12,10 @@ import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
-import ViewTeaserBtn from './view-teaser-btn';
 import style from './lock-content-middle.module.scss';
 
-const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'));
+const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'), { ssr: false });
+const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'), { ssr: false });
 
 type Props = {
   feed: IFeed;

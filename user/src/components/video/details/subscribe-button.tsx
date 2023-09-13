@@ -1,9 +1,7 @@
 import { IPerformer } from '@interfaces/performer';
-import { useState } from 'react';
-import { connect, ConnectedProps } from 'react-redux';
-
+import { connect, ConnectedProps, useDispatch } from 'react-redux';
 import { Button } from 'antd';
-import ConfirmSubscription from '@components/performer/confirm-subscription';
+import { setSubscription } from '@redux/subscription/actions';
 import style from './subscribe-buttons.module.scss';
 
 const mapStates = (state: any) => ({
@@ -24,10 +22,10 @@ function VideoSubscribeButtons({
   user,
   loggedIn
 }: Props) {
-  const [type, setType] = useState(null);
+  const dispatch = useDispatch();
 
   const handleSubscribe = (subscriptionType: string) => {
-    setType(subscriptionType);
+    dispatch(setSubscription({ showModal: true, performer, subscriptionType }));
   };
 
   return (
@@ -70,8 +68,6 @@ function VideoSubscribeButtons({
           {/* {settings.paymentGateway === 'stripe' && ` THEN ${performer.monthlyPrice.toFixed(2)} PER MONTH`} */}
         </Button>
       )}
-
-      {type && <ConfirmSubscription performer={performer} subscriptionType={type} showModal />}
     </>
   );
 }
