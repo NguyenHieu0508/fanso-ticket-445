@@ -72,7 +72,7 @@ export class UserFeedController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @UsePipes(new ValidationPipe({ transform: true }))
   async checkAuth(
     @Request() req: any
   ) {
