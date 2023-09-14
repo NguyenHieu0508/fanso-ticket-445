@@ -68,7 +68,7 @@ export function Message({
               </Dropdown>
             </div>
           )}
-          {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/no-avatar.png'} />}
+          {!isMine && <Avatar alt="" className={style.avatar} src={recipient?.avatar || '/no-avatar.jpg'} />}
           <div
             className={classNames(style.bubble, { [style.media]: data?.files && data.files.length > 0 })}
             title={friendlyTimestamp}
@@ -83,7 +83,7 @@ export function Message({
             </div>
           </div>
 
-          {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.png'} className="avatar" />}
+          {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.jpg'} className="avatar" />}
         </div>
       )}
       {showTimestamp && <div className={style.timestamp}>{friendlyTimestamp}</div>}

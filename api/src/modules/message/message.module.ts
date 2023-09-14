@@ -7,7 +7,7 @@ import { PerformerModule } from '../performer/performer.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { conversationProviders, messageProviders, notificationMessageProviders } from './providers';
 import { SocketModule } from '../socket/socket.module';
-import { MessageListener, DeleteUserMessageListener } from './listeners';
+import { MessageListener, DeleteUserMessageListener, NewSubscriptionListener } from './listeners';
 import { ConversationService, MessageService, NotificationMessageService } from './services';
 import { ConversationController } from './controllers/conversation.controller';
 import { MessageController } from './controllers/message.controller';
@@ -37,7 +37,8 @@ import { StreamModule } from '../stream/stream.module';
     MessageService,
     NotificationMessageService,
     MessageListener,
-    DeleteUserMessageListener
+    DeleteUserMessageListener,
+    NewSubscriptionListener
   ],
   controllers: [ConversationController, MessageController],
   exports: [ConversationService, MessageService]

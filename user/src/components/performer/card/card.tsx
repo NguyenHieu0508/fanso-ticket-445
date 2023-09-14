@@ -86,8 +86,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
                 height: 100,
                 quality: 30
               }}
-              src={performer?.avatar || '/no-avatar.png'}
-              fallbackSrc="/no-avatar.png"
+              src={performer?.avatar || '/no-avatar.jpg'}
+              fallbackSrc="/no-avatar.jpg"
               alt="avatar"
             />
             <span className={classNames(style['online-status'], {

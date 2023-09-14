@@ -35,8 +35,8 @@ function PerformerGridCard({ performer, user }: IProps) {
             className: style.avatar
           }}
           alt="avatar"
-          src={performer?.avatar || '/no-avatar.png'}
-          fallbackSrc="/no-avatar.png"
+          src={performer?.avatar || '/no-avatar.jpg'}
+          fallbackSrc="/no-avatar.jpg"
         />
       </Link>
       <span className={classNames(style['online-status'], {

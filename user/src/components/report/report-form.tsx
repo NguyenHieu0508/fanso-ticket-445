@@ -52,7 +52,7 @@ export function ReportForm({
       <div className="text-center">
         <Avatar
           alt="main-avt"
-          src={performer?.avatar || '/no-avatar.png'}
+          src={performer?.avatar || '/no-avatar.jpg'}
         />
       </div>
       <div className="info-body">

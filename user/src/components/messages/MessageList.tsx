@@ -166,7 +166,7 @@ export function MessageList({
                 aria-hidden
                 onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
               >
-                <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.png'} />
+                <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.jpg'} />
                 {' '}
                 {conversation?.recipientInfo?.name || conversation?.recipientInfo?.username || 'N/A'}
                 {' '}

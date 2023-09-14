@@ -38,7 +38,7 @@ export function UserTableListSubscription({
             }}
             as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
           >
-            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}
           </Link>

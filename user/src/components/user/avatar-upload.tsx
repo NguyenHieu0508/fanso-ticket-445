@@ -34,7 +34,7 @@ export function AvatarUpload({
   image, uploadUrl, onUploaded
 }: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
-  const [imageUrl, setImageUrl] = useState<string>(image || '/no-avatar.png');
+  const [imageUrl, setImageUrl] = useState<string>(image || '/no-avatar.jpg');
 
   const handleChange = (info) => {
     if (info.file.status === 'uploading') {

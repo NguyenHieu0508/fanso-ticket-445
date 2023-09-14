@@ -254,7 +254,7 @@ export function FormUploadVideo(props: IProps) {
                 && performers.length > 0
                 && performers.map((p) => (
                   <Option key={p._id} value={p._id}>
-                    <Avatar src={p?.avatar || '/no-avatar.png'} />
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
                     {' '}
                     {p?.name || p?.username || 'N/A'}
                   </Option>

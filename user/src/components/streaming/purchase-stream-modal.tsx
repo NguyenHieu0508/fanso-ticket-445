@@ -72,7 +72,7 @@ export function PurchaseStreamModal({
         >
           <div className="text-center">
             <div className="tip-performer">
-              <img alt="p-avt" src={(performer?.avatar) || '/no-avatar.png'} style={{ width: '100px', borderRadius: '50%' }} />
+              <img alt="p-avt" src={(performer?.avatar) || '/no-avatar.jpg'} style={{ width: '100px', borderRadius: '50%' }} />
               <div>
                 {performer?.name || 'N/A'}
                 <br />

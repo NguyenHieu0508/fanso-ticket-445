@@ -50,7 +50,7 @@ export default function Message(props: IProps) {
       {data.text && !data.isSystem && !isTip && !data.isGift && (
         <div className={isOwner ? `${style['bubble-container']} ${style.owner}` : style['bubble-container']}>
           <span className={style['sender-info']}>
-            <img alt="" src={data?.senderInfo?.avatar || '/no-avatar.png'} className={style.avatar} />
+            <img alt="" src={data?.senderInfo?.avatar || '/no-avatar.jpg'} className={style.avatar} />
             <a>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
               :

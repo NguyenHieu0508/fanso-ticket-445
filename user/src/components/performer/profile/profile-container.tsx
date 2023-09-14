@@ -133,8 +133,8 @@ function ProfileContainer({
             <Image
               loading="lazy"
               alt="main-avt"
-              src={performer.avatar || '/no-avatar.png'}
-              fallback="/no-avatar.png"
+              src={performer.avatar || '/no-avatar.jpg'}
+              fallback="/no-avatar.jpg"
             />
             {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
             <div className={style['m-user-name']}>

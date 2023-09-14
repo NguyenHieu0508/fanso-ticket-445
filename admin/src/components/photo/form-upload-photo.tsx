@@ -11,7 +11,7 @@ import Image from 'next/image';
 import { getBase64 } from '@lib/file';
 import { photoService } from '@services/photo.service';
 import Router from 'next/router';
-import { showError } from '@lib/message';
+import { showError, validateMessages } from '@lib/message';
 
 interface IProps {
   photo?: IPhoto;
@@ -20,10 +20,6 @@ interface IProps {
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
-};
-
-const validateMessages = {
-  required: 'This field is required!'
 };
 
 export function FormUploadPhoto({
@@ -105,7 +101,7 @@ export function FormUploadPhoto({
         })
       }
     >
-      <Form.Item name="performerId" label="Creators" rules={[{ required: true }]}>
+      <Form.Item name="performerId" label="Creator" rules={[{ required: true, message: 'Please select a creator' }]}>
         <SelectPerformerDropdown
           defaultValue={selectedPerformerId || ''}
           onSelect={(val) => setFormVal('performerId', val)}
@@ -118,7 +114,7 @@ export function FormUploadPhoto({
           performerId={selectedPerformerId}
         />
       </Form.Item>
-      <Form.Item name="title" rules={[{ required: true, message: 'Please input title of photo!' }]} label="Title">
+      <Form.Item name="title" rules={[{ required: true, message: 'Please input photo title!' }]} label="Title">
         <Input placeholder="Enter photo title" />
       </Form.Item>
       <Form.Item name="description" label="Description">

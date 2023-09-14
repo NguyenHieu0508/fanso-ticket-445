@@ -103,7 +103,7 @@ function PaymentTableList({
       render(data) {
         return (
           <span style={{ whiteSpace: 'nowrap' }}>
-            <Avatar src={data?.avatar || '/no-avatar.png'} />
+            <Avatar src={data?.avatar || '/no-avatar.jpg'} />
             {' '}
             {data?.name || data?.username || 'N/A'}
           </span>

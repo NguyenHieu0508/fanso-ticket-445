@@ -96,7 +96,7 @@ function UserMenuDrawer({
         }}
       >
         <span className="avatar-profile">
-          <Avatar src={currentUser?.avatar || '/no-avatar.png'} />
+          <Avatar src={currentUser?.avatar || '/no-avatar.jpg'} />
         </span>
       </span>
       {openProfile && (
@@ -113,7 +113,7 @@ function UserMenuDrawer({
         title={(
           <>
             <div className={style['profile-user']}>
-              <img className="avatar" src={currentUser?.avatar || '/no-avatar.png'} alt="avatar" />
+              <img className="avatar" src={currentUser?.avatar || '/no-avatar.jpg'} alt="avatar" />
               <span className="profile-name">
                 <span>
                   {currentUser?.name || 'N/A'}

@@ -18,7 +18,7 @@ import {
 const initialState = {
   current: {
     _id: null,
-    avatar: '/no-avatar.png',
+    avatar: '/no-avatar.jpg',
     cover: null,
     name: '',
     email: ''

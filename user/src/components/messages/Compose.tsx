@@ -5,12 +5,10 @@ import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
 import { messageService } from '@services/index';
 import {
-  Button,
-  Input, Popover, Tooltip, message
+  Button, Input, Popover, Tooltip, message, Skeleton
 } from 'antd';
 import classNames from 'classnames';
 import {
-  useCallback,
   useReducer,
   useRef, useState
 } from 'react';
@@ -20,7 +18,7 @@ import dynamic from 'next/dynamic';
 import { showError } from '@lib/utils';
 import style from './Compose.module.scss';
 
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <Skeleton paragraph={{ rows: 5 }} /> });
 const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false });
 
 interface IProps {

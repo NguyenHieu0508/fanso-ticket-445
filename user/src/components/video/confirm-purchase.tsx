@@ -13,7 +13,7 @@ export function PurchaseVideoForm(props: IProps) {
   return (
     <div className="text-center">
       <div className="tip-performer">
-        <img alt="p-avt" src={video?.performer?.avatar || '/no-avatar.png'} style={{ width: '100px', borderRadius: '50%' }} />
+        <img alt="p-avt" src={video?.performer?.avatar || '/no-avatar.jpg'} style={{ width: '100px', borderRadius: '50%' }} />
         <div>
           {video?.performer?.name}
           <small>

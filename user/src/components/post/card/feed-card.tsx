@@ -58,8 +58,8 @@ function FeedCard({
                 quality: 50
               }}
               alt="per_atv"
-              fallbackSrc="/no-avatar.png"
-              src={performer?.avatar || '/no-avatar.png'}
+              fallbackSrc="/no-avatar.jpg"
+              src={performer?.avatar || '/no-avatar.jpg'}
             />
             <div className={style['feed-name']}>
               <h4>

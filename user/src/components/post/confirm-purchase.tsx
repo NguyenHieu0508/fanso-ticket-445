@@ -52,7 +52,7 @@ function PurchaseFeedForm(props: IProps) {
     >
       <div className="confirm-purchase-form">
         <div className="left-col">
-          <Avatar src={feed?.performer?.avatar || '/no-avatar.png'} />
+          <Avatar src={feed?.performer?.avatar || '/no-avatar.jpg'} />
           <div className="p-name">
             {feed?.performer?.name || 'N/A'}
             {' '}

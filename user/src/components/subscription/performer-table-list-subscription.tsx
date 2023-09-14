@@ -24,7 +24,7 @@ export function PerformerTableListSubscription({
       render(data, records) {
         return (
           <span>
-            <Avatar src={records?.userInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={records?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {records?.userInfo?.name || records?.userInfo?.username || 'N/A'}
           </span>

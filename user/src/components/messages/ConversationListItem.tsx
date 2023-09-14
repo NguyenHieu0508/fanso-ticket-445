@@ -1,10 +1,11 @@
 import { IConversation } from '@interfaces/message';
 import { checkDarkmode, formatDateFromnow } from '@lib/index';
-import { Avatar, Badge } from 'antd';
+import { Badge } from 'antd';
 import { TickIcon } from 'src/icons';
 
 import { useSelector } from 'react-redux';
 import classNames from 'classnames';
+import { ImageWithFallback } from '@components/common';
 import style from './ConversationListItem.module.scss';
 
 interface IProps {
@@ -29,7 +30,17 @@ export default function ConversationListItem(props: IProps) {
   return (
     <div aria-hidden className={className} onClick={() => setActive(_id)}>
       <div className={style['conversation-left-corner']}>
-        <Avatar className={style['conversation-photo']} src={recipientInfo?.avatar || '/no-avatar.png'} alt="avatar" />
+        <ImageWithFallback
+          options={{
+            width: 60,
+            height: 60,
+            quality: 40,
+            className: style['conversation-photo']
+          }}
+          src={recipientInfo?.avatar || '/no-avatar.jpg'}
+          alt="avatar"
+          fallbackSrc="/no-avatar.jpg"
+        />
         <span className={recipientInfo?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
       </div>
       <div className={style['conversation-info']}>

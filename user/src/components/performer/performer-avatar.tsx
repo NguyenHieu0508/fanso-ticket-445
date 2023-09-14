@@ -22,8 +22,8 @@ function PerformerAvatar({
             className: style.avatar
           }}
           alt="Avatar"
-          fallbackSrc="/no-avatar.png"
-          src={performer?.avatar || '/no-avatar.png'}
+          fallbackSrc="/no-avatar.jpg"
+          src={performer?.avatar || '/no-avatar.jpg'}
         />
         <div className={style['name-grp']}>
           <div className={style.name}>

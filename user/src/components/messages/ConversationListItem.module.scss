@@ -47,6 +47,7 @@
   .conversation-photo {
     width: 40px;
     height: 40px;
+    border-radius: 50%;
   }
 
   .conversation-info {
@@ -65,7 +66,8 @@
         max-width: 150px;
         word-wrap: break-word;
         white-space: pre-wrap;
-        .anticon {
+        :global .anticon {
+          margin-left: 3px;
           font-size: 14px;
           color: var.$colorPrimary;
         }

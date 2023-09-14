@@ -52,7 +52,7 @@ export default function StreamListItem({ stream, user }: Props) {
       title={stream?.performerInfo?.name || stream?.performerInfo?.username || 'N/A'}
     >
       <div className={style['blink-border']} />
-      <img className={style['per-avatar']} alt="avatar" src={stream?.performerInfo?.avatar || '/no-avatar.png'} />
+      <img className={style['per-avatar']} alt="avatar" src={stream?.performerInfo?.avatar || '/no-avatar.jpg'} />
       <div className={style['live-tag']}>LIVE</div>
     </div>
   );

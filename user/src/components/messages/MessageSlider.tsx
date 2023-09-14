@@ -77,8 +77,8 @@ function MessageMediaSlider({ files }: IProps) {
                     style: { height: '100%' }
                   }}
                   alt="Avatar"
-                  fallbackSrc="/no-avatar.png"
-                  src={f.thumbnails[0] || '/no-avatar.png'}
+                  fallbackSrc="/no-avatar.jpg"
+                  src={f.thumbnails[0] || '/no-avatar.jpg'}
                 />
               </div>
               <div className={style['message-video-content']}>

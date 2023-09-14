@@ -13,7 +13,7 @@ import { SubscriptionModel } from '../models/subscription.model';
 import { SUBSCRIPTION_MODEL_PROVIDER } from '../providers/subscription.provider';
 import { SubscriptionDto } from '../dtos/subscription.dto';
 import {
-  SUBSCRIPTION_TYPE, SUBSCRIPTION_STATUS
+  SUBSCRIPTION_TYPE, SUBSCRIPTION_STATUS, NEW_SUBSCRIPTION_CHANNEL
 } from '../constants';
 
 const UPDATE_SUBSCRIPTION_TOPIC = 'UPDATE_SUBSCRIPTION_TOPIC';
@@ -120,5 +120,10 @@ export class TransactionSubscriptionListener {
       this.performerService.updateSubscriptionStat(newSubscription.performerId, 1),
       this.userService.updateStats(newSubscription.userId, { 'stats.totalSubscriptions': 1 })
     ]);
+    await this.queueEventService.publish(new QueueEvent({
+      channel: NEW_SUBSCRIPTION_CHANNEL,
+      eventName: EVENT.CREATED,
+      data: new SubscriptionDto(newSubscription)
+    }));
   }
 }

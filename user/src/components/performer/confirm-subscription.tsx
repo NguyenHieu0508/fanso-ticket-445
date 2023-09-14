@@ -97,7 +97,7 @@ function ConfirmSubscriptionPerformerForm() {
       >
         <div className="confirm-purchase-form">
           <div className="left-col">
-            <Avatar src={performer?.avatar || '/no-avatar.png'} />
+            <Avatar src={performer?.avatar || '/no-avatar.jpg'} />
             <div className="p-name">
               {performer?.name || 'N/A'}
               {' '}

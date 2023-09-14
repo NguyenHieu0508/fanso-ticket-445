@@ -15,7 +15,7 @@ interface IProps {
 
 export function ImageUploadModel({ onFileReaded }: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
-  const [imageUrl, setImageUrl] = useState<string>('/no-avatar.png');
+  const [imageUrl, setImageUrl] = useState<string>('/no-avatar.jpg');
 
   const beforeUpload = (file) => {
     if (!file.type.includes('image')) {

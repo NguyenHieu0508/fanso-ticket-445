@@ -59,7 +59,7 @@ function CommentItem({
         )}
         key={item._id}
       >
-        <img alt="creator-avt" src={item?.creator?.avatar || '/no-avatar.png'} />
+        <img alt="creator-avt" src={item?.creator?.avatar || '/no-avatar.jpg'} />
         <div className="cmt-content">
           <div className="cmt-user">
             <span>

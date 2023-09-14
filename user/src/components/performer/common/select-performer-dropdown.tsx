@@ -52,7 +52,7 @@ export function SelectPerformerDropdown(props: IProps) {
       </Select.Option>
       {data && data.length > 0 && data.map((u) => (
         <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
-          <Avatar size={30} src={u?.avatar || '/no-avatar.png'} />
+          <Avatar size={30} src={u?.avatar || '/no-avatar.jpg'} />
           {' '}
           {`${u?.name || u?.username}`}
         </Select.Option>
