@@ -14,7 +14,8 @@ import {
   StripeService, CustomerCardService
 } from './services';
 import {
-  PaymentController, AdminPaymentTransactionController, PaymentTransactionController, CancelSubscriptionController, PaymentWebhookController,
+  PaymentController, AdminPaymentTransactionController, PaymentTransactionController,
+  CancelSubscriptionController, PaymentWebhookController,
   StripeController, PaymentCardController
 } from './controllers';
 import { TransactionMailerListener, UpdateUserBalanceListener, SettingsUpdatedListener } from './listeners';
