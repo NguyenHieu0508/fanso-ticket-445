@@ -18,4 +18,8 @@ export interface ISettings {
   maximumSubscriptionPrice: number;
   freeSubscriptionEnabled: boolean;
   freeSubscriptionDuration: number;
+  minimumWalletPrice: number,
+  maximumWalletPrice: number,
+  minimumTipPrice: number,
+  maximumTipPrice: number
 }

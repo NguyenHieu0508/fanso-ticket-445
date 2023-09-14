@@ -7,7 +7,15 @@ import { updateSettings } from './actions';
 const initialState = {
   requireEmailVerification: false,
   stripePublishableKey: '',
-  paymentGateway: 'stripe'
+  paymentGateway: 'stripe',
+  freeSubscriptionEnabled: true,
+  freeSubscriptionDuration: 1,
+  minimumSubscriptionPrice: 2.95,
+  maximumSubscriptionPrice: 300,
+  minimumWalletPrice: 2.95,
+  maximumWalletPrice: 300,
+  minimumTipPrice: 10,
+  maximumTipPrice: 10000
 };
 
 const settingReducers = [

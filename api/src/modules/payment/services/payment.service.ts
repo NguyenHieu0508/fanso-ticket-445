@@ -86,7 +86,7 @@ export class PaymentService {
     };
   }
 
-  public async createSubscriptionPaymentTransaction(performer: PerformerDto, subscriptionType: string, user: UserDto, paymentGateway = 'stripe', couponInfo?: CouponDto) {
+  public async createSubscriptionPaymentTransaction(performer: PerformerDto, subscriptionType: string, user: UserDto, paymentGateway = 'stripe', couponInfo = null) {
     const price = () => {
       switch (subscriptionType) {
         case PAYMENT_TYPE.FREE_SUBSCRIPTION: return 0;
@@ -264,6 +264,14 @@ export class PaymentService {
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const totalPrice = amount;
+    const minWalletPrice = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_WALLET_PRICE) || 10;
+    const maxWalletPrice = SettingService.getValueByKey(SETTING_KEYS.MAXIMUM_WALLET_PRICE) || 1000;
+    if (totalPrice < minWalletPrice) {
+      throw new HttpException(`Minimum top up amount is $${minWalletPrice}`, 422);
+    }
+    if (totalPrice > maxWalletPrice) {
+      throw new HttpException(`Maximum top up amount is $${maxWalletPrice}`, 422);
+    }
     const products = [{
       price: totalPrice,
       quantity: 1,
@@ -554,7 +562,7 @@ export class PaymentService {
       case 'payment_intent.succeeded':
         // create new record for renewal
         if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          const totalP = data?.object?.amount / 100 || data?.object?.amount_received / 100 || transaction.totalPrice;
+          const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;
           const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
           await this.queueEventService.publish(
             new QueueEvent({

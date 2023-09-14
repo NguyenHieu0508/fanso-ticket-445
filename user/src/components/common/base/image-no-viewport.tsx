@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Image from 'next/image';
-import { nextImageLoader } from '@lib/file';
 
 interface IP {
   options: any;
@@ -19,7 +18,6 @@ export function ImageOptimize(props: IP) {
       priority
       {...options}
       src={imgSrc}
-      loader={nextImageLoader}
       onError={() => {
         setImgSrc(fallbackSrc);
       }}

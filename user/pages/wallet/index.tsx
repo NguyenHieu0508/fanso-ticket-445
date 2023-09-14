@@ -30,7 +30,9 @@ const layout = {
 };
 
 function TokenPackages({ user, settings }: IProps) {
-  const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
+  const {
+    paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice
+  } = useSelector((state: any) => state.settings) as ISettings;
   const [submitting, setSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
@@ -39,8 +41,8 @@ function TokenPackages({ user, settings }: IProps) {
   const [form] = Form.useForm();
 
   const addFund = async ({ cardId, amount: value }) => {
-    if ((settings.paymentGateway === 'ccbill' && value < 2.95) || (settings.paymentGateway === 'ccbill' && value > 300)) {
-      message.error('Minimum amount must be $2.95 and maximum amount must be 300');
+    if ((value < minimumWalletPrice) || (value > maximumWalletPrice)) {
+      message.error(`Minimum amount must be $${minimumWalletPrice} and maximum amount must be $${maximumWalletPrice}`);
       return;
     }
     if (['stripe'].includes(settings.paymentGateway) && !cardId) {
@@ -113,7 +115,7 @@ function TokenPackages({ user, settings }: IProps) {
             name="form-upload"
             scrollToFirstError
             initialValues={{
-              amount: 10
+              amount: maximumWalletPrice
             }}
             {...layout}
           >
@@ -121,8 +123,16 @@ function TokenPackages({ user, settings }: IProps) {
               name="amount"
               label="Enter Amount"
               rules={[{ required: true, message: 'Amount is required!' }]}
+              extra={`Minimum $${minimumWalletPrice} & maximum $${maximumWalletPrice}`}
             >
-              <InputNumber type="number" onChange={(val) => setAmount(val)} style={{ width: '100%' }} min={1} max={10000} />
+              <InputNumber
+                type="number"
+                onChange={(val) => setAmount(val)}
+                step={1}
+                style={{ width: '100%' }}
+                min={minimumWalletPrice}
+                max={maximumWalletPrice}
+              />
             </Form.Item>
             <Form.Item
               name="cardId"

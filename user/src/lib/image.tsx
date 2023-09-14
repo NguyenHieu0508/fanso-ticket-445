@@ -1,13 +1,11 @@
 import Image from 'next/image';
-import { nextImageLoader } from './file';
 
 export function renderCardIcon(brand: string) {
   const opts = {
     height: 30,
     width: 40,
     sizes: '20vw',
-    style: { height: 25, width: 'auto' },
-    loader: nextImageLoader
+    style: { height: 25, width: 'auto' }
   };
   switch (brand?.toLowerCase()) {
     case 'visa':

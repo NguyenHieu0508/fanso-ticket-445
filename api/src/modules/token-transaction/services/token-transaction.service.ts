@@ -1,5 +1,7 @@
 /* eslint-disable no-nested-ternary */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable, Inject, forwardRef, HttpException
+} from '@nestjs/common';
 import {
   EntityNotFoundException,
   QueueEventService,
@@ -30,6 +32,8 @@ import {
 import { UserDto } from 'src/modules/user/dtos';
 import { MessageService } from 'src/modules/message/services';
 import { MESSAGE_TYPE } from 'src/modules/message/constants';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { PAYMENT_TOKEN_MODEL_PROVIDER } from '../providers';
 import { TokenTransactionModel } from '../models';
 import {
@@ -340,6 +344,14 @@ export class TokenTransactionService {
 
     if (!price || user.balance < price) {
       throw new NotEnoughMoneyException();
+    }
+    const minTipPrice = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_TIP_PRICE) || 1;
+    const maxTipPrice = SettingService.getValueByKey(SETTING_KEYS.MAXIMUM_TIP_PRICE) || 1000;
+    if (price < minTipPrice) {
+      throw new HttpException(`Minimum tip amount is $${minTipPrice}`, 422);
+    }
+    if (price > maxTipPrice) {
+      throw new HttpException(`Maximum tip amount is $${maxTipPrice}`, 422);
     }
 
     const paymentTransaction = new this.TokenPaymentModel();

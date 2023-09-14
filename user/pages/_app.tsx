@@ -60,7 +60,7 @@ async function auth(
   }
 }
 
-async function loadUser(token, store) {
+async function loadUser(token, store, ctx) {
   const state = store.getState();
   if (state.auth && state.auth.loggedIn) {
     return;
@@ -74,7 +74,10 @@ async function loadUser(token, store) {
     store.dispatch(loginSuccess());
     store.dispatch(updateCurrentUser(user.data));
     // eslint-disable-next-line no-empty
-  } catch { }
+  } catch {
+    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+    ctx.res.end && ctx.res.end();
+  }
 }
 
 async function updateSettingsStore(store, settings) {
@@ -106,7 +109,11 @@ async function updateSettingsStore(store, settings) {
         SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED,
         SETTING_KEYS.FREE_SUBSCRIPTION_DURATION,
         SETTING_KEYS.MINIMUM_SUBSCRIPTION_PRICE,
-        SETTING_KEYS.MAXIMUM_SUBSCRIPTION_PRICE
+        SETTING_KEYS.MAXIMUM_SUBSCRIPTION_PRICE,
+        SETTING_KEYS.MINIMUM_WALLET_PRICE,
+        SETTING_KEYS.MAXIMUM_WALLET_PRICE,
+        SETTING_KEYS.MINIMUM_TIP_PRICE,
+        SETTING_KEYS.MAXIMUM_TIP_PRICE
       ])
     )
   );
@@ -190,7 +197,7 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
   if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
   else if (token) {
     // load user if needed
-    await loadUser(token, store);
+    await loadUser(token, store, ctx);
   }
   // Wait for all page actions to dispatch
   const pageProps = {

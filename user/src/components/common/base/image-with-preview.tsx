@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { InView } from 'react-intersection-observer';
-import { nextImageLoader, shimmer, toBase64 } from '@lib/file';
+import { shimmer, toBase64 } from '@lib/file';
 import { PhotoView } from 'react-photo-view';
 import classNames from 'classnames';
 
@@ -39,7 +39,6 @@ export function ImageWithPreview({ src, fallbackSrc, options }: IP) {
           src={imgSrc}
           placeholder="blur"
           blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
-          loader={nextImageLoader}
           onError={() => {
             setImgSrc(fallbackSrc);
           }}

@@ -65,7 +65,11 @@ export const SETTING_KEYS = {
   FREE_SUBSCRIPTION_ENABLED: 'freeSubscriptionEnabled',
   FREE_SUBSCRIPTION_DURATION: 'freeSubscriptionDuration',
   MINIMUM_SUBSCRIPTION_PRICE: 'minimumSubscriptionPrice',
-  MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice'
+  MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice',
+  MINIMUM_WALLET_PRICE: 'minimumWalletPrice',
+  MAXIMUM_WALLET_PRICE: 'maximumWalletPrice',
+  MINIMUM_TIP_PRICE: 'minimumTipPrice',
+  MAXIMUM_TIP_PRICE: 'maximumTipPrice'
 };
 
 export const MENU_SECTION = {

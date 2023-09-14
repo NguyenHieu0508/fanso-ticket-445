@@ -1,9 +1,10 @@
-import { IPerformer } from '@interfaces/index';
+import { IPerformer, ISettings } from '@interfaces/index';
 import {
   Avatar,
   Button, InputNumber
 } from 'antd';
 import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 interface IProps {
@@ -14,6 +15,7 @@ interface IProps {
 
 export function TipPerformerForm(props: IProps) {
   const [price, setPrice] = useState(10);
+  const { minimumTipPrice, maximumTipPrice } = useSelector((state: any) => state.settings) as ISettings;
 
   const onChangeValue = (val) => {
     setPrice(val);
@@ -76,16 +78,10 @@ export function TipPerformerForm(props: IProps) {
           <Button type={price === 1000 ? 'primary' : 'default'} onClick={() => onChangeValue(1000)}>
             $1000
           </Button>
-          <Button type={price === 5000 ? 'primary' : 'default'} onClick={() => onChangeValue(5000)}>
-            $5000
-          </Button>
-          <Button type={price === 7500 ? 'primary' : 'default'} onClick={() => onChangeValue(7500)}>
-            $7500
-          </Button>
         </div>
         <div className="tip-input">
           <p>Enter tip amount</p>
-          <InputNumber min={1} onChange={(val) => onChangeValue(val)} value={price} />
+          <InputNumber min={minimumTipPrice} max={maximumTipPrice} onChange={(val) => onChangeValue(val)} value={price} />
         </div>
         <Button
           className="primary"
