@@ -33,8 +33,8 @@ function Loader(props: IProps) {
             alt="loading-ico"
             src={ui.logo}
           />
-        ) : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
-        {customText && <p>{customText}</p>}
+        ) : ui.siteName ? <div className={style.txt}>{ui.siteName}</div> : <Spin size="large" />}
+        {customText && <p className="highlight-color">{customText}</p>}
       </div>
     </div>
   );

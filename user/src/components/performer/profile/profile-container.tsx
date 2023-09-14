@@ -4,8 +4,7 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button,
-  Image, message, Skeleton, Tabs
+  Button, Image, message, Skeleton, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -112,7 +111,7 @@ function ProfileContainer({
                 height: 200,
                 alt: 'creator-cover',
                 className: style['cover-image'],
-                sizes: '(max-width: 768px) 100vw, (max-width: 2100px) 60vw'
+                sizes: '(max-width: 768px) 100vw, (max-width: 2100px) 50vw'
               }}
               fallbackSrc="/banner-image.jpg"
               src={performer?.cover || '/banner-image.jpg'}

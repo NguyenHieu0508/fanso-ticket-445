@@ -3,7 +3,6 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { Button, Result } from 'antd';
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
-import { IUser } from 'src/interfaces';
 
 function PaymentCancel() {
   const user = useSelector((state: any) => state.user.current);

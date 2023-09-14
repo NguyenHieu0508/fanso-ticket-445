@@ -15,6 +15,8 @@ import { userService } from '@services/user.service';
 import { SearchFilter } from '@components/user/search-filter';
 import Head from 'next/head';
 import Link from 'next/link';
+import { usePagination, useSearch } from '@lib/request';
+import { showError } from '@lib/message';
 
 interface IProps {
   status: string;
@@ -22,29 +24,28 @@ interface IProps {
 }
 
 function Users({ status, verifiedEmail }: IProps) {
-  const [pagination, setPagination] = useState({} as any);
+  const limit = 10;
+  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
+  const { query, setFieldsValue } = useSearch(limit);
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([]);
-  const limit = 11;
-  const [filter, setFilter] = useState({} as any);
-  const [sortBy, setSortBy] = useState('updatedAt');
+  const [sortBy, setSortBy] = useState('createdAt');
   const [sort, setSort] = useState('desc');
 
   const search = async (page = 1) => {
     try {
       setSearching(true);
       const resp = await userService.search({
+        ...query,
         limit,
-        offset: (page - 1) * limit,
-        ...filter,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
       });
       setList(resp.data.data);
       setPagination({
         ...pagination,
-        total: resp.data.total,
-        responsive: Boolean
+        total: resp.data.total
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
@@ -53,21 +54,24 @@ function Users({ status, verifiedEmail }: IProps) {
     }
   };
 
-  const handleFilter = (values) => {
-    setFilter({
-      ...filter,
-      ...values
-    });
-    search();
+  const handleTableChange = async (page, filters, sorter) => {
+    const pager = { ...page };
+    pager.current = page.current;
+    setPagination(page);
+    if (sorter) {
+      setSortBy(sorter.field || 'createdAt');
+      setSort(
+        sorter.order
+          ? sorter.order === 'descend'
+            ? 'desc'
+            : 'asc'
+          : 'desc'
+      );
+    }
   };
 
-  const handleTableChange = (pagi, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagi.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
-    search();
+  const handleFilter = async (values) => {
+    setFieldsValue(values);
   };
 
   const handleDelete = async (user) => {
@@ -76,15 +80,13 @@ function Users({ status, verifiedEmail }: IProps) {
       await userService.delete(user._id);
       search(pagination.current);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      showError(e);
     }
   };
 
   useEffect(() => {
-    setFilter({ status: status || '', verifiedEmail: verifiedEmail || '' });
     search();
-  }, []);
+  }, [JSON.stringify(query), sortBy, sort]);
 
   const columns = [
     {

@@ -21,7 +21,7 @@ export function getResponseError(data: any) {
 
 export function redirectLogin(ctx: NextPageContext) {
   // fix for production build
-  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+  // ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
 }

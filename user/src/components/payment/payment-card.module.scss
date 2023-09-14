@@ -26,6 +26,7 @@
   }
 
   .remove-btn {
+    display: none;
     position: absolute;
     top: -25px;
     right: -25px;
@@ -34,9 +35,11 @@
     height: 45px;
     border: 2px solid var.$colorSecondary;
     border-radius: 50%;
+  }
 
-    &:hover {
-      opacity: 0.8;
+  &:hover {
+    .remove-btn {
+      display: block;
     }
   }
 }

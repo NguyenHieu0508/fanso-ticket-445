@@ -3,6 +3,7 @@ import { QueueEvent, QueueEventService } from 'src/kernel';
 import { Model } from 'mongoose';
 import { SETTING_CHANNEL, SETTING_KEYS } from 'src/modules/settings/constants';
 import { SettingDto } from 'src/modules/settings/dtos';
+import { SettingService } from 'src/modules/settings';
 import { PaymentCardModel, PaymentCustomerModel, SubscriptionPlanModel } from '../models';
 import {
   PAYMENT_CARD_MODEL_PROVIDER,
@@ -41,7 +42,8 @@ export class SettingsUpdatedListener {
       return;
     }
     if (`${value}` === `${oldValue}`) return;
-    await this.paymentCardModel.deleteMany({});
+
+    await this.paymentCardModel.deleteMany({ paymentGateway: 'stripe' });
     await this.paymentCustomerModel.deleteMany({});
     await this.subscriptionPlanModel.deleteMany({});
   }

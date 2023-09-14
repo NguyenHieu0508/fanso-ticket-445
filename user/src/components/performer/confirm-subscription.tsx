@@ -176,7 +176,7 @@ function ConfirmSubscriptionPerformerForm() {
           </div>
         </div>
       </Modal>
-      {submitting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+      {submitting && <Loader customText="Your payment is on processing, it might take 15 seconds to 1 min." />}
     </>
   );
 }

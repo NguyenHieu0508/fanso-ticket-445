@@ -75,7 +75,6 @@ async function loadUser(token, store, ctx) {
     store.dispatch(updateCurrentUser(user.data));
     // eslint-disable-next-line no-empty
   } catch {
-    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
     ctx.res.end && ctx.res.end();
   }
 }

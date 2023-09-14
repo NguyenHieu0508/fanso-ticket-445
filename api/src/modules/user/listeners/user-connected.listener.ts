@@ -45,7 +45,6 @@ export class UserConnectedListener {
         break;
       default: return;
     }
-    await this.userModel.updateOne({ _id: sourceId },
-      updateData);
+    await this.userModel.updateOne({ _id: sourceId }, updateData);
   }
 }

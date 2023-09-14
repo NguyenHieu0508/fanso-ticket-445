@@ -51,7 +51,8 @@ import { SocketModule } from '../socket/socket.module';
     AdminPaymentTransactionController,
     PaymentTransactionController,
     StripeController,
-    CancelSubscriptionController, PaymentWebhookController,
+    CancelSubscriptionController,
+    PaymentWebhookController,
     PaymentCardController
   ],
   exports: [
