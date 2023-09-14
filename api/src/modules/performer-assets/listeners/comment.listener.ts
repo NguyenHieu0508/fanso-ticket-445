@@ -23,33 +23,27 @@ export class CommentAssetsListener {
   }
 
   public async handleComment(event: QueueEvent) {
-    try {
-      if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
-        return;
-      }
-      const { objectId, objectType } = event.data;
-      if (objectType === OBJECT_TYPE.VIDEO) {
-        await this.videoService.increaseComment(
-          objectId,
-          event.eventName === EVENT.CREATED ? 1 : -1
-        );
-      }
-      if (objectType === OBJECT_TYPE.PRODUCT) {
-        await this.productService.updateCommentStats(
-          objectId,
-          event.eventName === EVENT.CREATED ? 1 : -1
-        );
-      }
-      if (objectType === OBJECT_TYPE.GALLERY) {
-        await this.galleryService.updateCommentStats(
-          objectId,
-          event.eventName === EVENT.CREATED ? 1 : -1
-        );
-      }
-    } catch (e) {
-      // TODO - log me
-      // eslint-disable-next-line no-console
-      console.log(e);
+    if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
+      return;
+    }
+    const { objectId, objectType } = event.data;
+    if (objectType === OBJECT_TYPE.VIDEO) {
+      await this.videoService.increaseComment(
+        objectId,
+        event.eventName === EVENT.CREATED ? 1 : -1
+      );
+    }
+    if (objectType === OBJECT_TYPE.PRODUCT) {
+      await this.productService.updateCommentStats(
+        objectId,
+        event.eventName === EVENT.CREATED ? 1 : -1
+      );
+    }
+    if (objectType === OBJECT_TYPE.GALLERY) {
+      await this.galleryService.updateCommentStats(
+        objectId,
+        event.eventName === EVENT.CREATED ? 1 : -1
+      );
     }
   }
 }

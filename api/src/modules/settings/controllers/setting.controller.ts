@@ -43,7 +43,6 @@ export class SettingController {
   async getPublicValueByKeys(
     @Body('keys') keys: string[]
   ): Promise<DataResponse<Record<string, any>>> {
-    console.log(keys, typeof keys)
     if (!Array.isArray(keys)) return null;
     const data = await this.settingService.getPublicValueByKeys(keys);
     return DataResponse.ok(data);

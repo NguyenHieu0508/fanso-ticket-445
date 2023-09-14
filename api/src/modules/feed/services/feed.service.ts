@@ -107,9 +107,6 @@ export class FeedService {
           })
         );
       }, Promise.resolve());
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log('Schedule feed error', e);
     } finally {
       this.agenda.schedule('30 minutes from now', SCHEDULE_FEED_AGENDA, {});
       typeof done === 'function' && done();

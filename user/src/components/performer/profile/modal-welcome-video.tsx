@@ -23,18 +23,15 @@ function ModalWelcomeVideo({
     }
     setShow(false);
   };
-  
 
   useEffect(() => {
     const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
-   
-    if (!notShownWelcomeVideos?.includes(performer._id)) {
-      console.log(notShownWelcomeVideos)
-      setShow(true)
-    }
-  }, [performer])
 
-  console.log(performer)
+    if (!notShownWelcomeVideos?.includes(performer._id)) {
+      setShow(true);
+    }
+  }, [performer]);
+
   if (!show || !performer.welcomeVideoPath || !performer.activateWelcomeVideo) return null;
 
   return (

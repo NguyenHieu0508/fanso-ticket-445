@@ -116,9 +116,6 @@ export class VideoService {
           })
         );
       }));
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log('Schedule video error', e);
     } finally {
       this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
       typeof done === 'function' && done();

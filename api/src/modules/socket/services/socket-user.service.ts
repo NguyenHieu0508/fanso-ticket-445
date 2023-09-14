@@ -93,9 +93,6 @@ export class SocketUserService {
 
         return Promise.resolve();
       }, Promise.resolve());
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log('Schedule offline socket error', e);
     } finally {
       job.remove();
       this.agenda.schedule('1 minute from now', SCHEDULE_OFFLINE_SOCKETS, {});
