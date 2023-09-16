@@ -72,10 +72,10 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
 
   useEffect(() => {
     const player = playerRef.current;
-    if (player && !!options?.playInview && player.isReady_) {
+    if (player && player.isReady_) {
       const isPlaying = player.currentTime() > 0 && !player.paused() && !player.ended();
-      !isPlaying && inView && !!options?.isActive && player.play();
-      isPlaying && !inView && player.pause();
+      !isPlaying && !!options?.playInview && inView && !!options?.isActive && player.play();
+      ((isPlaying && !inView) || (isPlaying && !options?.isActive)) && player.pause();
     }
   }, [inView, options?.isActive]);
 

@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 import { IComment, IUser } from 'src/interfaces/index';
 
 import style from './comment-item.module.scss';
-import ListComments from './list-comments';
+import { ListComments } from './list-comments';
 
 interface IProps {
   item: IComment;

@@ -88,6 +88,7 @@ function MessageMediaSlider({ files }: IProps) {
                     controls: true,
                     playsinline: true,
                     fluid: false,
+                    isActive: slide === index,
                     sources: [
                       {
                         src: f.url,
@@ -95,7 +96,7 @@ function MessageMediaSlider({ files }: IProps) {
                       }
                     ]
                   }}
-                  slide={slide}
+
                 />
               </div>
             </>
