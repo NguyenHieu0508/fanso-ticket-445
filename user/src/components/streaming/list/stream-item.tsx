@@ -3,20 +3,21 @@ import { IUser } from '@interfaces/user';
 import { setSubscription } from '@redux/subscription/actions';
 import { message } from 'antd';
 import Router from 'next/router';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
-import style from './stream-list-item.module.scss';
+import style from './style.module.scss';
 
 type Props = {
   stream: IStream;
-  user: IUser;
 }
 
-export default function StreamListItem({ stream, user }: Props) {
+export default function StreamItem({ stream }: Props) {
   const dispatch = useDispatch();
+  const user = useSelector((state: any) => state.user.current) as IUser;
+
   const handleClick = () => {
     if (!user._id) {
-      message.error('Please log in or register!', 5);
+      message.error('Please log in or register!');
       Router.push({
         pathname: '/auth/login',
         href: '/'
@@ -25,7 +26,7 @@ export default function StreamListItem({ stream, user }: Props) {
     }
     if (user.isPerformer) return;
     if (!stream?.isSubscribed) {
-      message.error('Please subscribe to join live chat!', 5);
+      message.error('Please subscribe to join live chat!');
       dispatch(setSubscription({ showModal: true, performerId: stream.performerId, subscriptionType: 'monthly' }));
       return;
     }
@@ -48,7 +49,7 @@ export default function StreamListItem({ stream, user }: Props) {
       aria-hidden
       onClick={handleClick}
       key={stream?._id}
-      className={style['story-per-card']}
+      className={style['stream-card']}
       title={stream?.performerInfo?.name || stream?.performerInfo?.username || 'N/A'}
     >
       <div className={style['blink-border']} />

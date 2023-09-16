@@ -22,3 +22,12 @@ export const generateUuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace
 export function checkDarkmode(theme) {
   return theme === 'dark' ? true : false;
 }
+
+export function convertHtml(html: string) {
+  // Create a new div element
+  const tempDivElement = document.createElement("div");
+  // Set the HTML content with the given value
+  tempDivElement.innerHTML = html;
+  // Retrieve the text property of the element 
+  return tempDivElement.textContent || tempDivElement.innerText || html;
+} 

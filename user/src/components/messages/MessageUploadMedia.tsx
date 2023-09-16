@@ -1,5 +1,7 @@
 /* eslint-disable no-nested-ternary */
-import { useEffect, useState, useCallback } from 'react';
+import {
+  useEffect, useState, useReducer
+} from 'react';
 import {
   PlusOutlined, PlayCircleOutlined, DeleteOutlined
 } from '@ant-design/icons';
@@ -12,7 +14,7 @@ import getConfig from 'next/config';
 import style from './MessageUploadMedia.module.scss';
 
 const VideoPlayerViewModal = dynamic(
-  () => import('@components/modal/video-player-view'),
+  () => import('@components/messages/modal/video-player-view'),
   { ssr: false }
 );
 
@@ -36,8 +38,7 @@ function MessageUploadMedia({
 
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
-  const [, updateState] = useState();
-  const forceUpdate = useCallback(() => updateState({} as any), []);
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
   const onBeforeUpload = async (file: any, _files: any) => {
     if (!file.type.includes('image') && !file.type.includes('video')) {

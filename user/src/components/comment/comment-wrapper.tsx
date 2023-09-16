@@ -1,6 +1,9 @@
 import { useRef } from 'react';
-import { CommentForm } from './comment-form';
+import dynamic from 'next/dynamic';
+import { csrLoading } from '@lib/loading';
 import { ListComments } from './list-comments';
+
+const CommentForm = dynamic(() => import('./comment-form'), { ssr: false, loading: csrLoading });
 
 type Props = {
   objectType: string;
@@ -13,9 +16,9 @@ type Props = {
 function CommentWrapper({
   objectType,
   objectId,
-  limit = 10,
-  offset = 0,
-  canReply = true
+  limit,
+  offset,
+  canReply
 }: Props) {
   const listRef = useRef(null);
   const onSuccess = (values) => {
@@ -28,7 +31,6 @@ function CommentWrapper({
         objectId={objectId}
         objectType={objectType}
       />
-
       <ListComments
         key={`comments_${objectId}`}
         objectId={objectId}
@@ -41,5 +43,11 @@ function CommentWrapper({
     </>
   );
 }
+
+CommentWrapper.defaultProps = {
+  limit: 10,
+  offset: 0,
+  canReply: true
+};
 
 export default CommentWrapper;

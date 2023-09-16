@@ -7,10 +7,11 @@ interface IProps {
   src: string;
   alt: string;
   fallbackSrc?: string;
+  onClick?: Function;
 }
 
 export function ImageWithFallback({
-  src, alt, fallbackSrc, options
+  src, alt, fallbackSrc, options, onClick
 }: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
 
@@ -29,6 +30,7 @@ export function ImageWithFallback({
 
   return (
     <Image
+      onClick={() => onClick && onClick()}
       alt={alt}
       src={imgSrc}
       placeholder="blur"
@@ -42,7 +44,8 @@ export function ImageWithFallback({
 }
 
 ImageWithFallback.defaultProps = {
-  fallbackSrc: '/no-image.jpg'
+  fallbackSrc: '/no-image.jpg',
+  onClick: () => {}
 };
 
 export default ImageWithFallback;

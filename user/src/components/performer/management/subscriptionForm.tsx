@@ -35,7 +35,7 @@ export function PerformerSubscriptionForm({
     freeSubscriptionEnabled,
     freeSubscriptionDuration
   } = useSelector((state: any) => state.settings) as ISettings;
-  
+
   const submit = (data: any) => {
     dispatch(updatePerformer({
       ...user,

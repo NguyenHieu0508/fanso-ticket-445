@@ -6,9 +6,8 @@ import { useSelector } from 'react-redux';
 
 const PerformerBlockCountriesList = dynamic(() => import('@components/performer/list/performer-block-countries-list'));
 
-
 function BlockCountries() {
-  const performer = useSelector((state:any)=> state.user.current)
+  const performer = useSelector((state:any) => state.user.current);
   return (
     <>
       <SeoMetaHead pageTitle="Block Countries" />

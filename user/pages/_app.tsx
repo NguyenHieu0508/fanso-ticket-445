@@ -150,7 +150,6 @@ function Application({
       />
       )}
       <Script src="/lib/cubiq.min.js" />
-      {/* <Script>{addToHomescreen()}</Script> */}
       <Provider store={store}>
         <Socket>
           <StyleProvider hashPriority="high">

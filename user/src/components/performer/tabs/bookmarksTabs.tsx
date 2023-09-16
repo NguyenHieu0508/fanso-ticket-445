@@ -12,13 +12,13 @@ import {
   videoService
 } from 'src/services';
 
-import style from './tabs.module.scss';
 import dynamic from 'next/dynamic';
+import style from './tabs.module.scss';
 
-const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false })
-const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false })
-const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false })
-const ScrollListPerformers = dynamic(() => (import('@components/performer/scroll-list')), { ssr: false })
+const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false });
+const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false });
+const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false });
+const ScrollListPerformers = dynamic(() => (import('@components/performer/scroll-list')), { ssr: false });
 
 function FavoriteVideoTabs() {
   const [loading, setLoading] = useState(false);

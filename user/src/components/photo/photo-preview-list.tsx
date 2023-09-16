@@ -1,10 +1,8 @@
 import { IPhotos } from 'src/interfaces';
-import dynamic from 'next/dynamic';
 import classNames from 'classnames';
+import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
+import { ImageWithFallback } from '@components/common';
 import style from './photo-preview-list.module.scss';
-
-const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
-const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
 
 interface IProps {
   photos: IPhotos[];
@@ -14,28 +12,30 @@ interface IProps {
 function PhotoPreviewList({
   photos, isBlur
 }: IProps) {
+  const { showPopup } = useViewPopup();
   return (
-    <PhotoLightBox>
-      <div className={classNames(style['list-photos'], {
-        [style.blur]: isBlur
-      })}
-      >
-        {photos.map((item) => (
-          <ImageWithPreview
-            key={item._id}
-            options={{
-              quality: 60,
-              width: 200,
-              height: 200,
-              alt: 'gallery-photo',
-              className: style['photo-card']
-            }}
-            fallbackSrc="/no-image.jpg"
-            src={(isBlur ? (item?.photo?.thumbnails && item?.photo?.thumbnails[0]) : item?.photo?.url) || '/no-image.jpg'}
-          />
-        ))}
-      </div>
-    </PhotoLightBox>
+    <div className={classNames(style['list-photos'], {
+      [style.blur]: isBlur
+    })}
+    >
+      {photos.map((item, index) => (
+        <ImageWithFallback
+          onClick={() => {
+            showPopup(photos.map((p) => ({ ...p.photo, type: 'photo' })), index);
+          }}
+          key={item._id}
+          options={{
+            quality: 80,
+            width: 200,
+            height: 200,
+            className: style['photo-card']
+          }}
+          alt="gallery-photo"
+          fallbackSrc="/no-image.jpg"
+          src={(isBlur ? (item?.photo?.thumbnails && item?.photo?.thumbnails[0]) : item?.photo?.url) || '/no-image.jpg'}
+        />
+      ))}
+    </div>
   );
 }
 export default PhotoPreviewList;

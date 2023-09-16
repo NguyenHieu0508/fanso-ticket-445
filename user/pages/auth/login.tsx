@@ -7,19 +7,19 @@ import {
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
 import nextCookie from 'next-cookies';
-
 import { NextPageContext } from 'next/types';
 import Image from 'next/image';
 import Link from 'next/link';
+import { csrLoading } from '@lib/loading';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,
-  loading: () => <Skeleton paragraph={{ rows: 2 }} active />
+  loading: csrLoading
 });
 const LoginForm = dynamic(() => import('@components/auth/login-form'), {
   ssr: false,
-  loading: () => <Skeleton paragraph={{ rows: 5 }} active />
+  loading: csrLoading
 });
 
 const mapStatesToProps = (state: any) => ({
@@ -74,7 +74,7 @@ function Login({
                     width={150}
                     height={150}
                     quality={70}
-                    sizes="(max-width: 768px) 50vw, (max-width: 2100px) 30vw"
+                    sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
                     src={logo}
                   />
                 ) : siteName}
@@ -102,33 +102,22 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     const data = await handleLoggedInRedirect(token, ctx);
     return data;
   }
-  try {
-    const meta = await settingService.valueByKeys([
-      'homeTitle',
-      'homeMetaKeywords',
-      'homeMetaDescription',
-      'loginPlaceholderImage'
-    ]);
+  const meta = await settingService.valueByKeys([
+    'homeTitle',
+    'homeMetaKeywords',
+    'homeMetaDescription',
+    'loginPlaceholderImage'
+  ]);
 
-    return {
-      props: {
-        title: meta?.homeTitle || '',
-        metaKeywords: meta?.homeMetaKeywords || '',
-        metaDescription: meta?.homeMetaDescription || '',
-        loginPlaceholderImage: meta?.loginPlaceholderImage || ''
-      }
+  return {
+    props: {
+      title: meta?.homeTitle || '',
+      metaKeywords: meta?.homeMetaKeywords || '',
+      metaDescription: meta?.homeMetaDescription || '',
+      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
+    }
 
-    };
-  } catch (e) {
-    return {
-      props: {
-        title: '',
-        metaKeywords: '',
-        metaDescription: '',
-        loginPlaceholderImage: ''
-      }
-    };
-  }
+  };
 };
 
 export default connector(Login);

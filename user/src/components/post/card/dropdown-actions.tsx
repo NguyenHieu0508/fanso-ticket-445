@@ -61,7 +61,7 @@ function DropdownActions({
     {
       key: `post_detail_${feed._id}`,
       label: (
-        <Link href={{ pathname: '/post', query: { id: feed.slug || feed._id } }} as={`/post/${feed.slug || feed._id}`}>
+        <Link href={{ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }} as={`/post/${feed.slug || feed._id}`}>
           Details
         </Link>
       )

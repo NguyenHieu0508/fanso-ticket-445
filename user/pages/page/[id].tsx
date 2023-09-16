@@ -12,12 +12,6 @@ interface IProps {
   post: IPostResponse;
 }
 
-declare global {
-  interface Window {
-    iframely: any;
-  }
-}
-
 function PostDetail({
   ui, post
 }: IProps) {

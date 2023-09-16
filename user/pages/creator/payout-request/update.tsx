@@ -5,9 +5,7 @@ import { message } from 'antd';
 import Router from 'next/router';
 import nextCookie from 'next-cookies';
 import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
 import {
-  ISettings, IUser,
   PayoutRequestInterface
 } from 'src/interfaces';
 import { payoutRequestService } from 'src/services';
@@ -16,11 +14,9 @@ import { NextPageContext } from 'next/types';
 
 interface IProps {
   payout: PayoutRequestInterface;
-  settings: ISettings;
-  user: IUser;
 }
 
-function PayoutRequestUpdatePage(props: IProps) {
+function PayoutRequestUpdatePage({ payout }: IProps) {
   const [submitting, setSubmitting] = useState(false);
   const [statsPayout, setStatsPayout] = useState({
     totalEarnedTokens: 0,
@@ -29,16 +25,11 @@ function PayoutRequestUpdatePage(props: IProps) {
   });
 
   const calculateStatsPayout = async () => {
-    try {
-      const resp = await payoutRequestService.calculate();
-      setStatsPayout(resp.data);
-    } catch {
-      message.error('Something went wrong. Please try to input date again!');
-    }
+    const resp = await payoutRequestService.calculate();
+    resp?.data && setStatsPayout(resp.data);
   };
 
   useEffect(() => {
-    const { payout } = props;
     if (!payout) {
       message.error('Could not find payout request');
       Router.back();
@@ -51,13 +42,8 @@ function PayoutRequestUpdatePage(props: IProps) {
     requestNote: string;
     requestTokens: number;
   }) => {
-    const { payout, user } = props;
     if (['done', 'approved', 'rejected'].includes(payout.status)) {
       message.error('Please recheck request payout status');
-      return;
-    }
-    if (data.requestTokens > user.balance) {
-      message.error('Requested amount must be less than or equal your wallet balance');
       return;
     }
     try {
@@ -78,7 +64,6 @@ function PayoutRequestUpdatePage(props: IProps) {
     }
   };
 
-  const { payout, settings } = props;
   return (
     <>
       <SeoMetaHead pageTitle="Edit Payout Request" />
@@ -89,7 +74,6 @@ function PayoutRequestUpdatePage(props: IProps) {
           payout={payout}
           submit={submit}
           submitting={submitting}
-          settings={settings}
         />
       </div>
     </>
@@ -114,10 +98,4 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   }
 };
 
-const mapStateToProps = (state) => ({
-  ui: state.ui,
-  user: state.user.current,
-  settings: state.settings
-});
-
-export default connect(mapStateToProps)(PayoutRequestUpdatePage);
+export default PayoutRequestUpdatePage;

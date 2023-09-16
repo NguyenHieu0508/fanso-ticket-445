@@ -1,11 +1,11 @@
-import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
+import { CloseOutlined, SearchOutlined, FilterOutlined } from '@ant-design/icons';
 import ScrollListFeed from '@components/post/scroll-list';
 import { checkDarkmode } from '@lib/string';
 import {
   bannerService, streamService
 } from '@services/index';
 import {
-  Alert, Input, Select, Skeleton
+  Alert, Button, Input
 } from 'antd';
 import classNames from 'classnames';
 import { debounce } from 'lodash';
@@ -16,15 +16,14 @@ import { connect, useSelector } from 'react-redux';
 import {
   IBanner, ISettings, IStream, IUser
 } from 'src/interfaces';
-
 import SeoMetaHead from '@components/common/seo-meta-head';
+import { csrLoading } from '@lib/loading';
+
 import style from './home.module.scss';
 
-const loading = () => <Skeleton active paragraph={{ rows: 4 }} />;
-
-const StreamListItem = dynamic(() => import('@components/streaming/stream-list-item'), { ssr: false, loading });
-const Banners = dynamic(() => import('@components/common/banner'));
-const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading });
+const Banners = dynamic(() => import('@components/common/banner'), { ssr: false, loading: csrLoading });
+const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading: csrLoading });
+const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'), { ssr: false, loading: csrLoading });
 
 interface IProps {
   banners: IBanner[];
@@ -36,9 +35,7 @@ interface IProps {
 function isInViewport(el) {
   const rect = el?.getBoundingClientRect();
   const bodyHeight = window.innerHeight || document.documentElement.clientHeight;
-  return (
-    rect?.bottom <= bodyHeight + 250
-  );
+  return rect?.bottom <= bodyHeight + 250;
 }
 
 function HomePage(props: IProps) {
@@ -50,8 +47,7 @@ function HomePage(props: IProps) {
   const [openSearch, setOpenSearch] = useState(false);
   const [showFooter, setShowFooter] = useState(true);
   const [totalFeeds, setTotalFeeds] = useState(0);
-  const [streamList, setStreamList] = useState(streams);
-  const [type, setType] = useState<string>('');
+  const [feedType, setFeedType] = useState('');
 
   const theme = useSelector((state: any) => state.ui.theme);
 
@@ -65,17 +61,10 @@ function HomePage(props: IProps) {
     }
   };
 
-  const getStream = async () => {
-    const streamData = (await streamService.search({ limit: 99 }))?.data?.data;
-    setStreamList(streamData);
-  };
-
   useEffect(() => {
     window.addEventListener('scroll', handleScroll);
-    const streamInterval = setInterval(getStream, 10000);
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      clearInterval(streamInterval);
     };
   }, []);
 
@@ -118,36 +107,16 @@ function HomePage(props: IProps) {
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
-              <div className={style['filter-wrapper']}>
-                <span className={style['title-filter-wrapper']}>Filter:</span>
-                <Select
-                  bordered={false}
-                  defaultValue=""
-                  onChange={(value) => setType(value)}
-                  style={{ width: 160 }}
-                >
-                  <Select.Option value="">All Posts</Select.Option>
-                  <Select.Option value="video">Video</Select.Option>
-                  <Select.Option value="text">Text</Select.Option>
-                  <Select.Option value="photo">Photo</Select.Option>
-                  <Select.Option value="scheduled-stream">Scheduled Streaming</Select.Option>
-                </Select>
-              </div>
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/creator/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
-              {streamList?.length > 0 && (
-                <div className={style['visit-history']}>
-                  <h2 className={style['top-story']}>
-                    <span>Live Videos</span>
-                    <Link href="/creator"><small>View all</small></Link>
-                  </h2>
-                  <div className={style['story-list']}>
-                    {streamList.length > 0 && streamList.map((s) => (
-                      <StreamListItem stream={s} user={user} key={s._id} />
-                    ))}
-                    {/* {!streams?.length && <p className="text-center" style={{ margin: '30px 0' }}>No live for now</p>} */}
-                  </div>
-                </div>
-              )}
+              {streams.length > 0 && <StreamActiveItems streams={streams} />}
+              <div className={style['filter-wrapper']}>
+                <FilterOutlined />
+                <Button className={classNames({ active: feedType === '' })} onClick={() => setFeedType('')}>All Posts</Button>
+                <Button className={classNames({ active: feedType === 'text' })} onClick={() => setFeedType('text')}>Text</Button>
+                <Button className={classNames({ active: feedType === 'video' })} onClick={() => setFeedType('video')}>Video</Button>
+                <Button className={classNames({ active: feedType === 'photo' })} onClick={() => setFeedType('photo')}>Photos</Button>
+                <Button className={classNames({ active: feedType === 'scheduled-stream' })} onClick={() => setFeedType('scheduled-stream')}>Scheduled Streaming</Button>
+              </div>
               {!totalFeeds && (
                 <div className="main-container custom text-center" style={{ margin: '10px 0' }}>
                   <Alert
@@ -166,7 +135,7 @@ function HomePage(props: IProps) {
                 query={{
                   q: keyword,
                   isHome: true,
-                  type
+                  type: feedType
                 }}
                 getTotal={(t) => setTotalFeeds(t)}
               />
@@ -184,14 +153,16 @@ function HomePage(props: IProps) {
 HomePage.authenticate = true;
 HomePage.noredirect = true;
 
-HomePage.getInitialProps = async () => {
+export const getServerSideProps = async () => {
   const [banners, streams] = await Promise.all([
     bannerService.search({ limit: 99 }),
     streamService.search({ limit: 99 })
   ]);
   return {
-    banners: banners?.data?.data || [],
-    streams: streams?.data?.data || []
+    props: {
+      banners: banners?.data?.data || [],
+      streams: streams?.data?.data || []
+    }
   };
 };
 

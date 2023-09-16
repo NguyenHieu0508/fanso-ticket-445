@@ -2,11 +2,12 @@ import {
   CalendarOutlined, EyeOutlined, PictureOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
-import { checkDarkmode, formatDate, shortenLargeNumber } from '@lib/index';
+import {
+  checkDarkmode, csrLoading, formatDate, shortenLargeNumber
+} from '@lib/index';
 import {
   Tabs
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
 import {
   IGallery, IPhotos, IUser
 } from 'src/interfaces';
@@ -17,11 +18,12 @@ import Router from 'next/router';
 import classNames from 'classnames';
 import style from './gallery-details-wrapper.module.scss';
 
-const RelatedGalleries = dynamic(() => import('./related-galleries'));
+const RelatedGalleries = dynamic(() => import('./related-galleries'), { ssr: false, loading: csrLoading });
 const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'));
 const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'));
-const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'));
+const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'), { ssr: false, loading: csrLoading });
+const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
 
 type Props = {
   gallery: IGallery;
@@ -53,11 +55,21 @@ function GalleryDetailsWrapper({
           </span>
         </div>
         <div className={style['photo-grid']}>
-          {photos && photos.length > 0 && <PhotoPreviewList isBlur={!user?._id || !viewable} photos={photos} />}
+          {photos && photos.length > 0 && (
+          <ViewMediaPopupContainer>
+            <PhotoPreviewList
+              isBlur={!user?._id || !viewable}
+              photos={photos.map((p) => ({ ...p, type: 'photo' }))}
+            />
+          </ViewMediaPopupContainer>
+          )}
           {!viewable && (
             <div className="text-center" style={{ margin: '20px 0' }}>
               {gallery?.isSale && !gallery?.isBought && (
-                <PurchaseGalleryBtn gallery={gallery} onSuccess={() => Router.push({ }, `/gallery/${gallery?.slug || gallery?._id}`, { shallow: false, scroll: true })} />
+                <PurchaseGalleryBtn
+                  gallery={gallery}
+                  onSuccess={() => Router.push({ }, `/gallery/${gallery?.slug || gallery?._id}`, { shallow: false, scroll: true })}
+                />
               )}
               {!gallery?.isSale && !gallery?.isSubscribed && (
                 <div

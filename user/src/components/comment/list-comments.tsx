@@ -132,5 +132,3 @@ export const ListComments = forwardRef(({
     </div>
   );
 });
-
-export default ListComments;

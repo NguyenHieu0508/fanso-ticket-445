@@ -22,9 +22,8 @@ const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: f
 type Props = {
   objectId: string;
   objectType: string;
-  onSuccess?: Function;
+  onSuccess: Function;
   isReply?: boolean;
-  canReply?: boolean;
 }
 
 const { TextArea } = Input;
@@ -32,10 +31,10 @@ const { TextArea } = Input;
 export function CommentForm({
   objectId,
   objectType,
-  isReply = false,
+  isReply,
   onSuccess = () => { }
 }: Props) {
-  const formRef = useRef(null);
+  const [formRef] = Form.useForm();
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
@@ -62,7 +61,7 @@ export function CommentForm({
       data.objectId = objectId;
       data.objectType = objectType || 'video';
       const res = await commentService.create(data);
-      formRef.current.resetFields();
+      formRef.resetFields();
       onSuccess({ ...res.data, isAuth: true });
       setSubmitting(false);
       message.success('Commented successfully');
@@ -74,16 +73,15 @@ export function CommentForm({
 
   const onEmojiClick = async (emoji) => {
     if (!loggedIn) return;
-    const instance = formRef.current as FormInstance;
-    instance.setFieldsValue({
-      content: `${instance.getFieldValue('content')} ${emoji} `
+    formRef.setFieldsValue({
+      content: `${formRef.getFieldValue('content') || ''} ${emoji} `
     });
     setText(`${text} ${emoji} `);
   };
 
   return (
     <Form
-      ref={formRef}
+      form={formRef}
       name="comment-form"
       onFinish={(val) => onFinish(val)}
       initialValues={{
@@ -129,3 +127,9 @@ export function CommentForm({
     </Form>
   );
 }
+
+CommentForm.defaultProps = {
+  isReply: false
+};
+
+export default CommentForm;

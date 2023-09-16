@@ -7,3 +7,4 @@ export * from './redux';
 export * from './string';
 export * from './utils';
 export * from './request';
+export * from './loading';

@@ -11,17 +11,16 @@ import {
   Select,
   Upload
 } from 'antd';
-import { FormInstance } from 'antd/lib/form';
 import getConfig from 'next/config';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
 
 interface IProps {
   product?: IProduct;
-  submit?: Function;
-  beforeUpload?: Function;
-  uploading?: boolean;
-  uploadPercentage?: number;
+  submit: Function;
+  beforeUpload: Function;
+  uploading: boolean;
+  uploadPercentage: number;
 }
 
 const layout = {
@@ -41,10 +40,9 @@ export function FormProduct(props: IProps) {
   const [isDigitalProduct, setIsDigitalProduct] = useState(false);
   const [digitalFileAdded, setDigitalFileAdded] = useState(false);
 
-  let formRef: any;
+  const [formRef] = Form.useForm();
 
   useEffect(() => {
-    if (!formRef) formRef = useRef();
     if (product) {
       setIsDigitalProduct(product?.type === 'digital');
       setPreviewImageProduct(product?.image || '/no-image.jpg');
@@ -53,8 +51,7 @@ export function FormProduct(props: IProps) {
   }, []);
 
   const setFormVal = (field: string, val: any) => {
-    const instance = formRef.current as FormInstance;
-    instance.setFieldsValue({
+    formRef.setFieldsValue({
       [field]: val
     });
     if (field === 'type') {
@@ -88,7 +85,6 @@ export function FormProduct(props: IProps) {
     return isValid;
   };
 
-  if (!formRef) formRef = useRef();
   const haveProduct = !!product;
   return (
     <Form
@@ -96,7 +92,7 @@ export function FormProduct(props: IProps) {
       onFinish={(data) => submit(data)}
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload"
-      ref={formRef}
+      form={formRef}
       validateMessages={validateMessages}
       initialValues={
         product || ({
@@ -150,7 +146,7 @@ export function FormProduct(props: IProps) {
         {!isDigitalProduct && (
           <Col md={12} xs={12}>
             <Form.Item name="stock" label="Stock" rules={[{ required: true, message: 'Stock is required!' }]}>
-              <InputNumber style={{ width: '100%' }} min={1} />
+              <InputNumber precision={1} style={{ width: '100%' }} min={1} />
             </Form.Item>
           </Col>
         )}
@@ -235,3 +231,9 @@ export function FormProduct(props: IProps) {
     </Form>
   );
 }
+
+FormProduct.defaultProps = {
+  product: null
+};
+
+export default FormProduct;

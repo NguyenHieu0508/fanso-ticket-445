@@ -5,7 +5,7 @@ import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
 import { messageService } from '@services/index';
 import {
-  Button, Input, Popover, Tooltip, message, Skeleton
+  Button, Input, Popover, Tooltip, message
 } from 'antd';
 import classNames from 'classnames';
 import {
@@ -16,10 +16,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { IConversation } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { showError } from '@lib/utils';
+import { csrLoading } from '@lib/loading';
 import style from './Compose.module.scss';
 
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <Skeleton paragraph={{ rows: 5 }} /> });
-const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: csrLoading });
+const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false, loading: csrLoading });
 
 interface IProps {
   conversation: IConversation;
@@ -128,16 +129,15 @@ function Compose({
 
   const send = () => {
     if (isOpenUploadMedia && !files.length) {
-      message.error('Select file upload!');
-      return false;
+      message.error('Select a file upload!');
+      return;
     }
     if (!isOpenUploadMedia && !text.trim()) {
       message.error('Enter your message!');
-      return false;
+      return;
     }
 
     onSubmit();
-    return true;
   };
 
   const handleOpenUploadMedia = () => {

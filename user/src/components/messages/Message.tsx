@@ -82,8 +82,7 @@ export function Message({
               {data?.text}
             </div>
           </div>
-
-          {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.jpg'} className="avatar" />}
+          {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.jpg'} className={style.avatar} />}
         </div>
       )}
       {showTimestamp && <div className={style.timestamp}>{friendlyTimestamp}</div>}

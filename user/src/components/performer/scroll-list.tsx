@@ -49,32 +49,33 @@ function ScrollListPerformers({
     getItems();
   }, [query]);
 
-
   return (
-      <InfiniteScroll
-       dataLength={items.length}
-       hasMore={total > items.length}
-       loader={null}
-       next={() => {
-         !fetching && getMore();
-       }}
-        endMessage={null}
-        scrollThreshold={0.9}
-      >
-        {items.length > 0 && <Row>
+    <InfiniteScroll
+      dataLength={items.length}
+      hasMore={total > items.length}
+      loader={null}
+      next={() => {
+        !fetching && getMore();
+      }}
+      endMessage={null}
+      scrollThreshold={0.9}
+    >
+      {items.length > 0 && (
+        <Row>
           {items.map((p: any) => (
-              <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
-                <PerformerCard performer={p} />
-              </Col>
-            ))}
-        </Row>}
-        {!items.length && !fetching && <div className="text-center">No profile was found</div>}
+            <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
+              <PerformerCard performer={p} />
+            </Col>
+          ))}
+        </Row>
+      )}
+      {!items.length && !fetching && <div className="text-center">No profile was found</div>}
       {fetching && (
         <div className="text-center">
           <Spin />
         </div>
       )}
-      </InfiniteScroll>
+    </InfiniteScroll>
   );
 }
 

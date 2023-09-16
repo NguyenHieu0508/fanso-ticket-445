@@ -23,23 +23,15 @@ FanRegister.authenticate = false;
 FanRegister.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-  try {
-    const meta = await settingService.valueByKeys([
-      'loginPlaceholderImage'
-    ]);
+  const meta = await settingService.valueByKeys([
+    'loginPlaceholderImage'
+  ]);
 
-    return {
-      props: {
-        loginPlaceholderImage: meta?.loginPlaceholderImage || ''
-      }
-    };
-  } catch {
-    return {
-      props: {
-        loginPlaceholderImage: ''
-      }
-    };
-  }
+  return {
+    props: {
+      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
+    }
+  };
 };
 
 export default FanRegister;

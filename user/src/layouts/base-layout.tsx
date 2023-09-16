@@ -3,6 +3,7 @@ import { blockService } from '@services/index';
 import dynamic from 'next/dynamic';
 import { Router, useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 import { useDispatch, useSelector } from 'react-redux';
 
 const Loader = dynamic(() => import('@components/common/base/loader'));
@@ -12,6 +13,11 @@ const GEOLayout = dynamic(() => import('./geoBlocked-layout'));
 const MaintenaceLayout = dynamic(() => import('./maintenance-layout'));
 const PrimaryLayout = dynamic(() => import('./primary-layout'));
 
+declare global {
+  interface Window {
+    addToHomescreen: () => void;
+  }
+}
 interface DefaultProps {
   children: any;
   layout: string;
@@ -63,6 +69,7 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   useEffect(() => {
     process.env.NODE_ENV === 'production' && document.addEventListener('contextmenu', (event) => event.preventDefault());
     clientCheckBlockByIp();
+    isMobile && window.addToHomescreen && window.addToHomescreen();
     return () => {
       process.env.NODE_ENV === 'production' && document.removeEventListener('contextmenu', (event) => event.preventDefault());
     };

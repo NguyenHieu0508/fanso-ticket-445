@@ -214,7 +214,12 @@ function OrderDetailPage() {
                 <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
                   Shipping Code:
                   {' '}
-                  <Tag style={{ display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', width: '205px', whiteSpace: 'normal', border: 'none', color: '#1ea2f1', verticalAlign: 'middle' }}>{order?.shippingCode || 'N/A'}</Tag>
+                  <Tag style={{
+                    display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', width: '205px', whiteSpace: 'normal', border: 'none', color: '#1ea2f1', verticalAlign: 'middle'
+                  }}
+                  >
+                    {order?.shippingCode || 'N/A'}
+                  </Tag>
                 </div>
                 <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
                   Delivery Status:

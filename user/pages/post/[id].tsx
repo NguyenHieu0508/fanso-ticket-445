@@ -4,7 +4,7 @@ import {
   IFeed
 } from '@interfaces/index';
 import { feedService } from '@services/index';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import nextCookie from 'next-cookies';
 import FeedCard from '@components/post/card/feed-card';
 
@@ -15,11 +15,9 @@ interface IProps {
 function PostDetails({
   feed
 }: IProps) {
-  const router = useRouter();
-
   return (
     <>
-      <SeoMetaHead item={feed} />
+      <SeoMetaHead pageTitle={`${feed?.slug || ''}`} />
       <div className="main-container">
         <div className="page-heading">
           <a aria-hidden onClick={() => Router.back()}>
@@ -40,14 +38,14 @@ export const getServerSideProps = async (ctx) => {
   try {
     const { token } = nextCookie(ctx);
     const res = await feedService.findOne(ctx.query.id, {
-      Authorization: token
+      Authorization: token || ''
     });
     return {
       props: {
         feed: res.data
       }
     };
-  } catch (e) {
+  } catch {
     return { notFound: true };
   }
 };

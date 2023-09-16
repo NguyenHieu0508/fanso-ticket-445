@@ -21,6 +21,7 @@ const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ss
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
 const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false });
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
+const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
 
 type Props = {
   feed: IFeed;
@@ -87,8 +88,7 @@ function FeedCard({
           {feed.text}
         </div>
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
-        {canView ? (
-          <FeedSlider feed={feed} />
+        {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
         ) : <LockContentMiddle feed={feed} />}
       </div>
       <div className="feed-bottom">

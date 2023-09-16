@@ -143,32 +143,26 @@ function Register({
 Register.layout = 'public';
 Register.authenticate = false;
 
-export const getInitialProps = async (ctx: NextPageContext) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);
   if (token) {
     const data = await handleLoggedInRedirect(token, ctx);
     return data;
   }
 
-  try {
-    const meta = await settingService.valueByKeys([
-      'loginPlaceholderImage',
-      'modelBenefit',
-      'userBenefit'
-    ]);
+  const meta = await settingService.valueByKeys([
+    'loginPlaceholderImage',
+    'modelBenefit',
+    'userBenefit'
+  ]);
 
-    return {
+  return {
+    props: {
       userBenefit: meta?.userBenefit || '',
       modelBenefit: meta?.modelBenefit || '',
       loginPlaceholderImage: meta?.loginPlaceholderImage || ''
-    };
-  } catch {
-    return {
-      userBenefit: '',
-      modelBenefit: '',
-      loginPlaceholderImage: ''
-    };
-  }
+    }
+  };
 };
 
 export default connector(Register);

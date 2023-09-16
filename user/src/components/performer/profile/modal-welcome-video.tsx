@@ -12,7 +12,7 @@ type Props = {
 function ModalWelcomeVideo({
   performer
 }: Props) {
-  const [show, setShow] = useState(true);
+  const [show, setShow] = useState(false);
 
   const handleViewWelcomeVideo = () => {
     const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
@@ -26,8 +26,7 @@ function ModalWelcomeVideo({
 
   useEffect(() => {
     const notShownWelcomeVideos = localStorage.getItem('notShownWelcomeVideos');
-
-    if (!notShownWelcomeVideos?.includes(performer._id)) {
+    if (notShownWelcomeVideos && !JSON.parse(notShownWelcomeVideos).includes(performer._id)) {
       setShow(true);
     }
   }, [performer]);

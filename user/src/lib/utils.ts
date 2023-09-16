@@ -1,5 +1,7 @@
+import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import { message } from 'antd';
+import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
 export function getResponseError(data: any) {
@@ -20,10 +22,12 @@ export function getResponseError(data: any) {
 }
 
 export function redirectLogin(ctx: NextPageContext) {
+  // console.log(ctx);
   // fix for production build
-  // ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
+  return {};
 }
 
 export function redirectTo(asPath: string) {
@@ -50,13 +54,13 @@ export async function showError(e, text = 'Something went wrong, please try agai
 export async function handleLoggedInRedirect(token: string, ctx: NextPageContext) {
   try {
     const user = await userService.me({
-      Authorization: token
+      Authorization: token || ''
     });
     if (user.data.isPerformer) {
       return redirectTo(`/${user.data.username}`);
     }
     return redirectTo('/home');
-  } catch {
+  } catch (e) {
     return redirectLogin(ctx);
   }
 }

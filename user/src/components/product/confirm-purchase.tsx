@@ -1,11 +1,10 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { IAddress, ICountry, IProduct } from '@interfaces/index';
+import { IAddress, IProduct } from '@interfaces/index';
 import {
   Button, Form, Input, InputNumber, message, Select
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { shippingAddressService } from 'src/services';
-
 import { COUNTRIES } from 'src/constants/countries';
 import { ShippingAddressForm } from './shipping-address-form';
 import style from './confirm-purchase.module.scss';
@@ -29,7 +28,7 @@ export function PurchaseProductForm({
   const [addresses, setAddresses] = useState<any>([]);
   const [isNewAddress, setNewAddress] = useState(false);
   const [loading, setLoading] = useState(false);
-  const formRef = useRef() as any;
+  const [formRef] = Form.useForm();
 
   const handleChangeQuantity = (q: number) => {
     if (q < 1) return;
@@ -69,7 +68,7 @@ export function PurchaseProductForm({
       const index = addresses.findIndex((f) => f._id === id);
       addresses.splice(index, 1);
       setLoading(false);
-      formRef.current.resetFields(['deliveryAddressId']);
+      formRef.resetFields(['deliveryAddressId']);
     } catch (e) {
       setLoading(false);
       const err = await e;
@@ -95,7 +94,7 @@ export function PurchaseProductForm({
       )}
       {!isNewAddress && (
         <Form
-          ref={formRef}
+          form={formRef}
           {...layout}
           onFinish={onFinish.bind(this)}
           onFinishFailed={() => message.error('Please complete the required fields')}
@@ -111,10 +110,16 @@ export function PurchaseProductForm({
             <>
               <Form.Item
                 name="quantity"
-                rules={[{ required: true, message: 'Please input quantity of product' }]}
+                rules={[{ required: true, message: 'Please input quantity of product!' }]}
                 label="Quantity"
               >
-                <InputNumber onChange={handleChangeQuantity} min={1} max={product.stock} style={{ width: '100%' }} />
+                <InputNumber
+                  precision={1}
+                  onChange={handleChangeQuantity}
+                  min={1}
+                  max={product.stock}
+                  style={{ width: '100%' }}
+                />
               </Form.Item>
               <Form.Item
                 name="deliveryAddressId"
@@ -122,7 +127,7 @@ export function PurchaseProductForm({
                 label="Delivery address"
               >
                 <Button.Group style={{ width: '100%', overflow: 'auto' }}>
-                  <Select defaultActiveFirstOption onChange={(val: string) => formRef.current.setFieldsValue({ deliveryAddressId: val })}>
+                  <Select defaultActiveFirstOption onChange={(val: string) => formRef.setFieldsValue({ deliveryAddressId: val })}>
                     {addresses.map((a: IAddress) => (
                       <Select.Option value={a._id} key={a._id}>
                         <div className={style['address-option']}>
@@ -130,7 +135,7 @@ export function PurchaseProductForm({
                           {' '}
                           -
                           {' '}
-                          <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
+                          <small>{`${a.streetNumber} ${a.streetAddress} ${a.ward} ${a.district} ${a.city} ${a.state} ${a.zipCode} ${a.country}`}</small>
                           <a aria-hidden className={style['delete-btn']} onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a>
                         </div>
                       </Select.Option>

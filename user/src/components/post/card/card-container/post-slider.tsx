@@ -1,105 +1,97 @@
-import {
-  Carousel, Spin
-} from 'antd';
-import {
-  LeftOutlined, RightOutlined
-} from '@ant-design/icons';
+import { Carousel, Spin } from 'antd';
 import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
-import { IFile } from '@interfaces/file';
 import { isMobile } from 'react-device-detect';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
 import { useState } from 'react';
-import { PreviewAudioPlayer } from '@components/file';
+import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
 import style from './post-slider.module.scss';
 
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
-const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
-const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
+const ImageWithFallback = dynamic(() => import('@components/common/base/image-fallback'), { ssr: false });
+const VideoPlayer = dynamic(() => import('@components/video/player/video-player'), { ssr: false });
 
 interface IProps {
   feed: IFeed;
 }
 
 export default function FeedSlider({ feed }: IProps) {
-  const [_, setUpdate] = useState(1);
-  const images = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-photo');
-  const videos = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-video');
-  const audios = feed?.files && feed?.files.filter((f: IFile) => f.type === 'feed-audio');
-  let processing = false;
-  videos && videos.forEach((f) => {
-    if (f.status !== 'finished') {
-      processing = true;
-    }
-  });
-
-  const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 930;
+  if (!feed?.files || !feed.files.length) return null;
+  const { theme } = useSelector((state: any) => state.ui);
+  const [_, setCount] = useState(1);
+  const [current, setCurrent] = useState(0);
+  const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 720;
+  const { showPopup } = useViewPopup();
 
   return (
-    <div className={style['feed-slider']}>
-      <PhotoLightBox>
-        <Carousel
-          effect="fade"
-          draggable
-          swipe
-          swipeToSlide
-          adaptiveHeight
-          arrows
-          dots={false}
-          infinite={false}
-          prevArrow={<LeftOutlined />}
-          nextArrow={<RightOutlined />}
-        >
-          {images && images.length > 0 && images.map((photo) => {
-            const height = (photo?.width && photo?.height && (defaultWidth / (Number(photo?.width) / Number(photo?.height)))) || 500;
+    <div className={classNames(style['feed-slider'], { [style.darkmode]: checkDarkmode(theme) })}>
+      <Carousel
+        effect="fade"
+        draggable
+        swipe
+        swipeToSlide
+        adaptiveHeight
+        arrows={false}
+        dots
+        infinite={false}
+        beforeChange={(currentSlide: number, nextSlide: number) => setCurrent(nextSlide)}
+      >
+        {(feed?.files || []).map((file, index) => {
+          if (file.type === 'feed-photo') {
+            const height = (file?.width && file?.height && (defaultWidth / (Number(file?.width) / Number(file?.height)))) || (window && window?.innerHeight) || 636;
             return (
-              <ImageWithPreview
-                key={photo._id}
+              <ImageWithFallback
+                key={file._id}
                 options={{
-                  quality: 80,
+                  quality: 70,
                   width: defaultWidth,
                   height,
-                  alt: 'post-photo'
+                  sizes: '(max-width: 768px) 80vw, (max-width: 2100px) 40vw'
                 }}
+                alt="post-photo"
                 fallbackSrc="/no-image.jpg"
-                src={photo?.url || '/no-image.jpg'}
+                src={file?.url || '/no-image.jpg'}
+                onClick={() => {
+                  showPopup(feed.files, index);
+                }}
               />
             );
-          })}
-          {audios && audios.length > 0 && audios.map((aud) => (
-            <PreviewAudioPlayer source={aud.url} />
-          ))}
-          {videos && videos.length > 0 && videos.map((vid) => (
-            !processing
-              ? (
-                <VideoPlayer
-                  onReady={() => setUpdate((s) => s + 1)}
-                  key={vid._id}
-                  options={{
-                    autoplay: false,
-                    controls: true,
-                    playsinline: true,
-                    fluid: true,
-                    sources: [
-                      {
-                        src: vid.url,
-                        type: 'video/mp4'
-                      }
-                    ]
-                  }}
-                />
-              ) : (
-                <div key={vid._id} className={`${style.proccessing} skeleton-loading`}>
-                  {vid.status === 'processing' && <Spin />}
-                  <p>
-                    Your media is
-                    {' '}
-                    {vid.status === 'processing' ? 'currently processing' : 'error'}
-                  </p>
-                </div>
-              )
-          ))}
-        </Carousel>
-      </PhotoLightBox>
+          }
+          return file.status === 'finished' ? (
+            <VideoPlayer
+              key={file._id}
+              onReady={() => setCount((s) => s + 1)}
+              onPlaying={(isPlayed, player) => { player.poster(isPlayed ? '/audio-playing.webp' : '/audio-paused.jpg'); }}
+              options={{
+                classes: 'feed-player',
+                playInview: true,
+                controls: true,
+                playsinline: true,
+                fluid: true,
+                audioPosterMode: file.type === 'feed-audio',
+                isActive: current === index,
+                poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
+                sources: [
+                  {
+                    src: file.url,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          ) : (
+            <div key={file._id} className={classNames(style.proccessing, 'skeleton-loading')}>
+              {file.status === 'processing' && <Spin />}
+              <p>
+                Your file is
+                {' '}
+                {file.status === 'processing' ? 'currently processing' : 'error'}
+              </p>
+            </div>
+          );
+        })}
+      </Carousel>
     </div>
   );
 }

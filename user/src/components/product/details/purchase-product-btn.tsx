@@ -6,11 +6,10 @@ import { tokenTransctionService } from '@services/token-transaction.service';
 import { Button, Modal, message } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { IProduct } from '@interfaces/index';
-import { PurchaseProductForm } from '../confirm-purchase';
-import { useDispatch } from 'react-redux';
 import { updateBalance } from '@redux/user/actions';
+import { PurchaseProductForm } from '../confirm-purchase';
 
 type Props = {
   product: IProduct;
