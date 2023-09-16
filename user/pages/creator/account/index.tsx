@@ -21,7 +21,7 @@ function AccountSettings({ categories }: P) {
 AccountSettings.authenticate = true;
 AccountSettings.onlyPerformer = true;
 
-AccountSettings.getServerSideProps = async () => {
+export const getServerSideProps = async () => {
   const resp = await performerCategoryService.search({ limit: 500 });
   return {
     props: {

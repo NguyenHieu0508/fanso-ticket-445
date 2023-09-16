@@ -21,9 +21,6 @@ module.exports.up = async function (next) {
           fileIds: message.fileId
         },
         $unset: { fileId: null }
-      },
-      {
-        upsert: true
       }
     );
     return Promise.resolve();

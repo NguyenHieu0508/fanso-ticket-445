@@ -16,7 +16,8 @@ export const SETTING_KEYS = {
   MINIMUM_WALLET_PRICE: 'minimumWalletPrice',
   MAXIMUM_WALLET_PRICE: 'maximumWalletPrice',
   MINIMUM_TIP_PRICE: 'minimumTipPrice',
-  MAXIMUM_TIP_PRICE: 'maximumTipPrice'
+  MAXIMUM_TIP_PRICE: 'maximumTipPrice',
+  MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount'
 };
 
 export const MENU_SECTION = {

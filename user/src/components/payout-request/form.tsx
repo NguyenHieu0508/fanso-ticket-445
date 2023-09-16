@@ -7,9 +7,11 @@ import {
   Select,
   Space,
   Statistic,
-  Tag
+  Tag,
+  message
 } from 'antd';
 import Router from 'next/router';
+import { useSelector } from 'react-redux';
 import { ISettings, PayoutRequestInterface } from 'src/interfaces';
 
 interface Props {
@@ -25,8 +27,11 @@ interface Props {
 }
 
 function PayoutRequestForm({
-  payout, submit, submitting, statsPayout, settings
+  payout, submit, submitting, statsPayout
 }: Props) {
+  const {
+    minimumPayoutAmount
+  } = useSelector((state: any) => state.settings) as ISettings;
   const [form] = Form.useForm();
   const {
     requestNote, requestTokens, status, paymentAccountType
@@ -38,7 +43,13 @@ function PayoutRequestForm({
       layout="vertical"
       className="payout-request-form"
       name="payoutRequestForm"
-      onFinish={(data) => submit(data)}
+      onFinish={(data) => {
+        if (data.requestTokens < minimumPayoutAmount) {
+          message.error(`Minimum payout amount is $${minimumPayoutAmount}`)
+          return;
+        }
+        submit(data)
+      }}
       initialValues={{
         requestNote: requestNote || '',
         requestTokens: requestTokens || statsPayout?.remainingUnpaidTokens || 0,
@@ -68,8 +79,8 @@ function PayoutRequestForm({
           />
         </Space>
       </div>
-      <Form.Item label="Requested amount" name="requestTokens">
-        <InputNumber style={{ width: '100%' }} disabled={payout && payout.status === 'done'} min={1} max={statsPayout?.remainingUnpaidTokens} />
+      <Form.Item label="Requested amount" name="requestTokens" extra={`Mimumum payout amount is $${minimumPayoutAmount}`}>
+        <InputNumber style={{ width: '100%' }} disabled={payout && payout.status === 'done'} min={minimumPayoutAmount} max={statsPayout?.remainingUnpaidTokens} />
       </Form.Item>
       <Form.Item label="Note to Admin" name="requestNote">
         <Input.TextArea disabled={payout && payout.status === 'done'} placeholder="Text something to admin here" rows={3} />

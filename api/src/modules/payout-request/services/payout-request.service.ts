@@ -117,6 +117,10 @@ export class PayoutRequestService {
     payload: PayoutRequestCreatePayload,
     user: UserDto
   ): Promise<PayoutRequestDto> {
+    const minimumPayoutAmount = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT) || 50;
+    if (payload.requestTokens < minimumPayoutAmount) {
+      throw new HttpException(`Minimum payout amount is $${minimumPayoutAmount} `, 422);
+    }
     if (payload.paymentAccountType === 'paypal') {
       const paypalAccount = await this.performerService.getPaymentSetting(user._id, 'paypal');
       if (!paypalAccount?.value?.email) {
@@ -240,6 +244,10 @@ export class PayoutRequestService {
       if (!paymentAccountInfo || !paymentAccountInfo.firstName || !paymentAccountInfo.lastName || !paymentAccountInfo.bankAccount) {
         throw new HttpException('Missing banking information', 404);
       }
+    }
+    const minimumPayoutAmount = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT) || 50;
+    if (payload.requestTokens < minimumPayoutAmount) {
+      throw new HttpException(`Minimum payout amount is $${minimumPayoutAmount} `, 422);
     }
     if (performer.balance < payout.requestTokens) {
       throw new InvalidRequestTokenException();

@@ -15,7 +15,8 @@ const initialState = {
   minimumWalletPrice: 2.95,
   maximumWalletPrice: 300,
   minimumTipPrice: 10,
-  maximumTipPrice: 10000
+  maximumTipPrice: 10000,
+  minimumPayoutAmount: 50
 };
 
 const settingReducers = [
