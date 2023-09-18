@@ -61,8 +61,8 @@ function PaymentTableList({
             };
             break;
           case 'product':
-            url = '/store';
-            as = `/store/${record?.targetId}`;
+            url = '/product';
+            as = `/product/${record?.targetId}`;
             query = {
               id: record?.targetId
             };

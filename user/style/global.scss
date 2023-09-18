@@ -56,13 +56,6 @@ select:-webkit-autofill:focus {
   }
 }
 
-// .ant-form-item-control-input-content {
-//   input, textarea {
-//     &:focus {
-//       box-shadow: none;
-//     }
-//   }
-// }
 .ant-collapse-header-text,
 .ant-select-selection-item {
   display: flex;
@@ -333,45 +326,45 @@ select:-webkit-autofill:focus {
   }
 }
 
-.ant-upload-select.ant-upload-select-picture-card {
-  border: 2px solid var.$colorLight;
-  border-radius: 50%;
-  background-image: url("/no-image.jpg");
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: 50%;
-  position: relative;
-
-  img {
-    margin-bottom: 10px;
-    margin-bottom: 0;
+.ant-upload-wrapper {
+  .ant-upload-select {
+    border: 2px solid var.$colorLight;
     border-radius: 50%;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
+    background-image: url("/no-image.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    position: relative;
 
-  .anticon {
-    font-size: 18px;
-    padding: 8px;
-    background-color: var.$themeColor;
-    color: var.$colorWhite;
-    border-radius: 50%;
-    position: absolute;
-    bottom: 15px;
-    right: -5px;
-
-    &.anticon-edit {
-      padding: 0;
-      background-color: transparent;
-      border-radius: 0;
-      position: relative;
-      top: 0;
-      left: 0;
+    img {
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
-    &.anticon-file-done {
-      background-color: var.$colorSuccess;
+    .anticon {
+      font-size: 18px;
+      padding: 8px;
+      background-color: var.$themeColor;
+      color: var.$colorWhite;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 15px;
+      right: -5px;
+
+      &.anticon-edit {
+        padding: 0;
+        background-color: transparent;
+        border-radius: 0;
+        position: relative;
+        top: 0;
+        left: 0;
+      }
+
+      &.anticon-file-done {
+        background-color: var.$colorSuccess;
+      }
     }
   }
 }
@@ -472,66 +465,13 @@ select:-webkit-autofill:focus {
   margin-right: 5px;
 }
 
-// .ant-carousel {
-//   .slick-prev {
-//     top: calc(50% - 15px);
-//     left: 0;
-//     background-color: rgba(0, 0, 0, 0.2);
-//     padding: 15px;
-//     z-index: 1;
-
-//     &:hover,
-//     &:focus {
-//       background-color: rgba(0, 0, 0, 0.5);
-//     }
-
-//     &::before {
-//       background-image: url(/left-arrow.png);
-//       background-size: 13px;
-//       display: inline-block;
-//       width: 15px;
-//       height: 15px;
-//       content: "";
-//       background-repeat: no-repeat;
-//       position: absolute;
-//       left: 8px;
-//       top: 8px;
-//     }
-//   }
-
-//   .slick-next {
-//     top: calc(50% - 15px);
-//     right: 0;
-//     background-color: rgba(0, 0, 0, 0.2);
-//     padding: 15px;
-//     z-index: 1;
-
-//     &:hover,
-//     &:focus {
-//       background-color: rgba(0, 0, 0, 0.5);
-//     }
-
-//     &::before {
-//       background-image: url(/right-arrow.png);
-//       background-size: 13px;
-//       display: inline-block;
-//       width: 15px;
-//       height: 15px;
-//       content: "";
-//       background-repeat: no-repeat;
-//       position: absolute;
-//       left: 8px;
-//       top: 8px;
-//     }
-//   }
-// }
-
 .cover-upload {
   float: right;
   margin-top: 5px;
 
   .ant-upload-wrapper.ant-upload-picture-card-wrapper {
     .ant-upload.ant-upload-select {
+      background-image: none;
       border-radius: 3px;
       border: 0;
       background-color: var.$colorSecondary;
@@ -546,10 +486,10 @@ select:-webkit-autofill:focus {
   }
 }
 
-.avatar-uploader.ant-upload-wrapper.avatar-uploader {
+.avatar-uploader.ant-upload-wrapper {
   .ant-upload-select {
-    border: 2px solid #ccf1ff;
-    border-radius: 50%;
+    border: 2px solid var.$colorLightBlue;
+    border-radius: 50% !important;
 
     .ant-upload {
       position: relative;
@@ -563,7 +503,8 @@ select:-webkit-autofill:focus {
         font-size: 18px;
         padding: 8px;
         background-color: var.$themeColor;
-        color: #fff;
+        color: var.$colorWhite;
+        ;
         border-radius: 50%;
         position: absolute;
         bottom: 15px;

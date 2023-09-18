@@ -1,4 +1,5 @@
 import { CameraOutlined, FileAddOutlined } from '@ant-design/icons';
+import { ImageWithFallback } from '@components/common';
 import {
   Button,
   Col,
@@ -89,7 +90,12 @@ export function FormProduct(props: IProps) {
   return (
     <Form
       {...layout}
-      onFinish={(data) => submit(data)}
+      onFinish={(data) => {
+        if (data.stock) {
+          data.stock = Math.round(data.stock);
+        }
+        submit(data);
+      }}
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload"
       form={formRef}
@@ -122,7 +128,7 @@ export function FormProduct(props: IProps) {
           <Form.Item
             name="type"
             label="Type"
-            rules={[{ required: true, message: 'Please select type!' }]}
+            rules={[{ required: true, message: 'Please select a type!' }]}
           >
             <Select onChange={(val) => setFormVal('type', val)}>
               <Select.Option key="physical" value="physical">
@@ -145,11 +151,25 @@ export function FormProduct(props: IProps) {
         </Col>
         {!isDigitalProduct && (
           <Col md={12} xs={12}>
-            <Form.Item name="stock" label="Stock" rules={[{ required: true, message: 'Stock is required!' }]}>
-              <InputNumber precision={1} style={{ width: '100%' }} min={1} />
+            <Form.Item
+              name="stock"
+              label="Stock"
+              rules={[{ required: true, message: 'Stock is required!' }]}
+            >
+              <InputNumber
+                formatter={(value) => `${Math.round(value)}`}
+                precision={1}
+                style={{ width: '100%' }}
+                min={1}
+              />
             </Form.Item>
           </Col>
         )}
+        <Col span={24}>
+          <Form.Item name="description" label="Description" rules={[{ required: true, message: 'Please add a description!' }]}>
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Col>
         <Col md={!isDigitalProduct ? 24 : 12} xs={!isDigitalProduct ? 24 : 12}>
           <Form.Item
             name="status"
@@ -166,17 +186,11 @@ export function FormProduct(props: IProps) {
             </Select>
           </Form.Item>
         </Col>
-        <Col span={24}>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
         <Col md={12} xs={12}>
           <Form.Item label="Image">
             <Upload
               accept="image/*"
               listType="picture-card"
-              className="avatar-uploader"
               multiple={false}
               showUploadList={false}
               disabled={uploading}
@@ -184,10 +198,12 @@ export function FormProduct(props: IProps) {
               customRequest={() => false}
             >
               {previewImageProduct && (
-                <img
+                <ImageWithFallback
+                  options={{
+                    style: { width: '100%' }
+                  }}
                   src={previewImageProduct}
                   alt="file"
-                  style={{ width: '100%' }}
                 />
               )}
               <CameraOutlined />
@@ -199,7 +215,6 @@ export function FormProduct(props: IProps) {
             <Form.Item label="Digital file">
               <Upload
                 listType="picture-card"
-                className="avatar-uploader"
                 multiple={false}
                 showUploadList={false}
                 disabled={uploading}

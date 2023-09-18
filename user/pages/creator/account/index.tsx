@@ -2,8 +2,9 @@ import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { performerCategoryService } from '@services/perfomer-category.service';
 import { IPerformerCategory } from '@interfaces/performer-category';
+import { csrLoading } from '@lib/loading';
 
-const AccountSettingsTabs = dynamic(() => import('@components/performer/tabs/accountTabs'));
+const AccountSettingsTabs = dynamic(() => import('@components/performer/tabs/accountTabs'), { ssr: false, loading: csrLoading });
 
 type P = { categories: IPerformerCategory[] }
 

@@ -1,7 +1,7 @@
 import { Tooltip } from 'antd';
 import Link from 'next/link';
 import { IProduct } from 'src/interfaces';
-
+import { ImageWithFallback } from '@components/common';
 import style from './product-card.module.scss';
 
 interface IProps {
@@ -9,12 +9,22 @@ interface IProps {
 }
 
 export function ProductCard({ product }: IProps) {
-  const image = product?.image || '/no-image.jpg';
   return (
     <Link
-      href={{ pathname: '/store/[id]', query: { id: product.slug || product._id } }}
+      href={{ pathname: '/product/[id]', query: { id: product.slug || product._id } }}
+      as={`/product/${product.slug || product._id}`}
     >
-      <div className={style['prd-card']} style={{ backgroundImage: `url(${image})` }}>
+      <div className={style['prd-card']}>
+        <ImageWithFallback
+          options={{
+            size: 300,
+            height: 300,
+            className: style.thumbnail
+          }}
+          alt="thumb"
+          src={product?.image || '/empty_product.svg'}
+          fallbackSrc="/empty_product.svg"
+        />
         <div className={style['label-wrapper']}>
           {product.price > 0 && (
           <span className={style['label-wrapper-price']}>
@@ -27,7 +37,7 @@ export function ProductCard({ product }: IProps) {
           )}
           {product.stock > 0 && product.type === 'physical' && (
           <div className={style['label-wrapper-digital']}>
-            {product.stock}
+            {Math.round(product.stock)}
             {' '}
             in stock
           </div>

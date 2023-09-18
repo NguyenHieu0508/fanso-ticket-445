@@ -166,7 +166,9 @@ export class ProductSearchService {
   public async userSearch(
     req: ProductSearchRequest
   ): Promise<PageableData<ProductDto>> {
-    const query = {} as any;
+    const query = {
+      status: 'active'
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
@@ -184,7 +186,6 @@ export class ProductSearchService {
     if (req.performerId) query.performerId = req.performerId;
     if (req.excludedId) query._id = { $ne: req.excludedId };
     if (req.includedIds) query._id = { $in: req.includedIds };
-    query.status = 'active';
     let sort = {};
     if (req.sort && req.sortBy) {
       sort = {
@@ -209,23 +210,13 @@ export class ProductSearchService {
       imageIds.length ? this.fileService.findByIds(imageIds) : []
     ]);
     products.forEach((v) => {
-      // TODO - should get picture (thumbnail if have?)
-      const performer = performers.find(
-        (p) => p._id.toString() === v.performerId.toString()
-      );
-      if (performer) {
-        // eslint-disable-next-line no-param-reassign
-        v.performer = new PerformerDto(performer).toResponse();
-      }
-      // TODO - check user or performer
-      const file = images.length > 0 && v.imageId
-        ? images.find((f) => f._id.toString() === v.imageId.toString())
-        : null;
+      const performer = performers.find((f) => `${f._id}` === `${v?.performerId || ''}`);
+      // eslint-disable-next-line no-param-reassign
+      v.performer = performer ? new PerformerDto(performer).toResponse() : null;
+      const file = images.find((f) => `${f._id}` === `${v?.imageId || ''}`);
       // TODO - get default image for dto?
-      if (file) {
-        // eslint-disable-next-line no-param-reassign
-        v.image = file.getUrl();
-      }
+      // eslint-disable-next-line no-param-reassign
+      v.image = file ? file.getUrl() : '';
     });
 
     return {

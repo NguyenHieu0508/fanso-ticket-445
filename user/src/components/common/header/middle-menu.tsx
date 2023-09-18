@@ -23,7 +23,7 @@ const mapState = (state: any) => ({
 
 const connector = connect(mapState);
 
-const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'), { ssr: false });
+const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
@@ -45,7 +45,7 @@ export function MiddleMenu({
   };
 
   useEffect(() => {
-    handleCountNotificationMessage();
+    currentUser?._id && handleCountNotificationMessage();
   }, [currentUser]);
 
   return (

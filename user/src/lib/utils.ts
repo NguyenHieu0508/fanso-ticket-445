@@ -30,14 +30,15 @@ export function redirectLogin(ctx: NextPageContext) {
   return {};
 }
 
-export function redirectTo(asPath: string) {
-  // server side redirect
-  return {
-    redirect: {
-      destination: asPath,
-      permanent: false
-    }
-  };
+export function redirectTo(pathname, ctx) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    window.location.href = pathname;
+    return;
+  }
+
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
+  ctx.res.end && ctx.res.end();
 }
 
 export function getImageBase64(img, callback) {
@@ -51,17 +52,20 @@ export async function showError(e, text = 'Something went wrong, please try agai
   message.error(error?.message || text);
 }
 
-export async function handleLoggedInRedirect(token: string, ctx: NextPageContext) {
+export async function handleLoggedInRedirect(token, ctx) {
   try {
     const user = await userService.me({
       Authorization: token || ''
     });
     if (user.data.isPerformer) {
-      return redirectTo(`/${user.data.username}`);
+      redirectTo(`/${user.data.username}`, ctx);
+      return;
     }
-    return redirectTo('/home');
-  } catch (e) {
-    return redirectLogin(ctx);
+    redirectTo('/home', ctx);
+  } catch {
+    // fix for production build
+    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+    ctx.res.end && ctx.res.end();
   }
 }
 

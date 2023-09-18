@@ -2,43 +2,43 @@ import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class ProductDto {
-  _id?: Types.ObjectId;
+  _id: Types.ObjectId;
 
-  performerId?: Types.ObjectId;
+  performerId: Types.ObjectId;
 
-  digitalFileId?: Types.ObjectId;
+  digitalFileId: Types.ObjectId;
 
-  digitalFileUrl?: string;
+  digitalFileUrl: string;
 
-  imageId?: Types.ObjectId;
+  imageId: Types.ObjectId;
 
-  image?: any;
+  image: string;
 
-  type?: string;
+  type: string;
 
-  name?: string;
+  name: string;
 
-  slug?: string;
+  slug: string;
 
-  description?: string;
+  description: string;
 
-  status?: string;
+  status: string;
 
-  price?: number;
+  price: number;
 
-  stock?: number;
+  stock: number;
 
-  performer?: any;
+  performer: any;
 
-  createdBy?: Types.ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy?: Types.ObjectId;
+  updatedBy: Types.ObjectId;
 
-  createdAt?: Date;
+  createdAt: Date;
 
-  updatedAt?: Date;
+  updatedAt: Date;
 
-  isBookMarked?: boolean;
+  isBookMarked: boolean;
 
   stats: {
     likes: number;
@@ -47,7 +47,7 @@ export class ProductDto {
     views: number;
   };
 
-  constructor(init?: Partial<ProductDto>) {
+  constructor(init: Partial<ProductDto>) {
     Object.assign(
       this,
       pick(init, [

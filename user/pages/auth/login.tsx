@@ -2,7 +2,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
-  Col, Divider, Row, Skeleton
+  Divider
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
@@ -99,8 +99,7 @@ Login.layout = 'public';
 export const getServerSideProps = async (ctx: NextPageContext) => {
   const { token } = nextCookie(ctx);
   if (token) {
-    const data = await handleLoggedInRedirect(token, ctx);
-    return data;
+    await handleLoggedInRedirect(token, ctx);
   }
   const meta = await settingService.valueByKeys([
     'homeTitle',
@@ -108,7 +107,6 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     'homeMetaDescription',
     'loginPlaceholderImage'
   ]);
-
   return {
     props: {
       title: meta?.homeTitle || '',

@@ -31,7 +31,11 @@ export function PurchaseProductForm({
   const [formRef] = Form.useForm();
 
   const handleChangeQuantity = (q: number) => {
-    if (q < 1) return;
+    q = Math.round(q);
+    if (q < 1) {
+      setQuantity(1);
+      return;
+    }
     if (product.stock < q) {
       message.error('Quantity is out of product stock!');
       return;
@@ -96,7 +100,10 @@ export function PurchaseProductForm({
         <Form
           form={formRef}
           {...layout}
-          onFinish={onFinish.bind(this)}
+          onFinish={(val) => {
+            val.quality = Math.round(val?.quantity || 1);
+            onFinish(val);
+          }}
           onFinishFailed={() => message.error('Please complete the required fields')}
           name="form-order"
           initialValues={{
@@ -114,6 +121,7 @@ export function PurchaseProductForm({
                 label="Quantity"
               >
                 <InputNumber
+                  formatter={(value) => `${Math.round(value)}`}
                   precision={1}
                   onChange={handleChangeQuantity}
                   min={1}

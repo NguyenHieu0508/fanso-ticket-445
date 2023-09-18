@@ -39,7 +39,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     const performer = resp.data;
 
     if (!performer.isSubscribed) {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`);
+      return redirectTo(`/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`, ctx);
     }
 
     try {
@@ -51,7 +51,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
         }
       };
     } catch {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`);
+      return redirectTo(`/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`, ctx);
     }
   } catch {
     return { notFound: true };

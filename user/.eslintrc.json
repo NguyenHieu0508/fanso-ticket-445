@@ -60,6 +60,7 @@
     "no-unused-expressions": 0,
     "no-use-before-define": 0,
     "no-unused-vars": 0,
+    "no-param-reassign": "off",
     "jsx-a11y/anchor-is-valid": 0,
     "import/no-extraneous-dependencies": 0,
     "jsx-a11y/media-has-caption": 0,

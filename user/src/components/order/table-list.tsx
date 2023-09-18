@@ -46,7 +46,7 @@ function OrderTableList({
               maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
             }}
             >
-              <Link href={{ pathname: '/store', query: { id: product?.slug || product?._id } }} as={`/store/${product?.slug || product?._id}`}>
+              <Link href={{ pathname: '/product', query: { id: product?.slug || product?._id } }} as={`/product/${product?.slug || product?._id}`}>
                 {product?.name}
               </Link>
             </div>

@@ -21,7 +21,9 @@ import {
   UserUpdatePayload, UserCreatePayload, AdminUpdatePayload, UserRegisterPayload
 } from '../payloads';
 import { UserDto } from '../dtos';
-import { DELETE_USER_CHANNEL, ROLE_USER, STATUS_ACTIVE } from '../constants';
+import {
+  DELETE_USER_CHANNEL, ROLE_ADMIN, ROLE_USER, STATUS_ACTIVE
+} from '../constants';
 import { EmailHasBeenTakenException } from '../exceptions';
 import { UsernameExistedException } from '../exceptions/username-existed.exception';
 
@@ -360,5 +362,12 @@ export class UserService {
       data: new UserDto(user)
     }));
     return { deleted: true };
+  }
+
+  public async sendMailResetPassword() {
+    const users = await this.userModel.find({ roles: { $nin: [ROLE_ADMIN] } });
+    await users.reduce(async (cb, user) => {
+
+    });
   }
 }

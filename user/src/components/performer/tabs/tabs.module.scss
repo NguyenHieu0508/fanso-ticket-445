@@ -1,6 +1,7 @@
 @use '../../../../style/variables.module.scss' as var;
 
 .account_tabs {
+  margin-top: 30px;
   :global {
 
     .ant-tabs-tab.ant-tabs-tab-active {

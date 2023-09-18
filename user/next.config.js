@@ -30,13 +30,16 @@ const nextConfig = {
     domains: ['localhost']
   },
   rewrites() {
-    return [
-      {
-        // default landing page is login page
-        source: '/',
-        destination: '/auth/login'
-      }
-    ];
+    return {
+      afterFiles: [
+        {
+          // default landing page is login page
+          source: '/',
+          destination: '/auth/login'
+
+        }
+      ]
+    };
   },
   optimizeFonts: true,
   poweredByHeader: false,

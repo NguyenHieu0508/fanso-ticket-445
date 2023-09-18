@@ -15,7 +15,7 @@ import Router, { useRouter } from 'next/router';
 import { useContext, useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import {
-  HomeIcon, LiveIcon, TickIcon, WalletSvg
+  HomeIcon, TickIcon, WalletSvg
 } from 'src/icons';
 import { updateUIValue } from 'src/redux/ui/actions';
 import {
@@ -26,6 +26,7 @@ import { SocketContext } from 'src/socket';
 import classNames from 'classnames';
 import GoLiveLink from './go-live-link';
 import style from './user-menu-drawer.module.scss';
+import ImageWithFallback from '../base/image-fallback';
 
 type IProps = {
   logoutHandler: Function;
@@ -113,7 +114,17 @@ function UserMenuDrawer({
         title={(
           <>
             <div className={style['profile-user']}>
-              <img className="avatar" src={currentUser?.avatar || '/no-avatar.jpg'} alt="avatar" />
+              <ImageWithFallback
+                options={{
+                  className: 'avatar',
+                  width: 50,
+                  height: 50,
+                  sizes: '10vw'
+                }}
+                src={currentUser?.avatar || '/no-avatar.jpg'}
+                fallbackSrc="/no-avatar.jpg"
+                alt="avatar"
+              />
               <span className="profile-name">
                 <span>
                   {currentUser?.name || 'N/A'}
@@ -261,7 +272,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           {['stripe'].includes(config.paymentGateway) && (
-          <Link href="/user/cards" as="/user/cards">
+          <Link href="/user/cards">
             <div className={router.pathname === '/user/cards' ? 'menu-item active' : 'menu-item'}>
               <CreditCardOutlined />
               {' '}

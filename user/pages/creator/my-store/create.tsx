@@ -8,7 +8,7 @@ import { message } from 'antd';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings } from 'src/interfaces';
+import { IPerformer } from 'src/interfaces';
 
 interface IFiles {
   fieldname: string;
@@ -50,7 +50,7 @@ function CreateProduct(props: IProps) {
 
   const submit = async (data: any) => {
     if (!_files.image) {
-      message.error('Please upload product image!');
+      message.error('Please upload a product image!');
       return;
     }
     if (data.type === 'digital' && !_files.digitalFile) {
