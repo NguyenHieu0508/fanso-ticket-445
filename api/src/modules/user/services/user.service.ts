@@ -115,7 +115,7 @@ export class UserService {
       throw new EmailHasBeenTakenException();
     }
     // check exited username in user & performer
-    data.username = (data?.username || '').trim().toLowerCase() || `user${StringHelper.randomString(8, '0123456789')}`;
+    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
     const [countUserUsername, countPerformerUsername] = await Promise.all([
       data.username && this.findByUsername(data.username),
       data.username && this.performerService.checkExistedEmailorUsername({ username: data.username })
@@ -152,7 +152,7 @@ export class UserService {
       throw new EmailHasBeenTakenException();
     }
     // check exited username in user & performer
-    data.username = (data?.username || '').trim().toLowerCase() || `user${StringHelper.randomString(8, '0123456789')}`;
+    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
     const [countUserUsername, countPerformerUsername] = await Promise.all([
       data.username && this.findByUsername(data.username),
       data.username && this.performerService.checkExistedEmailorUsername({ username: data.username })
@@ -193,7 +193,7 @@ export class UserService {
       data.email = '';
     }
     // check exited username in user & performer
-    data.username = (data?.username || '').trim().toLowerCase();
+    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
     const [countUserUsername, countPerformerUsername] = await Promise.all([
       data.username && this.findByUsername(data.username),
       data.username && this.performerService.checkExistedEmailorUsername({ username: data.username })
@@ -366,8 +366,9 @@ export class UserService {
 
   public async sendMailResetPassword() {
     const users = await this.userModel.find({ roles: { $nin: [ROLE_ADMIN] } });
-    await users.reduce(async (cb, user) => {
+    // await users.reduce(async (cb, user) => {
 
-    });
+    // });
+    return { updated: true };
   }
 }
