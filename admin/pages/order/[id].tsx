@@ -1,6 +1,6 @@
 import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
-import { showError } from '@lib/utils';
+import { showError } from '@lib/message';
 import {
   Button,
   Input,

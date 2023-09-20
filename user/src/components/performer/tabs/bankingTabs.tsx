@@ -44,7 +44,7 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
       const resp = await performerService.updateBanking(user._id, info);
       onUpdateSuccess({ ...user, bankingInformation: resp.data });
       message.success('Banking account was updated successfully!');
-    } catch (error) {
+    } catch (e) {
       showError(e);
     } finally {
       setsubmiting(false);

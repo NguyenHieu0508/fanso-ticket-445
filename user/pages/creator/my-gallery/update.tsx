@@ -97,8 +97,8 @@ function GalleryUpdatePage({ gallery }: IProps) {
       await photoService.setCoverGallery(file._id);
       message.success('Set new cover image success!');
       getPhotosInGallery();
-    } catch (error) {
-      showError(error);
+    } catch (e) {
+      showError(e);
     } finally {
       setSubmiting(false);
     }
@@ -114,8 +114,8 @@ function GalleryUpdatePage({ gallery }: IProps) {
       setSubmiting(true);
       await photoService.delete(file._id);
       setFileList((files) => files.filter((f) => f?._id !== file?._id));
-    } catch (error) {
-      showError(error);
+    } catch (e) {
+      showError(e);
     } finally {
       setSubmiting(false);
     }

@@ -31,8 +31,8 @@ function PerformerGalleriesList() {
         ...pagination,
         total: resp.data.total
       });
-    } catch (error) {
-      showError(error);
+    } catch (e) {
+      showError(e);
     } finally {
       setLoading(false);
     }
