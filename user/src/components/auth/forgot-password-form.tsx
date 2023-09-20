@@ -19,14 +19,14 @@ type P = {
 
 function ForgotPasswordForm({ loginPlaceholderImage }: P) {
   const { logo, siteName, theme } = useSelector((state: any) => state.ui);
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
   const handleReset = async (data: IForgot) => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       await authService.resetPassword({
         ...data
       });
@@ -35,7 +35,7 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
     } catch (e) {
       showError(e);
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -97,8 +97,8 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
               type="primary"
               htmlType="submit"
               className={style['form-button']}
-              disabled={submitting || countTime > 0}
-              loading={submitting || countTime > 0}
+              disabled={submiting || countTime > 0}
+              loading={submiting || countTime > 0}
             >
               {countTime > 0 ? 'Resend in' : 'Send'}
                   &nbsp;

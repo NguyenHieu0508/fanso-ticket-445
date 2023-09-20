@@ -1,4 +1,5 @@
 /* eslint-disable no-template-curly-in-string */
+import { validateMessages } from '@lib/message';
 import {
   Button, Form, Select
 } from 'antd';
@@ -10,21 +11,10 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  },
-  number: {
-    range: 'Must be between ${min} and ${max}'
-  }
-};
-
 interface IProps {
   onFinish: Function;
-  blockCountries?: IBlockCountries;
-  updating?: boolean;
+  blockCountries: IBlockCountries;
+  updating: boolean;
 }
 
 const { Option } = Select;

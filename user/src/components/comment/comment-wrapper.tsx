@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { csrLoading } from '@lib/loading';
+import { skeletonLoading } from '@lib/loading';
 import { ListComments } from './list-comments';
 
-const CommentForm = dynamic(() => import('./comment-form'), { ssr: false, loading: csrLoading });
+const CommentForm = dynamic(() => import('./comment-form'), { ssr: false, loading: skeletonLoading });
 
 type Props = {
   objectType: string;

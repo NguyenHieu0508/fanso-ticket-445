@@ -80,7 +80,7 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   return (
     <Container>
       {children}
-      {routerChange && <Loader />}
+      <Loader active={routerChange} />
     </Container>
   );
 }

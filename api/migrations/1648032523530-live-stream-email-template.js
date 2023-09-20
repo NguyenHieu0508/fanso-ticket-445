@@ -14,7 +14,7 @@ module.exports.up = async function up(next) {
       content,
       subject: 'New live',
       name: 'Notify live streaming',
-      description: 'Notification email will be sent to followers once the model go live',
+      description: 'Notification email will be sent to followers once the creator go live',
       layout: 'layouts/default',
       createdAt: new Date(),
       updatedAt: new Date()

@@ -13,11 +13,11 @@ const layout = {
 interface IProps {
   performer: IPerformer;
   onFinish: Function;
-  submitting: boolean;
+  submiting: boolean;
 }
 
 function StreamPriceForm({
-  onFinish, submitting, performer
+  onFinish, submiting, performer
 }: IProps) {
   const [isFree, setFree] = useState(true);
   return (
@@ -63,7 +63,7 @@ function StreamPriceForm({
       </Form.Item>
       )}
       <Form.Item>
-        <Button type="primary" htmlType="submit" loading={submitting} disabled={submitting}>
+        <Button type="primary" htmlType="submit" loading={submiting} disabled={submiting}>
           Submit
         </Button>
       </Form.Item>

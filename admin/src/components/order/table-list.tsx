@@ -27,7 +27,7 @@ function OrderTableList({
       dataIndex: 'orderNumber',
       key: 'orderNumber',
       render(orderNumber, record) {
-        return <Link href={{ pathname: '/order/detail', query: { id: record._id } }}>{orderNumber}</Link>;
+        return <Link href={{ pathname: '/order/[id]', query: { id: record._id } }} as={`/order/${record._id}`}>{orderNumber}</Link>;
       }
     },
     {
@@ -36,11 +36,11 @@ function OrderTableList({
       key: 'userInfo',
       render(userInfo) {
         return (
-          <span>
+          <>
             <Avatar src={userInfo?.avatar || '/no-avatar.png'} />
             {' '}
             {`${userInfo?.name || userInfo?.username || 'N/A'}`}
-          </span>
+          </>
         );
       }
     },
@@ -50,11 +50,11 @@ function OrderTableList({
       key: 'performerInfo',
       render(performerInfo) {
         return (
-          <span>
+          <>
             <Avatar src={performerInfo?.avatar || '/no-avatar.png'} />
             {' '}
             {`${performerInfo?.name || performerInfo?.username || 'N/A'}`}
-          </span>
+          </>
         );
       }
     },
@@ -63,11 +63,7 @@ function OrderTableList({
       dataIndex: 'productInfo',
       key: 'productInfo',
       render(productInfo) {
-        return (
-          <span>
-            {`${productInfo?.name || 'N/A'}`}
-          </span>
-        );
+        return productInfo?.name || 'N/A';
       }
     },
     {
@@ -75,11 +71,24 @@ function OrderTableList({
       dataIndex: 'totalPrice',
       render(totalPrice) {
         return (
-          <span>
+          <>
             $
             {(totalPrice || 0).toFixed(2)}
-          </span>
+          </>
         );
+      }
+    },
+    {
+      title: 'Product type',
+      render(order: IOrder) {
+        switch (order?.productInfo?.type) {
+          case 'physical':
+            return <Tag color="#00dcff">Physical</Tag>;
+          case 'digital':
+            return <Tag color="#FFCF00">Digital</Tag>;
+          default:
+            return <Tag color="default">Unknown</Tag>;
+        }
       }
     },
     {
@@ -113,7 +122,7 @@ function OrderTableList({
       title: 'Action',
       dataIndex: '_id',
       render(id: string) {
-        return <Link href={{ pathname: '/order/detail', query: { id } }}><EyeOutlined /></Link>;
+        return <Link href={{ pathname: '/order/[id]', query: { id } }} as={`/order/${id}`}><EyeOutlined /></Link>;
       }
     }
   ];

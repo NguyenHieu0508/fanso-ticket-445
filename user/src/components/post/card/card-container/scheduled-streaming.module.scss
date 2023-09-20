@@ -1,0 +1,13 @@
+@use "../../../../../style/variables.module.scss" as var;
+
+.streaming-content {
+  height: 100px;
+  text-align: center;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}

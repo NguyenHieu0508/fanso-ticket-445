@@ -12,7 +12,7 @@ import { IGallery } from 'src/interfaces';
 interface IProps {
   gallery?: IGallery;
   onFinish: Function;
-  submitting: boolean;
+  submiting: boolean;
   filesList?: any[];
   handleBeforeUpload?: Function;
   removePhoto?: Function;
@@ -23,7 +23,7 @@ const { Dragger } = Upload;
 
 function FormGallery({
   onFinish,
-  submitting,
+  submiting,
   filesList,
   handleBeforeUpload,
   removePhoto,
@@ -97,7 +97,7 @@ function FormGallery({
           multiple
           showUploadList={false}
           listType="picture"
-          disabled={submitting}
+          disabled={submiting}
           beforeUpload={handleBeforeUpload && handleBeforeUpload.bind(this)}
         >
           <p className="ant-upload-drag-icon">
@@ -119,8 +119,8 @@ function FormGallery({
         <Button
           className="primary"
           htmlType="submit"
-          loading={submitting}
-          disabled={submitting}
+          loading={submiting}
+          disabled={submiting}
           style={{ marginRight: '20px' }}
         >
           Submit

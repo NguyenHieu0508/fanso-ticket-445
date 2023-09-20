@@ -16,7 +16,7 @@ import { ISettings, IUser, PayoutRequestInterface } from 'src/interfaces';
 
 interface Props {
   submit: Function;
-  submitting: boolean;
+  submiting: boolean;
   payout: Partial<PayoutRequestInterface>;
   statsPayout: {
     totalEarnedTokens: number;
@@ -26,7 +26,7 @@ interface Props {
 }
 
 function PayoutRequestForm({
-  payout, submit, submitting, statsPayout
+  payout, submit, submiting, statsPayout
 }: Props) {
   const { minimumPayoutAmount } = useSelector((state: any) => state.settings) as ISettings;
   const { balance } = useSelector((state: any) => state.user.current) as IUser;
@@ -137,18 +137,18 @@ function PayoutRequestForm({
       <Form.Item>
         <Button
           className="primary"
-          loading={submitting}
+          loading={submiting}
           htmlType="submit"
-          disabled={['done', 'approved'].includes(status) || submitting}
+          disabled={['done', 'approved'].includes(status) || submiting}
           style={{ margin: '0 5px' }}
         >
           Submit
         </Button>
         <Button
           className="secondary"
-          loading={submitting}
+          loading={submiting}
           htmlType="button"
-          disabled={submitting}
+          disabled={submiting}
           style={{ margin: '0 5px' }}
           onClick={() => Router.back()}
         >

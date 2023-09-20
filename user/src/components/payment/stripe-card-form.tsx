@@ -10,18 +10,18 @@ import {
 
 interface IProps {
   submit: Function;
-  submitting: boolean;
+  submiting: boolean;
 }
 
 export function StripeCardForm({
-  submit, submitting
+  submit, submiting
 }: IProps) {
   const stripe = useStripe();
   const elements = useElements();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!stripe || !elements || submitting) {
+    if (!stripe || !elements || submiting) {
       return;
     }
 
@@ -75,7 +75,7 @@ export function StripeCardForm({
           }}
         />
       </div>
-      <Button className="primary" htmlType="submit" disabled={submitting} block>
+      <Button className="primary" htmlType="submit" disabled={submiting} block>
         ADD CARD
       </Button>
     </form>

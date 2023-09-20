@@ -12,10 +12,12 @@ import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
+import { skeletonLoading } from '@lib/loading';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
-const FeedSlider = dynamic(() => import('./card-container/post-slider'), { ssr: false });
+const FeedSlider = dynamic(() => import('./card-container/post-slider'), { ssr: false, loading: skeletonLoading });
+const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'), { ssr: false, loading: skeletonLoading });
 const LockContentMiddle = dynamic(() => import('./card-container/lock-content-middle'));
 const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ssr: false });
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
@@ -88,6 +90,7 @@ function FeedCard({
           {feed.text}
         </div>
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
+        {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
         {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
         ) : <LockContentMiddle feed={feed} />}
       </div>

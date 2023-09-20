@@ -14,9 +14,9 @@ const templateMap = {
     desc: 'Notification email will be sent to admin email after payment made successfully'
   },
   'approved-performer-account': {
-    name: 'Approve performer account',
+    name: 'Approve creator account',
     subject: 'Your account has been approved',
-    desc: 'Notification email to performer when admin approved their account'
+    desc: 'Notification email to creator when admin approved their account'
   },
   contact: {
     name: 'Contact email',
@@ -34,24 +34,24 @@ const templateMap = {
     desc: 'Email will be sent for forgot password process'
   },
   'new-performer-notify-admin': {
-    name: 'Notify new performer to admin',
+    name: 'Notify new creator to admin',
     subject: 'New model sign up',
-    desc: 'Email notification to admin when having new performer register'
+    desc: 'Email notification to admin when having new creator register'
   },
   'performer-cancel-subscription': {
-    name: 'Cancel susbscription email to performer',
+    name: 'Cancel susbscription email to creator',
     subject: 'Cancel Subscription',
-    desc: 'Email notification to performer when user unfollows performer'
+    desc: 'Email notification to creator when user unfollows creator'
   },
   'performer-new-subscription': {
-    name: 'New subscription email to performer',
+    name: 'New subscription email to creator',
     subject: 'New Subscription',
-    desc: 'Email notification to performer when having new subscriber'
+    desc: 'Email notification to creator when having new subscriber'
   },
   'performer-payment-success': {
-    name: 'Payment success to performer',
+    name: 'Payment success to creator',
     subject: 'New payment success',
-    desc: 'Email to performer after user purchased their assets'
+    desc: 'Email to creator after user purchased their assets'
   },
   'send-user-digital-product': {
     name: 'Digital product download link',
@@ -61,7 +61,7 @@ const templateMap = {
   'update-order-status': {
     name: 'Order status change',
     subject: 'Order Status Changed',
-    desc: 'Email notification to user when performer updates order status'
+    desc: 'Email notification to user when creator updates order status'
   },
   'user-payment-success': {
     name: 'Payment success to user',

@@ -21,7 +21,7 @@ interface IFiles {
 }
 
 function ProductUpdate({ product }: IProps) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [uploadPercentage, setUploadPercentage] = useState(0);
 
   // eslint-disable-next-line prefer-const
@@ -55,7 +55,7 @@ function ProductUpdate({ product }: IProps) {
         return tmpFiles;
       }, [] as IFiles[]) as [IFiles];
 
-      setSubmitting(true);
+      setsubmiting(true);
 
       const submitData = {
         ...data
@@ -71,7 +71,7 @@ function ProductUpdate({ product }: IProps) {
     } catch (e) {
       showError(e);
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -83,7 +83,7 @@ function ProductUpdate({ product }: IProps) {
         <FormProduct
           product={product}
           submit={submit}
-          uploading={submitting}
+          uploading={submiting}
           beforeUpload={beforeUpload}
           uploadPercentage={uploadPercentage}
         />

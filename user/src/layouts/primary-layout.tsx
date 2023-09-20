@@ -8,8 +8,8 @@ import dynamic from 'next/dynamic';
 import { useSelector } from 'react-redux';
 import style from './primary-layout.module.scss';
 
-const Header = dynamic(() => import('@components/common/header/header'));
-const Footer = dynamic(() => import('@components/common/footer'));
+const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
+const Footer = dynamic(() => import('@components/common/footer'), { ssr: false });
 const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/confirm-subscription'), { ssr: false });
 
 interface DefaultProps {

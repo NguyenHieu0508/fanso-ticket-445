@@ -27,7 +27,7 @@ export function PurchaseStreamModal({
   onCancel
 }: IProps) {
   const [openPurchaseModal, setOpenPurchaseModal] = useState(!stream.isFree && !stream.hasPurchased);
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
 
@@ -44,7 +44,7 @@ export function PurchaseStreamModal({
         router.push('/wallet');
         return;
       }
-      setSubmitting(true);
+      setsubmiting(true);
       const resp = await tokenTransctionService.purchaseStream(stream._id);
       onFinish(resp.data);
       // handleUpdateBalance({ token: -activeStream.price });
@@ -52,7 +52,7 @@ export function PurchaseStreamModal({
     } catch (e) {
       showError(e);
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -88,7 +88,7 @@ export function PurchaseStreamModal({
               onFinish={purchaseStream}
             >
               <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <Button className="primary" htmlType="submit" loading={submitting} disabled={submitting} block>
+                <Button className="primary" htmlType="submit" loading={submiting} disabled={submiting} block>
                   Confirm to join this session for $
                   {(stream.price || 0).toFixed(2)}
                 </Button>

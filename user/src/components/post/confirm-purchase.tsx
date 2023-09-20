@@ -7,6 +7,7 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
@@ -22,10 +23,12 @@ function PurchaseFeedForm(props: IProps) {
   const {
     feed, open, onClose
   } = props;
+  const [submiting, setSubmiting] = useState(false);
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const onPurchase = async () => {
     try {
+      setSubmiting(true);
       // current balance < feed.price -> show alert
       if (user.balance < feed.price) {
         message.error('You have an insufficient wallet balance. Please top up.');
@@ -36,6 +39,8 @@ function PurchaseFeedForm(props: IProps) {
       window.location.reload();
     } catch (e) {
       showError(e);
+    } finally {
+      setSubmiting(false);
     }
   };
 
@@ -85,8 +90,8 @@ function PurchaseFeedForm(props: IProps) {
             </p>
             <Button
               className="primary"
-          // disabled={submitting}
-          // loading={submitting}
+              disabled={submiting}
+              loading={submiting}
               onClick={() => onPurchase()}
             >
               CONFIRM TO UNLOCK

@@ -11,7 +11,7 @@ import style from './performer-block-user.module.scss';
 
 function PerformerBlockList() {
   const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [limit] = useState(10);
   const [offset, setOffset] = useState(0);
   const [blockUsername, setBlockUsername] = useState('');
@@ -47,7 +47,7 @@ function PerformerBlockList() {
   const handleUnblockUser = async (userId: string) => {
     if (!window.confirm('Are you sure to unblock this user?')) return;
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       blockService.unBlockUser(userId);
       message.success('Unblocked successfully');
       setUserBlockedList(userBlockedList.filter((u) => u.targetId !== userId));
@@ -55,7 +55,7 @@ function PerformerBlockList() {
       const err = await e;
       message.error(err?.message || 'An error occurred. Please try again later');
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -72,7 +72,7 @@ function PerformerBlockList() {
       return;
     }
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       await blockService.blockUser({ targetId: blockUserId, target: 'user', reason });
       message.success('User profile is blocked successfully');
       getBlockList();
@@ -80,7 +80,7 @@ function PerformerBlockList() {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'An error occurred, please try again later');
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
       setOpenBlockModal(false);
     }
   };
@@ -99,7 +99,7 @@ function PerformerBlockList() {
           total={totalBlockedUsers}
           onPaginationChange={(data) => handleTabChange(data)}
           pageSize={limit}
-          submitting={submitting}
+          submiting={submiting}
           unblockUser={(userId) => handleUnblockUser(userId)}
         />
       </div>
@@ -135,8 +135,8 @@ function PerformerBlockList() {
             <Button
               className="primary"
               htmlType="submit"
-              loading={submitting}
-              disabled={submitting}
+              loading={submiting}
+              disabled={submiting}
               style={{ marginRight: '20px' }}
             >
               Submit

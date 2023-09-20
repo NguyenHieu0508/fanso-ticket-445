@@ -9,7 +9,7 @@ import { COUNTRIES } from 'src/constants/countries';
 const citystatejson = require('countrycitystatejson');
 
 interface IProps {
-  submitting: boolean;
+  submiting: boolean;
   onFinish: Function;
   onCancel: Function;
 }
@@ -20,7 +20,7 @@ const layout = {
 };
 
 export function ShippingAddressForm({
-  submitting, onFinish, onCancel
+  submiting, onFinish, onCancel
 }: IProps) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -220,8 +220,8 @@ export function ShippingAddressForm({
           htmlType="submit"
           className="primary"
           type="primary"
-          loading={submitting}
-          disabled={submitting}
+          loading={submiting}
+          disabled={submiting}
         >
           Save
         </Button>

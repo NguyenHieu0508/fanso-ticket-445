@@ -110,6 +110,19 @@ export default function Performers() {
       dataIndex: 'email'
     },
     {
+      title: 'Featured',
+      dataIndex: 'isFeatured',
+      render(isFeatured) {
+        switch (isFeatured) {
+          case true:
+            return <Tag color="green">Y</Tag>;
+          case false:
+            return <Tag color="red">N</Tag>;
+          default: return <Tag color="red">N</Tag>;
+        }
+      }
+    },
+    {
       title: 'Status',
       dataIndex: 'status',
       render(status) {

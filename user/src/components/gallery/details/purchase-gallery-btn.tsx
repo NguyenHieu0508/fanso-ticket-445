@@ -56,7 +56,7 @@ function PurchaseGalleryBtn({
         footer={null}
         onCancel={() => setOpenModal(false)}
       >
-        <PurchaseGalleryForm gallery={gallery} submitting={requesting} onFinish={purchaseGallery} />
+        <PurchaseGalleryForm gallery={gallery} submiting={requesting} onFinish={purchaseGallery} />
       </Modal>
     </>
   );

@@ -10,16 +10,16 @@ import nextCookie from 'next-cookies';
 import { NextPageContext } from 'next/types';
 import Image from 'next/image';
 import Link from 'next/link';
-import { csrLoading } from '@lib/loading';
+import { skeletonLoading } from '@lib/loading';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,
-  loading: csrLoading
+  loading: skeletonLoading
 });
 const LoginForm = dynamic(() => import('@components/auth/login-form'), {
   ssr: false,
-  loading: csrLoading
+  loading: skeletonLoading
 });
 
 const mapStatesToProps = (state: any) => ({

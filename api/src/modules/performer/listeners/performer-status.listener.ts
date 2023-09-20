@@ -34,7 +34,7 @@ export class UpdatePerformerStatusListener {
       await this.mailService.send({
         subject: 'Account approval',
         to: email,
-        data: { name },
+        data: { name, link: process.env.USER_URL },
         template: 'approved-performer-account'
       });
     }

@@ -45,7 +45,7 @@ function FollowButton({ performer, onFollow, classes }: P) {
       disabled={!!user?.isPerformer}
       onClick={handleFollow}
       className={classNames(classes, style['follow-btn'], {
-        [style.active]: isFollowed
+        active: isFollowed
       })}
     >
       {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}

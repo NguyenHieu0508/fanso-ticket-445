@@ -5,7 +5,6 @@ import {
   IsEmail,
   IsNotEmpty,
   IsIn,
-  IsArray,
   MinLength,
   IsNumber,
   Min,
@@ -90,14 +89,12 @@ export class PerformerRegisterPayload {
     address: string;
 
   @ApiProperty()
-  @IsArray()
   @IsString({ each: true })
   @IsOptional()
     languages: string[];
 
   @ApiProperty()
   @IsOptional()
-  @IsArray()
   @IsString({ each: true })
     categoryIds: string[];
 

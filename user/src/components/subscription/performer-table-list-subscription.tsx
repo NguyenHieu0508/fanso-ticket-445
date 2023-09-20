@@ -1,6 +1,10 @@
 import { formatDate, nowIsBefore } from '@lib/date';
 import { Avatar, Table, Tag } from 'antd';
+import Link from 'next/link';
 import { ISubscription } from 'src/interfaces';
+import {
+  MessageOutlined
+} from '@ant-design/icons';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -21,13 +25,13 @@ export function PerformerTableListSubscription({
     {
       title: 'User',
       dataIndex: 'userInfo',
-      render(data, records) {
+      render(data, record) {
         return (
-          <span>
-            <Avatar src={records?.userInfo?.avatar || '/no-avatar.jpg'} />
+          <Link href={{ pathname: '/messages', query: { toId: record?.userInfo?._id, toSource: 'user' } }}>
+            <Avatar src={record?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
-            {records?.userInfo?.name || records?.userInfo?.username || 'N/A'}
-          </span>
+            {record?.userInfo?.name || record?.userInfo?.username || 'N/A'}
+          </Link>
         );
       }
     },
@@ -109,6 +113,16 @@ export function PerformerTableListSubscription({
           default:
             return <Tag color="pink">{status}</Tag>;
         }
+      }
+    },
+    {
+      title: 'Active',
+      render(record: ISubscription) {
+        return (
+          <Link href={{ pathname: '/messages', query: { toId: record?.userInfo?._id, toSource: 'user' } }}>
+            <MessageOutlined />
+          </Link>
+        );
       }
     }
   ];

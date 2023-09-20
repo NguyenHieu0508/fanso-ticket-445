@@ -2,12 +2,12 @@ import { IGallery } from '@interfaces/index';
 import { Button } from 'antd';
 
 interface IProps {
-  submitting: boolean;
+  submiting: boolean;
   gallery: IGallery;
   onFinish: Function;
 }
 
-export function PurchaseGalleryForm({ gallery, onFinish, submitting }: IProps) {
+export function PurchaseGalleryForm({ gallery, onFinish, submiting }: IProps) {
   const image = gallery?.coverPhoto?.thumbnails[0] || '/no-image.jpg';
 
   return (
@@ -35,8 +35,8 @@ export function PurchaseGalleryForm({ gallery, onFinish, submitting }: IProps) {
           onClick={() => onFinish()}
           className="primary"
           type="primary"
-          loading={submitting}
-          disabled={submitting}
+          loading={submiting}
+          disabled={submiting}
         >
           Unlock for &nbsp;
           $

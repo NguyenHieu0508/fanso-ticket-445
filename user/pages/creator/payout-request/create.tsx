@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { payoutRequestService } from 'src/services';
 
 function PayoutRequestCreatePage() {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [statsPayout, setStatsPayout] = useState({
     totalEarnedTokens: 0,
     previousPaidOutTokens: 0,
@@ -27,14 +27,14 @@ function PayoutRequestCreatePage() {
 
   const submit = async (data) => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const body = { ...data, source: 'performer' };
       await payoutRequestService.create(body);
       message.success('Your payout request was sent!');
       Router.push('/creator/payout-request');
     } catch (e) {
       showError(e);
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -51,7 +51,7 @@ function PayoutRequestCreatePage() {
           }}
           statsPayout={statsPayout}
           submit={submit}
-          submitting={submitting}
+          submiting={submiting}
         />
       </div>
     </>

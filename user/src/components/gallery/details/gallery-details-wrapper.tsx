@@ -3,7 +3,7 @@ import {
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import {
-  checkDarkmode, csrLoading, formatDate, shortenLargeNumber
+  checkDarkmode, skeletonLoading, formatDate, shortenLargeNumber
 } from '@lib/index';
 import {
   Tabs
@@ -18,11 +18,11 @@ import Router from 'next/router';
 import classNames from 'classnames';
 import style from './gallery-details-wrapper.module.scss';
 
-const RelatedGalleries = dynamic(() => import('./related-galleries'), { ssr: false, loading: csrLoading });
+const RelatedGalleries = dynamic(() => import('./related-galleries'), { ssr: false, loading: skeletonLoading });
 const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'));
 const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'));
-const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'), { ssr: false, loading: csrLoading });
+const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'), { ssr: false, loading: skeletonLoading });
 const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
 
 type Props = {

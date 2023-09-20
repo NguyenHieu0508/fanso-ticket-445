@@ -25,11 +25,11 @@ export function ReportForm({
   onSuccess = () => {},
   onError = () => {}
 }: IProps) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   const onReport = async (values) => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const res = await reportService.create({
         ...values,
         target,
@@ -37,11 +37,11 @@ export function ReportForm({
         performerId: performerId || performer?._id
       });
       message.success('Your report has been sent');
-      setSubmitting(false);
+      setsubmiting(false);
       onSuccess(res.data);
     } catch (e) {
       showError(e);
-      setSubmitting(false);
+      setsubmiting(false);
       onError(e);
     }
   };
@@ -100,8 +100,8 @@ export function ReportForm({
               <Button
                 className="primary"
                 htmlType="submit"
-                loading={submitting}
-                disabled={submitting}
+                loading={submiting}
+                disabled={submiting}
               >
                 SUBMIT
               </Button>

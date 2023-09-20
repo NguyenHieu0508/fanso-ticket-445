@@ -101,7 +101,9 @@ export function MiddleMenu({
                   <ImageWithFallback
                     options={{
                       height: 200,
-                      width: 200
+                      width: 200,
+                      quality: 50,
+                      sizes: '(max-width: 767px) 50vw, (min-width: 768px) 15vw'
                     }}
                     src={logo}
                     alt="logo"

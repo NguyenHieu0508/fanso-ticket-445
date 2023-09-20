@@ -17,7 +17,7 @@ interface IProps {
 }
 
 function OrderDetailPage({ order }: IProps) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [shippingCode, setShippingCode] = useState(order?.shippingCode || '');
   const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
 
@@ -27,13 +27,13 @@ function OrderDetailPage({ order }: IProps) {
       return;
     }
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       await orderService.update(order?._id, { deliveryStatus, shippingCode });
       message.success('Changes saved.');
       Router.back();
     } catch (e) {
       message.error(getResponseError(e));
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -93,7 +93,7 @@ function OrderDetailPage({ order }: IProps) {
                   <Select
                     onChange={(e) => setDeliveryStatus(e)}
                     defaultValue={order.deliveryStatus}
-                    disabled={submitting || order.deliveryStatus === 'refunded'}
+                    disabled={submiting || order.deliveryStatus === 'refunded'}
                     style={{ minWidth: '120px' }}
                   >
                     <Select.Option key="processing" value="processing">
@@ -111,10 +111,10 @@ function OrderDetailPage({ order }: IProps) {
                   </Select>
                 </div>
                 <div style={{ marginBottom: '10px' }}>
-                  <Button className="primary" onClick={() => onUpdate()} loading={submitting} disabled={submitting}>
+                  <Button className="primary" onClick={() => onUpdate()} loading={submiting} disabled={submiting}>
                     Update
                   </Button>
-                  <Button className="secondary" onClick={() => Router.back()} disabled={submitting}>
+                  <Button className="secondary" onClick={() => Router.back()} disabled={submiting}>
                     Back
                   </Button>
                 </div>

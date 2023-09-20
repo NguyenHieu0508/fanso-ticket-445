@@ -39,14 +39,10 @@ function PerformerGridCard({ performer, user }: IProps) {
           fallbackSrc="/no-avatar.jpg"
         />
       </Link>
-      <span className={classNames(style['online-status'], {
-        [style.active]: performer?.isOnline > 0
-      })}
-      />
       {performer?.live > 0 && <span className={style['live-status']}>Live</span>}
-      {performer?.isFeatured && <span className={style['featured-tag']}>Featured</span>}
+      {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>}
       {!user?.isPerformer && (
-      <FollowButton performer={performer} classes={style['follow-btn']} />
+      <FollowButton performer={performer} classes="follow-btn" />
       )}
 
       <div className={style['card-stat']}>
@@ -80,6 +76,10 @@ function PerformerGridCard({ performer, user }: IProps) {
           )}
           {performer?.name || performer?.username || 'N/A'}
           {performer?.verifiedAccount && <TickIcon />}
+          <span className={classNames(style['online-status'], {
+            [style.active]: performer?.isOnline > 0
+          })}
+          />
         </div>
       </Link>
     </div>

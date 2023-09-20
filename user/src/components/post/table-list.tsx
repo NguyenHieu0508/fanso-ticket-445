@@ -67,6 +67,11 @@ function FeedList({
               Aa
             </span>
             )}
+            {record.type === 'scheduled-streaming' && (
+              <span>
+                Live
+              </span>
+            )}
           </Link>
         );
       }

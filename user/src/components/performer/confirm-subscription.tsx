@@ -31,7 +31,7 @@ function ConfirmSubscriptionPerformerForm() {
   const { subscriptionType, performer, showModal }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
@@ -41,6 +41,7 @@ function ConfirmSubscriptionPerformerForm() {
     try {
       if (!user._id) {
         message.error('Please log in!');
+        dispatch(setSubscription({ showModal: false, performerId: '' }));
         Router.push({
           pathname: '/auth/login',
           href: '/'
@@ -49,10 +50,11 @@ function ConfirmSubscriptionPerformerForm() {
       }
       if (paymentGateway === 'stripe' && !cardId) {
         message.error('Please add a payment card');
+        dispatch(setSubscription({ showModal: false, performerId: '' }));
         Router.push('/user/cards');
         return;
       }
-      setSubmitting(true);
+      setsubmiting(true);
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType || 'monthly',
         performerId: performer._id,
@@ -65,7 +67,7 @@ function ConfirmSubscriptionPerformerForm() {
     } catch (e) {
       showError(e);
       dispatch(setSubscription({ showModal: false, performerId: '' }));
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -166,8 +168,8 @@ function ConfirmSubscriptionPerformerForm() {
             <CardSelector onSelect={(id: string) => setCardId(id)} />
             <Button
               className="primary"
-              disabled={submitting}
-              loading={submitting}
+              disabled={submiting}
+              loading={submiting}
               onClick={() => subscribe()}
             >
               SUBSCRIBE
@@ -176,7 +178,7 @@ function ConfirmSubscriptionPerformerForm() {
           </div>
         </div>
       </Modal>
-      {submitting && <Loader customText="Your payment is on processing, it might take 15 seconds to 1 min." />}
+      <Loader active={submiting} customText="Your payment is on processing, it might take 15 seconds to 1 min." />
     </>
   );
 }

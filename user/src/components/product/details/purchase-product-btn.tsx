@@ -91,7 +91,7 @@ function PurchaseProductBtn({
       >
         <PurchaseProductForm
           product={product}
-          submitting={requesting}
+          submiting={requesting}
           onFinish={purchaseProduct}
         />
       </Modal>

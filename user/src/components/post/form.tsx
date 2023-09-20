@@ -17,6 +17,7 @@ import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
+import { validateMessages } from '@lib/message';
 import style from './form.module.scss';
 import AddPollDurationForm from './add-poll-duration';
 
@@ -30,9 +31,6 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const validateMessages = {
-  required: 'This field is required!'
-};
 function getBase64(img, callback) {
   const reader = new FileReader();
   reader.addEventListener('load', () => callback(reader.result));
@@ -493,7 +491,7 @@ export function FeedForm({
               disabled={uploading}
               listType="picture"
             >
-              <Button type="primary" style={{ marginRight: 10 }}>
+              <Button type="primary">
                 <PictureOutlined />
                 {' '}
                 Add thumbnail
@@ -511,7 +509,7 @@ export function FeedForm({
               disabled={uploading}
               listType="picture"
             >
-              <Button type="primary" style={{ marginRight: 10 }}>
+              <Button type="primary">
                 <VideoCameraAddOutlined />
                 {' '}
                 Add teaser
@@ -535,18 +533,16 @@ export function FeedForm({
             </Select>
           </Form.Item>
         )}
-        <div className="submit-btns">
-          <div className="submit-btn">
-            <Button
-              className="primary"
-              htmlType="submit"
-              loading={uploading}
-              disabled={uploading}
-              style={{ marginTop: 5 }}
-            >
-              SUBMIT
-            </Button>
-          </div>
+        <div className={style['submit-btns']}>
+          <Button
+            className="primary"
+            htmlType="submit"
+            loading={uploading}
+            disabled={uploading}
+            style={{ marginTop: 5 }}
+          >
+            SUBMIT
+          </Button>
           {(!feed || !feed._id) && (
             <Button
               onClick={() => discard()}

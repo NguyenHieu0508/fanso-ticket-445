@@ -17,13 +17,13 @@ import {
   IBanner, ISettings, IStream, IUser
 } from 'src/interfaces';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { csrLoading } from '@lib/loading';
+import { skeletonLoading } from '@lib/loading';
 
 import style from './home.module.scss';
 
-const Banners = dynamic(() => import('@components/common/banner'), { ssr: false, loading: csrLoading });
-const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading: csrLoading });
-const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'), { ssr: false, loading: csrLoading });
+const Banners = dynamic(() => import('@components/common/banner'), { ssr: false, loading: skeletonLoading });
+const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading: skeletonLoading });
+const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   banners: IBanner[];
@@ -115,7 +115,7 @@ function HomePage(props: IProps) {
                 <Button className={classNames({ active: feedType === 'text' })} onClick={() => setFeedType('text')}>Text</Button>
                 <Button className={classNames({ active: feedType === 'video' })} onClick={() => setFeedType('video')}>Video</Button>
                 <Button className={classNames({ active: feedType === 'photo' })} onClick={() => setFeedType('photo')}>Photos</Button>
-                <Button className={classNames({ active: feedType === 'scheduled-stream' })} onClick={() => setFeedType('scheduled-stream')}>Scheduled Streaming</Button>
+                <Button className={classNames({ active: feedType === 'scheduled-streaming' })} onClick={() => setFeedType('scheduled-streaming')}>Scheduled Streaming</Button>
               </div>
               {!totalFeeds && (
                 <div className="main-container custom text-center" style={{ margin: '10px 0' }}>

@@ -35,10 +35,6 @@ function EmailTemplates() {
 
   const columns = [
     {
-      title: 'Key',
-      dataIndex: 'key'
-    },
-    {
       title: 'Name',
       dataIndex: 'name',
       render(data, record) {

@@ -28,12 +28,12 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   const handleUpdateBlockCountries = async (data: IBlockCountries) => {
     const { performer, updateUserSuccess: onUpdateSuccess } = props;
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const resp = await blockService.blockCountries(data);
       onUpdateSuccess({ ...performer, blockCountries: resp.data });
       message.success('Changes saved');
@@ -41,7 +41,7 @@ function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later');
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -52,7 +52,7 @@ function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
   return (
     <PerformerBlockCountriesForm
       onFinish={handleUpdateBlockCountries}
-      updating={submitting}
+      updating={submiting}
       blockCountries={performer?.blockCountries || { countryCodes: [] }}
     />
   );

@@ -14,8 +14,8 @@ import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import style from './lock-content-middle.module.scss';
 
-const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'), { ssr: false });
-const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'), { ssr: false });
+const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'));
+const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'));
 
 type Props = {
   feed: IFeed;

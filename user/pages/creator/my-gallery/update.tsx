@@ -25,7 +25,7 @@ function getBase64(img, callback) {
 }
 
 function GalleryUpdatePage({ gallery }: IProps) {
-  const [submitting, setSubmiting] = useState(false);
+  const [submiting, setSubmiting] = useState(false);
   const [filesList, setFileList] = useState([]);
 
   const [, forceUpdate] = useReducer((s) => s + 1, 0);
@@ -145,7 +145,7 @@ function GalleryUpdatePage({ gallery }: IProps) {
         <FormGallery
           gallery={gallery}
           onFinish={onFinish}
-          submitting={submitting}
+          submiting={submiting}
           filesList={filesList}
           handleBeforeUpload={beforeUpload}
           removePhoto={removePhoto}

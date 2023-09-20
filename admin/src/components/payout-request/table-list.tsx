@@ -23,7 +23,7 @@ export function RequestPayoutTable(props: IProps) {
   } = props;
   const columns = [
     {
-      title: 'Performer',
+      title: 'Creator',
       dataIndex: 'performerId',
       key: 'performerId',
       render(data, record: IPayoutRequest) {

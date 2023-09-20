@@ -25,7 +25,7 @@ interface IProps {
 function CardsPage({ ui, settings }: IProps) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [fetching, setFetching] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   const getCards = async () => {
     try {
@@ -48,7 +48,7 @@ function CardsPage({ ui, settings }: IProps) {
       return;
     }
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       await paymentService.addCard(settings.paymentGateway, payload);
       message.success('Payment card added successfully');
       getCards();
@@ -56,7 +56,7 @@ function CardsPage({ ui, settings }: IProps) {
       const e = await error;
       message.error(e?.message || 'An error occured. Please try again.');
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -83,7 +83,7 @@ function CardsPage({ ui, settings }: IProps) {
           <>
             <div className={style['card-form']}>
               {settings.paymentGateway === 'stripe' && (
-                <StripeCardForm submit={handleAddCard} submitting={submitting} />
+                <StripeCardForm submit={handleAddCard} submiting={submiting} />
               )}
             </div>
             <p className="text-center">You can add up to 10 cards.</p>

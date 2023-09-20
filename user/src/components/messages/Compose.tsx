@@ -16,11 +16,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { IConversation } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { showError } from '@lib/utils';
-import { csrLoading } from '@lib/loading';
+import { skeletonLoading } from '@lib/loading';
 import style from './Compose.module.scss';
 
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: csrLoading });
-const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false, loading: csrLoading });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: skeletonLoading });
+const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   conversation: IConversation;
@@ -38,7 +38,7 @@ function Compose({
   const [files, setFiles] = useState([]);
   const [typeMessage, setTypeMessage] = useState<string>('text');
   const [isOpenUploadMedia, setIsOpenUploadMedia] = useState<boolean>(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [text, setText] = useState('');
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -46,7 +46,7 @@ function Compose({
   const resetState = () => {
     setTypeMessage('text');
     setIsOpenUploadMedia(false);
-    setSubmitting(false);
+    setsubmiting(false);
     setText('');
     setFiles([]);
   };
@@ -76,7 +76,7 @@ function Compose({
 
   const onSubmit = async () => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       // upload file media
       const fileIds = [];
       if ((files.length) > 6) {
@@ -123,7 +123,7 @@ function Compose({
     } catch (e) {
       showError(e);
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -164,7 +164,7 @@ function Compose({
           placeholder="Write your message..."
           onKeyDown={onKeyDown}
           onChange={onChange}
-          disabled={disabled || !conversation._id || submitting}
+          disabled={disabled || !conversation._id || submiting}
           ref={_input}
           autoFocus
         />
@@ -177,7 +177,7 @@ function Compose({
         </Tooltip>
         <Tooltip title="Media">
           <Button
-            disabled={disabled || !conversation._id || submitting}
+            disabled={disabled || !conversation._id || submiting}
             onClick={handleOpenUploadMedia}
             className={
                   classNames(
@@ -192,7 +192,7 @@ function Compose({
         </Tooltip>
         <Tooltip title="Send">
           <Button
-            disabled={disabled || !conversation._id || submitting}
+            disabled={disabled || !conversation._id || submiting}
             className={style['grp-send']}
             onClick={send}
           >

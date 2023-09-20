@@ -15,7 +15,7 @@ interface IProps {
 }
 
 function GalleryCreatePage(props: IProps) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   useEffect(() => {
     const { user } = props;
@@ -27,14 +27,14 @@ function GalleryCreatePage(props: IProps) {
 
   const onFinish = async (data) => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const resp = await galleryService.create(data);
       message.success('New gallery created successfully');
       Router.replace(`/creator/my-gallery/update?id=${resp.data._id}`);
     } catch (e) {
       showError(e);
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -44,7 +44,7 @@ function GalleryCreatePage(props: IProps) {
       <div className="main-container">
         <PageHeading title="New Gallery" icon={<PictureOutlined />} />
         <FormGallery
-          submitting={submitting}
+          submiting={submiting}
           onFinish={onFinish}
         />
       </div>

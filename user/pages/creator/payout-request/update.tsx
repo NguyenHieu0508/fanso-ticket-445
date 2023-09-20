@@ -17,7 +17,7 @@ interface IProps {
 }
 
 function PayoutRequestUpdatePage({ payout }: IProps) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [statsPayout, setStatsPayout] = useState({
     totalEarnedTokens: 0,
     previousPaidOutTokens: 0,
@@ -47,7 +47,7 @@ function PayoutRequestUpdatePage({ payout }: IProps) {
       return;
     }
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const body = {
         paymentAccountType: data.paymentAccountType,
         requestTokens: data.requestTokens,
@@ -60,7 +60,7 @@ function PayoutRequestUpdatePage({ payout }: IProps) {
     } catch (e) {
       const error = await Promise.resolve(e);
       message.error(error?.message || 'Error occurred, please try again later');
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -73,7 +73,7 @@ function PayoutRequestUpdatePage({ payout }: IProps) {
           statsPayout={statsPayout}
           payout={payout}
           submit={submit}
-          submitting={submitting}
+          submiting={submiting}
         />
       </div>
     </>

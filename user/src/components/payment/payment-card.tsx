@@ -12,25 +12,25 @@ interface P {
 }
 
 export function PaymentCard({ onRemove, card }: P) {
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   const handleRemoveCard = async (cardId: string) => {
     if (!window.confirm('Are you sure to remove this payment card?')) return;
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       await paymentService.removeCard(cardId);
       onRemove(cardId);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occured please try again later');
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
   return (
     <div className={style['card-item']} key={card._id}>
-      <Button className={style['remove-btn']} type="link" disabled={submitting} onClick={() => handleRemoveCard(card._id)}>
+      <Button className={style['remove-btn']} type="link" disabled={submiting} onClick={() => handleRemoveCard(card._id)}>
         <DeleteOutlined />
       </Button>
       <div className={style['card-info']}>

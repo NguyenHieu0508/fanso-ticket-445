@@ -1,8 +1,8 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { csrLoading } from '@lib/loading';
+import { skeletonLoading } from '@lib/loading';
 
-const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'), { ssr: false, loading: csrLoading });
+const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'), { ssr: false, loading: skeletonLoading });
 
 function ModelRegister() {
   return (

@@ -25,7 +25,7 @@ function OrderDetailPage() {
   const [order, setOrder] = useState<IOrder>();
   const [addresses, setAddresses] = useState<IAddress[]>();
   const [onEditAddress, setOnEditAddress] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [openAddAddressModal, setOpenAddAddressModal] = useState(false);
 
   const getData = async () => {
@@ -79,7 +79,7 @@ function OrderDetailPage() {
 
   const addNewAddress = async (payload: any) => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const country = COUNTRIES.find((c) => c.code === payload.country);
       const data = { ...payload, country: country.name };
       const resp = await shippingAddressService.create(data);
@@ -90,13 +90,13 @@ function OrderDetailPage() {
       message.error(err?.message || 'Error occurred, please try again later!');
       setOpenAddAddressModal(false);
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
   const deleteAddress = async (id) => {
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       await shippingAddressService.delete(id);
       const index = addresses.findIndex((f) => f._id === id);
       addresses.splice(index, 1);
@@ -105,7 +105,7 @@ function OrderDetailPage() {
       const err = await e;
       message.error(err?.message || 'Error occurred, please try again later!');
     } finally {
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -250,7 +250,7 @@ function OrderDetailPage() {
       >
         <ShippingAddressForm
           onCancel={() => setOpenAddAddressModal(false)}
-          submitting={submitting}
+          submiting={submiting}
           onFinish={addNewAddress}
         />
       </Modal>

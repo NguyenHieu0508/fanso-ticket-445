@@ -1,3 +1,4 @@
+import { validateMessages } from '@lib/message';
 import {
   Button, Col,
   Form, Input, Row
@@ -7,14 +8,6 @@ import { IPerformer } from 'src/interfaces';
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
-};
-
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  }
 };
 
 interface IProps {
@@ -28,7 +21,7 @@ export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={(val) => onFinish({ value: val })}
+      onFinish={(val) => onFinish(val)}
       validateMessages={validateMessages}
       initialValues={user?.paypalSetting?.value || {
         email: '',
@@ -42,7 +35,6 @@ export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
           <Form.Item
             name="email"
             label="Paypal account email"
-          // help="You must upgrade to Business account to receive the payout from Admin"
           >
             <Input />
           </Form.Item>

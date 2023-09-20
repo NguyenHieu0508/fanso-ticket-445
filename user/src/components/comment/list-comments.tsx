@@ -132,3 +132,9 @@ export const ListComments = forwardRef(({
     </div>
   );
 });
+
+ListComments.defaultProps = {
+  limit: 10,
+  offset: 0,
+  canReply: true
+};

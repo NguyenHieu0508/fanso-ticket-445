@@ -1,22 +1,15 @@
+import { validateMessages } from '@lib/message';
 import { updatePerformer } from '@redux/user/actions';
 import {
   Button, Col, Form, InputNumber, Row, Switch
 } from 'antd';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
-};
-
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  }
 };
 
 interface IProps {
@@ -33,7 +26,9 @@ export function PerformerSubscriptionForm({
     minimumSubscriptionPrice,
     maximumSubscriptionPrice,
     freeSubscriptionEnabled,
-    freeSubscriptionDuration
+    freeSubscriptionDuration,
+    minimumTipPrice,
+    maximumTipPrice
   } = useSelector((state: any) => state.settings) as ISettings;
 
   const submit = (data: any) => {
@@ -60,31 +55,47 @@ export function PerformerSubscriptionForm({
             <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => setIsFreeSubscription(val)} disabled={!freeSubscriptionEnabled} />
           </Form.Item>
           {isFreeSubscription && (
-          <p>
-            User can try
-            <b>
-              {' '}
-              {freeSubscriptionDuration}
-              {' '}
-              days
-              {' '}
-            </b>
-            of free subscription before subscribe to a subscription.
-          </p>
+            <p>
+              User can try
+              <b>
+                {' '}
+                {freeSubscriptionDuration}
+                {' '}
+                days
+                {' '}
+              </b>
+              of free subscription before subscribe to a subscription.
+            </p>
           )}
           <Form.Item
             name="monthlyPrice"
             label="Monthly Subscription Price"
-            rules={[{ required: true }]}
-            extra={`Minimum $${minimumSubscriptionPrice} & maximum $${maximumSubscriptionPrice}`}
+            rules={[{ required: true, message: 'Please add monthly sub price' },
+              { min: minimumSubscriptionPrice, message: `Mininum price is $${minimumSubscriptionPrice}` },
+              { max: maximumSubscriptionPrice, message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            extra={(
+              <>
+                <p>
+                  Minimum subscription price is $
+                  {minimumSubscriptionPrice}
+                </p>
+                <p>
+                  Maximum subscription price is $
+                  {maximumSubscriptionPrice}
+                </p>
+              </>
+            )}
+            validateTrigger={['onChange', 'onBlur']}
           >
             <InputNumber min={minimumSubscriptionPrice} max={maximumSubscriptionPrice} />
           </Form.Item>
           <Form.Item
             name="yearlyPrice"
             label="Yearly Subscription Price"
-            rules={[{ required: true }]}
-            extra={`Minimum $${minimumSubscriptionPrice} & maximum $${maximumSubscriptionPrice}`}
+            rules={[{ required: true, message: 'Please add yearly sub price' },
+              { min: minimumSubscriptionPrice, message: `Mininum price is $${minimumSubscriptionPrice}` },
+              { max: maximumSubscriptionPrice, message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            validateTrigger={['onChange', 'onBlur']}
           >
             <InputNumber min={minimumSubscriptionPrice} max={maximumSubscriptionPrice} />
           </Form.Item>
@@ -92,7 +103,10 @@ export function PerformerSubscriptionForm({
             key="publicChatPrice"
             name="publicChatPrice"
             label="Default Streaming Price"
-            rules={[{ required: true }]}
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[{ required: true, message: 'Please add default streaming price' },
+              { min: minimumTipPrice, message: `Mininum price is $${minimumTipPrice}` },
+              { max: maximumTipPrice, message: `Maximum price is $${maximumTipPrice}` }]}
           >
             <InputNumber min={1} max={10000} />
           </Form.Item>

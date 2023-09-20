@@ -119,7 +119,7 @@ const settings = [
   {
     key: SETTING_KEYS.MINIMUM_TIP_PRICE,
     value: 10,
-    name: 'Minimum top up wallet amount',
+    name: 'Minimum tipping amount',
     public: true,
     group: 'subscription',
     editable: true,
@@ -129,7 +129,7 @@ const settings = [
   {
     key: SETTING_KEYS.MAXIMUM_TIP_PRICE,
     value: 10000,
-    name: 'Maximum top up wallet amount',
+    name: 'Maximum tipping amount',
     public: true,
     group: 'subscription',
     editable: true,
@@ -196,7 +196,7 @@ module.exports.up = async function (next) {
     SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT
   ]);
 
-  await DB.collection(COLLECTION.SETTING).updateMany({ group: "subscription" }, { $set:  { group: "pricing" } })
+  await DB.collection(COLLECTION.SETTING).updateMany({ group: 'subscription' }, { $set: { group: 'pricing' } });
 
   next();
 };

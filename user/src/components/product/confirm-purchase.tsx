@@ -10,7 +10,7 @@ import { ShippingAddressForm } from './shipping-address-form';
 import style from './confirm-purchase.module.scss';
 
 interface IProps {
-  submitting: boolean;
+  submiting: boolean;
   product: IProduct;
   onFinish: Function;
 }
@@ -21,7 +21,7 @@ const layout = {
 };
 
 export function PurchaseProductForm({
-  submitting, product, onFinish
+  submiting, product, onFinish
 }: IProps) {
   const image = product?.image || '/no-image.jpg';
   const [quantity, setQuantity] = useState(1);
@@ -178,8 +178,8 @@ export function PurchaseProductForm({
               htmlType="submit"
               className="primary"
               type="primary"
-              loading={submitting}
-              disabled={submitting || (product.type === 'physical' && product.stock < quantity)}
+              loading={submiting}
+              disabled={submiting || (product.type === 'physical' && product.stock < quantity)}
             >
               CONFIRM PURCHASE FOR&nbsp;
               $
@@ -195,7 +195,7 @@ export function PurchaseProductForm({
           </h3>
         </div>
       )}
-      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submitting={loading} onFinish={addNewAddress} />}
+      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submiting={loading} onFinish={addNewAddress} />}
     </>
   );
 }

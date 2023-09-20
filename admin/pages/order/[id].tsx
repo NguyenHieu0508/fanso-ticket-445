@@ -1,6 +1,6 @@
 import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import {
   Button,
   Input,
@@ -23,7 +23,7 @@ interface IProps {
 
 function OrderDetailPage({ order }: IProps) {
   const [submiting, setSubmiting] = useState(false);
-  const [shippingCode, setShippingCode] = useState(order.shippingCode);
+  const [shippingCode, setShippingCode] = useState(order?.shippingCode || '');
   const [deliveryStatus, setDeliveryStatus] = useState(order.deliveryStatus);
 
   const onUpdate = async () => {
@@ -37,7 +37,7 @@ function OrderDetailPage({ order }: IProps) {
       message.success('Changes saved.');
       Router.push('/order');
     } catch (e) {
-      message.error(getResponseError(await e));
+      showError(e);
     } finally {
       setSubmiting(false);
     }
@@ -59,67 +59,68 @@ function OrderDetailPage({ order }: IProps) {
             ]}
           />
           <Page>
-            {order && (
+
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Order number</strong>
+              : #
+              {order.orderNumber}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Product name</strong>
+              :
+              {' '}
+              {order?.productInfo?.name || 'N/A'}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Product description</strong>
+              :
+              {' '}
+              {order?.productInfo?.description || 'N/A'}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Product type:</strong>
+              {' '}
+              <Tag color="pink">{order?.productInfo?.type || 'N/A'}</Tag>
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Buyer</strong>
+              :
+              {' '}
+              {`${order.userInfo?.name || 'N/A'}  - @${order.userInfo?.username || 'n/a'}`}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Seller</strong>
+              :
+              {' '}
+              {`${order.performerInfo?.name || 'N/A'}  - @${order.performerInfo?.username || 'n/a'}`}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Unit price</strong>
+              :
+              {' '}
+              $
+              {(order.unitPrice || 0).toFixed(2)}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Quantity</strong>
+              :
+              {' '}
+              {order.quantity}
+            </div>
+            <div style={{ marginBottom: '10px' }}>
+              <strong>Total price</strong>
+              :
+              {' '}
+              $
+              {(order.totalPrice || 0).toFixed(2)}
+            </div>
+            {order?.productInfo?.type === 'physical' ? (
               <div className="main-container">
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Order number</strong>
-                  : #
-                  {order.orderNumber}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Product name</strong>
-                  :
-                  {' '}
-                  {order?.productInfo?.name || 'N/A'}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Product description</strong>
-                  :
-                  {' '}
-                  {order?.productInfo?.description || 'N/A'}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Product type:</strong>
-                  {' '}
-                  <Tag color="pink">{order?.productInfo?.type || 'N/A'}</Tag>
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Buyer</strong>
-                  :
-                  {' '}
-                  {`${order.userInfo?.name || 'N/A'}  - @${order.userInfo?.username || 'n/a'}`}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Seller</strong>
-                  :
-                  {' '}
-                  {`${order.performerInfo?.name || 'N/A'}  - @${order.performerInfo?.username || 'n/a'}`}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Unit price</strong>
-                  :
-                  {' '}
-                  $
-                  {(order.unitPrice || 0).toFixed(2)}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Quantity</strong>
-                  :
-                  {' '}
-                  {order.quantity}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Total price</strong>
-                  :
-                  {' '}
-                  $
-                  {(order.totalPrice || 0).toFixed(2)}
-                </div>
                 <div style={{ marginBottom: '10px' }}>
                   <strong>Delivery Address</strong>
                   :
                   {' '}
-                  {order.deliveryAddress || 'N/A'}
+                  {order?.deliveryAddress || 'N/A'}
                 </div>
                 <div style={{ marginBottom: '10px' }}>
                   <strong>Shipping Code</strong>
@@ -127,7 +128,7 @@ function OrderDetailPage({ order }: IProps) {
                   {' '}
                   <Input
                     placeholder="Enter shipping code here"
-                    defaultValue={order.shippingCode}
+                    defaultValue={order?.shippingCode}
                     onChange={(e) => setShippingCode(e.target.value)}
                   />
                 </div>
@@ -155,11 +156,12 @@ function OrderDetailPage({ order }: IProps) {
                 </div>
                 <div style={{ marginBottom: '10px' }}>
                   <Button type="primary" onClick={onUpdate}>Update</Button>
-                  &nbsp;
-                  <Button danger onClick={onUpdate}>Back</Button>
                 </div>
               </div>
-            )}
+            ) : <div style={{ marginBottom: '10px' }}><Tag color="success">{order.deliveryStatus}</Tag></div>}
+            <div style={{ marginBottom: '10px' }}>
+              <Button danger onClick={() => Router.push('/order')}>Back</Button>
+            </div>
           </Page>
         </div>
       </Content>
@@ -167,7 +169,7 @@ function OrderDetailPage({ order }: IProps) {
   );
 }
 
-OrderDetailPage.getServerSideProps = async (ctx) => {
+export const getServerSideProps = async (ctx) => {
   const { id } = ctx.query;
   try {
     const resp = await orderService.findById(id);

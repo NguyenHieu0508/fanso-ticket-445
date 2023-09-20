@@ -33,7 +33,7 @@ function TokenPackages({ user, settings }: IProps) {
   const {
     paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice
   } = useSelector((state: any) => state.settings) as ISettings;
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
   const [amount, setAmount] = useState(10);
@@ -51,7 +51,7 @@ function TokenPackages({ user, settings }: IProps) {
       return;
     }
     try {
-      setSubmitting(true);
+      setsubmiting(true);
       const resp = await paymentService.addFunds({
         paymentGateway: settings.paymentGateway,
         amount: value,
@@ -67,7 +67,7 @@ function TokenPackages({ user, settings }: IProps) {
       }
     } catch (e) {
       showError(e);
-      setSubmitting(false);
+      setsubmiting(false);
     }
   };
 
@@ -122,8 +122,20 @@ function TokenPackages({ user, settings }: IProps) {
             <Form.Item
               name="amount"
               label="Enter Amount"
-              rules={[{ required: true, message: 'Amount is required!' }]}
-              extra={`Minimum $${minimumWalletPrice} & maximum $${maximumWalletPrice}`}
+              rules={[{ required: true, message: 'Please add your top up amount!' }]}
+              validateTrigger={['onChange', 'onBlur']}
+              extra={(
+                <>
+                  <p style={{ fontSize: 11 }}>
+                    Minimum top up wallet amount $
+                    {minimumWalletPrice}
+                  </p>
+                  <p style={{ fontSize: 11 }}>
+                    Maximum top up wallet amount $
+                    {maximumWalletPrice}
+                  </p>
+                </>
+              )}
             >
               <InputNumber
                 type="number"
@@ -137,6 +149,7 @@ function TokenPackages({ user, settings }: IProps) {
             <Form.Item
               name="cardId"
               label="Payment card"
+              validateTrigger={['onChange', 'onBlur']}
               rules={[{ required: true, message: 'Please choose your payment card' }]}
             >
               <CardSelector onSelect={setCardId} />
@@ -174,13 +187,13 @@ function TokenPackages({ user, settings }: IProps) {
               </span>
             </Form.Item>
             <Form.Item className="text-center">
-              <Button htmlType="submit" className="primary" disabled={submitting} loading={submitting}>
+              <Button htmlType="submit" className="primary" disabled={submiting} loading={submiting}>
                 BUY NOW
               </Button>
             </Form.Item>
           </Form>
         </div>
-        {submitting && <Loader customText="The amount will be added to the wallet 15 seconds to 1 min." />}
+        <Loader active={submiting} customText="The amount will be added to the wallet 15 seconds to 1 min." />
       </div>
     </>
   );

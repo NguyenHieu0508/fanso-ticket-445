@@ -21,7 +21,6 @@ import {
   Upload
 } from 'antd';
 import classNames from 'classnames';
-import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { debounce } from 'lodash';
 import moment from 'moment';
@@ -32,6 +31,7 @@ import { useSelector } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces/index';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
+import { validateMessages } from '@lib/message';
 import style from './form-upload.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -51,10 +51,6 @@ const layout = {
 };
 
 const { Option } = Select;
-
-const validateMessages = {
-  required: 'This field is required!'
-};
 
 export function FormUploadVideo(props: IProps) {
   const [previewThumbnail, setPreviewThumbnail] = useState(null);

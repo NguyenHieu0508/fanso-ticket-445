@@ -5,11 +5,11 @@ import { Button } from 'antd';
 interface IProps {
   video: IVideo;
   onFinish: Function;
-  submitting: boolean;
+  submiting: boolean;
 }
 
 export function PurchaseVideoForm(props: IProps) {
-  const { onFinish, submitting = false, video } = props;
+  const { onFinish, submiting = false, video } = props;
   return (
     <div className="text-center">
       <div className="tip-performer">
@@ -23,7 +23,7 @@ export function PurchaseVideoForm(props: IProps) {
         </div>
       </div>
       <div style={{ margin: '20px 0' }} />
-      <Button type="primary" loading={submitting} disabled={submitting} onClick={() => onFinish()}>
+      <Button type="primary" loading={submiting} disabled={submiting} onClick={() => onFinish()}>
         Unlock video for
         {' '}
         $

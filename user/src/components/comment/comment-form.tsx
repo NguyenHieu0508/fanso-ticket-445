@@ -36,7 +36,7 @@ export function CommentForm({
 }: Props) {
   const [formRef] = Form.useForm();
   const [text, setText] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
   const theme = useSelector((state: any) => state.ui.theme);
 
@@ -46,28 +46,24 @@ export function CommentForm({
       const data = { ...values };
       if (!loggedIn) {
         return message.error('Please login!');
-        // return Router.push({
-        //   pathname: '/auth/login',
-        //   href: '/'
-        // });
       }
       if (!data.content) {
         return message.error('Please add a comment!');
       }
       if (data.content.length > 150) {
-        return message.error('Comment is over 150 characters');
+        return message.error('Comment cannot be over 150 characters');
       }
-      setSubmitting(true);
+      setsubmiting(true);
       data.objectId = objectId;
       data.objectType = objectType || 'video';
       const res = await commentService.create(data);
       formRef.resetFields();
       onSuccess({ ...res.data, isAuth: true });
-      setSubmitting(false);
       message.success('Commented successfully');
     } catch (e) {
       showError(e);
-      setSubmitting(false);
+    } finally {
+      setsubmiting(false);
     }
   };
 
@@ -120,7 +116,7 @@ export function CommentForm({
             </div>
           </Popover>
         </div>
-        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={!loggedIn || submitting}>
+        <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={!loggedIn || submiting}>
           {!isReply ? <SendOutlined /> : 'Reply'}
         </Button>
       </div>

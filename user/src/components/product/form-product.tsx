@@ -15,6 +15,7 @@ import {
 import getConfig from 'next/config';
 import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
+import { validateMessages } from '@lib/message';
 
 interface IProps {
   product?: IProduct;
@@ -27,10 +28,6 @@ interface IProps {
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
-};
-
-const validateMessages = {
-  required: 'This field is required!'
 };
 
 export function FormProduct(props: IProps) {

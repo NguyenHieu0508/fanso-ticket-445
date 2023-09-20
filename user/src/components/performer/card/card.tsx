@@ -58,7 +58,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
             height: 200,
             quality: 50,
             className: style['cover-img'],
-            sizes: '(max-width: 767px) 50vw, (min-width: 768px) 30vw'
+            sizes: '(max-width: 767px) 50vw, (min-width: 768px) 20vw'
           }}
           src={performer?.cover || '/banner-image.jpg'}
           fallbackSrc="/banner-image.jpg"
@@ -84,7 +84,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               options={{
                 width: 100,
                 height: 100,
-                quality: 30
+                quality: 30,
+                sizes: '(max-width: 767px) 30vw, (min-width: 768px) 10vw'
               }}
               src={performer?.avatar || '/no-avatar.jpg'}
               fallbackSrc="/no-avatar.jpg"
@@ -106,7 +107,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
                   width={40}
                   height={40}
                   quality={30}
-                  sizes="(max-width: 768px) 30vw, (max-width: 2100px) 20vw"
+                  sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
                   alt="performer-country"
                   className={style['model-country']}
                   src={country.flag}

@@ -55,6 +55,9 @@ export class PerformerSearchService {
     if (req.verifiedAccount) {
       query.verifiedAccount = req.verifiedAccount === 'true';
     }
+    if (req.isFeatured) {
+      query.isFeatured = req.isFeatured === 'true';
+    }
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
         $gte: new Date(req.fromAge),
@@ -142,6 +145,9 @@ export class PerformerSearchService {
     }
     if (req.isFreeSubscription) {
       query.isFreeSubscription = req.isFreeSubscription === 'true';
+    }
+    if (req.isFeatured) {
+      query.isFeatured = req.isFeatured === 'true';
     }
     if (req.categoryIds) {
       query.categoryIds = { $in: [req.categoryIds] };
@@ -284,6 +290,10 @@ export class PerformerSearchService {
       } else {
         query.isFreeSubscription = req.isFreeSubscription;
       }
+    }
+
+    if (req.isFeatured) {
+      query.isFeatured = req.isFeatured === 'true';
     }
     const data = await this.performerModel.aggregate([
       { $match: query },

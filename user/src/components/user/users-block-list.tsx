@@ -11,7 +11,7 @@ interface IProps {
   pageSize: number;
   onPaginationChange: Function;
   unblockUser: Function;
-  submitting: boolean;
+  submiting: boolean;
 }
 
 function UsersBlockList({
@@ -21,7 +21,7 @@ function UsersBlockList({
   pageSize,
   onPaginationChange,
   unblockUser,
-  submitting
+  submiting
 }: IProps) {
   const columns = [
     {
@@ -67,7 +67,7 @@ function UsersBlockList({
         <Button
           className="unblock-user"
           type="primary"
-          disabled={submitting}
+          disabled={submiting}
           onClick={() => unblockUser(item.targetId)}
         >
           Unblock

@@ -1,3 +1,5 @@
+import { skeletonLoading } from '@lib/loading';
+import { showError } from '@lib/utils';
 import { performerService } from '@services/index';
 import { message, Tabs } from 'antd';
 import dynamic from 'next/dynamic';
@@ -11,8 +13,8 @@ import {
   updateUserSuccess
 } from 'src/redux/user/actions';
 
-const PerformerBankingForm = dynamic(() => import('@components/performer/management/banking-form'));
-const PerformerPaypalForm = dynamic(() => import('@components/performer/management/paypalForm'));
+const PerformerBankingForm = dynamic(() => import('@components/performer/management/banking-form'), { ssr: false, loading: skeletonLoading });
+const PerformerPaypalForm = dynamic(() => import('@components/performer/management/paypalForm'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   user: IPerformer;
@@ -29,8 +31,7 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
       onUpdateSuccess({ ...user, paypalSetting: resp.data });
       message.success('Paypal account was updated successfully!');
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
+      showError(e);
     } finally {
       setsubmiting(false);
     }
@@ -44,8 +45,7 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
       onUpdateSuccess({ ...user, bankingInformation: resp.data });
       message.success('Banking account was updated successfully!');
     } catch (error) {
-      const err = await error;
-      message.error(err?.message || 'An error orccurred, please try again.');
+      showError(e);
     } finally {
       setsubmiting(false);
     }
@@ -55,7 +55,19 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
     <Tabs>
       <Tabs.TabPane
         tab={(
-          <Image src="/banking-ico.png" alt="banking-icon" height={40} width={50} style={{ height: 40, width: 'auto' }} />
+          <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+            <Image
+              src="/banking-ico.png"
+              alt="banking-icon"
+              height={40}
+              width={50}
+              quality={30}
+              priority
+              style={{ height: 40, width: 'auto' }}
+            />
+            &nbsp;
+            Bank Transfer
+          </div>
           )}
         key="banking"
       >
@@ -67,7 +79,15 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
       </Tabs.TabPane>
       <Tabs.TabPane
         tab={(
-          <Image src="/paypal-ico.png" alt="paypal-icon" height={40} width={50} style={{ height: 40, width: 'auto' }} />
+          <Image
+            src="/paypal-ico.png"
+            alt="paypal-icon"
+            height={40}
+            width={50}
+            quality={30}
+            priority
+            style={{ height: 40, width: 'auto' }}
+          />
           )}
         key="paypal"
       >
