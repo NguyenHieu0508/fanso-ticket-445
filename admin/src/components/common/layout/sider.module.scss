@@ -3,6 +3,12 @@
 .sider {
   box-shadow: fade(var.$colorPrimary, 10%) 0 0 28px 0;
   z-index: 10;
+
+  @media (max-width: 500px) {
+   &.collapsed {
+    display: none;
+   }
+  }
 }
 
 .brand {
@@ -14,6 +20,7 @@
   padding: 0 24px;
   box-shadow: 0 1px 9px -3px rgba(0, 0, 0, 0.2);
   overflow: hidden;
+
   .logo {
     display: flex;
     align-items: center;
@@ -71,8 +78,10 @@
       a {
         display: none;
       }
+
       .anticon {
         font-size: 20px;
+
         @media (max-width: 450px) {
           font-size: 15px;
         }

@@ -361,12 +361,12 @@ export class PerformerService {
       throw new EmailExistedException();
     }
 
-    if (payload.avatarId) {
-      const avatar = await this.fileService.findById(payload.avatarId);
-      if (avatar) {
-        data.avatarPath = avatar.path;
-      }
-    }
+    // if (payload.avatarId) {
+    //   const avatar = await this.fileService.findById(payload.avatarId);
+    //   if (avatar) {
+    //     data.avatarPath = avatar.path;
+    //   }
+    // }
     data.username = data.username ? data.username.trim().toLowerCase() : `model${randomString(8, '0123456789')}`;
     data.email = data.email.toLowerCase();
     if (!data.name) {
@@ -388,11 +388,11 @@ export class PerformerService {
       && this.fileService.addRef(payload.documentVerificationId, {
         itemId: performer._id as any,
         itemType: REF_TYPE.PERFORMER
-      }),
-      payload.avatarId && this.fileService.addRef(payload.avatarId, {
-        itemId: performer._id as any,
-        itemType: REF_TYPE.PERFORMER
       })
+      // payload.avatarId && this.fileService.addRef(payload.avatarId, {
+      //   itemId: performer._id as any,
+      //   itemType: REF_TYPE.PERFORMER
+      // })
     ]);
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
     adminEmail && await this.mailService.send({

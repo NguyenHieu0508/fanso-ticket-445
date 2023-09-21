@@ -1,5 +1,7 @@
 /* eslint-disable camelcase */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable, Inject, forwardRef, HttpException
+} from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -482,8 +484,8 @@ export class FileService {
         }
       );
     } catch (e) {
-      existsSync(videoPath) && unlinkSync(videoPath);
-      existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
+      // existsSync(videoPath) && unlinkSync(videoPath);
+      // existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -493,7 +495,7 @@ export class FileService {
           }
         }
       );
-      throw e;
+      throw new HttpException(e, 500);
     } finally {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
@@ -612,8 +614,8 @@ export class FileService {
         }
       );
     } catch (e) {
-      existsSync(audioPath) && unlinkSync(audioPath);
-      existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
+      // existsSync(audioPath) && unlinkSync(audioPath);
+      // existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -623,8 +625,7 @@ export class FileService {
           }
         }
       );
-
-      throw e;
+      throw new HttpException(e, 500);
     } finally {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
@@ -780,7 +781,7 @@ export class FileService {
         }
       );
     } catch (e) {
-      existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
+      // existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -790,8 +791,7 @@ export class FileService {
           }
         }
       );
-
-      throw e;
+      throw new HttpException(e, 500);
     } finally {
       // TODO - fire event to subscriber
       if (options.publishChannel) {

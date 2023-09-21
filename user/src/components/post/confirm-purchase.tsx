@@ -23,6 +23,7 @@ function PurchaseFeedForm(props: IProps) {
   const {
     feed, open, onClose
   } = props;
+  if (!open) return null;
   const [submiting, setSubmiting] = useState(false);
   const user = useSelector((state: any) => state.user.current) as IUser;
 

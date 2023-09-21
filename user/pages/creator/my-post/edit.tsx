@@ -20,7 +20,7 @@ function EditPost({ feed }: IProps) {
       <div className="main-container">
         <PageHeading icon={<ArrowLeftOutlined />} title=" Edit Post" action={() => Router.push('/creator/my-post')} />
         <div>
-          <FeedForm feed={feed} />
+          <FeedForm feed={feed} type={feed.type} />
         </div>
       </div>
     </>
@@ -33,7 +33,7 @@ EditPost.onlyPerformer = true;
 EditPost.getInitialProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
-    const feed = await (await feedService.findById(`${ctx.query.id}`, { Authorization: token })).data;
+    const feed = await (await feedService.findById(`${ctx.query.id}`, { Authorization: token || '' })).data;
     return { feed };
   } catch {
     return { notFound: true };

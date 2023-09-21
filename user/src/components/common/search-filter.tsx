@@ -1,4 +1,4 @@
-import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
+import SelectPerformerDropdown from '@components/performer/common/select-performer-dropdown';
 import {
   Col, DatePicker,
   Input, Row, Select
@@ -8,7 +8,7 @@ import style from './search-filter.module.scss';
 
 const { RangePicker } = DatePicker;
 interface IProps {
-  onSubmit?: Function;
+  onSubmit: Function;
   statuses?: {
     key: string;
     text?: string;
@@ -112,6 +112,7 @@ export class SearchFilter extends PureComponent<IProps> {
         {searchWithPerformer && (
           <Col lg={8} md={8} xs={12}>
             <SelectPerformerDropdown
+              showAll
               placeholder="Search creator here"
               style={{ width: '100%' }}
               onSelect={(val) => this.setState({ performerId: val || '' }, () => onSubmit(this.state))}

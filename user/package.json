@@ -2,7 +2,7 @@
   "name": "fanso",
   "version": "2.0.0",
   "private": true,
-  "license": "Do not copy",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev -p 8081",
     "build": "next build",

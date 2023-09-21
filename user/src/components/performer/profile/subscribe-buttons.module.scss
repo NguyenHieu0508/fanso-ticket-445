@@ -11,8 +11,9 @@
     font-size: 14px;
     margin: 0;
   }
+  
 
-  :global .ant-btn {
+  .sub-btn {
     width: 100%;
     height: 35px;
     background: var.$themeColor;
@@ -22,7 +23,9 @@
     font-weight: 600;
     border-radius: 20px;
     outline: none;
-    cursor: pointer;
+    &:hover {
+      color: var.$colorWhite;
+    }
   }
 
   &.darkmode {

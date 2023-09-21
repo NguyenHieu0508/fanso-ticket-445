@@ -9,9 +9,10 @@ import { useSelector } from 'react-redux';
 interface P {
   onSelect: Function;
   defaultValue?: string;
+  active?: boolean;
 }
 
-export function CardSelector({ onSelect, defaultValue }: P) {
+export function CardSelector({ onSelect, defaultValue, active }: P) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const paymentGateway = useSelector((state: any) => state.settings.paymentGateway);
 
@@ -25,7 +26,7 @@ export function CardSelector({ onSelect, defaultValue }: P) {
 
   useEffect(() => {
     getCards();
-  }, []);
+  }, [active]);
 
   return (
     <Select
@@ -48,5 +49,6 @@ export function CardSelector({ onSelect, defaultValue }: P) {
 }
 
 CardSelector.defaultProps = {
-  defaultValue: ''
+  defaultValue: '',
+  active: false
 };

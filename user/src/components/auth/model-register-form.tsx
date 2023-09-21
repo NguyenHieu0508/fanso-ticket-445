@@ -9,12 +9,13 @@ import moment from 'moment';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
 
 import { IPerformerCategory } from '@interfaces/performer-category';
-import { performerCategoryService } from '@services/perfomer-category.service';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import style from './model-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -25,19 +26,24 @@ const mapStatesToProps = (state: any) => ({
   siteName: state.settings.siteName,
   theme: state.ui.theme
 });
+
 const connector = connect(mapStatesToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
+interface P extends PropsFromRedux {
+  categories: IPerformerCategory[]
+}
+
 function ModelRegisterForm({
   siteName,
-  theme
-}: PropsFromRedux) {
+  theme,
+  categories
+}: P) {
   const router = useRouter();
   const idFile = useRef(null);
   const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [categories, setCategories] = useState<IPerformerCategory[]>([]);
 
   const onFileReaded = (file: File, type: string) => {
     if (file && type === 'idFile') {
@@ -89,18 +95,12 @@ function ModelRegisterForm({
     }
   };
 
-  const getPerformerCategories = async () => {
-    const resp = await performerCategoryService.search();
-    setCategories(resp.data.data);
-  };
-
-  useEffect(() => {
-    getPerformerCategories();
-  }, []);
-
   return (
     <div className="main-container">
-      <div className={style['register-box']}>
+      <div className={classNames(style['register-box'], {
+        [style.darkmode]: checkDarkmode(theme)
+      })}
+      >
         <h1 className={style.title}>Creator Sign Up</h1>
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>
@@ -220,7 +220,8 @@ function ModelRegisterForm({
                     ]}
                   >
                     <DatePicker
-                      placeholder="Date of Birth"
+                      placeholder="Date of Birth (DD/MM/YYYY)"
+                      format="DD/MM/YYYY"
                       disabledDate={(currentDate) => currentDate && currentDate > moment().subtract(18, 'year').endOf('day')}
                     />
                   </Form.Item>
@@ -238,23 +239,6 @@ function ModelRegisterForm({
                     </Select>
                   </Form.Item>
                 </Col>
-                {categories.length > 0 && (
-                <Col span={12}>
-                  <Form.Item
-                    name="categoryIds"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true, message: 'Please select your categories' }]}
-                  >
-                    <Select showSearch mode="multiple">
-                      {categories.map((s) => (
-                        <Select.Option key={s._id} value={s._id}>
-                          {s.name}
-                        </Select.Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-                </Col>
-                )}
                 <Col span={12}>
                   <Form.Item
                     name="gender"
@@ -274,6 +258,23 @@ function ModelRegisterForm({
                     </Select>
                   </Form.Item>
                 </Col>
+                {categories.length > 0 && (
+                <Col span={24}>
+                  <Form.Item
+                    name="categoryIds"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[{ required: true, message: 'Please select your categories' }]}
+                  >
+                    <Select showSearch mode="multiple" placeholder="Select your categories">
+                      {categories.map((s) => (
+                        <Select.Option key={s._id} value={s._id}>
+                          {s.name}
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                )}
                 <Col span={12}>
                   <Form.Item
                     name="password"

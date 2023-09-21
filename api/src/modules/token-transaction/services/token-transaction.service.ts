@@ -28,12 +28,12 @@ import {
   PRIVATE_CHAT,
   PUBLIC_CHAT
 } from 'src/modules/stream/constant';
-// import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { MessageService } from 'src/modules/message/services';
 import { MESSAGE_TYPE } from 'src/modules/message/constants';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { PAYMENT_TOKEN_MODEL_PROVIDER } from '../providers';
 import { TokenTransactionModel } from '../models';
 import {
@@ -57,7 +57,7 @@ export class TokenTransactionService {
     @Inject(PAYMENT_TOKEN_MODEL_PROVIDER)
     private readonly TokenPaymentModel: Model<TokenTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    // private readonly socketService: SocketUserService,
+    private readonly socketUserService: SocketUserService,
     @Inject(forwardRef(() => VideoService))
     private readonly videoService: VideoService,
     @Inject(forwardRef(() => ProductService))
@@ -203,6 +203,11 @@ export class TokenTransactionService {
         data: new TokenTransactionDto(transaction)
       })
     );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: stream }
+    );
     return transaction;
   }
 
@@ -256,6 +261,11 @@ export class TokenTransactionService {
         data: new TokenTransactionDto(transaction)
       })
     );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: video }
+    );
     return transaction;
   }
 
@@ -301,6 +311,12 @@ export class TokenTransactionService {
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
       })
+    );
+
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: gallery }
     );
     return transaction;
   }
@@ -505,6 +521,11 @@ export class TokenTransactionService {
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
       })
+    );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: new FeedDto(feed) }
     );
     return transaction;
   }

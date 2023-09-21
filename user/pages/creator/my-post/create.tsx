@@ -57,7 +57,7 @@ function CreatePost() {
                 <span><AudioOutlined /></span>
                 <p>Create a Audio post</p>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.left_bottom}`} onClick={() => router.push('/creator/my-post/schedulelive-streaming')}>
+              <div aria-hidden className={`${style['type-item']} ${style.left_bottom}`} onClick={() => { setType('scheduled-streaming'); setChosenType(true); }}>
                 <span><VideoCameraAddOutlined /></span>
                 <p>Create a Scheduled stream</p>
               </div>

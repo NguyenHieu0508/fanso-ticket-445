@@ -1,7 +1,7 @@
+import { DebounceSelect } from '@components/common/base/debouce-select';
 import { performerService } from '@services/performer.service';
-import { Avatar, message, Select } from 'antd';
-import { debounce } from 'lodash';
-import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useEffect } from 'react';
 
 interface IProps {
   placeholder?: string;
@@ -9,54 +9,69 @@ interface IProps {
   onSelect: Function;
   defaultValue?: string;
   disabled?: boolean;
+  showAll?: boolean;
 }
 
-export function SelectPerformerDropdown(props: IProps) {
-  const [loading, setLoading] = useState(false);
-  const [data, setData] = useState([] as any);
-
-  const loadPerformers = debounce(async (q) => {
-    try {
-      setLoading(true);
-      const resp = await (await performerService.search({ q, limit: 99 })).data;
-      setData(resp.data);
-      setLoading(false);
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred');
-      setLoading(false);
-    }
-  }, 500);
+function SelectPerformerDropdown({
+  defaultValue, style, onSelect, disabled, showAll, placeholder
+}: IProps) {
+  const loadPerformers = async (q: string) => {
+    const resp = await performerService.search({
+      q, limit: 100, status: 'active', includedIds: defaultValue || ''
+    });
+    return [...[{
+      disabled: showAll,
+      label: showAll ? 'All creators' : 'Select a creator',
+      value: ''
+    }], ...(resp?.data?.data || []).map((d) => ({
+      value: d._id,
+      label: <div style={{
+        display: 'flex', alignItems: 'center', gap: 7, margin: 0, textTransform: 'capitalize'
+      }}
+      >
+        <Image
+          height={60}
+          width={60}
+          alt="avatar"
+          style={{
+            borderRadius: '50%', height: 20, width: 20, objectFit: 'cover'
+          }}
+          src={d?.avatar || '/no-avatar.jpg'}
+          sizes="10vw"
+        />
+        {`${d?.name || d?.username || 'Unknow'}`}
+        {/* eslint-disable-next-line react/jsx-closing-tag-location */}
+      </div>
+    }))];
+  };
 
   useEffect(() => {
-    loadPerformers('');
-  }, []);
+    if (defaultValue) {
+      loadPerformers('');
+    }
+  }, [defaultValue]);
 
-  const {
-    style, onSelect, defaultValue, disabled
-  } = props;
   return (
-    <Select
+    <DebounceSelect
       showSearch
       defaultValue={defaultValue}
-      placeholder="Type to search creator..."
+      placeholder={placeholder}
       style={style}
-      onSearch={(val) => loadPerformers(val)}
-      onChange={(val) => onSelect(val)}
-      loading={loading}
+      onChange={(e) => onSelect(e?.value || '')}
       optionFilterProp="children"
       disabled={disabled}
-    >
-      <Select.Option value="" key="default">
-        All Creator
-      </Select.Option>
-      {data && data.length > 0 && data.map((u) => (
-        <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
-          <Avatar size={30} src={u?.avatar || '/no-avatar.jpg'} />
-          {' '}
-          {`${u?.name || u?.username}`}
-        </Select.Option>
-      ))}
-    </Select>
+      fetchOptions={loadPerformers}
+      allowClear
+    />
   );
 }
+
+SelectPerformerDropdown.defaultProps = {
+  placeholder: 'Type to search a model here',
+  style: null,
+  defaultValue: '',
+  disabled: false,
+  showAll: false
+};
+
+export default SelectPerformerDropdown;

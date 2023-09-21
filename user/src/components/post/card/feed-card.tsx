@@ -7,12 +7,13 @@ import Link from 'next/link';
 import { formatDate } from '@lib/date';
 import { TickIcon } from 'src/icons';
 import { useSelector } from 'react-redux';
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { skeletonLoading } from '@lib/loading';
+import { SocketContext } from 'src/socket';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
@@ -36,9 +37,24 @@ function FeedCard({
   const { theme } = useSelector((state: any) => state.ui);
   const [openComment, setOpenComment] = useState(false);
   const { performer } = feed;
+  const { socket } = useContext(SocketContext);
+  const [isBought, setIsBought] = useState(feed.isBought);
+
+  const onPaymentSuccess = ({ item }) => {
+    if (!item || item._id !== feed._id) return;
+    setIsBought(true);
+  };
+
+  useEffect(() => {
+    socket && socket.on('token_transaction_success', onPaymentSuccess);
+    return () => {
+      socket && socket.off('token_transaction_success', onPaymentSuccess);
+    };
+  }, [socket]);
+
   let canView = (!feed.isSale && feed.isSubscribed)
-    || feed.isBought
-    || feed.type === 'text'
+    || isBought
+    || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price);
 
   if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {

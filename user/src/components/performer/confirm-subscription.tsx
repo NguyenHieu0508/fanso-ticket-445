@@ -9,7 +9,6 @@ import { useStripe } from '@stripe/react-stripe-js';
 import {
   Avatar, Button, message, Modal
 } from 'antd';
-import Router from 'next/router';
 import {
   useContext, useEffect, useState
 } from 'react';
@@ -20,6 +19,7 @@ import {
 } from 'src/interfaces';
 import { SocketContext } from 'src/socket';
 import { showError } from '@lib/utils';
+import Router, { useRouter } from 'next/router';
 
 interface IProps {
   subscriptionType: string;
@@ -31,11 +31,13 @@ function ConfirmSubscriptionPerformerForm() {
   const { subscriptionType, performer, showModal }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
+
   const [submiting, setsubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
+  const router = useRouter();
 
   const subscribe = async () => {
     try {
@@ -84,8 +86,16 @@ function ConfirmSubscriptionPerformerForm() {
     };
   }, [stripe, paymentGateway]);
 
+  useEffect(() => {
+    router.events.on('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
+    return () => {
+      router.events.off('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
+    };
+  }, []);
+
   return (
     <>
+      {showModal && (
       <Modal
         key="subscribe_performer"
         className="subscription-modal"
@@ -165,7 +175,7 @@ function ConfirmSubscriptionPerformerForm() {
                 Cancel your subscription at any time
               </li>
             </ul>
-            <CardSelector onSelect={(id: string) => setCardId(id)} />
+            <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />
             <Button
               className="primary"
               disabled={submiting}
@@ -178,6 +188,7 @@ function ConfirmSubscriptionPerformerForm() {
           </div>
         </div>
       </Modal>
+      )}
       <Loader active={submiting} customText="Your payment is on processing, it might take 15 seconds to 1 min." />
     </>
   );

@@ -103,7 +103,6 @@ export class RegisterController {
       }
       const performer = await this.performerService.register({
         ...payload,
-        avatarId: '',
         idVerificationId: files?.idVerification?._id as any,
         documentVerificationId: files?.documentVerification?._id as any
       });
@@ -124,7 +123,7 @@ export class RegisterController {
         && (await this.fileService.remove(files.idVerification._id));
       files.documentVerification
         && (await this.fileService.remove(files.documentVerification._id));
-      throw e;
+      throw new HttpException(e, 500);
     }
   }
 

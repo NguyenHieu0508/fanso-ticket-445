@@ -86,6 +86,7 @@ export function MultiFileUploadInterceptor(
       const upload = multer({
         storage
       }).fields(data.map((conf) => ({ name: conf.fieldName })));
+      // eslint-disable-next-line no-promise-executor-return
       await new Promise((resolve, reject) => upload(ctx.getRequest(), ctx.getResponse(), (err: any) => {
         if (err) {
           const error = transformException(err);

@@ -4,7 +4,7 @@ import {
 import UploadList from '@components/file/list-media';
 import { feedService } from '@services/index';
 import {
-  Button, Col,
+  Button, Col, DatePicker,
   Form, Image, Input, InputNumber, message, Modal, Popover, Progress, Radio,
   Row, Select, Tooltip, Upload
 } from 'antd';
@@ -18,6 +18,7 @@ import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
 import { validateMessages } from '@lib/message';
+import dayjs from 'dayjs';
 import style from './form.module.scss';
 import AddPollDurationForm from './add-poll-duration';
 
@@ -59,6 +60,7 @@ export function FeedForm({
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
   const [thumbnailBlob, setThumbnailBlob] = useState<any>(null);
+  const [streamingScheduled, setStreamingScheduled] = useState<any>(dayjs().add(1, 'd').startOf('d'));
 
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
@@ -270,7 +272,8 @@ export function FeedForm({
     formValues.fileIds = _fileIds;
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
-    formValues.type = feed?.type || type;
+    formValues.type = type;
+    formValues.streamingScheduled = streamingScheduled.toDate();
 
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
@@ -311,7 +314,7 @@ export function FeedForm({
             </Popover>
           </div>
         </Form.Item>
-        {['video', 'photo', 'audio'].includes(feed?.type || type) && (
+        {['video', 'photo', 'audio'].includes(type) && (
           <Form.Item>
             <Radio.Group value={intendedFor} onChange={(e) => setIntendedFor(e.target.value)}>
               <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
@@ -325,10 +328,10 @@ export function FeedForm({
             <InputNumber min={1} />
           </Form.Item>
         )}
-        {['video', 'photo'].includes(feed?.type || type) && (
+        {['video', 'photo'].includes(type) && (
           <Form.Item>
             <UploadList
-              type={feed?.type || type}
+              type={type}
               files={fileList}
               remove={removeFile}
               onAddMore={beforeUploadFiles}
@@ -336,7 +339,7 @@ export function FeedForm({
             />
           </Form.Item>
         )}
-        {['audio'].includes(feed?.type || type) && (
+        {['audio'].includes(type) && (
           <Form.Item>
             {audioUrl && (
               <div className={style['audio-wrapper']}>
@@ -379,6 +382,16 @@ export function FeedForm({
               </Upload>
             </div>
           </Form.Item>
+        )}
+        {['scheduled-streaming'].includes(type) && (
+        <Form.Item label="Scheduled for streaming">
+          <DatePicker
+            showTime={{ format: 'HH:mm' }}
+            onChange={(v) => setStreamingScheduled(v)}
+            disabledDate={(current) => current && current < dayjs().endOf('d')}
+            defaultValue={streamingScheduled}
+          />
+        </Form.Item>
         )}
         <Row>
           <Col md={8} xs={24}>
@@ -480,7 +493,7 @@ export function FeedForm({
           )}
         </Row>
         <div className={style['submit-btns']}>
-          {['video', 'photo', 'audio'].includes(feed?.type || type) && [
+          {['video', 'photo', 'audio'].includes(type) && [
             <Upload
               key="upload_thumb"
               customRequest={() => true}
@@ -498,7 +511,7 @@ export function FeedForm({
               </Button>
             </Upload>
           ]}
-          {['video'].includes(feed?.type || type) && [
+          {['video'].includes(type) && [
             <Upload
               key="upload_teaser"
               customRequest={() => true}
