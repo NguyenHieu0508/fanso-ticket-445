@@ -1,10 +1,13 @@
-import { ICountry } from '@interfaces/index';
+import { IAddress } from '@interfaces/index';
 import {
-  Button, Col,
-  Form, Input, message, Row, Select
+  Button, Col, List,
+  Form, Input, message, Row, Select, Divider
 } from 'antd';
+import { DeleteOutlined } from '@ant-design/icons';
 import { useRef, useState } from 'react';
 import { COUNTRIES } from 'src/constants/countries';
+import { showError } from '@lib/utils';
+import { shippingAddressService } from '@services/shipping-address.service';
 
 const citystatejson = require('countrycitystatejson');
 
@@ -12,6 +15,8 @@ interface IProps {
   submiting: boolean;
   onFinish: Function;
   onCancel: Function;
+  addresses: IAddress[];
+  onRemoveAddress: Function;
 }
 
 const layout = {
@@ -20,7 +25,7 @@ const layout = {
 };
 
 export function ShippingAddressForm({
-  submiting, onFinish, onCancel
+  submiting, onFinish, onCancel, addresses, onRemoveAddress
 }: IProps) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -36,6 +41,15 @@ export function ShippingAddressForm({
     if (!state || !countryCode) return;
     const data = await citystatejson.getCities(countryCode, state);
     setCities(data);
+  };
+
+  const deleteAddress = async (id) => {
+    try {
+      await shippingAddressService.delete(id);
+      onRemoveAddress(id);
+    } catch (e) {
+      showError(e);
+    }
   };
 
   return (
@@ -198,7 +212,7 @@ export function ShippingAddressForm({
             rules={[
               { required: true, message: 'Please provide your zip code' },
               {
-                pattern: new RegExp(/^\d{2,10}$/g), message: 'Please provide valid digit numbers'
+                pattern: /^\d{2,10}$/g, message: 'Please provide valid digit numbers'
               }
             ]}
           >
@@ -212,7 +226,6 @@ export function ShippingAddressForm({
           >
             <Input.TextArea placeholder="Description" />
           </Form.Item>
-
         </Col>
       </Row>
       <div className="text-center">
@@ -225,6 +238,7 @@ export function ShippingAddressForm({
         >
           Save
         </Button>
+        &nbsp;
         <Button
           className="secondary"
           onClick={() => onCancel()}
@@ -232,6 +246,28 @@ export function ShippingAddressForm({
           Cancel
         </Button>
       </div>
+      <Divider>
+        {addresses.length > 0 && addresses.length}
+        {' '}
+        Addresses
+      </Divider>
+      <List
+        header={null}
+        footer={null}
+        bordered={false}
+        dataSource={addresses}
+        renderItem={(a) => (
+          <List.Item key={a._id}>
+            <Button type="primary" onClick={() => deleteAddress(a._id)}><DeleteOutlined /></Button>
+            &nbsp;
+            {a.name}
+            {' '}
+            -
+            {' '}
+            <small>{`${a.streetNumber} ${a.streetAddress} ${a.ward} ${a.district} ${a.city} ${a.state} ${a.zipCode} ${a.country}`}</small>
+          </List.Item>
+        )}
+      />
     </Form>
   );
 }

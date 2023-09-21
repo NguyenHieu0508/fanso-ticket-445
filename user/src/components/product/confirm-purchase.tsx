@@ -1,4 +1,4 @@
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import { IAddress, IProduct } from '@interfaces/index';
 import {
   Button, Form, Input, InputNumber, message, Select
@@ -6,6 +6,7 @@ import {
 import { useEffect, useState } from 'react';
 import { shippingAddressService } from 'src/services';
 import { COUNTRIES } from 'src/constants/countries';
+import { ImageWithFallback } from '@components/common';
 import { ShippingAddressForm } from './shipping-address-form';
 import style from './confirm-purchase.module.scss';
 
@@ -65,19 +66,8 @@ export function PurchaseProductForm({
     }
   };
 
-  const deleteAddress = async (id) => {
-    try {
-      setLoading(true);
-      await shippingAddressService.delete(id);
-      const index = addresses.findIndex((f) => f._id === id);
-      addresses.splice(index, 1);
-      setLoading(false);
-      formRef.resetFields(['deliveryAddressId']);
-    } catch (e) {
-      setLoading(false);
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later!');
-    }
+  const onRemoveAddress = (addressId: string) => {
+    setAddresses((items) => items.filter((i) => i._id !== addressId));
   };
 
   useEffect(() => {
@@ -93,7 +83,14 @@ export function PurchaseProductForm({
             {' '}
             {product?.name}
           </h3>
-          <img alt="p-avt" src={image} style={{ width: '100px', borderRadius: '5px' }} />
+          <ImageWithFallback
+            options={{
+              style: { width: '100px', borderRadius: '5px' },
+              sizes: '25vw'
+            }}
+            alt="p-avt"
+            src={image}
+          />
         </div>
       )}
       {!isNewAddress && (
@@ -131,7 +128,7 @@ export function PurchaseProductForm({
               </Form.Item>
               <Form.Item
                 name="deliveryAddressId"
-                rules={[{ required: true, message: 'Please select delivery address!' }]}
+                rules={[{ required: true, message: 'Please select a delivery address!' }]}
                 label="Delivery address"
               >
                 <Button.Group style={{ width: '100%', overflow: 'auto' }}>
@@ -144,7 +141,6 @@ export function PurchaseProductForm({
                           -
                           {' '}
                           <small>{`${a.streetNumber} ${a.streetAddress} ${a.ward} ${a.district} ${a.city} ${a.state} ${a.zipCode} ${a.country}`}</small>
-                          <a aria-hidden className={style['delete-btn']} onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a>
                         </div>
                       </Select.Option>
                     ))}
@@ -178,6 +174,7 @@ export function PurchaseProductForm({
               htmlType="submit"
               className="primary"
               type="primary"
+              block
               loading={submiting}
               disabled={submiting || (product.type === 'physical' && product.stock < quantity)}
             >
@@ -195,7 +192,15 @@ export function PurchaseProductForm({
           </h3>
         </div>
       )}
-      {isNewAddress && <ShippingAddressForm onCancel={() => setNewAddress(false)} submiting={loading} onFinish={addNewAddress} />}
+      {isNewAddress && (
+      <ShippingAddressForm
+        onRemoveAddress={onRemoveAddress}
+        addresses={addresses}
+        onCancel={() => setNewAddress(false)}
+        submiting={loading}
+        onFinish={addNewAddress}
+      />
+      )}
     </>
   );
 }

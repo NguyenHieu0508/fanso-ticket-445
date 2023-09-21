@@ -472,4 +472,8 @@ body.dark {
     -webkit-text-fill-color: var.$darkModeColorTextSecondary;
     caret-color: var.$darkModeColorTextSecondary;
   }
+
+  .ant-list .ant-list-item {
+    color: var.$darkModeColorText;
+  }
 }
