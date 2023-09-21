@@ -4,6 +4,7 @@ import {
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { ShippingAddressForm } from '@components/product/shipping-address-form';
+import { showError } from '@lib/utils';
 import {
   Button, Descriptions, Divider, message, Modal,
   Select, Spin, Tag
@@ -15,7 +16,7 @@ import {
   IAddress,
   IOrder
 } from 'src/interfaces';
-import { orderService, shippingAddressService, utilsService } from 'src/services';
+import { orderService, shippingAddressService } from 'src/services';
 
 const { Item } = Descriptions;
 
@@ -71,8 +72,7 @@ function OrderDetailPage() {
       });
       message.success('Updated delivery address successfully!');
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later!');
+      showError(e);
       setOnEditAddress(false);
     }
   };
@@ -83,30 +83,17 @@ function OrderDetailPage() {
       const country = COUNTRIES.find((c) => c.code === payload.country);
       const data = { ...payload, country: country.name };
       const resp = await shippingAddressService.create(data);
-      setOpenAddAddressModal(false);
       setAddresses([...[resp.data], ...addresses]);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later!');
-      setOpenAddAddressModal(false);
+      showError(e);
     } finally {
+      setOpenAddAddressModal(false);
       setsubmiting(false);
     }
   };
 
-  const deleteAddress = async (id) => {
-    try {
-      setsubmiting(true);
-      await shippingAddressService.delete(id);
-      const index = addresses.findIndex((f) => f._id === id);
-      addresses.splice(index, 1);
-      setAddresses(addresses.filter((a) => a._id !== id));
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later!');
-    } finally {
-      setsubmiting(false);
-    }
+  const onRemoveAddress = (addressId: string) => {
+    setAddresses((items) => items.filter((i) => i._id !== addressId));
   };
 
   return (
@@ -237,6 +224,7 @@ function OrderDetailPage() {
         )}
         {loading && <div className="text-center" style={{ margin: 30 }}><Spin /></div>}
       </div>
+      {openAddAddressModal && (
       <Modal
         key="add-new-address"
         width={660}
@@ -249,11 +237,14 @@ function OrderDetailPage() {
         centered
       >
         <ShippingAddressForm
+          addresses={addresses}
+          onRemoveAddress={onRemoveAddress}
           onCancel={() => setOpenAddAddressModal(false)}
           submiting={submiting}
           onFinish={addNewAddress}
         />
       </Modal>
+      )}
     </>
   );
 }
