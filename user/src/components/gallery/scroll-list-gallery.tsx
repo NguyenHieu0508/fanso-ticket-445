@@ -8,14 +8,16 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { useEffect, useRef, useState } from 'react';
 import { galleryService } from '@services/gallery.service';
 import { showError } from '@lib/utils';
+import { reactionService } from '@services/reaction.service';
 import GalleryCard from './gallery-card';
 
 interface IProps {
   query?: any;
   getTotal?: Function;
+  isBookmark?: boolean;
 }
 
-function ScrollListGallery({ query, getTotal }: IProps) {
+function ScrollListGallery({ query, getTotal, isBookmark }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IGallery[]>([]);
   const [total, setTotal] = useState(0);
@@ -24,7 +26,10 @@ function ScrollListGallery({ query, getTotal }: IProps) {
   const getItems = async (more = false) => {
     try {
       setFetching(true);
-      const resp = await galleryService.userSearch({
+      const resp = isBookmark ? await reactionService.getBookmarks('galleries', {
+        limit: 12,
+        offset: offset.current * 12
+      }) : await galleryService.userSearch({
         limit: 12,
         offset: offset.current * 12,
         ...query
@@ -62,16 +67,15 @@ function ScrollListGallery({ query, getTotal }: IProps) {
     >
       <Row>
         {items.length > 0
-            && items.map((gallery: IGallery) => (
+            && items.map((item: any) => (
               <Col
                 xs={12}
                 sm={12}
                 md={8}
                 lg={6}
-                xl={6}
-                key={gallery._id}
+                key={item._id}
               >
-                <GalleryCard gallery={gallery} />
+                <GalleryCard gallery={isBookmark ? item?.objectInfo : item} />
               </Col>
             ))}
       </Row>
@@ -84,5 +88,11 @@ function ScrollListGallery({ query, getTotal }: IProps) {
     </InfiniteScroll>
   );
 }
+
+ScrollListGallery.defaultProps = {
+  query: {},
+  getTotal: () => {},
+  isBookmark: false
+};
 
 export default ScrollListGallery;

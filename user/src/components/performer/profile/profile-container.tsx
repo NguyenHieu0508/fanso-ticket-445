@@ -130,12 +130,19 @@ function ProfileContainer({
       <div className={style['main-profile']}>
         <div className="main-container">
           <div className={style['fl-col']}>
-            <Image
-              loading="lazy"
-              alt="main-avt"
-              src={performer.avatar || '/no-avatar.jpg'}
-              fallback="/no-avatar.jpg"
-            />
+            <PhotoLightBox>
+              <ImageWithPreview
+                options={{
+                  quality: 80,
+                  width: 200,
+                  height: 200,
+                  alt: 'creator-avatar',
+                  sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
+                }}
+                fallbackSrc="/no-avatar.jpg"
+                src={performer.avatar || '/no-avatar.jpg'}
+              />
+            </PhotoLightBox>
             {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
             <div className={style['m-user-name']}>
               <h4>

@@ -4,14 +4,16 @@ import { IVideo } from 'src/interfaces';
 import { useEffect, useRef, useState } from 'react';
 import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
+import { reactionService } from '@services/reaction.service';
 import PerformerListVideo from './performer-list';
 
 interface IProps {
   query?: any;
   getTotal?: Function;
+  isBookmark?: boolean;
 }
 
-function ScrollListVideo({ query, getTotal }: IProps) {
+function ScrollListVideo({ query, getTotal, isBookmark }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IVideo[]>([]);
   const [total, setTotal] = useState(0);
@@ -20,7 +22,10 @@ function ScrollListVideo({ query, getTotal }: IProps) {
   const getItems = async (more = false) => {
     try {
       setFetching(true);
-      const resp = await videoService.userSearch({
+      const resp = isBookmark ? await reactionService.getBookmarks('videos', {
+        limit: 12,
+        offset: offset.current * 12
+      }) : await videoService.userSearch({
         limit: 12,
         offset: offset.current * 12,
         ...query
@@ -56,7 +61,7 @@ function ScrollListVideo({ query, getTotal }: IProps) {
       endMessage={null}
       scrollThreshold={0.9}
     >
-      <PerformerListVideo videos={items} />
+      <PerformerListVideo videos={isBookmark ? items.map((i: any) => ({ ...i?.objectInfo })) : items} />
       {!items.length && !fetching && <div className="text-center">No video was found</div>}
       {fetching && <div className="text-center"><Spin /></div>}
     </InfiniteScroll>
@@ -65,7 +70,8 @@ function ScrollListVideo({ query, getTotal }: IProps) {
 
 ScrollListVideo.defaultProps = {
   query: {},
-  getTotal: () => {}
+  getTotal: () => {},
+  isBookmark: false
 };
 
 export default ScrollListVideo;

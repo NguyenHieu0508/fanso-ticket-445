@@ -5,25 +5,30 @@ import { IProduct } from 'src/interfaces';
 import { useEffect, useRef, useState } from 'react';
 import { showError } from '@lib/utils';
 import { productService } from '@services/product.service';
+import { reactionService } from '@services/reaction.service';
 import { PerformerListProduct } from './performer-list-product';
 
 interface IProps {
   query?: any;
   getTotal?: Function;
+  isBookmark?: boolean;
 }
 
-export function ScrollListProduct({
-  query, getTotal
+function ScrollListProduct({
+  query, getTotal, isBookmark
 }: IProps) {
   const [fetching, setFetching] = useState(true);
-  const [items, setItems] = useState<IProduct[]>([]);
+  const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const offset = useRef<number>(0);
 
   const getItems = async (more = false) => {
     try {
       setFetching(true);
-      const resp = await productService.userSearch({
+      const resp = isBookmark ? await reactionService.getBookmarks('products', {
+        limit: 12,
+        offset: offset.current * 12
+      }) : await productService.userSearch({
         limit: 12,
         offset: offset.current * 12,
         ...query
@@ -59,7 +64,7 @@ export function ScrollListProduct({
       endMessage={null}
       scrollThreshold={0.9}
     >
-      <PerformerListProduct products={items} />
+      <PerformerListProduct products={isBookmark ? items.map((i) => i?.objectInfo) : items} />
       {!fetching && !items.length && (
         <div className="text-center">
           No product was found
@@ -69,5 +74,11 @@ export function ScrollListProduct({
     </InfiniteScroll>
   );
 }
+
+ScrollListProduct.defaultProps = {
+  query: {},
+  getTotal: () => {},
+  isBookmark: false
+};
 
 export default ScrollListProduct;

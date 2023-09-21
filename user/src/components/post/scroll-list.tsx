@@ -1,10 +1,11 @@
 import { IFeed } from '@interfaces/index';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { feedService } from '@services/feed.service';
 import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
+import { reactionService } from '@services/reaction.service';
 import style from './scroll-list.module.scss';
 import FeedCard from './card/feed-card';
 import { FeedGridCard } from './card/grid-card';
@@ -13,12 +14,14 @@ interface IProps {
   query: any; // todo - defind interface
   isGrid?: boolean;
   getTotal?: Function;
+  isBookmark?: boolean;
 }
 
 function ScrollListFeed({
-  query = {},
-  isGrid = false,
-  getTotal = () => {}
+  query,
+  isGrid,
+  getTotal,
+  isBookmark
 }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
@@ -28,7 +31,10 @@ function ScrollListFeed({
   const getItems = async (more = false) => {
     try {
       setFetching(true);
-      const resp = await feedService.userSearch({
+      const resp = isBookmark ? await reactionService.getBookmarks('feeds', {
+        limit: 12,
+        offset: offset.current * 12
+      }) : await feedService.userSearch({
         limit: 12,
         offset: offset.current * 12,
         ...query
@@ -37,7 +43,7 @@ function ScrollListFeed({
       setTotal(resp.data.total);
       getTotal && getTotal(resp.data.total);
     } catch (e) {
-      getResponseError(await e);
+      showError(e);
     } finally {
       setFetching(false);
     }
@@ -64,8 +70,8 @@ function ScrollListFeed({
     >
       <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
         {items?.map((item) => {
-          if (isGrid) {
-            return <FeedGridCard feed={item} key={item._id} />;
+          if (isGrid || isBookmark) {
+            return <FeedGridCard feed={isBookmark ? { ...item, isBookMarked: true } : item} key={item._id} />;
           }
           return (
             <FeedCard
@@ -95,7 +101,8 @@ function ScrollListFeed({
 
 ScrollListFeed.defaultProps = {
   isGrid: false,
-  getTotal: () => {}
+  getTotal: () => {},
+  isBookmark: false
 };
 
 export default ScrollListFeed;

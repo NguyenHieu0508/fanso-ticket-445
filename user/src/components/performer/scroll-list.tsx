@@ -1,6 +1,7 @@
 import PerformerCard from '@components/performer/card/grid-card';
 import { showError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
+import { reactionService } from '@services/reaction.service';
 import {
   Alert, Col, Row, Spin
 } from 'antd';
@@ -9,12 +10,13 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { IPerformer } from 'src/interfaces';
 
 interface IProps {
-  query: any;
+  query?: any;
   getTotal?: Function;
+  isBookmark?: boolean;
 }
 
 function ScrollListPerformers({
-  query, getTotal
+  query, getTotal, isBookmark
 }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IPerformer[]>([]);
@@ -24,7 +26,10 @@ function ScrollListPerformers({
   const getItems = async (more = false) => {
     try {
       setFetching(true);
-      const resp = await performerService.search({
+      const resp = isBookmark ? await reactionService.getBookmarks('performers', {
+        limit: 12,
+        offset: offset.current * 12
+      }) : await performerService.search({
         limit: 12,
         offset: offset.current * 12,
         ...query
@@ -64,7 +69,7 @@ function ScrollListPerformers({
         <Row>
           {items.map((p: any) => (
             <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
-              <PerformerCard performer={p} />
+              <PerformerCard performer={isBookmark ? p?.objectInfo : p} />
             </Col>
           ))}
         </Row>
@@ -78,5 +83,11 @@ function ScrollListPerformers({
     </InfiniteScroll>
   );
 }
+
+ScrollListPerformers.defaultProps = {
+  query: {},
+  getTotal: () => {},
+  isBookmark: false
+};
 
 export default ScrollListPerformers;

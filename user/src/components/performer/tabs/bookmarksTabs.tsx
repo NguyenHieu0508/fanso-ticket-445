@@ -1,51 +1,33 @@
 import {
   FireOutlined, PictureOutlined, ShopOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-// import ScrollListFeed from '@components/post/scroll-list';
 import {
-  message, Tabs
+  Tabs
 } from 'antd';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ModelIcon } from 'src/icons';
-import {
-  feedService, galleryService, performerService, productService,
-  videoService
-} from 'src/services';
 
 import dynamic from 'next/dynamic';
+import { skeletonLoading } from '@lib/loading';
 import style from './tabs.module.scss';
 
-const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false });
-const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false });
-const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false });
-const ScrollListPerformers = dynamic(() => (import('@components/performer/scroll-list')), { ssr: false });
+const ScrollListFeeds = dynamic(() => (import('@components/post/scroll-list')), { ssr: false, loading: skeletonLoading });
+const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false, loading: skeletonLoading });
+const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false, loading: skeletonLoading });
+const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false, loading: skeletonLoading });
+const ScrollListPerformers = dynamic(() => (import('@components/performer/scroll-list')), { ssr: false, loading: skeletonLoading });
 
 function FavoriteVideoTabs() {
-  const [loading, setLoading] = useState(false);
-  const [feeds, setFeeds] = useState([]);
   const [totalFeeds, setTotalFeeds] = useState(0);
-  const [currentPage, setCurrentPage] = useState({
-    feed: 0,
-    gallery: 0,
-    performer: 0,
-    video: 0,
-    product: 0
-  });
-  const [limit] = useState(12);
-  const [videos, setVideos] = useState([]);
   const [totalVideos, setTotalVideos] = useState(0);
-  const [galleries, setGalleries] = useState([]);
   const [totalGalleries, setTotalGalleries] = useState(0);
-  const [performers, setPerformers] = useState([]);
   const [totalPerformers, setTotalPerformers] = useState(0);
-  const [products, setProducts] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
-  const [tab, setTab] = useState('feeds');
 
   return (
     <div className={style.account_tabs}>
       <Tabs
-        defaultActiveKey={tab || 'feeds'}
+        defaultActiveKey="feeds"
         size="large"
       >
         <Tabs.TabPane tab={<FireOutlined />} key="feeds">
@@ -56,6 +38,7 @@ function FavoriteVideoTabs() {
               {totalFeeds > 1 ? 'POSTS' : 'POST'}
             </h4>
           </div>
+          <ScrollListFeeds query={{}} isBookmark getTotal={(t) => setTotalFeeds(t)} />
         </Tabs.TabPane>
         <Tabs.TabPane tab={<VideoCameraOutlined />} key="videos">
           <div className={style['heading-tab']}>
@@ -66,6 +49,8 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListVideo
+            getTotal={(t) => setTotalVideos(t)}
+            isBookmark
             query={{}}
           />
         </Tabs.TabPane>
@@ -78,6 +63,8 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListGallery
+            getTotal={(t) => setTotalGalleries(t)}
+            isBookmark
             query={{}}
           />
         </Tabs.TabPane>
@@ -90,6 +77,8 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListProduct
+            getTotal={(t) => setTotalProducts(t)}
+            isBookmark
             query={{}}
           />
         </Tabs.TabPane>
@@ -102,6 +91,8 @@ function FavoriteVideoTabs() {
             </h4>
           </div>
           <ScrollListPerformers
+            getTotal={(t) => setTotalPerformers(t)}
+            isBookmark
             query={{}}
           />
         </Tabs.TabPane>

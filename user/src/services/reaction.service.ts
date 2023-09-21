@@ -9,10 +9,8 @@ export class ReactionService extends APIRequest {
     return this.del('/reactions', payload);
   }
 
-  search(query?: { [key: string]: any }) {
-    return this.get(
-      this.buildUrl('/reactions/search', query)
-    );
+  getBookmarks(type, query: { [key: string]: any }) {
+    return this.get(this.buildUrl(`/reactions/${type}/bookmark`, query));
   }
 }
 

@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './bookmarks.module.scss';
 
-const FavoriteVideoTabs = dynamic(() => import('@components/performer/tabs/bookmarksTabs'));
+const BookmarkTabs = dynamic(() => import('@components/performer/tabs/bookmarksTabs'));
 
 function FavoriteVideoPage() {
   return (
@@ -15,7 +15,7 @@ function FavoriteVideoPage() {
       <div className="main-container">
         <PageHeading title="Bookmarks" icon={<BookOutlined />} />
         <div className={style['user-account']}>
-          <FavoriteVideoTabs />
+          <BookmarkTabs />
         </div>
       </div>
     </>

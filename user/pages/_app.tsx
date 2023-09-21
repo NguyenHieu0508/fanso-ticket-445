@@ -75,6 +75,7 @@ async function loadUser(token, store, ctx) {
     store.dispatch(updateCurrentUser(user.data));
     // eslint-disable-next-line no-empty
   } catch {
+    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
     ctx.res.end && ctx.res.end();
   }
 }
@@ -189,17 +190,17 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     await updateSettingsStore(store, {
       ...setting
     });
+    // won't check auth for un-authenticated page such as login, register
+    // use static field in the component
+    const { noredirect, authenticate, onlyPerformer } = Component as any;
+    const { token } = nextCookie(ctx);
+    if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
+    else if (token) {
+    // load user if needed
+      await loadUser(token, store, ctx);
+    }
   }
 
-  // won't check auth for un-authenticated page such as login, register
-  // use static field in the component
-  const { noredirect, authenticate, onlyPerformer } = Component as any;
-  const { token } = nextCookie(ctx);
-  if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
-  else if (token) {
-    // load user if needed
-    await loadUser(token, store, ctx);
-  }
   // Wait for all page actions to dispatch
   const pageProps = {
     // https://nextjs.org/docs/advanced-features/custom-app#caveats
