@@ -41,7 +41,7 @@ function FeedCard({
   const [isBought, setIsBought] = useState(feed.isBought);
 
   const onPaymentSuccess = ({ item }) => {
-    if (!item || item._id !== feed._id) return;
+    if (!item || item._id !== feed._id || isBought) return;
     setIsBought(true);
   };
 

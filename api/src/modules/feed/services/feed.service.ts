@@ -205,9 +205,9 @@ export class FeedService {
       if (feedFiles.length) {
         feed.files = feedFiles.map((file) => {
           // track server s3 or local, assign jwtoken if local
-          let fileUrl = canView ? file.getUrl(canView) : null;
+          let fileUrl = file.getUrl(canView);
           if (file.server !== Storage.S3) {
-            fileUrl = canView ? `${fileUrl}?feedId=${feed._id}&token=${jwToken}` : null;
+            fileUrl = `${fileUrl}?feedId=${feed._id}&token=${jwToken}`;
           }
           return {
             ...file.toResponse(),

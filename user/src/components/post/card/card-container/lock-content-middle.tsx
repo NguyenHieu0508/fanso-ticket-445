@@ -15,7 +15,7 @@ import dynamic from 'next/dynamic';
 import style from './lock-content-middle.module.scss';
 
 const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'), { ssr: false });
-const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'));
+const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'), { ssr: false });
 
 type Props = {
   feed: IFeed;

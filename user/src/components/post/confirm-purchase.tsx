@@ -1,6 +1,7 @@
 import { ImageWithFallback } from '@components/common';
 import { IFeed, IUser } from '@interfaces/index';
 import { showError } from '@lib/utils';
+import { updateBalance } from '@redux/user/actions';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import {
   Avatar, Button, Modal, message
@@ -8,7 +9,7 @@ import {
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 const SubscribeButtons = dynamic(() => (import('@components/performer/profile/subscribe-buttons')), { ssr: false });
@@ -26,6 +27,7 @@ function PurchaseFeedForm(props: IProps) {
   if (!open) return null;
   const [submiting, setSubmiting] = useState(false);
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const dispatch = useDispatch();
 
   const onPurchase = async () => {
     try {
@@ -36,8 +38,8 @@ function PurchaseFeedForm(props: IProps) {
         Router.push('/wallet');
         return;
       }
-      const resp = await tokenTransctionService.purchaseFeed(feed._id, {});
-      window.location.reload();
+      await tokenTransctionService.purchaseFeed(feed._id, {});
+      dispatch(updateBalance({ token: -feed.price }));
     } catch (e) {
       showError(e);
     } finally {
