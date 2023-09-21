@@ -54,7 +54,7 @@ function ReportBtn({
       >
         <ReportForm
           performer={performer}
-          onSuccess={() => setOpenModal(false)}
+          onClose={() => setOpenModal(false)}
           target={target}
           targetId={targetId}
         />

@@ -13,12 +13,14 @@ type IProps = {
   performer: IPerformer;
   target: string;
   targetId: string;
+  onClose: Function;
 }
 
 function ReportForm({
   target,
   targetId,
-  performer = null
+  performer,
+  onClose
 }: IProps) {
   const [submiting, setsubmiting] = useState(false);
 
@@ -32,6 +34,7 @@ function ReportForm({
         performerId: performer?._id
       });
       message.success('Your report has been sent');
+      onClose();
     } catch (e) {
       showError(e);
     } finally {
