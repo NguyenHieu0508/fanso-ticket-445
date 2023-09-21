@@ -1,16 +1,16 @@
 @use '../../../../style/variables.module.scss' as var;
 
 .stats-row {
-  display: flex;
-  width: 100%;
-  justify-content: flex-end;
+  display: inline-flex;
   padding: 5px 15px;
   position: absolute;
   bottom: 0;
-  left: 0;
+  right: 0;
+  z-index: 1;
   @media screen and (max-width: var.$screenMobile) {
-    bottom: 25px;
-    left: 15px;
+    bottom: unset;
+    top: 0;
+    padding: 5px;
   }
 
   .tab-stat {

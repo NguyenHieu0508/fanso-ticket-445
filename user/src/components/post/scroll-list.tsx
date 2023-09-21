@@ -69,13 +69,13 @@ function ScrollListFeed({
       scrollThreshold={0.8}
     >
       <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
-        {items?.map((item) => {
-          if (isGrid || isBookmark) {
-            return <FeedGridCard feed={isBookmark ? { ...item, isBookMarked: true } : item} key={item._id} />;
+        {items?.map((item: any) => {
+          if (isGrid) {
+            return <FeedGridCard feed={item} key={item._id} />;
           }
           return (
             <FeedCard
-              feed={item}
+              feed={isBookmark ? { ...item?.objectInfo, isBookMarked: true } : item}
               key={item._id}
             />
           );

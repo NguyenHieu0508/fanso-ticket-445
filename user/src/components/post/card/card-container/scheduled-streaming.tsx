@@ -11,7 +11,7 @@ type P = {
 export default function ScheduledStreamingContent({ feed }: P) {
   return (
     <div className={style['streaming-content']}>
-      {moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 && <div>Start streaming on</div>}
+      {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <div>Start streaming on</div>}
       {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) ? (
         <div>
           {`${moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 ? `${moment(feed?.streamingScheduled).diff(moment(), 'days')}D ` : ''}`}

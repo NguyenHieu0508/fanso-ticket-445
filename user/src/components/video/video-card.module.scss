@@ -8,7 +8,7 @@
   overflow: hidden;
 
   .vid-thumb {
-    height: 185px;
+    height: 250px;
     position: relative;
     display: inline-flex;
     width: 100%;
@@ -50,7 +50,7 @@
     }
 
     @media screen and (max-width: var.$screenMobile) {
-      height: 150px;
+      height: 180px;
     }
   }
 

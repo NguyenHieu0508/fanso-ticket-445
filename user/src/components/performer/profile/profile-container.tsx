@@ -14,6 +14,7 @@ import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import { isMobile } from 'react-device-detect';
 import style from './profile.module.scss';
 
 const loading = () => <Skeleton active paragraph={{ rows: 5 }} />;
@@ -101,8 +102,8 @@ function ProfileContainer({
       })
     }
     >
-      <div className="main-container">
-        <div className={style['top-profile']} style={{ backgroundImage: `url('${performer.cover || '/banner-image.jpg'}')` }}>
+      <div className="main-container" style={isMobile ? { padding: 0 } : {}}>
+        <div className={style['top-profile']}>
           <PhotoLightBox>
             <ImageWithPreview
               options={{
@@ -137,6 +138,7 @@ function ProfileContainer({
                   width: 200,
                   height: 200,
                   alt: 'creator-avatar',
+                  className: style.avatar,
                   sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
                 }}
                 fallbackSrc="/no-avatar.jpg"

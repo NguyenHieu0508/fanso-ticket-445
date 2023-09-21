@@ -41,8 +41,10 @@ export function AboutPerformer({
         {country && (
         <ImageWithFallback
           options={{
-            width: 25,
-            height: 25
+            width: 50,
+            height: 50,
+            sizes: '10vw',
+            style: { height: 20, width: 'auto' }
           }}
           alt="flag"
           src={country.flag}

@@ -116,7 +116,7 @@ select:-webkit-autofill:focus {
   margin: auto;
   max-width: 1080px;
   width: 100%;
-  padding: 0 2px;
+  
 
   &.user-account {
     padding: 20px 5px;
@@ -125,6 +125,13 @@ select:-webkit-autofill:focus {
   &.custom {
     max-width: 720px;
     padding: 0;
+  }
+
+  @media screen and (max-width: var.$screenMobile) { 
+    padding: 0 10px;
+    &.custom {
+      padding: 0;
+    }
   }
 }
 

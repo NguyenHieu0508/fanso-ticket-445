@@ -1,0 +1,6 @@
+@use "../../../style/variables.module.scss" as var;
+
+.act-btns {
+  display: inline-flex;
+  gap: 5px;
+}

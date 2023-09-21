@@ -7,18 +7,14 @@
 
     .cover-image {
       cursor: pointer;
-      display: flex;
+      object-fit: cover;
+      object-position: center;
+      height: 230px;
+      width: 100%;
 
-      img {
-        width: 100%;
-        object-fit: cover;
-        object-position: center;
-        height: 230px;
-
-        @media screen and (max-width: var.$screenMobile) {
-          border-radius: 0;
-          height: 140px;
-        }
+      @media screen and (max-width: var.$screenMobile) {
+        border-radius: 0;
+        height: 140px;
       }
     }
   
@@ -50,6 +46,11 @@
 
       :global .anticon {
         margin-right: 5px;
+      }
+
+      @media screen and (max-width: var.$screenMobile) {
+       top: 5px;
+       left: 5px;
       }
     }
 
@@ -96,20 +97,14 @@
         }
       }
 
-      :global .ant-image {
-        z-index: 2;
-        .ant-image-mask {
-          border-radius: 50%;
-        }
-      }
-
-      img {
+      .avatar {
         width: 100px;
         height: 100px;
         object-fit: cover;
         padding: 2px;
         border: 2px solid var.$colorPrimary;
         border-radius: 50%;
+        z-index: 9;
       }
 
       .m-user-name {
@@ -160,7 +155,7 @@
       }
 
       @media screen and (max-width: var.$screenTablet) {
-        img {
+        .avatar {
           width: 75px;
           height: 75px;
         }

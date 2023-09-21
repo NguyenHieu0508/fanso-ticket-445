@@ -8,13 +8,14 @@ import {
 import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
+import { showError } from '@lib/utils';
 
 const PerformerAdvancedFilter = dynamic(() => import('@components/performer/common/performer-advanced-filter'));
 
 function Performers() {
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(16);
-  const [filter, setFilter] = useState({ sortBy: 'live' } as any);
+  const [filter, setFilter] = useState({ sortBy: 'popular' });
   const [performers, setPerformers] = useState([]);
   const [total, setTotal] = useState(0);
   const [fetching, setFetching] = useState(true);
@@ -29,16 +30,16 @@ function Performers() {
       });
       setPerformers(resp.data.data);
       setTotal(resp.data.total);
-    } catch {
-      message.error('Error occurred, please try again later');
+    } catch (e) {
+      showError(e);
     } finally {
       setFetching(false);
     }
   };
 
   const handleFilter = (values) => {
+    setOffset(0);
     setFilter({ ...filter, ...values });
-    getPerformers();
   };
 
   useEffect(() => {

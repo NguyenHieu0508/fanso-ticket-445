@@ -6,7 +6,7 @@ import { shortenLargeNumber } from '@lib/number';
 import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { reactionService } from '@services/reaction.service';
-import { message } from 'antd';
+import { Button, message } from 'antd';
 import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -113,8 +113,7 @@ function LikeButton({
   }
 
   return (
-    <button
-      type="button"
+    <Button
       className={classNames(
         style['action-ico'],
         {
@@ -128,7 +127,7 @@ function LikeButton({
       {shortenLargeNumber(total)}
       {' '}
       <LikeOutlined />
-    </button>
+    </Button>
   );
 }
 

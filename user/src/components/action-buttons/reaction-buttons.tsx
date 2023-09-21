@@ -1,6 +1,7 @@
 import BookmarkButton from './bookmark-button';
 import CommentButton from './comment-button';
 import LikeButton from './like-button';
+import style from './reaction-buttons.module.scss';
 
 type Props = {
   isLiked?: boolean;
@@ -26,7 +27,7 @@ function ReactionButtons({
   isBookmarked = false
 }: Props) {
   return (
-    <div className="act-btns">
+    <div className={style['act-btns']}>
       <LikeButton objectType={objectType} objectId={objectId} liked={isLiked} totalLike={totalLike} />
       <BookmarkButton objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
       <CommentButton onClick={onCommentClick} active={activeComment} totalComment={totalComment} />

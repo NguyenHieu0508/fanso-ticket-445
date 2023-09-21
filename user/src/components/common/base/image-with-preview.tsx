@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { InView } from 'react-intersection-observer';
 import { shimmer, toBase64 } from '@lib/file';
 import { PhotoView } from 'react-photo-view';
-import classNames from 'classnames';
 
 interface IP {
   options: any;
@@ -13,8 +11,6 @@ interface IP {
 
 export function ImageWithPreview({ src, fallbackSrc, options }: IP) {
   const [imgSrc, setImgSrc] = useState(src);
-  const [inView, setInView] = useState(false);
-
   useEffect(() => {
     setImgSrc(src);
   }, [src]);
@@ -28,24 +24,17 @@ export function ImageWithPreview({ src, fallbackSrc, options }: IP) {
   };
 
   return (
-    <InView
-      onChange={setInView}
-      className={classNames('image-view-port', options?.className || '')}
-      style={options?.style || null}
-    >
-      <PhotoView src={imgSrc}>
-        <Image
-          priority={inView}
-          src={imgSrc}
-          placeholder="blur"
-          blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
-          onError={() => {
-            setImgSrc(fallbackSrc);
-          }}
-          {...opts}
-        />
-      </PhotoView>
-    </InView>
+    <PhotoView src={imgSrc}>
+      <Image
+        src={imgSrc}
+        placeholder="blur"
+        blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
+        onError={() => {
+          setImgSrc(fallbackSrc);
+        }}
+        {...opts}
+      />
+    </PhotoView>
   );
 }
 

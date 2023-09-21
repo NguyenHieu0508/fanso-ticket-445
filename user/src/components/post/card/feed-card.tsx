@@ -102,7 +102,7 @@ function FeedCard({
             {performer && <TipBtn performer={performer} />}
           </div>
           <div className={style['action-item']}>
-            <ReportBtn target="feed" targetId={feed._id} performerId={feed.fromSourceId} performer={feed.performer} />
+            <ReportBtn target="feed" targetId={feed._id} performer={feed.performer} />
             <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
           </div>
         </div>

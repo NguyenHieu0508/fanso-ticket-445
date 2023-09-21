@@ -12,7 +12,7 @@ type Props = {
 function RelatedVideos({
   videoId,
   performerId,
-  limit = 24
+  limit = 12
 }: Props) {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(false);

@@ -62,7 +62,10 @@ export default function FeedSlider({ feed }: IProps) {
             <VideoPlayer
               key={file._id}
               onReady={() => setCount((s) => s + 1)}
-              onPlaying={(isPlayed, player) => { player.poster(isPlayed ? '/audio-playing.webp' : '/audio-paused.jpg'); }}
+              onPlaying={(isPlayed, player) => {
+                if (file.type !== 'feed-audio') return;
+                player.poster(isPlayed ? '/audio-playing.webp' : '/audio-paused.jpg');
+              }}
               options={{
                 classes: 'feed-player',
                 playInview: true,

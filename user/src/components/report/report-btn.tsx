@@ -3,17 +3,18 @@ import {
 } from '@ant-design/icons';
 import { IPerformer } from '@interfaces/performer';
 import { checkDarkmode } from '@lib/string';
-import { Modal, Tooltip } from 'antd';
+import { Button, Modal, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import dynamic from 'next/dynamic';
 import style from './report-btn.module.scss';
-import { ReportForm } from './report-form';
+
+const ReportForm = dynamic(() => (import('./report-form')), { ssr: false });
 
 type IProps = {
-  performer?: IPerformer;
-  performerId?: string;
+  performer: IPerformer;
   target: string;
   targetId: string;
 }
@@ -21,15 +22,13 @@ type IProps = {
 function ReportBtn({
   target,
   targetId,
-  performer = null,
-  performerId = null
+  performer = null
 }: IProps) {
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
-      <button
-        type="button"
+      <Button
         className={
           classNames(
             style['action-ico'],
@@ -42,11 +41,12 @@ function ReportBtn({
         onClick={() => setOpenModal(true)}
       >
         <Tooltip title="Report"><FlagOutlined /></Tooltip>
-      </button>
+      </Button>
+      {openModal && (
       <Modal
         key="report_btn"
         className="subscription-modal"
-        title={null}
+        title="Report Post"
         open={openModal}
         footer={null}
         destroyOnClose
@@ -54,12 +54,12 @@ function ReportBtn({
       >
         <ReportForm
           performer={performer}
-          performerId={performerId}
           onSuccess={() => setOpenModal(false)}
           target={target}
           targetId={targetId}
         />
       </Modal>
+      )}
     </>
   );
 }

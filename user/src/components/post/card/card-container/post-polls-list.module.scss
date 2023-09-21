@@ -12,13 +12,26 @@
   .p-item {
     display: flex;
     background-color: var.$colorLightBlue;
-    padding: 5px;
-    border-radius: 3px;
+    padding: 0 5px;
+    border-radius: 5px;
     justify-content: space-between;
     cursor: pointer;
-    margin: 3px 0;
+    margin: 5px 0;
+    position: relative;
+    overflow: hidden;
+
+    .progress-bar {
+      z-index: 0;
+      position: absolute;
+      left: 0;
+      height: 100%;
+      max-width: 100%;
+      background-color: var.$colorSecondary;
+      opacity: 0.6;
+    }
 
     .p-desc {
+      z-index: 1;
       font-size: 11px;
       &::first-letter {
         text-transform: capitalize;
@@ -43,9 +56,6 @@
     .p-item {
       background-color: var.$darkmodeColorLightBlue;
       color: var.$darkmodeColorBlack;
-    }
-    .progress-bar {
-      background-color: var.$darkModeColorInputSecondary;
     }
     .total-vote {
       color: var.$darkmodeColorBlack;
