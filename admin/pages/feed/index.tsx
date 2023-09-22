@@ -104,8 +104,8 @@ function Feeds() {
           dateRange
           type={type}
           searchWithPerformer
-          performerId={`${router?.query?.performerId}` || ''}
-          defaultType={`${router?.query?.type}` || ''}
+          performerId={`${router?.query?.performerId || ''}`}
+          defaultType={`${router?.query?.type || ''}`}
         />
         <div style={{ marginBottom: '20px' }} />
         <div className="table-responsive">

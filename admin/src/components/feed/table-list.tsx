@@ -50,6 +50,8 @@ export function TableListFeed(props: IProps) {
             return <Tag color="orange">Photo</Tag>;
           case 'text':
             return <Tag color="pink">Text</Tag>;
+          case 'scheduled-streaming':
+            return <Tag color="violet">Streaming</Tag>;
           default: return <Tag color="#936dc9">{type}</Tag>;
         }
       }
@@ -62,18 +64,6 @@ export function TableListFeed(props: IProps) {
           return <Tag color="red">N</Tag>;
         }
         return <Tag color="green">Y</Tag>;
-      }
-    },
-    {
-      title: 'Price',
-      dataIndex: 'price',
-      render(price: number) {
-        return (
-          <span>
-            $
-            {price.toFixed(2)}
-          </span>
-        );
       }
     },
     {

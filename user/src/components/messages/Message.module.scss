@@ -3,7 +3,7 @@
 .message {
   display: flex;
   flex-direction: column;
-  margin-bottom: 15px;
+  margin: 8px 0;
 
   .bubble-container {
     font-size: 14px;
@@ -128,14 +128,7 @@
     }
   }
 
-  &.darkmode {
-    &.mine {
-      .bubble-container {
-        .bubble {
-          background: var.$darkModeColorBgSecondary;
-          color: var.$darkModeColorTextSecondary;
-        }
-      }
-    }
-  }
+  // &.darkmode {
+ 
+  // }
 }

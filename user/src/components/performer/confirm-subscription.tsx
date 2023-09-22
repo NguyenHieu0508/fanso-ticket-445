@@ -91,7 +91,7 @@ function ConfirmSubscriptionPerformerForm() {
     return () => {
       router.events.off('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
     };
-  }, []);
+  }, [socket]);
 
   return (
     <>
