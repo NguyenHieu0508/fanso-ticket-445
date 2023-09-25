@@ -214,6 +214,11 @@ select:-webkit-autofill:focus {
   text-align: center;
 }
 
+.__se__float-center {
+  display: flex;
+  justify-content: center;
+}
+
 .ant-row {
   width: 100%;
 
