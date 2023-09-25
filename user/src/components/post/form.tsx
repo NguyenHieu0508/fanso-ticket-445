@@ -411,7 +411,7 @@ export function FeedForm({
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[{ required: pollList.length > 0, message: 'Please add a question' }]}
               >
-                <Input disabled={!!feed} placeholder="Question" />
+                <Input disabled={!!feed} placeholder="Question"  maxLength={100} />
               </Form.Item>
               <Input
                 disabled={!!feed?._id}
@@ -419,6 +419,7 @@ export function FeedForm({
                 placeholder="Poll 1"
                 defaultValue={pollList.length > 0 && pollList[0]?._id ? pollList[0]?.description : pollList[0] || ''}
                 onChange={(e) => onChangePoll(0, e.target.value)}
+                maxLength={100}
               />
               <Input
                 disabled={!!feed?._id || !pollList.length}
@@ -426,6 +427,7 @@ export function FeedForm({
                 className={style['poll-input']}
                 defaultValue={pollList.length > 1 && pollList[1]?._id ? pollList[1]?.description : pollList[1] || ''}
                 onChange={(e) => onChangePoll(1, e.target.value)}
+                maxLength={100}
               />
               {pollList.map((poll, index) => {
                 if (index === 0 || index === 1) return null;
@@ -438,6 +440,7 @@ export function FeedForm({
                     value={(poll._id ? poll.description : poll) || ''}
                     className={style['poll-input']}
                     onChange={(e) => onChangePoll(index, e.target.value)}
+                    maxLength={100}
                   />
                 );
               })}

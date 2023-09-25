@@ -75,7 +75,8 @@ function FeedCard({
               options={{
                 width: 100,
                 height: 100,
-                quality: 50
+                quality: 50,
+                sizes: '(max-width: 767px) 10vw, (min-width: 768px) 5vw',
               }}
               alt="per_atv"
               fallbackSrc="/no-avatar.jpg"
@@ -108,8 +109,10 @@ function FeedCard({
         </div>
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
         {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
-        {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
-        ) : <LockContentMiddle feed={feed} />}
+        {feed.type !== 'scheduled-streaming' && <>
+          {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
+          ) : <LockContentMiddle feed={feed} />}
+        </>}
       </div>
       <div className="feed-bottom">
         <div className={style['feed-actions']}>
