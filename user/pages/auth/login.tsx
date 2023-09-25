@@ -12,6 +12,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { skeletonLoading } from '@lib/loading';
 import style from './login.module.scss';
+import { useEffect } from 'react';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,
@@ -46,6 +47,11 @@ function Login({
   logo,
   siteName
 }: Props) {
+
+  useEffect(() => {
+    handleLoggedInRedirect()
+  }, [])
+
   return (
     <>
       <SeoMetaHead
@@ -97,10 +103,6 @@ Login.authenticate = false;
 Login.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-  const { token } = nextCookie(ctx);
-  if (token) {
-    await handleLoggedInRedirect(token, ctx);
-  }
   const meta = await settingService.valueByKeys([
     'homeTitle',
     'homeMetaKeywords',
@@ -114,7 +116,6 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
       metaDescription: meta?.homeMetaDescription || '',
       loginPlaceholderImage: meta?.loginPlaceholderImage || ''
     }
-
   };
 };
 

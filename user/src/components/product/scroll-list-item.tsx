@@ -51,7 +51,7 @@ function ScrollListProduct({
   useEffect(() => {
     offset.current = 0;
     getItems();
-  }, [query]);
+  }, [JSON.stringify(query)]);
 
   return (
     <InfiniteScroll

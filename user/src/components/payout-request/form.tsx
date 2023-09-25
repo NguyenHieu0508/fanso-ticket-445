@@ -30,14 +30,12 @@ function PayoutRequestForm({
 }: Props) {
   const { minimumPayoutAmount } = useSelector((state: any) => state.settings) as ISettings;
   const { balance } = useSelector((state: any) => state.user.current) as IUser;
-  const [form] = Form.useForm();
   const {
     requestNote, requestTokens, status, paymentAccountType
   } = payout;
 
   return (
     <Form
-      form={form}
       layout="vertical"
       className="payout-request-form"
       name="payoutRequestForm"
@@ -54,7 +52,7 @@ function PayoutRequestForm({
       }}
       initialValues={{
         requestNote: requestNote || '',
-        requestTokens: requestTokens || statsPayout?.remainingUnpaidTokens || 0,
+        requestTokens: requestTokens || statsPayout?.remainingUnpaidTokens || minimumPayoutAmount,
         paymentAccountType: paymentAccountType || 'banking'
       }}
       scrollToFirstError
@@ -84,14 +82,23 @@ function PayoutRequestForm({
       <Form.Item
         label="Requested amount"
         name="requestTokens"
-        extra={`Mimumum payout amount is $${minimumPayoutAmount}`}
+        extra={`Minimum payout amount is $${minimumPayoutAmount}`}
+        validateTrigger={['onChange', 'onBlur']}
         rules={[{
           required: true,
-          message: 'Please add payout amount!'
-        }, {
+          message: 'Please add the payout amount!'
+        },
+         {
+          type: "number",
           min: minimumPayoutAmount,
-          message: `Mimumum payout amount is $${minimumPayoutAmount}`
-        }]}
+          message: `Minimum payout amount is $${minimumPayoutAmount}`
+        },
+        {
+          type: "number",
+          max: statsPayout?.remainingUnpaidTokens,
+          message: `Maximum payout amount is $${statsPayout?.remainingUnpaidTokens}`
+        }
+      ]}
       >
         <InputNumber
           style={{ width: '100%' }}

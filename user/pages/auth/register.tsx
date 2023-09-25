@@ -1,5 +1,4 @@
 import { checkDarkmode } from '@lib/string';
-import { handleLoggedInRedirect } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
@@ -8,7 +7,6 @@ import classNames from 'classnames';
 import Link from 'next/link';
 import { useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
-import nextCookie from 'next-cookies';
 
 import { NextPageContext } from 'next/types';
 import SeoMetaHead from '@components/common/seo-meta-head';
@@ -56,8 +54,7 @@ function Register({
         >
           <div className={`${style['content-left']}`}>
             <Image
-              width={1000}
-              height={1000}
+            fill
               quality={70}
               alt="placeholder-image"
               sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
@@ -144,12 +141,6 @@ Register.layout = 'public';
 Register.authenticate = false;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-  const { token } = nextCookie(ctx);
-  if (token) {
-    const data = await handleLoggedInRedirect(token, ctx);
-    return data;
-  }
-
   const meta = await settingService.valueByKeys([
     'loginPlaceholderImage',
     'modelBenefit',

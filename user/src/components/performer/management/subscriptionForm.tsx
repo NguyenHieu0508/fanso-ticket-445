@@ -26,9 +26,7 @@ export function PerformerSubscriptionForm({
     minimumSubscriptionPrice,
     maximumSubscriptionPrice,
     freeSubscriptionEnabled,
-    freeSubscriptionDuration,
-    minimumTipPrice,
-    maximumTipPrice
+    freeSubscriptionDuration
   } = useSelector((state: any) => state.settings) as ISettings;
 
   const submit = (data: any) => {
@@ -71,17 +69,17 @@ export function PerformerSubscriptionForm({
             name="monthlyPrice"
             label="Monthly Subscription Price"
             rules={[{ required: true, message: 'Please add monthly sub price' },
-              { min: minimumSubscriptionPrice, message: `Mininum price is $${minimumSubscriptionPrice}` },
-              { max: maximumSubscriptionPrice, message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            { min: minimumSubscriptionPrice, type: "number", message: `Mininum price is $${minimumSubscriptionPrice}` },
+            { max: maximumSubscriptionPrice, type: "number", message: `Maximum price is $${maximumSubscriptionPrice}` }]}
             extra={(
               <>
-                <p>
-                  Minimum subscription price is $
-                  {minimumSubscriptionPrice}
+                <p className='error-color'>
+                  <small>Minimum price is $
+                  {minimumSubscriptionPrice}</small>
                 </p>
-                <p>
-                  Maximum subscription price is $
-                  {maximumSubscriptionPrice}
+                <p className='error-color'>
+                  <small>Maximum price is $
+                  {maximumSubscriptionPrice}</small>
                 </p>
               </>
             )}
@@ -93,8 +91,20 @@ export function PerformerSubscriptionForm({
             name="yearlyPrice"
             label="Yearly Subscription Price"
             rules={[{ required: true, message: 'Please add yearly sub price' },
-              { min: minimumSubscriptionPrice, message: `Mininum price is $${minimumSubscriptionPrice}` },
-              { max: maximumSubscriptionPrice, message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            { min: minimumSubscriptionPrice, type: "number", message: `Mininum price is $${minimumSubscriptionPrice}` },
+            { max: maximumSubscriptionPrice, type: "number", message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            extra={(
+              <>
+                 <p className='error-color'>
+                  <small>Minimum price is $
+                  {minimumSubscriptionPrice}</small>
+                </p>
+                <p className='error-color'>
+                  <small>Maximum price is $
+                  {maximumSubscriptionPrice}</small>
+                </p>
+              </>
+            )}
             validateTrigger={['onChange', 'onBlur']}
           >
             <InputNumber min={minimumSubscriptionPrice} max={maximumSubscriptionPrice} />
@@ -103,10 +113,8 @@ export function PerformerSubscriptionForm({
             key="publicChatPrice"
             name="publicChatPrice"
             label="Default Streaming Price"
-            validateTrigger={['onChange', 'onBlur']}
-            rules={[{ required: true, message: 'Please add default streaming price' },
-              { min: minimumTipPrice, message: `Mininum price is $${minimumTipPrice}` },
-              { max: maximumTipPrice, message: `Maximum price is $${maximumTipPrice}` }]}
+            rules={[{ required: true, message: 'Please add default streaming price' }
+            ]}
           >
             <InputNumber min={1} max={10000} />
           </Form.Item>

@@ -38,10 +38,7 @@ function isInViewport(el) {
   return rect?.bottom <= bodyHeight + 250;
 }
 
-function HomePage(props: IProps) {
-  const {
-    user, settings, banners, streams
-  } = props;
+function HomePage({  user, settings, banners, streams }: IProps) {
 
   const [keyword, setKeyword] = useState('');
   const [openSearch, setOpenSearch] = useState(false);
@@ -52,7 +49,6 @@ function HomePage(props: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
 
   const handleScroll = () => {
-    if (typeof window === 'undefined') return;
     const footer = document.getElementById('main-footer');
     if (isInViewport(footer)) {
       setShowFooter(false);

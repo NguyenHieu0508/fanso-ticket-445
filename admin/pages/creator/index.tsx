@@ -197,10 +197,10 @@ export default function Performers() {
                 children: (
                   <Link
                     href={{
-                      pathname: '/creator/update',
+                      pathname: '/creator/update/[id]',
                       query: { id }
                     }}
-                    as={`/creator/update?id=${id}`}
+                    as={`/creator/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}

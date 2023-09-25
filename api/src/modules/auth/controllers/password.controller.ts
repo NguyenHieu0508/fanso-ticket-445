@@ -20,7 +20,6 @@ import { AuthService } from '../services';
 import { AuthGuard } from '../guards';
 import { CurrentUser } from '../decorators';
 import { PasswordChangePayload, ForgotPayload } from '../payloads';
-import { AuthUpdateDto } from '../dtos';
 import { AccountNotFoundxception } from '../exceptions';
 
 @Controller('auth')
@@ -40,13 +39,11 @@ export class PasswordController {
     @CurrentUser() user: UserDto,
     @Body() payload: PasswordChangePayload
   ): Promise<DataResponse<boolean>> {
-    await this.authService.updateAuthPassword(
-      new AuthUpdateDto({
-        source: payload.source || 'user',
-        sourceId: user._id as any,
-        value: payload.password
-      })
-    );
+    await this.authService.updateAuthPassword({
+      source: payload.source || 'user',
+      sourceId: user._id as any,
+      value: payload.password
+    });
     return DataResponse.ok(true);
   }
 
@@ -58,16 +55,15 @@ export class PasswordController {
   ): Promise<DataResponse<{ success: boolean }>> {
     let user = await this.userService.findByEmail(req.email.toLowerCase());
     if (!user) {
-      user = this.performerService.findByEmail(req.email.toLowerCase()) as any;
+      user = await this.performerService.findByEmail(req.email.toLowerCase()) as any;
     }
     if (!user) {
       throw new HttpException('Sorry, we couldn\'t find your account. Please recheck the email entered', 404);
     }
     const authPassword = await this.authService.findBySource({
       sourceId: user._id,
-      type: 'password'
+      // type: 'password'
     });
-
     if (!authPassword) {
       throw new AccountNotFoundxception();
     }

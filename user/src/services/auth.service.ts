@@ -80,7 +80,7 @@ export class AuthService extends APIRequest {
   }
 
   register(data: IFanRegister) {
-    return this.post('/auth/users/register', data);
+    return this.post('/auth/users/register', {...data, password: md5(data.password) });
   }
 
   registerPerformer(documents: {
@@ -89,7 +89,7 @@ export class AuthService extends APIRequest {
   }[], data: any, onProgress?: Function) {
     return this.upload('/auth/performers/register', documents, {
       onProgress,
-      customData: data
+      customData: {...data, password: md5(data.password) }
     });
   }
 }

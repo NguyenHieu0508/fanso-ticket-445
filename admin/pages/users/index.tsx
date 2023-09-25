@@ -86,7 +86,7 @@ function Users({ status, verifiedEmail }: IProps) {
 
   useEffect(() => {
     search();
-  }, [JSON.stringify(query), sortBy, sort]);
+  }, [JSON.stringify(query), pagination, sortBy, sort]);
 
   const columns = [
     {
@@ -155,10 +155,10 @@ function Users({ status, verifiedEmail }: IProps) {
                 children: (
                   <Link
                     href={{
-                      pathname: '/users/update',
+                      pathname: '/users/update/[id]',
                       query: { id }
                     }}
-                    as={`/users/update?id=${id}`}
+                    as={`/users/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}

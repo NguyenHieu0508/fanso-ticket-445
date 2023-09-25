@@ -39,6 +39,7 @@ function ScrollListFeed({
         offset: offset.current * 12,
         ...query
       });
+      console.log(more)
       !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
       setTotal(resp.data.total);
       getTotal && getTotal(resp.data.total);
@@ -50,23 +51,31 @@ function ScrollListFeed({
   };
 
   const getMore = () => {
+    console.log(123123123)
+    if (Math.round(total / 12) === offset.current) return;
     offset.current += 1;
     getItems(true);
   };
 
   useEffect(() => {
+    console.log(123123)
     offset.current = 0;
     getItems();
-  }, [query]);
+  }, [JSON.stringify(query)]);
+
+ 
 
   return (
     <InfiniteScroll
       dataLength={items.length}
       hasMore={total > items.length}
       loader={null}
-      next={getMore}
+      next={() => {
+        !fetching && getMore()
+      }}
       endMessage={null}
-      scrollThreshold={0.8}
+      scrollThreshold={0.7}
+      // scrollableTarget="primaryLayout"
     >
       <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
         {items?.map((item: any) => {

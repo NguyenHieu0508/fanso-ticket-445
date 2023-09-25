@@ -9,9 +9,10 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import useCountdown from 'src/hooks/use-countdown';
 import { IForgot } from 'src/interfaces';
-
 import Image from 'next/image';
 import style from './forgot-password-form.module.scss';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 
 type P = {
   loginPlaceholderImage: string
@@ -40,12 +41,13 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
   };
 
   return (
-    <div className={style['login-box']}>
+    <div className={classNames(style['forgot-box'], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}>
       <div className={`${style['content-left']}`}>
         <Image
           alt="welcome-placeholder"
-          width={1000}
-          height={1000}
+          fill
           quality={70}
           sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
           src={loginPlaceholderImage || '/auth-img.png'}
@@ -76,7 +78,6 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
         </h3>
         <Form name="forgot-form" onFinish={handleReset}>
           <Form.Item
-            hasFeedback
             name="email"
             validateTrigger={['onChange', 'onBlur']}
             rules={[
@@ -90,7 +91,7 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
               }
             ]}
           >
-            <Input placeholder="Enter your email address" />
+            <Input className={style.input} placeholder="Enter your email address" />
           </Form.Item>
           <Form.Item style={{ textAlign: 'center' }}>
             <Button

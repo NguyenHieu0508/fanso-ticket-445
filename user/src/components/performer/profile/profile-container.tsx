@@ -4,7 +4,7 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, Image, message, Skeleton, Tabs
+  Button, message, Skeleton, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';

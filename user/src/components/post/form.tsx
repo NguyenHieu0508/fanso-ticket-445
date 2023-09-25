@@ -493,7 +493,7 @@ export function FeedForm({
           )}
         </Row>
         <div className={style['submit-btns']}>
-          {['video', 'photo', 'audio'].includes(type) && [
+          {['video', 'photo', 'audio', 'scheduled-streaming'].includes(type) && [
             <Upload
               key="upload_thumb"
               customRequest={() => true}

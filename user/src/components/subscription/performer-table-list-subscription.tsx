@@ -64,7 +64,7 @@ export function PerformerTableListSubscription({
       title: 'Expiry Date',
       dataIndex: 'expiredAt',
       render(date: Date, record: ISubscription) {
-        return <span>{record.status !== 'active' ? formatDate(date, 'll') : ''}</span>;
+        return <span>{record.status !== 'active' || !nowIsBefore(record.expiredAt) ? formatDate(date, 'll') : ''}</span>;
       }
     },
     {

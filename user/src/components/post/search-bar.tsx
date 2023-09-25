@@ -4,87 +4,84 @@ import {
   MenuOutlined,
   SearchOutlined
 } from '@ant-design/icons';
-import { DatePicker, Input } from 'antd';
+import { DatePicker, Input, Button } from 'antd';
 import { debounce } from 'lodash';
 import { PureComponent } from 'react';
 
 import style from './search-bar.module.scss';
+import classNames from 'classnames';
 
 const { RangePicker } = DatePicker;
 
 const { Search } = Input;
 interface IProps {
-  handleSearch: Function;
+  onFilter: Function;
   handleViewGrid?: Function;
   tab: string;
 }
 
 export default class SearchFeedBar extends PureComponent<IProps> {
   state = {
-    q: '',
+    type: '',
     isGrid: false,
     showSearch: false,
-    showCalendar: false
+    showCalendar: false,
   };
 
-  componentDidUpdate(prevProps) {
-    const { tab: prevTab } = prevProps;
-    const { tab } = this.props;
-    if (prevTab !== tab) {
-      // eslint-disable-next-line react/no-did-update-set-state
-      this.setState({ q: '' });
-    }
-  }
-
   onSearch = debounce(async (e) => {
-    const { handleSearch } = this.props;
+    const { onFilter: handleFilter } = this.props;
     const value = (e.target && e.target.value) || '';
-    handleSearch({
-      q: value
-    });
+    handleFilter({ q: value });
   }, 500);
 
-  handleViewGrid(isGrid: boolean) {
+  handleViewGrid = (isGrid: boolean) => {
     const { handleViewGrid: viewGrid } = this.props;
     this.setState({ isGrid });
     viewGrid(isGrid);
   }
 
-  searchDateRange(dates: [any, any], dateStrings: [string, string]) {
+  searchDateRange = (dates: [any, any], dateStrings: [string, string])  => {
     if (!dateStrings.length) return;
-    const { handleSearch } = this.props;
-    handleSearch({
+    const { onFilter: handleFilter } = this.props;
+    handleFilter({
       fromDate: dateStrings[0],
       toDate: dateStrings[1]
     });
   }
 
+  onFilter = () => {
+    const { onFilter: handleFilter } = this.props;
+    const { type } = this.state;
+    this.setState({ type: type === '' ? 'scheduled-streaming' : '' });
+    handleFilter({ type: type === '' ? 'scheduled-streaming' : '' })
+  }
+
   render() {
     const {
-      q, isGrid, showSearch, showCalendar
+      isGrid, showSearch, showCalendar, type
     } = this.state;
     const { tab } = this.props;
+
     return (
       <div className={style['search-post-bar']}>
-        {showCalendar && <RangePicker onChange={this.searchDateRange.bind(this)} />}
+        {showCalendar && <RangePicker onChange={this.searchDateRange} />}
         {showSearch && (
         <Search
           placeholder="Enter keyword here..."
           onChange={(e) => {
             e.persist();
-            this.setState({ q: e?.target?.value || '' });
             this.onSearch(e);
           }}
-          value={q}
           allowClear
           enterButton
         />
         )}
         <div className={style['grid-btns']}>
-          <a aria-hidden className={showSearch ? style.active : ''} onClick={() => this.setState({ showSearch: !showSearch, showCalendar: false })}><SearchOutlined /></a>
-          <a aria-hidden className={showCalendar ? style.active : ''} onClick={() => this.setState({ showCalendar: !showCalendar, showSearch: false })}><CalendarOutlined /></a>
-          {tab === 'post' && <a aria-hidden className={isGrid ? style.active : ''} onClick={() => this.handleViewGrid(true)}><AppstoreOutlined /></a>}
-          {tab === 'post' && <a aria-hidden className={!isGrid ? style.active : ''} onClick={() => this.handleViewGrid(false)}><MenuOutlined /></a>}
+          {tab === 'post' && <Button className={classNames({ active: type === 'scheduled-streaming' })} onClick={() => this.onFilter()}>Live</Button>}
+          <Button aria-hidden className={classNames({ active: showSearch })} onClick={() => this.setState({ showSearch: !showSearch, showCalendar: false })}><SearchOutlined /></Button>
+          <Button aria-hidden className={classNames({active: showCalendar })} onClick={() => this.setState({ showCalendar: !showCalendar, showSearch: false })}><CalendarOutlined /></Button>
+          {tab === 'post' && <Button aria-hidden className={classNames({ active: isGrid })} onClick={() => this.handleViewGrid(true)}><AppstoreOutlined /></Button>}
+          {tab === 'post' && <Button aria-hidden className={classNames({ active: !isGrid })} onClick={() => this.handleViewGrid(false)}><MenuOutlined /></Button>}
         </div>
       </div>
     );

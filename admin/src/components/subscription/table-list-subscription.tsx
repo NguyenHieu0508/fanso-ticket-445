@@ -83,7 +83,7 @@ export function TableListSubscription({
       dataIndex: 'expiredAt',
       sorter: true,
       render(date: Date, record: ISubscription) {
-        return <span>{record.status !== 'active' ? formatDate(date, 'LL') : ''}</span>;
+        return <span>{record.status !== 'active' || !nowIsBefore(record.expiredAt) ? formatDate(date, 'LL') : ''}</span>;
       }
     },
     {

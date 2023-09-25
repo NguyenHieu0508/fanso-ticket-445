@@ -34,13 +34,16 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: 5px;
 
-    a {
-      margin: 0 5px;
-      padding: 0 5px;
+    :global .ant-btn {
       font-size: 20px;
       color: var.$colorDarkGrey;
       border-radius: 3px;
+      background: none;
+      border: none;
+      outline: none;
+      box-shadow: none;
 
       &.active {
         color: var.$colorPrimary;

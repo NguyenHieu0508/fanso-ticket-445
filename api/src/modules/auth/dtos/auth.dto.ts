@@ -19,5 +19,3 @@ export class AuthCreateDto {
     this.value = data.value;
   }
 }
-
-export class AuthUpdateDto extends AuthCreateDto { }

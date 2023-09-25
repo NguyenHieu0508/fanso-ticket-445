@@ -152,7 +152,8 @@ const settings = [
     public: true,
     group: 'subscription',
     editable: true,
-    type: 'hr'
+    type: 'number',
+    autoload: true
   }
 ];
 

@@ -1,10 +1,9 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { Skeleton } from 'antd';
 import { NextPageContext } from 'next/types';
 import { settingService } from '@services/setting.service';
 
-const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'), { ssr: false, loading: () => <Skeleton paragraph={{ rows: 10 }} active /> });
+const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'));
 
 type P = {
   loginPlaceholderImage: string;
@@ -12,10 +11,10 @@ type P = {
 
 function FanRegister({ loginPlaceholderImage }: P) {
   return (
-    <div className="main-container">
-      <SeoMetaHead pageTitle="Fans Sign Up" />
-      <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />
-    </div>
+    <>
+     <SeoMetaHead pageTitle="Fans Sign Up" />
+     <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />
+    </>
   );
 }
 
