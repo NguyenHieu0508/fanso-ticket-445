@@ -755,8 +755,8 @@ export class FileService {
         existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
       } else {
         writeFileSync(photoPath, buffer);
-        photoPath = photoPath.replace(publicDir, '');
         absolutePath = photoPath;
+        photoPath = photoPath.replace(publicDir, '');
         server = Storage.DiskStorage;
       }
       await this.fileModel.updateOne(
