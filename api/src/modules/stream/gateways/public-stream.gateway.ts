@@ -84,9 +84,9 @@ export class PublicStreamWsGateway {
     const fuids = follows.map((s) => s.followerId.toString());
     const users = await this.userService.find({ _id: uniq(suids.concat(fuids)) });
     const redirectLink = `${process.env.USER_URL}/streaming/${user.username}`;
-    // eslint-disable-next-line no-restricted-syntax
-    for (const u of users) {
-      u.email && this.mailService.send({
+    await users.reduce(async(cb, u) => {
+      await cb;
+      u.email && await this.mailService.send({
         subject: 'New live stream',
         to: u.email,
         data: {
@@ -95,7 +95,7 @@ export class PublicStreamWsGateway {
         },
         template: 'performer-live-notify-followers'
       });
-    }
+    }, Promise.resolve())
   }
 
   @SubscribeMessage('public-stream/join')

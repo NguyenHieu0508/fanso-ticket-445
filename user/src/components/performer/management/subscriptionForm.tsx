@@ -68,46 +68,46 @@ export function PerformerSubscriptionForm({
           <Form.Item
             name="monthlyPrice"
             label="Monthly Subscription Price"
-            rules={[{ required: true, message: 'Please add monthly sub price' },
+            rules={[{ required: true, message: 'Please add monthly subscription price' },
             { min: minimumSubscriptionPrice, type: "number", message: `Mininum price is $${minimumSubscriptionPrice}` },
             { max: maximumSubscriptionPrice, type: "number", message: `Maximum price is $${maximumSubscriptionPrice}` }]}
-            extra={(
-              <>
-                <p className='error-color'>
-                  <small>Minimum price is $
-                  {minimumSubscriptionPrice}</small>
-                </p>
-                <p className='error-color'>
-                  <small>Maximum price is $
-                  {maximumSubscriptionPrice}</small>
-                </p>
-              </>
-            )}
+            // extra={(
+            //   <>
+            //     <p className='error-color'>
+            //       <small>Minimum price is $
+            //       {minimumSubscriptionPrice}</small>
+            //     </p>
+            //     <p className='error-color'>
+            //       <small>Maximum price is $
+            //       {maximumSubscriptionPrice}</small>
+            //     </p>
+            //   </>
+            // )}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <InputNumber min={minimumSubscriptionPrice} max={maximumSubscriptionPrice} />
+            <InputNumber />
           </Form.Item>
           <Form.Item
             name="yearlyPrice"
             label="Yearly Subscription Price"
-            rules={[{ required: true, message: 'Please add yearly sub price' },
+            rules={[{ required: true, message: 'Please add yearly subscription price' },
             { min: minimumSubscriptionPrice, type: "number", message: `Mininum price is $${minimumSubscriptionPrice}` },
             { max: maximumSubscriptionPrice, type: "number", message: `Maximum price is $${maximumSubscriptionPrice}` }]}
-            extra={(
-              <>
-                 <p className='error-color'>
-                  <small>Minimum price is $
-                  {minimumSubscriptionPrice}</small>
-                </p>
-                <p className='error-color'>
-                  <small>Maximum price is $
-                  {maximumSubscriptionPrice}</small>
-                </p>
-              </>
-            )}
+            // extra={(
+            //   <>
+            //      <p className='error-color'>
+            //       <small>Minimum price is $
+            //       {minimumSubscriptionPrice}</small>
+            //     </p>
+            //     <p className='error-color'>
+            //       <small>Maximum price is $
+            //       {maximumSubscriptionPrice}</small>
+            //     </p>
+            //   </>
+            // )}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <InputNumber min={minimumSubscriptionPrice} max={maximumSubscriptionPrice} />
+            <InputNumber  />
           </Form.Item>
           <Form.Item
             key="publicChatPrice"

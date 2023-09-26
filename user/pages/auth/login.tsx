@@ -65,7 +65,6 @@ function Login({
       Router.push('/home')
     } catch (e) {
       authService.removeToken()
-      console.log(await e)
     }
   }
 

@@ -34,6 +34,19 @@
       }
     }
 
+    .grp-emotions {
+      position: absolute;
+      right: 10px;
+      top: 15px;
+      z-index: 1;
+    
+      .anticon {
+        font-size: 22px;
+        color: var.$colorPrimary;
+      }
+    }
+    
+
     @media screen and (max-width: var.$screenMobile) {
       padding: 0 5px 0 0;
     }

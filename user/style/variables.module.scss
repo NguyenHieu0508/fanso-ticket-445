@@ -39,3 +39,11 @@ $darkmodeColorBlack: #DFDFDF;
 $screenTablet: 768px;
 $screenMobile: 550px;
 
+@keyframes skeleton-loading {
+  0% {
+    background-color: hsl(0, 0%, 96.9%);
+  }
+  100% {
+    background-color: hsl(0, 0%, 80%);
+  }
+}

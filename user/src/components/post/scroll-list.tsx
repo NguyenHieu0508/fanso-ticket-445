@@ -39,7 +39,6 @@ function ScrollListFeed({
         offset: offset.current * 12,
         ...query
       });
-      console.log(more)
       !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
       setTotal(resp.data.total);
       getTotal && getTotal(resp.data.total);
