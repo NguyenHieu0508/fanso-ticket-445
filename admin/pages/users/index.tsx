@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { usePagination, useSearch } from '@lib/request';
 import { showError } from '@lib/message';
 import { useRouter } from 'next/router';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   status: string;
@@ -208,7 +209,7 @@ function Users({ status, verifiedEmail }: IProps) {
             columns={columns}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{...pagination, simple: isMobile }}
             onChange={handleTableChange}
           />
         </div>

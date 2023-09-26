@@ -9,6 +9,7 @@ import { ISubscription } from 'src/interfaces';
 import { subscriptionService } from '@services/subscription.service';
 import { getResponseError } from '@lib/utils';
 import moment from 'moment';
+import { isMobile } from 'react-device-detect';
 
 interface IProps { }
 interface IStates {
@@ -142,7 +143,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
           <div className="table-responsive">
             <TableListSubscription
               dataSource={subscriptionList}
-              pagination={pagination}
+              pagination={{...pagination, simple: isMobile }}
               loading={loading}
               onChange={this.handleTabChange.bind(this)}
               rowKey="_id"

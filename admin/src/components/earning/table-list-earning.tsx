@@ -2,6 +2,7 @@ import {
   Table, Tag, Avatar, Statistic
 } from 'antd';
 import { formatDate } from '@lib/date';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;
@@ -146,7 +147,7 @@ export function TableListEarning(props: IProps) {
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

@@ -6,6 +6,7 @@ import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { CoverGallery } from '@components/gallery/cover-gallery';
 import { DropdownAction } from '@components/common/dropdown-action';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;
@@ -161,7 +162,7 @@ export function TableListGallery({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

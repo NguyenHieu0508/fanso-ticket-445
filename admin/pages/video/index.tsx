@@ -7,6 +7,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
 import { BreadcrumbComponent } from '@components/common';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   performerId: string;
@@ -126,7 +127,7 @@ function Videos({ performerId }: IProps) {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{...pagination, simple: isMobile }}
             onChange={handleTableChange}
             deleteVideo={deleteVideo}
           />

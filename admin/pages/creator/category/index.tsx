@@ -18,6 +18,7 @@ import {
 import Head from 'next/head';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function Categories() {
   const [pagination, setPagination] = useState({} as any);
@@ -188,7 +189,7 @@ function Categories() {
             columns={columns}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{...pagination, simple: isMobile }}
             onChange={handleTableChange}
           />
         </div>
