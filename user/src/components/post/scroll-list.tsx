@@ -51,14 +51,12 @@ function ScrollListFeed({
   };
 
   const getMore = () => {
-    console.log(123123123)
     if (Math.round(total / 12) === offset.current) return;
     offset.current += 1;
     getItems(true);
   };
 
   useEffect(() => {
-    console.log(123123)
     offset.current = 0;
     getItems();
   }, [JSON.stringify(query)]);

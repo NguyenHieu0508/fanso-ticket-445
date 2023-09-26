@@ -13,6 +13,9 @@ import Link from 'next/link';
 import { skeletonLoading } from '@lib/loading';
 import style from './login.module.scss';
 import { useEffect } from 'react';
+import { authService } from '@services/auth.service';
+import { userService } from '@services/user.service';
+import Router from 'next/router';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
   ssr: false,
@@ -47,6 +50,26 @@ function Login({
   logo,
   siteName
 }: Props) {
+
+
+  const handleLoggedInRedirect = async () => {
+    const token = authService.getToken();
+    if (!token) return;
+    try {
+      const user = await userService.me({
+        Authorization: token || ''
+      });
+
+      if (user.data.isPerformer) {
+        Router.push(`/${user.data.username}`)
+        return;
+      }
+      Router.push('/home')
+    } catch (e) {
+      authService.removeToken()
+      console.log(await e)
+    }
+  }
 
   useEffect(() => {
     handleLoggedInRedirect()
