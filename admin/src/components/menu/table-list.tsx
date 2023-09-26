@@ -63,10 +63,10 @@ export function TableListMenu({
               children: (
                 <Link
                   href={{
-                    pathname: '/menu/update',
+                    pathname: '/menu/update/[id]',
                     query: { id: record._id }
                   }}
-                  as={`/menu/update?id=${record._id}`}
+                  as={`/menu/update/${record._id}`}
                 >
                   <EditOutlined />
                   {' '}

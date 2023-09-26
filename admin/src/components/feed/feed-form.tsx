@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop */
 import {
-  useState, useCallback, useReducer
+  useState, useReducer
 } from 'react';
 import {
   Upload, message, Button, Tooltip, Select, Image,
