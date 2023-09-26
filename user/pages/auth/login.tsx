@@ -126,20 +126,20 @@ Login.authenticate = false;
 Login.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-  const meta = await settingService.valueByKeys([
-    'homeTitle',
-    'homeMetaKeywords',
-    'homeMetaDescription',
-    'loginPlaceholderImage'
-  ]);
-  return {
-    props: {
-      title: meta?.homeTitle || '',
-      metaKeywords: meta?.homeMetaKeywords || '',
-      metaDescription: meta?.homeMetaDescription || '',
-      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
-    }
-  };
+    const meta = await settingService.valueByKeys([
+      'homeTitle',
+      'homeMetaKeywords',
+      'homeMetaDescription',
+      'loginPlaceholderImage'
+    ]);
+    return {
+      props: {
+        title: meta?.homeTitle || '',
+        metaKeywords: meta?.homeMetaKeywords || '',
+        metaDescription: meta?.homeMetaDescription || '',
+        loginPlaceholderImage: meta?.loginPlaceholderImage || ''
+      }
+    };
 };
 
 export default connector(Login);

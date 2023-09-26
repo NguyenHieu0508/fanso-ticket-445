@@ -112,6 +112,7 @@ export class SettingService {
     }
     await setting.save();
     const dto = new SettingDto(setting);
+    SettingService._settingCache[dto.key] = dto;
     dto.oldValue = oldValue;
     await this.publishChange(dto);
     return dto;

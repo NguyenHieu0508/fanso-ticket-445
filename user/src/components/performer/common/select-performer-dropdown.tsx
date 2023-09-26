@@ -46,9 +46,7 @@ function SelectPerformerDropdown({
   };
 
   useEffect(() => {
-    if (defaultValue) {
       loadPerformers('');
-    }
   }, [defaultValue]);
 
   return (

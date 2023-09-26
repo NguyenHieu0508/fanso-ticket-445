@@ -41,6 +41,7 @@ export class TransactionSubscriptionListener {
   ): Promise<SubscriptionDto> {
     if (![EVENT.CREATED].includes(event.eventName)) return;
     const transaction = event.data as PaymentDto;
+    console.log(111,transaction)
     if (transaction.status !== PAYMENT_STATUS.SUCCESS) return;
     if (![
       PAYMENT_TYPE.MONTHLY_SUBSCRIPTION,
@@ -63,8 +64,9 @@ export class TransactionSubscriptionListener {
       ? SUBSCRIPTION_TYPE.MONTHLY
       : transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION
         ? SUBSCRIPTION_TYPE.YEARLY : SUBSCRIPTION_TYPE.FREE;
-
+   
     if (subscription) {
+      console.log(2222)
       if (subscription.status !== SUBSCRIPTION_STATUS.ACTIVE) {
         await Promise.all([
           this.performerService.updateSubscriptionStat(subscription.performerId, 1),
@@ -95,6 +97,7 @@ export class TransactionSubscriptionListener {
       await subscription.save();
       return;
     }
+    console.log(3333)
     // eslint-disable-next-line no-nested-ternary
     expiredAt = transaction.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
       ? moment().add(30, 'days').toDate()
