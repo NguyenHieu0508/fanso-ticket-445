@@ -26,7 +26,6 @@ const validateMessages = {
 export function FormUploadBanner({ banner = null }: IProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadPercentage, setUploadPercentage] = useState(0);
-
   const _banner = useRef<File>(null);
 
   const onUploading = (resp: any) => {
@@ -59,6 +58,7 @@ export function FormUploadBanner({ banner = null }: IProps) {
         reader.onload = () => resolve(reader.result);
       });
     }
+
     const image = new Image();
     image.src = src;
     const imgWindow = window.open(src);
@@ -146,7 +146,6 @@ export function FormUploadBanner({ banner = null }: IProps) {
         {banner ? <img src={banner?.photo?.url || './banner-image.jpg'} alt="banner" style={{ width: '100%' }} /> : (
           <ImgCrop aspect={1600 / 400} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
             <Upload
-              customRequest={() => false}
               accept="image/*"
               listType="picture-card"
               showUploadList

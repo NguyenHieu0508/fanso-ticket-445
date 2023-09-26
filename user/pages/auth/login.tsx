@@ -1,12 +1,10 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { handleLoggedInRedirect } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
   Divider
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
-import nextCookie from 'next-cookies';
 import { NextPageContext } from 'next/types';
 import Image from 'next/image';
 import Link from 'next/link';
