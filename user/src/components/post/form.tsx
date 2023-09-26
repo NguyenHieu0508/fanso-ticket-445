@@ -76,11 +76,11 @@ export function FeedForm({
   const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
       setThumbnail(null);
-      setThumbnailId('');
+      setThumbnailId(null);
     }
     if (field === 'teaser') {
       setTeaser(null);
-      setTeaserId('');
+      setTeaserId(null);
     }
   };
 

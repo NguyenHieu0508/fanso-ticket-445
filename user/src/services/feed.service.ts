@@ -1,6 +1,7 @@
 import { APIRequest } from './api-request';
 
 export class FeedService extends APIRequest {
+  // performer
   uploadAudio(file: File, payload: any, onProgress?: Function) {
     return this.upload(
       '/performer/feeds/audio/upload',
@@ -15,44 +16,6 @@ export class FeedService extends APIRequest {
         customData: payload
       }
     );
-  }
-
-  search(query?: { [key: string]: any }) {
-    return this.get(
-      this.buildUrl('/performer/feeds', query)
-    );
-  }
-
-  userSearch(query?: { [key: string]: any }) {
-    return this.get(
-      this.buildUrl('/feeds', query)
-    );
-  }
-
-  userHomeFeeds(query?: { [key: string]: any }) {
-    return this.get(
-      this.buildUrl('/feeds/home-feeds', query)
-    );
-  }
-
-  delete(id: string) {
-    return this.del(`/performer/feeds/${id}`);
-  }
-
-  findById(id: string, headers?: { [key: string]: string }) {
-    return this.get(`/performer/feeds/${id}`, headers);
-  }
-
-  findOne(id: string, headers?: { [key: string]: string }) {
-    return this.get(`/feeds/${id}`, headers);
-  }
-
-  update(id: string, payload: any) {
-    return this.put(`/performer/feeds/${id}`, payload);
-  }
-
-  create(data) {
-    return this.post('/performer/feeds', data);
   }
 
   uploadPhoto(file: File, payload: any, onProgress?: Function) {
@@ -119,12 +82,52 @@ export class FeedService extends APIRequest {
     );
   }
 
+  create(data) {
+    return this.post('/performer/feeds', data);
+  }
+
+  search(query?: { [key: string]: any }) {
+    return this.get(
+      this.buildUrl('/performer/feeds', query)
+    );
+  }
+
+  update(id: string, payload: any) {
+    return this.put(`/performer/feeds/${id}`, payload);
+  }
+
+  delete(id: string) {
+    return this.del(`/performer/feeds/${id}`);
+  }
+
+  findById(id: string, headers?: { [key: string]: string }) {
+    return this.get(`/performer/feeds/${id}`, headers);
+  }
+
   addPoll(payload) {
     return this.post('/performer/feeds/polls', payload);
   }
 
+  // user
+
+  userSearch(query?: { [key: string]: any }) {
+    return this.get(
+      this.buildUrl('/user/feeds', query)
+    );
+  }
+
+  userHomeFeeds(query?: { [key: string]: any }) {
+    return this.get(
+      this.buildUrl('/user/feeds/home-feeds', query)
+    );
+  }
+
+  findOne(id: string, headers?: { [key: string]: string }) {
+    return this.get(`/user/feeds/${id}`, headers);
+  }
+
   votePoll(pollId: string) {
-    return this.post(`/feeds/vote/${pollId}`);
+    return this.post(`/user/feeds/vote/${pollId}`);
   }
 
   getBookmark(payload) {

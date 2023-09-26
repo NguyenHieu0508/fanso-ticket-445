@@ -21,7 +21,8 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
   const { theme } = useSelector((state: any) => state.ui);
 
   const { ref, inView } = useInView({
-    threshold: 0.99
+    threshold: 0.99,
+    delay: 1000
   });
 
   useEffect(() => {

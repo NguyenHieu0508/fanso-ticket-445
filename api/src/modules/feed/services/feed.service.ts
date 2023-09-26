@@ -6,7 +6,7 @@ import {
   EntityNotFoundException, AgendaService,
   QueueEventService, QueueEvent, ForbiddenException, StringHelper
 } from 'src/kernel';
-import { uniq } from 'lodash';
+import { flattenDeep, uniq } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
@@ -142,15 +142,12 @@ export class FeedService {
       feeds.map((f) => f.fromSourceId.toString())
     );
     const feedIds = feeds.map((f) => f._id);
-    let pollIds = [];
-    let fileIds = [];
+    let pollIds = flattenDeep([feeds.map(f => [f.pollIds])]);
+    let fileIds = flattenDeep([feeds.map(f => [f.fileIds])]);
+   
     feeds.forEach((f) => {
-      if (f.fileIds && f.fileIds.length) {
-        fileIds = uniq(fileIds.concat(f.fileIds.concat([f?.thumbnailId || null, f?.teaserId || null])));
-      }
-      if (f.pollIds && f.pollIds.length) {
-        pollIds = pollIds.concat(f.pollIds);
-      }
+      if (f.thumbnailId) fileIds.push(f.thumbnailId);
+      if (f.teaserId) fileIds.push(f.teaserId);
     });
     const [performers, files, actions, subscriptions, transactions, polls, follows] = await Promise.all([
       performerIds.length ? this.performerService.findByIds(performerIds) : [],
