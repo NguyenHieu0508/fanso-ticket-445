@@ -129,9 +129,9 @@ export function PurchaseProductForm({
               <Form.Item
                 name="deliveryAddressId"
                 rules={[{ required: true, message: 'Please select a delivery address!' }]}
-                label="Delivery address"
+                label={<>Delivery Addresss <a onClick={() => setNewAddress(true)}><PlusOutlined /></a></> }
               >
-                <Button.Group style={{ width: '100%', overflow: 'auto' }}>
+                <Button.Group style={{ width: '100%', overflow:' auto' }}>
                   <Select defaultActiveFirstOption onChange={(val: string) => formRef.setFieldsValue({ deliveryAddressId: val })}>
                     {addresses.map((a: IAddress) => (
                       <Select.Option value={a._id} key={a._id}>
@@ -145,7 +145,6 @@ export function PurchaseProductForm({
                       </Select.Option>
                     ))}
                   </Select>
-                  {addresses.length < 10 && <Button onClick={() => setNewAddress(true)} className="primary"><PlusOutlined /></Button>}
                 </Button.Group>
               </Form.Item>
               <Form.Item
