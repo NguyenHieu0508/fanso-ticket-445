@@ -222,13 +222,12 @@ select:-webkit-autofill:focus {
 .ant-row {
   width: 100%;
 
-  .ant-col {
-    padding: 5px;
+  .ant-col{
+    padding:7px;
   }
-
-  &.ant-form-item {
-    margin-left: unset;
-    margin-right: unset;
+  &.ant-form-item{
+    margin-left:unset;
+    margin-right:unset;
   }
 }
 
