@@ -86,19 +86,6 @@ function Register({
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
-                  <ul>
-                    <li>Lightning fast uploading</li>
-                    <li>Multi-video uploading</li>
-                    <li>Chat with fans</li>
-                    <li>Cross-over-content between models</li>
-                    <li>Individual model store</li>
-                    <li>
-                      Affiliate program for blogs to promote your
-                      content
-                    </li>
-                    <li>80% Standard commission rate</li>
-                    <li>(Deduct 5% when gained from affiliates)</li>
-                  </ul>
                   <Link href="/auth/creator-register">
                     <Button type="primary">CREATOR SIGN UP</Button>
                   </Link>
@@ -107,16 +94,6 @@ function Register({
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
-                  <ul>
-                    <li>View exclusive content</li>
-                    <li>Monthly and Yearly subscriptions</li>
-                    <li>Fast and reliable buffering and viewing</li>
-                    <li>Multiple solution options to choose from</li>
-                    <li>Chat with model</li>
-                    <li>Access model&apos;s personal store</li>
-                    <li>Search and filter capabilities</li>
-                    <li>Favorite your video for future viewing</li>
-                  </ul>
                   <Link href="/auth/fan-register">
                     <Button type="primary">FAN SIGN UP</Button>
                   </Link>

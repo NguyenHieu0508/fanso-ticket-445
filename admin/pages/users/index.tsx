@@ -17,6 +17,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { usePagination, useSearch } from '@lib/request';
 import { showError } from '@lib/message';
+import { useRouter } from 'next/router';
 
 interface IProps {
   status: string;
@@ -25,8 +26,12 @@ interface IProps {
 
 function Users({ status, verifiedEmail }: IProps) {
   const limit = 10;
+  const router = useRouter();
   const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
-  const { query, setFieldsValue } = useSearch(limit);
+  const { query, setFieldsValue } = useSearch(limit, {
+    status: router?.query?.status || '',
+    verifiedEmail: router?.query?.verifiedEmail || ''
+  });
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([]);
   const [sortBy, setSortBy] = useState('createdAt');
@@ -86,7 +91,7 @@ function Users({ status, verifiedEmail }: IProps) {
 
   useEffect(() => {
     search();
-  }, [JSON.stringify(query), pagination, sortBy, sort]);
+  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
 
   const columns = [
     {

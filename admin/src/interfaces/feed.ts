@@ -42,6 +42,7 @@ export interface IFeed {
     status: string;
     teaserId: string;
     thumbnailId: string;
+    streamingScheduled: Date;
 }
 
 export interface IFeedSearch extends ISearch {

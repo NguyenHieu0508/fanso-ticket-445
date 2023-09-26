@@ -26,7 +26,7 @@ export default function ScheduledStreamingContent({ feed }: P) {
       />
       <div className={style['blur-bg']} />
       <div className={style['stream-txt-box']}>
-        {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>Start streaming on</>}
+        {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>Start streaming on </>}
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) ? (
           <>
             {`${moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 ? `${moment(feed?.streamingScheduled).diff(moment(), 'days')}D ` : ''}`}

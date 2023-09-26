@@ -62,7 +62,7 @@ function PrimaryLayout({
       icon: <StopOutlined />,
       children: [
         {
-          id: 'blockCountry',
+          id: 'countries',
           name: 'List countries',
           route: '/block-countries'
         }
@@ -172,7 +172,7 @@ function PrimaryLayout({
       children: [
         {
           name: 'All Creators',
-          id: 'performers',
+          id: 'creators',
           route: '/creator'
         },
         {
@@ -205,7 +205,7 @@ function PrimaryLayout({
       icon: <FireOutlined />,
       children: [
         {
-          id: 'posts',
+          id: 'newsfeed',
           name: 'All posts',
           route: '/feed'
         },
@@ -315,7 +315,7 @@ function PrimaryLayout({
       icon: <ContainerOutlined />,
       children: [
         {
-          id: 'order',
+          id: 'orders',
           name: 'All orders',
           route: '/order'
         }
@@ -340,7 +340,7 @@ function PrimaryLayout({
       children: [
         {
           name: 'All subscriptions',
-          id: 'subscription',
+          id: 'subscriptions',
           route: '/subscription'
         },
         {
@@ -368,7 +368,7 @@ function PrimaryLayout({
       icon: <DollarOutlined />,
       children: [
         {
-          id: 'transactions',
+          id: 'wallet-transactions',
           name: 'All wallet transactions',
           route: '/wallet-transactions'
         }

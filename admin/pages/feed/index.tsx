@@ -86,10 +86,10 @@ function Feeds() {
 
   const type = !router?.query?.type ? [
     { key: '', text: 'All Posts' },
-    { key: 'video', text: 'Video Posts' },
-    { key: 'photo', text: 'Photo Posts' },
-    { key: 'text', text: 'Text Posts' },
-    { key: 'scheduled-streaming', text: 'Streaming Posts' }
+    { key: 'video', text: 'Video' },
+    { key: 'photo', text: 'Photo' },
+    { key: 'text', text: 'Text' },
+    { key: 'scheduled-streaming', text: 'Scheduled streaming' }
   ] : [];
 
   return (

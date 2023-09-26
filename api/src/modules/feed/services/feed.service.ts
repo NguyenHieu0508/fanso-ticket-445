@@ -84,7 +84,7 @@ export class FeedService {
       await feeds.reduce(async (lp, feed) => {
         await lp;
         const v = new FeedDto(feed);
-        this.feedModel.updateOne(
+        await this.feedModel.updateOne(
           {
             _id: v._id
           },

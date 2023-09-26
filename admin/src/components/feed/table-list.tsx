@@ -1,7 +1,7 @@
 import {
   Table, Tag
 } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, FileImageOutlined, VideoCameraOutlined, AudioOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
@@ -42,20 +42,49 @@ export function TableListFeed(props: IProps) {
     {
       title: 'Type',
       dataIndex: 'type',
-      render(type) {
-        switch (type) {
-          case 'video':
-            return <Tag color="blue">Video</Tag>;
-          case 'photo':
-            return <Tag color="orange">Photo</Tag>;
-          case 'text':
-            return <Tag color="pink">Text</Tag>;
-          case 'scheduled-streaming':
-            return <Tag color="violet">Streaming</Tag>;
-          default: return <Tag color="#936dc9">{type}</Tag>;
-        }
+      render: (type, record) => {
+        const images = record.files && record.files.filter((f) => f.type === 'feed-photo');
+        return (
+          <Link
+            href={{
+              pathname: '/feed/update/[id]',
+              query: { id: record._id }
+            }}
+            as={`/feed/update/${record._id}`}
+          >
+            {type === 'photo' && (
+              <span>
+                {images?.length || 1}
+                {' '}
+                <FileImageOutlined />
+                {' '}
+              </span>
+            )}
+            {type === 'video' && (
+              <span>
+                <VideoCameraOutlined />
+              </span>
+            )}
+            {type === 'audio' && (
+              <span>
+                <AudioOutlined />
+              </span>
+            )}
+            {type === 'text' && (
+              <span>
+                Aa
+              </span>
+            )}
+            {type === 'scheduled-streaming' && (
+              <span>
+                Live
+              </span>
+            )}
+          </Link>
+        );
       }
     },
+
     {
       title: 'PPV',
       dataIndex: 'isSale',
@@ -71,7 +100,7 @@ export function TableListFeed(props: IProps) {
       dataIndex: 'status',
       render(status) {
         if (status === 'inactive') {
-          return <Tag color="red">Deleted</Tag>;
+          return <Tag color="red">Inactive</Tag>;
         }
         return <Tag color="green">Active</Tag>;
       }
