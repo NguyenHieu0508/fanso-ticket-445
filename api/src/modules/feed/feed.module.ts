@@ -20,6 +20,7 @@ import { TokenTransactionModule } from '../token-transaction/token-transaction.m
 import { FollowModule } from '../follow/follow.module';
 import { ScheduledFeedAgendaJob, ScheduledStreamNofificationAgendaJob } from './jobs';
 import { MailerModule } from '../mailer/mailer.module';
+import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { MailerModule } from '../mailer/mailer.module';
     forwardRef(() => AuthModule),
     forwardRef(() => FileModule),
     forwardRef(() => PerformerModule),
+    forwardRef(() => UserModule),
     forwardRef(() => ReactionModule),
     forwardRef(() => SubscriptionModule),
     forwardRef(() => TokenTransactionModule),
