@@ -55,7 +55,7 @@ export class FeedService extends APIRequest {
     );
   }
 
-  uploadThumbnail(file: File, payload: any, onProgress?: Function) {
+  uploadThumbnail(file: any, payload: any, onProgress?: Function) {
     return this.upload(
       '/admin/feeds/thumbnail/upload',
       [
@@ -71,7 +71,7 @@ export class FeedService extends APIRequest {
     );
   }
 
-  uploadTeaser(file: File, payload: any, onProgress?: Function) {
+  uploadTeaser(file: any, payload: any, onProgress?: Function) {
     return this.upload(
       '/admin/feeds/teaser/upload',
       [
@@ -87,7 +87,7 @@ export class FeedService extends APIRequest {
     );
   }
 
-  uploadAudio(file: File, payload: any, onProgress?: Function) {
+  uploadAudio(file: any, payload: any, onProgress?: Function) {
     return this.upload(
       '/admin/feeds/audio/upload',
       [

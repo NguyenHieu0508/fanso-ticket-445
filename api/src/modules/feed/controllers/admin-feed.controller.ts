@@ -209,7 +209,7 @@ export class AdminFeedController {
   async uploadThumb(
     @FileUploaded() file: FileDto
   ): Promise<any> {
-    await this.feedFileService.validateThumbnail(file);
+    await this.feedFileService.validatePhoto(file);
     return DataResponse.ok({
       success: true,
       ...file.toResponse(),

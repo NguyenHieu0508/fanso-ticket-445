@@ -92,9 +92,10 @@ export class VideoService {
         isSchedule: true,
         scheduledAt: { $lte: new Date() }
       }).lean();
-      await Promise.all(videos.map((video) => {
+      await videos.reduce(async (lp, video) => {
+        await lp;
         const v = new VideoDto(video);
-        this.PerformerVideoModel.updateOne(
+       await this.PerformerVideoModel.updateOne(
           {
             _id: v._id
           },
@@ -105,7 +106,7 @@ export class VideoService {
           }
         );
         const oldStatus = video.status;
-        return this.queueEventService.publish(
+        await this.queueEventService.publish(
           new QueueEvent({
             channel: PERFORMER_COUNT_VIDEO_CHANNEL,
             eventName: EVENT.UPDATED,
@@ -115,7 +116,7 @@ export class VideoService {
             }
           })
         );
-      }));
+      }, Promise.resolve());
     } finally {
       this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
       typeof done === 'function' && done();

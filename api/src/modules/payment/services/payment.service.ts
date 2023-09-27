@@ -173,6 +173,8 @@ export class PaymentService {
     const transaction = await this.createSubscriptionPaymentTransaction(performer, subscriptionType, user, paymentGateway);
     if (paymentGateway === 'ccbill') {
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
+        await transaction.save()
         await this.queueEventService.publish(
           new QueueEvent({
             channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -185,7 +187,7 @@ export class PaymentService {
           'payment_status_callback',
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
         );
-        return transaction;
+        return new PaymentDto(transaction).toResponse();
       }
       const { flexformId, recurringSubAccountNumber, salt } = await this.getCCbillPaymentGatewaySettings();
       return this.ccbillService.subscription({
@@ -206,7 +208,6 @@ export class PaymentService {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
         transaction.invoiceId = plan.latest_invoice as any;
-        await transaction.save();
         await this.subscriptionService.updateSubscriptionId({
           userId: transaction.sourceId,
           performerId: transaction.performerId,
@@ -215,6 +216,7 @@ export class PaymentService {
         }, plan.id);
       }
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
         await this.queueEventService.publish(
           new QueueEvent({
             channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -228,6 +230,8 @@ export class PaymentService {
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
         );
       }
+
+      await transaction.save()
       return new PaymentDto(transaction).toResponse();
     }
     return new PaymentDto(transaction).toResponse();

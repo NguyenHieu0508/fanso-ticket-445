@@ -83,7 +83,7 @@
 
       .message-text {
         color: var.$colorBlack;
-        font-size: 15px;
+        font-size: 13px;
         white-space: pre-line;
       }
 
@@ -128,7 +128,13 @@
     }
   }
 
-  // &.darkmode {
- 
-  // }
+  &.darkmode {
+    .bubble-container {
+      .bubble {
+        .message-text {
+          color: var.$darkModeColorText;
+        }
+      }
+    }
+  }
 }

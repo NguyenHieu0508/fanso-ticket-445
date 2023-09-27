@@ -3,6 +3,7 @@ import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;
@@ -63,10 +64,10 @@ export function TableListMenu({
               children: (
                 <Link
                   href={{
-                    pathname: '/menu/update',
+                    pathname: '/menu/update/[id]',
                     query: { id: record._id }
                   }}
-                  as={`/menu/update?id=${record._id}`}
+                  as={`/menu/update/${record._id}`}
                 >
                   <EditOutlined />
                   {' '}
@@ -97,7 +98,7 @@ export function TableListMenu({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

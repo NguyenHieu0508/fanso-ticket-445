@@ -28,7 +28,7 @@ class Settings extends PureComponent {
     list: []
   };
 
-  formRef: any;
+  formRef = createRef() as any;
 
   dataChange = {} as any;
 
@@ -43,7 +43,6 @@ class Settings extends PureComponent {
   } as any;
 
   componentDidMount() {
-    this.formRef = createRef();
     this.loadSettings();
   }
 
@@ -205,7 +204,7 @@ class Settings extends PureComponent {
       case 'text-editor':
         return (
           <Form.Item label={setting.name} key={setting._id} help={setting.description}>
-            <WYSIWYG onChange={this.handleTextEditerContentChange.bind(this, setting.key)} content={setting?.value} />
+            <WYSIWYG onChange={(html) => this.handleTextEditerContentChange(setting.key, html)} content={this.dataChange[setting.key] || setting?.value} />
           </Form.Item>
         );
       case 'boolean':
@@ -315,6 +314,8 @@ class Settings extends PureComponent {
     list.forEach((item: ISetting) => {
       initialValues[item.key] = item.value;
     });
+
+    
     return (
       <>
         <Head>

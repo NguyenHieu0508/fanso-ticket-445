@@ -1,6 +1,7 @@
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/performer/AccountForm';
+import { showError } from '@lib/message';
 import { getResponseError } from '@lib/utils';
 import { performerCategoryService, performerService } from '@services/index';
 import { utilsService } from '@services/utils.service';
@@ -57,8 +58,7 @@ function PerformerCreate({
         }
       );
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(getResponseError(err) || 'An error occurred, please try again!');
+      showError(e)
       setCreating(false);
     }
   };

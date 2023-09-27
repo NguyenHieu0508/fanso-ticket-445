@@ -11,6 +11,7 @@ import Page from '@components/common/layout/page';
 import { postService } from '@services/post.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListPost } from '@components/post/table-list';
+import { isMobile } from 'react-device-detect';
 
 function Posts() {
   const [pagination, setPagination] = useState({} as any);
@@ -101,7 +102,7 @@ function Posts() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{...pagination, simple: isMobile }}
             onChange={handleTableChange}
             deletePost={deletePost}
           />

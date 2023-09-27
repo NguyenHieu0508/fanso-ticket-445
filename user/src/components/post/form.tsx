@@ -60,13 +60,13 @@ export function FeedForm({
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
   const [thumbnailBlob, setThumbnailBlob] = useState<any>(null);
-  const [streamingScheduled, setStreamingScheduled] = useState<any>(dayjs().add(1, 'd').startOf('d'));
+  const [streamingScheduled, setStreamingScheduled] = useState<any>(feed?.streamingScheduled ? dayjs(feed?.streamingScheduled) : dayjs().add(1, 'd').startOf('d'));
 
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
   const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(feed?.files[0]?.url || '');
+  const [audioUrl, setAudioUrl] = useState(feed?.files && feed?.files[0]?.url || '');
   const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
 
@@ -76,11 +76,11 @@ export function FeedForm({
   const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
       setThumbnail(null);
-      setThumbnailId('');
+      setThumbnailId(null);
     }
     if (field === 'teaser') {
       setTeaser(null);
-      setTeaserId('');
+      setTeaserId(null);
     }
   };
 
@@ -384,80 +384,82 @@ export function FeedForm({
           </Form.Item>
         )}
         {['scheduled-streaming'].includes(type) && (
-        <Form.Item label="Scheduled for streaming">
-          <DatePicker
-            showTime={{ format: 'HH:mm' }}
-            onChange={(v) => setStreamingScheduled(v)}
-            disabledDate={(current) => current && current < dayjs().endOf('d')}
-            defaultValue={streamingScheduled}
-          />
-        </Form.Item>
+          <Form.Item label="Scheduled for streaming">
+            <DatePicker
+              showTime={{ format: 'HH:mm' }}
+              onChange={(v) => setStreamingScheduled(v)}
+              disabledDate={(current) => current && current < dayjs().endOf('d')}
+              defaultValue={streamingScheduled}
+            />
+          </Form.Item>
         )}
         <Row>
           <Col md={8} xs={24}>
-            <div className={style['poll-form']}>
-              <div className={style['poll-top']}>
-                {!feed ? (
-                  <span aria-hidden onClick={() => setOpenPollDuration(true)}>
-                    Poll duration -
-                    {' '}
-                    {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
-                  </span>
-                ) : (<span>Poll</span>)}
+            <Form.Item label="Add a poll here">
+              <div className={style['poll-form']}>
+                <div className={style['poll-top']}>
+                  {!feed ? (
+                    <span aria-hidden onClick={() => setOpenPollDuration(true)}>
+                      Poll duration -
+                      {' '}
+                      {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
+                    </span>
+                  ) : (<span>Poll</span>)}
+                </div>
+                <Form.Item
+                  name="pollDescription"
+                  className={style['form-item-no-pad']}
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[{ required: pollList.length > 0, message: 'Please add a question' }]}
+                >
+                  <Input disabled={!!feed} placeholder="Question" maxLength={100} />
+                </Form.Item>
+                <Input
+                  disabled={!!feed?._id}
+                  className={style['poll-input']}
+                  placeholder="Poll 1"
+                  defaultValue={pollList.length > 0 && pollList[0]?._id ? pollList[0]?.description : pollList[0] || ''}
+                  onChange={(e) => onChangePoll(0, e.target.value)}
+                  maxLength={100}
+                />
+                <Input
+                  disabled={!!feed?._id || !pollList.length}
+                  placeholder="Poll 2"
+                  className={style['poll-input']}
+                  defaultValue={pollList.length > 1 && pollList[1]?._id ? pollList[1]?.description : pollList[1] || ''}
+                  onChange={(e) => onChangePoll(1, e.target.value)}
+                  maxLength={100}
+                />
+                {pollList.map((poll, index) => {
+                  if (index === 0 || index === 1) return null;
+                  return (
+                    <Input
+                      autoFocus
+                      disabled={!!feed?._id}
+                      placeholder={`Poll ${index + 1}`}
+                      key={poll?.description || poll}
+                      value={(poll._id ? poll.description : poll) || ''}
+                      className={style['poll-input']}
+                      onChange={(e) => onChangePoll(index, e.target.value)}
+                      maxLength={100}
+                    />
+                  );
+                })}
+                {!feed && pollList.length > 1 && (
+                  <p style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <a aria-hidden onClick={() => setPollList(pollList.concat(['']))}>Add another option</a>
+                    <a aria-hidden onClick={onClearPolls}>Clear polls</a>
+                  </p>
+                )}
               </div>
-              <Form.Item
-                name="pollDescription"
-                className={style['form-item-no-pad']}
-                validateTrigger={['onChange', 'onBlur']}
-                rules={[{ required: pollList.length > 0, message: 'Please add a question' }]}
-              >
-                <Input disabled={!!feed} placeholder="Question"  maxLength={100} />
-              </Form.Item>
-              <Input
-                disabled={!!feed?._id}
-                className={style['poll-input']}
-                placeholder="Poll 1"
-                defaultValue={pollList.length > 0 && pollList[0]?._id ? pollList[0]?.description : pollList[0] || ''}
-                onChange={(e) => onChangePoll(0, e.target.value)}
-                maxLength={100}
-              />
-              <Input
-                disabled={!!feed?._id || !pollList.length}
-                placeholder="Poll 2"
-                className={style['poll-input']}
-                defaultValue={pollList.length > 1 && pollList[1]?._id ? pollList[1]?.description : pollList[1] || ''}
-                onChange={(e) => onChangePoll(1, e.target.value)}
-                maxLength={100}
-              />
-              {pollList.map((poll, index) => {
-                if (index === 0 || index === 1) return null;
-                return (
-                  <Input
-                    autoFocus
-                    disabled={!!feed?._id}
-                    placeholder={`Poll ${index + 1}`}
-                    key={poll?.description || poll}
-                    value={(poll._id ? poll.description : poll) || ''}
-                    className={style['poll-input']}
-                    onChange={(e) => onChangePoll(index, e.target.value)}
-                    maxLength={100}
-                  />
-                );
-              })}
-              {!feed && pollList.length > 1 && (
-                <p style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <a aria-hidden onClick={() => setPollList(pollList.concat(['']))}>Add another option</a>
-                  <a aria-hidden onClick={onClearPolls}>Clear polls</a>
-                </p>
-              )}
-            </div>
+            </Form.Item>
           </Col>
           {openPollDuration && <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />}
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={8} xs={12}>
-              <Form.Item label="Thumbnail">
-                <div style={{ position: 'relative' }}>
-                  <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2 }}><DeleteOutlined /></Button>
+              <Form.Item label="Thumbnail" className='text-center'>
+                <div style={{ display: 'inline-block', position: 'relative' }}>
+                  <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2, zIndex: 1 }}><DeleteOutlined /></Button>
                   <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} width="150px" />
                 </div>
               </Form.Item>

@@ -16,12 +16,9 @@ body {
 }
 
 .table-responsive {
-  @media (max-width: 1000px) {
-    width:100%;
-    max-width: 1400px;
-    height: 200px;
+  @media (max-width: 500px) {
+    max-width: 100%;
     overflow: auto;
-    overflow-x: hidden;
   }
 }
 
@@ -115,6 +112,22 @@ a:focus {
   table-layout: auto;
 }
 
+.ant-upload-wrapper.ant-upload-picture-card-wrapper {
+  .ant-upload.ant-upload-select {
+    position: relative;
+    .anticon {
+      position: absolute;
+      bottom: 10px;
+      right: -15px;
+      font-size: 22px;
+      background-color: var.$colorPrimary;
+      color: #fff;
+      padding: 5px;
+      border-radius: 50%;
+    }
+  }
+}
+
 @media (max-width: var(--tablet-screen)) {
 
   .ant-pagination-item,
@@ -149,6 +162,7 @@ a:focus {
     font-size: 12px;
   }
 }
+
 .ant-picker-dropdown {
   @media (max-width: var.$screenTablet) {
     .ant-picker-panels {

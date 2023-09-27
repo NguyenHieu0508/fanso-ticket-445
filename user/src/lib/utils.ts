@@ -1,7 +1,4 @@
-import { authService } from '@services/auth.service';
-import { userService } from '@services/user.service';
 import { message } from 'antd';
-import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
 export function getResponseError(data: any) {
@@ -49,25 +46,6 @@ export function getImageBase64(img, callback) {
 export async function showError(e, text = 'Something went wrong, please try again later') {
   const error = await e;
   message.error(error?.message || error?.message?.message || text);
-}
-
-export async function handleLoggedInRedirect() {
-  const token = authService.getToken();
-  if (!token) return;
-  try {
-    const user = await userService.me({
-      Authorization: token || ''
-    });
-   
-    if (user.data.isPerformer) {
-      Router.push(`/${user.data.username}`)
-      return;
-    }
-    Router.push('/home')
-  } catch (e) {
-    authService.removeToken()
-    console.log(await e)
-  }
 }
 
 export function getThumbnail(item, defaultThumb = '/leaf.jpg') {

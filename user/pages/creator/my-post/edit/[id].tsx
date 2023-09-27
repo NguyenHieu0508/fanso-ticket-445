@@ -4,7 +4,6 @@ import FeedForm from '@components/post/form';
 import { IFeed } from '@interfaces/index';
 import { feedService } from '@services/index';
 import Router from 'next/router';
-import { useEffect } from 'react';
 import nextCookie from 'next-cookies';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { NextPageContext } from 'next/types';
@@ -30,11 +29,15 @@ function EditPost({ feed }: IProps) {
 EditPost.authenticate = true;
 EditPost.onlyPerformer = true;
 
-EditPost.getInitialProps = async (ctx: NextPageContext) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
     const feed = await (await feedService.findById(`${ctx.query.id}`, { Authorization: token || '' })).data;
-    return { feed };
+    return {
+      props: {
+        feed
+      }
+    };
   } catch {
     return { notFound: true };
   }

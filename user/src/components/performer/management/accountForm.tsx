@@ -29,6 +29,7 @@ import style from './accountFrom.module.scss';
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
+
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 const { Option } = Select;

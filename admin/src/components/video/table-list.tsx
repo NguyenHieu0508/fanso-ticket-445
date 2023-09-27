@@ -111,10 +111,10 @@ export class TableListVideo extends PureComponent<IProps> {
                 children: (
                   <Link
                     href={{
-                      pathname: '/video/update',
+                      pathname: '/video/update/[id]',
                       query: { id }
                     }}
-                    as={`/video/update?id=${id}`}
+                    as={`/video/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}

@@ -386,9 +386,9 @@ export class FileService {
     const options = event.data.options || {};
     // get thumb of the file, then convert to mp4
     const { publicDir, videoDir } = getConfig('file');
-    let videoPath = '';
-    let newAbsolutePath = '';
-    let newPath = '';
+    let videoPath = fileData.absolutePath;
+    let newAbsolutePath = fileData.absolutePath;
+    let newPath = fileData.path;
     let { metadata = {}, server } = fileData;
     if (existsSync(fileData.absolutePath)) {
       videoPath = fileData.absolutePath;
@@ -484,8 +484,6 @@ export class FileService {
         }
       );
     } catch (e) {
-      // existsSync(videoPath) && unlinkSync(videoPath);
-      // existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -685,10 +683,10 @@ export class FileService {
     let { metadata = {}, server } = fileData;
     const options = event.data.options || {};
     const { publicDir, photoDir } = getConfig('file');
-    let photoPath = '';
     let thumbnailAbsolutePath = '';
     let thumbnailPath = '';
-    let absolutePath = '';
+    let absolutePath = fileData.absolutePath;
+    let photoPath = join(publicDir, fileData.path);
 
     if (existsSync(fileData.absolutePath)) {
       photoPath = fileData.absolutePath;
@@ -757,6 +755,7 @@ export class FileService {
         existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
       } else {
         writeFileSync(photoPath, buffer);
+        absolutePath = photoPath;
         photoPath = photoPath.replace(publicDir, '');
         server = Storage.DiskStorage;
       }

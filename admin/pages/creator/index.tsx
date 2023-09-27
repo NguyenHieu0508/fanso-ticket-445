@@ -20,6 +20,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 import { IPerformer } from 'src/interfaces';
 
 export default function Performers() {
@@ -331,7 +332,7 @@ export default function Performers() {
             columns={columns}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{...pagination, simple: isMobile }}
             onChange={handleTableChange}
           />
         </div>
