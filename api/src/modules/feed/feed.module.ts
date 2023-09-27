@@ -19,6 +19,7 @@ import { ReactionModule } from '../reaction/reaction.module';
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
 import { FollowModule } from '../follow/follow.module';
 import { ScheduledFeedAgendaJob, ScheduledStreamNofificationAgendaJob } from './jobs';
+import { MailerModule } from '../mailer/mailer.module';
 
 @Module({
   imports: [
@@ -31,7 +32,8 @@ import { ScheduledFeedAgendaJob, ScheduledStreamNofificationAgendaJob } from './
     forwardRef(() => ReactionModule),
     forwardRef(() => SubscriptionModule),
     forwardRef(() => TokenTransactionModule),
-    forwardRef(() => FollowModule)
+    forwardRef(() => FollowModule),
+    forwardRef(() => MailerModule)
   ],
   providers: [
     ...feedProviders,
