@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react';
 import { shippingAddressService } from 'src/services';
 import { COUNTRIES } from 'src/constants/countries';
 import { ImageWithFallback } from '@components/common';
+import { showError } from '@lib/utils';
 import { ShippingAddressForm } from './shipping-address-form';
 import style from './confirm-purchase.module.scss';
-import { showError } from '@lib/utils';
 
 interface IProps {
   submiting: boolean;
@@ -60,7 +60,7 @@ export function PurchaseProductForm({
       setLoading(false);
       setNewAddress(false);
     } catch (e) {
-      showError(e)
+      showError(e);
       setLoading(false);
       setNewAddress(false);
     }
@@ -129,7 +129,13 @@ export function PurchaseProductForm({
               <Form.Item
                 name="deliveryAddressId"
                 rules={[{ required: true, message: 'Please select a delivery address!' }]}
-                label={<div>Delivery address {addresses.length < 10 && <a onClick={() => setNewAddress(true)} aria-hidden><PlusOutlined style={{ fontSize: 22 }} /></a>}</div>}
+                label={(
+                  <div>
+                    Delivery address
+                    {' '}
+                    {addresses.length < 10 && <a onClick={() => setNewAddress(true)} aria-hidden><PlusOutlined style={{ fontSize: 22 }} /></a>}
+                  </div>
+                )}
               >
                 <Select defaultActiveFirstOption onChange={(val: string) => formRef.setFieldsValue({ deliveryAddressId: val })}>
                   {addresses.map((a: IAddress) => (
