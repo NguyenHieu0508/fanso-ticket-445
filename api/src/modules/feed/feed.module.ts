@@ -2,20 +2,23 @@ import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule, QueueModule, AgendaModule } from 'src/kernel';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';
 import { AuthModule } from '../auth/auth.module';
-import { feedProviders, pollProviders, voteProviders } from './providers';
+import {
+  feedProviders, pollProviders, voteProviders, scheduledStreamNotificationProviders
+} from './providers';
 import { FeedFileService, FeedService } from './services';
 import {
   AdminFeedController, PerformerFeedController, UserFeedController
 } from './controllers';
 import {
   ReactionFeedListener, CommentFeedListener, PollFeedListener,
-  DeletePerformerFeedListener, StreamFeedListener
+  DeletePerformerFeedListener
 } from './listeners';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
 import { ReactionModule } from '../reaction/reaction.module';
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
 import { FollowModule } from '../follow/follow.module';
+import { ScheduledFeedAgendaJob, ScheduledStreamNofificationAgendaJob } from './jobs';
 
 @Module({
   imports: [
@@ -34,12 +37,14 @@ import { FollowModule } from '../follow/follow.module';
     ...feedProviders,
     ...pollProviders,
     ...voteProviders,
+    ...scheduledStreamNotificationProviders,
     FeedService, FeedFileService,
     ReactionFeedListener,
     CommentFeedListener,
     PollFeedListener,
     DeletePerformerFeedListener,
-    StreamFeedListener
+    ScheduledFeedAgendaJob,
+    ScheduledStreamNofificationAgendaJob
   ],
   controllers: [
     AdminFeedController,

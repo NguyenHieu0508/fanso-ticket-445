@@ -1,6 +1,5 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { IUser } from '@interfaces/user';
-import { redirectTo } from '@lib/utils';
 import { userService } from '@services/user.service';
 import nextCookie from 'next-cookies';
 import dynamic from 'next/dynamic';
@@ -36,7 +35,12 @@ export const getServerSideProps = async (ctx) => {
 
     if (!user.verifiedDocument) {
       const path = `/creator/account?msg=${encodeURI('Your account is not verified ID documents yet! You could not post any content right now.')}`;
-      return redirectTo(path, ctx);
+      return {
+        redirect: {
+          permanent: false,
+          destination: path
+        }
+      };
     }
 
     return {

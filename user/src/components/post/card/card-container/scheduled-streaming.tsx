@@ -2,20 +2,43 @@ import { IFeed } from '@interfaces/feed';
 import moment from 'moment';
 import ReactMomentCountDown from 'react-moment-countdown';
 import Link from 'next/link';
-import style from './scheduled-streaming.module.scss';
 import { ImageWithFallback } from '@components/common';
-import { Divider } from 'antd';import {
+import { Button, Divider, message } from 'antd'; import {
   BellOutlined
 } from '@ant-design/icons';
+import { useState } from 'react';
+import { showError } from '@lib/utils';
+import { followService } from '@services/follow.service';
+import { IUser } from '@interfaces/user';
+import { useSelector } from 'react-redux';
+import style from './scheduled-streaming.module.scss';
 
 type P = {
   feed: IFeed;
 }
 
 export default function ScheduledStreamingContent({ feed }: P) {
+  const [isFollowed, setIsFollowed] = useState(!!feed?.isFollowed);
+  const user = useSelector((state: any) => state.user.current) as IUser;
 
-  const thumbUrl = feed?.thumbnail?.url || '/default-live-bg.jpg';
-
+  const handleFollow = async () => {
+    if (user.isPerformer) return;
+    if (!user._id) {
+      message.error('Please log in or register!');
+      return;
+    }
+    try {
+      if (!isFollowed) {
+        await followService.create(feed.fromSourceId);
+        setIsFollowed(true);
+      } else {
+        await followService.delete(feed.fromSourceId);
+        setIsFollowed(false);
+      }
+    } catch (e) {
+      showError(e);
+    }
+  };
   return (
     <div className={style['streaming-content']}>
       <ImageWithFallback
@@ -25,22 +48,25 @@ export default function ScheduledStreamingContent({ feed }: P) {
           height: 390
         }}
         alt="thumb"
-        src={thumbUrl}
+        src={feed?.thumbnail?.url || '/default-live-bg.jpg'}
+        fallbackSrc="/default-live-bg.jpg"
       />
       <div className={style['blur-bg']} />
       <div className={style['stream-txt-box']}>
 
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>Start streaming on </>}
-        {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && (
+        {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) ? (
           <>
             {`${moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 ? `${moment(feed?.streamingScheduled).diff(moment(), 'days')}D ` : ''}`}
             <ReactMomentCountDown toDate={moment(feed?.streamingScheduled)} />
           </>
+        ) : <>Live has end!</>}
+        {!isFollowed && !feed.isSubscribed && <Divider><BellOutlined /></Divider>}
+        {!isFollowed && !feed.isSubscribed && (
+        <Button className={style['notify-btn']} onClick={() => handleFollow()}>
+          Get Notified!
+        </Button>
         )}
-        <Divider><BellOutlined /></Divider>
-        <Link href={{ pathname: '/[profileId]', query: { profileId: feed?.performer?.username } }}>
-          Subscribe to get notification
-        </Link>
       </div>
     </div>
   );

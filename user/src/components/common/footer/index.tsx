@@ -70,7 +70,7 @@ function Footer({
     return (
       <ul>
         <li key="home" className={router.pathname === '/home' ? 'active' : ''}>
-          <Link href="/home">
+          <Link href="/account">
             Home
           </Link>
         </li>

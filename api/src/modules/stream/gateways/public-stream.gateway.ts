@@ -12,8 +12,6 @@ import { ConversationService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { QueueEventService } from 'src/kernel';
-import { STREAM_FEED_CHANNEL } from 'src/modules/feed/constants';
-import { EVENT } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { FollowService } from 'src/modules/follow/services/follow.service';
@@ -68,7 +66,6 @@ export class PublicStreamWsGateway {
       conversationId
     });
     await Promise.all([
-      // this.queueEventService.publish({ channel: STREAM_FEED_CHANNEL, eventName: EVENT.CREATED, data: { conversation, stream } }),
       this.performerService.goLive(user._id),
       this.streamModel.updateOne({ _id: conversation.streamId }, { $set: { isStreaming: 1 } })
     ]);
@@ -84,7 +81,7 @@ export class PublicStreamWsGateway {
     const fuids = follows.map((s) => s.followerId.toString());
     const users = await this.userService.find({ _id: uniq(suids.concat(fuids)) });
     const redirectLink = `${process.env.USER_URL}/streaming/${user.username}`;
-    await users.reduce(async(cb, u) => {
+    await users.reduce(async (cb, u) => {
       await cb;
       u.email && await this.mailService.send({
         subject: 'New live stream',
@@ -95,7 +92,7 @@ export class PublicStreamWsGateway {
         },
         template: 'performer-live-notify-followers'
       });
-    }, Promise.resolve())
+    }, Promise.resolve());
   }
 
   @SubscribeMessage('public-stream/join')
@@ -228,8 +225,7 @@ export class PublicStreamWsGateway {
               stream && stream.isStreaming && this.streamModel.updateOne(
                 { _id: stream._id },
                 { $set: { lastStreamingTime: new Date(), isStreaming: 0, streamingTime: streamTime / 1000 } }
-              ),
-              this.queueEventService.publish({ channel: STREAM_FEED_CHANNEL, eventName: EVENT.DELETED, data: { conversation } })
+              )
             ]);
           } else if (role === 'member') {
             this.streamModel.updateOne(

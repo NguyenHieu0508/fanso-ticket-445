@@ -1,17 +1,40 @@
+// scripts/genAntdCss.tsx
+import { createHash } from 'crypto';
 import fs from 'fs';
-import { extractStyle } from '@ant-design/static-style-extract';
-import withTheme from '../src/theme/with-theme';
+import path from 'path';
+import type Entity from '@ant-design/cssinjs/lib/Cache';
+import { extractStyle } from '@ant-design/cssinjs';
 
-const outputPath = './style/antd.min.css';
+export type DoExtraStyleOptions = {
+  cache: Entity;
+  dir?: string;
+  baseFileName?: string;
+};
+export function doExtraStyle({
+  cache,
+  dir = 'antd-output',
+  baseFileName = 'antd.min'
+}: DoExtraStyleOptions) {
+  const baseDir = path.resolve(__dirname, '../../static/css');
+  const outputCssPath = path.join(baseDir, dir);
 
-// 1. default theme
+  if (!fs.existsSync(outputCssPath)) {
+    fs.mkdirSync(outputCssPath, { recursive: true });
+  }
 
-// const css = extractStyle();
+  const css = extractStyle(cache, true);
+  if (!css) return '';
 
-// 2. With custom theme
+  const md5 = createHash('md5');
+  const hash = md5.update(css).digest('hex');
+  const fileName = `${baseFileName}.${hash.substring(0, 8)}.css`;
+  const fullpath = path.join(outputCssPath, fileName);
 
-const css = extractStyle(withTheme);
+  const res = `_next/static/css/${dir}/${fileName}`;
 
-fs.writeFileSync(outputPath, css);
+  if (fs.existsSync(fullpath)) return res;
 
-console.log(`🎉 Antd CSS generated at ${outputPath}`);
+  fs.writeFileSync(fullpath, css);
+
+  return res;
+}

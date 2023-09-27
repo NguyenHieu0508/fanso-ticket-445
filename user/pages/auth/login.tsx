@@ -8,21 +8,14 @@ import { connect, ConnectedProps } from 'react-redux';
 import { NextPageContext } from 'next/types';
 import Image from 'next/image';
 import Link from 'next/link';
-import { skeletonLoading } from '@lib/loading';
-import style from './login.module.scss';
 import { useEffect } from 'react';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import Router from 'next/router';
+import style from './login.module.scss';
 
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'), {
-  ssr: false,
-  loading: skeletonLoading
-});
-const LoginForm = dynamic(() => import('@components/auth/login-form'), {
-  ssr: false,
-  loading: skeletonLoading
-});
+const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
+const LoginForm = dynamic(() => import('@components/auth/login-form'));
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
@@ -48,8 +41,6 @@ function Login({
   logo,
   siteName
 }: Props) {
-
-
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
     if (!token) return;
@@ -59,18 +50,18 @@ function Login({
       });
 
       if (user.data.isPerformer) {
-        Router.push(`/${user.data.username}`)
+        Router.push(`/${user.data.username}`);
         return;
       }
-      Router.push('/home')
+      Router.push('/home');
     } catch (e) {
-      authService.removeToken()
+      authService.removeToken();
     }
-  }
+  };
 
   useEffect(() => {
-    handleLoggedInRedirect()
-  }, [])
+    handleLoggedInRedirect();
+  }, []);
 
   return (
     <>
@@ -123,20 +114,20 @@ Login.authenticate = false;
 Login.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-    const meta = await settingService.valueByKeys([
-      'homeTitle',
-      'homeMetaKeywords',
-      'homeMetaDescription',
-      'loginPlaceholderImage'
-    ]);
-    return {
-      props: {
-        title: meta?.homeTitle || '',
-        metaKeywords: meta?.homeMetaKeywords || '',
-        metaDescription: meta?.homeMetaDescription || '',
-        loginPlaceholderImage: meta?.loginPlaceholderImage || ''
-      }
-    };
+  const meta = await settingService.valueByKeys([
+    'homeTitle',
+    'homeMetaKeywords',
+    'homeMetaDescription',
+    'loginPlaceholderImage'
+  ]);
+  return {
+    props: {
+      title: meta?.homeTitle || '',
+      metaKeywords: meta?.homeMetaKeywords || '',
+      metaDescription: meta?.homeMetaDescription || '',
+      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
+    }
+  };
 };
 
 export default connector(Login);

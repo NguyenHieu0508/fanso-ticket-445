@@ -1,18 +1,17 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class VoteModel extends Document {
-  fromSourceId?: string | Types.ObjectId;
+  fromSourceId: Types.ObjectId;
 
-  fromSource?: string;
+  fromSource: string;
 
-  targetId?: string | Types.ObjectId;
+  targetId: Types.ObjectId;
 
-  targetSource?: string;
+  targetSource: string;
 
-  refId?: string | Types.ObjectId;
+  refId: Types.ObjectId;
 
-  createdAt?: Date;
+  createdAt: Date;
 
-  updatedAt?: Date;
+  updatedAt: Date;
 }

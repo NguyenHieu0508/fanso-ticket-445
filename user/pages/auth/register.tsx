@@ -54,7 +54,7 @@ function Register({
         >
           <div className={`${style['content-left']}`}>
             <Image
-            fill
+              fill
               quality={70}
               alt="placeholder-image"
               sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
@@ -102,7 +102,7 @@ function Register({
             </div>
             <p className="text-center">
               Have an account already?
-              {' '}
+              &nbsp;
               <Link href="/auth/login">
                 Log in here.
               </Link>

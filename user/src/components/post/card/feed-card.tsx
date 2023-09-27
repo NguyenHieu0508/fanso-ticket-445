@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { skeletonLoading } from '@lib/loading';
 import { SocketContext } from 'src/socket';
+import moment from 'moment';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
@@ -75,7 +76,7 @@ function FeedCard({
                 width: 100,
                 height: 100,
                 quality: 50,
-                sizes: '(max-width: 767px) 10vw, (min-width: 768px) 5vw',
+                sizes: '(max-width: 767px) 10vw, (min-width: 768px) 5vw'
               }}
               alt="per_atv"
               fallbackSrc="/no-avatar.jpg"
@@ -108,10 +109,13 @@ function FeedCard({
         </div>
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
         {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
-        {feed.type !== 'scheduled-streaming' && <>
+        {feed.type !== 'scheduled-streaming' && (
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        <>
           {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
           ) : <LockContentMiddle feed={feed} />}
-        </>}
+        </>
+        )}
       </div>
       <div className="feed-bottom">
         <div className={style['feed-actions']}>

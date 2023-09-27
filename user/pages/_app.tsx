@@ -1,8 +1,7 @@
-import '../style/antd.min.css';
 import '../style/index.scss';
 
 import BaseLayout from '@layouts/base-layout';
-import { redirectLogin } from '@lib/utils';
+import { clearToken, redirectLogin } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateSettings } from '@redux/settings/actions';
 import { wrapper } from '@redux/store';
@@ -25,7 +24,7 @@ import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
 import Script from 'next/script';
-import { StyleProvider } from '@ant-design/cssinjs';
+import { Store } from 'redux';
 
 const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
@@ -60,7 +59,8 @@ async function auth(
   }
 }
 
-async function loadUser(token, store, ctx) {
+async function loadUser(token: string, store: Store, ctx: NextPageContext) {
+  if (!token) return;
   const state = store.getState();
   if (state.auth && state.auth.loggedIn) {
     return;
@@ -75,8 +75,7 @@ async function loadUser(token, store, ctx) {
     store.dispatch(updateCurrentUser(user.data));
     // eslint-disable-next-line no-empty
   } catch {
-    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
-    ctx.res.end && ctx.res.end();
+    clearToken(ctx);
   }
 }
 
@@ -153,13 +152,11 @@ function Application({
       <Script src="/lib/cubiq.min.js" />
       <Provider store={store}>
         <Socket>
-          <StyleProvider hashPriority="high">
-            <BaseLayout layout={layout} maintenance={false}>
-              <main className={myFont.className}>
-                <Component {...props.pageProps} />
-              </main>
-            </BaseLayout>
-          </StyleProvider>
+          <BaseLayout layout={layout} maintenance={false}>
+            <main className={myFont.className}>
+              <Component {...props.pageProps} />
+            </main>
+          </BaseLayout>
         </Socket>
         {ga && (
           <noscript
@@ -190,15 +187,15 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     await updateSettingsStore(store, {
       ...setting
     });
-    // won't check auth for un-authenticated page such as login, register
-    // use static field in the component
-    const { noredirect, authenticate, onlyPerformer } = Component as any;
-    const { token } = nextCookie(ctx);
-    if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
-    else if (token) {
-    // load user if needed
-      await loadUser(token, store, ctx);
-    }
+  }
+  // won't check auth for un-authenticated page such as login, register
+  // use static field in the component
+  const { noredirect, authenticate, onlyPerformer } = Component as any;
+  const { token } = nextCookie(ctx);
+  if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
+  else if (token) {
+  // load user if needed
+    await loadUser(token, store, ctx);
   }
 
   // Wait for all page actions to dispatch

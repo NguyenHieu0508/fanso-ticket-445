@@ -66,7 +66,7 @@ export function FeedForm({
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
   const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(feed?.files && feed?.files[0]?.url || '');
+  const [audioUrl, setAudioUrl] = useState((feed?.files && feed?.files[0] && feed?.files[0]?.url) || '');
   const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
 
@@ -457,9 +457,17 @@ export function FeedForm({
           {openPollDuration && <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />}
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={8} xs={12}>
-              <Form.Item label="Thumbnail" className='text-center'>
+              <Form.Item label="Thumbnail" className="text-center">
                 <div style={{ display: 'inline-block', position: 'relative' }}>
-                  <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2, zIndex: 1 }}><DeleteOutlined /></Button>
+                  <Button
+                    type="primary"
+                    onClick={() => handleDeleteFile('thumbnail')}
+                    style={{
+                      position: 'absolute', top: 2, left: 2, zIndex: 1
+                    }}
+                  >
+                    <DeleteOutlined />
+                  </Button>
                   <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} width="150px" />
                 </div>
               </Form.Item>

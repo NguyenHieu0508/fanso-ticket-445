@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, AgendaService,
+  EntityNotFoundException,
   QueueEventService, QueueEvent, ForbiddenException, StringHelper
 } from 'src/kernel';
 import { flattenDeep, uniq } from 'lodash';
@@ -25,11 +25,15 @@ import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
   FEED_SOURCE, FEED_TYPES, POLL_TARGET_SOURCE,
-  PERFORMER_FEED_CHANNEL, VOTE_FEED_CHANNEL, SCHEDULE_FEED_AGENDA
+  PERFORMER_FEED_CHANNEL, VOTE_FEED_CHANNEL, FEED_TYPE
 } from '../constants';
 import { FeedCreatePayload, FeedSearchRequest, PollCreatePayload } from '../payloads';
-import { FeedModel, PollModel, VoteModel } from '../models';
-import { FEED_PROVIDER, POLL_PROVIDER, VOTE_PROVIDER } from '../providers';
+import {
+  FeedModel, PollModel, VoteModel, ScheduledStreamNotificationModel
+} from '../models';
+import {
+  FEED_PROVIDER, POLL_PROVIDER, VOTE_PROVIDER, SCHEDULED_STREAM_NOTIFICATION_PROVIDER
+} from '../providers';
 
 @Injectable()
 export class FeedService {
@@ -52,65 +56,12 @@ export class FeedService {
     private readonly PollVoteModel: Model<PollModel>,
     @Inject(VOTE_PROVIDER)
     private readonly voteModel: Model<VoteModel>,
+    @Inject(SCHEDULED_STREAM_NOTIFICATION_PROVIDER)
+    private readonly scheduledStreamNotificationModel: Model<ScheduledStreamNotificationModel>,
     @Inject(FEED_PROVIDER)
     private readonly feedModel: Model<FeedModel>,
-    private readonly queueEventService: QueueEventService,
-    private readonly agenda: AgendaService
+    private readonly queueEventService: QueueEventService
   ) {
-    this.defineJobs();
-  }
-
-  private async defineJobs() {
-    const collection = (this.agenda as any)._collection;
-    await collection.deleteMany({
-      name: {
-        $in: [
-          SCHEDULE_FEED_AGENDA
-        ]
-      }
-    });
-    // schedule feed
-    this.agenda.define(SCHEDULE_FEED_AGENDA, {}, this.scheduleFeed.bind(this));
-    this.agenda.schedule('10 seconds from now', SCHEDULE_FEED_AGENDA, {});
-  }
-
-  private async scheduleFeed(job: any, done: any) {
-    job.remove();
-    try {
-      const feeds = await this.feedModel.find({
-        isSchedule: true,
-        scheduleAt: { $lte: new Date() }
-      }).lean();
-      await feeds.reduce(async (lp, feed) => {
-        await lp;
-        const v = new FeedDto(feed);
-        await this.feedModel.updateOne(
-          {
-            _id: v._id
-          },
-          {
-            isSchedule: false,
-            status: STATUS.ACTIVE,
-            updatedAt: new Date()
-          }
-        );
-        const oldStatus = feed.status;
-        return this.queueEventService.publish(
-          new QueueEvent({
-            channel: PERFORMER_FEED_CHANNEL,
-            eventName: EVENT.UPDATED,
-            data: {
-              ...v,
-              status: STATUS.ACTIVE,
-              oldStatus
-            }
-          })
-        );
-      }, Promise.resolve());
-    } finally {
-      this.agenda.schedule('30 minutes from now', SCHEDULE_FEED_AGENDA, {});
-      typeof done === 'function' && done();
-    }
   }
 
   public async find(query) {
@@ -142,9 +93,9 @@ export class FeedService {
       feeds.map((f) => f.fromSourceId.toString())
     );
     const feedIds = feeds.map((f) => f._id);
-    let pollIds = flattenDeep([feeds.map(f => [f.pollIds])]);
-    let fileIds = flattenDeep([feeds.map(f => [f.fileIds])]);
-   
+    const pollIds = flattenDeep([feeds.map((f) => [f.pollIds])]);
+    const fileIds = flattenDeep([feeds.map((f) => [f.fileIds])]);
+
     feeds.forEach((f) => {
       if (f.thumbnailId) fileIds.push(f.thumbnailId);
       if (f.teaserId) fileIds.push(f.teaserId);
@@ -178,10 +129,8 @@ export class FeedService {
       feed.isBookMarked = !!bookmarked;
       const subscription = subscriptions.find((s) => `${s.performerId}` === `${f.fromSourceId}`);
       feed.isSubscribed = subscription && moment().isBefore(subscription.expiredAt);
-      const bought = transactions.find((transaction) => `${transaction.targetId}` === `${f._id}`);
-      feed.isBought = !!bought;
-      const followed = follows.find((fol) => `${fol.followingId}` === `${f.fromSourceId}`);
-      feed.isFollowed = !!followed;
+      feed.isBought = !!transactions.find((transaction) => `${transaction.targetId}` === `${f._id}`);
+      feed.isFollowed = !!follows.find((fol) => `${fol.followingId}` === `${f.fromSourceId}`);
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
@@ -291,7 +240,103 @@ export class FeedService {
         })
       );
     }
+    // to get notification
+    if (feed.type === FEED_TYPE.SCHEDULED_STREAMING) {
+      await this.scheduledStreamNotificationModel.create({
+        feedId: feed._id,
+        performerId: feed.fromSourceId,
+        scheduledAt: feed.streamingScheduled,
+        notified: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
     return feed;
+  }
+
+  public async updateFeed(id: string, user: UserDto, payload: FeedCreatePayload): Promise<any> {
+    const feed = await this.feedModel.findById(id);
+    if (!feed || ((!user.roles || !user.roles.includes('admin')) && feed.fromSourceId.toString() !== user._id.toString())) throw new EntityNotFoundException();
+    const data = { ...payload } as any;
+    data.updatedAt = new Date();
+    if (!feed.slug) {
+      data.slug = `post-${StringHelper.randomString(8, '0123456789')}`;
+      const slugCheck = await this.feedModel.countDocuments({
+        slug: data.slug,
+        _id: { $ne: feed._id }
+      });
+      if (slugCheck) {
+        data.slug = `${data.slug}${StringHelper.randomString(8, '0123456789')}`;
+      }
+    }
+    const oldStatus = feed.status;
+    await this.feedModel.updateOne({ _id: id }, data);
+    const newFeed = await this.feedModel.findById(id);
+    if (payload.fileIds && payload.fileIds.length) {
+      const ids = feed.fileIds.map((_id) => _id.toString());
+      const Ids = payload.fileIds.filter((_id) => !ids.includes(_id));
+      const deleteIds = feed.fileIds.filter((_id) => !payload.fileIds.includes(_id.toString()));
+      await Promise.all(Ids.map((fileId) => this.fileService.addRef((fileId as any), {
+        itemId: feed._id,
+        itemType: REF_TYPE.FEED
+      })));
+      await Promise.all(deleteIds.map((_id) => this.fileService.remove(_id)));
+    }
+    if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
+      await this.fileService.remove(feed.thumbnailId);
+    }
+    if ((feed.teaserId && `${feed.teaserId}` !== `${data.teaserId}`) || (feed.teaserId && !data.teaserId)) {
+      await this.fileService.remove(feed.teaserId);
+    }
+    if (newFeed.type === FEED_TYPE.SCHEDULED_STREAMING) {
+      await this.scheduledStreamNotificationModel.updateOne({
+        feedId: newFeed._id
+      }, {
+        performerId: newFeed.fromSourceId,
+        notified: false,
+        scheduledAt: feed.streamingScheduled,
+        updatedAt: new Date()
+      }, {
+        upsert: true
+      });
+    }
+    await this.queueEventService.publish(
+      new QueueEvent({
+        channel: PERFORMER_FEED_CHANNEL,
+        eventName: EVENT.UPDATED,
+        data: {
+          ...new FeedDto(newFeed),
+          status: newFeed.status,
+          oldStatus
+        }
+      })
+    );
+    return { updated: true };
+  }
+
+  public async deleteFeed(id: string, user: UserDto) {
+    if (!isObjectId(id)) throw new EntityNotFoundException();
+    const feed = await this.feedModel.findById(id);
+    if (!feed) {
+      throw new EntityNotFoundException();
+    }
+    if (user.roles && !user.roles.includes('admin') && `${user._id}` !== `${feed.fromSourceId}`) {
+      throw new HttpException('You don\'t have permission to remove this post', 403);
+    }
+    await this.feedModel.deleteOne({ _id: feed._id });
+    await Promise.all([
+      feed.thumbnailId && this.fileService.remove(feed.thumbnailId),
+      feed.teaserId && this.fileService.remove(feed.teaserId)
+    ]);
+    await Promise.all(feed.fileIds.map((_id) => this.fileService.remove(_id)));
+    await this.queueEventService.publish(
+      new QueueEvent({
+        channel: PERFORMER_FEED_CHANNEL,
+        eventName: EVENT.DELETED,
+        data: new FeedDto(feed)
+      })
+    );
+    return { success: true };
   }
 
   public async search(req: FeedSearchRequest, user: UserDto, jwToken: string) {
@@ -447,79 +492,6 @@ export class FeedService {
       data: await this.populateFeedData(data, user, jwToken),
       total
     };
-  }
-
-  public async updateFeed(id: string, user: UserDto, payload: FeedCreatePayload): Promise<any> {
-    const feed = await this.feedModel.findById(id);
-    if (!feed || ((!user.roles || !user.roles.includes('admin')) && feed.fromSourceId.toString() !== user._id.toString())) throw new EntityNotFoundException();
-    const data = { ...payload } as any;
-    data.updatedAt = new Date();
-    if (!feed.slug) {
-      data.slug = `post-${StringHelper.randomString(8, '0123456789')}`;
-      const slugCheck = await this.feedModel.countDocuments({
-        slug: data.slug,
-        _id: { $ne: feed._id }
-      });
-      if (slugCheck) {
-        data.slug = `${data.slug}${StringHelper.randomString(8, '0123456789')}`;
-      }
-    }
-    const oldStatus = feed.status;
-    await this.feedModel.updateOne({ _id: id }, data);
-    const newFeed = await this.feedModel.findById(id);
-    if (payload.fileIds && payload.fileIds.length) {
-      const ids = feed.fileIds.map((_id) => _id.toString());
-      const Ids = payload.fileIds.filter((_id) => !ids.includes(_id));
-      const deleteIds = feed.fileIds.filter((_id) => !payload.fileIds.includes(_id.toString()));
-      await Promise.all(Ids.map((fileId) => this.fileService.addRef((fileId as any), {
-        itemId: feed._id,
-        itemType: REF_TYPE.FEED
-      })));
-      await Promise.all(deleteIds.map((_id) => this.fileService.remove(_id)));
-    }
-    if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
-      await this.fileService.remove(feed.thumbnailId);
-    }
-    if ((feed.teaserId && `${feed.teaserId}` !== `${data.teaserId}`) || (feed.teaserId && !data.teaserId)) {
-      await this.fileService.remove(feed.teaserId);
-    }
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: PERFORMER_FEED_CHANNEL,
-        eventName: EVENT.UPDATED,
-        data: {
-          ...new FeedDto(newFeed),
-          status: newFeed.status,
-          oldStatus
-        }
-      })
-    );
-    return { updated: true };
-  }
-
-  public async deleteFeed(id: string, user: UserDto) {
-    if (!isObjectId(id)) throw new EntityNotFoundException();
-    const feed = await this.feedModel.findById(id);
-    if (!feed) {
-      throw new EntityNotFoundException();
-    }
-    if (user.roles && !user.roles.includes('admin') && `${user._id}` !== `${feed.fromSourceId}`) {
-      throw new HttpException('You don\'t have permission to remove this post', 403);
-    }
-    await this.feedModel.deleteOne({ _id: feed._id });
-    await Promise.all([
-      feed.thumbnailId && this.fileService.remove(feed.thumbnailId),
-      feed.teaserId && this.fileService.remove(feed.teaserId)
-    ]);
-    await Promise.all(feed.fileIds.map((_id) => this.fileService.remove(_id)));
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: PERFORMER_FEED_CHANNEL,
-        eventName: EVENT.DELETED,
-        data: new FeedDto(feed)
-      })
-    );
-    return { success: true };
   }
 
   public async checkAuth(req: any, user: UserDto) {

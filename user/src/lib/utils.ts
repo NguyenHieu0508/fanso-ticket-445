@@ -1,4 +1,6 @@
+import { authService } from '@services/auth.service';
 import { message } from 'antd';
+import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
 export function getResponseError(data: any) {
@@ -19,22 +21,26 @@ export function getResponseError(data: any) {
 }
 
 export function redirectLogin(ctx: NextPageContext) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    Router.replace('/auth/login');
+    return;
+  }
   // console.log(ctx);
   // fix for production build
   ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
-  return {};
 }
 
-export function redirectTo(pathname, ctx) {
+export function clearToken(ctx: NextPageContext) {
   if (typeof window !== 'undefined') {
-    window.location.href = pathname;
+    authService.removeToken();
     return;
   }
-
-  ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
-  ctx.res.end && ctx.res.end();
+  // console.log(ctx);
+  // fix for production build
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
 }
 
 export function getImageBase64(img, callback) {

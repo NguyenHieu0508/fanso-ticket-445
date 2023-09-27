@@ -1,6 +1,5 @@
 import nextCookie from 'next-cookies';
 import { performerService } from '@services/performer.service';
-import { redirectTo } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import dynamic from 'next/dynamic';
 import { NextPageContext } from 'next/types';
@@ -39,7 +38,12 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     const performer = resp.data;
 
     if (!performer.isSubscribed) {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`, ctx);
+      return {
+        redirect: {
+          permanent: false,
+          destination: `/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`
+        }
+      };
     }
 
     try {
@@ -51,7 +55,12 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
         }
       };
     } catch {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`, ctx);
+      return {
+        redirect: {
+          permanent: false,
+          destination: `/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`
+        }
+      };
     }
   } catch {
     return { notFound: true };
