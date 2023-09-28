@@ -70,7 +70,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
       <span className={style['free-tag']}>Free</span>
       )}
       {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
-      <FollowButton performer={performer} onFollow={onFollow} classes={style['follow-btn']} />
+      <FollowButton performer={performer} onFollow={onFollow} classes="follow-btn" />
       <Link
         href={{
           pathname: '/[profileId]',

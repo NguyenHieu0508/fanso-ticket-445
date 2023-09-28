@@ -2,7 +2,7 @@ import {
   BankOutlined, BlockOutlined, BookOutlined, BulbOutlined, CloudOutlined, CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined,
-  ShoppingOutlined, StarOutlined, StopOutlined, UserOutlined, VideoCameraOutlined
+  ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
 import { checkDarkmode } from '@lib/string';
@@ -15,7 +15,8 @@ import Router, { useRouter } from 'next/router';
 import { useContext } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import {
-  HomeIcon, TickIcon, WalletSvg
+  HomeIcon, TickIcon, WalletSvg,
+  LiveIcon
 } from 'src/icons';
 import { updateUIValue } from 'src/redux/ui/actions';
 import {
@@ -24,7 +25,7 @@ import {
 import { SocketContext } from 'src/socket';
 
 import classNames from 'classnames';
-import GoLiveLink from './go-live-link';
+import { ISettings } from '@interfaces/setting';
 import style from './user-menu-drawer.module.scss';
 import ImageWithFallback from '../base/image-fallback';
 
@@ -33,11 +34,12 @@ type IProps = {
   onCloseProfile: Function;
   logoutHandler: Function;
   handleUpdateUI: Function;
+  settings: ISettings;
 }
 
 const mapState = (state: any) => ({
   currentUser: state.user.current,
-  config: state.settings,
+  settings: state.settings,
   theme: state.ui.theme
 });
 const mapDispatch = {
@@ -54,7 +56,7 @@ function UserMenuDrawer({
   openProfile,
   currentUser,
   logoutHandler,
-  config,
+  settings,
   theme,
   handleUpdateUI
 }: IProps & PropsFromRedux) {
@@ -115,7 +117,11 @@ function UserMenuDrawer({
             </span>
           </div>
           <div className={style['sub-info']}>
-            <a aria-hidden className={style['user-balance']} onClick={() => (!currentUser?.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}>
+            <a
+              aria-hidden
+              className={style['user-balance']}
+              onClick={() => (!currentUser?.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}
+            >
               <WalletSvg />
               &nbsp;
               $
@@ -123,7 +129,7 @@ function UserMenuDrawer({
               {!currentUser?.isPerformer && <PlusCircleOutlined />}
             </a>
             {currentUser.isPerformer ? (
-              <Link href="/creator/my-subscriber">
+              <Link href="/creator/my-subscriber" className={style['user-balance']}>
                 <HeartOutlined />
                 &nbsp;
                 Subscribers
@@ -131,7 +137,7 @@ function UserMenuDrawer({
                 {shortenLargeNumber(currentUser?.stats?.subscribers || 0)}
               </Link>
             ) : (
-              <Link href="/user/my-subscription">
+              <Link href="/user/my-subscription" className={style['user-balance']}>
                 <HeartOutlined />
                 &nbsp;
                 Subscription
@@ -144,39 +150,71 @@ function UserMenuDrawer({
       )}
     >
       {currentUser.isPerformer && (
-        <div className="profile-menu-item">
-          <GoLiveLink />
-          <Divider />
+        <div className={style['profile-menu-item']}>
+          {settings.agoraEnable && (
+          <>
+            <Link href="creator/live">
+              <div className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/live'
+              })}
+              >
+                <LiveIcon />
+                {' '}
+                Go Live
+              </div>
+            </Link>
+            <Divider />
+          </>
+          )}
           <Link href={{ pathname: '/[profileId]', query: { profileId: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
-            <div className={router.asPath === `/${currentUser.username || currentUser._id}` ? 'menu-item active' : 'menu-item'}>
+            <div className={classNames(style['menu-item'], {
+              [style.active]: router.asPath === `/${currentUser.username || currentUser._id}`
+            })}
+            >
               <HomeIcon />
               &nbsp;
               My Profile
             </div>
           </Link>
           <Link href="/creator/account">
-            <div className={router.pathname === '/creator/account' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/account'
+              })}
+            >
               <UserOutlined />
               &nbsp;
               Edit Profile
             </div>
           </Link>
-          <Link href={{ pathname: '/creator/blacklist' }}>
-            <div className={router.pathname === '/creator/blacklist' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/blacklist">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/blacklist'
+              })}
+            >
               <BlockOutlined />
               &nbsp;
               Blacklist
             </div>
           </Link>
-          <Link href={{ pathname: '/creator/block-countries' }}>
-            <div className={router.pathname === '/creator/block-countries' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/block-countries">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/block-countries'
+              })}
+            >
               <StopOutlined />
               &nbsp;
               Block Countries
             </div>
           </Link>
-          <Link href={{ pathname: '/creator/banking' }}>
-            <div className={router.pathname === '/creator/banking' ? 'menu-item active' : 'menu-item'}>
+          <Link href="/creator/banking">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/banking'
+              })}
+            >
               <BankOutlined />
               &nbsp;
               Banking (to earn)
@@ -184,28 +222,44 @@ function UserMenuDrawer({
           </Link>
           <Divider />
           <Link href="/creator/my-post">
-            <div className={router.pathname === '/creator/my-post' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/my-post'
+              })}
+            >
               <FireOutlined />
               &nbsp;
               My Feeds
             </div>
           </Link>
           <Link href="/creator/my-video">
-            <div className={router.pathname === '/creator/my-video' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/my-video'
+              })}
+            >
               <VideoCameraOutlined />
               &nbsp;
               My Videos
             </div>
           </Link>
           <Link href="/creator/my-store">
-            <div className={router.pathname === '/creator/my-store' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/my-store'
+              })}
+            >
               <ShoppingOutlined />
               &nbsp;
               My Products
             </div>
           </Link>
           <Link href="/creator/my-gallery">
-            <div className={router.pathname === '/creator/my-gallery' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/my-gallery'
+              })}
+            >
               <PictureOutlined />
               &nbsp;
               My Galleries
@@ -213,21 +267,33 @@ function UserMenuDrawer({
           </Link>
           <Divider />
           <Link href={{ pathname: '/creator/my-order' }}>
-            <div className={router.pathname === '/creator/my-order' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/my-order'
+              })}
+            >
               <ShoppingCartOutlined />
               &nbsp;
               Order History
             </div>
           </Link>
           <Link href="/creator/earning">
-            <div className={router.pathname === '/creator/earning' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/earning'
+              })}
+            >
               <DollarOutlined />
               &nbsp;
               Earning History
             </div>
           </Link>
           <Link href="/creator/payout-request">
-            <div className={router.pathname === '/creator/payout-request' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/creator/payout-request'
+              })}
+            >
               <NotificationOutlined />
               &nbsp;
               Payout Requests
@@ -242,17 +308,25 @@ function UserMenuDrawer({
         </div>
       )}
       {!currentUser.isPerformer && (
-        <div className="profile-menu-item">
+        <div className={style['profile-menu-item']}>
           <Link href="/user/account" as="/user/account">
-            <div className={router.pathname === '/user/account' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/user/account'
+              })}
+            >
               <UserOutlined />
               &nbsp;
               Edit Profile
             </div>
           </Link>
-          {['stripe'].includes(config.paymentGateway) && (
+          {['stripe'].includes(settings.paymentGateway) && (
             <Link href="/user/cards">
-              <div className={router.pathname === '/user/cards' ? 'menu-item active' : 'menu-item'}>
+              <div
+                className={classNames(style['menu-item'], {
+                  [style.active]: router.asPath === '/user/cards'
+                })}
+              >
                 <CreditCardOutlined />
                 &nbsp;
                 Add Card
@@ -260,14 +334,22 @@ function UserMenuDrawer({
             </Link>
           )}
           <Link href="/user/bookmarks">
-            <div className={router.pathname === '/user/bookmarks' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/user/bookmarks'
+              })}
+            >
               <BookOutlined />
               &nbsp;
               Bookmarks
             </div>
           </Link>
           <Link href="/user/my-subscription">
-            <div className={router.pathname === '/user/my-subscription' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/user/my-subscription'
+              })}
+            >
               <HeartOutlined />
               &nbsp;
               Subscriptions
@@ -275,20 +357,33 @@ function UserMenuDrawer({
           </Link>
           <Divider />
           <Link href="/user/orders">
-            <div className={router.pathname === '/user/orders' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/user/orders'
+              })}
+            >
               <ShoppingCartOutlined />
               &nbsp;
               Order History
             </div>
           </Link>
           <Link href="/user/payment-history">
-            <div className={router.pathname === '/user/payment-history' ? 'menu-item active' : 'menu-item'}>
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/user/payment-history'
+              })}
+            >
               <HistoryOutlined />
               &nbsp;
               Payment History
             </div>
           </Link>
-          <Link href="/user/wallet-transaction">
+          <Link
+            className={classNames(style['menu-item'], {
+              [style.active]: router.asPath === `/${currentUser.username || currentUser._id}`
+            })}
+            href="/user/wallet-transaction"
+          >
             <div className={router.pathname === '/user/wallet-transaction' ? 'menu-item active' : 'menu-item'}>
               <DollarOutlined />
               &nbsp;
@@ -306,19 +401,17 @@ function UserMenuDrawer({
       <div
         className={style['switch-theme']}
       >
-        <Space>
-          {checkDarkmode(theme) ? (
-            <CloudOutlined />
-          ) : (
-            <BulbOutlined />
-          )}
-          <Switch
-            checked={theme === 'dark'}
-            checkedChildren="Dark"
-            unCheckedChildren="Light"
-            onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
-          />
-        </Space>
+        {checkDarkmode(theme) ? (
+          <CloudOutlined />
+        ) : (
+          <BulbOutlined />
+        )}
+        <Switch
+          checked={theme === 'dark'}
+          checkedChildren="Dark"
+          unCheckedChildren="Light"
+          onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
+        />
       </div>
     </Drawer>
   );

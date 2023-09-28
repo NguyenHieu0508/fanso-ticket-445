@@ -4,7 +4,7 @@ import { performerService } from '@services/performer.service';
 import { Result, message } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
@@ -25,19 +25,23 @@ function Profile({
   }
   const router = useRouter();
   const [live, setLive] = useState(performer?.live);
+  const timeout = useRef() as any;
+
+  const fetchPerformer = async () => {
+    const resp = (await performerService.findOne(performer._id, {
+      Authorization: ''
+    })).data;
+    if (resp?.live > 0) {
+      setLive(resp?.live);
+    }
+    timeout.current && setTimeout(() => fetchPerformer, 10000);
+  };
 
   useEffect(() => {
-    // const token = authService.getToken();
-    const interval = setInterval(async () => {
-      const resp = (await performerService.findOne(performer._id, {
-        Authorization: ''
-      })).data;
-      if (resp?.live > 0) {
-        setLive(resp?.live);
-      }
-    }, 10000);
-    () => {
-      clearInterval(interval);
+    timeout.current && clearTimeout(timeout.current);
+    fetchPerformer();
+    return () => {
+      timeout.current && clearTimeout(timeout.current);
     };
   }, []);
 

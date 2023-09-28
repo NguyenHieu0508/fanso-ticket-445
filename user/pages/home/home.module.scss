@@ -266,11 +266,12 @@
       border: none;
       font-size: 14px;
       color: var.$colorDarkGrey;
-      border-radius: 0;
+      border-radius: 6px;
+      background-color: transparent;
 
       &.active {
         color: var.$colorSecondary;
-        border-bottom: 2px solid var.$colorSecondary;
+        border: 2px solid var.$colorSecondary;
       }
     }
 
@@ -283,6 +284,22 @@
   &.darkmode {
     .home-heading {
       border-color: var.$colorGrey;
+    }
+    .filter-wrapper {
+  
+      :global .anticon {
+        font-size: 20px;
+        color: var.$colorSecondary;
+      }
+  
+      :global .ant-btn {
+        color: var.$darkmodeColorBlack;
+
+        &.active {
+          color: var.$darkmodeColorSecondary;
+          border: 2px solid var.$darkmodeColorSecondary;
+        }
+      }
     }
   }
 }

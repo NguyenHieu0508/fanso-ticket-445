@@ -9,7 +9,7 @@ import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import { IUIConfig } from '@interfaces/ui-config';
 import cookie from 'js-cookie';
-import { Switch } from 'antd';
+import { Skeleton, Switch } from 'antd';
 import { CloudOutlined, BulbOutlined } from '@ant-design/icons';
 import { updateUIValue } from '@redux/ui/actions';
 import style from './style.module.scss';
@@ -123,7 +123,7 @@ function Footer({
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}
-        {content && <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} />}
+        {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
       <Switch
         className={style.switch_theme_btn}

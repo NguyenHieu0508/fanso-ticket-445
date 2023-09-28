@@ -3,60 +3,6 @@
 .profile-drawer {
   :global .ant-drawer-body {
     padding: 10px 15px 60px;
-
-    .profile-menu-item {
-      .menu-item {
-        padding: 5px;
-        margin-bottom: 2px;
-        cursor: pointer;
-        font-size: 15px;
-        color: var.$colorDarkGrey;
-
-        &.active,
-        &:hover {
-          background-color: var.$colorPrimaryLight;
-          color: var.$colorWhite;
-          border-radius: 5px;
-
-          > .anticon {
-            color: var.$colorWhite;
-          }
-        }
-
-       :global .anticon {
-          font-size: 18px;
-          color: var.$colorDarkGrey;
-        }
-      }
-
-      .ant-divider {
-        margin: 10px 0;
-      }
-    }
-  }
-
-  a {
-    color: var.$colorDarkGrey;
-    &.user-balance {
-      display: inline-flex;
-      align-items: center;
-      font-size: 12px;
-
-      svg {
-        height: 25px;
-        width: auto;
-      }
-
-      :global .anticon-plus-circle {
-        color: var.$colorPrimary;
-        margin: 0 5px;
-        font-size: 18px;
-
-        svg {
-          height: unset;
-        }
-      }
-    }
   }
 
   :global .ant-drawer-close {
@@ -67,85 +13,147 @@
     right: 0;
   }
 
-  .switch-theme {
+
+  .profile-user {
     display: flex;
+
+    [class~="avatar"] {
+      width: 40px;
+      height: 40px;
+      margin-right: 5px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    :global .profile-name {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      text-transform: capitalize;
+      font-size: 13px;
+
+      .sub-name {
+        color: var.$colorGrey;
+        font-size: 11px;
+        text-transform: none;
+      }
+    }
+  }
+
+  .sub-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+    font-size: 12px;
+
+    a {
+      color: var.$colorDarkGrey;
+
+      &.user-balance {
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+
+        svg {
+          height: 25px;
+          width: auto;
+        }
+
+
+        :global .anticon {
+          font-size: 18px;
+
+          svg {
+            height: unset;
+          }
+        }
+
+        :global .anticon-plus-circle {
+          color: var.$colorPrimary;
+          margin: 0 5px;
+          font-size: 18px;
+
+          svg {
+            height: unset;
+          }
+        }
+      }
+    }
+  }
+
+  .switch-theme {
+    display: inline-flex;
     align-items: center;
     position: absolute;
     bottom: 15px;
     right: 15px;
+    gap: 5px;
+
     :global {
       .anticon {
         font-size: 20px;
       }
     }
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
+  }
+
+  .profile-menu-item {
+    .menu-item {
+      padding: 5px;
+      margin-bottom: 2px;
+      cursor: pointer;
+      font-size: 15px;
+      color: var.$colorDarkGrey;
+
+      &.active,
+      &:hover {
+        background-color: var.$colorPrimaryLight;
+        color: var.$colorWhite;
+        border-radius: 5px;
+
+        :global .anticon {
+          color: var.$colorWhite;
+        }
+      }
+
+      :global .anticon {
+        font-size: 18px;
+        color: var.$colorDarkGrey;
+      }
+    }
+
+    .ant-divider {
+      margin: 10px 0;
+    }
   }
 
   &.darkmode {
-    a {
-      color: var.$darkmodeColorBlack; 
-      .profile-menu-item {
-        .menu-item {
-          &.active,
-          &:hover {
-            background-color: var.$darkmodeColorSecondary;
+    color: var.$darkmodeColorBlack;
+
+    .profile-menu-item {
+      .menu-item {
+        color: var.$darkmodeColorBlack;
+
+        &.active,
+        &:hover {
+          background-color: var.$darkmodeColorSecondary;
+          color: var.$darkmodeColorBlack;
+
+          :global .anticon {
             color: var.$darkmodeColorBlack;
-  
-            > .anticon {
-              color: var.$darkmodeColorBlack;
-            }
-          }
-  
-          > .anticon {
-            font-size: 18px;
-            color: var.$darkmodeColorPrimary;
           }
         }
-  
-        .ant-divider {
-          margin: 10px 0;
+
+        :global .anticon {
+          color: var.$darkmodeColorBlack;
         }
       }
     }
-  }
-}
 
-.profile-user {
-  display: flex;
-
-  [class~="avatar"] {
-    width: 40px;
-    height: 40px;
-    margin-right: 5px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  :global .profile-name {
-    display: flex;
-    width: 100%;
-    flex-direction: column;
-    text-transform: capitalize;
-    font-size: 13px;
-
-    .sub-name {
-      color: var.$colorGrey;
-      font-size: 11px;
-      text-transform: none;
+    .sub-info { 
+      a {
+        color: var.$darkmodeColorBlack;
+      }
     }
-  }
-}
-
-.sub-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 10px 0;
-  font-size: 12px;
-
-  :global .anticon {
-    font-size: 16px;
   }
 }
