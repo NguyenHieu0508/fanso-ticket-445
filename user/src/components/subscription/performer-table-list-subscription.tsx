@@ -48,9 +48,9 @@ export function PerformerTableListSubscription({
           case 'free':
             return <Tag color="orange">Free</Tag>;
           case 'system':
-            return <Tag color="green">System</Tag>;
+            return <Tag color="default">System</Tag>;
           default:
-            return <Tag color="#FFCF00">{subscriptionType}</Tag>;
+            return <Tag color="orange">{subscriptionType}</Tag>;
         }
       }
     },

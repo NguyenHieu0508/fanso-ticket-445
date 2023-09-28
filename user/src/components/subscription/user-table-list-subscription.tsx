@@ -57,6 +57,8 @@ export function UserTableListSubscription({
             return <Tag color="red">Yearly</Tag>;
           case 'free':
             return <Tag color="orange">Free</Tag>;
+          case 'system':
+            return <Tag color="default">System</Tag>;
           default:
             return <Tag color="orange">{subscriptionType}</Tag>;
         }
