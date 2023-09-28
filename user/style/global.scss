@@ -16,7 +16,7 @@ select:-webkit-autofill:focus {
 }
 
 .theme-color {
-  color: var.$themeColor !important;
+  color: var.$colorPrimaryLight !important;
 }
 
 .error-color {
@@ -43,17 +43,13 @@ select:-webkit-autofill:focus {
   color: var.$colorBlack !important;
 }
 
-.ant-layout {
-  background-color: var.$colorWhite;
+.ant-layout.main-layout {
+  background: var.$colorWhite;
 }
 
 .ant-layout-content {
   min-height: 80vh;
-  padding: 42px 0 0;
-
-  @media screen and (max-width: var.$screenMobile) {
-    padding: 45px 0 0;
-  }
+  padding: 51px 0 0;
 }
 
 .ant-collapse-header-text,
@@ -349,7 +345,7 @@ select:-webkit-autofill:focus {
 }
 
 .ant-btn.primary {
-  background-image: linear-gradient(0deg, var.$themeColor, var.$colorPrimary);
+  background-image: linear-gradient(0deg, var.$colorPrimaryLight, var.$colorPrimary);
   color: var.$colorWhite;
   -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
@@ -473,7 +469,7 @@ select:-webkit-autofill:focus {
       .anticon {
         font-size: 18px;
         padding: 8px;
-        background-color: var.$themeColor;
+        background-color: var.$colorPrimaryLight;
         color: var.$colorWhite;
         ;
         border-radius: 50%;

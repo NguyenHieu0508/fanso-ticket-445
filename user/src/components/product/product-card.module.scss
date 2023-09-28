@@ -67,8 +67,6 @@
 
 
   &:hover {
-    opacity: 0.9;
-
     .prd-info {
       background-color: var.$colorSecondary;
     }
@@ -76,6 +74,27 @@
     .thumbnail {
       transform: scale(1.2);
       z-index: 0;
+    }
+  }
+
+  &.darkmode {
+    .prd-info {
+      background-color: var.$darkmodeColorPrimary;
+    }
+    .label-wrapper {
+      .label-wrapper-price {
+        background-color: var.$darkmodeColorSecondary;
+        color: var.$darkmodeColorBlack;
+      }
+      .label-wrapper-digital {
+        background-color: var.$darkmodeColorPrimary;
+        color: var.$darkmodeColorBlack;
+      }
+    }
+    &:hover {
+      .prd-info {
+        background-color: var.$darkmodeColorSecondary;
+      }
     }
   }
 

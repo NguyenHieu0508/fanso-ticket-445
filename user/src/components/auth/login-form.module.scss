@@ -12,8 +12,8 @@
 
   .form-button {
     width: 100%;
-    background-image: linear-gradient(0deg, var.$colorPrimary, var.$themeColor);
-    border-color: var.$themeColor;
+    background-image: linear-gradient(0deg, var.$colorPrimary, var.$colorPrimaryLight);
+    border-color: var.$colorPrimaryLight;
     color: var.$colorWhite;
     height: 48px;
     border-radius: 25px;

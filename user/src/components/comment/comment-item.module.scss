@@ -79,7 +79,7 @@
   &.darkmode {
     :global .cmt-content {
       .cmt-reply {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
 
         &.active {
           color: var.$colorPrimary;
@@ -87,7 +87,7 @@
       }
 
       .cmt-text {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
       }
     }
   }

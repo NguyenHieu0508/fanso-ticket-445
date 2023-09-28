@@ -35,6 +35,10 @@
     color: var.$colorWhite;
     width: 310px;
 
+    a {
+      color: var.$colorWhite;
+    }
+
     :global .anticon {
       font-size: 26px;
       color: var.$colorPrimary;

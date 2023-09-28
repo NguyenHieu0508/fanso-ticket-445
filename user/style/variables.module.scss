@@ -1,9 +1,8 @@
-$themeColor: #1ea2f1;
+$colorPrimaryLight: #1ea2f1;
 $colorPrimary: #00aff0;
 $colorSecondary: #ff0066;
 $colorOrange: #ffa75c;
 $colorLight: #ccf1ff;
-$colorConversationBg: #f5f5f5;
 $colorInfo: #1ea2f1;
 $colorSuccess: #4ec52a;
 $colorProcessing: #00a2ae;
@@ -18,22 +17,14 @@ $colorGray: #888;
 $colorLightGrey: #eee;
 $colorLightBlue: #f7f7f7;
 
-$colorAliceblue: #f0f8ff;
-
 // Dark mode color
-
-$darkModeColorBgBody: #121212;
-$darkModeColorBg: #202020;
+$darkModeColorBg: #141414;
 $darkModeColorBgSecondary: #2e2e2e;
-$darkModeColorInput: #3C3C3C;
-$darkModeColorInputSecondary: #4A4A4A;
-$darkModeColorBorder: #585858;
-$darkModeColorTextPlaceHolder: #888;
-$darkModeColorTextSecondary: #ccc;
-$darkModeColorText: #eee;
-$darkmodeColorLightBlue: #1E0D34;
+$darkmodeColorLightBlue: #2a3643;
 $darkmodeColorWhite: #12111E;
 $darkmodeColorBlack: #DFDFDF;
+$darkmodeColorPrimary: #195477;
+$darkmodeColorSecondary: #7e0b39;
 
 
 $screenTablet: 768px;

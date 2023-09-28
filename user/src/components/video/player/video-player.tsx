@@ -1,5 +1,5 @@
 import 'video.js/dist/video-js.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useInView, defaultFallbackInView } from 'react-intersection-observer';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
@@ -18,6 +18,7 @@ defaultFallbackInView(false);
 export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
+  const [preInview, setPreInview] = useState(false);
   const { theme } = useSelector((state: any) => state.ui);
 
   const { ref, inView } = useInView({
@@ -73,12 +74,19 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
 
   useEffect(() => {
     const player = playerRef.current;
-    if (player && options?.playInview  && player.isReady_) {
+    if (inView) {
+      setTimeout(() => {
+        setPreInview(true);
+      }, 1000);
+    } else {
+      setPreInview(false);
+    }
+    if (player && options?.playInview && player.isReady_) {
       const video = player.el().querySelector('video');
-      video.paused && inView && !!options?.isActive && player.readyState() >= 3 && player.play();
+      video.paused && inView && preInview && !!options?.isActive && player.readyState() >= 3 && player.play();
       (!inView || !options?.isActive) && player.pause();
     }
-  }, [inView, options?.isActive]);
+  }, [inView, options?.isActive, preInview]);
 
   return (
     <div

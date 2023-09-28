@@ -3,8 +3,7 @@ import Document, {
   DocumentContext,
   Head, Html, Main, NextScript
 } from 'next/document';
-import { StyleProvider, createCache } from '@ant-design/cssinjs';
-import { doExtraStyle } from '../scripts/genAntdCss';
+import { StyleProvider, createCache, extractStyle } from '@ant-design/cssinjs';
 
 interface P {
   favicon: string;
@@ -28,7 +27,6 @@ function CustomDocument({ favicon }: P) {
 
 CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
   const cache = createCache();
-  let fileName = '';
   const originalRenderPage = ctx.renderPage;
   ctx.renderPage = () => originalRenderPage({
     enhanceApp: (App) => (props) => (
@@ -45,17 +43,16 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
     ])
   ]);
   // 1.1 extract style which had been used
-  fileName = doExtraStyle({
-    cache
-  });
+  const style = extractStyle(cache, true);
   return {
     ...initialProps,
     favicon: meta.favicon,
     styles: (
       <>
-        {initialProps.styles}
         {/* 1.2 inject css */}
-        {fileName && <link rel="stylesheet" href={`/${fileName}`} />}
+        {/* eslint-disable-next-line react/no-danger */}
+        <style dangerouslySetInnerHTML={{ __html: style }} />
+        {initialProps.styles}
       </>
     )
   };

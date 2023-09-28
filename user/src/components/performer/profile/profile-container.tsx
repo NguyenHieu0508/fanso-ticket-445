@@ -4,7 +4,7 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, message, Skeleton, Tabs
+  Button, message, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -15,20 +15,19 @@ import { TickIcon } from 'src/icons';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import { isMobile } from 'react-device-detect';
+import { skeletonLoading } from '@lib/loading';
 import style from './profile.module.scss';
-
-const loading = () => <Skeleton active paragraph={{ rows: 5 }} />;
 
 const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
 const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
-const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading });
-const PostTab = dynamic(() => import('./post-tab'), { ssr: false, loading });
-const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading });
-const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading });
+const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading: skeletonLoading });
+const PostTab = dynamic(() => import('./post-tab'), { ssr: false, loading: skeletonLoading });
+const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading: skeletonLoading });
+const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading: skeletonLoading });
 const SubscribeButtons = dynamic(() => import('./subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 
-const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading });
+const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading: skeletonLoading });
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
 
 const mapStates = (state: any) => ({

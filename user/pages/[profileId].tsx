@@ -68,7 +68,11 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
       }
     };
   } catch (e) {
-    return { error: await e };
+    return {
+      props: {
+        error: await e
+      }
+    };
   }
 };
 

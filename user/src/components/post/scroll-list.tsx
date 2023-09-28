@@ -60,7 +60,7 @@ function ScrollListFeed({
     getItems();
   }, [JSON.stringify(query)]);
 
- 
+
 
   return (
     <InfiniteScroll
@@ -72,7 +72,7 @@ function ScrollListFeed({
       }}
       endMessage={null}
       scrollThreshold={0.7}
-      // scrollableTarget="primaryLayout"
+    // scrollableTarget="primaryLayout"
     >
       <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
         {items?.map((item: any) => {
@@ -107,7 +107,7 @@ function ScrollListFeed({
 
 ScrollListFeed.defaultProps = {
   isGrid: false,
-  getTotal: () => {},
+  getTotal: () => { },
   isBookmark: false
 };
 

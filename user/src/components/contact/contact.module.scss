@@ -59,7 +59,7 @@
   &.darkmode {
     :global .content-right {
       .title {
-        color: var.$darkModeColorText;
+        color: var.$darkmodeColorBlack;
       }
     }
   }

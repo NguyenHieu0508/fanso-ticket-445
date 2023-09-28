@@ -1,9 +1,5 @@
 @use "../../../../style/variables.module.scss" as var;
 
-.menu-profile {
-  cursor: pointer;
-}
-
 .profile-drawer {
   :global .ant-drawer-body {
     padding: 10px 15px 60px;
@@ -12,14 +8,13 @@
       .menu-item {
         padding: 5px;
         margin-bottom: 2px;
-        // width: 100%;
         cursor: pointer;
         font-size: 15px;
-        opacity: 0.8;
+        color: var.$colorDarkGrey;
 
         &.active,
         &:hover {
-          background-color: var.$themeColor;
+          background-color: var.$colorPrimaryLight;
           color: var.$colorWhite;
           border-radius: 5px;
 
@@ -28,7 +23,7 @@
           }
         }
 
-        .anticon {
+       :global .anticon {
           font-size: 18px;
           color: var.$colorDarkGrey;
         }
@@ -42,7 +37,6 @@
 
   a {
     color: var.$colorDarkGrey;
-
     &.user-balance {
       display: inline-flex;
       align-items: center;
@@ -90,10 +84,29 @@
   }
 
   &.darkmode {
-    :global {
-      .ant-drawer-body a,
-      .ant-drawer-title a {
-        color: var.$darkModeColorTextSecondary;
+    a {
+      color: var.$darkmodeColorBlack; 
+      .profile-menu-item {
+        .menu-item {
+          &.active,
+          &:hover {
+            background-color: var.$darkmodeColorSecondary;
+            color: var.$darkmodeColorBlack;
+  
+            > .anticon {
+              color: var.$darkmodeColorBlack;
+            }
+          }
+  
+          > .anticon {
+            font-size: 18px;
+            color: var.$darkmodeColorPrimary;
+          }
+        }
+  
+        .ant-divider {
+          margin: 10px 0;
+        }
       }
     }
   }

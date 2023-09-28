@@ -49,10 +49,10 @@
   }
   &.darkmode {
     .sidebar {
-      border-color: var.$darkModeColorBorder;
+      border-color: var.$colorDarkGrey;
     }
     .chat-content {
-      border-color: var.$darkModeColorBorder;
+      border-color: var.$colorDarkGrey;
     }
   }
 }

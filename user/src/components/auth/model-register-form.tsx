@@ -193,7 +193,6 @@ function ModelRegisterForm({
                   <Form.Item
                     name="email"
                     validateTrigger={['onChange', 'onBlur']}
-                    hasFeedback
                     rules={[
                       {
                         type: 'email',

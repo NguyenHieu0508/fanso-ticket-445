@@ -10,7 +10,7 @@
 
     .bubble {
       margin: 5px 0px;
-      background: var.$themeColor;
+      background: var.$colorPrimaryLight;
       padding: 10px 15px;
       border-radius: 10px;
       max-width: 75%;
@@ -58,7 +58,7 @@
       justify-content: flex-end;
 
       .bubble {
-        background: var.$colorConversationBg;
+        background: var.$colorLightBlue;
         max-width: 75%;
         color: var.$colorBlack;
       }

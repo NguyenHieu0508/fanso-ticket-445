@@ -560,7 +560,7 @@ export function PerformerAccountForm({
           )}
         </Col>
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item className="text-center">
         <Button className="primary" type="primary" htmlType="submit" loading={isUploadingVideo} disabled={updating || isUploadingVideo}>
           Save Changes
         </Button>

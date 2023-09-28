@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Button, Tooltip } from 'antd';
+import { IUser } from '@interfaces/user';
 import style from './tip-btn.module.scss';
 
 const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
@@ -23,15 +24,18 @@ export function TipPerformerButton({
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
+  const user = useSelector((state: any) => state.user.current) as IUser;
+
   return (
     <>
       <Tooltip title="Send Tip">
         <Button
-          aria-hidden
+          disabled={!user?._id || user?.isPerformer}
           className={
           classNames(
             classes,
             style['tip-btn'],
+            style['action-btn'],
             {
               [style.darkmode]: checkDarkmode(theme)
             }

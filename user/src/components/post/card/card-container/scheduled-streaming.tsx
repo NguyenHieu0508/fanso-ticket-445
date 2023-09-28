@@ -67,8 +67,8 @@ export default function ScheduledStreamingContent({ feed }: P) {
             Live has started!
           </Link>
         )}
-        {!isFollowed && !feed.isSubscribed && <Divider><BellOutlined /></Divider>}
-        {!isFollowed && !feed.isSubscribed && (
+        {!isFollowed && !feed.isSubscribed && !user?.isPerformer && <Divider><BellOutlined /></Divider>}
+        {!isFollowed && !feed.isSubscribed && !user?.isPerformer && (
         <Button className={style['notify-btn']} onClick={() => handleFollow()}>
           Get Notified!
         </Button>

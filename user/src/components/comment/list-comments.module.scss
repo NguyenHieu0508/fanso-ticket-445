@@ -3,7 +3,8 @@
 .cmt-list {
   background-color: var.$colorLightBlue;
   border-radius: 5px;
-  word-wrap: break-word ;
+  margin: 15px 0;
+
   &.darkmode {
     background-color: var.$darkModeColorBgSecondary;
   }

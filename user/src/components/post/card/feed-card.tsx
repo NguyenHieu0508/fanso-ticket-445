@@ -83,17 +83,17 @@ function FeedCard({
               src={performer?.avatar || '/no-avatar.jpg'}
             />
             <div className={style['feed-name']}>
-              <h4>
+              <div className={style.name}>
                 {performer?.name || 'N/A'}
                 {' '}
                 {performer?.verifiedAccount && <TickIcon />}
                 &nbsp;&nbsp;
                 {performer?.live > 0 && user?._id !== performer?._id && <JoinStreamButton feed={feed} user={user} />}
-              </h4>
-              <h5>
+              </div>
+              <div className={style.username}>
                 @
                 {performer?.username || 'n/a'}
-              </h5>
+              </div>
             </div>
             {!performer?.isOnline ? <span className={style['online-status']} /> : <span className={`${style['online-status']} ${style.active}`} />}
           </div>

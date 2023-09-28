@@ -76,6 +76,7 @@ function LikeButton({
         aria-hidden
         className={classNames(
           style['cmt-like'],
+          style['action-btn'],
           {
             [style.active]: isLiked,
             [style.darkmode]: checkDarkmode(theme)
@@ -97,6 +98,7 @@ function LikeButton({
         className={
           classNames(
             style['action-ico'],
+            style['action-btn'],
             {
               [style.active]: isLiked,
               [style.darkmode]: checkDarkmode(theme)
@@ -116,6 +118,7 @@ function LikeButton({
     <Button
       className={classNames(
         style['action-ico'],
+        style['action-btn'],
         {
           [style.active]: isLiked,
           [style.darkmode]: checkDarkmode(theme)

@@ -10,8 +10,7 @@
     "lint": "eslint \"{pages,src,server}/**/*.ts\" --fix && eslint \"{pages,src,server}/**/*.tsx\" --fix"
   },
   "dependencies": {
-    "@ant-design/cssinjs": "^1.16.2",
-    "@ant-design/static-style-extract": "^1.0.1",
+    "@ant-design/cssinjs": "^1.17.0",
     "@emoji-mart/react": "^1.1.1",
     "@reduxjs/toolkit": "^1.9.5",
     "@sarafhbk/react-audio-recorder": "^1.1.2",

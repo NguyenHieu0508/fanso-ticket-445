@@ -12,8 +12,8 @@ type P = {
 function FanRegister({ loginPlaceholderImage }: P) {
   return (
     <>
-     <SeoMetaHead pageTitle="Fans Sign Up" />
-     <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />
+      <SeoMetaHead pageTitle="Fans Sign Up" />
+      <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />
     </>
   );
 }

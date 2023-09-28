@@ -90,21 +90,21 @@
     .welcome-content {
       background-color: var.$darkModeColorBgSecondary;
       h3 {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$darkmodeColorBlack;
       }
 
       ul {
         li {
-          color: var.$darkModeColorTextSecondary;
+          color: var.$darkmodeColorBlack;
         }
       }
     }
     a {
-      color: var.$themeColor;
+      color: var.$colorPrimaryLight;
     }
     .switch-btn {
       :global .ant-btn {
-        color: var.$darkModeColorText;
+        color: var.$darkmodeColorBlack;
 
         &:hover,
         &.ant-btn-primary {

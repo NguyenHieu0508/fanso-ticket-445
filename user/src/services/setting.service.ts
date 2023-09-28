@@ -1,7 +1,6 @@
 import { APIRequest } from './api-request';
 
 export class SettingService extends APIRequest {
-
   all() {
     return this.get(this.buildUrl('/settings/public')).then((resp) => resp.data);
   }

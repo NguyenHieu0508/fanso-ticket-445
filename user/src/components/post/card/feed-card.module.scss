@@ -23,21 +23,21 @@
       .feed-name {
         padding: 0 10px;
 
-        h4 {
+        .name {
           font-size: 14px;
           margin: 0;
           text-transform: capitalize;
           display: inline-flex;
           align-items: center;
+          color: var.$colorPrimary;
 
           [class~="anticon"] {
             margin-left: 2px;
             font-size: 16px;
-            color: var.$colorPrimary;
           }
         }
 
-        h5 {
+        .username {
           font-size: 13px;
           color: var.$colorGray;
           margin: 0;
@@ -85,7 +85,7 @@
 
   .feed-container {
     .feed-text {
-      margin: 0 0 5px 15px;
+      margin: 10px 0;
       font-size: 12px;
       color: var.$colorDarkGrey;
       white-space: pre-line;
@@ -99,11 +99,10 @@
   .feed-actions {
     display: flex;
     width: 100%;
-    transition: all 0.3s ease-in-out;
+    padding: 5px 0;
 
     .action-item {
       width: 100%;
-      padding: 5px 10px;
       text-align: left;
       align-items: center;
       display: flex;
@@ -129,19 +128,34 @@
   }
 
   &.darkmode {
+    .feed-top { 
+      .feed-top-left {
+        .feed-name {
+          padding: 0 10px;
+  
+          .name {
+            color: var.$darkmodeColorPrimary;
+          }
+  
+          .username {
+            color: var.$colorGray;
+          }
+        }
+      }
+    }
     .feed-container {
       .feed-text {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
       }
       .lock-content {
         .lock-middle {
           :global .ant-btn {
             background-color: var.$colorSecondary;
-            color: var.$darkModeColorText;
+            color: var.$darkmodeColorBlack;
           }
         }
       }
     }
-    border-bottom: var.$darkModeColorBorder;
+    border-bottom: 1px solid var.$colorDarkGrey;
   }
 }

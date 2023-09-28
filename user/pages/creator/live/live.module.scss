@@ -11,10 +11,10 @@
   justify-content: start;
   align-items: center;
   font-size: 14px;
-  color: var.$themeColor;
+  color: var.$colorPrimaryLight;
   margin: 0;
   :global .anticon-clock-circle, .ant-rate-star-full .anticon {
-    color: var.$themeColor;
+    color: var.$colorPrimaryLight;
   }
 
 

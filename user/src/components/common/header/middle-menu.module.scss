@@ -1,102 +1,111 @@
 @use "../../../../style/variables.module.scss" as var;
 
 .nav-bar {
-  padding: 2px 5px;
   width: 100%;
-}
 
-.nav-icons {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-
-  li {
-    padding: 2px 15px;
+  .nav-icons {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    position: relative;
-    font-size: 15px;
-    font-weight: 600;
+    width: 100%;
+    margin: 0;
+    padding: 0;
 
-    [class~="ant-badge-count"] {
-      background: var.$themeColor;
-      font-size: 11px;
-      box-shadow: none;
-      padding: 0 5px;
-      line-height: 20px;
-      min-width: 20px;
-      height: 20px;
+    li {
+      padding: 0 15px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
 
-      @media (max-width: var.$screenMobile) {
-        span {
-          font-size: 11px;
+      a {
+        color: var.$colorGrey;
+        font-weight: 600;
+      }
+
+      :global .anticon {
+        font-size: 25px;
+      }
+
+      .bagde {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        font-size: 11px;
+        box-shadow: none;
+        padding: 0 5px;
+        line-height: 20px;
+        min-width: 20px;
+        height: 20px;
+
+        :global .ant-badge-count {
+          background-color: var.$colorPrimary;
+        }
+
+        @media (max-width: var.$screenMobile) {
+          span {
+            font-size: 11px;
+          }
+        }
+      }
+
+      &.logo-nav {
+        padding: 0;
+        width: 81%;
+
+        img {
+          height: 35px;
+          width: auto;
+        }
+      }
+
+      &.menu-profile {
+        img {
+          height: 32px;
+          width: 32px;
+          border-radius: 50%;
+        }
+      }
+
+      &:hover,
+      &.active {
+        color: var.$colorPrimary;
+        border-bottom: 2px solid;
+
+        .ant-badge-count {
+          background: var.$colorPrimary;
+        }
+
+        a {
+          color: var.$colorPrimary;
+        }
+
+        border-color: var.$colorPrimary;
+      }
+
+    }
+
+    .right-menu {
+      padding: 7px 0;
+
+      .ant-menu-submenu-title {
+        padding: 0;
+      }
+    }
+  }
+
+  &.darkmode {
+    .nav-icons {
+      li {
+        .bagde {
+          :global .ant-badge-count {
+            background-color: var.$darkmodeColorPrimary;
+          }
         }
       }
     }
-
-    &:hover {
-      .ant-badge-count {
-        background: var.$colorPrimary;
-      }
-
-      a {
-        color: var.$colorPrimary;
-      }
-
-      border-color: var.$colorPrimary;
-    }
-
-    a {
-      color: var.$colorGrey;
-      font-weight: 600;
-    }
-
-    cursor: pointer;
-    transition: all 0.3s ease-in-out;
-
-    [class~="anticon"] {
-      font-size: 25px;
-    }
-
-    .cart-total {
-      position: absolute;
-      top: 0;
-      right: 5px;
-    }
-
-    .ant-menu.ant-menu-light {
-      background-color: var.$colorPrimary;
-    }
-
-    .username {
-      margin-right: 8px;
-      color: var.$colorWhite;
-    }
-
-    &.logo-nav {
-      padding: 0;
-      width: 81%;
-
-      img {
-        height: 35px;
-        width: auto;
-      }
-    }
-  }
-
-  .right-menu {
-    padding: 7px 0;
-
-    .ant-menu-submenu-title {
-      padding: 0;
-    }
-  }
-
-  .active {
-    color: var.$colorPrimary;
-    border-bottom: 2px solid;
   }
 }

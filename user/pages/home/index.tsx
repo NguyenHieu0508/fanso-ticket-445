@@ -1,5 +1,4 @@
 import { CloseOutlined, SearchOutlined, FilterOutlined } from '@ant-design/icons';
-import ScrollListFeed from '@components/post/scroll-list';
 import { checkDarkmode } from '@lib/string';
 import {
   bannerService, streamService
@@ -21,9 +20,10 @@ import { skeletonLoading } from '@lib/loading';
 
 import style from './home.module.scss';
 
-const Banners = dynamic(() => import('@components/common/banner'), { ssr: false, loading: skeletonLoading });
+const Banners = dynamic(() => import('@components/common/banner'));
 const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading: skeletonLoading });
 const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'), { ssr: false, loading: skeletonLoading });
+const ScrollListFeed = dynamic(() => import('@components/post/scroll-list'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   banners: IBanner[];
@@ -38,8 +38,9 @@ function isInViewport(el) {
   return rect?.bottom <= bodyHeight + 250;
 }
 
-function HomePage({  user, settings, banners, streams }: IProps) {
-
+function HomePage({
+  user, settings, banners, streams
+}: IProps) {
   const [keyword, setKeyword] = useState('');
   const [openSearch, setOpenSearch] = useState(false);
   const [showFooter, setShowFooter] = useState(true);

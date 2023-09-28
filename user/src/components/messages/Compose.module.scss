@@ -102,7 +102,7 @@
 
   .grp-send {
     height: 48px;
-    background: var.$themeColor;
+    background: var.$colorPrimaryLight;
     padding: 7px 15px;
     border-radius: 5px;
 
@@ -139,14 +139,14 @@
   }
 
   &.darkmode {
-    border-color: var.$darkModeColorBorder;
-    background-color: var.$darkModeColorInput;
+    border-color: var.$colorDarkGrey;
+    background-color: var.$darkmodeColorWhite;
 
     .compose-input {
-      color: var.$darkModeColorTextSecondary;
+      color: var.$colorGrey;
 
       &::placeholder {
-        color: var.$darkModeColorText;
+        color: var.$darkmodeColorBlack;
       }
     }
   }

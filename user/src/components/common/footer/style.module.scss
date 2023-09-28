@@ -4,6 +4,7 @@
   padding: 10px 0;
   margin-top: 60px;
   background-color: var.$colorLightBlue;
+  position: relative;
 
   ul {
     display: flex;
@@ -52,19 +53,35 @@
     }
   }
 
+  .switch_theme_btn {
+    position: absolute;
+    right: 20px;
+    bottom: 12px;
+    transform: scale(1.2);
+    font-size: 12px;
+    :global .anticon {
+      font-size: 16px;
+    }
+    @media (max-width: var.$screenMobile) { 
+      position: unset;
+      display: block;
+      margin: 20px auto 0;
+    }
+  }
+
   &.darkmode {
     background-color: var.$darkModeColorBgSecondary;
     ul {
       li {
         a {
-          color: var.$darkModeColorTextSecondary;
+          color: var.$colorGrey;
         }
       }
     }
     .copyright-text {
       span,
       a {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
       }
     }
 
@@ -72,12 +89,12 @@
       color: var.$colorGrey;
       background: transparent;
       text-align: center;
-      border-top: 1px solid var.$darkModeColorBorder;
+      border-top: 1px solid var.$colorDarkGrey;
       padding-top: 1em;
 
       p,
       span {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
       }
     }
   }

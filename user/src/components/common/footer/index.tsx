@@ -2,9 +2,16 @@ import { settingService } from '@services/setting.service';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import {
+  connect, ConnectedProps, useSelector, useDispatch
+} from 'react-redux';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
+import { IUIConfig } from '@interfaces/ui-config';
+import cookie from 'js-cookie';
+import { Switch } from 'antd';
+import { CloudOutlined, BulbOutlined } from '@ant-design/icons';
+import { updateUIValue } from '@redux/ui/actions';
 import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
@@ -27,10 +34,11 @@ function Footer({
   currentUser = null,
   menus = []
 }: IProps) {
-  const theme = useSelector((state: any) => state.ui.theme);
+  const { theme }: IUIConfig = useSelector((state: any) => state.ui);
   const [content, setContent] = useState('');
-
   const router = useRouter();
+  const dispatch = useDispatch();
+
   const footerMenus = menus?.filter((m) => m.section === 'footer').map((m) => {
     const obj = { ...m };
     obj._id = Math.random();
@@ -95,6 +103,11 @@ function Footer({
     );
   };
 
+  const onChangeTheme = (value: boolean) => {
+    dispatch(updateUIValue({ theme: value ? 'dark' : 'light' }));
+    cookie.set('theme', value ? 'dark' : 'light', { expires: 365 });
+  };
+
   useEffect(() => {
     loadContent();
   }, []);
@@ -110,18 +123,27 @@ function Footer({
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}
-        {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} />
-          : (
-            <div className={style['copyright-text']}>
-              <span>
-                <Link href="/home">
-                  {siteName || 'Home'}
-                </Link>
-                {`© Copyright ${new Date().getFullYear()}`}
-              </span>
-            </div>
-          )}
+        {content && <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} />}
       </div>
+      <Switch
+        className={style.switch_theme_btn}
+        checked={checkDarkmode(theme)}
+        checkedChildren={(
+          <>
+            <CloudOutlined />
+            {' '}
+            Dark
+          </>
+        )}
+        unCheckedChildren={(
+          <>
+            <BulbOutlined />
+            {' '}
+            Light
+          </>
+        )}
+        onChange={onChangeTheme}
+      />
     </div>
   );
 }

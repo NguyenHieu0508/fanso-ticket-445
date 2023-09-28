@@ -32,6 +32,7 @@ function ReportBtn({
         className={
           classNames(
             style['action-ico'],
+            style['action-btn'],
             {
               [style.active]: openModal,
               [style.darkmode]: checkDarkmode(theme)

@@ -26,7 +26,7 @@
       img {
         width: 70px;
         height: 70px;
-        border: 2px solid var.$themeColor;
+        border: 2px solid var.$colorPrimaryLight;
         border-radius: 50%;
       }
 
@@ -103,7 +103,7 @@
     }
   }
 
-  :global .follow-btn {
+  .follow-btn {
     position: absolute;
     right: 0;
     top: 0;

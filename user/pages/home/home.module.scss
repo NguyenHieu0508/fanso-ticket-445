@@ -11,10 +11,11 @@
     flex-wrap: nowrap;
     position: relative;
 
-    .left-side{
+    .left-side {
       display: flex;
       align-items: center;
       gap: 45px;
+
       h3 {
         color: var.$colorGrey;
         font-size: 16px;
@@ -65,7 +66,7 @@
       // .home-heading{
       //   margin-left: 5px;
       // }
-      
+
       .search-bar-feed {
         right: 10px;
         position: absolute;
@@ -196,7 +197,7 @@
 
             .slick-active {
               button {
-                background: var.$themeColor;
+                background: var.$colorPrimaryLight;
               }
             }
           }
@@ -251,12 +252,12 @@
   .filter-wrapper {
     display: flex;
     align-items: center;
+    overflow: auto;
     margin-bottom: 20px;
     gap: 20px;
-    flex-wrap: wrap;
     padding: 10px;
 
-   :global .anticon {
+    :global .anticon {
       font-size: 20px;
       color: var.$colorSecondary;
     }
@@ -272,11 +273,16 @@
         border-bottom: 2px solid var.$colorSecondary;
       }
     }
+
+    &::-webkit-scrollbar {
+      width: 2px;
+      height: 2px;
+    }
   }
 
   &.darkmode {
     .home-heading {
-      border-color: var.$darkModeColorBorder;
+      border-color: var.$colorGrey;
     }
   }
 }

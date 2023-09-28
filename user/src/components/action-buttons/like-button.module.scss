@@ -1,10 +1,10 @@
 @use "../../../style/variables.module.scss" as var;
 
-.cmt-like {
+.cmt-like.action-btn {
   color: var.$colorDarkGrey;
 
   &.darkmode {
-    color: var.$darkModeColorTextSecondary;
+    color: var.$colorGrey;
   }
 
   &.active {
@@ -12,22 +12,23 @@
   }
 }
 
-.action-ico {
-  cursor: pointer;
+.action-ico.action-btn {
   padding: 5px 10px;
-  background-color: unset;
-  border: unset;
+  background-color: transparent;
+  outline: none;
+  box-shadow: none;
+  border: none;
 
   [class~="anticon"] {
     font-size: 20px;
   }
 
   &.darkmode {
-    color: var.$darkModeColorTextSecondary;
+    color: var.$colorGrey;
   }
 
   &:hover,
   &.active {
-    color: var.$themeColor;
+    color: var.$colorPrimaryLight;
   }
 }

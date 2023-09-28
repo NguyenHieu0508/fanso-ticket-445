@@ -25,6 +25,7 @@ function CommentButton({
       onClick={() => onClick()}
       className={classNames(
         style['action-ico'],
+        style['action-btn'],
         {
           [style.active]: active,
           [style.darkmode]: checkDarkmode(theme)

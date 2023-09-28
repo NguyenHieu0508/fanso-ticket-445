@@ -22,7 +22,7 @@ function PrimaryLayout({
   const { stripePublishableKey, paymentGateway }: ISettings = useSelector((state: any) => state.settings);
 
   const MainLayout = (
-    <Layout id="primaryLayout">
+    <Layout id="primaryLayout" className="main-layout">
       <Header />
       <Layout.Content
         className="content"

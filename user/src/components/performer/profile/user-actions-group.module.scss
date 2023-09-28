@@ -65,11 +65,11 @@
   &.darkmode {
     :global .ant-btn {
       color: var.$colorPrimary;
-      border: 1px solid var.$darkModeColorBorder;
+      border: 1px solid var.$colorDarkGrey;
 
       &.active {
         background-color: var.$colorPrimary;
-        color: var.$darkModeColorText;
+        color: var.$darkmodeColorBlack;
       }
     }
   }

@@ -21,16 +21,16 @@ export function AboutPerformer({
   const replaceURLs = (str: string) => {
     if (!str) return 'No bio yet';
 
-    // const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
-    // const result = str.replace(urlRegex, (url: string) => {
-    //   let hyperlink = url;
-    //   if (!hyperlink.match('^https?:\\/\\/')) {
-    //     hyperlink = `http://${hyperlink}`;
-    //   }
-    //   return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-    // });
+    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
+    const result = str.replace(urlRegex, (url: string) => {
+      let hyperlink = url;
+      if (!hyperlink.match('^https?:\\/\\/')) {
+        hyperlink = `http://${hyperlink}`;
+      }
+      return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    });
 
-    return str;
+    return result;
   };
 
   const renderCountry = () => {

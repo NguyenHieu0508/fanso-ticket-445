@@ -100,19 +100,15 @@
   .feed-grid-card {
     .card-thumb {
       height: 325px;
-      .card-middle [class~='ant-btn'] span{
-        font-size: 8px;
-      }
     }
   }
 }
 
 @media screen and (max-width: var.$screenTablet) {
   .feed-grid-card {
-    width: 50%;
-
+    width: 100%;
     .card-thumb {
-      height: 250px;
+      height: 325px;
     }
   }
 }

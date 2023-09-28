@@ -61,9 +61,9 @@
 
   &.darkmode {
     background-color: var.$darkModeColorBg;
-    color: var.$darkModeColorTextSecondary;
+    color: var.$colorGrey;
     .mess-recipient {
-      border-color: var.$darkModeColorBorder;
+      border-color: var.$colorDarkGrey;
     }
   }
 }
