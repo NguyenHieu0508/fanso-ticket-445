@@ -65,7 +65,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           alt="cover"
         />
       </Link>
-      {performer?.isFeatured && <span className={style['featured-tag']}>Featured</span>}
+      {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>}
       {performer?.isFreeSubscription && (
       <span className={style['free-tag']}>Free</span>
       )}

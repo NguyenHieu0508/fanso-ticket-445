@@ -107,8 +107,8 @@
     position: absolute;
     right: 0;
     top: 0;
-    color: var.$colorWhite;
-    background-color: transparent;
+    color: var.$colorLightBlue;
+    background-color: transparent!important;
     border: none;
     outline: none;
     box-shadow: none;
@@ -122,11 +122,16 @@
 
   .featured-tag {
     position: absolute;
-    top: 5px;
-    right: 60px;
+    width: 100%;
+    text-align: center;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    padding: 10px 0;
     font-weight: 700;
     color: var.$colorSecondary;
-    font-size: 8px;
+    background-color: rgba(0,0,0,0.3);
+    font-size: 10px;
 
   }
 

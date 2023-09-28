@@ -12,15 +12,18 @@ import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useReducer, useState } from 'react';
-import { IFeed } from 'src/interfaces';
+import { IFeed, IUIConfig } from 'src/interfaces';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
 import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
-import style from './form.module.scss';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
 import AddPollDurationForm from './add-poll-duration';
+import style from './form.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
@@ -47,6 +50,7 @@ interface IProps {
 export function FeedForm({
   type, discard, feed
 }: IProps) {
+  const { theme } = useSelector((state: any) => state.ui) as IUIConfig;
   const [uploading, setUploading] = useState<boolean>(false);
   const [fileList, setFileList] = useState<any[]>(feed?.files || []);
   const [fileIds, setFileIds] = useState<any[]>(feed?.fileIds || []);
@@ -286,7 +290,10 @@ export function FeedForm({
   };
 
   return (
-    <div className="feed-form">
+    <div className={classNames(style['feed-form'], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}
+    >
       <Form
         form={formRef}
         {...layout}

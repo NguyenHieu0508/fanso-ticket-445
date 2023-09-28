@@ -1,12 +1,14 @@
 import {
   SyncOutlined, TagOutlined, LeftOutlined, RightOutlined
 } from '@ant-design/icons';
-import { getResponseError } from '@lib/utils';
+import { getResponseError, showError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
-import { Carousel, message, Tooltip } from 'antd';
+import {
+  Button, Carousel, message, Tooltip
+} from 'antd';
 import { chunk } from 'lodash';
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
 
@@ -25,6 +27,7 @@ export function HomePerformers({ showFooter }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [isFreeSubscription, setIsFree] = useState('') as any;
   const user = useSelector((state: any) => state.user.current);
+  const carouselRef = useRef() as any;
 
   const getPerformers = async () => {
     try {
@@ -36,8 +39,7 @@ export function HomePerformers({ showFooter }: IProps) {
       ).data.data;
       setPerformers(data.filter((p) => p._id !== user._id));
     } catch (e) {
-      const err = await e;
-      message.error(getResponseError(err));
+      showError(e);
     } finally {
       setFetching(false);
     }
@@ -53,15 +55,30 @@ export function HomePerformers({ showFooter }: IProps) {
     <div className={style['suggestion-bl']}>
       <div className={style['sug-top']}>
         <span className={style['sug-text']}>SUGGESTIONS</span>
-        <span className={style['btns-grp']} style={{ textAlign: performers.length < 5 ? 'right' : 'left' }}>
-          <a aria-hidden className={style['free-btn']} onClick={() => setIsFree(true)}><Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}><TagOutlined className={isFreeSubscription ? 'active' : ''} /></Tooltip></a>
-          <a aria-hidden className={style['reload-btn']} onClick={() => setIsFree('')}><Tooltip title="Refresh"><SyncOutlined spin={fetching} /></Tooltip></a>
-        </span>
+        <div className={style['btns-grp']}>
+          <Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}>
+            <Button onClick={() => setIsFree(!isFreeSubscription)}>
+              <TagOutlined />
+              <span className={classNames('free-txt', { active: isFreeSubscription === true })}>Free</span>
+            </Button>
+          </Tooltip>
+          <Tooltip title="Refresh">
+            <Button onClick={() => setIsFree('')}>
+              <SyncOutlined spin={fetching} />
+            </Button>
+          </Tooltip>
+          <Button onClick={() => carouselRef.current && carouselRef.current.prev()}><LeftOutlined /></Button>
+          <Button onClick={() => carouselRef.current && carouselRef.current.next()}><RightOutlined /></Button>
+        </div>
       </div>
       <div className="sug-content">
         <Carousel
+          autoplay
+          autoplaySpeed={6000}
+          adaptiveHeight
+          ref={carouselRef}
           swipeToSlide
-          arrows
+          arrows={false}
           dots={false}
           prevArrow={<LeftOutlined />}
           nextArrow={<RightOutlined />}

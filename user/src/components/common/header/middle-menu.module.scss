@@ -76,15 +76,9 @@
         color: var.$colorPrimary;
         border-bottom: 2px solid;
 
-        .ant-badge-count {
-          background: var.$colorPrimary;
-        }
-
         a {
           color: var.$colorPrimary;
         }
-
-        border-color: var.$colorPrimary;
       }
 
     }
@@ -101,6 +95,13 @@
   &.darkmode {
     .nav-icons {
       li {
+        &:hover,
+      &.active {
+        color: var.$darkmodeColorPrimary;
+        a {
+          color: var.$darkmodeColorPrimary;
+        }
+      }
         .bagde {
           :global .ant-badge-count {
             background-color: var.$darkmodeColorPrimary;
