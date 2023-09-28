@@ -5,12 +5,13 @@ import { ISubscription } from 'src/interfaces';
 import {
   MessageOutlined
 } from '@ant-design/icons';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: ISubscription[];
   pagination: any;
   rowKey: string;
-  onChange: any;
+  onChange: Function;
   loading: boolean;
 }
 
@@ -132,8 +133,10 @@ export function PerformerTableListSubscription({
         columns={columns}
         dataSource={dataSource}
         rowKey={rowKey}
-        pagination={pagination}
-        onChange={onChange}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
+        onChange={onChange.bind(this)}
         loading={loading}
       />
     </div>

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { TableListGallery } from '@components/gallery/table-list';
 import { showError } from '@lib/utils';
+import { isMobile } from 'react-device-detect';
 
 function PerformerGalleriesList() {
   const [galleries, setGalleries] = useState([] as any);
@@ -109,7 +110,9 @@ function PerformerGalleriesList() {
           dataSource={galleries}
           rowKey="_id"
           loading={loading}
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           onChange={handleSorterChange}
           deleteGallery={handleDeleteGallery}
         />

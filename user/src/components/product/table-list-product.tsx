@@ -5,6 +5,7 @@ import {
   Button, Table, Tag, Tooltip
 } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: [];
@@ -146,7 +147,9 @@ export function TableListProduct(props: IProps) {
         columns={columns}
         rowKey={rowKey}
         loading={loading}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={(p, f, s) => onChange(p, f, s)}
       />
     </div>

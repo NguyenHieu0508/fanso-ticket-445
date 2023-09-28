@@ -10,6 +10,7 @@ import {
 } from 'src/interfaces';
 import { earningService } from 'src/services';
 
+import { isMobile } from 'react-device-detect';
 import style from './performer-earning-list.module.scss';
 
 function PerformerEarningList() {
@@ -118,7 +119,9 @@ function PerformerEarningList() {
         <TableListEarning
           dataSource={earning}
           rowKey="_id"
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           loading={loading}
           onChange={handleTabsChange}
         />

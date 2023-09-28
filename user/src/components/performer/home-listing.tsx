@@ -74,7 +74,7 @@ export function HomePerformers({ showFooter }: IProps) {
       <div className="sug-content">
         <Carousel
           autoplay
-          autoplaySpeed={6000}
+          autoplaySpeed={5000}
           adaptiveHeight
           ref={carouselRef}
           swipeToSlide

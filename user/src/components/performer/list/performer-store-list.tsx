@@ -6,6 +6,7 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function PerformerProductsList() {
   const [list, setList] = useState([] as any);
@@ -120,7 +121,9 @@ function PerformerProductsList() {
           dataSource={list}
           rowKey="_id"
           loading={searching}
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           onChange={handleTableChange}
           deleteProduct={deleteProduct}
         />

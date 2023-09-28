@@ -8,6 +8,7 @@ import {
   Table, Tag, Tooltip
 } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { IFeed } from 'src/interfaces';
 import { formatDate } from 'src/lib';
 
@@ -143,8 +144,7 @@ function FeedList({
       columns={columns}
       className="table"
       pagination={{
-        total,
-        pageSize
+        total, pageSize, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
       }}
       rowKey="_id"
       showSorterTooltip={false}

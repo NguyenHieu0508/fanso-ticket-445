@@ -1,6 +1,7 @@
 /* eslint-disable default-case */
 import { formatDate } from '@lib/date';
 import { Table, Tag } from 'antd';
+import { isMobile } from 'react-device-detect';
 import { IEarning } from 'src/interfaces';
 
 interface IProps {
@@ -108,7 +109,9 @@ export function TableListEarning(props: IProps) {
         dataSource={dataSource}
         columns={columns}
         rowKey={rowKey}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={onChange.bind(this)}
       />
     </div>

@@ -1,6 +1,7 @@
 /* eslint-disable react/destructuring-assignment */
 import { Table, Tag } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { PayoutRequestInterface } from 'src/interfaces';
 import { formatDate } from 'src/lib';
 
@@ -127,7 +128,10 @@ function PayoutRequestList({
       className="table"
       pagination={{
         total,
-        pageSize
+        pageSize,
+        position: ['bottomCenter'],
+        showSizeChanger: false,
+        simple: isMobile
       }}
       showSorterTooltip={false}
       loading={searching}

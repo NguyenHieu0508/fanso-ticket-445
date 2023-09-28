@@ -7,6 +7,7 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function PerformerVideosList() {
   const [list, setList] = useState([] as any);
@@ -127,7 +128,9 @@ function PerformerVideosList() {
           dataSource={list}
           rowKey="_id"
           loading={searching}
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           onChange={handleTableChange}
           onDelete={deleteVideo}
         />

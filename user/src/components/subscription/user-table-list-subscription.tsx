@@ -4,6 +4,7 @@ import {
   Button, Table, Tag
 } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { ISubscription } from 'src/interfaces';
 
 interface IProps {
@@ -151,7 +152,9 @@ export function UserTableListSubscription({
         columns={columns}
         dataSource={dataSource}
         rowKey={rowKey}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={onChange}
         loading={loading}
       />
