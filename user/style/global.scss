@@ -112,7 +112,7 @@ select:-webkit-autofill:focus {
   margin: auto;
   max-width: 1080px;
   width: 100%;
-  
+
 
   &.user-account {
     padding: 20px 5px;
@@ -123,8 +123,9 @@ select:-webkit-autofill:focus {
     padding: 0;
   }
 
-  @media screen and (max-width: var.$screenMobile) { 
+  @media screen and (max-width: var.$screenMobile) {
     padding: 0 10px;
+
     &.custom {
       padding: 0;
     }
@@ -218,12 +219,13 @@ select:-webkit-autofill:focus {
 .ant-row {
   width: 100%;
 
-  .ant-col{
-    padding:7px;
+  .ant-col {
+    padding: 7px;
   }
-  &.ant-form-item{
-    margin-left:unset;
-    margin-right:unset;
+
+  &.ant-form-item {
+    margin-left: unset;
+    margin-right: unset;
   }
 }
 
@@ -271,53 +273,57 @@ select:-webkit-autofill:focus {
   overflow-x: auto;
 }
 
-.ant-form-item {
-  margin-bottom: 5px;
+.ant-form {
 
-  textarea.ant-input {
-    min-height: 65px;
-  }
+  .ant-form-item {
+    margin-bottom: 5px;
 
-  .ant-form-item-label {
-    padding: 0 5px;
+    textarea.ant-input {
+      min-height: 65px;
+    }
 
-    label {
-      font-size: 10px;
+    .ant-form-item-label {
+      padding: 0 5px;
+
+      label {
+        font-size: 10px;
+        height: auto;
+      }
+    }
+
+    .ant-input-password {
+      padding: 0 11px;
+    }
+
+    .ant-input,
+    .ant-input-number,
+    .ant-select-selector,
+    .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+      min-height: 40px;
+
+      .ant-select-selection-item {
+        line-height: 3;
+      }
+
+      .ant-input-number-input-wrap input {
+        min-height: 38px;
+      }
+    }
+
+    .ant-select-multiple .ant-select-selector .ant-select-selection-item {
+      line-height: normal;
       height: auto;
     }
-  }
 
-  .ant-input-password {
-    padding: 0 11px;
-  }
-
-  .ant-input,
-  .ant-input-number,
-  .ant-select-selector,
-  .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
-    min-height: 40px;
-
-    .ant-select-selection-item {
-      line-height: 3;
+    .ant-form-item-has-error :not(.ant-input-disabled).ant-input,
+    .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper,
+    .ant-form-item-has-error :not(.ant-input-disabled).ant-input:hover,
+    .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper:hover {
+      box-shadow: none;
     }
-
-    .ant-input-number-input-wrap input {
-      min-height: 38px;
-    }
-  }
-
-  .ant-select-multiple .ant-select-selector .ant-select-selection-item {
-    line-height: normal;
-    height: auto;
-  }
-
-  .ant-form-item-has-error :not(.ant-input-disabled).ant-input,
-  .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper,
-  .ant-form-item-has-error :not(.ant-input-disabled).ant-input:hover,
-  .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper:hover {
-    box-shadow: none;
   }
 }
+
 
 .user-verification {
   .anticon {
@@ -355,6 +361,7 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
+
   &:hover {
     color: var.$colorWhite;
   }
@@ -371,6 +378,7 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
+
   &:hover {
     color: var.$colorWhite;
   }
@@ -387,6 +395,7 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
+
   &:hover {
     color: var.$colorWhite;
   }
@@ -665,6 +674,7 @@ select:-webkit-autofill:focus {
       .ant-btn {
         margin: 2px 5px;
         color: var.$colorBlack;
+
         &.ant-btn-primary {
           color: var.$colorWhite;
         }
