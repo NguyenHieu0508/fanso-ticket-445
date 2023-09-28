@@ -338,7 +338,7 @@ export class VideoService {
       this.performerService.findById(video.performerId),
       this.fileService.findByIds(fileIds),
       video.participantIds.length ? await this.performerService.findByIds(participantIds) : [],
-      this.reactionService.findByQuery({ objectType: REACTION_TYPE.VIDEO, objectId: video._id })
+      this.reactionService.findByQuery({ objectType: REACTION_TYPE.VIDEO, objectId: video._id, createdBy: currentUser?._id })
     ]);
 
     // TODO - define interface or dto?
