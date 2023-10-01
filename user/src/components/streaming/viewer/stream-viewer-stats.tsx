@@ -5,14 +5,8 @@ import { videoDuration } from '@lib/duration';
 import {
   forwardRef, useEffect, useImperativeHandle, useRef, useState
 } from 'react';
-import { IStream } from '@interfaces/stream';
 import style from './stream-viewer-stats.module.scss';
-
-enum STREAM_EVENT {
-  JOIN_BROADCASTER = 'join-broadcaster',
-  MODEL_LEFT = 'model-left',
-  ROOM_INFORMATIOM_CHANGED = 'public-room-changed',
-}
+import { STREAM_EVENT } from '../constants';
 
 type Props = {
   initialDuration?: number;

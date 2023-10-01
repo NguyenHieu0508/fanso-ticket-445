@@ -11,7 +11,7 @@ import style from './chat-box.module.scss';
 const StreamMessenger = dynamic(() => import('@components/stream-chat/Messenger'), { ssr: false });
 
 interface IProps {
-  resetAllStreamMessage: Function;
+  resetAllStreamMessage?: Function;
   user: IPerformer;
   activeConversation: IConversation;
 }
@@ -86,5 +86,9 @@ function ChatBox({
     </>
   );
 }
+
+ChatBox.defaultProps = {
+  resetAllStreamMessage: () => {}
+};
 
 export default ChatBox;

@@ -80,7 +80,6 @@ async function loadUser(token: string, store: Store, ctx: NextPageContext) {
 }
 
 async function updateSettingsStore(store: Store, settings) {
-  console.log(settings);
   store.dispatch(
     updateUIValue({
       logo: settings.logoUrl || '',

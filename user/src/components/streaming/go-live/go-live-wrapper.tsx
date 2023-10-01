@@ -119,7 +119,7 @@ function GoLiveWrapper() {
     socket.emit('public-stream/join', {
       conversationId: activeStream.conversation._id
     });
-    publisherRef.current?.publish();
+    publisherRef.current && publisherRef.current.publish();
   }, [activeStream]);
 
   useEffect(() => () => {

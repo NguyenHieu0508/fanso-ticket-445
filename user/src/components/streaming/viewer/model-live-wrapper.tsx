@@ -12,36 +12,31 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Event, SocketContext } from 'src/socket';
 import { IStream } from '@interfaces/stream';
 import dynamic from 'next/dynamic';
-import ChatBox from '@components/stream-chat/chat-box';
 import { messageService } from '@services/message.service';
 import { getStreamConversation, getStreamConversationSuccess, resetStreamMessage } from '@redux/stream-chat/actions';
-import { SubscriberProps } from '@components/streaming/agora/subscriber';
-import PurchaseStreamModal from '../purchase-stream-modal';
+import { AgoraProvider } from 'src/agora/AgoraProvider';
 import style from './model-live-wrapper.module.scss';
-import StreamViewerStats from './stream-viewer-stats';
+import { STREAM_EVENT } from '../constants';
 
 type Props = {
   performer: IPerformer;
   stream: IStream;
 };
 
-const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'));
+const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
+const StreamViewerStats = dynamic(() => import('./stream-viewer-stats'), { ssr: false });
+const PurchaseStreamModal = dynamic(() => import('../purchase-stream-modal'), { ssr: false });
+const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'));
+const Subscriber = dynamic(() => import('@components/streaming/agora/subscriber'));
 
-const AgoraProvider = dynamic(() => import('src/agora/AgoraProvider'), {
-  ssr: false
-});
-const Subscriber = dynamic(
-  () => import('@components/streaming/agora/subscriber'),
-  { ssr: false }
-);
-const ForwardedSubscriber = forwardRef((props: SubscriberProps, ref) => (
+const ForwardedSubscriber = forwardRef((props: {
+    localUId: string;
+    remoteUId: string;
+    sessionId: string;
+    onStreamStatusChange: Function;
+}, ref) => (
   <Subscriber {...props} forwardedRef={ref} />
 ));
-
-const STREAM_EVENT = {
-  JOIN_BROADCASTER: 'join-broadcaster',
-  MODEL_LEFT: 'model-left'
-};
 
 function ModelLiveWrapper({
   performer,
