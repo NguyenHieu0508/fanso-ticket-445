@@ -46,10 +46,10 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
     favicon: settings?.favicon,
     styles: (
       <>
-        {initialProps.styles}
-        {/* 1.2 inject css */}
         {/* eslint-disable-next-line react/no-danger */}
         <style dangerouslySetInnerHTML={{ __html: style }} />
+        {initialProps.styles}
+        {/* 1.2 inject css */}
       </>
     )
   };

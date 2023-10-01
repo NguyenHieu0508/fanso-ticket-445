@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-import '../style/antd.min.css';
 import '../style/global.scss';
 
 import BaseLayout from '@layouts/base-layout';

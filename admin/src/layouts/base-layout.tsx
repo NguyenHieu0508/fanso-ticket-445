@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 
-const PrimaryLayout = dynamic(() => import('./primary-layout'), { ssr: false });
-const PublicLayout = dynamic(() => import('./public-layout'), { ssr: false });
+const PrimaryLayout = dynamic(() => import('./primary-layout'));
+const PublicLayout = dynamic(() => import('./public-layout'));
 
 interface IProps {
   children: any;

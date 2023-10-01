@@ -25,7 +25,8 @@ class Settings extends PureComponent {
     updating: false,
     loading: false,
     selectedTab: 'general',
-    list: []
+    list: [],
+    freeSubscriptionEnabled: true
   };
 
   formRef = createRef() as any;
@@ -62,6 +63,9 @@ class Settings extends PureComponent {
 
   setVal(field: string, val: any) {
     this.dataChange[field] = val;
+    if (field === 'freeSubscriptionEnabled') {
+      this.setState({ freeSubscriptionEnabled: val });
+    }
   }
 
   setObject(field: string, val: any) {
@@ -84,7 +88,8 @@ class Settings extends PureComponent {
         const info = resp.data.find((data) => data.key === 'smtpTransporter');
         if (info) this.smtpInfo = info.value;
       }
-      this.setState({ list: resp.data });
+      const isFreeSubscription = resp.data.find((s) => s.key === 'freeSubscriptionEnabled');
+      this.setState({ list: resp.data, freeSubscriptionEnabled: !!isFreeSubscription?.value });
       if (selectedTab === 'general') {
         const textEditorSettings = resp.data.filter((r) => r.type === 'text-editor');
         if (textEditorSettings && textEditorSettings.length > 0) {
@@ -174,7 +179,7 @@ class Settings extends PureComponent {
   }
 
   renderFormItem(setting: ISetting) {
-    const { updating } = this.state;
+    const { updating, freeSubscriptionEnabled } = this.state;
     // eslint-disable-next-line prefer-const
     let { type } = setting;
     if (setting.meta && setting.meta.textarea) {
@@ -190,7 +195,7 @@ class Settings extends PureComponent {
         );
       case 'number':
         return (
-          <Form.Item label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
+          <Form.Item style={setting.key === 'freeSubscriptionDuration' && !freeSubscriptionEnabled ? { display: 'none' } : null} label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
             <InputNumber
               style={{ width: '100%' }}
               defaultValue={setting.value}
@@ -288,7 +293,7 @@ class Settings extends PureComponent {
         );
       default:
         return (
-          <Form.Item label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
+          <Form.Item key={setting._id} help={setting.description} extra={setting.extra}>
             <Input
               defaultValue={setting.value}
               ref={ref}
@@ -315,7 +320,6 @@ class Settings extends PureComponent {
       initialValues[item.key] = item.value;
     });
 
-    
     return (
       <>
         <Head>

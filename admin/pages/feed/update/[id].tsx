@@ -51,16 +51,16 @@ function FeedUpdate({ feed }: IProps) {
 }
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-    const { id } = ctx.query;
-    const { token } = nextCookie(ctx);
-    const resp = await feedService.findById(`${id}`, {
-      Authorization: token || ''
-    });
-    return {
-      props: {
-        feed: resp.data
-      }
-    };
+  const { id } = ctx.query;
+  const { token } = nextCookie(ctx);
+  const resp = await feedService.findById(`${id}`, {
+    Authorization: token || ''
+  });
+  return {
+    props: {
+      feed: resp.data
+    }
   };
+};
 
-  export default FeedUpdate;
+export default FeedUpdate;

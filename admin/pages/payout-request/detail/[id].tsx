@@ -12,6 +12,7 @@ import { payoutRequestService, utilsService } from 'src/services';
 import Router from 'next/router';
 import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
+import nextCookie from 'next-cookies';
 import style from './detail.module.scss';
 
 const { Content } = Layout;
@@ -261,9 +262,12 @@ function PayoutDetailPage({
 }
 
 PayoutDetailPage.getInitialProps = async (ctx) => {
+  const { token } = nextCookie(ctx);
   const { id } = ctx.query;
   const [payout, countries] = await Promise.all([
-    payoutRequestService.findById(id),
+    payoutRequestService.findById(id, {
+      Authorization: token || ''
+    }),
     utilsService.countriesList()
   ]);
   return {
