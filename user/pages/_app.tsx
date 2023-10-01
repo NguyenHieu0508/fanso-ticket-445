@@ -79,7 +79,8 @@ async function loadUser(token: string, store: Store, ctx: NextPageContext) {
   }
 }
 
-async function updateSettingsStore(store, settings) {
+async function updateSettingsStore(store: Store, settings) {
+  console.log(settings);
   store.dispatch(
     updateUIValue({
       logo: settings.logoUrl || '',
@@ -192,11 +193,10 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
   // use static field in the component
   const { noredirect, authenticate, onlyPerformer } = Component as any;
   const { token } = nextCookie(ctx);
-  if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
-  else if (token) {
   // load user if needed
+  if (token) {
     await loadUser(token, store, ctx);
-  }
+  } else if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
 
   // Wait for all page actions to dispatch
   const pageProps = {

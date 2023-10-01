@@ -10,28 +10,18 @@
 
     .bubble {
       margin: 5px 0px;
-      background: var.$colorPrimaryLight;
       padding: 10px 15px;
-      border-radius: 10px;
-      max-width: 75%;
-      border-radius: 5px;
-      color: var.$colorWhite;
 
       :global .anticon-ellipsis {
         transform: rotate(90deg);
         font-size: 12px;
-      }
-
-      img {
-        width: 100%;
-        max-width: 320px;
       }
     }
 
     .avatar {
       width: 22px;
       height: 22px;
-      margin: 6px 8px 0 0;
+      margin-right: 5px;
     }
   }
 
@@ -56,15 +46,8 @@
 
     .bubble-container {
       justify-content: flex-end;
-
       .bubble {
-        background: var.$colorLightBlue;
-        max-width: 75%;
-        color: var.$colorBlack;
-      }
-
-      .avatar {
-        margin: 6px 0 0 8px;
+        font-weight: 600;
       }
     }
   }

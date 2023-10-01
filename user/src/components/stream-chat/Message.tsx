@@ -3,6 +3,7 @@ import { Divider, Dropdown, Menu } from 'antd';
 import moment from 'moment';
 import React from 'react';
 
+import { ImageWithFallback } from '@components/common';
 import style from './Message.module.scss';
 
 interface IProps {
@@ -26,6 +27,7 @@ export default function Message(props: IProps) {
     onDelete
   } = props;
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
+
   const menu = (
     <Menu>
       <Menu.Item onClick={() => onDelete()}>
@@ -33,7 +35,6 @@ export default function Message(props: IProps) {
       </Menu.Item>
     </Menu>
   );
-  const isTip = data?.type === 'tip';
 
   return (
     <div
@@ -47,10 +48,20 @@ export default function Message(props: IProps) {
       {showTimestamp && (
         <Divider className={style.timestamp}>{friendlyTimestamp}</Divider>
       )}
-      {data.text && !data.isSystem && !isTip && !data.isGift && (
+      {data.text && !data.isSystem && data?.type !== 'tip' && (
         <div className={isOwner ? `${style['bubble-container']} ${style.owner}` : style['bubble-container']}>
           <span className={style['sender-info']}>
-            <img alt="" src={data?.senderInfo?.avatar || '/no-avatar.jpg'} className={style.avatar} />
+            <ImageWithFallback
+              options={{
+                width: 60,
+                height: 60,
+                sizes: '10vw',
+                quality: 30,
+                className: style.avatar
+              }}
+              alt="avatar"
+              src={data?.senderInfo?.avatar || '/no-avatar.jpg'}
+            />
             <a>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
               :
@@ -68,16 +79,11 @@ export default function Message(props: IProps) {
           )}
         </div>
       )}
-      {data.text && isTip && (
+      {data?.type === 'tip' && (
       <div className={style['tip-box']}>
         <span>
           {data.text}
         </span>
-      </div>
-      )}
-      {data.text && data.isGift && (
-      <div className={style['tip-box']}>
-        <span dangerouslySetInnerHTML={{ __html: data.text }} />
       </div>
       )}
     </div>

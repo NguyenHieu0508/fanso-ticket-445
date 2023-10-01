@@ -7,7 +7,7 @@ import { Player, useAgora } from 'src/agora';
 export type SubscriberProps = {
   localUId: UID;
   remoteUId: UID;
-  forwardedRef?: any;
+  forwardedRef: any;
   onStreamStatusChange: Function;
   sessionId: string;
 };

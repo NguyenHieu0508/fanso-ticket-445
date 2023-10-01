@@ -28,6 +28,10 @@ export interface IConversation {
   isSubscribed: boolean;
 
   isBlocked: boolean;
+
+  performerId: string;
+
+  streamId: string;
 }
 
 export interface IMessage {
@@ -51,5 +55,13 @@ export interface IMessage {
 
   imageUrl: string;
 
-  senderInfo: IUser
+  senderInfo: IUser;
+
+  isDeleted: boolean;
+}
+
+export interface IMessageState {
+  items: IMessage[];
+  total: number;
+  fetching: boolean;
 }

@@ -163,7 +163,7 @@ function GoLiveWrapper() {
           <Col xs={24} sm={24} md={8} style={{ padding: 10 }}>
             <ChatBox
               user={user}
-              activeConversation={activeConversation}
+              activeConversation={activeConversation.data}
               resetAllStreamMessage={resetAllMessages}
             />
           </Col>
