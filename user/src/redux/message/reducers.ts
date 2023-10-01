@@ -81,9 +81,9 @@ const conversationReducer = [
     reducer(state: any, data: IReduxAction<any>) {
       const nextState = { ...state };
       const { list, mapping } = nextState;
-      const { data: items, total } = data.payload;
-      const Ids = items.map((c) => c._id);
-      list.data = uniq(list.data.concat(Ids));
+      const { data: items, total, isMore = false } = data.payload;
+      const Ids = uniq(items.map((c) => c._id));
+      list.data = isMore ? list.data.concat(Ids) : Ids;
       list.total = total;
       list.success = true;
       list.requesting = false;

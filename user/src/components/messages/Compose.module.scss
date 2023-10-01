@@ -41,42 +41,16 @@
     opacity: 0.3;
   }
 
-  :global .ant-btn-default {
-    border-color: unset;
-    border: 0px;
-
-    &:disabled {
-      border-color: unset;
-      background-color: unset;
-    }
-  }
-
-  .btn-upload-photo {
+  .btn-upload {
     border: unset;
     display: flex;
     margin: auto;
     background: none;
+    font-size: 24px;
 
-    &:hover {
-      color: unset;
-      border-color: unset;
+    &.active {
+      color: var.$colorPrimary;
     }
-
-    :global {
-      .anticon-picture,
-      .anticon-plus-circle {
-        font-size: 22px;
-      }
-    }
-
-  }
-
-  .active {
-    color: var.$colorPrimary;
-  }
-
-  .deactive {
-    color: #666;
   }
 
   .grp-icons {
@@ -85,19 +59,9 @@
     cursor: pointer;
     position: relative;
     font-size: 22px;
-    color: var.$colorGrey;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    &.custom {
-      display: flex;
-
-      .anticon-send {
-        margin-left: 15px;
-      }
-
-    }
   }
 
   .grp-send {
@@ -117,24 +81,6 @@
     }
     @media screen and (max-width: var.$screenMobile) {
       padding: 8px 15px;
-    }
-  }
-
-  &.stream {
-    border-color: var.$colorPrimary;
-    border-bottom-left-radius: 3px;
-    border-bottom-right-radius: 3px;
-
-    .grp-icons {
-      .grp-emotions {
-        position: relative;
-        right: 0;
-        top: 0;
-      }
-    }
-
-    .grp-send {
-      padding: 5px 15px;
     }
   }
 

@@ -1,5 +1,5 @@
 import {
-  SendOutlined, SmileOutlined, PlusCircleOutlined
+  SendOutlined, SmileOutlined, PaperClipOutlined
 } from '@ant-design/icons';
 import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
@@ -152,10 +152,10 @@ function Compose({
     )}
     >
       {isOpenUploadMedia && (
-      <MessageUploadMedia
-        onFilesSelected={(_files) => setFiles(_files)}
-        disabled={disabled}
-      />
+        <MessageUploadMedia
+          onFilesSelected={(_files) => setFiles(_files)}
+          disabled={disabled}
+        />
       )}
       <div className={style['compose-chat']}>
         <Input.TextArea
@@ -168,27 +168,28 @@ function Compose({
           ref={_input}
           autoFocus
         />
-        <Tooltip title="Icon">
+        <Tooltip title="Emotions">
           <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} trigger="click">
             <div className={style['grp-icons']}>
               <SmileOutlined />
             </div>
           </Popover>
         </Tooltip>
-        <Tooltip title="Media">
-          <Button
-            disabled={disabled || !conversation._id || submiting}
-            onClick={handleOpenUploadMedia}
-            className={
-                  classNames(
-                    style['btn-upload-photo'],
-                    { [style.active]: isOpenUploadMedia },
-                    { [style.deactive]: !isOpenUploadMedia }
-                  )
-                }
-          >
-            <PlusCircleOutlined className="default-icon" />
-          </Button>
+        <Tooltip title="Attach file here">
+          <div className={style['grp-icons']}>
+            <Button
+              disabled={disabled || !conversation._id || submiting}
+              onClick={handleOpenUploadMedia}
+              className={
+                classNames(
+                  style['btn-upload'],
+                  { [style.active]: isOpenUploadMedia }
+                )
+              }
+            >
+              <PaperClipOutlined />
+            </Button>
+          </div>
         </Tooltip>
         <Tooltip title="Send">
           <Button
