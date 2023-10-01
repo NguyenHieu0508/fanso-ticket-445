@@ -8,7 +8,7 @@ import { shortenLargeNumber } from '@lib/number';
 import { checkDarkmode } from '@lib/string';
 import { logout } from '@redux/auth/actions';
 import {
-  Divider, Drawer, Space, Switch
+  Divider, Drawer, Switch
 } from 'antd';
 import Link from 'next/link';
 import Router, { useRouter } from 'next/router';
@@ -151,7 +151,7 @@ function UserMenuDrawer({
     >
       {currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
-          {settings.agoraEnable && (
+          {settings.agoraEnable && settings.agoraAppId && (
           <>
             <Link href="creator/live">
               <div className={classNames(style['menu-item'], {

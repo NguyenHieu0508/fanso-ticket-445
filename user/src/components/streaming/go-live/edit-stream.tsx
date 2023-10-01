@@ -1,6 +1,7 @@
 import {
   EditOutlined
 } from '@ant-design/icons';
+import { IStream } from '@interfaces/stream';
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import {
@@ -9,15 +10,13 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 type Props = {
-  stream: any;
-  onFinish?: Function;
+  stream: IStream;
 };
 
 function EditStream({
-  stream,
-  onFinish = () => { }
+  stream
 }: Props) {
-  const [s, setStream] = useState(null);
+  const [s, setStream] = useState(stream);
   const [edit, setEdit] = useState(false);
   const descriptionRef = useRef() as any;
 
@@ -30,7 +29,6 @@ function EditStream({
         ...stream, description
       };
       setStream(newData);
-      onFinish(newData);
     } catch (e) {
       showError(e);
     } finally {
@@ -51,7 +49,7 @@ function EditStream({
       <Card.Meta
         title={s?.title}
         description={s?.description && (
-          <p>
+          <div>
             {edit ? (
               <Row>
                 <Col xs={24}>
@@ -68,7 +66,7 @@ function EditStream({
                 <EditOutlined onClick={() => setEdit(true)} />
               </>
             )}
-          </p>
+          </div>
         )}
       />
 

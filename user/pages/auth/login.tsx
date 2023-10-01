@@ -75,10 +75,9 @@ function Login({
           <div className={`${style['content-left']}`}>
             <Image
               alt="welcome-placeholder"
-              width={1000}
-              height={1000}
+              fill
               quality={70}
-              sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+              sizes="(max-width: 768px) 100vw, (max-width: 2100px) 40vw"
               src={loginPlaceholderImage || '/auth-img.png'}
             />
           </div>

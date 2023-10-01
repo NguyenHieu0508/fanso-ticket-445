@@ -63,7 +63,7 @@ function StreamPriceForm({
       </Form.Item>
       )}
       <Form.Item>
-        <Button type="primary" htmlType="submit" loading={submiting} disabled={submiting}>
+        <Button block className="primary" htmlType="submit" loading={submiting} disabled={submiting}>
           Submit
         </Button>
       </Form.Item>

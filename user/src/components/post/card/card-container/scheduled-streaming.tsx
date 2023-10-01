@@ -51,7 +51,6 @@ export default function ScheduledStreamingContent({ feed }: P) {
         src={feed?.thumbnail?.url || '/default-live-bg.jpg'}
         fallbackSrc="/default-live-bg.jpg"
       />
-      <div className={style['blur-bg']} />
       <div className={style['stream-txt-box']}>
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>Start streaming on </>}
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) ? (
@@ -64,7 +63,7 @@ export default function ScheduledStreamingContent({ feed }: P) {
             href={{ pathname: '/streaming/[username]', query: { username: feed?.performer?.username || feed?.fromSourceId } }}
             as={`/streaming/${feed?.performer?.username || feed?.fromSourceId}`}
           >
-            Live has started!
+            {`Live has started at ${moment(feed.streamingScheduled).format('LLL')}`}
           </Link>
         )}
         {!isFollowed && !feed.isSubscribed && !user?.isPerformer && <Divider><BellOutlined /></Divider>}

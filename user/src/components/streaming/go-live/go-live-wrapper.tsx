@@ -16,6 +16,7 @@ import { showError } from '@lib/utils';
 import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
 import Price from '@components/common/price';
 import { useRouter } from 'next/router';
+import { WalletSvg } from 'src/icons';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
 
@@ -142,14 +143,19 @@ function GoLiveWrapper() {
               conversationId={activeStream?.conversation?._id}
               sessionId={activeStream?.sessionId}
             />
-            <p className={style['stream-duration']}>
+            <div className={style['stream-duration']}>
               <span>
                 <ClockCircleOutlined />
+                &nbsp;
                 <CallTime ref={callTimeRef} />
               </span>
-              <Price amount={user?.balance || 0} />
+              <span>
+                <WalletSvg />
+                &nbsp;
+                <Price amount={user?.balance || 0} />
+              </span>
               <Watching conversation={activeStream?.conversation} />
-            </p>
+            </div>
             <div className={style['stream-description']}>
               <StartBtn
                 initialized={initialized}

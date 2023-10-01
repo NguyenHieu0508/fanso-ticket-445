@@ -5,6 +5,7 @@ import { videoDuration } from '@lib/duration';
 import {
   forwardRef, useEffect, useImperativeHandle, useRef, useState
 } from 'react';
+import { WalletSvg } from 'src/icons';
 import style from './stream-viewer-stats.module.scss';
 import { STREAM_EVENT } from '../constants';
 
@@ -60,15 +61,17 @@ const StreamViewerStats = forwardRef(({
       />
       <span style={{ marginRight: 5 }}>
         <ClockCircleOutlined />
-        {' '}
+        &nbsp;
         {videoDuration(sessionDuration)}
       </span>
       <span>
+        <WalletSvg />
+        &nbsp;
         {`$${(user?.balance || 0).toFixed(2)}`}
       </span>
       <span>
         <EyeOutlined />
-        {' '}
+        &nbsp;
         {t}
       </span>
     </div>

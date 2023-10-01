@@ -8,7 +8,6 @@
   bottom: -1px;
   left: -1px;
   border: 1px solid var.$colorLightBlue;
-  background-color: var.$colorWhite;
 
   .toolbar-button {
     color: var.$colorGrey;
@@ -27,6 +26,7 @@
     background: none;
     color: var.$colorBlack;
     padding: 5px 10px;
+    border-radius: 0;
   }
 
   .compose-input::placeholder {

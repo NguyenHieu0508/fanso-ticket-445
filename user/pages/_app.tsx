@@ -5,7 +5,6 @@ import { clearToken, redirectLogin } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateSettings } from '@redux/settings/actions';
 import { wrapper } from '@redux/store';
-import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { APIRequest } from '@services/api-request';
@@ -88,18 +87,12 @@ async function updateSettingsStore(store: Store, settings) {
       menus: settings.menus || []
     })
   );
-  store.dispatch(
-    updateLiveStreamSettings(
-      pick(settings, [
-        SETTING_KEYS.AGORA_APPID,
-        SETTING_KEYS.AGORA_ENABLE
-      ])
-    )
-  );
 
   store.dispatch(
     updateSettings(
       pick(settings, [
+        SETTING_KEYS.AGORA_APPID,
+        SETTING_KEYS.AGORA_ENABLE,
         SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,

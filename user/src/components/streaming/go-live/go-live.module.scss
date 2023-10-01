@@ -3,21 +3,29 @@
 .stream-description {
   margin: 20px 0;
   display: flex;
+  gap: 20px;
   width: 100%;
 }
+
 .stream-duration {
   display: flex;
-  justify-content: flex-start;
   align-items: center;
-  [class~='anticon-clock-circle'], .ant-rate-star-full .anticon {
-    color: var.$colorPrimaryLight;
-  }
+  gap: 20px;
   font-size: 14px;
   color: var.$colorGrey;
-  margin: 0;
+  margin: 5px 0 10px;
 
+  svg {
+    height: 22px;
+    width: auto;
+  }
 
-  > * {
-    margin-right: 10px;
+  :global {
+    .anticon {
+      font-size: 20px;
+      svg {
+        height: unset;
+      }
+    }
   }
 }

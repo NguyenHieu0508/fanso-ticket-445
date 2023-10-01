@@ -14,7 +14,6 @@ import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { skeletonLoading } from '@lib/loading';
 import { SocketContext } from 'src/socket';
-import moment from 'moment';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 

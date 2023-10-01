@@ -50,7 +50,7 @@ export default function Message(props: IProps) {
       )}
       {data.text && !data.isSystem && data?.type !== 'tip' && (
         <div className={isOwner ? `${style['bubble-container']} ${style.owner}` : style['bubble-container']}>
-          <span className={style['sender-info']}>
+          <div className={style['user-grp']}>
             <ImageWithFallback
               options={{
                 width: 60,
@@ -62,11 +62,11 @@ export default function Message(props: IProps) {
               alt="avatar"
               src={data?.senderInfo?.avatar || '/no-avatar.jpg'}
             />
-            <a>
+            <span className={style.name}>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
               :
-            </a>
-          </span>
+            </span>
+          </div>
           <div className={style.bubble} title={friendlyTimestamp}>
             {data.text}
           </div>
