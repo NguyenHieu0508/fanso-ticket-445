@@ -67,6 +67,7 @@ export function PurchaseProductForm({
   };
 
   const onRemoveAddress = (addressId: string) => {
+    formRef.setFieldsValue({ deliveryAddressId: '' });
     setAddresses((items) => items.filter((i) => i._id !== addressId));
   };
 
