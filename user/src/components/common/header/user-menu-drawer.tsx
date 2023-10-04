@@ -300,7 +300,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <div aria-hidden className="menu-item" onClick={beforeLogout}>
+          <div aria-hidden className={style['menu-item']} onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
             Sign Out
@@ -391,7 +391,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <div className="menu-item" aria-hidden onClick={beforeLogout}>
+          <div className={style['menu-item']} aria-hidden onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
             Sign Out

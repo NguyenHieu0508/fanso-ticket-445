@@ -1,0 +1,49 @@
+@use "../../../../style/variables.module.scss" as var;
+
+.poll-form {
+  width: 100%;
+  padding: 5px;
+  border-radius: 5px;
+  background-color: var.$colorLightBlue;
+
+  .poll-top {
+    margin-top: 5px;
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    span {
+      cursor: pointer;
+
+      &:hover {
+        color: var.$colorPrimaryLight;
+      }
+    }
+
+    a {
+      color: var.$colorWhite;
+      padding: 1px 7px;
+      border-radius: 50%;
+      background-color: var.$colorPrimaryLight;
+    }
+  }
+
+  [class~="ant-form-item-control"] {
+    padding: 5px 0;
+  }
+
+  .poll-input {
+    margin-bottom: 10px;
+  }
+
+  .form-item-no-pad {
+    [class~="ant-col"] {
+      padding: 5px 0;
+    }
+  }
+
+  &.darkmode {
+    background-color: var.$darkmodeColorLightBlue;
+  }
+}
