@@ -9,6 +9,7 @@ import { message } from 'antd';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function Photos() {
   const limit = 10;
@@ -122,7 +123,9 @@ function Photos() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deletePhoto={deletePhoto}
           />

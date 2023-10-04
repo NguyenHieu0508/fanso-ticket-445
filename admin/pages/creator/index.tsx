@@ -332,7 +332,9 @@ export default function Performers() {
             columns={columns}
             rowKey="_id"
             loading={searching}
-            pagination={{...pagination, simple: isMobile }}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
           />
         </div>

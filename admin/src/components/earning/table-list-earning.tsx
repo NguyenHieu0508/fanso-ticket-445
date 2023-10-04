@@ -147,7 +147,9 @@ export function TableListEarning(props: IProps) {
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{...pagination, simple: isMobile }}
+      pagination={{
+        ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+      }}
       onChange={onChange.bind(this)}
     />
   );

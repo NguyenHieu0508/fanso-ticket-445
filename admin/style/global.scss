@@ -1,4 +1,5 @@
 @use './vars.module.scss' as var;
+
 body {
   margin: 0;
   height: 100%;
@@ -115,6 +116,7 @@ a:focus {
 .ant-upload-wrapper.ant-upload-picture-card-wrapper {
   .ant-upload.ant-upload-select {
     position: relative;
+
     .anticon {
       position: absolute;
       bottom: 10px;
@@ -174,24 +176,28 @@ a:focus {
   }
 }
 
-  @media (max-width: var.$screenMobile) {
-    .ant-picker-panels {
-      display: inline-flex;
-      flex-direction: column;
-      max-width: 100%;
-      display: none;
-    }
-    .ant-table-wrapper .ant-table-pagination-right{
-      justify-content: space-between;
-    }
-    .ant-form-item .ant-form-item-control .ant-form-item-control-input button{
-      margin-bottom: 30px;
-    }
-    .feed-form_audio-file__PDGiU{
-      flex-wrap: wrap;
-    }
-    .ant-picker-dropdown .ant-picker-time-panel{
-      display: none;
-    }
-
+@media (max-width: var.$screenMobile) {
+  .ant-picker-panels {
+    display: inline-flex;
+    flex-direction: column;
+    max-width: 100%;
+    display: none;
   }
+
+  .ant-table-wrapper .ant-table-pagination-right {
+    justify-content: space-between;
+  }
+
+  .ant-form-item .ant-form-item-control .ant-form-item-control-input button {
+    margin-bottom: 30px;
+  }
+
+  .feed-form_audio-file__PDGiU {
+    flex-wrap: wrap;
+  }
+
+  .ant-picker-dropdown .ant-picker-time-panel {
+    display: none;
+  }
+
+}

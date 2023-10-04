@@ -9,6 +9,7 @@ import { BreadcrumbComponent } from '@components/common';
 import { showError } from '@lib/message';
 import { useRouter } from 'next/router';
 import { usePagination, useSearch } from '@lib/request';
+import { isMobile } from 'react-device-detect';
 
 function Feeds() {
   const limit = 10;
@@ -113,7 +114,9 @@ function Feeds() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deleteFeed={deleteFeed}
           />

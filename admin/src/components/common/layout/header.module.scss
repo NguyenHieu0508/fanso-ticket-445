@@ -11,19 +11,6 @@
   align-items: center;
   background-color: #fff !important;
 
-  &.fixed {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 'calc(100% - 256px)';
-    z-index: 29;
-    transition: width 0.2s;
-
-    &.collapsed {
-      width: 'calc(100% - 80px)';
-    }
-  }
-
   :global {
     .ant-menu-submenu-title {
       height: 72px;
@@ -108,50 +95,5 @@
   .iconFont {
     color: #b2b0c7;
     font-size: 24px;
-  }
-}
-
-.notification {
-  padding: 24px 0;
-  width: 320px;
-
-  .notificationItem {
-    transition: all 0.3s;
-    padding: 12px 24px;
-    cursor: pointer;
-
-    &:hover {
-      background-color: var.$colorHover;
-    }
-  }
-
-  .clearButton {
-    text-align: center;
-    height: 48px;
-    line-height: 48px;
-    cursor: pointer;
-  }
-}
-
-.notificationPopover {
-  :global {
-    .ant-popover-inner-content {
-      padding: 0;
-    }
-
-    .ant-popover-arrow {
-      display: none;
-    }
-
-    .ant-list-item-content {
-      flex: 0;
-      margin-left: 16px;
-    }
-  }
-}
-
-@media (max-width: 767px) {
-  .header {
-    width: 100% !important;
   }
 }

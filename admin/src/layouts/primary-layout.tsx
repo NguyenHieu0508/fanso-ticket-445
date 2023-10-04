@@ -1,4 +1,4 @@
-import { Layout, Drawer, BackTop } from 'antd';
+import { Layout, FloatButton } from 'antd';
 import { connect } from 'react-redux';
 import { updateUIValue, loadUIValue } from 'src/redux/ui/actions';
 import Sider from '@components/common/layout/sider';
@@ -47,7 +47,7 @@ function PrimaryLayout({
   }, []);
 
   const {
-    collapsed, fixedHeader, logo, siteName, theme
+    collapsed, logo, siteName, theme
   } = ui;
   const headerProps = {
     collapsed,
@@ -400,6 +400,7 @@ function PrimaryLayout({
       ]
     }
   ];
+
   const siderProps = {
     collapsed,
     isMobile,
@@ -413,33 +414,17 @@ function PrimaryLayout({
 
   return (
     <Layout>
-      {isMobile ? (
-        <Drawer
-          maskClosable
-          closable={false}
-          onClose={() => onCollapseChange(!collapsed)}
-          open={!collapsed}
-          placement="left"
-          width="fit-content"
-          style={{
-            padding: 0,
-            height: '100vh'
-          }}
-          className={style['mobile-drawer']}
-        >
-          <Sider {...siderProps} />
-        </Drawer>
-      ) : (
+      <div className={style['main-container']}>
         <Sider {...siderProps} />
-      )}
-      <div className={style.container} style={{ paddingTop: fixedHeader ? 72 : 0 }} id="primaryLayout">
-        <Header {...headerProps} />
-        <Layout.Content className={style.content} style={{ position: 'relative' }}>
-          {routerChange && <Loader />}
-          {/* <Bread routeList={newRouteList} /> */}
-          {children}
-        </Layout.Content>
-        <BackTop className={style.backTop} target={() => document.querySelector('#primaryLayout') as any} />
+        <div className={style['right-container']}>
+          <Header {...headerProps} />
+          <div className={style['main-content']}>
+            {routerChange && <Loader />}
+            {children}
+          </div>
+        </div>
+        <FloatButton.BackTop className={style.backTop} />
+        {!collapsed && <div aria-hidden onClick={() => onCollapseChange(!collapsed)} className={style['mask-layout']} />}
       </div>
     </Layout>
   );

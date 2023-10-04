@@ -145,7 +145,9 @@ class Products extends PureComponent<IProps> {
               dataSource={list}
               rowKey="_id"
               loading={searching}
-              pagination={{...pagination, simple: isMobile }}
+              pagination={{
+                ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+              }}
               onChange={this.handleTableChange.bind(this)}
               deleteProduct={this.deleteProduct.bind(this)}
             />

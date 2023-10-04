@@ -55,6 +55,7 @@
   height: calc(100vh - 120px);
   overflow-x: hidden;
   padding: 0 0 60px 0;
+  overflow: auto;
 
   &::-webkit-scrollbar-thumb {
     background-color: transparent;
