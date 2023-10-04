@@ -147,7 +147,7 @@ class Galleries extends PureComponent<IProps> {
               rowKey="_id"
               loading={searching}
               pagination={{
-                ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
               }}
               onChange={this.handleTableChange.bind(this)}
               deleteGallery={this.deleteGallery.bind(this)}

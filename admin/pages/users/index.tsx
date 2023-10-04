@@ -209,7 +209,9 @@ function Users({ status, verifiedEmail }: IProps) {
             columns={columns}
             rowKey="_id"
             loading={searching}
-            pagination={{ ...pagination, position: ['bottomCenter'], simple: isMobile }}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
           />
         </div>

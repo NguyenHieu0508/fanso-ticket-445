@@ -6,6 +6,7 @@ import { couponService } from '@services/coupon.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListCoupon } from '@components/coupon/table-list';
 import { BreadcrumbComponent } from '@components/common';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   performerId: string;
@@ -113,7 +114,9 @@ function Coupons(props: IProps) {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deleteCoupon={deleteCoupon}
           />

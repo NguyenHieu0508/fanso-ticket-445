@@ -8,6 +8,7 @@ import { earningService } from '@services/earning.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListEarning } from '@components/earning/table-list-earning';
 import { BreadcrumbComponent } from '@components/common';
+import { isMobile } from 'react-device-detect';
 import style from './earnings.module.scss';
 
 interface IEarningStatResponse {
@@ -136,7 +137,9 @@ function Earning() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
           />
         </div>

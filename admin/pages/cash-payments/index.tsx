@@ -6,6 +6,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListPaymentTransaction } from '@components/payment/table-list-payment';
 import { BreadcrumbComponent } from '@components/common';
 import { paymentService } from '@services/payment.service';
+import { isMobile } from 'react-device-detect';
 
 function PaymentTransaction() {
   const [pagination, setPagination] = useState({} as any);
@@ -103,7 +104,9 @@ function PaymentTransaction() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
           />
         </div>

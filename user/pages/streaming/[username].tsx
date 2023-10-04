@@ -30,13 +30,12 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
-    const headers = { Authorization: token };
+    const headers = { Authorization: token || '' };
     const resp = await performerService.findOne(
       `${query.username}`,
       headers
     );
     const performer = resp.data;
-
     if (!performer.isSubscribed) {
       return {
         redirect: {
@@ -54,15 +53,15 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
           stream: stream.data
         }
       };
-    } catch {
+    } catch (e) {
       return {
         redirect: {
           permanent: false,
-          destination: `/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`
+          destination: `/${performer.username}?msg=${encodeURI("Creator hasn't start a streaming!")}`
         }
       };
     }
-  } catch {
+  } catch (e) {
     return { notFound: true };
   }
 };

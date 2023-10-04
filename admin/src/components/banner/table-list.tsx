@@ -103,7 +103,7 @@ export function TableListBanner(props: IProps) {
         columns={columns}
         rowKey={rowKey}
         loading={loading}
-        pagination={{ ...pagination, position: ['bottomCenter'], simple: isMobile }}
+        pagination={pagination}
         onChange={onChange.bind(this)}
       />
     </div>

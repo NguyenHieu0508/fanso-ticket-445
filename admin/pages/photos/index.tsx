@@ -124,7 +124,7 @@ function Photos() {
             rowKey="_id"
             loading={searching}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
             }}
             onChange={handleTableChange}
             deletePhoto={deletePhoto}

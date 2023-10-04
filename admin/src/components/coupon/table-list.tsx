@@ -5,7 +5,6 @@ import {
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
-import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;
@@ -133,10 +132,10 @@ export function TableListCoupon(props: IProps) {
   return (
     <Table
       dataSource={dataSource}
+      pagination={pagination}
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{ ...pagination, position: ['bottomCenter'], simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

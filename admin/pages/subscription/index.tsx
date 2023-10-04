@@ -144,7 +144,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
             <TableListSubscription
               dataSource={subscriptionList}
               pagination={{
-                ...pagination, position: ['bottomCenter'], showSizeCharger: false, simple: isMobile
+                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
               }}
               loading={loading}
               onChange={this.handleTabChange.bind(this)}

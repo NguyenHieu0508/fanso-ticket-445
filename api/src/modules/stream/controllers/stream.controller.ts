@@ -93,7 +93,7 @@ export class StreamController {
     return DataResponse.ok(data);
   }
 
-  @Post('/join/:id')
+  @Get('/join/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))

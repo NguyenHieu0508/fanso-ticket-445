@@ -300,6 +300,7 @@ export class FeedService {
         upsert: true
       });
     }
+
     await this.queueEventService.publish(
       new QueueEvent({
         channel: PERFORMER_FEED_CHANNEL,
