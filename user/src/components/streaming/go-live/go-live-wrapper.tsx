@@ -114,7 +114,7 @@ function GoLiveWrapper() {
   useEffect(() => {
     if (!activeStream) return;
     dispatch(getStreamConversation({
-      conversation: activeStream.conversation
+      streamId: activeStream._id
     }));
     const socket = getSocket();
     socket.emit('public-stream/join', {

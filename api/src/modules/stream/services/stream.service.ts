@@ -254,8 +254,7 @@ export class StreamService {
     }
 
     return {
-      conversation,
-      ...new StreamDto(stream).toResponse(true)
+      ...new StreamDto({ ...stream, conversationId: conversation._id }).toResponse(true)
     };
   }
 

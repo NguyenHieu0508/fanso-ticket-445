@@ -163,13 +163,13 @@ export class PublicStreamWsGateway {
     });
     if (!stream) return;
     if (role !== 'model') {
-      this.streamModel.updateOne(
+      await this.streamModel.updateOne(
         { _id: stream._id },
         { $set: { $inc: { 'stats.members': 1 } } }
       );
     }
     if (stream.isStreaming) {
-      this.socketService.emitToRoom(roomName, 'join-broadcaster', {
+      await this.socketService.emitToRoom(roomName, 'join-broadcaster', {
         performerId,
         conversationId
       });

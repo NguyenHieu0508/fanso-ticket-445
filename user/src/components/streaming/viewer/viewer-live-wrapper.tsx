@@ -209,7 +209,7 @@ function ViewerLiveWrapper({
             <Col md={8} xs={24}>
               <ChatBox
                 user={user}
-                activeConversation={activeConversation}
+                activeConversation={activeConversation.data}
               />
             </Col>
           </Row>
