@@ -12,10 +12,9 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Event, SocketContext } from 'src/socket';
 import { IStream } from '@interfaces/stream';
 import dynamic from 'next/dynamic';
-import { messageService } from '@services/message.service';
-import { getStreamConversation, getStreamConversationSuccess, resetStreamMessage } from '@redux/stream-chat/actions';
+import { getStreamConversation, resetStreamMessage } from '@redux/stream-chat/actions';
 import { AgoraProvider } from 'src/agora/AgoraProvider';
-import style from './model-live-wrapper.module.scss';
+import style from './viewer-live-wrapper.module.scss';
 import { STREAM_EVENT } from '../constants';
 
 type Props = {
@@ -38,7 +37,7 @@ const ForwardedSubscriber = forwardRef((props: {
   <Subscriber {...props} forwardedRef={ref} />
 ));
 
-function ModelLiveWrapper({
+function ViewerLiveWrapper({
   performer,
   stream
 }: Props) {
@@ -51,6 +50,8 @@ function ModelLiveWrapper({
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
   const _timeout = useRef(null);
+
+  console.log(activeConversation);
 
   const subscribeStream = async ({ performerId, conversationId }) => {
     if (activeConversation?.data?._id !== conversationId) return;
@@ -106,20 +107,11 @@ function ModelLiveWrapper({
 
   const joinConversation = async () => {
     try {
-      const resp = await messageService.findPublicConversationPerformer(
-        performer._id
-      );
-      const conversation = resp.data;
-      if (conversation?._id) {
-        dispatch(getStreamConversationSuccess({ data: conversation }));
-        dispatch(getStreamConversation({ conversation }));
-        const socket = getSocket();
-        socket?.emit('public-stream/join', {
-          conversationId: conversation._id
-        });
-      } else {
-        message.info('No available stream. Try again later');
-      }
+      dispatch(getStreamConversation({ streamId: stream._id }));
+      const socket = getSocket();
+      socket?.emit('public-stream/join', {
+        conversationId: stream.conversationId
+      });
     } catch (e) {
       showError(e);
     }
@@ -233,4 +225,4 @@ function ModelLiveWrapper({
   );
 }
 
-export default ModelLiveWrapper;
+export default ViewerLiveWrapper;

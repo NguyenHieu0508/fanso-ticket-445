@@ -29,7 +29,7 @@ export const getServerSideProps = async (ctx) => {
   try {
     const { token } = nextCookie(ctx);
     const resp = await userService.me({
-      Authorization: token
+      Authorization: token || ''
     });
     const user = resp.data;
 

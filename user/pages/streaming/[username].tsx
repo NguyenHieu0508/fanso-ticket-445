@@ -7,14 +7,14 @@ import { IPerformer } from '@interfaces/performer';
 import { IStream } from '@interfaces/stream';
 import SeoMetaHead from '@components/common/seo-meta-head';
 
-const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/model-live-wrapper'), { ssr: false });
+const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/viewer-live-wrapper'), { ssr: false });
 
 interface P {
   performer: IPerformer;
   stream: IStream;
 }
 
-function ModelLiveStream({ performer, stream }: P) {
+function UserStreaming({ performer, stream }: P) {
   return (
     <>
       <SeoMetaHead pageTitle={`View live stream of ${performer?.username}`} />
@@ -23,8 +23,8 @@ function ModelLiveStream({ performer, stream }: P) {
   );
 }
 
-ModelLiveStream.layout = 'stream';
-ModelLiveStream.authenticate = true;
+UserStreaming.layout = 'stream';
+UserStreaming.authenticate = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
@@ -66,4 +66,4 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   }
 };
 
-export default ModelLiveStream;
+export default UserStreaming;

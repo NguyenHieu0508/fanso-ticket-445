@@ -34,7 +34,7 @@ function Profile({
     if (resp?.live > 0) {
       setLive(resp?.live);
     }
-    timeout.current && setTimeout(() => fetchPerformer, 10000);
+    timeout.current = setTimeout(() => fetchPerformer(), 15000);
   };
 
   useEffect(() => {

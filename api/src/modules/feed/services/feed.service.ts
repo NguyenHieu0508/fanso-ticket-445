@@ -205,12 +205,12 @@ export class FeedService {
     const performer = await this.performerService.findById(fromSourceId);
     if (!performer) throw new EntityNotFoundException();
     const data = { ...payload } as any;
-    data.slug = `${StringHelper.randomString(8, '0123456789')}`;
+    data.slug = `post-${new Date().getTime()}`;
     const slugCheck = await this.feedModel.countDocuments({
       slug: data.slug
     });
     if (slugCheck) {
-      data.slug = `${data.slug}${StringHelper.randomString(8, '0123456789')}`;
+      data.slug = `${data.slug}${new Date().getTime()}`;
     }
     const feed = await this.feedModel.create({
       ...data,
@@ -260,13 +260,13 @@ export class FeedService {
     const data = { ...payload } as any;
     data.updatedAt = new Date();
     if (!feed.slug) {
-      data.slug = `post-${StringHelper.randomString(8, '0123456789')}`;
+      data.slug = `post-${new Date().getTime()}`;
       const slugCheck = await this.feedModel.countDocuments({
         slug: data.slug,
         _id: { $ne: feed._id }
       });
       if (slugCheck) {
-        data.slug = `${data.slug}${StringHelper.randomString(8, '0123456789')}`;
+        data.slug = `${data.slug}${new Date().getTime()}`;
       }
     }
     const oldStatus = feed.status;

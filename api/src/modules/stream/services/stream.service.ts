@@ -152,12 +152,10 @@ export class StreamService {
     const streams = data.map((d) => new StreamDto(d));
     const [performers, subscriptions, conversations] = await Promise.all([
       this.performerService.findByIds(performerIds),
-      user
-        ? this.subscriptionService.findSubscriptionList({
-          performerId: { $in: performerIds },
-          userId: user._id,
-          expiredAt: { $gt: new Date() }
-        })
+      user ? this.subscriptionService.findSubscriptionList({
+        performerId: { $in: performerIds },
+        userId: user._id
+      })
         : [],
       this.conversationService.findByStreamIds(streams.map((s) => s._id))
     ]);
@@ -172,7 +170,7 @@ export class StreamService {
         ? new PerformerDto(performer).toResponse()
         : null;
       // eslint-disable-next-line no-param-reassign
-      stream.isSubscribed = !!subscription;
+      stream.isSubscribed = subscription && moment().isBefore(subscription.expiredAt);
       const conversation = conversations.find((c) => `${c.streamId}` === `${stream._id}`);
       // eslint-disable-next-line no-param-reassign
       stream.conversationId = conversation && conversation._id;
@@ -284,6 +282,16 @@ export class StreamService {
       throw new StreamOfflineException();
     }
 
+    const conversation = await this.conversationService.findOne({
+      type: `stream_${PUBLIC_CHAT}`,
+      performerId: stream.performerId,
+      streamId: stream._id
+    });
+
+    if (!stream) {
+      throw new EntityNotFoundException();
+    }
+
     const hasSubscribed = this.subscriptionService.checkSubscribed(
       performerId,
       user._id
@@ -295,7 +303,8 @@ export class StreamService {
       sourceId: user._id,
       sessionId: stream.sessionId
     }));
-    return new StreamDto({ ...stream, hasPurchased }).toResponse();
+
+    return new StreamDto({ ...stream, hasPurchased, conversationId: conversation._id }).toResponse();
   }
 
   public getRoomName(id: string | Types.ObjectId, roomType: string) {

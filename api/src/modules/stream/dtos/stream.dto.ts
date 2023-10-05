@@ -3,27 +3,6 @@ import { Types } from 'mongoose';
 
 export declare type StreamType = 'public' | 'group' | 'private';
 
-export interface IStream {
-  _id?: Types.ObjectId;
-  performerId?: Types.ObjectId;
-  type?: string;
-  title?: string;
-  description?: string;
-  sessionId?: string;
-  isStreaming?: number;
-  streamingTime?: number;
-  lastStreamingTime?: Date;
-  price?: number;
-  createdAt?: Date;
-  updatedAt?: Date;
-  stats?: {
-    members: number;
-    likes: number;
-  }
-  isSubscribed?: boolean;
-  hasPurchased: boolean;
-}
-
 export class StreamDto {
   _id: Types.ObjectId;
 
@@ -53,18 +32,18 @@ export class StreamDto {
 
   updatedAt: Date;
 
-  conversationId: string;
+  conversationId: Types.ObjectId;
 
   stats: {
     members: number;
     likes: number;
-  }
+  };
 
   isSubscribed: boolean;
 
   hasPurchased: boolean;
 
-  constructor(data: Partial<IStream>) {
+  constructor(data: Partial<any>) {
     Object.assign(
       this,
       _.pick(data, [

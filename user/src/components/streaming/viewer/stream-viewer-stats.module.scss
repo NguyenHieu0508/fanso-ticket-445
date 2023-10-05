@@ -2,18 +2,22 @@
 
 .stream-stats {
   display: flex;
-  justify-content: flex-start;
+  gap: 20px;
   align-items: center;
-  :global .anticon-clock-circle,
-  :global .ant-rate-star-full .anticon {
-    color: var.$colorPrimaryLight;
-  }
   font-size: 14px;
   color: var.$colorGrey;
-  margin: 0;
 
+  svg {
+    height: 22px;
+    width: auto;
+  }
 
-  > * {
-    margin-right: 10px;
+  :global {
+    .anticon {
+      font-size: 20px;
+      svg {
+        height: unset;
+      }
+    }
   }
 }
