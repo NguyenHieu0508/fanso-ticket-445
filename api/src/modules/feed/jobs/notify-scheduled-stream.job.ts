@@ -49,7 +49,7 @@ export class ScheduledStreamNofificationAgendaJob {
     });
     // schedule feed
     this.agenda.define(SCHEDULED_STREAM_NOTIFICATION_AGENDA, {}, this.handleMailer.bind(this));
-    this.agenda.schedule('30 seconds from now', SCHEDULED_STREAM_NOTIFICATION_AGENDA, {});
+    this.agenda.schedule('10 seconds from now', SCHEDULED_STREAM_NOTIFICATION_AGENDA, {});
   }
 
   private async handleMailer(job: any, done: any) {
@@ -75,7 +75,7 @@ export class ScheduledStreamNofificationAgendaJob {
         const suids = subs.map((s) => `${s.userId}`);
         const fuids = follows.map((s) => `${s.followerId}`);
         if (!suids.length && !fuids.length) return Promise.resolve();
-        const users = await this.userService.find({ _id: uniq(suids.concat(fuids)) });
+        const users = await this.userService.findByIds(uniq([...suids, ...fuids]));
         const performer = performers.find((s) => `${s._id}` === `${notification.performerId}`);
         await users.reduce(async (cb, user) => {
           await cb;
