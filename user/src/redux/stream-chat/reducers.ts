@@ -18,8 +18,7 @@ import {
 } from './actions';
 
 const initialMessageState = {
-  activeConversation: {
-  },
+  activeConversation: {},
   sendMessage: {
     sending: false
   },

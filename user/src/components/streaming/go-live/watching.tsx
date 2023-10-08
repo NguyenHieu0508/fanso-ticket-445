@@ -1,41 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Event } from 'src/socket';
 import {
   EyeOutlined
 } from '@ant-design/icons';
+import { STREAM_EVENT } from '../constants';
 
 type Props = {
-  conversation: any;
-  total?: number;
+  conversationId: string;
 };
 
-enum EVENT_NAME {
-  ROOM_INFORMATIOM_CHANGED = 'public-room-changed'
-}
-
 function Watching({
-  conversation,
-  total = 0
+  conversationId
 }: Props) {
-  const [t, setT] = useState(total);
+  const [t, setT] = useState(0);
 
-  const onRoomChange = ({ total, conversationId }) => {
-    if (conversation?.data?._id === conversationId) {
-      setT(total);
+  const onRoomChange = ({ total: _total, conversationId: cId }) => {
+    if (conversationId === cId) {
+      setT(_total);
     }
   };
-
-  useEffect(() => {
-    setT(total);
-  }, [total, conversation]);
 
   return (
     <>
       <Event
-        event={EVENT_NAME.ROOM_INFORMATIOM_CHANGED}
+        event={STREAM_EVENT.ROOM_INFORMATIOM_CHANGED}
         handler={onRoomChange}
       />
-      <span>
+      <span className="stat-item">
         <EyeOutlined />
         {' '}
         {t}

@@ -29,9 +29,9 @@ function PrimaryLayout({
       >
         {children}
       </Layout.Content>
-      <FloatButton.BackTop className={style.backTop} />
       <Footer />
       <ConfirmSubscriptionPerformerForm />
+      <FloatButton.BackTop className={style.backTop} />
     </Layout>
   );
 

@@ -42,7 +42,7 @@ function ViewerLiveWrapper({
   stream
 }: Props) {
   const [initialized, setInitialized] = useState(false);
-  const { getSocket } = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
   const user = useSelector((state: any) => state.user.current);
@@ -89,8 +89,7 @@ function ViewerLiveWrapper({
 
   const leaveChat = () => {
     dispatch(resetStreamMessage());
-    const socket = getSocket();
-    if (socket && activeConversation.data?._id) {
+    if (socket && activeConversation?._id) {
       socket.emit('public-stream/leave', {
         conversationId: activeConversation.data._id
       });
@@ -108,8 +107,7 @@ function ViewerLiveWrapper({
   const joinConversation = async () => {
     try {
       dispatch(getStreamConversation({ streamId: stream._id }));
-      const socket = getSocket();
-      socket?.emit('public-stream/join', {
+      socket.emit('public-stream/join', {
         conversationId: stream.conversationId
       });
     } catch (e) {
@@ -149,7 +147,7 @@ function ViewerLiveWrapper({
     if (stream.isFree || stream.hasPurchased) joinConversation();
 
     return () => {
-      if (_timeout.current) clearTimeout(_timeout.current);
+      _timeout.current && clearTimeout(_timeout.current);
     };
   }, []);
 

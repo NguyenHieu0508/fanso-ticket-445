@@ -17,6 +17,8 @@ import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from
 import Price from '@components/common/price';
 import { useRouter } from 'next/router';
 import { WalletSvg } from 'src/icons';
+import { IStream } from '@interfaces/stream';
+import { skeletonLoading } from '@lib/loading';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
 
@@ -24,7 +26,7 @@ import style from './go-live.module.scss';
 import CallTime from '../call-time';
 import Watching from './watching';
 
-const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false });
+const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false, loading: skeletonLoading });
 
 const ForwardedPublisher = forwardRef((props: {
   uid: string,
@@ -42,10 +44,10 @@ const EVENT_NAME = {
 function GoLiveWrapper() {
   const user = useSelector((state: any) => state.user.current);
   const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
-  const { connected, getSocket } = useContext(SocketContext);
+  const { connected, socket } = useContext(SocketContext);
   const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [activeStream, setActiveStream] = useState(null);
+  const [activeStream, setActiveStream] = useState<IStream>(null);
   const publisherRef = useRef(null);
   const callTimeRef = useRef(null);
   const setDurationStreamTimeOut = useRef(null);
@@ -100,9 +102,8 @@ function GoLiveWrapper() {
   };
 
   const leavePublicRoom = () => {
-    const socket = getSocket();
-    if (socket && activeStream?.conversation?._id) {
-      socket && socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: activeStream.conversation._id });
+    if (socket && activeStream?.conversationId) {
+      socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: activeStream.conversationId });
       dispatch(resetStreamMessage());
     }
   };
@@ -112,22 +113,19 @@ function GoLiveWrapper() {
   };
 
   useEffect(() => {
-    if (!activeStream) return;
-    dispatch(getStreamConversation({
-      streamId: activeStream._id
-    }));
-    const socket = getSocket();
-    socket.emit('public-stream/join', {
-      conversationId: activeStream.conversation._id
-    });
-    publisherRef.current && publisherRef.current.publish();
+    if (activeStream) {
+      dispatch(getStreamConversation({
+        streamId: activeStream._id
+      }));
+      socket && socket.emit('public-stream/join', {
+        conversationId: activeStream.conversationId
+      });
+      publisherRef.current && publisherRef.current.publish();
+    }
+    return () => {
+      setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
+    };
   }, [activeStream]);
-
-  useEffect(() => () => {
-    setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
-
-    leavePublicRoom();
-  }, []);
 
   if (!connected()) return <p>Initiating connection...</p>;
 
@@ -140,21 +138,21 @@ function GoLiveWrapper() {
               uid={user._id}
               onStatusChange={onStreamStatusChange}
               ref={publisherRef}
-              conversationId={activeStream?.conversation?._id}
+              conversationId={activeStream?.conversationId || ''}
               sessionId={activeStream?.sessionId}
             />
-            <div className={style['stream-duration']}>
-              <span>
+            <div className={style['stats-grp']}>
+              <span className="stat-item">
                 <ClockCircleOutlined />
                 &nbsp;
                 <CallTime ref={callTimeRef} />
               </span>
-              <span>
+              <span className="stat-item">
                 <WalletSvg />
                 &nbsp;
                 <Price amount={user?.balance || 0} />
               </span>
-              <Watching conversation={activeStream?.conversation} />
+              <Watching conversationId={activeStream?.conversationId || ''} />
             </div>
             <div className={style['stream-description']}>
               <StartBtn

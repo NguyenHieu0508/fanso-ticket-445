@@ -15,7 +15,7 @@ function GoLive({
 }: IPrps) {
   return (
     <>
-      <SeoMetaHead pageTitle="Live" />
+      <SeoMetaHead pageTitle="Go Live" />
       <GoLiveWrapper />
     </>
   );

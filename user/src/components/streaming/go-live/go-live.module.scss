@@ -7,25 +7,31 @@
   width: 100%;
 }
 
-.stream-duration {
+.stats-grp {
   display: flex;
   align-items: center;
   gap: 20px;
-  font-size: 14px;
-  color: var.$colorGrey;
   margin: 5px 0 10px;
 
-  svg {
-    height: 22px;
-    width: auto;
-  }
+  :global .stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 14px;
+    color: var.$colorGrey;
 
-  :global {
+    svg {
+      height: 22px;
+      width: auto;
+    }
+
     .anticon {
       font-size: 20px;
+
       svg {
         height: unset;
       }
     }
+
   }
 }

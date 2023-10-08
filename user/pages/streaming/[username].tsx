@@ -7,7 +7,7 @@ import { IPerformer } from '@interfaces/performer';
 import { IStream } from '@interfaces/stream';
 import SeoMetaHead from '@components/common/seo-meta-head';
 
-const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/viewer-live-wrapper'), { ssr: false });
+const ViewerLiveWrapper = dynamic(() => import('@components/streaming/viewer/viewer-live-wrapper'), { ssr: false });
 
 interface P {
   performer: IPerformer;
@@ -17,8 +17,8 @@ interface P {
 function UserStreaming({ performer, stream }: P) {
   return (
     <>
-      <SeoMetaHead pageTitle={`View live stream of ${performer?.username}`} />
-      <ModelLiveWrapper performer={performer} stream={stream} />
+      <SeoMetaHead pageTitle={`Live streaming of ${performer?.username}`} />
+      <ViewerLiveWrapper performer={performer} stream={stream} />
     </>
   );
 }
@@ -57,7 +57,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
       return {
         redirect: {
           permanent: false,
-          destination: `/${performer.username}?msg=${encodeURI("Creator hasn't start a streaming!")}`
+          destination: `/${performer.username}?msg=${encodeURI("Creator hasn't started streaming!")}`
         }
       };
     }
