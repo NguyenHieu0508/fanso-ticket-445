@@ -56,7 +56,7 @@ export class ConversationService {
     return this.conversationModel.deleteOne({ _id: id });
   }
 
-  public async createStreamConversation(stream: StreamDto, recipients?: any) {
+  public async createStreamConversation(stream: StreamDto, recipients = []) {
     return this.conversationModel.create({
       streamId: stream._id,
       performerId: stream.performerId,

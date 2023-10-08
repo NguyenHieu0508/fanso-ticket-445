@@ -241,19 +241,18 @@ export class StreamService {
     stream.description = description;
     stream.stats = { members: 0, likes: 0 };
     await stream.save();
-
+    const dto = new StreamDto(stream);
     let conversation = await this.conversationService.findOne({
       type: `stream_${PUBLIC_CHAT}`,
       performerId: performer._id,
       streamId: stream._id
     });
     if (!conversation) {
-      conversation = await this.conversationService.createStreamConversation(
-        new StreamDto(stream)
-      );
+      conversation = await this.conversationService.createStreamConversation(dto);
     }
 
-    return new StreamDto({ ...stream, conversationId: conversation._id }).toResponse(true);
+    dto.conversationId = conversation._id;
+    return dto;
   }
 
   public async editLive(id, payload: UpdateStreamPayload) {
@@ -285,23 +284,26 @@ export class StreamService {
       streamId: stream._id
     });
 
-    if (!stream) {
+    if (!conversation) {
       throw new EntityNotFoundException();
     }
 
-    const hasSubscribed = this.subscriptionService.checkSubscribed(
-      performerId,
-      user._id
-    );
-    if (!hasSubscribed) throw new ForbiddenException();
-
-    const hasPurchased = !stream.isFree && !!(await this.tokenTransactionService.findOne({
-      status: PURCHASE_ITEM_STATUS.SUCCESS,
-      sourceId: user._id,
-      sessionId: stream.sessionId
-    }));
-
-    return new StreamDto({ ...stream, hasPurchased, conversationId: conversation._id }).toResponse();
+    const [hasSubscribed, hasPurchased] = await Promise.all([
+      this.subscriptionService.checkSubscribed(
+        performerId,
+        user._id
+      ),
+      !stream.isFree ? this.tokenTransactionService.findOne({
+        status: PURCHASE_ITEM_STATUS.SUCCESS,
+        sourceId: user._id,
+        sessionId: stream.sessionId
+      }) : false
+    ]);
+    if (!hasSubscribed) throw new ForbiddenException('Please subscribe to join creator\'s live');
+    const dto = new StreamDto(stream).toResponse();
+    dto.hasPurchased = !!hasPurchased;
+    dto.conversationId = conversation._id;
+    return dto;
   }
 
   public getRoomName(id: string | Types.ObjectId, roomType: string) {
