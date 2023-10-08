@@ -2,8 +2,7 @@ import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
 import { EntityNotFoundException } from 'src/kernel';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { UserSearchService, UserService } from 'src/modules/user/services';
 import { PerformerService, PerformerSearchService } from 'src/modules/performer/services';

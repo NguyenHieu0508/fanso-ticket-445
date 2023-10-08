@@ -253,9 +253,7 @@ export class StreamService {
       );
     }
 
-    return {
-      ...new StreamDto({ ...stream, conversationId: conversation._id }).toResponse(true)
-    };
+    return new StreamDto({ ...stream, conversationId: conversation._id }).toResponse(true);
   }
 
   public async editLive(id, payload: UpdateStreamPayload) {
