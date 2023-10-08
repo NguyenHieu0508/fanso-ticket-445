@@ -1,23 +1,34 @@
 @use '../../../../style/variables.module.scss' as var;
 
-.stream-stats {
+.stats-grp {
   display: flex;
   gap: 20px;
   align-items: center;
   font-size: 14px;
   color: var.$colorGrey;
+  margin: 5px 0 10px;
 
-  svg {
-    height: 22px;
-    width: auto;
-  }
+  :global .stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: var.$colorGrey;
 
-  :global {
-    .anticon {
-      font-size: 20px;
-      svg {
-        height: unset;
+    svg {
+      height: 22px;
+      width: auto;
+    }
+  
+    :global {
+      .anticon {
+        font-size: 20px;
+        svg {
+          height: unset;
+        }
       }
     }
   }
+
+  
 }

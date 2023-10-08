@@ -25,8 +25,12 @@ import EditStream from './edit-stream';
 import style from './go-live.module.scss';
 import CallTime from '../call-time';
 import Watching from './watching';
+import { STREAM_EVENT } from '../constants';
 
-const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false, loading: skeletonLoading });
+const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), {
+  ssr: false,
+  loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
+});
 
 const ForwardedPublisher = forwardRef((props: {
   uid: string,
@@ -34,12 +38,6 @@ const ForwardedPublisher = forwardRef((props: {
   conversationId: string;
   sessionId: string;
 }, ref) => <Publisher {...props} forwardedRef={ref} />);
-
-const EVENT_NAME = {
-  ROOM_INFORMATIOM_CHANGED: 'public-room-changed',
-  ADMIN_END_SESSION_STREAM: 'admin-end-session-stream',
-  LEAVE_STREAM: 'public-stream/leave'
-};
 
 function GoLiveWrapper() {
   const user = useSelector((state: any) => state.user.current);
@@ -57,14 +55,13 @@ function GoLiveWrapper() {
   const updateStreamDuration = async () => {
     setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
     if (!activeStream) return;
-
     const { sec } = callTimeRef.current.getCurrent();
     if (sec > 0) {
       await streamService.updateStreamDuration({ streamId: activeStream._id, duration: sec });
+    } else {
+      callTimeRef.current.start();
     }
-    setDurationStreamTimeOut.current = setTimeout(() => {
-      updateStreamDuration();
-    }, 15 * 1000);
+    setDurationStreamTimeOut.current = setTimeout(() => updateStreamDuration, 15 * 1000);
   };
 
   const onStart = async (payload) => {
@@ -93,7 +90,6 @@ function GoLiveWrapper() {
     if (started) {
       setInitialized(true);
       setLoading(false);
-      callTimeRef.current.start();
       updateStreamDuration();
     } else {
       callTimeRef.current.stop();
@@ -103,7 +99,7 @@ function GoLiveWrapper() {
 
   const leavePublicRoom = () => {
     if (socket && activeStream?.conversationId) {
-      socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: activeStream.conversationId });
+      socket.emit(STREAM_EVENT.LEAVE_ROOM, { conversationId: activeStream.conversationId });
       dispatch(resetStreamMessage());
     }
   };
@@ -117,17 +113,18 @@ function GoLiveWrapper() {
       dispatch(getStreamConversation({
         streamId: activeStream._id
       }));
-      socket && socket.emit('public-stream/join', {
+      socket && socket.emit(STREAM_EVENT.JOIN_ROOM, {
         conversationId: activeStream.conversationId
       });
       publisherRef.current && publisherRef.current.publish();
     }
     return () => {
+      callTimeRef.current.stop();
       setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
     };
   }, [activeStream]);
 
-  if (!connected()) return <p>Initiating connection...</p>;
+  if (!connected()) return <div className="text-center">Initiating connection...</div>;
 
   return (
     <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>
@@ -144,12 +141,10 @@ function GoLiveWrapper() {
             <div className={style['stats-grp']}>
               <span className="stat-item">
                 <ClockCircleOutlined />
-                &nbsp;
-                <CallTime ref={callTimeRef} />
+                <CallTime ref={callTimeRef} started={initialized} />
               </span>
               <span className="stat-item">
                 <WalletSvg />
-                &nbsp;
                 <Price amount={user?.balance || 0} />
               </span>
               <Watching conversationId={activeStream?.conversationId || ''} />

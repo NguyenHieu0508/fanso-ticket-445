@@ -2,7 +2,7 @@ import { IPerformer } from '@interfaces/performer';
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import {
-  Button, Card, Col, Row, message
+  Button, Card, Col, Row, Skeleton, Space, message
 } from 'antd';
 import { useRouter } from 'next/router';
 import {
@@ -14,7 +14,7 @@ import { IStream } from '@interfaces/stream';
 import dynamic from 'next/dynamic';
 import { getStreamConversation, resetStreamMessage } from '@redux/stream-chat/actions';
 import { AgoraProvider } from 'src/agora/AgoraProvider';
-import style from './viewer-live-wrapper.module.scss';
+import { skeletonLoading } from '@lib/loading';
 import { STREAM_EVENT } from '../constants';
 
 type Props = {
@@ -22,19 +22,26 @@ type Props = {
   stream: IStream;
 };
 
-const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
-const StreamViewerStats = dynamic(() => import('./stream-viewer-stats'), { ssr: false });
+const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false, loading: () => <Skeleton.Button /> });
+const StreamViewerStats = dynamic(() => import('./stream-viewer-stats'), { ssr: false, loading: () => <div className="skeleton-loading" /> });
 const PurchaseStreamModal = dynamic(() => import('../purchase-stream-modal'), { ssr: false });
-const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'));
-const Subscriber = dynamic(() => import('@components/streaming/agora/subscriber'));
+const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'), { ssr: false, loading: skeletonLoading });
+const Subscriber = dynamic(() => import('@components/streaming/agora/subscriber'), {
+  ssr: false,
+  loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
+});
 
 const ForwardedSubscriber = forwardRef((props: {
-    localUId: string;
-    remoteUId: string;
-    sessionId: string;
-    onStreamStatusChange: Function;
+  localUId: string;
+  remoteUId: string;
+  sessionId: string;
+  onStreamStatusChange: Function;
 }, ref) => (
   <Subscriber {...props} forwardedRef={ref} />
+));
+
+const ForwardedStats = forwardRef((props: { initialDuration: number }, ref) => (
+  <StreamViewerStats {...props} forwardedRef={ref} />
 ));
 
 function ViewerLiveWrapper({
@@ -51,11 +58,7 @@ function ViewerLiveWrapper({
   const subscriberRef = useRef(null);
   const _timeout = useRef(null);
 
-  console.log(activeConversation);
-
-  const subscribeStream = async ({ performerId, conversationId }) => {
-    if (activeConversation?.data?._id !== conversationId) return;
-
+  const subscribeStream = async ({ performerId }) => {
     try {
       const resp = await streamService.joinPublicChat(performerId);
       const { streamingTime } = resp.data;
@@ -68,14 +71,7 @@ function ViewerLiveWrapper({
   };
 
   const modelLeftHandler = ({ conversationId, performerId }) => {
-    if (
-      activeConversation?.data?._id !== conversationId
-      || performer._id !== performerId
-    ) {
-      return;
-    }
     viewerStatRef.current.stopDuraion();
-
     message.info('Streaming session ended! Redirecting after 10s', 10);
     _timeout.current = setTimeout(() => {
       router.push(
@@ -89,8 +85,8 @@ function ViewerLiveWrapper({
 
   const leaveChat = () => {
     dispatch(resetStreamMessage());
-    if (socket && activeConversation?._id) {
-      socket.emit('public-stream/leave', {
+    if (socket && activeConversation?.data?._id) {
+      socket.emit(STREAM_EVENT.LEAVE_ROOM, {
         conversationId: activeConversation.data._id
       });
     }
@@ -107,7 +103,7 @@ function ViewerLiveWrapper({
   const joinConversation = async () => {
     try {
       dispatch(getStreamConversation({ streamId: stream._id }));
-      socket.emit('public-stream/join', {
+      socket.emit(STREAM_EVENT.JOIN_ROOM, {
         conversationId: stream.conversationId
       });
     } catch (e) {
@@ -145,11 +141,10 @@ function ViewerLiveWrapper({
 
   useEffect(() => {
     if (stream.isFree || stream.hasPurchased) joinConversation();
-
     return () => {
       _timeout.current && clearTimeout(_timeout.current);
     };
-  }, []);
+  }, [stream]);
 
   return (
     <>
@@ -164,45 +159,32 @@ function ViewerLiveWrapper({
       <AgoraProvider
         config={{ codec: 'h264', mode: 'live', role: 'audience' }}
       >
-        <div>
-          <Row className="main-container">
+        <div className="main-container">
+          <Row>
             <Col md={16} xs={24}>
-              <div className={style['stream-video']}>
-                <ForwardedSubscriber
-                  localUId={user._id}
-                  remoteUId={performer._id}
-                  ref={subscriberRef}
-                  sessionId={stream.sessionId}
-                  onStreamStatusChange={onStreamStatusChange}
-                />
-              </div>
-              <StreamViewerStats ref={viewerStatRef} />
-              <Row>
-                <Col lg={16} xs={24}>
-                  <Card bordered={false} bodyStyle={{ padding: 0 }}>
-                    <Card.Meta
-                      title={
-                        stream.title || `${performer?.name || performer?.username} Live`
-                      }
-                      description={
-                        stream.description || 'No description'
-                      }
-                    />
-                  </Card>
-                </Col>
-                <Col lg={8} xs={24}>
-                  <div>
-                    <Button
-                      block
-                      className="primary"
-                      onClick={leaveChat}
-                    >
-                      Leave Chat
-                    </Button>
-                    <TipBtn performer={performer} />
-                  </div>
-                </Col>
-              </Row>
+              <ForwardedSubscriber
+                localUId={user._id}
+                remoteUId={performer._id}
+                ref={subscriberRef}
+                sessionId={stream.sessionId}
+                onStreamStatusChange={onStreamStatusChange}
+              />
+              <ForwardedStats
+                initialDuration={stream?.streamingTime || 0}
+                ref={viewerStatRef}
+              />
+              <Space>
+                <Button
+                  block
+                  className="primary"
+                  onClick={leaveChat}
+                >
+                  Leave Chat
+                </Button>
+                <TipBtn performer={performer} />
+              </Space>
+              <h3>{stream?.title || `${performer?.name || performer?.username} Live`}</h3>
+              <h5>{stream?.description || 'No description'}</h5>
             </Col>
             <Col md={8} xs={24}>
               <ChatBox
@@ -211,13 +193,13 @@ function ViewerLiveWrapper({
               />
             </Col>
           </Row>
-          <PurchaseStreamModal
-            performer={performer}
-            stream={stream}
-            onFinish={onPurchasedStreamSuccess}
-            onCancel={onCancelPurchase}
-          />
         </div>
+        <PurchaseStreamModal
+          performer={performer}
+          stream={stream}
+          onFinish={onPurchasedStreamSuccess}
+          onCancel={onCancelPurchase}
+        />
       </AgoraProvider>
     </>
   );

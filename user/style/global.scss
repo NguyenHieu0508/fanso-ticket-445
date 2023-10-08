@@ -579,6 +579,12 @@ select:-webkit-autofill:focus {
   }
 }
 
+.skeleton-loading {
+  animation: skeleton-loading 1s linear infinite alternate;
+  max-width: 100%;
+  border-radius: 24px;
+}
+
 .confirm-purchase-form {
   padding: 25px 25px 10px;
   display: flex;
@@ -694,12 +700,6 @@ select:-webkit-autofill:focus {
         height: 40px;
       }
     }
-  }
-
-  .skeleton-loading {
-    animation: skeleton-loading 1s linear infinite alternate;
-    max-width: 100%;
-    border-radius: 24px;
   }
 
   @media screen and (max-width: var.$screenMobile) {

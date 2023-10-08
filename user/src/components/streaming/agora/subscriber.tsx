@@ -1,7 +1,9 @@
 import { streamService } from '@services/stream.service';
 import { IAgoraRTCRemoteUser, UID } from 'agora-rtc-sdk-ng';
 import { Router } from 'next/router';
-import React, { useEffect, useRef, useState } from 'react';
+import {
+  useEffect, useRef, useState, useImperativeHandle
+} from 'react';
 import { Player, useAgora } from 'src/agora';
 
 export type SubscriberProps = {
@@ -22,7 +24,6 @@ export default function Subscriber({
 
   const join = async () => {
     if (!client || !sessionId) return;
-
     const resp = await streamService.fetchAgoraAppToken({
       channelName: sessionId
     });
@@ -30,7 +31,7 @@ export default function Subscriber({
   };
 
   const leave = () => {
-    clientRef.current?.uid && clientRef.current.leave();
+    clientRef.current && clientRef.current.uid && clientRef.current.leave();
     setTracks([]);
     if (clientRef.current?.remoteUsers) {
       clientRef.current.remoteUsers.forEach((remoteUser) => {
@@ -96,7 +97,7 @@ export default function Subscriber({
     };
   }, []);
 
-  React.useImperativeHandle(forwardedRef, () => ({
+  useImperativeHandle(forwardedRef, () => ({
     join,
     leave
   }));

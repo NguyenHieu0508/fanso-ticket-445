@@ -28,7 +28,6 @@ function Watching({
       />
       <span className="stat-item">
         <EyeOutlined />
-        {' '}
         {t}
       </span>
     </>
