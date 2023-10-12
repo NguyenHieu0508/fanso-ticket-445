@@ -74,7 +74,7 @@ function ScrollListFeed({
       scrollThreshold={0.7}
     // scrollableTarget="primaryLayout"
     >
-      <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
+      <div className={isGrid ? style['grid-view'] : style['fixed-scroll']}>
         {items?.map((item: any) => {
           if (isGrid) {
             return <FeedGridCard feed={item} key={item._id} />;
@@ -88,7 +88,7 @@ function ScrollListFeed({
         })}
       </div>
       {!items.length && !fetching && (
-        <div className="main-container custom">
+        <div className={style['fixed-scroll']}>
           <Alert
             className="text-center"
             message="No post was found"

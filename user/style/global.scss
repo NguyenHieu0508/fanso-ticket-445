@@ -113,22 +113,13 @@ select:-webkit-autofill:focus {
   max-width: 1080px;
   width: 100%;
 
-
   &.user-account {
     padding: 20px 5px;
   }
 
-  &.custom {
-    max-width: 720px;
-    padding: 0;
-  }
 
   @media screen and (max-width: var.$screenMobile) {
     padding: 0 10px;
-
-    &.custom {
-      padding: 0;
-    }
   }
 }
 

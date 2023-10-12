@@ -1,7 +1,3 @@
-import BookmarkButton from '@components/action-buttons/bookmark-button';
-import LikeButton from '@components/action-buttons/like-button';
-import ReportBtn from '@components/report/report-btn';
-import CommentButton from '@components/action-buttons/comment-button';
 import { IFeed } from '@interfaces/feed';
 import Link from 'next/link';
 import { formatDate } from '@lib/date';
@@ -12,7 +8,7 @@ import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
-import { skeletonLoading } from '@lib/loading';
+import { skeletonLoading, skeletonLoadingBtn } from '@lib/loading';
 import { SocketContext } from 'src/socket';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
@@ -21,8 +17,12 @@ const FeedSlider = dynamic(() => import('./card-container/post-slider'));
 const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
 const LockContentMiddle = dynamic(() => import('./card-container/lock-content-middle'));
 const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ssr: false, loading: skeletonLoading });
-const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
-const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false });
+const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false, loading: skeletonLoadingBtn });
+const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'), { ssr: false, loading: skeletonLoadingBtn });
+const LikeButton = dynamic(() => import('@components/action-buttons/like-button'), { ssr: false, loading: skeletonLoadingBtn });
+const ReportBtn = dynamic(() => import('@components/report/report-btn'), { ssr: false, loading: skeletonLoadingBtn });
+const CommentButton = dynamic(() => import('@components/action-buttons/comment-button'), { ssr: false, loading: skeletonLoadingBtn });
+const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false, loading: skeletonLoadingBtn });
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
 const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
 
@@ -136,10 +136,10 @@ function FeedCard({
               active={openComment}
               onClick={() => setOpenComment(!openComment)}
             />
-            {performer && <TipBtn performer={performer} />}
+            <TipBtn performer={performer} />
           </div>
           <div className={style['action-item']}>
-            <ReportBtn target="feed" targetId={feed._id} performer={feed.performer} />
+            <ReportBtn target="feed" targetId={feed._id} performer={performer} />
             <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
           </div>
         </div>

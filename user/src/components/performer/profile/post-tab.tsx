@@ -28,7 +28,7 @@ function PostTab({
         </h4>
         <SearchPostBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
-      <div className={isGrid ? 'main-container' : 'main-container custom'}>
+      <div className={'main-container'}>
         <ScrollListFeed
           query={filters}
           getTotal={(t) => setTotal(t)}

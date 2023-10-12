@@ -1,6 +1,9 @@
 @use '../../../style/variables.module.scss' as var;
 
 .live-status {
+  border: none;
+  outline: none;
+  box-sizing: none;
   color: var.$colorSecondary;
   animation-name: scaling;
   animation-duration: 2s;

@@ -103,26 +103,12 @@
 
     .action-item {
       width: 100%;
-      text-align: left;
       align-items: center;
       display: flex;
 
       &:last-child {
-        text-align: right;
         justify-content: flex-end;
         width: 25%;
-      }
-
-      [class~="react-btn"] {
-        background-color: unset;
-        font-size: 15px;
-        cursor: pointer;
-        border: unset;
-        margin: 0 5px;
-
-        &.active {
-          color: var.$colorPrimary;
-        }
       }
     }
   }

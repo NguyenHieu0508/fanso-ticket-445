@@ -99,6 +99,7 @@ function FeedGridCard({ feed }: IProps) {
             )}
           </span>
         )}
+        {feed.type === 'scheduled-streaming' }
       </div>
     </div>
   );
