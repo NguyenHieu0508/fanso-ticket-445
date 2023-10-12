@@ -89,7 +89,7 @@ function PerformerBlockList() {
     <>
       <div className={style['block-user']}>
         <Button className="" type="primary" onClick={() => setOpenBlockModal(true)}>
-          Wanna block someone, click here!
+          Want to block someone, click here!
         </Button>
       </div>
       <div className="users-blocked-list">
