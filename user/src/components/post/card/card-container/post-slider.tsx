@@ -44,7 +44,7 @@ export default function FeedSlider({ feed }: IProps) {
               <ImageWithFallback
                 key={file._id}
                 options={{
-                  quality: 70,
+                  quality: 90,
                   width: defaultWidth,
                   height,
                   sizes: '(max-width: 768px) 80vw, (max-width: 2100px) 40vw'

@@ -7,7 +7,7 @@
   margin-bottom: 20px;
 
   :global .cmt-area {
-    padding: 0 5px 0 5px;
+    padding: 0 5px;
     width: 100%;
     position: relative;
 
@@ -37,8 +37,12 @@
     .grp-emotions {
       position: absolute;
       right: 10px;
-      top: 15px;
+      top: 0;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
       z-index: 1;
+      cursor: pointer;
     
       .anticon {
         font-size: 22px;
@@ -53,14 +57,13 @@
 
     .ant-form-item-control-input-content {
       .ant-input {
-        background-color: #eee;
+        background-color: var.$colorLightGrey;
         padding: 5px 15px;
         padding-right: 15px;
         padding-right: 30px;
         border: none;
-        height: 50px;
         min-height: unset;
-        color: #333;
+        color: var.$colorBlack
       }
     }
   }

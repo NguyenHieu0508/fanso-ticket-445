@@ -24,7 +24,7 @@ function CommentButton({
     <Button
       onClick={() => onClick()}
       className={classNames(
-        style['action-ico'],
+        style['ant-btn'],
         style['action-btn'],
         {
           [style.active]: active,
@@ -32,7 +32,7 @@ function CommentButton({
         }
       )}
     >
-      {shortenLargeNumber(totalComment)}
+      {totalComment > 0 && shortenLargeNumber(totalComment)}
       {' '}
       <CommentOutlined />
     </Button>

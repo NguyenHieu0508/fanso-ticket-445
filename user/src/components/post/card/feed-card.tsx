@@ -17,10 +17,10 @@ import { SocketContext } from 'src/socket';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
-const FeedSlider = dynamic(() => import('./card-container/post-slider'), { ssr: false, loading: skeletonLoading });
-const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'), { ssr: false, loading: skeletonLoading });
+const FeedSlider = dynamic(() => import('./card-container/post-slider'));
+const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
 const LockContentMiddle = dynamic(() => import('./card-container/lock-content-middle'));
-const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ssr: false });
+const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ssr: false, loading: skeletonLoading });
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false });
 const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false });
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
@@ -74,7 +74,7 @@ function FeedCard({
               options={{
                 width: 100,
                 height: 100,
-                quality: 50,
+                quality: 30,
                 sizes: '(max-width: 767px) 10vw, (min-width: 768px) 5vw'
               }}
               alt="per_atv"
@@ -94,7 +94,11 @@ function FeedCard({
                 {performer?.username || 'n/a'}
               </div>
             </div>
-            {!performer?.isOnline ? <span className={style['online-status']} /> : <span className={`${style['online-status']} ${style.active}`} />}
+            <span className={classNames({
+              [style['online-status']]: true,
+              [style.active]: performer?.isOnline
+            })}
+            />
           </div>
         </Link>
         <div className={style['feed-top-right']}>
@@ -119,8 +123,19 @@ function FeedCard({
       <div className="feed-bottom">
         <div className={style['feed-actions']}>
           <div className={style['action-item']}>
-            <LikeButton objectId={feed._id} objectType="feed" performerId={feed.fromSourceId} totalLike={feed.totalLike} liked={feed.isLiked} />
-            <CommentButton totalComment={feed.totalComment} active={openComment} onClick={() => setOpenComment(!openComment)} />
+            <LikeButton
+              objectId={feed._id}
+              objectType="feed"
+              displayType="feed"
+              performerId={feed.fromSourceId}
+              totalLike={feed.totalLike}
+              liked={feed.isLiked}
+            />
+            <CommentButton
+              totalComment={feed.totalComment}
+              active={openComment}
+              onClick={() => setOpenComment(!openComment)}
+            />
             {performer && <TipBtn performer={performer} />}
           </div>
           <div className={style['action-item']}>
