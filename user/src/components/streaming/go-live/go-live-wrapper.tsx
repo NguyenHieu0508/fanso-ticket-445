@@ -1,5 +1,4 @@
 import { Col, Row } from 'antd';
-
 import dynamic from 'next/dynamic';
 import {
   forwardRef, useContext, useEffect, useRef, useState
@@ -10,7 +9,6 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons';
 import { useSelector, useDispatch } from 'react-redux';
-import ChatBox from '@components/stream-chat/chat-box';
 import { streamService } from '@services/stream.service';
 import { showError } from '@lib/utils';
 import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
@@ -18,16 +16,19 @@ import Price from '@components/common/price';
 import { useRouter } from 'next/router';
 import { WalletSvg } from 'src/icons';
 import { IStream } from '@interfaces/stream';
-import { skeletonLoading } from '@lib/loading';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
-
-import style from './go-live.module.scss';
 import CallTime from '../call-time';
 import Watching from './watching';
 import { STREAM_EVENT } from '../constants';
+import style from './go-live.module.scss';
 
 const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), {
+  ssr: false,
+  loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
+});
+
+const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'), {
   ssr: false,
   loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
 });
@@ -92,7 +93,7 @@ function GoLiveWrapper() {
       setLoading(false);
       updateStreamDuration();
     } else {
-      callTimeRef.current.stop();
+      initialized && callTimeRef.current.stop();
       setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
     }
   };
@@ -119,7 +120,7 @@ function GoLiveWrapper() {
       publisherRef.current && publisherRef.current.publish();
     }
     return () => {
-      callTimeRef.current.stop();
+      initialized && callTimeRef.current.stop();
       setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
     };
   }, [activeStream]);

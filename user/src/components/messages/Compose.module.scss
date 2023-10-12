@@ -1,12 +1,11 @@
 @use "../../../style/variables.module.scss" as var;
 
 .compose-container {
-  align-items: center;
   position: absolute;
   width: calc(100% + 2px);
   bottom: -1px;
   left: -1px;
-  border: 1px solid var.$colorLightBlue;
+  border: 1px solid var.$colorGray;
   background-color: var.$colorWhite;
 
   .compose-chat {
@@ -57,18 +56,23 @@
     width: 48px;
     height: 48px;
     cursor: pointer;
-    position: relative;
     font-size: 22px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    color: var.$colorDarkGrey;
+
+    .btn-upload {
+      color: var.$colorDarkGrey;
+    }
   }
 
   .grp-send {
     height: 48px;
     background: var.$colorPrimaryLight;
     padding: 7px 15px;
-    border-radius: 5px;
+    border-radius: 0;
+    border: none;
 
     [class~="anticon"] {
       font-size: 18px;
@@ -95,5 +99,17 @@
         color: var.$darkmodeColorBlack;
       }
     }
+
+    .grp-icons {
+      color: var.$darkmodeColorBlack;
+  
+      .btn-upload {
+        color: var.$darkmodeColorBlack;
+      }
+    }
+  }
+
+  @media screen and (max-width: var.$screenMobile) {
+    position: fixed;
   }
 }

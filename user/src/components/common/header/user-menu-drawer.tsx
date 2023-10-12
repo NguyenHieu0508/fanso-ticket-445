@@ -152,19 +152,19 @@ function UserMenuDrawer({
       {currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
           {settings.agoraEnable && settings.agoraAppId && (
-          <>
-            <Link href="creator/live">
-              <div className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/live'
-              })}
-              >
-                <LiveIcon />
-                {' '}
-                Go Live
-              </div>
-            </Link>
-            <Divider />
-          </>
+            <>
+              <Link href="creator/live">
+                <div className={classNames(style['menu-item'], {
+                  [style.active]: router.asPath === '/creator/live'
+                })}
+                >
+                  <LiveIcon />
+                  {' '}
+                  Go Live
+                </div>
+              </Link>
+              <Divider />
+            </>
           )}
           <Link href={{ pathname: '/[profileId]', query: { profileId: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
             <div className={classNames(style['menu-item'], {
@@ -378,13 +378,11 @@ function UserMenuDrawer({
               Payment History
             </div>
           </Link>
-          <Link
-            className={classNames(style['menu-item'], {
-              [style.active]: router.asPath === `/${currentUser.username || currentUser._id}`
+          <Link href="/user/wallet-transaction">
+            <div className={classNames(style['menu-item'], {
+              [style.active]: router.asPath === '/user/wallet-transaction'
             })}
-            href="/user/wallet-transaction"
-          >
-            <div className={router.pathname === '/user/wallet-transaction' ? 'menu-item active' : 'menu-item'}>
+            >
               <DollarOutlined />
               &nbsp;
               Wallet Transactions

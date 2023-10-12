@@ -1,42 +1,36 @@
 @use "../../../style/variables.module.scss" as var;
+
 .messenger {
   display: flex;
   width: 100%;
   height: 85vh;
   position: relative;
   margin: 20px 0;
-  
-  .scrollable {
-    position: relative;
-    overflow-y: scroll;
-    -webkit-overflow-scrolling: touch;
-  }
 
   .sidebar {
     width: 30%;
-    border: 1px solid var.$colorLightBlue;
+    border: 1px solid var.$colorGray;
   }
 
   .chat-content {
     width: 70%;
-    border: 1px solid var.$colorLightBlue;
+    border: 1px solid var.$colorGray;
     border-left: none;
-  }
-
-  .footer {
-    background: var.$colorWhite;
   }
 
   @media all and (max-width: var.$screenMobile) {
     .sidebar {
       width: 100%;
     }
+
     .sidebar.active {
       display: none;
     }
+
     .chat-content {
       display: none;
     }
+
     .chat-content.active {
       position: fixed;
       top: 0;
@@ -48,10 +42,12 @@
       background-color: var.$colorWhite;
     }
   }
+
   &.darkmode {
     .sidebar {
       border-color: var.$colorDarkGrey;
     }
+
     .chat-content {
       border-color: var.$colorDarkGrey;
     }

@@ -85,7 +85,7 @@ export class ScheduledStreamNofificationAgendaJob {
             data: {
               performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
               userName: user?.name || user?.username || `${user?.firstName || 'there'}`,
-              scheduledAt: moment(notification.scheduledAt, 'lll'),
+              scheduledAt: moment(notification.scheduledAt).format('lll'),
               link: `${process.env.USER_URL}/streaming/${performer?.username || performer?._id}`
             },
             template: 'scheduled-streaming-notification'
@@ -98,7 +98,7 @@ export class ScheduledStreamNofificationAgendaJob {
         return Promise.resolve();
       }, Promise.resolve());
     } finally {
-      this.agenda.schedule('1 hour from now', SCHEDULED_STREAM_NOTIFICATION_AGENDA, {});
+      this.agenda.schedule('1 minute from now', SCHEDULED_STREAM_NOTIFICATION_AGENDA, {});
       typeof done === 'function' && done();
     }
   }

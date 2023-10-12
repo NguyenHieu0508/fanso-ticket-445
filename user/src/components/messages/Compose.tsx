@@ -5,7 +5,7 @@ import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
 import { messageService } from '@services/index';
 import {
-  Button, Input, Popover, Tooltip, message
+  Button, Input, Popover, message
 } from 'antd';
 import classNames from 'classnames';
 import {
@@ -19,7 +19,7 @@ import { showError } from '@lib/utils';
 import { skeletonLoading } from '@lib/loading';
 import style from './Compose.module.scss';
 
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: skeletonLoading });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div style={{ width: 320 }} className="skeleton-loading" /> });
 const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
@@ -168,38 +168,37 @@ function Compose({
           ref={_input}
           autoFocus
         />
-        <Tooltip title="Emotions">
-          <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} trigger="click">
-            <div className={style['grp-icons']}>
-              <SmileOutlined />
-            </div>
-          </Popover>
-        </Tooltip>
-        <Tooltip title="Attach file here">
+        <Popover
+          autoAdjustOverflow
+          placement="top"
+          content={<Emotions onEmojiClick={onEmojiClick} />}
+          trigger="click"
+        >
           <div className={style['grp-icons']}>
-            <Button
-              disabled={disabled || !conversation._id || submiting}
-              onClick={handleOpenUploadMedia}
-              className={
+            <SmileOutlined />
+          </div>
+        </Popover>
+        <div className={style['grp-icons']}>
+          <Button
+            disabled={disabled || !conversation._id || submiting}
+            onClick={handleOpenUploadMedia}
+            className={
                 classNames(
                   style['btn-upload'],
                   { [style.active]: isOpenUploadMedia }
                 )
               }
-            >
-              <PaperClipOutlined />
-            </Button>
-          </div>
-        </Tooltip>
-        <Tooltip title="Send">
-          <Button
-            disabled={disabled || !conversation._id || submiting}
-            className={style['grp-send']}
-            onClick={send}
           >
-            <SendOutlined />
+            <PaperClipOutlined />
           </Button>
-        </Tooltip>
+        </div>
+        <Button
+          disabled={disabled || !conversation._id || submiting}
+          className={style['grp-send']}
+          onClick={send}
+        >
+          <SendOutlined />
+        </Button>
       </div>
     </div>
   );
