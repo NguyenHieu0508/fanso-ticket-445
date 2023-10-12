@@ -2,7 +2,7 @@ import { ShopOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormProduct } from '@components/product/form-product';
-import { getResponseError, showError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { productService } from '@services/product.service';
 import { message } from 'antd';
 import Router from 'next/router';

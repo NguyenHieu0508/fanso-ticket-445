@@ -3,23 +3,6 @@ import { message } from 'antd';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
-export function getResponseError(data: any) {
-  if (!data) {
-    return '';
-  }
-
-  if (Array.isArray(data.message)) {
-    const item = data.message[0];
-    if (!item.constraints) {
-      return data.error || 'Bad request!';
-    }
-    return Object.values(item.constraints)[0];
-  }
-
-  // TODO - parse for langauge or others
-  return typeof data.message === 'string' ? data.message : 'Bad request!';
-}
-
 export function redirectLogin(ctx: NextPageContext) {
   if (typeof window !== 'undefined') {
     authService.removeToken();

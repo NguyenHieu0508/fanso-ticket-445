@@ -1,4 +1,3 @@
-import { SelectUserDropdown } from '@components/user/select-users-dropdown';
 import UsersBlockList from '@components/user/users-block-list';
 import {
   Button, Form, Input,
@@ -6,13 +5,13 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { blockService, userService } from 'src/services';
-
+import { showError } from '@lib/utils';
 import style from './performer-block-user.module.scss';
 
 function PerformerBlockList() {
+  const limit = 10;
   const [loading, setLoading] = useState(false);
   const [submiting, setsubmiting] = useState(false);
-  const [limit] = useState(10);
   const [offset, setOffset] = useState(0);
   const [blockUsername, setBlockUsername] = useState('');
   const [userBlockedList, setUserBlockedList] = useState([]);
@@ -29,19 +28,14 @@ function PerformerBlockList() {
       setUserBlockedList(resp.data.data);
       setTotalBlockedUsers(resp.data.total);
     } catch (e) {
-      message.error('An error occurred, please try again later');
+      showError(e);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    getBlockList();
-  }, []);
-
-  const handleTabChange = async (data) => {
-    await setOffset(data.current - 1);
-    getBlockList();
+  const handleTabChange = (data) => {
+    setOffset(data.current - 1);
   };
 
   const handleUnblockUser = async (userId: string) => {
@@ -85,6 +79,10 @@ function PerformerBlockList() {
     }
   };
 
+  useEffect(() => {
+    getBlockList();
+  }, [offset]);
+
   return (
     <>
       <div className={style['block-user']}>
@@ -103,6 +101,7 @@ function PerformerBlockList() {
           unblockUser={(userId) => handleUnblockUser(userId)}
         />
       </div>
+      {openBlockModal && (
       <Modal
         centered
         title="Block user"
@@ -150,6 +149,7 @@ function PerformerBlockList() {
           </Form.Item>
         </Form>
       </Modal>
+      )}
     </>
   );
 }

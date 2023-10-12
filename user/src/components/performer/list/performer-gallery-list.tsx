@@ -16,7 +16,7 @@ function PerformerGalleriesList() {
   const [filters, setFilters] = useState({});
   const [sortBy, setSortBy] = useState('createdAt');
   const [sort, setSort] = useState('desc');
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 12, total: 0 });
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
 
   const search = async () => {
     try {
@@ -41,7 +41,7 @@ function PerformerGalleriesList() {
 
   useEffect(() => {
     search();
-  }, [filters, sortBy, sort]);
+  }, [JSON.stringify(filters), JSON.stringify(pagination), sort, sortBy]);
 
   const handleSorterChange = async (pag, filter, sorter) => {
     setPagination({

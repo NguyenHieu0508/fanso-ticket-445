@@ -39,7 +39,7 @@ function PerformerPostListing() {
 
   useEffect(() => {
     getData();
-  }, [filter]);
+  }, [filter, JSON.stringify(pagination)]);
 
   const handleTabChange = (pag, filters, sorter) => {
     const pager = { ...pagination };
@@ -51,7 +51,6 @@ function PerformerPostListing() {
 
   const handleFilter = (values) => {
     setFilter({ ...filter, ...values });
-    setPagination({ ...pagination, current: 1 });
   };
 
   const deleteFeed = async (feed) => {

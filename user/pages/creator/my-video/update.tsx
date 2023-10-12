@@ -2,7 +2,7 @@ import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormUploadVideo } from '@components/video/form-upload';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { message, Spin } from 'antd';
 import moment from 'moment';
@@ -95,9 +95,9 @@ function VideoUpdate(props: IProps) {
       );
 
       message.success('Your video has been updated');
-      Router.replace('/creator/my-video');
-    } catch (error) {
-      message.error(getResponseError(error) || 'An error occurred, please try again!');
+      Router.push('/creator/my-video');
+    } catch (e) {
+      showError(e);
     } finally {
       setUploading(false);
     }

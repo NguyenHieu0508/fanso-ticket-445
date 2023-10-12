@@ -1,7 +1,7 @@
 import { ShoppingCartOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import {
   Alert, Button, Descriptions, Input, message, Select, Tag
 } from 'antd';
@@ -32,7 +32,7 @@ function OrderDetailPage({ order }: IProps) {
       message.success('Changes saved.');
       Router.back();
     } catch (e) {
-      message.error(getResponseError(e));
+      showError(e);
       setsubmiting(false);
     }
   };

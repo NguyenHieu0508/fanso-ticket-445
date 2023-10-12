@@ -46,7 +46,7 @@ function PerformerProductsList() {
 
   useEffect(() => {
     search();
-  }, [filter]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleTableChange = (pag, filters, sorter) => {
     const pager = { ...pagination };
@@ -59,7 +59,6 @@ function PerformerProductsList() {
         ? 'desc'
         : 'asc'
       : 'desc');
-    search(pager.current);
   };
 
   const handleFilter = (values) => {

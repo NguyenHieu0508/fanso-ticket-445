@@ -3,8 +3,7 @@ import PageHeading from '@components/common/page-heading';
 import { SearchFilter } from '@components/common/search-filter';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import PaymentTableList from '@components/payment/table-list';
-import { getResponseError } from '@lib/utils';
-import { message } from 'antd';
+import { showError } from '@lib/utils';
 import { useEffect, useState } from 'react';
 import { paymentService } from 'src/services';
 
@@ -20,7 +19,7 @@ function PaymentHistoryPage() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
 
-  const userSearchTransactions = async () => {
+  const search = async () => {
     try {
       const resp = await paymentService.userSearch({
         ...filter,
@@ -29,21 +28,21 @@ function PaymentHistoryPage() {
         limit: pagination.pageSize,
         offset: (pagination.current - 1) * pagination.pageSize
       });
-      await setPaymentList(resp.data.data);
-      await setPagination({
+      setPaymentList(resp.data.data);
+      setPagination({
         ...pagination,
         total: resp.data.total
       });
-    } catch (error) {
-      message.error(getResponseError(await error));
+    } catch (e) {
+      showError(e);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    userSearchTransactions();
-  }, [filter]);
+    search();
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleTableChange = async (pag, filters, sorter) => {
     setPagination({ ...pagination, current: pag.current });
@@ -54,11 +53,10 @@ function PaymentHistoryPage() {
         ? 'desc'
         : 'asc'
       : 'desc');
-    userSearchTransactions();
   };
 
   const handleFilter = async (values) => {
-    await setFilter({ ...filter, ...values });
+    setFilter({ ...filter, ...values });
   };
 
   const statuses = [

@@ -1,10 +1,10 @@
 import {
   SyncOutlined, TagOutlined, LeftOutlined, RightOutlined
 } from '@ant-design/icons';
-import { getResponseError, showError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
 import {
-  Button, Carousel, message, Tooltip
+  Button, Carousel, Tooltip
 } from 'antd';
 import { chunk } from 'lodash';
 import dynamic from 'next/dynamic';

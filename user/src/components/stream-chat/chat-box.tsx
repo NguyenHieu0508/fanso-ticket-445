@@ -1,4 +1,4 @@
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { Button, message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { messageService } from 'src/services';
@@ -50,8 +50,7 @@ function ChatBox({
       );
       resetAllStreamMessage({ conversationId: activeConversation._id });
     } catch (e) {
-      const error = await Promise.resolve(e);
-      message.error(getResponseError(error));
+      showError(e);
     } finally {
       setRemoving(false);
     }

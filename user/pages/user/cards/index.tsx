@@ -1,6 +1,6 @@
 import { CreditCardOutlined } from '@ant-design/icons';
 import { PaymentCard, StripeCardForm } from '@components/payment';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { paymentService } from '@services/index';
 import {
   message, Spin
@@ -35,8 +35,8 @@ function CardsPage({ ui, settings }: IProps) {
         limit: 10
       });
       setCards(resp.data.data);
-    } catch (error) {
-      message.error(getResponseError(await error) || 'An error occured. Please try again.');
+    } catch (e) {
+      showError(e);
     } finally {
       setFetching(false);
     }
@@ -52,9 +52,8 @@ function CardsPage({ ui, settings }: IProps) {
       await paymentService.addCard(settings.paymentGateway, payload);
       message.success('Payment card added successfully');
       getCards();
-    } catch (error) {
-      const e = await error;
-      message.error(e?.message || 'An error occured. Please try again.');
+    } catch (e) {
+      showError(e);
     } finally {
       setsubmiting(false);
     }

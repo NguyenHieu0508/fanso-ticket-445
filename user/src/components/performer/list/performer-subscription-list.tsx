@@ -1,8 +1,7 @@
 import { SearchFilter } from '@components/common/search-filter';
 import { PerformerTableListSubscription } from '@components/subscription/performer-table-list-subscription';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { subscriptionService } from '@services/subscription.service';
-import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { ISubscription } from 'src/interfaces';
 
@@ -30,10 +29,8 @@ function PerformerSubscriberList() {
       });
       setSubscriptionList(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });
-    } catch (error) {
-      message.error(
-        getResponseError(await error) || 'An error occurred. Please try again.'
-      );
+    } catch (e) {
+      showError(e);
     } finally {
       setLoading(false);
     }
@@ -41,7 +38,7 @@ function PerformerSubscriberList() {
 
   useEffect(() => {
     getData();
-  }, [filter]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleFilter = (values) => {
     setFilter({ ...filter, ...values });
@@ -58,7 +55,6 @@ function PerformerSubscriberList() {
         ? 'desc'
         : 'asc'
       : 'desc');
-    getData(pager.current);
   };
 
   const statuses = [

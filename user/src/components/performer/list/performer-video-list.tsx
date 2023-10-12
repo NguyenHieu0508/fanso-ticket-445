@@ -1,9 +1,10 @@
-import { UploadOutlined, VideoCameraOutlined } from '@ant-design/icons';
+import { UploadOutlined } from '@ant-design/icons';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
+import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import {
-  Button, Col, message, Row
+  Button, Col, Row
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -39,7 +40,7 @@ function PerformerVideosList() {
         pageSize: limit
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
+      showError(e);
     } finally {
       setSearching(false);
     }
@@ -47,7 +48,7 @@ function PerformerVideosList() {
 
   useEffect(() => {
     search();
-  }, [filter]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleTableChange = (pag, filters, sorter) => {
     const pager = { ...pagination };
@@ -56,7 +57,6 @@ function PerformerVideosList() {
     setSortBy(sorter.field || '');
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : '');
-    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -64,18 +64,15 @@ function PerformerVideosList() {
   };
 
   const deleteVideo = async (id: string) => {
-    // eslint-disable-next-line no-alert
     if (!window.confirm('Are you sure you want to delete this video?')) {
-      return false;
+      return;
     }
     try {
       await videoService.delete(id);
       await search(pagination.current);
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
-    return undefined;
   };
 
   const statuses = [
