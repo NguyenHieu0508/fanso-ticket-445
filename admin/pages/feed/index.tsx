@@ -45,7 +45,7 @@ function Feeds() {
 
   useEffect(() => {
     search();
-  }, [JSON.stringify(query), sortBy, sort]);
+  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
 
   const handleTableChange = async (page, filters, sorter) => {
     const pager = { ...page };
