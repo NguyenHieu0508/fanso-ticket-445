@@ -174,9 +174,9 @@ function Compose({
           content={<Emotions onEmojiClick={onEmojiClick} />}
           trigger="click"
         >
-          <div className={style['grp-icons']}>
+          <Button className={style['grp-icons']}>
             <SmileOutlined />
-          </div>
+          </Button>
         </Popover>
         <div className={style['grp-icons']}>
           <Button
