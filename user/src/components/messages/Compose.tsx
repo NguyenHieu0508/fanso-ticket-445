@@ -168,30 +168,22 @@ function Compose({
           ref={_input}
           autoFocus
         />
-        <Popover
-          autoAdjustOverflow
-          placement="top"
-          content={<Emotions onEmojiClick={onEmojiClick} />}
-          trigger="click"
-        >
-          <Button className={style['grp-icons']}>
-            <SmileOutlined />
-          </Button>
-        </Popover>
-        <div className={style['grp-icons']}>
-          <Button
-            disabled={disabled || !conversation._id || submiting}
-            onClick={handleOpenUploadMedia}
-            className={
+        <Button className={style['grp-icons']}>
+          <Emotions onEmojiClick={onEmojiClick} />
+          <SmileOutlined />
+        </Button>
+        <Button
+          disabled={disabled || !conversation._id || submiting}
+          onClick={handleOpenUploadMedia}
+          className={
                 classNames(
-                  style['btn-upload'],
+                  style['grp-icons'],
                   { [style.active]: isOpenUploadMedia }
                 )
               }
-          >
-            <PaperClipOutlined />
-          </Button>
-        </div>
+        >
+          <PaperClipOutlined />
+        </Button>
         <Button
           disabled={disabled || !conversation._id || submiting}
           className={style['grp-send']}

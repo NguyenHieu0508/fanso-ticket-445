@@ -88,17 +88,17 @@ function PayoutRequestForm({
           required: true,
           message: 'Please add the payout amount!'
         },
-         {
-          type: "number",
+        {
+          type: 'number',
           min: minimumPayoutAmount,
           message: `Minimum payout amount is $${minimumPayoutAmount}`
         },
         {
-          type: "number",
+          type: 'number',
           max: statsPayout?.remainingUnpaidTokens,
           message: `Maximum payout amount is $${statsPayout?.remainingUnpaidTokens}`
         }
-      ]}
+        ]}
       >
         <InputNumber
           style={{ width: '100%' }}

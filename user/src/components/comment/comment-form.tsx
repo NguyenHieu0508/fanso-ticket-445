@@ -16,7 +16,7 @@ import { ICreateComment } from 'src/interfaces/comment';
 import dynamic from 'next/dynamic';
 import style from './comment-form.module.scss';
 
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div className='skeleton-loading' style={{ width: 300, height: 400 }} /> });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div className="skeleton-loading" style={{ width: 300, height: 400 }} /> });
 
 type Props = {
   objectId: string;
@@ -110,9 +110,9 @@ export function CommentForm({
             title={null}
             trigger="click"
           >
-            <div className="grp-emotions">
+            <Button className="grp-emotions">
               <SmileOutlined />
-            </div>
+            </Button>
           </Popover>
         </div>
         <Button className={!isReply ? style['submit-btn'] : ''} htmlType="submit" disabled={!loggedIn || submiting}>

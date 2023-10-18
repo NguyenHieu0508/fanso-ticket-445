@@ -42,7 +42,9 @@
       display: inline-flex;
       align-items: center;
       z-index: 1;
-      cursor: pointer;
+      border: none;
+      outline: none;
+      box-shadow: none;
     
       .anticon {
         font-size: 22px;
