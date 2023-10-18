@@ -13,7 +13,6 @@ import getConfig from 'next/config';
 import Router from 'next/router';
 import { useReducer, useRef, useState } from 'react';
 import { IFeed, IUIConfig } from 'src/interfaces';
-import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
@@ -22,6 +21,7 @@ import dayjs from 'dayjs';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
+import { showError } from '@lib/utils';
 import style from './form.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -266,14 +266,14 @@ export function FeedForm({
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
-    formValues.streamingScheduled = streamingScheduled.toDate();
+    formValues.streamingScheduled = moment(streamingScheduled.toDate()).toISOString();
 
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
       message.success('Posted successfully!');
       Router.push('/creator/my-post');
-    } catch {
-      message.success('Something went wrong, please try again later');
+    } catch (e) {
+      showError(e);
       setUploading(false);
     }
   };
@@ -380,7 +380,10 @@ export function FeedForm({
           </Form.Item>
         )}
         {['scheduled-streaming'].includes(type) && (
-          <Form.Item label="Scheduled for streaming">
+          <Form.Item
+            label="Scheduled for streaming"
+            extra={<div className="highlight-color">{`The value will be converted to UTC: ${moment(streamingScheduled.toDate()).utc().format('lll')}`}</div>}
+          >
             <DatePicker
               showTime={{ format: 'HH:mm' }}
               onChange={(v) => setStreamingScheduled(v)}

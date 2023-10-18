@@ -12,12 +12,12 @@ import { FollowService } from 'src/modules/follow/services/follow.service';
 import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { uniq } from 'lodash';
-import moment = require('moment');
 import { SCHEDULED_STREAM_NOTIFICATION_PROVIDER } from '../providers';
 import { ScheduledStreamNotificationModel } from '../models';
 import {
   SCHEDULED_STREAM_NOTIFICATION_AGENDA
 } from '../constants';
+import moment = require('moment');
 
 @Injectable()
 export class ScheduledStreamNofificationAgendaJob {
@@ -85,7 +85,7 @@ export class ScheduledStreamNofificationAgendaJob {
             data: {
               performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
               userName: user?.name || user?.username || `${user?.firstName || 'there'}`,
-              scheduledAt: moment(notification.scheduledAt).format('lll'),
+              scheduledAt: moment(notification.scheduledAt).utc().format('lll'),
               link: `${process.env.USER_URL}/streaming/${performer?.username || performer?._id}`
             },
             template: 'scheduled-streaming-notification'

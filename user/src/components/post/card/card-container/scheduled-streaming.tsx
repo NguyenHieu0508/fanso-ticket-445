@@ -63,7 +63,7 @@ export default function ScheduledStreamingContent({ feed }: P) {
             href={{ pathname: '/streaming/[username]', query: { username: feed?.performer?.username || feed?.fromSourceId } }}
             as={`/streaming/${feed?.performer?.username || feed?.fromSourceId}`}
           >
-            {`Live has started at ${moment(feed.streamingScheduled).format('LLL')}`}
+            {`Live has started at ${moment(feed.streamingScheduled).utc().format('LLL')} UTC`}
           </Link>
         )}
         {!isFollowed && !feed.isSubscribed && !user?.isPerformer && <Divider><BellOutlined /></Divider>}
