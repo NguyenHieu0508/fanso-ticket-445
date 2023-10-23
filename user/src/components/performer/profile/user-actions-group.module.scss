@@ -7,6 +7,10 @@
   justify-content: flex-end;
   align-items: center;
 
+  .tip, .bookmark {
+    border: 1px solid var.$colorLightGrey;
+  }
+
   :global .ant-btn {
     color: var.$colorPrimary;
     font-weight: 500;
@@ -18,7 +22,6 @@
     flex: 0 0 48px;
     padding: 0;
     display: inline-flex;
-    justify-content: center;
     align-content: center;
     align-items: center;
     margin: 0 5px;

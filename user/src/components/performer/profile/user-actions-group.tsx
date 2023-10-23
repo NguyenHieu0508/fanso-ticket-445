@@ -10,7 +10,7 @@ import { checkDarkmode } from '@lib/string';
 import dynamic from 'next/dynamic';
 import style from './user-actions-group.module.scss';
 
-const loading = () => <Skeleton.Button active />
+const loading = () => <Skeleton.Button active />;
 
 const FollowButton = dynamic(() => import('../follow/follow-button'), { ssr: false, loading });
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'), { ssr: false, loading });
@@ -56,7 +56,12 @@ function UserActionsGroup({
       >
         <MessageIcon />
       </Button>
-      <BookmarkButton classes={style.bookmark} objectId={performer?._id} objectType="performer" bookmarked={!!performer?.isBookMarked} />
+      <BookmarkButton
+        classes={style.bookmark}
+        objectId={performer?._id}
+        objectType="performer"
+        bookmarked={!!performer?.isBookMarked}
+      />
       <ShareButtons performer={performer} />
     </div>
   );

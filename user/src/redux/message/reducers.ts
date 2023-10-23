@@ -1,5 +1,7 @@
 import { createReducers } from '@lib/redux';
-import { findIndex, merge, uniq } from 'lodash';
+import {
+  findIndex, merge, uniq, uniqBy
+} from 'lodash';
 import { IMessage, IReduxAction } from 'src/interfaces';
 
 import {
@@ -20,7 +22,6 @@ import {
   sendMessage,
   sendMessageFail,
   sendMessageSuccess,
-  sentFileSuccess,
   setActiveConversationSuccess
 } from './actions';
 
@@ -231,9 +232,9 @@ const messageReducer = [
           items: []
         };
       }
-      nextState.conversationMap[data.payload.conversationId].items.push(
-        data.payload
-      );
+
+      nextState.conversationMap[data.payload.conversationId].items = uniqBy([...nextState.conversationMap[data.payload.conversationId].items, ...[data.payload]], (m) => m._id);
+
       return {
         ...nextState,
         sendMessage: {
@@ -295,26 +296,6 @@ const messageReducer = [
           deleting: false,
           success: false,
           error: data.payload
-        }
-      };
-    }
-  },
-  {
-    on: sentFileSuccess,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      if (!nextState.conversationMap[data.payload.conversationId] || !nextState.conversationMap[data.payload.conversationId].items) {
-        nextState.conversationMap[data.payload.conversationId].items = [];
-      }
-      nextState.conversationMap[data.payload.conversationId].items.push(
-        data.payload
-      );
-      return {
-        ...nextState,
-        sendMessage: {
-          sending: false,
-          success: true,
-          data: data.payload
         }
       };
     }

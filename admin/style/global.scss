@@ -116,6 +116,9 @@ a:focus {
 .ant-upload-wrapper.ant-upload-picture-card-wrapper {
   .ant-upload.ant-upload-select {
     position: relative;
+    .ant-upload {
+      overflow: hidden;
+    }
 
     .anticon {
       position: absolute;

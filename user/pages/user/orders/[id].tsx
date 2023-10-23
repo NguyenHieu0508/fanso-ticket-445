@@ -17,30 +17,21 @@ import {
   IOrder
 } from 'src/interfaces';
 import { orderService, shippingAddressService } from 'src/services';
+import nextCookie from 'next-cookies';
 
 const { Item } = Descriptions;
 
-function OrderDetailPage() {
+interface IProps {
+  order: IOrder;
+}
+
+function OrderDetailPage({ order }: IProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [order, setOrder] = useState<IOrder>();
   const [addresses, setAddresses] = useState<IAddress[]>();
   const [onEditAddress, setOnEditAddress] = useState(false);
   const [submiting, setsubmiting] = useState(false);
   const [openAddAddressModal, setOpenAddAddressModal] = useState(false);
-
-  const getData = async () => {
-    try {
-      const { id } = router.query;
-      setLoading(true);
-      const resp = await orderService.findById(id);
-      setOrder(resp?.data);
-      setLoading(false);
-    } catch (e) {
-      message.error('Can not find order!');
-      Router.back();
-    }
-  };
 
   const getAddresses = async () => {
     const resp = await shippingAddressService.search({ limit: 10 });
@@ -48,7 +39,6 @@ function OrderDetailPage() {
   };
 
   useEffect(() => {
-    getData();
     getAddresses();
   }, []);
 
@@ -63,16 +53,11 @@ function OrderDetailPage() {
 
   const onUpdateDeliveryAddress = async (deliveryAddressId: string) => {
     try {
-      const resp = await orderService.updateDeliveryAddress(order._id, { deliveryAddressId });
-      setOnEditAddress(false);
-      setOrder({
-        ...order,
-        deliveryAddressId: resp.data.deliveryAddressId,
-        deliveryAddress: resp.data.deliveryAddress
-      });
+      await orderService.updateDeliveryAddress(order._id, { deliveryAddressId });
       message.success('Updated delivery address successfully!');
     } catch (e) {
       showError(e);
+    } finally {
       setOnEditAddress(false);
     }
   };
@@ -250,5 +235,17 @@ function OrderDetailPage() {
 }
 
 OrderDetailPage.authenticate = true;
+
+export const getServerSideProps = async (ctx) => {
+  try {
+    const { token } = nextCookie(ctx);
+    const resp = await orderService.findById(`${ctx.query.id}`, {
+      Authentication: token || ''
+    });
+    return { props: { order: resp.data } };
+  } catch {
+    return { notFound: true };
+  }
+};
 
 export default OrderDetailPage;

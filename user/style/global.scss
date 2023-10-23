@@ -315,21 +315,6 @@ select:-webkit-autofill:focus {
   }
 }
 
-
-.user-verification {
-  .anticon {
-    font-size: 25px;
-
-    &.anticon-issues-close {
-      color: var.$colorError;
-    }
-
-    &.anticon-check-circle {
-      color: var.$colorSuccess;
-    }
-  }
-}
-
 .ant-tabs-tab {
   font-weight: 600;
   font-size: 16px;
@@ -354,7 +339,7 @@ select:-webkit-autofill:focus {
   height: auto;
 
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
@@ -371,7 +356,7 @@ select:-webkit-autofill:focus {
   height: auto;
 
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
@@ -388,7 +373,7 @@ select:-webkit-autofill:focus {
   height: auto;
 
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
@@ -408,7 +393,7 @@ select:-webkit-autofill:focus {
   }
 
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
@@ -430,6 +415,10 @@ select:-webkit-autofill:focus {
   height: auto;
   background-color: var.$colorError;
   margin-right: 5px;
+  
+  &:hover {
+    color: var.$colorWhite!important;
+  }
 }
 
 .cover-upload {

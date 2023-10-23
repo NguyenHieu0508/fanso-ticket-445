@@ -174,7 +174,7 @@ export class PaymentService {
     if (paymentGateway === 'ccbill') {
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
         transaction.status = PAYMENT_STATUS.SUCCESS;
-        await transaction.save()
+        await transaction.save();
         await this.queueEventService.publish(
           new QueueEvent({
             channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -208,12 +208,7 @@ export class PaymentService {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
         transaction.invoiceId = plan.latest_invoice as any;
-        await this.subscriptionService.updateSubscriptionId({
-          userId: transaction.sourceId,
-          performerId: transaction.performerId,
-          transactionId: transaction._id,
-          paymentGateway: 'stripe'
-        }, plan.id);
+        await this.subscriptionService.updateSubscriptionId(new PaymentDto(transaction), plan.id);
       }
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
         transaction.status = PAYMENT_STATUS.SUCCESS;
@@ -231,7 +226,7 @@ export class PaymentService {
         );
       }
 
-      await transaction.save()
+      await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
     return new PaymentDto(transaction).toResponse();

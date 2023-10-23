@@ -28,9 +28,12 @@ function OrderTableList({
       title: 'ID',
       dataIndex: 'orderNumber',
       key: 'orderNumber',
-      render(orderNumber, record) {
+      render(orderNumber, record: IOrder) {
         return (
-          <Link href={{ pathname: user.isPerformer ? '/creator/my-order/detail' : '/user/orders/detail', query: { id: record._id } }}>
+          <Link
+            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+          >
             {orderNumber || 'N/A'}
           </Link>
         );
@@ -96,10 +99,12 @@ function OrderTableList({
     },
     {
       title: 'Action',
-      dataIndex: '_id',
-      render(id: string) {
+      render(record: IOrder) {
         return (
-          <Link href={{ pathname: user.isPerformer ? '/creator/my-order/detail' : '/user/orders/detail', query: { id } }}>
+          <Link
+            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+          >
             <EyeOutlined />
             {' '}
             view

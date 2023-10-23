@@ -155,8 +155,7 @@ export class StreamService {
       user ? this.subscriptionService.findSubscriptionList({
         performerId: { $in: performerIds },
         userId: user._id
-      })
-        : [],
+      }) : [],
       this.conversationService.findByStreamIds(streams.map((s) => s._id))
     ]);
     streams.forEach((stream) => {

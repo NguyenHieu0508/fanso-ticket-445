@@ -11,15 +11,13 @@ import {
   Get,
   Param,
   Put,
-  Query,
-  UseInterceptors
+  Query
 } from '@nestjs/common';
-import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
+import { AuthGuard, LoadUser, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, PageableData } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
-import { UserInterceptor } from 'src/modules/auth/interceptors';
 import { StreamService } from '../services/stream.service';
 import {
   StartStreamPayload, SetDurationPayload, SearchStreamPayload, UpdateStreamPayload
@@ -45,7 +43,7 @@ export class StreamController {
 
   @Get('/user/search')
   @HttpCode(HttpStatus.OK)
-  @UseInterceptors(UserInterceptor)
+  @UseGuards(LoadUser)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userList(
     @Query() req: SearchStreamPayload,

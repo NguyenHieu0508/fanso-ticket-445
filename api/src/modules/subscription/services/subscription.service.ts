@@ -11,6 +11,8 @@ import { UserDto } from 'src/modules/user/dtos';
 import { UserSearchRequestPayload } from 'src/modules/user/payloads';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import * as moment from 'moment';
+import { PaymentDto } from 'src/modules/payment/dtos';
+import { PAYMENT_TYPE } from 'src/modules/payment/constants';
 import { SubscriptionModel } from '../models/subscription.model';
 import { SUBSCRIPTION_MODEL_PROVIDER } from '../providers/subscription.provider';
 import {
@@ -38,21 +40,22 @@ export class SubscriptionService {
   ) {
   }
 
-  public async updateSubscriptionId({
-    userId, performerId, transactionId, paymentGateway = 'stripe'
-  }, subscriptionId: string) {
+  public async updateSubscriptionId(transaction: PaymentDto, subscriptionId: string) {
+    const {
+      sourceId: userId, performerId, _id: transactionId, paymentGateway = 'stripe', type
+    } = transaction;
     let subscription = await this.subscriptionModel.findOne({ userId, performerId });
     if (!subscription) {
       subscription = await this.subscriptionModel.create({
         createdAt: new Date(),
         updatedAt: new Date(),
         expiredAt: new Date(),
-        status: SUBSCRIPTION_STATUS.CREATED,
         userId,
         performerId,
         transactionId
       });
     }
+    subscription.status = type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? SUBSCRIPTION_STATUS.ACTIVE : SUBSCRIPTION_STATUS.CREATED;
     subscription.paymentGateway = paymentGateway;
     subscription.subscriptionId = subscriptionId;
     await subscription.save();
