@@ -39,10 +39,10 @@ function OrderDetailPage({ order }: IProps) {
 
   return (
     <>
-      <SeoMetaHead pageTitle={`Order #${order?.orderNumber}`} />
+      <SeoMetaHead pageTitle={`Order #${order?.orderNumber || ''}`} />
       <div className="main-container">
         <div className="main-container">
-          <PageHeading title={`${order?.orderNumber}`} icon={<ShoppingCartOutlined />} />
+          <PageHeading title={`#${order?.orderNumber || ''}`} icon={<ShoppingCartOutlined />} />
           <Descriptions>
             <Item key="name" label="Product">
               {order?.productInfo?.name || 'N/A'}
@@ -140,10 +140,10 @@ export const getServerSideProps = async (ctx) => {
   try {
     const { token } = nextCookie(ctx);
     const resp = await orderService.findById(`${ctx.query.id}`, {
-      Authentication: token || ''
+      Authorization: token || ''
     });
     return { props: { order: resp.data } };
-  } catch {
+  } catch (e) {
     return { notFound: true };
   }
 };

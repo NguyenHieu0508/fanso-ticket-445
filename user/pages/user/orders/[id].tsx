@@ -240,7 +240,7 @@ export const getServerSideProps = async (ctx) => {
   try {
     const { token } = nextCookie(ctx);
     const resp = await orderService.findById(`${ctx.query.id}`, {
-      Authentication: token || ''
+      Authorization: token || ''
     });
     return { props: { order: resp.data } };
   } catch {

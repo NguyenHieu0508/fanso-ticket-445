@@ -122,10 +122,10 @@ export function TableListProduct(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/creator/my-store/update',
+                pathname: '/creator/my-store/update/[id]',
                 query: { id }
               }}
-              as={`/creator/my-store/update?id=${id}`}
+              as={`/creator/my-store/update/${id}`}
             >
               <EditOutlined />
             </Link>

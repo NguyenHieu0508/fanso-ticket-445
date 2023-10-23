@@ -99,7 +99,7 @@ ProductUpdate.onlyPerformer = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
-    const resp = await productService.findById(`${ctx.query.id}`, { Authentication: token });
+    const resp = await productService.findById(`${ctx.query.id}`, { Authorization: token });
     return {
       props: {
         product: resp.data

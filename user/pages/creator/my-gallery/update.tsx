@@ -13,6 +13,7 @@ import { NextPageContext } from 'next/types';
 import { useReducer, useState } from 'react';
 import { IGallery } from 'src/interfaces';
 import { galleryService } from 'src/services';
+import nextCookie from 'next-cookies';
 
 interface IProps {
   gallery: IGallery;
@@ -161,6 +162,7 @@ GalleryUpdatePage.onlyPerformer = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
+    const { token } = nextCookie(ctx);
     const gallery = await (await galleryService.findById(`${ctx.query.id}`)).data;
     return {
       props: {
