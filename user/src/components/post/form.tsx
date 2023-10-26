@@ -163,6 +163,7 @@ export function FeedForm({
     setAudioUrl(blob);
     return true;
   };
+
   const onStartStopRecord = (value) => {
     setIsRecord(value);
   };
@@ -214,7 +215,7 @@ export function FeedForm({
       await pollList.current.reduce(async (lp, poll) => {
         await lp;
         if (!poll.trim() || poll?._id) return Promise.resolve();
-        const resp = await feedService.addPoll({ description: poll?.description || poll });
+        const resp = await feedService.addPoll({ description: poll?.description || poll, expiredAt: expiredPollAt.current });
         pollIds = [...pollIds, resp.data._id];
         return Promise.resolve();
       }, Promise.resolve());
@@ -382,7 +383,7 @@ export function FeedForm({
         {['scheduled-streaming'].includes(type) && (
           <Form.Item
             label="Scheduled for streaming"
-            extra={<div className="highlight-color">{`The value will be converted to UTC: ${moment(streamingScheduled.toDate()).utc().format('lll')}`}</div>}
+            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}
           >
             <DatePicker
               showTime={{ format: 'HH:mm' }}

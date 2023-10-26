@@ -81,10 +81,14 @@
         align-items: center;
         justify-content: center;
 
-        img {
-          width: auto;
+        .featured-tag {
+          background-color: var.$colorSecondary;
+          border-radius: 50%;
           height: 20px;
-          margin: 0 5px;
+          width: 20px;
+          line-height: 20px;
+          color: var.$colorWhite;
+          font-size: 10px;
         }
       }
 
@@ -100,6 +104,14 @@
       font-size: 12px;
       z-index: 1;
       color: var.$colorWhite;
+      display: inline-flex;
+      gap: 5px;
+
+      img {
+        width: auto;
+        height: 20px;
+        margin: 0 5px;
+      }
     }
   }
 
@@ -108,7 +120,7 @@
     right: 0;
     top: 0;
     color: var.$colorLightBlue;
-    background-color: transparent!important;
+    background-color: transparent !important;
     border: none;
     outline: none;
     box-shadow: none;
@@ -118,21 +130,6 @@
     &.active {
       color: var.$colorPrimary;
     }
-  }
-
-  .featured-tag {
-    position: absolute;
-    width: 100%;
-    text-align: center;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    padding: 10px 0;
-    font-weight: 700;
-    color: var.$colorSecondary;
-    background-color: rgba(0,0,0,0.3);
-    font-size: 10px;
-
   }
 
   .free-tag {
@@ -174,5 +171,6 @@
     position: absolute;
     right: 5px;
     top: 0;
+    color: var.$colorPrimary;
   }
 }

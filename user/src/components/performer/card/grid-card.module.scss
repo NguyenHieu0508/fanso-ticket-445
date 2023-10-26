@@ -16,13 +16,16 @@
     transition: transform 0.3s ease-in-out;
   }
 
-  :global .follow-btn {
+  .follow-btn {
     position: absolute;
     right: 0;
     top: 0;
-     &.active {
-      color: var.$colorError;
-    }
+    background-color: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    font-size: 25px;
+    color: var.$colorPrimary
   }
 
   .featured-tag {

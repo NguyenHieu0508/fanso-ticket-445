@@ -23,14 +23,7 @@ body.dark {
     }
   }
 
-  .ant-btn-default,
   .ant-btn {
-    // background-color: var.$darkmodeColorWhite;
-    // border-color: var.$colorGray;
-    color: var.$darkmodeColorBlack;
-    a {
-      color: var.$darkmodeColorBlack;
-    }
     &.primary,
     &.ant-btn-primary {
       background-color: var.$colorPrimary;
@@ -47,10 +40,6 @@ body.dark {
     &.ant-btn-dangerous {
       background-color: var.$colorError;
     }
-    // &:disabled {
-    //   background-color: var.$darkModeColorBg;
-    //   color: var.$colorGray;
-    // }
   }
 
   .ant-card {

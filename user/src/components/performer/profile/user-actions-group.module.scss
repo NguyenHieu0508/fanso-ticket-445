@@ -22,7 +22,7 @@
     flex: 0 0 48px;
     padding: 0;
     display: inline-flex;
-    align-content: center;
+    justify-content: center;
     align-items: center;
     margin: 0 5px;
     outline: none;
@@ -34,11 +34,6 @@
       &.anticon-custom {
         font-size: 22px;
       }
-    }
-
-    &.active {
-      background-color: var.$colorPrimary;
-      color: var.$colorWhite;
     }
   }
 

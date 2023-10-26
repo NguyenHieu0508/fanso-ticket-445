@@ -11,6 +11,7 @@
 
     .bubble-action {
       margin: 0 8px;
+      display: none;
     }
 
     .bubble {
@@ -134,6 +135,14 @@
         .message-text {
           color: var.$darkmodeColorBlack;
         }
+      }
+    }
+  }
+
+  &:hover {
+    .bubble-container {
+      .bubble-action {
+        display: block;
       }
     }
   }

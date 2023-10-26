@@ -10,7 +10,7 @@
   font-weight: 500;
   font-size: 25px;
 
-  :global .active {
+  &.active, &:hover {
     color: var.$colorPrimary;
   }
 }

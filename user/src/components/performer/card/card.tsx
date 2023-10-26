@@ -65,9 +65,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           alt="cover"
         />
       </Link>
-      {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>}
       {performer?.isFreeSubscription && (
-      <span className={style['free-tag']}>Free</span>
+        <span className={style['free-tag']}>Free</span>
       )}
       {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
       <FollowButton performer={performer} onFollow={onFollow} classes="follow-btn" />
@@ -101,30 +100,29 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           <div className={style['name-grp']}>
             <div className={style.name}>
               {performer?.name || 'N/A'}
-              {' '}
-              {country && (
-                <Image
-                  width={40}
-                  height={40}
-                  quality={30}
-                  sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
-                  alt="performer-country"
-                  className={style['model-country']}
-                  src={country.flag}
-                />
-              )}
-              {' '}
+              &nbsp;
               {performer?.verifiedAccount && <TickIcon />}
+              &nbsp;
+              {performer?.isFeatured && <div className={style['featured-tag']}>F</div>}
             </div>
             <div className={style.username}>
               {`@${performer?.username || 'n/a'}`}
             </div>
           </div>
-          {performer.dateOfBirth && (
           <span className={style.age}>
-            {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
+            {country && (
+              <Image
+                width={40}
+                height={40}
+                quality={30}
+                sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
+                alt="performer-country"
+                className={style['model-country']}
+                src={country.flag}
+              />
+            )}
+            {performer.dateOfBirth && moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
-          )}
         </div>
       </Link>
     </div>

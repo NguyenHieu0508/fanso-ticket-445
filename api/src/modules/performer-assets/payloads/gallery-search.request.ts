@@ -1,7 +1,6 @@
 import { IsString, IsOptional } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
 import { ApiProperty } from '@nestjs/swagger';
-import { Types } from 'mongoose';
 
 export class GallerySearchRequest extends SearchRequest {
   @ApiProperty()
@@ -19,5 +18,13 @@ export class GallerySearchRequest extends SearchRequest {
   @IsOptional()
   status: string;
 
-  ids?: string[] | Types.ObjectId[];
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  fromDate: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  toDate: string;
 }

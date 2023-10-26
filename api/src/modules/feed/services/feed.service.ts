@@ -557,7 +557,7 @@ export class FeedService {
     if (!poll || !poll.refId) {
       throw new EntityNotFoundException();
     }
-    if (new Date(poll.expiredAt) < new Date()) {
+    if (moment().isAfter(poll.expiredAt)) {
       throw new PollExpiredException();
     }
     const vote = await this.voteModel.findOne({
