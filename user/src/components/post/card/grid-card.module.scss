@@ -55,7 +55,6 @@
       padding: 5px;
       border-radius: 5px;
       font-size: 10px;
-      z-index: 999;
     }
 
     .stats {
@@ -63,8 +62,8 @@
       padding: 5px;
       border-radius: 5px;
       font-size: 10px;
-      z-index: 999;
       display: flex;
+      color: var.$colorWhite;
 
       span {
         padding: 0 2px;

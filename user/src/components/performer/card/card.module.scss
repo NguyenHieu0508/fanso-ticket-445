@@ -81,6 +81,11 @@
         align-items: center;
         justify-content: center;
 
+        :global .anticon {
+          font-size: 20px;
+          color: var.$colorPrimary;
+        }
+
         .featured-tag {
           background-color: var.$colorSecondary;
           border-radius: 50%;

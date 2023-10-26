@@ -8,7 +8,7 @@
   align-items: center;
 
   .tip, .bookmark {
-    border: 1px solid var.$colorLightGrey;
+    border: 1px solid var.$colorLightGrey !important;
   }
 
   :global .ant-btn {
