@@ -33,4 +33,9 @@ export class GalleryUpdatePayload {
   @IsBoolean()
   @IsOptional()
   isSale: boolean;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  performerId: string;
 }

@@ -95,7 +95,7 @@ export class GalleryService {
   }
 
   public async update(
-    id: string | Types.ObjectId,
+    id: string,
     payload: GalleryUpdatePayload,
     creator?: UserDto
   ): Promise<GalleryDto> {
