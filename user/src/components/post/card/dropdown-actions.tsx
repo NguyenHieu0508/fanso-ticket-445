@@ -42,20 +42,20 @@ function DropdownActions({
     message.success('Copied to clipboard');
   };
 
-  const handleDelete = async () => {
-    if (user._id !== feed.fromSourceId) {
-      return;
-    }
-    if (!window.confirm('Are you sure to remove this post?')) {
-      return;
-    }
-    try {
-      await feedService.delete(feed._id);
-      message.success('Removed successfully');
-    } catch (e) {
-      showError(e);
-    }
-  };
+  // const handleDelete = async () => {
+  //   if (user._id !== feed.fromSourceId) {
+  //     return;
+  //   }
+  //   if (!window.confirm('Are you sure to remove this post?')) {
+  //     return;
+  //   }
+  //   try {
+  //     await feedService.delete(feed._id);
+  //     message.success('Removed successfully');
+  //   } catch (e) {
+  //     showError(e);
+  //   }
+  // };
 
   const items: MenuProps['items'] = [
     {
@@ -97,12 +97,12 @@ function DropdownActions({
           </Link>
         )
       },
-      {
-        key: `delete_${feed._id}`,
-        label: (
-          <a aria-hidden onClick={handleDelete}>Delete post</a>
-        )
-      }
+      // {
+      //   key: `delete_${feed._id}`,
+      //   label: (
+      //     <a aria-hidden onClick={handleDelete}>Delete post</a>
+      //   )
+      // }
     ]);
   }
 

@@ -13,7 +13,6 @@ import { ReportDto } from '../dtos/report.dto';
 import { UserService } from '../../user/services';
 import { PerformerService } from '../../performer/services';
 
-
 @Injectable()
 export class ReportService {
   constructor(
@@ -90,25 +89,17 @@ export class ReportService {
       this.reportModel.countDocuments(query)
     ]);
     const reports = data.map((d) => new ReportDto(d));
-    const UIds = uniq(data.map((d) => d.sourceId));
-    const performerIds = uniq(data.map((d) => d.performerId));
-    const [users, performers, sources] = await Promise.all([
+    const UIds = uniq(data.map((d) => `${d.sourceId}`));
+    const performerIds = uniq(data.map((d) => `${d.performerId}`));
+    const [users, performers] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
-      UIds.length ? this.performerService.findByIds(UIds) : [],
-      performerIds.length ? this.performerService.findByIds(performerIds) : []
+      performerIds.length ? this.performerService.findByIds([...performerIds, [...UIds]]) : []
     ]);
     reports.forEach((report: ReportDto) => {
-      const per = performers.find(
-        (p) => p._id.toString() === report.sourceId.toString()
-      );
-      const user = users.find(
-        (u) => u._id.toString() === report.sourceId.toString()
-      );
-      const performer = sources.find(
-        (p) => p._id.toString() === report.performerId.toString()
-      );
+      const user = users.find((u) => `${u?._id}` === `${report?.sourceId}`) || performers.find((p) => `${p?._id}` === `${report?.sourceId}`);
+      const performer = performers.find((p) => `${p?._id}` === `${report?.performerId}`);
       // eslint-disable-next-line no-param-reassign
-      report.sourceInfo = (per && new PerformerDto(per)) || (user && new UserDto(user)) || null;
+      report.sourceInfo = (user && new UserDto(user)) || null;
       // eslint-disable-next-line no-param-reassign
       report.performerInfo = (performer && new PerformerDto(performer)) || null;
     });

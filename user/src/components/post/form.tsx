@@ -99,7 +99,7 @@ export function FeedForm({
   };
 
   const onEmojiClick = (emoji) => {
-    setText(`${text} ${emoji} `);
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
   };
 
   const beforeUploadFiles = (file, listFile) => {
@@ -204,7 +204,8 @@ export function FeedForm({
       return;
     }
     const formValues = {
-      ...payload
+      ...payload,
+      text
     };
 
     setUploading(true);
@@ -267,7 +268,7 @@ export function FeedForm({
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
-    formValues.streamingScheduled = moment(streamingScheduled.toDate()).toISOString();
+    formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
 
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);

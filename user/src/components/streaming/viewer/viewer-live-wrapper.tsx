@@ -72,13 +72,13 @@ function ViewerLiveWrapper({
 
   const modelLeftHandler = ({ conversationId, performerId }) => {
     viewerStatRef.current.stopDuraion();
-    message.info('Streaming session ended! Redirecting after 10s', 10);
+    message.info('Streaming session ended! Redirecting...', 10);
     _timeout.current = setTimeout(() => {
       router.push(
         {
           pathname: '/[profileId]',
           query: { profileId: performer.username }
-        }
+        }, `/${performer.username}`
       );
     }, 10 * 1000);
   };
@@ -92,11 +92,11 @@ function ViewerLiveWrapper({
     }
 
     router.push({
-      href: '/[profileId]',
+      pathname: '/[profileId]',
       query: {
         profileId: performer.username
       }
-    });
+    }, `/${performer.username}`);
     // reset everything here?
   };
 

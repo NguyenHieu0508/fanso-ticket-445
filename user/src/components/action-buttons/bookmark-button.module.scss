@@ -1,7 +1,6 @@
 @use "../../../style/variables.module.scss" as var;
 
 .action-ico.action-btn {
-  cursor: pointer;
   padding: 5px 10px;
   background-color: unset;
   border: unset;
@@ -10,6 +9,10 @@
 
   [class~="anticon"] {
     font-size: 20px;
+  }
+
+  &:disabled {
+    background-color: rgba(0, 0, 0, 0.04);
   }
 
   &.darkmode {

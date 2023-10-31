@@ -24,7 +24,6 @@ export default function StreamItem({ stream }: Props) {
       });
       return;
     }
-    console.log(stream);
     if (user.isPerformer) return;
     if (!stream?.isSubscribed) {
       message.error('Please subscribe to join live chat!');
@@ -35,13 +34,10 @@ export default function StreamItem({ stream }: Props) {
       {
         pathname: '/streaming/details',
         query: {
-          username:
-            stream?.performerInfo?.username || stream?.performerInfo?._id
+          username: stream?.performerInfo?.username || stream?.performerInfo?._id
         }
       },
-      `/streaming/${
-        stream?.performerInfo?.username || stream?.performerInfo?._id
-      }`
+      `/streaming/${stream?.performerInfo?.username || stream?.performerInfo?._id}`
     );
   };
 

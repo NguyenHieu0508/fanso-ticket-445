@@ -4,6 +4,7 @@ import { reportService } from '@services/report.service';
 import { message } from 'antd';
 import Head from 'next/head';
 import React, { PureComponent } from 'react';
+import { BreadcrumbComponent } from '@components/common';
 
 export default class index extends PureComponent {
   state = {
@@ -52,10 +53,10 @@ export default class index extends PureComponent {
     return (
       <>
         <Head>
-          <title>Reports </title>
+          <title>Newsfeed Reports</title>
         </Head>
         <div className="main-container">
-          <h1 className="page-heading">Reports</h1>
+        <BreadcrumbComponent breadcrumbs={[{ title: 'Newsfeed Reports' }]} />
           <Page>
             <div className="report-list-table">
               <ReportTableList

@@ -10,6 +10,7 @@ import { useSelector } from 'react-redux';
 
 import dynamic from 'next/dynamic';
 import style from './report-btn.module.scss';
+import { IUser } from '@interfaces/user';
 
 const ReportForm = dynamic(() => (import('./report-form')), { ssr: false });
 
@@ -24,11 +25,14 @@ function ReportBtn({
   targetId,
   performer = null
 }: IProps) {
+  const user = useSelector((state: any) => state.user.current) as IUser;
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
+
   return (
     <>
       <Button
+        disabled={user?._id === performer?._id}
         className={
           classNames(
             style['action-ico'],

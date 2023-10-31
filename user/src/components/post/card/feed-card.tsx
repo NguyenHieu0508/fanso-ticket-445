@@ -112,7 +112,7 @@ function FeedCard({
         </div>
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
         {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
-        {feed.type !== 'scheduled-streaming' && (
+        {!['text', 'scheduled-streaming'].includes(feed.type) && (
         // eslint-disable-next-line react/jsx-no-useless-fragment
         <>
           {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>

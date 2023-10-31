@@ -20,6 +20,10 @@
     color: var.$colorPrimaryLight;
   }
 
+  &:disabled {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+
   &.darkmode {
     color: var.$colorGrey;
   }
