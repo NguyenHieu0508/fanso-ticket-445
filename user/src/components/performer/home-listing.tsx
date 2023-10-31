@@ -57,13 +57,13 @@ export function HomePerformers({ showFooter }: IProps) {
         <span className={style['sug-text']}>SUGGESTIONS</span>
         <div className={style['btns-grp']}>
           <Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}>
-            <Button onClick={() => setIsFree(!isFreeSubscription)}>
+            <Button onClick={() => setIsFree(!isFreeSubscription ? true : '')}>
               <TagOutlined />
               <span className={classNames('free-txt', { active: isFreeSubscription === true })}>Free</span>
             </Button>
           </Tooltip>
           <Tooltip title="Refresh">
-            <Button onClick={() => setIsFree('')}>
+            <Button onClick={() => getPerformers()}>
               <SyncOutlined spin={fetching} />
             </Button>
           </Tooltip>

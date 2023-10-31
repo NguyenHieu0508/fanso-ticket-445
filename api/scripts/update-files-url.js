@@ -16,5 +16,5 @@ module.exports = async () => {
         });
     }
   }
-  console.log('Updated files path done')
+  console.log('Updated files path done');
 };

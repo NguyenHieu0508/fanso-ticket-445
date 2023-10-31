@@ -269,7 +269,11 @@ export function FeedForm({
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
     formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
-
+    if (['text', 'scheduled-streaming'].includes(type)) {
+      formValues.fileIds = [];
+      formValues.teaserId = null;
+      formValues.thumbnailId = null;
+    }
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
       message.success('Posted successfully!');

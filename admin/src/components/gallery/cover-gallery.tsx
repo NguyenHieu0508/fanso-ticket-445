@@ -23,6 +23,6 @@ export function CoverGallery({ gallery, style }: IProps) {
 
 CoverGallery.defaultProps = {
   style: {
-    with: 60, height: 60, objectFit: 'cover', borderRadius: 3
+    with: 50, objectFit: 'cover', borderRadius: 3
   }
 };

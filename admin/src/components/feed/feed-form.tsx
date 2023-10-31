@@ -315,7 +315,7 @@ function FormFeed({ feed, onDelete }: IProps) {
       formValues.teaserId = _teaserId;
       formValues.thumbnailId = _thumbnailId;
       formValues.isSale = intendedFor !== 'subscriber';
-      formValues.streamingScheduled = streamingScheduled.toDate();
+      formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
       if (['text', 'scheduled-streaming'].includes(type)) {
         formValues.fileIds = [];
         formValues.teaserId = null;
@@ -532,7 +532,8 @@ function FormFeed({ feed, onDelete }: IProps) {
           </Form.Item>
         )}
         {['scheduled-streaming'].includes(type) && (
-          <Form.Item label="Scheduled for streaming">
+          <Form.Item label="Scheduled for streaming"
+            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}>
             <DatePicker
               showTime={{ format: 'HH:mm' }}
               onChange={(v) => setStreamingScheduled(v)}
