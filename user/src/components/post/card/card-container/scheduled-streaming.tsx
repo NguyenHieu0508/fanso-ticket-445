@@ -3,9 +3,8 @@ import moment from 'moment';
 import ReactMomentCountDown from 'react-moment-countdown';
 import Link from 'next/link';
 import { ImageWithFallback } from '@components/common';
-import { Button, Divider, message } from 'antd'; import {
-  BellOutlined
-} from '@ant-design/icons';
+import { Button, Divider, message } from 'antd'; 
+import { BellOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { showError } from '@lib/utils';
 import { followService } from '@services/follow.service';

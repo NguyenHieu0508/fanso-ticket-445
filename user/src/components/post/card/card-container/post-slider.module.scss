@@ -2,13 +2,11 @@
 
   .feed-slider {
     position: relative;
-    border-radius: 24px;
 
     :global .ant-carousel {
-      border-radius: 5px;
 
       .slick-slide {
-        border-radius: 5px;
+        border-radius: 24px;
         overflow: hidden;
 
         &>div {

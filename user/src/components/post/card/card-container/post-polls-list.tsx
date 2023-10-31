@@ -2,21 +2,25 @@ import { IFeed } from '@interfaces/feed';
 import { shortenLargeNumber } from '@lib/number';
 import { feedService } from '@services/feed.service';
 import { message } from 'antd';
+import moment from 'moment';
 import { useState } from 'react';
 import ReactMomentCountDown from 'react-moment-countdown';
-import moment from 'moment';
-import { useSelector } from 'react-redux';
-import { IUser } from '@interfaces/user';
-import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import style from './post-polls-list.module.scss';
+import { useSelector } from 'react-redux';
+import { IUser } from '@interfaces/user';
+import { BarChartOutlined } from '@ant-design/icons';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { round } from 'lodash';
 
-interface Props {
+interface IProps {
   feed: IFeed;
 }
 
-export function PollsList({ feed }: Props) {
+export default function Polls({ feed }: IProps) {
+  if (!feed?.polls || !feed?.polls.length) return null;
+
   const { theme } = useSelector((state: any) => state.ui);
   const [polls, setPolls] = useState<any>(feed?.polls || []);
   const user = useSelector((state: any) => state.user.current) as IUser;
@@ -50,33 +54,26 @@ export function PollsList({ feed }: Props) {
     totalVote += poll.totalVote;
   });
 
-  // don't have css in this file
+  const convertVotePercent = (vote: number) => (totalVote > 0 ? round((vote * 100) / totalVote, 2) : 0);
+
   return (
-    <div
-      className={classNames(style['feed-polls'], {
-        [style.darkmode]: checkDarkmode(theme)
-      })}
-      hidden={!polls || !polls.length}
-    >
-      {feed?.pollDescription && <h4 className={style['p-question']}>{feed?.pollDescription}</h4>}
+    <div className={classNames(style["feed-polls"], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}>
+      {feed.pollDescription && (
+      <div className={style["p-question"]}>
+        <BarChartOutlined />
+        {feed.pollDescription}
+      </div>
+      )}
       {polls.map((poll) => (
-        <div
-          aria-hidden
-          className={style['p-item']}
-          key={poll._id}
-          onClick={() => votePoll(poll)}
-        >
-          <span className={style['progress-bar']} style={{ width: `${poll?.totalVote || 0}%` }} />
-          <span className={style['p-desc']}>{poll?.description}</span>
-          {' '}
-          <span>
-            {poll?.totalVote || 0}
-            %
-          </span>
+        <div aria-hidden className={style["p-item"]} key={poll._id} onClick={() => votePoll(poll)}>
+          <span className={style['progress']} style={{ width: `${convertVotePercent(poll?.totalVote) || 0}%` }}></span>
+          <span className={style["p-desc"]}>{poll?.description}</span>
+          <span className={style["p-voted"]}>{poll?.totalVote || 0}</span>
         </div>
       ))}
-      {polls && polls.length > 0 && (
-      <div className={style['total-vote']}>
+      <div className={style["total-vote"]}>
         <span>
           Total
           {' '}
@@ -84,16 +81,13 @@ export function PollsList({ feed }: Props) {
           {' '}
           {totalVote < 2 ? 'vote' : 'votes'}
         </span>
-        {feed?.pollExpiredAt && moment(feed?.pollExpiredAt).isAfter(moment()) ? (
+        {feed.pollExpiredAt && moment(feed.pollExpiredAt).isAfter(moment()) ? (
           <span>
-            {`${moment(feed?.pollExpiredAt).diff(moment(), 'days') > 0 ? `${moment(feed?.pollExpiredAt).diff(moment(), 'days')}D ` : ''}`}
-            <ReactMomentCountDown toDate={moment(feed?.pollExpiredAt)} />
+            {`${moment(feed.pollExpiredAt).diff(moment(), 'days')}d `}
+            <ReactMomentCountDown toDate={moment(feed.pollExpiredAt)} />
           </span>
         ) : <span>Closed</span>}
       </div>
-      )}
     </div>
   );
 }
-
-export default PollsList;

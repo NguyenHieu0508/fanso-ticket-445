@@ -1,41 +1,79 @@
 @use "../../../../../style/variables.module.scss" as var;
 
-
 .feed-polls {
-  max-width: 400px;
-  margin: 10px auto;
+  margin: 15px 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, var.$colorLightBlue 0%, var.$colorLightGrey 100%);
+
   .p-question {
-    text-align: center;
-    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: capitalize;
+
+    svg {
+      color: var.$colorGrey;
+      height: 25px;
+      width: auto;
+      margin-right: 10px;
+    }
   }
 
   .p-item {
-    display: flex;
-    background-color: var.$colorLightBlue;
-    padding: 0 5px;
-    border-radius: 5px;
-    justify-content: space-between;
-    cursor: pointer;
-    margin: 5px 0;
     position: relative;
-    overflow: hidden;
+    margin-bottom: 10px;
+    border-radius: 25px;
+    counter-increment: orderedlist;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px;
+    padding-left: 40px;
+    background: var.$colorGray;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: opacity 0.3s ease-in-out;
 
-    .progress-bar {
-      z-index: 0;
+    .progress {
       position: absolute;
-      left: 0;
-      height: 100%;
-      max-width: 100%;
       background-color: var.$colorSecondary;
-      opacity: 0.6;
+      opacity: 0.5;
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      top: 0;
+      left: 0;
+      border-radius: 50px;
+    }
+
+    &::before {
+      content: counter(orderedlist);
+      position: absolute;
+      left: 11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var.$colorDarkGrey;
     }
 
     .p-desc {
-      z-index: 1;
-      font-size: 11px;
       &::first-letter {
         text-transform: capitalize;
       }
+    }
+
+    .p-voted {
+      color: var.$colorDarkGrey;
+      margin-left: 10px;
     }
 
     &:hover {
@@ -47,18 +85,8 @@
     display: flex;
     width: 100%;
     justify-content: space-between;
-    margin-bottom: 15px;
-    font-size: 10px;
-    color: var.$colorGrey
-  }
-
-  &.darkmode {
-    .p-item {
-      background-color: var.$darkmodeColorLightBlue;
-      color: var.$darkmodeColorBlack;
-    }
-    .total-vote {
-      color: var.$darkmodeColorBlack;
-    }
+    margin: 10px 0;
+    font-size: 12px;
+    color: var.$colorDarkGrey;
   }
 }
