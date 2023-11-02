@@ -9,8 +9,8 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import dynamic from 'next/dynamic';
-import style from './report-btn.module.scss';
 import { IUser } from '@interfaces/user';
+import style from './report-btn.module.scss';
 
 const ReportForm = dynamic(() => (import('./report-form')), { ssr: false });
 
@@ -32,7 +32,7 @@ function ReportBtn({
   return (
     <>
       <Button
-        disabled={user?._id === performer?._id}
+        disabled={!user?._id || user?.isPerformer}
         className={
           classNames(
             style['action-ico'],

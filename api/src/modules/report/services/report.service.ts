@@ -89,8 +89,8 @@ export class ReportService {
       this.reportModel.countDocuments(query)
     ]);
     const reports = data.map((d) => new ReportDto(d));
-    const UIds = uniq(data.map((d) => `${d.sourceId}`));
-    const performerIds = uniq(data.map((d) => `${d.performerId}`));
+    const UIds = uniq(data.map((d) => (d.sourceId ? `${d.sourceId}` : null)));
+    const performerIds = uniq(data.map((d) => (d.performerId ? (`${d.performerId}`) : null)));
     const [users, performers] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
       performerIds.length ? this.performerService.findByIds([...performerIds, [...UIds]]) : []
