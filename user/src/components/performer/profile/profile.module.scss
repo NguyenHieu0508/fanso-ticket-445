@@ -71,6 +71,7 @@
   .main-profile {
     margin-top: -40px;
     word-wrap: break-word;
+    margin-bottom: 20px;
 
     @media screen and (max-width: var.$screenTablet) {
       margin-top: -20px;

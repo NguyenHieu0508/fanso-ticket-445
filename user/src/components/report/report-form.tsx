@@ -27,7 +27,7 @@ function ReportForm({
   const onReport = async (values) => {
     try {
       setsubmiting(true);
-      const res = await reportService.create({
+      await reportService.create({
         ...values,
         target,
         targetId,

@@ -126,9 +126,8 @@ function ProfileContainer({
           )}
           <StatsRow performer={performer} />
         </div>
-      </div>
-      <div className={style['main-profile']}>
-        <div className="main-container">
+
+        <div className={style['main-profile']}>
           <div className={style['fl-col']}>
             <PhotoLightBox>
               <ImageWithPreview
@@ -165,9 +164,6 @@ function ProfileContainer({
           <AboutPerformer performer={performer} theme={theme} />
           <SubscribeButtons performer={performer} />
         </div>
-      </div>
-      <div style={{ marginTop: '20px' }} />
-      <div className="main-container">
         <div className={style['model-content']}>
           <Tabs
             defaultActiveKey="post"
