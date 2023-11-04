@@ -13,13 +13,13 @@ import {
 import { DataResponse } from 'src/kernel';
 import { IpAddress } from 'src/modules/utils/decorators';
 import { isValidCCBillIP } from 'src/modules/utils/services/utils.service';
-import { PaymentService } from '../services/payment.service';
+import { WebhooksPaymentService } from '../services/webhooks.service';
 
 @Injectable()
 @Controller('payment')
 export class PaymentWebhookController {
   constructor(
-    private readonly paymentService: PaymentService
+    private readonly webhooksPaymentService: WebhooksPaymentService
   ) { }
 
   @Post('/ccbill/callhook')
@@ -47,13 +47,13 @@ export class PaymentWebhookController {
     };
     switch (req.eventType) {
       case 'UserReactivation':
-        info = await this.paymentService.ccbillUserReactivation(data);
+        info = await this.webhooksPaymentService.ccbillUserReactivation(data);
         break;
       case 'RenewalSuccess':
-        info = await this.paymentService.ccbillRenewalSuccessWebhook(data);
+        info = await this.webhooksPaymentService.ccbillRenewalSuccessWebhook(data);
         break;
       default:
-        info = await this.paymentService.ccbillSinglePaymentSuccessWebhook(
+        info = await this.webhooksPaymentService.ccbillSinglePaymentSuccessWebhook(
           data
         );
         break;
@@ -73,10 +73,10 @@ export class PaymentWebhookController {
     }
     let info;
     if (type.includes('customer.subscription')) {
-      info = await this.paymentService.stripeSubscriptionWebhook(payload);
+      info = await this.webhooksPaymentService.stripeSubscriptionWebhook(payload);
     }
     if (type.includes('payment_intent')) {
-      info = await this.paymentService.stripePaymentWebhook(payload);
+      info = await this.webhooksPaymentService.stripePaymentWebhook(payload);
     }
     return DataResponse.ok(info);
   }
