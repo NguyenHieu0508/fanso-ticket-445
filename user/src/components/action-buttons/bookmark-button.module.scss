@@ -2,7 +2,7 @@
 
 .action-ico.action-btn {
   padding: 5px 10px;
-  background-color: unset;
+  background-color: transparent;
   border: unset;
   outline: none;
   box-shadow: none;
@@ -12,7 +12,7 @@
   }
 
   &:disabled {
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: transparent
   }
 
   &.darkmode {
