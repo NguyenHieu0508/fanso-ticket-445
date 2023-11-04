@@ -2,8 +2,7 @@
 
 .actions-grp {
   display: flex;
-  margin-top: -55px;
-  padding: 0 5px;
+  width: 50%;
   justify-content: flex-end;
   align-items: center;
 
@@ -37,14 +36,8 @@
     }
   }
 
-  @media screen and (max-width: var.$screenTablet) {
-    margin-top: -52px;
-  }
-
   @media screen and (max-width: var.$screenMobile) {
-    margin-top: -90px;
-    z-index: 1;
-    position: relative;
+    margin-top: 15px;
 
     :global .ant-btn {
       width: 30px;
@@ -53,10 +46,10 @@
       margin: 0 2px;
 
       .anticon {
-        font-size: 14px;
+        font-size: 14px!important;
 
         &.anticon-custom {
-          font-size: 15px;
+          font-size: 16px!important;
         }
       }
     }

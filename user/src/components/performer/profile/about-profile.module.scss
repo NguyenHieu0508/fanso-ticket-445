@@ -5,14 +5,12 @@
     &.ant-collapse-borderless {
       background-color: transparent;
     }
+
     .ant-collapse-header {
       padding: 12px 0;
       margin-top: 10px;
       color: var.$colorSecondary;
       font-weight: 600;
-      @media (max-width: var.$screenMobile) { 
-        margin-top: 65px;
-      }
     }
 
     .ant-collapse-content {
@@ -20,7 +18,7 @@
         padding: 0 0 12px;
         margin-left: 30px;
 
-        @media (max-width: var.$screenMobile) { 
+        @media (max-width: var.$screenMobile) {
           margin-left: 0;
         }
       }
@@ -42,7 +40,8 @@
     line-height: 2;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var.$colorGray;;
+    border-bottom: 1px dashed var.$colorGray;
+    ;
   }
 
   .performer-info {
@@ -54,13 +53,4 @@
       color: var.$colorGrey;
     }
   }
-
-  :global {
-    .ant-collapse-header-text 
-    {
-      @media (max-width: var.$screenMobile) { 
-        
-    }
-  }
-}
 }

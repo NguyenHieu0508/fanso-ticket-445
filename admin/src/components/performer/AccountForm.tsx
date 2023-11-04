@@ -158,7 +158,7 @@ export class AccountForm extends PureComponent<IProps> {
               country: 'US',
               status: 'active',
               gender: 'male',
-              sexualOrientation: 'female',
+              sexualOrientation: 'straight',
               languages: ['en'],
               dateOfBirth: '',
               verifiedEmail: false,
@@ -628,23 +628,22 @@ export class AccountForm extends PureComponent<IProps> {
               </Form.Item>
             </Col>
           )}
-          <Col xs={24} md={24}>
-            <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
-              <Button
-                type="primary"
-                htmlType="submit"
-                disabled={submiting || isUploadingVideo}
-                loading={submiting || isUploadingVideo}
-              >
-                Submit
-              </Button>
-              &nbsp;
-              <Button onClick={() => Router.back()} disabled={submiting}>
-                Back
-              </Button>
-            </Form.Item>
-          </Col>
         </Row>
+        <div className="text-center" style={{ margin: '40px 0', display: 'flex', gap: 20 }}>
+          <Button
+            block
+            type="primary"
+            htmlType="submit"
+            disabled={submiting || isUploadingVideo}
+            loading={submiting || isUploadingVideo}
+          >
+            Submit
+          </Button>
+              &nbsp;
+          <Button block onClick={() => Router.back()} disabled={submiting}>
+            Back
+          </Button>
+        </div>
         {isShowPreview && (
         <Modal
           width={767}

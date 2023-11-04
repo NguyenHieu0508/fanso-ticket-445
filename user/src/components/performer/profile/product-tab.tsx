@@ -36,12 +36,10 @@ function ProductTab({
         </h4>
         <SearchPostBar tab="store" onFilter={handleFilterSearch} />
       </div>
-      <div className="main-container">
         <ScrollListProduct
           query={filter}
           getTotal={(t) => setTotal(t)}
         />
-      </div>
     </>
   );
 }

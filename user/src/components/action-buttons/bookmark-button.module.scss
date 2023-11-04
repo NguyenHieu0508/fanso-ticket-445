@@ -7,7 +7,7 @@
   outline: none;
   box-shadow: none;
 
-  [class~="anticon"] {
+  :global .anticon {
     font-size: 20px;
   }
 

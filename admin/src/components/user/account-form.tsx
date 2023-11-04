@@ -5,21 +5,11 @@ import {
 import { IUser } from 'src/interfaces';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import getConfig from 'next/config';
+import { validateMessages } from '@lib/message';
 
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
-};
-
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  },
-  number: {
-    range: 'Must be between ${min} and ${max}'
-  }
 };
 
 interface IProps {
@@ -68,9 +58,7 @@ export function AccountForm({
             rules={[
               { required: true, message: 'Please input your first name!' },
               {
-                pattern: new RegExp(
-                  /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                ),
+                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                 message:
                   'First name can not contain number and special character'
               }
@@ -87,9 +75,7 @@ export function AccountForm({
             rules={[
               { required: true, message: 'Please input your last name!' },
               {
-                pattern: new RegExp(
-                  /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                ),
+                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                 message:
                   'Last name can not contain number and special character'
               }
@@ -103,7 +89,7 @@ export function AccountForm({
             name="username"
             label="Username"
             rules={[{ required: true }, {
-              pattern: new RegExp(/^[a-zA-Z0-9]+$/g),
+              pattern: /^[a-zA-Z0-9]+$/g,
               message: 'Username must contain lowercase alphanumerics only'
             }, { min: 3 }]}
           >
@@ -118,7 +104,7 @@ export function AccountForm({
             rules={[
               { required: true, message: 'Please input your display name!' },
               {
-                pattern: new RegExp(/^(?=.*\S).+$/g),
+                pattern: /^(?=.*\S).+$/g,
                 message:
                   'Display name can not contain only whitespace'
               },
@@ -132,14 +118,14 @@ export function AccountForm({
             <Input placeholder="Display name" />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12}>
+        <Col xs={24} md={24}>
           <Form.Item name="email" label="Email" rules={[{ type: 'email', required: true }]}>
             <Input />
           </Form.Item>
         </Col>
         <Col xs={12} md={12}>
           <Form.Item name="balance" label="Wallet Balance">
-            <InputNumber type="number" style={{ width: '100%' }} />
+            <InputNumber type="number" min={0} style={{ width: '100%' }} />
           </Form.Item>
         </Col>
         <Col xs={12} md={12}>
@@ -164,7 +150,7 @@ export function AccountForm({
               label="Password"
               rules={[
                 {
-                  pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
+                  pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                   message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                 },
                 { required: true, message: 'Please enter your password!' }
@@ -179,7 +165,7 @@ export function AccountForm({
               label="Confirm password"
               rules={[
                 {
-                  pattern: new RegExp(/^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g),
+                  pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                   message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                 },
                 { required: true, message: 'Please confirm your password!' }
@@ -212,6 +198,8 @@ export function AccountForm({
               </Select.Option>
             </Select>
           </Form.Item>
+        </Col>
+        <Col xs={12} md={12}>
           <Form.Item name="verifiedEmail" label="Verified Email" valuePropName="checked" help="Turn on if email account verified">
             <Switch />
           </Form.Item>
@@ -231,11 +219,13 @@ export function AccountForm({
           </Form.Item>
         </Col>
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
-        <Button type="primary" htmlType="submit" loading={updating}>
-          Submit
-        </Button>
-      </Form.Item>
+      <div style={{ margin: 50 }}>
+        <Form.Item>
+          <Button block type="primary" htmlType="submit" loading={updating}>
+            Submit
+          </Button>
+        </Form.Item>
+      </div>
     </Form>
   );
 }

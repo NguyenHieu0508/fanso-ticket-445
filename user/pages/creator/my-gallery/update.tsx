@@ -61,7 +61,7 @@ function GalleryUpdatePage({ gallery }: IProps) {
         file.response = { status: 'success' };
       } catch (e) {
         file.status = 'error';
-        message.error(`File ${file?.name} error!`);
+        message.error(`File ${file?.name} error, please upload another file!`);
       }
     }
   };

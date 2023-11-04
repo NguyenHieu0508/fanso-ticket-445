@@ -5,7 +5,7 @@ import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
 import { messageService } from '@services/index';
 import {
-  Button, Input, Popover, message
+  Button, Input, message
 } from 'antd';
 import classNames from 'classnames';
 import {
@@ -32,8 +32,7 @@ function Compose({
 }: IProps) {
   const _input = useRef() as any;
   const dispatch = useDispatch();
-
-  const theme = useSelector((state: any) => state.ui.theme);
+  const {theme} = useSelector((state: any) => state.ui);
 
   const [files, setFiles] = useState([]);
   const [typeMessage, setTypeMessage] = useState<string>('text');
@@ -71,7 +70,7 @@ function Compose({
 
   const onEmojiClick = (emoji) => {
     if (disabled) return;
-    setText(`${text} ${emoji} `);
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
   };
 
   const onSubmit = async () => {

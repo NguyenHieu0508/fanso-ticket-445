@@ -300,10 +300,6 @@ export class PerformerService {
       updatedAt: new Date(),
       createdAt: new Date()
     } as any;
-    if (!data.name) {
-      // eslint-disable-next-line no-param-reassign
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
-    }
     const countPerformerUsername = await this.performerModel.countDocuments({
       username: payload.username.trim().toLowerCase()
     });

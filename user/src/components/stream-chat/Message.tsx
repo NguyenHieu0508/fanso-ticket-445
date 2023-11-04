@@ -5,6 +5,8 @@ import React from 'react';
 
 import { ImageWithFallback } from '@components/common';
 import style from './Message.module.scss';
+import { useDispatch } from 'react-redux';
+import { deleteMessage } from '@redux/stream-chat/actions';
 
 interface IProps {
   data: any;
@@ -12,21 +14,24 @@ interface IProps {
   startsSequence: boolean,
   endsSequence: boolean,
   showTimestamp: boolean,
-  isOwner: boolean,
-  onDelete: Function,
+  isOwner: boolean
 }
 
-export default function Message(props: IProps) {
-  const {
-    data,
-    isMine,
-    startsSequence,
-    endsSequence,
-    showTimestamp,
-    isOwner,
-    onDelete
-  } = props;
+export default function Message({
+  data,
+  isMine,
+  startsSequence,
+  endsSequence,
+  showTimestamp,
+  isOwner
+}: IProps) {
+  const dispatch = useDispatch()
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
+
+
+  const onDelete = () => {
+    dispatch(deleteMessage({ messageId: data._id }));
+  };
 
   const menu = (
     <Menu>

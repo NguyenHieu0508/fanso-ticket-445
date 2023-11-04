@@ -29,13 +29,13 @@ module.exports.up = async function up(next) {
     'siteName',
     'logoUrl',
     'favicon',
-    'requireEmailVerification',
+    'loginPlaceholderImage',
     'userBenefit',
     'modelBenefit',
     'footerContent',
-    'loginPlaceholderImage',
-    'maintenanceMode',
-    'performerVerifyNumber'
+    'performerVerifyNumber',
+    'requireEmailVerification',
+    'maintenanceMode'
   ]);
 
   // email tab

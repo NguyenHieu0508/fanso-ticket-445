@@ -42,12 +42,11 @@ function StreamChatCompose({ conversation }: IProps) {
   };
 
   const onChange = (evt) => {
-    this.setState({ text: evt.target.value });
+    setText(evt.target.value);
   };
 
   const onEmojiClick = (emoji) => {
-    const { text } = this.state;
-    this.setState({ text: `${text} ${emoji}` });
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
   };
 
   const updateMessage = () => {

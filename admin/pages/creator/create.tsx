@@ -2,7 +2,6 @@ import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/performer/AccountForm';
 import { showError } from '@lib/message';
-import { getResponseError } from '@lib/utils';
 import { performerCategoryService, performerService } from '@services/index';
 import { utilsService } from '@services/utils.service';
 import { Layout, message } from 'antd';
@@ -58,7 +57,7 @@ function PerformerCreate({
         }
       );
     } catch (e) {
-      showError(e)
+      showError(e);
       setCreating(false);
     }
   };

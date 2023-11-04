@@ -1,5 +1,4 @@
 import {
-  deleteMessage,
   deleteMessageSuccess,
   loadMoreStreamMessages,
   receiveStreamMessageSuccess
@@ -32,7 +31,6 @@ function StreamMessageList({
 }: IProps) {
   const messagesRef = useRef<HTMLDivElement>();
   const offset = useRef(0);
-  const onScrolling = useRef(false);
   const dispatch = useDispatch();
   const { fetching, items, total } = messageState;
 
@@ -53,11 +51,6 @@ function StreamMessageList({
         getMeTo && getMeTo.scrollIntoView({ behavior: 'auto', block: 'center' });
       }, 1000);
     }
-  };
-
-  const onDelete = (messageId: string) => {
-    if (!messageId) return;
-    dispatch(deleteMessage({ messageId }));
   };
 
   const renderMessages = () => {
@@ -103,7 +96,6 @@ function StreamMessageList({
       if (current._id) {
         tempMessages.push(
           <Message
-            onDelete={() => onDelete(current._id)}
             isOwner={conversation.performerId === current.senderId}
             key={current.isDeleted ? `${current._id}_deleted_${i}` : `${current._id}_${i}`}
             isMine={isMine}
@@ -130,14 +122,12 @@ function StreamMessageList({
   };
 
   const scrollToBottom = () => {
-    if (onScrolling.current || fetching) return;
+    if (fetching) return;
     const ele = messagesRef.current as HTMLDivElement;
     if (ele && ele.scrollTop === ele.scrollHeight) return;
-    onScrolling.current = true;
     window.setTimeout(() => {
-      onScrolling.current = false;
       ele && ele.scrollTo({ top: ele.scrollHeight, behavior: 'smooth' });
-    }, 400);
+    }, 500);
   };
 
   // render() {

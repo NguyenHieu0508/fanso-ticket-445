@@ -30,7 +30,7 @@ function GalleryCreatePage(props: IProps) {
       setsubmiting(true);
       const resp = await galleryService.create(data);
       message.success('New gallery created successfully');
-      Router.replace(`/creator/my-gallery/update?id=${resp.data._id}`);
+      Router.push({ pathname: '/creator/my-gallery/update/[id]', query: { id: resp.data._id } }, `/creator/my-gallery/update/${resp.data._id}`);
     } catch (e) {
       showError(e);
     } finally {

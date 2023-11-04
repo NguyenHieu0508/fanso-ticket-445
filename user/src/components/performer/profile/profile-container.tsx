@@ -113,8 +113,8 @@ function ProfileContainer({
                 className: style['cover-image'],
                 sizes: '(max-width: 768px) 100vw, (max-width: 2100px) 50vw'
               }}
-              fallbackSrc="/banner-image.jpg"
-              src={performer?.cover || '/banner-image.jpg'}
+              fallbackSrc="/default-banner.jpeg"
+              src={performer?.cover || '/default-banner.jpeg'}
             />
           </PhotoLightBox>
           <div className={style['bg-2nd']} />
@@ -128,39 +128,39 @@ function ProfileContainer({
         </div>
 
         <div className={style['main-profile']}>
-          <div className={style['fl-col']}>
-            <PhotoLightBox>
-              <ImageWithPreview
-                options={{
-                  quality: 80,
-                  width: 200,
-                  height: 200,
-                  alt: 'creator-avatar',
-                  className: style.avatar,
-                  sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
-                }}
-                fallbackSrc="/no-avatar.jpg"
-                src={performer.avatar || '/no-avatar.jpg'}
-              />
-            </PhotoLightBox>
-            {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
-            <div className={style['m-user-name']}>
-              <h4>
-                {performer.name || 'N/A'}
-                &nbsp;
-                {performer.verifiedAccount && (
-                  <TickIcon />
-                )}
-                &nbsp;
-                {performer.live > 0 && user?._id !== performer._id && <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</Button>}
-                {user?._id === performer._id && <Link href="/creator/account"><EditOutlined className="primary-color" /></Link>}
-              </h4>
-              <h5 style={{ textTransform: 'none' }}>
-                {`@${performer.username || 'n/a'}`}
-              </h5>
+          <div className={style['img-name-grp']}>
+            <div className={style['left-col']}>
+              <PhotoLightBox>
+                <ImageWithPreview
+                  options={{
+                    quality: 80,
+                    width: 200,
+                    height: 200,
+                    alt: 'creator-avatar',
+                    className: style.avatar,
+                    sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
+                  }}
+                  fallbackSrc="/no-avatar.jpg"
+                  src={performer.avatar || '/no-avatar.jpg'}
+                />
+              </PhotoLightBox>
+              {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+              <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</Button>
+              <div className={style['m-user-name']}>
+                <div className={style['name']}>
+                  {performer.name || 'N/A'}
+                  &nbsp;
+                  {performer.verifiedAccount && (
+                    <TickIcon />
+                  )}
+                </div>
+                <div className={style['username']}>
+                  {`@${performer.username || 'n/a'}`}
+                </div>
+              </div>
             </div>
+            <UserActionsGroup performer={performer} />
           </div>
-          <UserActionsGroup performer={performer} />
           <AboutPerformer performer={performer} theme={theme} />
           <SubscribeButtons performer={performer} />
         </div>

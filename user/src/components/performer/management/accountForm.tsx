@@ -143,7 +143,7 @@ export function PerformerAccountForm({
           backgroundImage:
             user?.cover
               ? `url('${user.cover}')`
-              : "url('/banner-image.jpg')"
+              : "url('/default-banner.jpeg')"
         }}
       >
         <div className={style['avatar-upload']}>

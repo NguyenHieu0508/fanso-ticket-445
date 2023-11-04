@@ -17,7 +17,7 @@
         height: 140px;
       }
     }
-  
+
     .bg-2nd {
       transition: opacity 0.3s ease-in-out;
       width: 100%;
@@ -49,8 +49,8 @@
       }
 
       @media screen and (max-width: var.$screenMobile) {
-       top: 5px;
-       left: 5px;
+        top: 5px;
+        left: 5px;
       }
     }
 
@@ -65,6 +65,8 @@
 
     @media screen and (max-width: var.$screenMobile) {
       height: 140px;
+      margin-left: -10px;
+      margin-right: -10px;
     }
   }
 
@@ -73,101 +75,147 @@
     word-wrap: break-word;
     margin-bottom: 20px;
 
-    @media screen and (max-width: var.$screenTablet) {
-      margin-top: -20px;
-    }
-
-    .fl-col {
+    .img-name-grp {
       display: flex;
-      align-items: flex-end;
-      position: relative;
-      width: 100%;
-      padding: 0 10px;
+      align-items: center;
 
-      .online-status {
-        width: 12px;
-        height: 12px;
-        background-color: var.$colorSuccess;
-        border-radius: 50%;
-        position: absolute;
-        bottom: 22px;
-        left: 97px;
+      .left-col {
+        display: flex;
+        align-items: flex-end;
+        position: relative;
+        width: 50%;
+        padding: 0 10px;
 
-        &.off {
-          background-color: var.$colorGray;
-        }
-      }
+        .online-status {
+          width: 12px;
+          height: 12px;
+          background-color: var.$colorSuccess;
+          border-radius: 50%;
+          position: absolute;
+          bottom: 22px;
+          left: 97px;
+          z-index: 1;
 
-      .avatar {
-        width: 100px;
-        height: 100px;
-        object-fit: cover;
-        padding: 2px;
-        border: 2px solid var.$colorPrimary;
-        border-radius: 50%;
-        z-index: 1;
-      }
-
-      .m-user-name {
-        margin-left: 15px;
-        font-weight: 600;
-        text-transform: capitalize;
-
-        h4 {
-          font-size: 16px;
-          font-weight: 700;
-          margin: 0;
-          display: inline-flex;
-          align-items: center;
-
-          @media screen and (max-width: var.$screenTablet) {
-            margin: 0;
+          &.off {
+            background-color: var.$colorGray;
           }
         }
 
-        h5 {
-          color: var.$colorPrimary;
-          font-size: 14px;
-          font-weight: 600;
-        }
-
-        [class~='anticon'] {
-          color: var.$colorPrimary;
-          font-size: 18px;
-        }
-
         .live-status {
-          margin-left: 15px;
-          background: var.$colorSecondary;
-          color: var.$colorWhite;
+          position: absolute;
+          top: 0;
+          left: 97px;
+          z-index: 1;
+          color: var.$colorSecondary;
+          background: transparent;
+          border: none;
+          outline: none;
+          box-shadow: none;
           padding: 0 5px;
           border-radius: 7px;
-          border: 2px solid var.$colorWhite;
           font-size: 11px;
-          line-height: 17px;
+          font-weight: 700;
           text-transform: uppercase;
+          animation-name: scaling;
+          animation-duration: 2s;
+          animation-timing-function: ease-out;
+          animation-delay: 0s;
+          animation-direction: alternate;
+          animation-iteration-count: infinite;
+          animation-fill-mode: none;
+          animation-play-state: running;
         }
-      }
 
-      .cover-upload {
-        position: absolute;
-        top: 5px;
-        right: 5px
-      }
-
-      @media screen and (max-width: var.$screenTablet) {
         .avatar {
-          width: 75px;
-          height: 75px;
+          width: 100px;
+          height: 100px;
+          object-fit: cover;
+          padding: 2px;
+          border: 2px solid var.$colorPrimary;
+          border-radius: 50%;
+          z-index: 1;
         }
 
-        .online-status {
-          bottom: 15px;
-          left: 75px;
+        .m-user-name {
+          margin-left: 15px;
+          font-weight: 600;
+          text-transform: capitalize;
+
+          .name {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+
+            @media screen and (max-width: var.$screenTablet) {
+              margin: 0;
+              max-width: 100px;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              display: inline-block;
+            }
+          }
+
+          .username {
+            color: var.$colorPrimary;
+            font-size: 14px;
+            font-weight: 600;
+          }
+
+          [class~='anticon'] {
+            color: var.$colorPrimary;
+            font-size: 18px;
+          }
         }
+
+        .cover-upload {
+          position: absolute;
+          top: 5px;
+          right: 5px
+        }
+
+        @media screen and (max-width: var.$screenMobile) {
+          padding: 0;
+
+          .avatar {
+            width: 60px;
+            height: 60px;
+          }
+
+          .m-user-name { 
+            .name {
+              font-size: 14px;
+              line-height: normal;
+            }
+            .username {
+              font-size: 12px;
+              line-height: normal;
+            }
+          }
+
+          .online-status {
+            bottom: 15px;
+            left: 52px;
+          }
+
+          .live-status {
+            top: -8px;
+            left: 30px;
+          }
+        }
+      }
+
+      @media screen and (max-width: var.$screenMobile) {
+        margin-left: -8px;
+        margin-right: -8px;
       }
     }
 
+    @media screen and (max-width: var.$screenTablet) {
+      margin-top: -20px;
+    }
   }
 
   .model-content {
@@ -246,7 +294,6 @@
     }
 
     @media screen and (max-width: var.$screenMobile) {
-      padding: 5px;
 
       .ant-tabs-tab .anticon {
         margin: 0;

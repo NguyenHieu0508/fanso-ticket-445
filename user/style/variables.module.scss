@@ -38,3 +38,12 @@ $screenMobile: 550px;
     background-color: hsl(0, 0%, 80%);
   }
 }
+
+@keyframes scaling {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.2);
+  }
+}
