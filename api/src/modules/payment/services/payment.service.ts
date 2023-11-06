@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 /* eslint-disable no-nested-ternary */
 import {
-  Injectable, Inject, forwardRef, BadRequestException, HttpException, ForbiddenException
+  Injectable, Inject, forwardRef, HttpException, ForbiddenException
 } from '@nestjs/common';
 import { CouponDto } from 'src/modules/coupon/dtos';
 import {
@@ -17,14 +17,12 @@ import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
-import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import axios from 'axios';
 import { UserDto } from 'src/modules/user/dtos';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import { PaymentTransactionModel } from '../models';
 import {
@@ -120,35 +118,6 @@ export class PaymentService {
       couponInfo,
       status: PAYMENT_STATUS.CREATED,
       paymentResponseInfo: null
-    });
-  }
-
-  public async createCCbillRenewalSubscriptionPaymentTransaction(subscription: SubscriptionModel, payload: any) {
-    const price = payload.billedAmount || payload.accountingAmount;
-    const { userId, performerId, subscriptionType } = subscription;
-    const performer = await this.performerService.findById(performerId);
-    return this.TransactionModel.create({
-      paymentGateway: 'ccbill',
-      source: 'user',
-      sourceId: userId,
-      target: PAYMENT_TARGET_TYPE.PERFORMER,
-      targetId: performerId,
-      performerId,
-      type: subscriptionType === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
-      originalPrice: price,
-      totalPrice: price,
-      products: [{
-        price,
-        quantity: 1,
-        name: `${subscriptionType} subscription ${performer?.name || performer?.username}`,
-        description: `recurring ${subscriptionType} subscription ${performer?.name || performer?.username}`,
-        productId: performerId,
-        productType: PAYMENT_TARGET_TYPE.PERFORMER,
-        performerId
-      }],
-      couponInfo: null,
-      status: PAYMENT_STATUS.SUCCESS,
-      paymentResponseInfo: payload
     });
   }
 
@@ -323,56 +292,6 @@ export class PaymentService {
       return new PaymentDto(transaction).toResponse();
     }
     throw new MissingConfigPaymentException();
-  }
-
-  public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
-    const transactionId = payload['X-transactionId'] || payload.transactionId;
-    if (!transactionId) {
-      throw new BadRequestException();
-    }
-    if (!isObjectId(transactionId)) {
-      return { ok: false };
-    }
-    const transaction = await this.TransactionModel.findById(
-      transactionId
-    );
-    if (!transaction) {
-      return { ok: false };
-    }
-    transaction.status = PAYMENT_STATUS.SUCCESS;
-    transaction.paymentResponseInfo = payload;
-    transaction.updatedAt = new Date();
-    await transaction.save();
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: TRANSACTION_SUCCESS_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new PaymentDto(transaction)
-      })
-    );
-    const redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
-    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
-    return { ok: true };
-  }
-
-  public async ccbillRenewalSuccessWebhook(payload: any) {
-    const subscriptionId = payload.subscriptionId || payload.subscription_id;
-    if (!subscriptionId) {
-      throw new BadRequestException();
-    }
-    const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
-    if (!subscription) {
-      return { ok: false };
-    }
-    const transaction = await this.createCCbillRenewalSubscriptionPaymentTransaction(subscription, payload);
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: TRANSACTION_SUCCESS_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new PaymentDto(transaction)
-      })
-    );
-    return { ok: true };
   }
 
   public async ccbillCancelSubscription(id: any, user: UserDto) {

@@ -8,16 +8,18 @@ import {
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { Model } from 'mongoose';
-import { SettingService } from 'src/modules/settings';
 import { PerformerService } from 'src/modules/performer/services';
-import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
+import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { PaymentTransactionModel } from '../models';
+import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import {
   PAYMENT_STATUS,
+  PAYMENT_TARGET_TYPE,
   PAYMENT_TYPE,
   TRANSACTION_SUCCESS_CHANNEL
 } from '../constants';
@@ -35,7 +37,6 @@ export class WebhooksPaymentService {
     @Inject(PAYMENT_TRANSACTION_MODEL_PROVIDER)
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly settingService: SettingService,
     private readonly socketUserService: SocketUserService
   ) { }
 
@@ -79,6 +80,7 @@ export class WebhooksPaymentService {
       return { ok: false };
     }
     const transaction = await this.createCCbillRenewalSubscriptionPaymentTransaction(subscription, payload);
+
     await this.queueEventService.publish(
       new QueueEvent({
         channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -102,6 +104,35 @@ export class WebhooksPaymentService {
       this.performerService.updateSubscriptionStat(subscription.performerId, 1),
       this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': 1 })
     ]);
+  }
+
+  public async createCCbillRenewalSubscriptionPaymentTransaction(subscription: SubscriptionModel, payload: any) {
+    const price = payload.billedAmount || payload.accountingAmount;
+    const { userId, performerId, subscriptionType } = subscription;
+    const performer = await this.performerService.findById(performerId);
+    return this.TransactionModel.create({
+      paymentGateway: 'ccbill',
+      source: 'user',
+      sourceId: userId,
+      target: PAYMENT_TARGET_TYPE.PERFORMER,
+      targetId: performerId,
+      performerId,
+      type: subscriptionType === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      originalPrice: price,
+      totalPrice: price,
+      products: [{
+        price,
+        quantity: 1,
+        name: `${subscriptionType} subscription ${performer?.name || performer?.username}`,
+        description: `recurring ${subscriptionType} subscription ${performer?.name || performer?.username}`,
+        productId: performerId,
+        productType: PAYMENT_TARGET_TYPE.PERFORMER,
+        performerId
+      }],
+      couponInfo: null,
+      status: PAYMENT_STATUS.SUCCESS,
+      paymentResponseInfo: payload
+    });
   }
 
   private async createRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
