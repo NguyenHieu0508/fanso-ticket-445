@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Form, Input, Button, Select, InputNumber, Switch
 } from 'antd';
-import { IGalleryCreate, IGalleryUpdate } from 'src/interfaces';
+import { IGallery } from 'src/interfaces';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import { FormInstance } from 'antd/lib/form';
 
 interface IProps {
-  gallery?: IGalleryUpdate;
+  gallery?: IGallery;
   onFinish: Function;
-  submiting?: boolean;
+  submiting: boolean;
 }
 
 export function FormGallery(props: IProps) {
@@ -42,7 +42,7 @@ export function FormGallery(props: IProps) {
           price: 9.99,
           status: 'active',
           performerId: ''
-        } as IGalleryCreate)
+        })
       }
       labelCol={{ span: 24 }}
       wrapperCol={{ span: 24 }}
@@ -86,3 +86,7 @@ export function FormGallery(props: IProps) {
     </Form>
   );
 }
+
+FormGallery.defaultProps = {
+  gallery: null
+};

@@ -3,7 +3,6 @@ import { PureComponent } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { galleryService } from '@services/gallery.service';
-import { IGalleryUpdate } from 'src/interfaces';
 import Loader from '@components/common/base/loader';
 import { BreadcrumbComponent } from '@components/common';
 import { FormGallery } from '@components/gallery/form-gallery';
@@ -16,7 +15,7 @@ class GalleryUpdate extends PureComponent<IProps> {
   state = {
     submiting: false,
     fetching: true,
-    gallery: {} as IGalleryUpdate
+    gallery: null
   };
 
   static async getInitialProps(ctx) {

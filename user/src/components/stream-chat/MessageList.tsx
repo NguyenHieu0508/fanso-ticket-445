@@ -130,11 +130,6 @@ function StreamMessageList({
     }, 500);
   };
 
-  // render() {
-  //   const { conversation } = this.props;
-  //   const {
-  //     message: { fetching = false, items = [] }
-  //   } = this.props;
   return (
     <>
       <Event event={`message_created_conversation_${conversation._id}`} handler={(data) => onMessage('created', data)} />

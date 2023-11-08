@@ -37,8 +37,10 @@ function SelectPerformerDropdown({
   const [defaultOptions, setDefaultOptions] = useState([]);
 
   const loadPerformers = async (q: string) => {
-    const resp = await performerService.search({
-      q, limit: 100, status: 'active', includedIds: defaultValue || ''
+    const resp = await performerService.search(!q ? {
+      limit: 100, status: 'active', includedIds: defaultValue || ''
+    } : {
+      limit: 100, status: 'active'
     });
     const data = [...[{
       disabled: showAll,
@@ -73,7 +75,7 @@ function SelectPerformerDropdown({
 }
 
 SelectPerformerDropdown.defaultProps = {
-  placeholder: 'Type to search a model here',
+  placeholder: 'Type to search...',
   style: null,
   defaultValue: '',
   disabled: false,
