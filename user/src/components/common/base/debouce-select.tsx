@@ -3,18 +3,21 @@ import {
 } from 'antd';
 import { debounce } from 'lodash';
 import {
-  ReactNode, useMemo, useRef, useState
+  ReactNode, useEffect, useMemo, useRef, useState
 } from 'react';
 
 export interface DebounceSelectProps<ValueType = any>
   extends Omit<SelectProps<ValueType | ValueType[]>, 'options' | 'children'> {
   fetchOptions: (search: string) => Promise<ValueType[]>;
   debounceTimeout?: number;
+  defaultOptions?: any;
 }
 
 export function DebounceSelect<
   ValueType extends { key?: string; label: ReactNode; value: string | number } = any,
->({ fetchOptions, debounceTimeout, ...props }: DebounceSelectProps<ValueType>) {
+>({
+  fetchOptions, debounceTimeout, defaultOptions, ...props
+}: DebounceSelectProps<ValueType>) {
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState<ValueType[]>([]);
   const fetchRef = useRef(0);
@@ -38,6 +41,12 @@ export function DebounceSelect<
     return debounce(loadOptions, debounceTimeout);
   }, [fetchOptions, debounceTimeout]);
 
+  useEffect(() => {
+    if (defaultOptions.length) {
+      setOptions(defaultOptions);
+    }
+  }, [defaultOptions]);
+
   return (
     <Select
       labelInValue
@@ -52,5 +61,6 @@ export function DebounceSelect<
 }
 
 DebounceSelect.defaultProps = {
-  debounceTimeout: 800
+  debounceTimeout: 800,
+  defaultOptions: []
 };
