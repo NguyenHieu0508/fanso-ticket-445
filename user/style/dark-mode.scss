@@ -134,6 +134,10 @@ body.dark {
     }
   }
 
+  .ant-form {
+    color: var.$darkmodeColorBlack;
+  }
+
   .ant-form-item {
     .ant-form-item-extra {
       color: var.$darkmodeColorBlack;
