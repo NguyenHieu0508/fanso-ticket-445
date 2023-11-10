@@ -40,7 +40,7 @@ export function SelectPerformerDropdown({
     const resp = await performerService.search(!q ? {
       limit: 100, status: 'active', includedIds: defaultValue || ''
     } : {
-      limit: 100, status: 'active'
+      limit: 100, status: 'active', q
     });
     const data = [...[{
       disabled: showAll,
