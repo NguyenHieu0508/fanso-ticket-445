@@ -2,7 +2,7 @@ import { PictureOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import FormGallery from '@components/gallery/form-gallery';
-import { showError } from '@lib/utils';
+import { getImageBase64, showError } from '@lib/utils';
 import { photoService } from '@services/index';
 import {
   message
@@ -17,12 +17,6 @@ import nextCookie from 'next-cookies';
 
 interface IProps {
   gallery: IGallery;
-}
-
-function getBase64(img, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
 }
 
 function GalleryUpdatePage({ gallery }: IProps) {
@@ -129,7 +123,7 @@ function GalleryUpdatePage({ gallery }: IProps) {
       message.error(`${file.name} is over ${config.MAX_SIZE_IMAGE || 5}MB`);
       return false;
     }
-    getBase64(file, (imageUrl) => {
+    getImageBase64(file, (imageUrl) => {
       // eslint-disable-next-line no-param-reassign
       file.thumbUrl = imageUrl;
       forceUpdate();
