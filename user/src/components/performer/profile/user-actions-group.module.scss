@@ -5,8 +5,10 @@
   width: 50%;
   justify-content: flex-end;
   align-items: center;
+  margin-top: 45px;
 
-  .tip, .bookmark {
+  .tip,
+  .bookmark {
     border: 1px solid var.$colorLightGrey !important;
   }
 
@@ -46,10 +48,10 @@
       margin: 0 2px;
 
       .anticon {
-        font-size: 14px!important;
+        font-size: 14px !important;
 
         &.anticon-custom {
-          font-size: 16px!important;
+          font-size: 16px !important;
         }
       }
     }

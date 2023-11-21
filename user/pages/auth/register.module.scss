@@ -11,6 +11,7 @@
     width: 50%;
     position: relative;
     min-height: 75vh;
+
     img {
       width: 100%;
       height: 100%;
@@ -18,8 +19,8 @@
     }
 
     @media (max-width: var.$screenMobile) {
-        display: none;
-     }
+      display: none;
+    }
   }
 
   .content-right {
@@ -51,7 +52,7 @@
 
     ul {
       padding-left: 20px;
-      
+
       li {
         list-style: unset;
         line-height: min(30px);
@@ -79,9 +80,10 @@
 
       &:hover,
       &.ant-btn-primary {
-        color: var.$colorPrimary;
+        color: var.$colorPrimary !important;
         background-color: transparent;
         border-bottom: 2px solid var.$colorPrimary;
+        background-color: unset !important;
       }
     }
   }
@@ -89,6 +91,7 @@
   &.darkmode {
     .welcome-content {
       background-color: var.$darkModeColorBgSecondary;
+
       h3 {
         color: var.$darkmodeColorBlack;
       }
@@ -99,9 +102,11 @@
         }
       }
     }
+
     a {
       color: var.$colorPrimaryLight;
     }
+
     .switch-btn {
       :global .ant-btn {
         color: var.$darkmodeColorBlack;

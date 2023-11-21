@@ -117,7 +117,7 @@ export function PerformerTableListSubscription({
       }
     },
     {
-      title: 'Active',
+      title: 'Message',
       render(record: ISubscription) {
         return (
           <Link href={{ pathname: '/messages', query: { toId: record?.userInfo?._id, toSource: 'user' } }}>

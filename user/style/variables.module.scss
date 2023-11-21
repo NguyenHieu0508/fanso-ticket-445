@@ -24,7 +24,7 @@ $darkmodeColorLightBlue: #2a3643;
 $darkmodeColorWhite: #12111E;
 $darkmodeColorBlack: #DFDFDF;
 $darkmodeColorPrimary: #1d8dd0;
-$darkmodeColorSecondary: #7e0b39;
+$darkmodeColorSecondary: #42b1e8;
 
 
 $screenTablet: 768px;
@@ -34,6 +34,7 @@ $screenMobile: 550px;
   0% {
     background-color: hsl(0, 0%, 96.9%);
   }
+
   100% {
     background-color: hsl(0, 0%, 80%);
   }
@@ -43,6 +44,7 @@ $screenMobile: 550px;
   0% {
     transform: scale(1);
   }
+
   100% {
     transform: scale(1.2);
   }

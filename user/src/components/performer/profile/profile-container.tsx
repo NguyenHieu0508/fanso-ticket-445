@@ -118,13 +118,15 @@ function ProfileContainer({
             />
           </PhotoLightBox>
           <div className={style['bg-2nd']} />
-          {previousRoute && (
-            <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
-              <ArrowLeftOutlined />
-              BACK
-            </Button>
-          )}
-          <StatsRow performer={performer} />
+          <div className={style['top-right-profile']}>
+            {previousRoute && (
+              <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
+                <ArrowLeftOutlined />
+                BACK
+              </Button>
+            )}
+            <StatsRow performer={performer} />
+          </div>
         </div>
 
         <div className={style['main-profile']}>

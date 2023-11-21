@@ -153,7 +153,7 @@ function UserMenuDrawer({
         <div className={style['profile-menu-item']}>
           {settings.agoraEnable && settings.agoraAppId && (
             <>
-              <Link href="creator/live">
+              <Link href="/creator/live">
                 <div className={classNames(style['menu-item'], {
                   [style.active]: router.asPath === '/creator/live'
                 })}
@@ -300,6 +300,21 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
+          <div
+            className={style['switch-theme']}
+          >
+            {checkDarkmode(theme) ? (
+              <CloudOutlined />
+            ) : (
+              <BulbOutlined />
+            )}
+            <Switch
+              checked={theme === 'dark'}
+              checkedChildren="Dark"
+              unCheckedChildren="Light"
+              onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
+            />
+          </div>
           <div aria-hidden className={style['menu-item']} onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
@@ -389,6 +404,21 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
+          <div
+            className={style['switch-theme']}
+          >
+            {checkDarkmode(theme) ? (
+              <CloudOutlined />
+            ) : (
+              <BulbOutlined />
+            )}
+            <Switch
+              checked={theme === 'dark'}
+              checkedChildren="Dark"
+              unCheckedChildren="Light"
+              onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
+            />
+          </div>
           <div className={style['menu-item']} aria-hidden onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
@@ -396,21 +426,6 @@ function UserMenuDrawer({
           </div>
         </div>
       )}
-      <div
-        className={style['switch-theme']}
-      >
-        {checkDarkmode(theme) ? (
-          <CloudOutlined />
-        ) : (
-          <BulbOutlined />
-        )}
-        <Switch
-          checked={theme === 'dark'}
-          checkedChildren="Dark"
-          unCheckedChildren="Light"
-          onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
-        />
-      </div>
     </Drawer>
   );
 }

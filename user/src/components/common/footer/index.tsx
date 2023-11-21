@@ -125,25 +125,21 @@ function Footer({
         {/* eslint-disable-next-line react/no-danger */}
         {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
-      <Switch
+      {/* <Switch
         className={style.switch_theme_btn}
         checked={checkDarkmode(theme)}
         checkedChildren={(
           <>
             <CloudOutlined />
-            {' '}
-            Dark
           </>
         )}
         unCheckedChildren={(
           <>
             <BulbOutlined />
-            {' '}
-            Light
           </>
         )}
         onChange={onChangeTheme}
-      />
+      /> */}
     </div>
   );
 }
