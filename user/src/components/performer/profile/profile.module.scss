@@ -108,27 +108,55 @@
 
         .live-status {
           position: absolute;
-          top: 0;
-          left: 97px;
+          bottom: -5px;
+          left: 30px;
           z-index: 1;
-          color: var.$colorSecondary;
-          background: transparent;
+          background-color: #ff0066;
+          color: #fff;
           border: none;
           outline: none;
           box-shadow: none;
-          padding: 0 5px;
-          border-radius: 7px;
+          padding: 0 9px;
+          border-radius: 5px;
           font-size: 11px;
           font-weight: 700;
           text-transform: uppercase;
-          animation-name: scaling;
-          animation-duration: 2s;
-          animation-timing-function: ease-out;
-          animation-delay: 0s;
-          animation-direction: alternate;
-          animation-iteration-count: infinite;
-          animation-fill-mode: none;
-          animation-play-state: running;
+          height: auto;
+          padding-bottom: 2px;
+          border: 2px solid #fff;
+          span {
+            vertical-align: middle;
+            display: inline-block;
+          }
+          i {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+            vertical-align: middle;
+            border-radius: 50%;
+            background-color:#fff;
+            margin: 0 5px 0 0;
+            position: relative;
+            &::before {
+              content: ' ';
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              border-radius: 50%;
+              background-color:#fff;
+              opacity: 0.5;
+              animation-name: scaling;
+              animation-duration: 2s;
+              animation-timing-function: ease-out;
+              animation-delay: 0s;
+              animation-direction: alternate;
+              animation-iteration-count: infinite;
+              animation-fill-mode: none;
+              animation-play-state: running;
+            }
+          }
         }
 
         .avatar {
@@ -139,6 +167,9 @@
           border: 2px solid var.$colorPrimary;
           border-radius: 50%;
           z-index: 1;
+          &.live {
+            border-color: var.$colorSecondary;
+          }
         }
 
         .m-user-name {
@@ -207,8 +238,10 @@
           }
 
           .live-status {
-            top: -8px;
-            left: 30px;
+            left: 5px;
+            line-height: 15px;
+            padding-left: 5px;
+            padding-right: 5px;
           }
         }
       }
@@ -247,6 +280,9 @@
           justify-content: center;
           margin: 0;
           padding: 8px;
+          &:hover {
+            color: var.$colorBlack;
+          }
         }
       }
 

@@ -39,7 +39,17 @@ function PerformerGridCard({ performer, user }: IProps) {
           fallbackSrc="/no-avatar.jpg"
         />
       </Link>
-      {performer?.live > 0 && <span className={style['live-status']}>Live</span>}
+      <span className={classNames(style['online-status'], {
+        [style.active]: performer?.isOnline > 0
+      })}
+      />
+      {performer?.live > 0 && (
+      <span className={style['live-status']}>
+        <i />
+        {' '}
+        <span>Live</span>
+      </span>
+      )}
       {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>}
       {!user?.isPerformer && (
       <FollowButton performer={performer} classes={style['follow-btn']} />
@@ -64,10 +74,7 @@ function PerformerGridCard({ performer, user }: IProps) {
         }}
         as={`/${performer?.username || performer?._id}`}
       >
-        <div className={classNames(style['model-name'], {
-          [style.online]: performer?.isOnline > 0
-        })}
-        >
+        <div className={classNames(style['model-name'])}>
           {country && (
           <ImageWithFallback
             alt="performer-country"

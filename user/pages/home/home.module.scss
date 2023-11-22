@@ -250,13 +250,11 @@
   }
 
   .filter-wrapper {
-    display: flex;
     align-items: center;
     overflow: auto;
     margin-bottom: 20px;
-    gap: 20px;
-    padding: 10px;
-
+    padding: 10px 0;
+    white-space: nowrap;
     :global .anticon {
       font-size: 20px;
       color: var.$colorSecondary;
@@ -268,11 +266,14 @@
       font-size: 14px;
       color: var.$colorDarkGrey;
       border-radius: 6px;
-      background-color: transparent;
-
+      background-color: var.$colorLightGrey;
+      margin-left: 7px;
+      &:first-child {
+        margin: 0;
+      }
       &.active {
-        color: var.$colorSecondary;
-        border: 2px solid var.$colorSecondary;
+        background-color: var.$colorPrimary;
+        color: var.$colorWhite;
       }
     }
 

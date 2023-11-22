@@ -2,7 +2,7 @@ import { HeartFilled, HeartOutlined } from '@ant-design/icons';
 import { IPerformer } from '@interfaces/performer';
 import { IUser } from '@interfaces/user';
 import { followService } from '@services/follow.service';
-import { Button, message } from 'antd';
+import { Button, Tooltip, message } from 'antd';
 import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -45,10 +45,10 @@ function FollowButton({ performer, onFollow, classes }: P) {
       disabled={!!user?.isPerformer}
       onClick={handleFollow}
       className={classNames(classes, style['follow-btn'], {
-        [style.active]: isFollowed
+        active: isFollowed
       })}
     >
-      {isFollowed ? <HeartFilled /> : <HeartOutlined />}
+      {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
     </Button>
   );
 }

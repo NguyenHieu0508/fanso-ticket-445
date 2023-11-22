@@ -593,6 +593,7 @@ select:-webkit-autofill:focus {
 
     .lock-icon {
       height: 60px;
+      width: auto !important;
     }
   }
 
@@ -689,4 +690,7 @@ select:-webkit-autofill:focus {
       padding: 10px 0;
     }
   }
+}
+.ant-input-number-out-of-range .ant-input-number-input-wrap input {
+  color: rgba(0, 0, 0, 0.88) !important;
 }

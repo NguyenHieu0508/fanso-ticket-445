@@ -27,7 +27,7 @@ function SubscribeButtons({
   loggedIn
 }: Props) {
   if (!performer) return null;
-  
+
   const theme = useSelector((state: any) => state.ui.theme);
   const dispatch = useDispatch();
 
@@ -37,7 +37,7 @@ function SubscribeButtons({
 
   return (
     <>
-      {!performer?.isSubscribed  && (
+      {!performer?.isSubscribed && (
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
@@ -56,7 +56,7 @@ function SubscribeButtons({
           </Button>
         </div>
       )}
-      {!performer.isSubscribed  && (
+      {!performer.isSubscribed && (
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }

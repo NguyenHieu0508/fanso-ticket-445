@@ -61,7 +61,6 @@
       flex-direction: column;
       position: relative;
       text-align: center;
-
       .name {
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -71,8 +70,13 @@
         font-weight: 700;
         display: flex;
         align-items: center;
-        justify-content: center;
-
+        padding-left: 111px;
+        img {
+          width: 22px;
+          height: 25px;
+          object-fit: cover;
+          display: inline-block;
+        }
         :global .anticon {
           font-size: 20px;
           color: var.$colorPrimary;
@@ -90,7 +94,10 @@
       }
 
       .username {
+        text-align: left;
         font-size: 10px;
+        padding-left: 111px;
+        margin-top: -3px;
       }
     }
 

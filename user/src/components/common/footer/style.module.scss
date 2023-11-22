@@ -2,10 +2,10 @@
 
 .main-footer {
   padding: 10px 0;
-  margin-top: 60px;
+  // margin-top: 60px;
   background-color: var.$colorLightBlue;
   position: relative;
-
+  font-size: 11px;
   ul {
     display: flex;
     justify-content: center;
@@ -17,7 +17,6 @@
       list-style-type: none;
       margin: 0 10px;
       text-transform: capitalize;
-
       a {
         color: var.$colorGrey;
         font-weight: 600;
@@ -28,10 +27,8 @@
   .copyright-text {
     padding: 10px;
     border-top: 1px solid rgba(255, 255, 255, .2);
-    margin-top: 1em;
     margin-bottom: 0;
     text-align: center;
-
     span,
     a {
       font-size: 0.9em;
@@ -45,11 +42,11 @@
     background: transparent;
     text-align: center;
     border-top: 1px solid var.$colorLightGrey;
-    padding-top: 1em;
-
+    padding-top: 10px;
     p,
     span {
       color: var.$colorGrey;
+      margin: 0;
     }
   }
 

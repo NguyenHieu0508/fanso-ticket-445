@@ -16,8 +16,6 @@
     .ant-collapse-content {
       .ant-collapse-content-box {
         padding: 0 0 12px;
-        margin-left: 30px;
-
         @media (max-width: var.$screenMobile) {
           margin-left: 0;
         }
@@ -35,9 +33,7 @@
 
   .bio {
     white-space: pre-line;
-    font-size: 12px;
-    color: var.$colorDarkGrey;
-    line-height: 2;
+    font-size: 14px;
     margin-bottom: 15px;
     padding-bottom: 10px;
     border-bottom: 1px dashed var.$colorGray;
@@ -46,11 +42,16 @@
 
   .performer-info {
     text-transform: capitalize;
+    :global {
+      .ant-descriptions-row >td {
+        padding-bottom: 5px !important;
+      }
+    }
   }
 
   &.darkmode {
     .bio {
-      color: var.$colorGrey;
+      color: var.$colorWhite;
     }
   }
 }

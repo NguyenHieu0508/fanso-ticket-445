@@ -92,6 +92,7 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
+  console.log(performer);
 
   return (
     <div className={
@@ -139,7 +140,11 @@ function ProfileContainer({
                     width: 200,
                     height: 200,
                     alt: 'creator-avatar',
-                    className: style.avatar,
+
+                    className: classNames(
+                      style.avatar,
+                      { [style.live]: performer.live > 0 }
+                    ),
                     sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
                   }}
                   fallbackSrc="/no-avatar.jpg"
@@ -147,16 +152,22 @@ function ProfileContainer({
                 />
               </PhotoLightBox>
               {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
-              <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</Button>
+              {performer.live > 0 && (
+              <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
+                <i />
+                {' '}
+                Live
+              </Button>
+              )}
               <div className={style['m-user-name']}>
-                <div className={style['name']}>
+                <div className={style.name}>
                   {performer.name || 'N/A'}
                   &nbsp;
                   {performer.verifiedAccount && (
                     <TickIcon />
                   )}
                 </div>
-                <div className={style['username']}>
+                <div className={style.username}>
                   {`@${performer.username || 'n/a'}`}
                 </div>
               </div>

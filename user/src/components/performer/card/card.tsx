@@ -101,16 +101,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
             <div className={style.name}>
               {performer?.name || 'N/A'}
               &nbsp;
-              {performer?.verifiedAccount && <TickIcon />}
-              &nbsp;
-              {performer?.isFeatured && <div className={style['featured-tag']}>F</div>}
-            </div>
-            <div className={style.username}>
-              {`@${performer?.username || 'n/a'}`}
-            </div>
-          </div>
-          <span className={style.age}>
-            {country && (
+              {country && (
               <Image
                 width={40}
                 height={40}
@@ -120,7 +111,18 @@ export function PerformerCard({ performer, onFollow }: IProps) {
                 className={style['model-country']}
                 src={country.flag}
               />
-            )}
+              )}
+              &nbsp;
+              {performer?.verifiedAccount && <TickIcon />}
+              &nbsp;
+              {performer?.isFeatured && <div className={style['featured-tag']}>F</div>}
+            </div>
+            <div className={style.username}>
+              {`@${performer?.username || 'n/a'}`}
+            </div>
+          </div>
+          <span className={style.age}>
+
             {performer.dateOfBirth && moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
         </div>

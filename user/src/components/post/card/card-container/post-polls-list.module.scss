@@ -30,9 +30,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px;
+    padding: 8px 10px;
     padding-left: 40px;
-    background: var.$colorGray;
+    background: var.$colorWhite;
     color: var.$darkModeColorBg;
     font-family: inherit;
     cursor: pointer;
@@ -43,8 +43,8 @@
 
     .progress {
       position: absolute;
-      background-color: var.$colorSecondary;
-      opacity: 0.5;
+      background-color: var.$colorPrimary;
+      opacity: 0.3;
       height: 100%;
       width: 100%;
       max-width: 100%;
