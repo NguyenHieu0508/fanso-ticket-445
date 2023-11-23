@@ -55,6 +55,7 @@ function UserActionsGroup({
         })}
       >
         <MessageIcon />
+        <span className="show-mobile">Message</span>
       </Button>
       <BookmarkButton
         classes={style.bookmark}

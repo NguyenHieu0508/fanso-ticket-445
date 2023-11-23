@@ -70,6 +70,7 @@ export function BookmarkButton({
         disabled={loading || !user?._id || user?.isPerformer}
       >
         {isBookmarked ? <BookFilled /> : <BookOutlined />}
+        <span className="show-mobile">Bookmarks</span>
       </Button>
     </Tooltip>
   );

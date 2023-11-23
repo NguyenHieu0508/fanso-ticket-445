@@ -564,7 +564,7 @@ select:-webkit-autofill:focus {
 .skeleton-loading {
   animation: skeleton-loading 1s linear infinite alternate;
   max-width: 100%;
-  border-radius: 24px;
+  border-radius: 5px;
 }
 
 .confirm-purchase-form {
@@ -700,4 +700,12 @@ select:-webkit-autofill:focus {
 }
 :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
   background-color: #30bcf8 !important;
+}
+.ant-select-dropdown .rc-virtual-list .rc-virtual-list-holder .rc-virtual-list-holder-inner .ant-select-item .ant-select-item-option-content img {
+  @media screen and (max-width: var.$screenMobile) {
+    display: none;
+  }
+}
+.show-mobile {
+  display: none !important;
 }

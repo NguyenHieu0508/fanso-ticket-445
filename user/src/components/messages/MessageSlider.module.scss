@@ -11,7 +11,7 @@
     display: flex;
     justify-content: center;
     height: 25px;
-    border-radius: 24px;
+    border-radius: 5px;
     width: 60px;
     gap: 5px;
     z-index: 2;
@@ -43,9 +43,10 @@
       line-height: normal;
 
       &>div {
-        height: 100%;
-        display: flex;
-        align-items: center;
+        // height: 100%;
+        // display: flex;
+        // align-items: center;
+        text-align: left;
       }
 
       img {
@@ -129,7 +130,7 @@
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center;
-      filter: blur(10px) opacity(80%);
+      // filter: blur(10px) opacity(80%);
 
       img {
         width: 100%;

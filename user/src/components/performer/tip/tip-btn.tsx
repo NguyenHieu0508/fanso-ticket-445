@@ -45,6 +45,7 @@ export function TipPerformerButton({
         >
           <DollarOutlined />
           {!hideText && <span className={style.txt}>Send tip</span>}
+          <span className="show-mobile">Send tip</span>
         </Button>
       </Tooltip>
       {openModal && (

@@ -62,8 +62,8 @@
         }
 
         @media screen and (max-width: var.$screenMobile) {
-          top: 5px;
-          left: 5px;
+          top: 0;
+          left: 0;
         }
       }
     }
@@ -83,22 +83,35 @@
     .img-name-grp {
       display: flex;
       align-items: center;
-
+      @media screen and (max-width: var.$screenMobile) {
+        display: block;
+      }
       .left-col {
         display: flex;
-        align-items: flex-end;
+        align-items:center;
         position: relative;
         width: 50%;
         padding: 0 10px;
-
+        z-index: 10;
+        @media screen and (max-width: var.$screenMobile) {
+          display: block;
+          width: 100%;
+          text-align: center;
+        }
+        .left-col-photo {
+          position: relative;
+          @media screen and (max-width: var.$screenMobile) {
+            display: inline-block;
+          }
+        }
         .online-status {
           width: 12px;
           height: 12px;
           background-color: var.$colorSuccess;
           border-radius: 50%;
           position: absolute;
-          bottom: 22px;
-          left: 97px;
+          bottom: 38px;
+          left: 92px;
           z-index: 1;
 
           &.off {
@@ -108,8 +121,8 @@
 
         .live-status {
           position: absolute;
-          bottom: -5px;
-          left: 30px;
+          bottom: 0px;
+          left: 22px;
           z-index: 1;
           background-color: #ff0066;
           color: #fff;
@@ -176,7 +189,10 @@
           margin-left: 15px;
           font-weight: 600;
           text-transform: capitalize;
-
+          margin-top: 48px;
+          @media screen and (max-width: var.$screenMobile) {
+            margin: 0;
+          }
           .name {
             font-size: 16px;
             font-weight: 700;
@@ -215,10 +231,6 @@
         @media screen and (max-width: var.$screenMobile) {
           padding: 0;
 
-          .avatar {
-            width: 60px;
-            height: 60px;
-          }
 
           .m-user-name {
             .name {
@@ -232,13 +244,8 @@
             }
           }
 
-          .online-status {
-            bottom: 15px;
-            left: 52px;
-          }
 
           .live-status {
-            left: 5px;
             line-height: 15px;
             padding-left: 5px;
             padding-right: 5px;
@@ -246,15 +253,8 @@
         }
       }
 
-      @media screen and (max-width: var.$screenMobile) {
-        margin-left: -8px;
-        margin-right: -8px;
-      }
     }
 
-    @media screen and (max-width: var.$screenTablet) {
-      margin-top: -20px;
-    }
   }
 
   .model-content {

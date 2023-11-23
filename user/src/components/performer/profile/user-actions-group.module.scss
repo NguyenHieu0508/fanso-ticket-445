@@ -6,7 +6,12 @@
   justify-content: flex-end;
   align-items: center;
   margin-top: 45px;
-
+  @media screen and (max-width: var.$screenMobile) {
+    margin-top: 10px;
+    width: 100%;
+    display: block;
+    text-align: center;
+  }
   .tip,
   .bookmark {
     border: 1px solid var.$colorLightGrey !important;
@@ -28,31 +33,27 @@
     margin: 0 5px;
     outline: none;
     border-radius: 50%;
-
+    @media screen and (max-width: var.$screenMobile) {
+      width: auto;
+      height: auto;
+      flex: inherit;
+      border-radius: 5px;
+      padding: 5px;
+      width: calc(45% - 10px);
+      margin: 3px;
+    }
+    :global {
+      .show-mobile {
+        @media screen and (max-width: var.$screenMobile) {
+          display: block !important;
+        }
+      }
+    }
     :global .anticon {
       font-size: 20px;
 
       &.anticon-custom {
         font-size: 22px;
-      }
-    }
-  }
-
-  @media screen and (max-width: var.$screenMobile) {
-    margin-top: 15px;
-
-    :global .ant-btn {
-      width: 30px;
-      height: 30px;
-      flex: 0 0 30px;
-      margin: 0 2px;
-
-      .anticon {
-        font-size: 14px !important;
-
-        &.anticon-custom {
-          font-size: 16px !important;
-        }
       }
     }
   }

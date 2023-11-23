@@ -49,6 +49,7 @@ function FollowButton({ performer, onFollow, classes }: P) {
       })}
     >
       {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
+      <span className="show-mobile">{isFollowed ? 'Following' : 'Follow'}</span>
     </Button>
   );
 }

@@ -4,7 +4,7 @@
   min-height: 80vh;
 
   .register-input {
-    border-radius: 20px;
+    border-radius: 5px;
     padding: 0 20px;
 
     :global .ant-form-item-feedback-icon {
@@ -42,13 +42,13 @@
 
   :global .ant-form-item {
     input {
-      border-radius: 20px;
+      border-radius: 5px;
       padding: 0 20px;
       min-height: 40px;
     }
 
     .ant-input-password {
-      border-radius: 20px;
+      border-radius: 5px;
       padding: 0 20px;
 
       input {
@@ -71,7 +71,7 @@
   }
 
   :global .ant-select {
-    border-radius: 20px;
+    border-radius: 5px;
   }
 }
 

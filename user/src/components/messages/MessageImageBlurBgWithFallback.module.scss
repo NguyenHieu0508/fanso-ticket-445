@@ -2,8 +2,8 @@
 
 .bg-content {
   position: relative;
-  width: 100%;
-  display: flex !important;
+  // width: 100%;
+  // display: flex !important;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -12,7 +12,6 @@
   overflow: hidden;
   cursor: pointer;
   height: 40vh;
-
   .main-content {
     height: 100%;
     display: flex;
@@ -44,7 +43,7 @@
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
-    filter: blur(10px) opacity(80%);
+    // filter: blur(10px) opacity(80%);
 
     &.hide {
       display: none;

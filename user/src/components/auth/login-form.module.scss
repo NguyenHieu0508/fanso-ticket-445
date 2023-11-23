@@ -5,7 +5,7 @@
   margin: auto;
 
   .login-input {
-    border-radius: 20px;
+    border-radius: 5px;
     padding: 0 20px;
     width: 100%;
   }
@@ -23,12 +23,12 @@
 
   :global .ant-form-item {
     input {
-      border-radius: 20px;
+      border-radius: 5px;
       padding: 0 20px;
     }
 
     .ant-input-password {
-      border-radius: 20px;
+      border-radius: 5px;
       padding: 0 20px;
 
       input {

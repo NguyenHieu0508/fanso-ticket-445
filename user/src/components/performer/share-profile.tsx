@@ -40,6 +40,7 @@ function SocialSharePerformer({ performer, siteName }: IProps) {
     <Popover title="Share to social network" content={shareContent} trigger="click">
       <Button className="normal">
         <ShareIcon />
+        <span className="show-mobile">Share</span>
       </Button>
     </Popover>
   );

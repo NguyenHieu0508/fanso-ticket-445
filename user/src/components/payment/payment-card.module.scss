@@ -8,7 +8,10 @@
   padding: 5px;
   background-color: var.$colorBlack;
   position: relative;
-
+  @media screen and (max-width: var.$screenMobile) {
+    width: 100%;
+    max-width: 100%;
+  }
   .card-info {
     padding: 10px;
     display: flex;

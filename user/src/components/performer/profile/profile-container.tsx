@@ -102,7 +102,7 @@ function ProfileContainer({
       })
     }
     >
-      <div className="main-container" style={isMobile ? { padding: 0 } : {}}>
+      <div className="main-container">
         <div className={style['top-profile']}>
           <PhotoLightBox>
             <ImageWithPreview
@@ -133,32 +133,34 @@ function ProfileContainer({
         <div className={style['main-profile']}>
           <div className={style['img-name-grp']}>
             <div className={style['left-col']}>
-              <PhotoLightBox>
-                <ImageWithPreview
-                  options={{
-                    quality: 80,
-                    width: 200,
-                    height: 200,
-                    alt: 'creator-avatar',
+              <div className={style['left-col-photo']}>
+                <PhotoLightBox>
+                  <ImageWithPreview
+                    options={{
+                      quality: 80,
+                      width: 200,
+                      height: 200,
+                      alt: 'creator-avatar',
 
-                    className: classNames(
-                      style.avatar,
-                      { [style.live]: performer.live > 0 }
-                    ),
-                    sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
-                  }}
-                  fallbackSrc="/no-avatar.jpg"
-                  src={performer.avatar || '/no-avatar.jpg'}
-                />
-              </PhotoLightBox>
-              {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
-              {performer.live > 0 && (
-              <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
-                <i />
-                {' '}
-                Live
-              </Button>
-              )}
+                      className: classNames(
+                        style.avatar,
+                        { [style.live]: performer.live > 0 }
+                      ),
+                      sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
+                    }}
+                    fallbackSrc="/no-avatar.jpg"
+                    src={performer.avatar || '/no-avatar.jpg'}
+                  />
+                </PhotoLightBox>
+                {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+                {performer.live > 0 && (
+                <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
+                  <i />
+                  {' '}
+                  Live
+                </Button>
+                )}
+              </div>
               <div className={style['m-user-name']}>
                 <div className={style.name}>
                   {performer.name || 'N/A'}

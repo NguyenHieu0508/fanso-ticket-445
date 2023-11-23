@@ -89,7 +89,9 @@
     .right-container {
       width: 35%;
       padding: 10px 0 10px 10px;
-
+      @media screen and (max-width: var.$screenMobile) { 
+        display: none;
+      }
       .suggestion-bl {
         position: -webkit-sticky;
         position: sticky;

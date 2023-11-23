@@ -8,13 +8,21 @@
   width: 100%;
 
   .filter-item {
-    width: calc(33.33% - 5px);
+    width: 33.33%;
+    @media screen and (max-width: var.$screenMobile) {
+      width: 50%;
+    }
   }
-
   &.hide {
     display: none;
   }
-
+  :global {
+    .ant-row {
+      .ant-col {
+        padding: 5px;
+      }
+    }
+  }
   :global {
     .ant-input {
       height: 40px;
