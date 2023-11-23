@@ -14,10 +14,13 @@
 .vid-act {
   padding: 0 20px;
   background-color: var.$colorLightGrey;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: 25px;
+  
+  // border-radius: 25px;
+  :global .vid-split {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
   :global .ant-btn {
     background-color: var.$colorWhite;
   }

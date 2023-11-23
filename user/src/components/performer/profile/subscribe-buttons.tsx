@@ -46,6 +46,7 @@ function SubscribeButtons({
           <h5>Monthly Subscription</h5>
           <Button
             className={style['sub-btn']}
+            type="primary"
             disabled={(!loggedIn || user.isPerformer)}
             onClick={() => handleSubscribe('monthly')}
           >
@@ -64,6 +65,7 @@ function SubscribeButtons({
         >
           <h5>Yearly Subscription</h5>
           <Button
+            type="primary"
             className={style['sub-btn']}
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('yearly')}
@@ -83,6 +85,7 @@ function SubscribeButtons({
         >
           <h5>Free Subscription</h5>
           <Button
+            type="primary"
             className={style['sub-btn']}
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('free')}

@@ -544,6 +544,9 @@ select:-webkit-autofill:focus {
 .ant-descriptions-item-container .ant-descriptions-item-content {
   align-items: center;
 }
+:where(.css-dev-only-do-not-override-1r927o8).ant-descriptions .ant-descriptions-item-label {
+  color: inherit;
+}
 
 .subscription-btn-grp {
   max-width: 400px;
@@ -554,6 +557,7 @@ select:-webkit-autofill:focus {
   .ant-btn {
     width: 100%;
     margin: 5px 0;
+    border: 0 !important;
   }
 }
 
@@ -693,4 +697,7 @@ select:-webkit-autofill:focus {
 }
 .ant-input-number-out-of-range .ant-input-number-input-wrap input {
   color: rgba(0, 0, 0, 0.88) !important;
+}
+:where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
+  background-color: #30bcf8 !important;
 }
