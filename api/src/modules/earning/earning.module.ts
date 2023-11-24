@@ -13,21 +13,23 @@ import { earningProviders } from './providers/earning.provider';
 import { TransactionEarningListener, HandleDeleteItemListener } from './listeners';
 import { UserModule } from '../user/user.module';
 import { OrderModule } from '../order/order.module';
+import { MailerModule } from '../mailer/mailer.module';
 
 @Module({
   imports: [
-    MongoDBModule,
-    SocketModule,
-    forwardRef(() => UserModule),
-    forwardRef(() => AuthModule),
-    forwardRef(() => PerformerModule),
-    forwardRef(() => PaymentModule),
-    forwardRef(() => SettingModule),
-    forwardRef(() => TokenTransactionModule),
-    forwardRef(() => OrderModule)
+  MongoDBModule,
+  SocketModule,
+  forwardRef(() => UserModule),
+  forwardRef(() => AuthModule),
+  forwardRef(() => PerformerModule),
+  forwardRef(() => PaymentModule),
+  forwardRef(() => SettingModule),
+  forwardRef(() => TokenTransactionModule),
+  forwardRef(() => OrderModule),
+  forwardRef(() => MailerModule)
   ],
   providers: [...earningProviders, EarningService, TransactionEarningListener, HandleDeleteItemListener],
   controllers: [PerformerEarningController, AdminEarningController],
   exports: [...earningProviders, EarningService]
-})
+  })
 export class EarningModule {}

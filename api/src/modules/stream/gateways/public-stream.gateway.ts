@@ -17,6 +17,8 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { MailerService } from 'src/modules/mailer/services';
 import { uniq } from 'lodash';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { StreamModel } from '../models';
 import { STREAM_MODEL_PROVIDER } from '../providers/stream.provider';
 
@@ -93,6 +95,16 @@ export class PublicStreamWsGateway {
         template: 'performer-live-notify-followers'
       });
     }, Promise.resolve());
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    adminEmail && await this.mailService.send({
+      subject: 'New live stream',
+      to: adminEmail,
+      data: {
+        redirectLink,
+        performerName: user.name || user.username
+      },
+      template: 'performer-live-notify-admin'
+    });
   }
 
   @SubscribeMessage('public-stream/join')

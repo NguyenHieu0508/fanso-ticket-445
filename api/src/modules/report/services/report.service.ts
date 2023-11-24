@@ -3,6 +3,10 @@ import { Model } from 'mongoose';
 import { PageableData, EntityNotFoundException } from 'src/kernel';
 import { uniq } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { MailerService } from 'src/modules/mailer';
+import { FeedService } from 'src/modules/feed/services';
 import { ReportModel } from '../models/report.model';
 import { REPORT_MODEL_PROVIDER } from '../providers';
 import {
@@ -16,12 +20,16 @@ import { PerformerService } from '../../performer/services';
 @Injectable()
 export class ReportService {
   constructor(
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(REPORT_MODEL_PROVIDER)
-    private readonly reportModel: Model<ReportModel>
+    private readonly reportModel: Model<ReportModel>,
+    @Inject(forwardRef(() => MailerService))
+    private readonly mailService: MailerService
 
   ) { }
 
@@ -45,6 +53,33 @@ export class ReportService {
     data.createdAt = new Date();
     data.updatedAt = new Date();
     const newreport = await this.reportModel.create(data);
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    const feed = await this.feedService.findById(newreport.targetId);
+    const performer = feed && await this.performerService.findById(feed.fromSourceId);
+    await Promise.all([
+      adminEmail && this.mailService.send({
+        subject: 'New reportion',
+        to: adminEmail,
+        data: {
+          userName: user?.name || user?.username,
+          link: `${process.env.USER_URL}/post/${newreport.targetId}`,
+          title: newreport.title,
+          description: newreport.description
+        },
+        template: 'admin-report'
+      }),
+      performer?.email && await this.mailService.send({
+        subject: 'New reportion',
+        to: performer?.email,
+        data: {
+          userName: user?.name || user?.username,
+          link: `${process.env.USER_URL}/post/${newreport.targetId}`,
+          title: newreport.title,
+          description: newreport.description
+        },
+        template: 'admin-report'
+      })
+    ]);
     return new ReportDto(newreport);
   }
 
