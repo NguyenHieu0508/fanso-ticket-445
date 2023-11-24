@@ -32,7 +32,7 @@ function Compose({
 }: IProps) {
   const _input = useRef() as any;
   const dispatch = useDispatch();
-  const {theme} = useSelector((state: any) => state.ui);
+  const { theme } = useSelector((state: any) => state.ui);
 
   const [files, setFiles] = useState([]);
   const [typeMessage, setTypeMessage] = useState<string>('text');

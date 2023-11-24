@@ -37,7 +37,7 @@ function MessageMediaSlider({ files }: IProps) {
   }
   return files && files?.length > 0 && (
     <div className={style['message-slider']}>
-      <SlidePagination />
+      {/* <SlidePagination />
       <Carousel
         adaptiveHeight
         effect="fade"
@@ -48,7 +48,7 @@ function MessageMediaSlider({ files }: IProps) {
         dots={false}
         infinite
         beforeChange={(current, next) => setSlide(next + 1)}
-      >
+      > */}
         {files.map((f, index) => (
           [(f.type === 'message-photo') && (
             <MessageImageBlurBgWithFallback
@@ -109,7 +109,7 @@ function MessageMediaSlider({ files }: IProps) {
             </div>
           )]
         ))}
-      </Carousel>
+      {/* </Carousel> */}
     </div>
   );
 }

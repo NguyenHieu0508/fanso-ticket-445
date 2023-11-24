@@ -114,8 +114,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               )}
               &nbsp;
               {performer?.verifiedAccount && <TickIcon />}
-              &nbsp;
-              {performer?.isFeatured && <div className={style['featured-tag']}>F</div>}
+              {/* &nbsp;
+              {performer?.isFeatured && <div className={style['featured-tag']}>F</div>} */}
             </div>
             <div className={style.username}>
               {`@${performer?.username || 'n/a'}`}

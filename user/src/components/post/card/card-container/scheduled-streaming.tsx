@@ -47,8 +47,8 @@ export default function ScheduledStreamingContent({ feed }: P) {
           height: 390
         }}
         alt="thumb"
-        src={feed?.thumbnail?.url || '/default-live-bg.jpg'}
-        fallbackSrc="/default-live-bg.jpg"
+        src={feed?.thumbnail?.url || '/live-streaming.jpg'}
+        fallbackSrc="/live-streaming.jpg"
       />
       <div className={style['stream-txt-box']}>
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>Start streaming on </>}
