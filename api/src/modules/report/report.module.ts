@@ -9,6 +9,7 @@ import { PerformerModule } from '../performer/performer.module';
 import { DeleteAssetsListener, DeleteUserReactionListener } from './listeners';
 import { MailerModule } from '../mailer/mailer.module';
 import { SettingModule } from '../settings/setting.module';
+import { FeedModule } from '../feed/feed.module';
 
 @Module({
   imports: [
@@ -18,7 +19,8 @@ import { SettingModule } from '../settings/setting.module';
   forwardRef(() => UserModule),
   forwardRef(() => AuthModule),
   forwardRef(() => PerformerModule),
-  forwardRef(() => SettingModule)
+  forwardRef(() => SettingModule),
+  forwardRef(() => FeedModule)
   ],
   providers: [
   ...reportProviders,
