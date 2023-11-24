@@ -26,7 +26,7 @@ interface IProps {
 export function Message({
   data, isMine, startsSequence, endsSequence, showTimestamp, currentUser, recipient
 }: IProps) {
-  const {theme} = useSelector((state: any) => state.ui);
+  const { theme } = useSelector((state: any) => state.ui);
   const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
 
@@ -48,6 +48,7 @@ export function Message({
       dispatch(deletePrivateMessage({ messageId: data._id }));
     }
   };
+
   return (
     <div
       id={data._id}
@@ -74,7 +75,7 @@ export function Message({
             title={friendlyTimestamp}
           >
             {data?.type === 'media' && data?.files && data.files?.length > 0 && (
-            <div className={style['media-viewer']}>
+            <div className={classNames(style['media-viewer'], { [style.mediaone]: data?.files && data.files.length === 1 })}>
               <MessageMediaSlider files={data.files} />
             </div>
             )}

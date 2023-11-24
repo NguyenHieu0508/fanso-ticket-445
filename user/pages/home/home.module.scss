@@ -257,6 +257,11 @@
     margin-bottom: 20px;
     padding: 10px 0;
     white-space: nowrap;
+    @media (max-width: var.$screenMobile) {
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
     :global .anticon {
       font-size: 20px;
       color: var.$colorSecondary;
