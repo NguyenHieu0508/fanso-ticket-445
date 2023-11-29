@@ -28,6 +28,7 @@ import classNames from 'classnames';
 import { ISettings } from '@interfaces/setting';
 import style from './user-menu-drawer.module.scss';
 import ImageWithFallback from '../base/image-fallback';
+import DarkmodeSwitch from '../base/darkmode-switch';
 
 type IProps = {
   openProfile: boolean;
@@ -300,21 +301,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <div
-            className={style['switch-theme']}
-          >
-            {checkDarkmode(theme) ? (
-              <CloudOutlined />
-            ) : (
-              <BulbOutlined />
-            )}
-            <Switch
-              checked={theme === 'dark'}
-              checkedChildren="Dark"
-              unCheckedChildren="Light"
-              onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
-            />
-          </div>
+          <DarkmodeSwitch />
           <div aria-hidden className={style['menu-item']} onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
@@ -404,21 +391,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <div
-            className={style['switch-theme']}
-          >
-            {checkDarkmode(theme) ? (
-              <CloudOutlined />
-            ) : (
-              <BulbOutlined />
-            )}
-            <Switch
-              checked={theme === 'dark'}
-              checkedChildren="Dark"
-              unCheckedChildren="Light"
-              onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}
-            />
-          </div>
+          <DarkmodeSwitch />
           <div className={style['menu-item']} aria-hidden onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
