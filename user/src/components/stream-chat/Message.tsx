@@ -1,12 +1,10 @@
 import { EllipsisOutlined } from '@ant-design/icons';
 import { Divider, Dropdown, Menu } from 'antd';
 import moment from 'moment';
-import React from 'react';
-
 import { ImageWithFallback } from '@components/common';
-import style from './Message.module.scss';
 import { useDispatch } from 'react-redux';
 import { deleteMessage } from '@redux/stream-chat/actions';
+import style from './Message.module.scss';
 
 interface IProps {
   data: any;
@@ -25,9 +23,8 @@ export default function Message({
   showTimestamp,
   isOwner
 }: IProps) {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
-
 
   const onDelete = () => {
     dispatch(deleteMessage({ messageId: data._id }));
