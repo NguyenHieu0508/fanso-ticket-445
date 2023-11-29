@@ -261,7 +261,7 @@ export function FeedForm({
       _thumbnailId = resp.data._id;
     }
 
-    formValues.isSale = intendedFor === 'sale';
+    formValues.isSale = intendedFor !== 'subscriber';
     formValues.pollIds = pollIds;
     formValues.pollExpiredAt = expiredPollAt.current;
     formValues.fileIds = _fileIds;

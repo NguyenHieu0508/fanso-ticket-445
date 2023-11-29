@@ -16,7 +16,6 @@ function PerformerPostListing() {
   });
   const [filter, setFilter] = useState({});
   const limit = 10;
-
   const getData = async (page = 1, event = { sort: 'desc', sortBy: 'createdAt' }) => {
     try {
       setLoading(true);

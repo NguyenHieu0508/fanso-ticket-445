@@ -54,7 +54,6 @@ function UserAccountFormComponent() {
   };
 
   useEffect(() => {
-    handleCountdown();
     return () => { countRef.current && clearTimeout(countRef.current); };
   }, [countTime]);
 
