@@ -87,7 +87,7 @@ export function PerformerTableListSubscription({
           case 'ccbill':
             return <Tag color="orange">CCbill</Tag>;
           default:
-            return <Tag color="default">{paymentGateway}</Tag>;
+            return <Tag color="cyan">{paymentGateway}</Tag>;
         }
       }
     },

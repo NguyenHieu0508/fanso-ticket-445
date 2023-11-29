@@ -23,13 +23,13 @@ function PerformerVideosList() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
 
-  const search = async (page = 1) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await videoService.search({
         ...filter,
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
       });
@@ -69,7 +69,7 @@ function PerformerVideosList() {
     }
     try {
       await videoService.delete(id);
-      await search(pagination.current);
+      search();
     } catch (e) {
       showError(e);
     }
@@ -93,15 +93,21 @@ function PerformerVideosList() {
   return (
     <>
       <div>
-        <Row>
-          <Col lg={16} xs={24}>
+        <Row style={{ margin: '0 0 10px 0' }}>
+          <Col lg={16} xs={24} style={{ padding: '0' }}>
             <SearchFilter
               searchWithKeyword
               statuses={statuses}
               onSubmit={handleFilter}
             />
           </Col>
-          <Col lg={8} xs={24} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+          <Col
+            lg={8}
+            xs={24}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
+            }}
+          >
             <Button className="primary">
               <Link href="/creator/my-video/upload">
                 <UploadOutlined />

@@ -277,7 +277,7 @@ select:-webkit-autofill:focus {
       padding: 0 5px;
 
       label {
-        font-size: 10px;
+        font-size: 13px;
         height: auto;
       }
     }
@@ -337,10 +337,16 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
-
+  border: 0;
+  a {
+    color: #fff !important;
+  }
   &:hover {
     color: var.$colorWhite!important;
   }
+}
+.ant-btn.secondary {
+  border: 0;
 }
 
 .ant-btn.success {
@@ -380,14 +386,16 @@ select:-webkit-autofill:focus {
 .ant-btn.secondary {
   background: var.$colorSecondary;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  padding: 0.7em 2em;
+  // padding: 0.7em 2em;
   font-size: 0.9em;
   font-weight: 600;
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
   color: var.$colorWhite;
-
+  a {
+    color: #fff !important;
+  }
   &.active {
     background: var.$colorSuccess;
   }
@@ -405,6 +413,9 @@ select:-webkit-autofill:focus {
   height: auto;
   background-color: var.$colorInfo;
   margin-right: 5px;
+  a {
+    color: #fff !important;
+  }
 }
 
 .ant-btn.danger {
@@ -415,7 +426,9 @@ select:-webkit-autofill:focus {
   height: auto;
   background-color: var.$colorError;
   margin-right: 5px;
-  
+  a {
+    color: #fff !important;
+  }
   &:hover {
     color: var.$colorWhite!important;
   }
@@ -443,10 +456,12 @@ select:-webkit-autofill:focus {
 }
 
 .avatar-uploader.ant-upload-wrapper {
+  display: block;
+  text-align: center;
   .ant-upload-select {
-    border: 2px solid var.$colorLightBlue;
+    border: 2px dashed var.$colorGray !important;
     border-radius: 50% !important;
-
+    margin: auto;
     .ant-upload {
       position: relative;
 
@@ -698,8 +713,24 @@ select:-webkit-autofill:focus {
 .ant-input-number-out-of-range .ant-input-number-input-wrap input {
   color: rgba(0, 0, 0, 0.88) !important;
 }
-:where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
-  background-color: #30bcf8 !important;
+// :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
+//   background-color: #30bcf8 !important;
+// }
+:where(.css-dev-only-do-not-override-1r927o8).ant-select-single {
+  height: auto !important;
+}
+:where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-cell, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-tbody>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-tbody>tr>td, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper tfoot>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper tfoot>tr>td {
+  padding: 10px 5px !important;
+}
+:where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead >tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead >tr>td {
+  font-weight: normal !important;
+}
+.ant-btn {
+  border-radius: 3px !important;
+  line-height: 15px;
+}
+:where(.css-dev-only-do-not-override-1r927o8)[class^="ant-layout"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-layout"] {
+  font-family: 'Merriweather Sans', sans-serif !important;
 }
 .ant-select-dropdown .rc-virtual-list .rc-virtual-list-holder .rc-virtual-list-holder-inner .ant-select-item .ant-select-item-option-content img {
   @media screen and (max-width: var.$screenMobile) {
@@ -708,4 +739,36 @@ select:-webkit-autofill:focus {
 }
 .show-mobile {
   display: none !important;
+}
+#home-footer {
+  font-size: 11px;
+}
+.feed-form {
+  background-color: var.$colorLightGrey;
+  padding: 10px;
+  width: 600px;
+  max-width: 100%;
+  margin: 20px auto ;
+  .ant-row .ant-col {
+    padding:5px 5px 0 5px;
+  } 
+  .button-form {
+    :global .ant-btn {
+      margin: 10px 10px 10px 0;
+    }
+  }
+}
+.dark {
+  .feed-form {
+    background-color: var.$darkModeColorBgSecondary;
+  }
+}
+.related-items {
+  margin: 30px 0;
+  .ant-row {
+    margin: 0 -5px;
+    .ant-col {
+
+    }
+  }
 }

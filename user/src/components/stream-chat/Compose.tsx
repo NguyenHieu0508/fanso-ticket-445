@@ -37,7 +37,7 @@ function StreamChatCompose({ conversation }: IProps) {
 
   const onKeyDown = (evt) => {
     if (evt.keyCode === 13) {
-      this.send();
+      send();
     }
   };
 
@@ -83,7 +83,12 @@ function StreamChatCompose({ conversation }: IProps) {
         rows={1}
       />
       <div className={style['grp-icons']}>
-        <Popover className={style['emotion-popover']} content={<Emotions onEmojiClick={onEmojiClick} />} title={null} trigger="click">
+        <Popover
+          className={style['emotion-popover']}
+          content={<Emotions onEmojiClick={onEmojiClick} />}
+          title={null}
+          trigger="click"
+        >
           <div className={style['grp-emotions']}>
             <SmileOutlined />
           </div>

@@ -14,7 +14,7 @@ import { DataResponse, PageableData } from 'src/kernel';
 import { Roles } from 'src/modules/auth';
 import { TokenTransactionSearchService } from '../services';
 import { PaymentTokenSearchPayload } from '../payloads/purchase-item.search.payload';
-import { IPaymentTokenResponse } from '../dtos';
+import { TokenTransactionDto } from '../dtos';
 
 @Injectable()
 @Controller('admin/wallet/charges')
@@ -30,7 +30,7 @@ export class AdminPaymentTokenController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminTranasctions(
     @Query() req: PaymentTokenSearchPayload
-  ): Promise<DataResponse<PageableData<IPaymentTokenResponse>>> {
+  ): Promise<DataResponse<PageableData<TokenTransactionDto>>> {
     const data = await this.tokenTransactionSearchService.adminGetUserTransactionsToken(
       req
     );

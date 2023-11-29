@@ -4,7 +4,6 @@ import { SearchFilter } from '@components/common/search-filter';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import PaymentTableList from '@components/user/payment-token-history-table';
 import { showError } from '@lib/utils';
-import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { ITransaction } from 'src/interfaces';
 import { tokenTransctionService } from 'src/services';

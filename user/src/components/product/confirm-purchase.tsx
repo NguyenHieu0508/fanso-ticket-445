@@ -79,7 +79,7 @@ export function PurchaseProductForm({
     <>
       {!isNewAddress && (
         <div className="text-center">
-          <h3 className="secondary-color">
+          <h3>
             Confirm purchase:
             {' '}
             {product?.name}
@@ -163,7 +163,7 @@ export function PurchaseProductForm({
                   }
                 ]}
               >
-                <Input placeholder="Phone number (+910123456789)" />
+                <Input placeholder="Phone number" />
               </Form.Item>
               <Form.Item
                 name="userNote"

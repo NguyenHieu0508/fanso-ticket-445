@@ -90,18 +90,24 @@ function PerformerGalleriesList() {
   return (
     <>
       <div>
-        <Row>
-          <Col lg={20} xs={24}>
+        <Row style={{ margin: '0 0 10px 0' }}>
+          <Col lg={20} xs={24} style={{ padding: '0' }}>
             <SearchFilter statuses={statuses} searchWithKeyword onSubmit={handleFilter} />
           </Col>
-          <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
-            <Button className="secondary">
-              <Link href="/creator/my-gallery/create">
+          <Col
+            lg={4}
+            xs={24}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
+            }}
+          >
+            <Link href="/creator/my-gallery/create">
+              <Button className="secondary">
                 <PlusOutlined />
                 {' '}
                 Create New
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </Col>
         </Row>
       </div>

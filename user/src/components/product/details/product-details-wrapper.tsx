@@ -52,7 +52,14 @@ function ProductDetailsWrapper({
             {product.type === 'digital' && <span className={style['prod-digital']}>Digital</span>}
           </div>
           <div className={style['prod-info']}>
-            <p className={style['prod-desc']}>{product.description || 'No description yet'}</p>
+            <p className={classNames(
+              style['prod-desc'],
+              { [style.darkmode]: checkDarkmode(theme) }
+            )}
+            >
+              {product.description || 'No description yet'}
+
+            </p>
             <div className={style['add-cart']}>
               <p className={style['prod-price']}>
                 <Price amount={product.price} />

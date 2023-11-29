@@ -11,6 +11,9 @@ import { debounce } from 'lodash';
 import { PureComponent } from 'react';
 
 import classNames from 'classnames';
+import {
+  LiveIcon
+} from 'src/icons';
 import style from './search-bar.module.scss';
 
 const { RangePicker } = DatePicker;
@@ -65,7 +68,11 @@ export default class SearchFeedBar extends PureComponent<IProps> {
     return (
       <div className={style['search-post-bar']}>
         <div className={style['grid-btns']}>
-          {tab === 'post' && <Button className={classNames({ active: type === 'scheduled-streaming' })} onClick={() => this.onFilter()}>Live</Button>}
+          {tab === 'post' && (
+          <Button className={classNames({ active: type === 'scheduled-streaming' })} onClick={() => this.onFilter()}>
+            <LiveIcon />
+          </Button>
+          )}
           <Popover
             trigger={['click']}
             content={(

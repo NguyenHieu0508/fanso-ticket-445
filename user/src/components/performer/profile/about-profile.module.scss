@@ -52,6 +52,7 @@
   &.darkmode {
     .bio {
       color: var.$colorWhite;
+      border-color: var.$darkmodeColorLightgrey;
     }
   }
 }

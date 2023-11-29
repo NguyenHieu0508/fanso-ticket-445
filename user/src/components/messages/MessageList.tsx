@@ -128,7 +128,7 @@ export function MessageList({
   };
 
   const scrollToBottom = () => {
-    if (onScrolling || fetching) return;
+    // if (onScrolling || fetching) return;
     const ele = messagesRef.current as HTMLDivElement;
     if (ele && ele.scrollTop === ele.scrollHeight) return;
     onScrolling = true;

@@ -192,22 +192,26 @@ export function FormUploadVideo(props: IProps) {
   const { publicRuntimeConfig: config } = getConfig();
 
   return (
-    <Form
-      {...layout}
-      onFinish={(values) => {
-        const data = values;
-        if (isSchedule) {
-          data.scheduledAt = scheduledAt;
-        }
-        if (values.tags && values.tags.length) {
-          data.tags = values.tags.map((tag) => tag.replace(/[^a-zA-Z0-9 ]/g, '_'));
-        }
-        submit(data);
-      }}
-      onFinishFailed={() => message.error('Please complete the required fields')}
-      name="form-upload"
-      validateMessages={validateMessages}
-      initialValues={
+    <div className={classNames(style['feed-form'], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}
+    >
+      <Form
+        {...layout}
+        onFinish={(values) => {
+          const data = values;
+          if (isSchedule) {
+            data.scheduledAt = scheduledAt;
+          }
+          if (values.tags && values.tags.length) {
+            data.tags = values.tags.map((tag) => tag.replace(/[^a-zA-Z0-9 ]/g, '_'));
+          }
+          submit(data);
+        }}
+        onFinishFailed={() => message.error('Please complete the required fields')}
+        name="form-upload"
+        validateMessages={validateMessages}
+        initialValues={
         video || {
           title: '',
           price: 9.99,
@@ -219,34 +223,34 @@ export function FormUploadVideo(props: IProps) {
           status: 'active'
         }
       }
-      scrollToFirstError
-      className="account-form"
-    >
-      <Row>
-        <Col md={24} xs={24}>
-          <Form.Item
-            label="Title"
-            name="title"
-            rules={[
-              { required: true, message: 'Please input title of video!' }
-            ]}
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col md={24} xs={24}>
-          <Form.Item label="Participants" name="participantIds">
-            <Select
-              mode="multiple"
-              style={{ width: '100%' }}
-              showSearch
-              placeholder="Search performers here"
-              optionFilterProp="children"
-              onSearch={(q) => getPerformers(q, user._id)}
-              loading={uploading}
-              defaultValue={video?.participantIds || []}
+        scrollToFirstError
+        className="account-form"
+      >
+        <Row>
+          <Col md={24} xs={24}>
+            <Form.Item
+              label="Title"
+              name="title"
+              rules={[
+                { required: true, message: 'Please input title of video!' }
+              ]}
             >
-              {performers
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col md={24} xs={24}>
+            <Form.Item label="Participants" name="participantIds">
+              <Select
+                mode="multiple"
+                style={{ width: '100%' }}
+                showSearch
+                placeholder="Search performers here"
+                optionFilterProp="children"
+                onSearch={(q) => getPerformers(q, user._id)}
+                loading={uploading}
+                defaultValue={video?.participantIds || []}
+              >
+                {performers
                 && performers.length > 0
                 && performers.map((p) => (
                   <Option key={p._id} value={p._id}>
@@ -255,61 +259,61 @@ export function FormUploadVideo(props: IProps) {
                     {p?.name || p?.username || 'N/A'}
                   </Option>
                 ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item label="Tags" name="tags">
-            <Select
-              mode="tags"
-              style={{ width: '100%' }}
-              size="middle"
-              showArrow={false}
-              defaultValue={video?.tags || []}
-            />
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item
-            name="status"
-            label="Status"
-            rules={[{ required: true, message: 'Please select status!' }]}
-          >
-            <Select>
-              <Select.Option key="active" value="active">
-                Active
-              </Select.Option>
-              <Select.Option key="inactive" value="inactive">
-                Inactive
-              </Select.Option>
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="isSale" label="For sale?">
-            <Switch
-              checkedChildren="Pay per view"
-              unCheckedChildren="Subscribe to view"
-              checked={isSale}
-              onChange={(val) => setIsSale(val)}
-            />
-          </Form.Item>
-          {isSale && (
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24}>
+            <Form.Item label="Tags" name="tags">
+              <Select
+                mode="tags"
+                style={{ width: '100%' }}
+                size="middle"
+                showArrow={false}
+                defaultValue={video?.tags || []}
+              />
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24}>
+            <Form.Item
+              name="status"
+              label="Status"
+              rules={[{ required: true, message: 'Please select status!' }]}
+            >
+              <Select>
+                <Select.Option key="active" value="active">
+                  Active
+                </Select.Option>
+                <Select.Option key="inactive" value="inactive">
+                  Inactive
+                </Select.Option>
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24}>
+            <Form.Item name="isSale" label="For sale?">
+              <Switch
+                checkedChildren="Pay per view"
+                unCheckedChildren="Subscribe to view"
+                checked={isSale}
+                onChange={(val) => setIsSale(val)}
+              />
+            </Form.Item>
+            {isSale && (
             <Form.Item name="price" label="Price">
               <InputNumber style={{ width: '100%' }} min={1} />
             </Form.Item>
-          )}
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="isSchedule" label="Scheduled?">
-            <Switch
-              checkedChildren="Scheduled"
-              unCheckedChildren="Not scheduled"
-              checked={isSchedule}
-              onChange={(val) => setIsSchedule(val)}
-            />
-          </Form.Item>
-          {isSchedule && (
+            )}
+          </Col>
+          <Col md={12} xs={24}>
+            <Form.Item name="isSchedule" label="Scheduled?">
+              <Switch
+                checkedChildren="Scheduled"
+                unCheckedChildren="Not scheduled"
+                checked={isSchedule}
+                onChange={(val) => setIsSchedule(val)}
+              />
+            </Form.Item>
+            {isSchedule && (
             <Form.Item label="Scheduled for">
               <DatePicker
                 style={{ width: '100%' }}
@@ -318,21 +322,21 @@ export function FormUploadVideo(props: IProps) {
                 onChange={(val) => setScheduledAt(dayjs(val))}
               />
             </Form.Item>
-          )}
-        </Col>
-        <Col span={24}>
-          <Form.Item name="description" label="Description">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="Video"
-            className={classNames(
-              style['upload-bl'],
-              { [style.darkmode]: checkDarkmode(theme) }
             )}
-            help={
+          </Col>
+          <Col span={24}>
+            <Form.Item name="description" label="Description">
+              <Input.TextArea rows={3} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Video"
+              className={classNames(
+                style['upload-bl'],
+                { [style.darkmode]: checkDarkmode(theme) }
+              )}
+              help={
               (previewVideo && (
                 <a
                   aria-hidden
@@ -344,33 +348,33 @@ export function FormUploadVideo(props: IProps) {
               || (selectedVideo && <a>{selectedVideo.name}</a>)
               || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
             }
-          >
-            <Upload
-              customRequest={() => false}
-              listType="picture-card"
-              className="avatar-uploader"
-              accept="video/*"
-              multiple={false}
-              showUploadList={false}
-              disabled={uploading}
-              beforeUpload={(file) => beforeUpload(file, 'video')}
             >
-              {selectedVideo ? (
-                <FileDoneOutlined />
-              ) : (
-                <VideoCameraAddOutlined />
+              <Upload
+                customRequest={() => false}
+                listType="picture-card"
+                className="avatar-uploader"
+                accept="video/*"
+                multiple={false}
+                showUploadList={false}
+                disabled={uploading}
+                beforeUpload={(file) => beforeUpload(file, 'video')}
+              >
+                {selectedVideo ? (
+                  <FileDoneOutlined />
+                ) : (
+                  <VideoCameraAddOutlined />
+                )}
+              </Upload>
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={8}>
+            <Form.Item
+              label="Teaser"
+              className={classNames(
+                style['upload-bl'],
+                { [style.darkmode]: checkDarkmode(theme) }
               )}
-            </Upload>
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            label="Teaser"
-            className={classNames(
-              style['upload-bl'],
-              { [style.darkmode]: checkDarkmode(theme) }
-            )}
-            help={
+              help={
               (previewTeaser && !removedTeaser && (
                 <a
                   aria-hidden
@@ -382,34 +386,34 @@ export function FormUploadVideo(props: IProps) {
               || (selectedTeaser && <a>{selectedTeaser.name}</a>)
               || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
             }
-          >
-            <Upload
-              customRequest={() => false}
-              listType="picture-card"
-              className="avatar-uploader"
-              accept="video/*"
-              multiple={false}
-              showUploadList={false}
-              disabled={uploading}
-              beforeUpload={(file) => beforeUpload(file, 'teaser')}
             >
-              {selectedTeaser ? (
-                <FileDoneOutlined />
-              ) : (
-                <VideoCameraAddOutlined />
+              <Upload
+                customRequest={() => false}
+                listType="picture-card"
+                className="avatar-uploader"
+                accept="video/*"
+                multiple={false}
+                showUploadList={false}
+                disabled={uploading}
+                beforeUpload={(file) => beforeUpload(file, 'teaser')}
+              >
+                {selectedTeaser ? (
+                  <FileDoneOutlined />
+                ) : (
+                  <VideoCameraAddOutlined />
+                )}
+              </Upload>
+              {video?.teaserId && !removedTeaser && <Button className={style['remove-btn']} type="primary" onClick={() => handleRemoveFile('teaser')}><DeleteOutlined /></Button>}
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={8}>
+            <Form.Item
+              className={classNames(
+                style['upload-bl'],
+                { [style.darkmode]: checkDarkmode(theme) }
               )}
-            </Upload>
-            {video?.teaserId && !removedTeaser && <Button className={style['remove-btn']} type="primary" onClick={() => handleRemoveFile('teaser')}><DeleteOutlined /></Button>}
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item
-            className={classNames(
-              style['upload-bl'],
-              { [style.darkmode]: checkDarkmode(theme) }
-            )}
-            label="Thumbnail"
-            help={
+              label="Thumbnail"
+              help={
               (previewThumbnail && !removedThumbnail && (
                 <a
                   aria-hidden
@@ -421,47 +425,48 @@ export function FormUploadVideo(props: IProps) {
               || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
               || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
             }
-          >
-            <Upload
-              listType="picture-card"
-              className="avatar-uploader"
-              accept="image/*"
-              multiple={false}
-              showUploadList={false}
-              disabled={uploading}
-              beforeUpload={(file) => beforeUpload(file, 'thumbnail')}
             >
-              {selectedThumbnail ? (
-                <FileDoneOutlined />
-              ) : (
-                <CameraOutlined />
-              )}
-            </Upload>
-            {video?.thumbnailId && !removedThumbnail && <Button className={style['remove-btn']} type="primary" onClick={() => handleRemoveFile('thumbnail')}><DeleteOutlined /></Button>}
-          </Form.Item>
-        </Col>
-      </Row>
-      {uploadPercentage ? (
-        <Progress percent={Math.round(uploadPercentage)} />
-      ) : null}
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-        <Button
-          className="primary"
-          htmlType="submit"
-          loading={uploading}
-          disabled={uploading}
-        >
-          {video ? 'Update' : 'Upload'}
-        </Button>
-        <Button
-          className="secondary"
-          onClick={() => Router.back()}
-          disabled={uploading}
-        >
-          Back
-        </Button>
-      </Form.Item>
-      {previewModal()}
-    </Form>
+              <Upload
+                listType="picture-card"
+                className="avatar-uploader"
+                accept="image/*"
+                multiple={false}
+                showUploadList={false}
+                disabled={uploading}
+                beforeUpload={(file) => beforeUpload(file, 'thumbnail')}
+              >
+                {selectedThumbnail ? (
+                  <FileDoneOutlined />
+                ) : (
+                  <CameraOutlined />
+                )}
+              </Upload>
+              {video?.thumbnailId && !removedThumbnail && <Button className={style['remove-btn']} type="primary" onClick={() => handleRemoveFile('thumbnail')}><DeleteOutlined /></Button>}
+            </Form.Item>
+          </Col>
+        </Row>
+        {uploadPercentage ? (
+          <Progress percent={Math.round(uploadPercentage)} />
+        ) : null}
+        <Form.Item wrapperCol={{ ...layout.wrapperCol }} className={style['button-form']} style={{ padding: '0 5px' }}>
+          <Button
+            className="primary"
+            htmlType="submit"
+            loading={uploading}
+            disabled={uploading}
+          >
+            {video ? 'Update' : 'Upload'}
+          </Button>
+          <Button
+            className="secondary"
+            onClick={() => Router.back()}
+            disabled={uploading}
+          >
+            Back
+          </Button>
+        </Form.Item>
+        {previewModal()}
+      </Form>
+    </div>
   );
 }

@@ -8,14 +8,10 @@
   overflow: hidden;
 
   .vid-thumb {
-    height: 250px;
+    padding-top: 72.5%;
     position: relative;
-    display: inline-flex;
     width: 100%;
-    align-items: center;
-    justify-content: center;
     overflow: hidden;
-
     img {
       height: 100%;
       width: 100%;
@@ -23,11 +19,10 @@
     }
 
     .lock-middle {
-      position: relative;
-      width: 100%;
-      display: inline-flex;
-      justify-content: center;
-      flex-direction: column;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
 
       [class~='anticon'] {
         font-size: 32px;

@@ -11,6 +11,7 @@ import { COUNTRIES } from 'src/constants/countries';
 import Image from 'next/image';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
+import { StarOutlined } from '@ant-design/icons';
 import style from './card.module.scss';
 import FollowButton from '../follow/follow-button';
 
@@ -114,8 +115,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               )}
               &nbsp;
               {performer?.verifiedAccount && <TickIcon />}
-              {/* &nbsp;
-              {performer?.isFeatured && <div className={style['featured-tag']}>F</div>} */}
+              &nbsp;
+              {performer?.isFeatured && <StarOutlined />}
             </div>
             <div className={style.username}>
               {`@${performer?.username || 'n/a'}`}

@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { skeletonLoading, skeletonLoadingBtn } from '@lib/loading';
 import { SocketContext } from 'src/socket';
+import { StarOutlined } from '@ant-design/icons';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
@@ -60,7 +61,6 @@ function FeedCard({
   if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
     canView = false;
   }
-
   return (
     <div className={classNames(
       style['feed-card'],
@@ -86,6 +86,8 @@ function FeedCard({
                 {performer?.name || 'N/A'}
                 {' '}
                 {performer?.verifiedAccount && <TickIcon />}
+                &nbsp;
+                {performer?.isFeatured && <StarOutlined />}
                 &nbsp;&nbsp;
                 {performer?.live > 0 && user?._id !== performer?._id && <JoinStreamButton feed={feed} user={user} />}
               </div>

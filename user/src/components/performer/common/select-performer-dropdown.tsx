@@ -42,6 +42,7 @@ function SelectPerformerDropdown({
     } : {
       limit: 100, status: 'active', q
     });
+
     const data = [...[{
       disabled: showAll,
       label: showAll ? 'All creators' : 'Select a creator',
@@ -50,7 +51,7 @@ function SelectPerformerDropdown({
       value: d._id,
       label: performerEl(d)
     }))];
-    defaultValue && setDefaultOptions(data);
+    (defaultValue || showAll) && setDefaultOptions(data);
     return data;
   };
 
@@ -60,6 +61,7 @@ function SelectPerformerDropdown({
 
   return (
     <DebounceSelect
+      emptyDescription="No creator found"
       defaultOptions={defaultOptions}
       showSearch
       defaultValue={defaultValue}

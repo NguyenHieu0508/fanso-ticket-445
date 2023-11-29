@@ -399,7 +399,7 @@ export function FeedForm({
           </Form.Item>
         )}
         <Row>
-          <Col md={8} xs={24}>
+          <Col md={12} xs={24}>
             <PollForm feed={feed} onChange={onChangePolls} />
           </Col>
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (

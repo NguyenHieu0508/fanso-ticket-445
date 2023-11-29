@@ -17,7 +17,7 @@ function PerformerSubscriberList() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
 
-  const getData = async (page = 1) => {
+  const getData = async () => {
     try {
       setLoading(true);
       const resp = await subscriptionService.search({
@@ -25,7 +25,7 @@ function PerformerSubscriberList() {
         sort,
         sortBy,
         limit: pagination.pageSize,
-        offset: (page - 1) * pagination.pageSize
+        offset: (pagination.current - 1) * pagination.pageSize
       });
       setSubscriptionList(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });

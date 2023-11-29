@@ -10,13 +10,41 @@ import { useState } from 'react';
 import { IOrder } from 'src/interfaces';
 import { orderService } from 'src/services';
 import nextCookie from 'next-cookies';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
+import classNames from 'classnames';
+import style from './my-order.module.scss';
 
 const { Item } = Descriptions;
 interface IProps {
   order: IOrder;
 }
 
+function getTagColor(deliveryStatus) {
+  let color = '';
+  switch (deliveryStatus) {
+    case 'created':
+      color = 'gray';
+      break;
+    case 'processing':
+      color = '#FFCF00';
+      break;
+    case 'shipping':
+      color = '#00dcff';
+      break;
+    case 'delivered':
+      color = '#00c12c';
+      break;
+    case 'refunded':
+      color = 'red';
+      break;
+    default:
+      break;
+  }
+  return color;
+}
 function OrderDetailPage({ order }: IProps) {
+  const theme = useSelector((state: any) => state.ui.theme);
   const [submiting, setsubmiting] = useState(false);
   const [shippingCode, setShippingCode] = useState(order?.shippingCode || '');
   const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
@@ -36,13 +64,16 @@ function OrderDetailPage({ order }: IProps) {
       setsubmiting(false);
     }
   };
-
   return (
     <>
       <SeoMetaHead pageTitle={`Order #${order?.orderNumber || ''}`} />
       <div className="main-container">
-        <div className="main-container">
-          <PageHeading title={`#${order?.orderNumber || ''}`} icon={<ShoppingCartOutlined />} />
+        <PageHeading title={`#${order?.orderNumber || ''}`} icon={<ShoppingCartOutlined />} />
+        <div className={classNames(
+          style['my-order-detail'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
           <Descriptions>
             <Item key="name" label="Product">
               {order?.productInfo?.name || 'N/A'}
@@ -120,13 +151,19 @@ function OrderDetailPage({ order }: IProps) {
                 </div>
               </>
             ) : (
-              <div style={{ marginBottom: '10px' }}>
+              <div className={style['my-order-tags']}>
                 Delivery Status:
                 {' '}
-                <Tag color="green">Delivered</Tag>
+                <Tag color={
+                   getTagColor(order?.deliveryStatus)
+                }
+                >
+                  {order?.deliveryStatus}
+                </Tag>
               </div>
             )}
         </div>
+        <Button onClick={() => Router.push('/creator/my-order')}>Back</Button>
       </div>
     </>
   );

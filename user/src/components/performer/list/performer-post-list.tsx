@@ -1,5 +1,6 @@
 import { SearchFilter } from '@components/common/search-filter';
 import FeedList from '@components/post/table-list';
+import { showError } from '@lib/utils';
 import { feedService } from '@services/index';
 import {
   message
@@ -15,22 +16,23 @@ function PerformerPostListing() {
     total: 0
   });
   const [filter, setFilter] = useState({});
-  const limit = 10;
-  const getData = async (page = 1, event = { sort: 'desc', sortBy: 'createdAt' }) => {
+  const [sort, setSort] = useState('desc');
+  const [sortBy, setSortBy] = useState('updatedAt');
+
+  const getData = async () => {
     try {
       setLoading(true);
       const resp = await feedService.search({
         ...filter,
-        sort: event.sort,
-        sortBy: event.sortBy,
-        limit,
-        offset: (page - 1) * limit
+        sort,
+        sortBy,
+        limit: pagination.pageSize,
+        offset: (pagination.current - 1) * pagination.pageSize
       });
       setItems(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });
     } catch (error) {
-      const err = await error;
-      message.error(err?.message || 'An error occurred. Please try again.');
+      showError(error);
     } finally {
       setLoading(false);
     }
@@ -38,14 +40,19 @@ function PerformerPostListing() {
 
   useEffect(() => {
     getData();
-  }, [filter, JSON.stringify(pagination)]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
-  const handleTabChange = (pag, filters, sorter) => {
+  const handleTableChange = (pag, filters, sorter) => {
     const pager = { ...pagination };
     pager.current = pag.current;
     setPagination(pager);
+    setSortBy(sorter.field || 'updatedAt');
     // eslint-disable-next-line no-nested-ternary
-    getData(pager.current, { sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc', sortBy: sorter.field || 'createdAt' });
+    setSort(sorter.order
+      ? sorter.order === 'descend'
+        ? 'desc'
+        : 'asc'
+      : 'desc');
   };
 
   const handleFilter = (values) => {
@@ -61,8 +68,7 @@ function PerformerPostListing() {
       message.success('Post deleted successfully');
       getData();
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
   };
 
@@ -104,7 +110,7 @@ function PerformerPostListing() {
         total={pagination.total}
         pageSize={pagination.pageSize}
         searching={loading}
-        onChange={handleTabChange}
+        onChange={handleTableChange}
         onDelete={deleteFeed}
       />
     </>

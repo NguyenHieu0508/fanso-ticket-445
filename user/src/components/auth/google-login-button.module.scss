@@ -1,6 +1,6 @@
 @use '../../../style/variables.module.scss' as var;
 
-.google-button {
+.google-button.btn-login {
   height: 48px;
   background-color: var.$colorError;
   color: var.$colorWhite;

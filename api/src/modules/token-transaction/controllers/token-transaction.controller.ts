@@ -19,7 +19,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
 import { PaymentTokenSearchPayload, PurchaseProductsPayload, SendTipsPayload } from '../payloads';
 import { TokenTransactionSearchService, TokenTransactionService } from '../services';
-import { IPaymentTokenResponse } from '../dtos';
+import { TokenTransactionDto } from '../dtos';
 
 @Injectable()
 @Controller('wallet/charges')
@@ -161,7 +161,7 @@ export class PaymentTokenController {
   async userTranasctions(
     @Query() req: PaymentTokenSearchPayload,
     @CurrentUser() user: PerformerDto
-  ): Promise<DataResponse<PageableData<IPaymentTokenResponse>>> {
+  ): Promise<DataResponse<PageableData<TokenTransactionDto>>> {
     const data = await this.tokenTransactionSearchService.getUserTransactionsToken(
       req,
       user

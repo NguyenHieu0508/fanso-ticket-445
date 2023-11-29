@@ -21,13 +21,13 @@ function PerformerProductsList() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
 
-  const search = async (page = 1) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await productService.search({
         ...filter,
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
       });
@@ -72,7 +72,7 @@ function PerformerProductsList() {
     try {
       await productService.delete(id);
       message.success('Deleted successfully');
-      await search(pagination.current);
+      await search();
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
@@ -98,15 +98,21 @@ function PerformerProductsList() {
   return (
     <>
       <div>
-        <Row>
-          <Col lg={20} xs={24}>
+        <Row style={{ margin: '0 0 10px 0' }}>
+          <Col lg={20} xs={24} style={{ padding: '0' }}>
             <SearchFilter
               statuses={statuses}
               onSubmit={handleFilter}
               searchWithKeyword
             />
           </Col>
-          <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
+          <Col
+            lg={4}
+            xs={24}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
+            }}
+          >
             <Button className="secondary">
               <Link href="/creator/my-store/create">
                 New Product

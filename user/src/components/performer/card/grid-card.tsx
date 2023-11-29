@@ -1,12 +1,13 @@
 import { StarOutlined } from '@ant-design/icons';
 import { dobToAge, shortenLargeNumber } from '@lib/index';
 import Link from 'next/link';
-import { connect } from 'react-redux';
+import { connect, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import style from './grid-card.module.scss';
 import FollowButton from '../follow/follow-button';
 
@@ -17,9 +18,13 @@ interface IProps {
 
 function PerformerGridCard({ performer, user }: IProps) {
   const country = COUNTRIES.find((c) => c.code === performer.country);
-
+  const theme = useSelector((state: any) => state.ui.theme);
   return (
-    <div className={style['grid-card']}>
+    <div className={classNames(
+      style['grid-card'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
+    >
       <div className={classNames(style['grid-card-img'], {
         [style.live]: performer?.live > 0
       })}
@@ -58,7 +63,7 @@ function PerformerGridCard({ performer, user }: IProps) {
       <div className={style['grid-card-txt']}>
         <div className={classNames(style['model-name'])}>
 
-          {performer?.name || performer?.username || 'N/A'}
+          <h3>{performer?.name || performer?.username || 'N/A'}</h3>
           {country && (
           <ImageWithFallback
             alt="performer-country"
@@ -69,6 +74,8 @@ function PerformerGridCard({ performer, user }: IProps) {
           />
           )}
           {performer?.verifiedAccount && <TickIcon />}
+          &nbsp;
+          {performer?.isFeatured && <StarOutlined />}
         </div>
         <div className={style['card-stat']}>
           <span>
@@ -84,7 +91,7 @@ function PerformerGridCard({ performer, user }: IProps) {
         </div>
       </div>
       <div>
-        {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>}
+        {/* {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>} */}
         {!user?.isPerformer && (
         <FollowButton performer={performer} classes={style['follow-btn']} />
         )}

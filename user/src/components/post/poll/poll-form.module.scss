@@ -2,10 +2,10 @@
 
 .poll-form {
   width: 100%;
-  padding: 5px;
+  padding: 10px;
   border-radius: 5px;
-  background-color: var.$colorLightBlue;
-
+  background-color: var.$colorWhite;
+  border: 1px solid var.$darkmodeColorBlack;
   .poll-top {
     margin-top: 5px;
     padding: 5px 0;
@@ -44,6 +44,7 @@
   }
 
   &.darkmode {
-    background-color: var.$darkmodeColorLightBlue;
+    background-color: var.$darkmodeColorLightgrey;
+    border: 0;
   }
 }
