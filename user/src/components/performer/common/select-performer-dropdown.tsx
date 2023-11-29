@@ -51,7 +51,7 @@ function SelectPerformerDropdown({
       value: d._id,
       label: performerEl(d)
     }))];
-    defaultValue && setDefaultOptions(data);
+    (defaultValue || showAll) && setDefaultOptions(data);
     return data;
   };
 
@@ -61,6 +61,7 @@ function SelectPerformerDropdown({
 
   return (
     <DebounceSelect
+      emptyDescription="No creator found"
       defaultOptions={defaultOptions}
       showSearch
       defaultValue={defaultValue}

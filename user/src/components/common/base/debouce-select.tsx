@@ -11,12 +11,13 @@ export interface DebounceSelectProps<ValueType = any>
   fetchOptions: (search: string) => Promise<ValueType[]>;
   debounceTimeout?: number;
   defaultOptions?: any;
+  emptyDescription?: string;
 }
 
 export function DebounceSelect<
   ValueType extends { key?: string; label: ReactNode; value: string | number } = any,
 >({
-  fetchOptions, debounceTimeout, defaultOptions, ...props
+  fetchOptions, debounceTimeout, defaultOptions, emptyDescription, ...props
 }: DebounceSelectProps<ValueType>) {
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState<ValueType[]>([]);
@@ -53,7 +54,7 @@ export function DebounceSelect<
       filterOption={false}
       onSearch={debounceFetcher}
       loading={fetching}
-      notFoundContent={fetching ? <Skeleton active avatar /> : <Empty />}
+      notFoundContent={fetching ? <Skeleton active avatar /> : <Empty description={emptyDescription} />}
       {...props}
       options={options}
     />
@@ -62,5 +63,6 @@ export function DebounceSelect<
 
 DebounceSelect.defaultProps = {
   debounceTimeout: 800,
-  defaultOptions: []
+  defaultOptions: [],
+  emptyDescription: 'No data found'
 };

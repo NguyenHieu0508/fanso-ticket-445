@@ -57,7 +57,7 @@ function GoogleLoginButton() {
 
   return (
     <>
-      <Button disabled={!loaded} onClick={() => loginWithGoogle()} className={style['google-button']}>
+      <Button disabled={!loaded} onClick={() => loginWithGoogle()} className={`${style['google-button']} ${style['btn-login']}`}>
         <GoogleOutlined />
         {' '}
         LOG IN / SIGN UP WITH GOOGLE

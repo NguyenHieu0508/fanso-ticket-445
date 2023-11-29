@@ -1,5 +1,5 @@
 import {
-  ArrowLeftOutlined, EditOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
+  ArrowLeftOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
   StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
@@ -8,14 +8,12 @@ import {
   Button, message, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import { isMobile } from 'react-device-detect';
 import { skeletonLoading } from '@lib/loading';
 import style from './profile.module.scss';
 
