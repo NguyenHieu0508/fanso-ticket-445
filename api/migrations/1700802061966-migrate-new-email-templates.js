@@ -58,6 +58,16 @@ const templateMap = {
     subject: 'Content was deleted',
     desc: 'Notification email will be sent to creator once a administrator deleted his content'
   },
+  'performer-tip-success': {
+    name: 'Creator new tip',
+    subject: 'You have a tip',
+    desc: 'Notification email will be sent to creator once a user sent a tip'
+  },
+  'performer-scheduled-streaming-notification': {
+    name: 'Creator scheduled streaming remindation',
+    subject: 'You have a scheduled live streaming',
+    desc: 'Notification email will be sent to creator to remind a scheduled live streaming'
+  },
   'user-new-content': {
     name: 'User new content',
     subject: 'New content',

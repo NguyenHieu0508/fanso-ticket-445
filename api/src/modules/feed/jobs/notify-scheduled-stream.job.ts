@@ -77,6 +77,17 @@ export class ScheduledStreamNofificationAgendaJob {
         if (!suids.length && !fuids.length) return Promise.resolve();
         const users = await this.userService.findByIds(uniq([...suids, ...fuids]));
         const performer = performers.find((s) => `${s._id}` === `${notification.performerId}`);
+        // notify to performer
+        performer?.email && await this.mailerService.send({
+          subject: 'Scheduled stream notification',
+          to: performer.email,
+          data: {
+            performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
+            scheduledAt: `${moment(notification.scheduledAt).utc().format('lll')} UTC`
+          },
+          template: 'performer-scheduled-streaming-notification'
+        });
+        // notify to users
         await users.reduce(async (cb, user) => {
           await cb;
           user?.email && await this.mailerService.send({

@@ -1,21 +1,21 @@
 import { Document, Types } from 'mongoose';
 
 export class PaymentProductModel {
-  name?: string;
+  name: string;
 
-  description?: string;
+  description: string;
 
-  price?: number | string;
+  price: number;
 
   extraInfo?: any;
 
-  productType?: string;
+  productType: string;
 
-  productId?: Types.ObjectId;
+  productId: Types.ObjectId;
 
-  performerId?: Types.ObjectId;
+  performerId: Types.ObjectId;
 
-  quantity?: number;
+  quantity: number;
 
   tokens?: number;
 }

@@ -9,8 +9,6 @@ export const PURCHASE_ITEM_TYPE = {
   PUBLIC_CHAT: 'public_chat',
   GROUP_CHAT: 'group_chat',
   PRIVATE_CHAT: 'private_chat',
-  GIFT: 'gift',
-  INVITATION_REGISTER: 'invitation_register',
   STREAM_TIP: 'stream_tip'
 };
 
