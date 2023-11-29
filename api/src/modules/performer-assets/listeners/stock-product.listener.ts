@@ -10,6 +10,7 @@ import { AuthService } from 'src/modules/auth/services';
 import { UserService } from 'src/modules/user/services';
 import { ProductService } from '../services';
 import { PRODUCT_TYPE } from '../constants';
+import { ProductDto } from '../dtos';
 
 const UPDATE_STOCK_CHANNEL = 'UPDATE_STOCK_CHANNEL';
 
@@ -45,24 +46,26 @@ export class StockProductListener {
     const performer = await this.performerService.findById(transaction.performerId);
     const user = await this.userService.findById(transaction.sourceId);
     const products = await this.productService.findByIds(prodIds);
-    products.forEach((prod) => {
+    products.reduce(async (cb, prod) => {
+      await cb;
       if (prod.type === PRODUCT_TYPE.PHYSICAL) {
         const p = transaction.products.find((produ) => `${produ.productId}` === `${prod._id}`);
-        this.productService.updateStock(prod._id, -(p.quantity || 1));
+        await this.productService.updateStock(prod._id, -(p.quantity || 1));
+        await this.sendPhysicalProduct(prod, performer, user);
       }
       if (prod.type === PRODUCT_TYPE.DIGITAL && prod.digitalFileId) {
-        this.sendDigitalProductLink(
+        await this.sendDigitalProductLink(
           transaction,
           performer,
           user,
           prod.digitalFileId
         );
       }
-    });
+    }, Promise.resolve());
     return true;
   }
 
-  public async sendDigitalProductLink(transaction, performer, user, fileId) {
+  private async sendDigitalProductLink(transaction, performer, user, fileId) {
     const auth = await this.authService.findBySource({ source: 'user', sourceId: transaction.sourceId });
     const token = auth && await this.authService.updateAuthSession('user', auth.sourceId);
     const file = await this.fileService.findById(fileId);
@@ -80,5 +83,18 @@ export class StockProductListener {
         template: 'send-user-digital-product'
       });
     }
+  }
+
+  private async sendPhysicalProduct(product: ProductDto, performer, user) {
+    performer.email && await this.mailService.send({
+      subject: 'Product has been ordered',
+      to: performer.email,
+      data: {
+        userName: user?.name || user?.username,
+        productName: product?.name,
+        productDescription: product?.description
+      },
+      template: 'performer-physical-product'
+    });
   }
 }

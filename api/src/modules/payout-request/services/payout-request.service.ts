@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, ForbiddenException, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { MailerService } from 'src/modules/mailer';
@@ -160,7 +159,8 @@ export class PayoutRequestService {
       subject: 'New payout request',
       to: adminEmail,
       data: {
-        request: resp,
+        requestAmount: resp.requestTokens,
+        paymentAccountType: resp.paymentAccountType,
         requestName: user?.name || user?.username || 'N/A'
       },
       template: 'admin-payout-request'

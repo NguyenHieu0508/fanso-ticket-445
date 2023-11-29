@@ -23,6 +23,8 @@ import axios from 'axios';
 import { UserDto } from 'src/modules/user/dtos';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
+import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
+import { MailerService } from 'src/modules/mailer';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import { PaymentTransactionModel } from '../models';
 import {
@@ -60,7 +62,8 @@ export class PaymentService {
     private readonly stripeService: StripeService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly mailerService: MailerService
   ) { }
 
   public async findById(id: string | Types.ObjectId) {
@@ -309,6 +312,7 @@ export class PaymentService {
         this.performerService.updateSubscriptionStat(subscription.performerId, -1),
         this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
       ]);
+      await this.cancelSubscriptionMailer(subscription);
       return { success: true };
     }
     const { subscriptionId } = subscription;
@@ -384,6 +388,7 @@ export class PaymentService {
       throw new HttpException('Purchase limit reached', 400);
     }
 
+    await this.cancelSubscriptionMailer(subscription);
     throw new HttpException('Cancel subscription has been fail, please try again later', 400);
   }
 
@@ -402,6 +407,7 @@ export class PaymentService {
         this.performerService.updateSubscriptionStat(subscription.performerId, -1),
         this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
       ]);
+      await this.cancelSubscriptionMailer(subscription);
       return { success: true };
     }
     await this.stripeService.deleteSubscriptionPlan(subscription);
@@ -412,6 +418,7 @@ export class PaymentService {
       this.performerService.updateSubscriptionStat(subscription.performerId, -1),
       this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
     ]);
+    await this.cancelSubscriptionMailer(subscription);
     return { success: true };
   }
 
@@ -431,5 +438,33 @@ export class PaymentService {
       this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
     ]);
     return { success: true };
+  }
+
+  private async cancelSubscriptionMailer(subscription: SubscriptionModel) {
+    if (subscription.status !== SUBSCRIPTION_STATUS.DEACTIVATED) return;
+    const [user, performer, adminEmail] = await Promise.all([
+      this.userService.findById(subscription.userId),
+      this.performerService.findById(subscription.performerId),
+      SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL)
+    ]);
+
+    adminEmail && await this.mailerService.send({
+      subject: 'Subscription Canceled',
+      to: adminEmail,
+      data: {
+        userName: user?.name || user?.username,
+        subscriptionId: subscription.subscriptionId || subscription._id
+      },
+      template: 'admin-cancel-subscription'
+    });
+    performer?.email && await this.mailerService.send({
+      subject: 'Subscription Canceled',
+      to: performer?.email,
+      data: {
+        userName: user?.name || user?.username,
+        subscriptionId: subscription.subscriptionId || subscription._id
+      },
+      template: 'performer-cancel-subscription'
+    });
   }
 }

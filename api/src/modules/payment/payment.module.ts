@@ -34,7 +34,8 @@ import { SocketModule } from '../socket/socket.module';
   forwardRef(() => SettingModule),
   forwardRef(() => CouponModule),
   forwardRef(() => MailerModule),
-  forwardRef(() => SubscriptionModule)
+  forwardRef(() => SubscriptionModule),
+  forwardRef(() => MailerModule)
   ],
   providers: [
   ...paymentProviders,

@@ -1,14 +1,20 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { QueueEventService, QueueEvent } from 'src/kernel';
 import {
   PERFORMER_PHOTO_CHANNEL,
   PERFORMER_PRODUCT_CHANNEL,
   PERFORMER_COUNT_VIDEO_CHANNEL
 } from 'src/modules/performer-assets/services';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { PHOTO_STATUS, VIDEO_STATUS, PRODUCT_STATUS } from 'src/modules/performer-assets/constants';
 import { EVENT } from 'src/kernel/constants';
 import { PERFORMER_FEED_CHANNEL } from 'src/modules/feed/constants';
+import { MailerService } from 'src/modules/mailer';
+import { FollowService } from 'src/modules/follow/services/follow.service';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
+import { flattenDeep } from 'lodash';
+import { UserService } from 'src/modules/user/services';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
 
@@ -20,9 +26,16 @@ const HANDLE_FEED_COUNT_FOR_PERFORMER = 'HANDLE_FEED_COUNT_FOR_PERFORMER';
 @Injectable()
 export class PerformerAssetsListener {
   constructor(
-    private readonly queueEventService: QueueEventService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => SubscriptionService))
+    private readonly subscriptionService: SubscriptionService,
+    @Inject(forwardRef(() => FollowService))
+    private readonly followService: FollowService,
     @Inject(PERFORMER_MODEL_PROVIDER)
-    private readonly performerModel: Model<PerformerModel>
+    private readonly performerModel: Model<PerformerModel>,
+    private readonly mailerService: MailerService,
+    private readonly queueEventService: QueueEventService
   ) {
     this.queueEventService.subscribe(
       PERFORMER_COUNT_VIDEO_CHANNEL,
@@ -95,7 +108,9 @@ export class PerformerAssetsListener {
     if (![EVENT.CREATED, EVENT.DELETED, EVENT.UPDATED].includes(eventName)) {
       return;
     }
-    const { performerId, status, oldStatus } = event.data;
+    const {
+      performerId, status, oldStatus, description, _id
+    } = event.data;
     let increase = 0;
 
     switch (eventName) {
@@ -128,6 +143,12 @@ export class PerformerAssetsListener {
         }
       );
     }
+    if (increase === -1) {
+      await this.handleDeleteMailer('video', description, performerId);
+    }
+    if (increase === 1) {
+      await this.handleNewMailer('video', _id, performerId);
+    }
   }
 
   public async handleProductCount(event: QueueEvent) {
@@ -136,7 +157,7 @@ export class PerformerAssetsListener {
       return;
     }
     const {
-      performerId, status, oldStatus, count
+      performerId, status, oldStatus, count, description
     } = event.data;
     if (count) {
       await this.performerModel.updateOne(
@@ -181,6 +202,9 @@ export class PerformerAssetsListener {
         }
       );
     }
+    if (increase === -1) {
+      await this.handleDeleteMailer('video', description, performerId);
+    }
   }
 
   public async handleFeedCount(event: QueueEvent) {
@@ -189,7 +213,7 @@ export class PerformerAssetsListener {
       return;
     }
     const {
-      fromSourceId, count, status, oldStatus
+      fromSourceId, count, status, oldStatus, text
     } = event.data;
     if (count) {
       await this.performerModel.updateOne(
@@ -234,5 +258,47 @@ export class PerformerAssetsListener {
         }
       );
     }
+    if (increase === -1) {
+      await this.handleDeleteMailer('video', text, fromSourceId);
+    }
+  }
+
+  private async handleDeleteMailer(contentType: string, description: string, performerId) {
+    const performer = await this.performerModel.findById(performerId);
+    performer && await this.mailerService.send({
+      subject: 'Content was deleted',
+      to: performer?.email,
+      data: {
+        contentType,
+        description
+      },
+      template: 'performer-content-deleted'
+    });
+  }
+
+  private async handleNewMailer(contentType: string, contentId: ObjectId, performerId: ObjectId) {
+    const performer = await this.performerModel.findById(performerId);
+    const [subscriptions, follows] = await Promise.all([
+      this.subscriptionService.findSubscriptionList({ performerId, status: SUBSCRIPTION_STATUS.ACTIVE }),
+      this.followService.find({ followingId: performerId })
+    ]);
+    const userIds = flattenDeep([
+      subscriptions.map((s) => `${s.userId}`),
+      follows.map((f) => `${f.followerId}`)
+    ]);
+    const users = await this.userService.findByIds(userIds);
+    await users.reduce(async (cb, user) => {
+      performer && await this.mailerService.send({
+        subject: 'Content was deleted',
+        to: performer?.email,
+        data: {
+          link: `${process.env.USER_URL}/${contentType}/${contentId}`,
+          contentType,
+          userName: user?.name || user?.username,
+          performerName: performer?.name || performer?.username
+        },
+        template: 'user-new-content'
+      });
+    }, Promise.resolve());
   }
 }
