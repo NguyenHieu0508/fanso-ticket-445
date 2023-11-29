@@ -101,13 +101,13 @@ function PerformerGalleriesList() {
               display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
             }}
           >
-            <Button className="secondary" onClick={() => Router.push('/order')}>
-              <Link href="/creator/my-gallery/create">
+            <Link href="/creator/my-gallery/create">
+              <Button className="secondary">
                 <PlusOutlined />
                 {' '}
                 Create New
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </Col>
         </Row>
       </div>

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
+import { IUIConfig } from '@interfaces/ui-config';
 import style from './poll-form.module.scss';
 
 const AddPollDurationForm = dynamic(() => import('./add-poll-duration'), { ssr: false, loading: skeletonLoading });
