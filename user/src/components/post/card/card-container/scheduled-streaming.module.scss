@@ -10,6 +10,10 @@
   img {
     width: 100%;
     object-fit: cover;
+    height: 400px;
+    @media screen and (max-width: var.$screenMobile) {
+      height: 215px;
+    }
   }
 
   .stream-txt-box {
@@ -39,15 +43,12 @@
       color: var.$colorWhite;
     }
 
-    .notify-btn {
-      margin-top: 10px;
-      color: var.$colorWhite;
-      background-color: var.$colorSecondary;
-      font-size: 16px;
-      font-weight: 700;
-      text-transform: uppercase;
-      border-radius: 12px;
-      height: 50px;
+    :global .ant-btn.secondary {
+      border: 0;
+      &:hover {
+        opacity: 0.5 ;
+        color: #fff;
+      }
     }
   }
 }

@@ -23,24 +23,7 @@ body.dark {
     }
   }
 
-  .ant-btn {
-    &.primary,
-    &.ant-btn-primary {
-      background-color: var.$colorPrimary;
-    }
-    &.secondary,
-    &.ant-btn-secondary {
-      background-color: var.$colorSecondary;
-    }
-    &.info,
-    &.ant-btn-info {
-      background-color: var.$colorInfo;
-    }
-    &.danger,
-    &.ant-btn-dangerous {
-      background-color: var.$colorError;
-    }
-  }
+  
 
   .ant-card {
     background-color: var.$darkModeColorBg;
@@ -153,9 +136,9 @@ body.dark {
   }
 
   [class^="ant-input"]:not(.ant-input-data-count) {
-    background-color: var.$darkmodeColorWhite;
-    border-color: var.$colorGray;
-    color: var.$darkmodeColorBlack;
+    background-color: var.$darkModeColorBg;
+    border-color: var.$darkmodeColorLightgrey;
+    color: var.$darkmodeColorBlack !important;
     &::placeholder {
       color: var.$colorGray;
     }
@@ -223,8 +206,8 @@ body.dark {
   }
 
   .ant-picker {
-    background-color: var.$darkmodeColorWhite !important;
-    border-color: var.$colorGray !important;
+    background-color: var.$darkModeColorBg !important;
+    border-color: var.$darkmodeColorLightgrey !important;
     [class^="ant-picker"] {
       color: var.$darkmodeColorBlack;
       input {
@@ -316,8 +299,8 @@ body.dark {
 
   .ant-select {
     .ant-select-selector {
-      background-color: var.$darkmodeColorWhite;
-      border-color: var.$colorGray;
+      background-color: var.$darkModeColorBg;
+      border-color: var.$darkmodeColorLightgrey;
       [class^="ant-select"] {
         color: var.$darkmodeColorBlack;
         input {
@@ -369,18 +352,21 @@ body.dark {
       background: var.$colorPrimaryLight;
     }
   }
-
+  .ant-table-wrapper .ant-table {
+    background: transparent !important;
+  }
   .ant-table-content {
+    
     table {
-      border-color: var.$colorGray;
+      border-color: var.$darkmodeColorLightgrey;
       thead {
         tr {
           .ant-table-cell {
-            background: var.$darkmodeColorWhite;
-            border-color: var.$colorGray;
+            background: var.$darkModeColorBgSecondary;
+            border-color: var.$darkmodeColorLightgrey;
             color: var.$darkmodeColorBlack;
             &:hover {
-              background: var.$darkmodeColorWhite;
+              background: var.$darkModeColorBgSecondary;
             }
             &::before {
               z-index: -1;
@@ -392,17 +378,17 @@ body.dark {
         .ant-table-placeholder {
           .ant-table-cell {
             background: var.$darkModeColorBgSecondary;
-            border-color: var.$colorGray;
+            border-color: var.$darkmodeColorLightgrey;
             color: var.$colorGray;
           }
         }
         .ant-table-row {
           &:hover > td {
-            background: var.$darkmodeColorWhite;
+            background: var.$darkModeColorBgSecondary;
           }
           .ant-table-cell {
-            background: var.$darkModeColorBgSecondary;
-            border-color: var.$colorGray;
+            background: var.$darkModeColorBg;
+            border-color: var.$darkmodeColorLightgrey;
             color: var.$darkmodeColorBlack;
           }
         }
@@ -412,6 +398,9 @@ body.dark {
 
   .ant-tabs {
     color: var.$darkmodeColorBlack;
+    .ant-tabs-nav::before {
+      border-color: var.$darkmodeColorLightgrey;
+    }
     .ant-tabs-tab {
       color: var.$darkmodeColorBlack;
       .ant-tabs-tab-btn {
@@ -427,12 +416,29 @@ body.dark {
         }
       }
     }
+    .ant-tabs-tab.ant-tabs-tab-active {
+      border-color: var.$darkmodeColorLightgrey !important;
+    }
+    .ant-tabs-nav .ant-tabs-tab {
+      border-color: var.$darkmodeColorLightgrey !important;
+    }
+    .ant-tabs-nav-wrap {
+      &::before, &::after  {
+        border-color: var.$darkmodeColorLightgrey !important;
+      }
+    }
+    .ant-tabs-ink-bar {
+      background-color: var.$darkmodeColorLightgrey !important;
+    }
   }
 
   .ant-upload {
     color: var.$darkmodeColorBlack;
     [class^="ant-upload"] {
       color: var.$darkmodeColorBlack;
+      p {
+        color: var.$darkmodeColorBlack;
+      }
     }
   }
 
@@ -463,6 +469,18 @@ body.dark {
   }
 
   .ant-list .ant-list-item {
+    color: var.$darkmodeColorBlack;
+  }
+  .ant-image-preview-root .ant-image-preview-mask {
+    background-color: var.$darkModeColorBg;
+  }
+  .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner {
+    color: var.$darkmodeColorBlack;
+  }
+  .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
+    background-color: var.$darkmodeColorLightgrey;
+  }
+  .page-heading {
     color: var.$darkmodeColorBlack;
   }
 }

@@ -280,7 +280,7 @@
       }
       &.active {
         background-color: var.$colorPrimary;
-        color: var.$colorWhite;
+        color: var.$colorWhite !important;
       }
     }
 
@@ -292,21 +292,15 @@
 
   &.darkmode {
     .home-heading {
-      border-color: var.$colorGrey;
+      border-color: var.$darkmodeColorLightgrey;
     }
     .filter-wrapper {
-  
-      :global .anticon {
-        font-size: 20px;
-        color: var.$colorSecondary;
-      }
-  
       :global .ant-btn {
+        background-color: var.$darkModeColorBgSecondary;
         color: var.$darkmodeColorBlack;
-
         &.active {
-          color: var.$darkmodeColorSecondary;
-          border: 2px solid var.$darkmodeColorSecondary;
+          background-color: var.$colorPrimary;
+          color: var.$colorWhite;
         }
       }
     }

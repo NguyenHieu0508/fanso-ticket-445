@@ -258,7 +258,7 @@
   }
 
   .model-content {
-
+    padding-bottom: 30px;
     :global .ant-tabs {
       .ant-tabs-tab.ant-tabs-tab-active {
         border-right: 1px solid;
@@ -340,6 +340,10 @@
       .ant-tabs-tab .anticon {
         margin: 0;
       }
+    }
+  }
+  &.darkmode {
+    .model-content {
     }
   }
 }

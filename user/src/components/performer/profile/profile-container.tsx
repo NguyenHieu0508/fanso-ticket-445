@@ -1,5 +1,6 @@
 import {
-  ArrowLeftOutlined, EditOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined
+  ArrowLeftOutlined, EditOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
+  StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
@@ -92,8 +93,6 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
-  console.log(performer);
-
   return (
     <div className={
       classNames({
@@ -168,6 +167,8 @@ function ProfileContainer({
                   {performer.verifiedAccount && (
                     <TickIcon />
                   )}
+                  &nbsp;
+                  {performer?.isFeatured && <StarOutlined />}
                 </div>
                 <div className={style.username}>
                   {`@${performer.username || 'n/a'}`}

@@ -42,6 +42,7 @@ function SelectPerformerDropdown({
     } : {
       limit: 100, status: 'active', q
     });
+
     const data = [...[{
       disabled: showAll,
       label: showAll ? 'All creators' : 'Select a creator',

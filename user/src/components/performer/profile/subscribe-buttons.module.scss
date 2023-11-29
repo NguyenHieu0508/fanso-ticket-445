@@ -32,5 +32,8 @@
 
   &.darkmode {
     border-color: var.$colorDarkGrey;
+    h5 {
+      color: var.$darkmodeColorBlack;
+    }
   }
 }

@@ -1,7 +1,11 @@
 @use "../../../style/variables.module.scss" as var;
 
 .feed-form {
-
+  background-color: var.$colorLightGrey;
+  padding: 10px;
+  width: 600px;
+  max-width: 100%;
+  margin: 20px auto ;
   .input-f-desc {
     position: relative;
 
@@ -12,11 +16,13 @@
       top: unset;
       right: 5px;
       cursor: pointer;
-
       :global .anticon {
         font-size: 22px;
         color: var.$colorPrimaryLight;
       }
+    }
+    :global .ant-row .ant-col {
+      padding: 15px;
     }
   }
 
@@ -127,7 +133,7 @@
   .submit-btns {
     display: flex;
     margin: 15px 0;
-    padding: 0 15px;
+    padding: 0 10px;
     gap: 20px;
 
     .submit-btn {
@@ -136,6 +142,6 @@
   }
 
   &.darkmode {
-    
+    background-color: var.$darkModeColorBgSecondary;
   }
 }

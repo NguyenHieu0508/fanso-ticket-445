@@ -10,8 +10,9 @@ import { FormInstance } from 'antd/lib/form';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { createRef, PureComponent } from 'react';
-import { connect } from 'react-redux';
+import { connect, useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
+import style from './form-upload.module.scss';
 
 interface IProps {
   user: IPerformer;
@@ -25,7 +26,6 @@ const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
 };
-
 const { Dragger } = Upload;
 
 class BulkUploadVideo extends PureComponent<IProps> {
@@ -137,44 +137,46 @@ class BulkUploadVideo extends PureComponent<IProps> {
         <SeoMetaHead pageTitle="Upload Videos" />
         <div className="main-container">
           <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
-          <Form
-            {...layout}
-            onFinish={this.submit.bind(this)}
-            validateMessages={validateMessages}
-            ref={this.formRef}
-          >
-            <Form.Item>
-              <Dragger
-                accept="video/*"
-                beforeUpload={this.beforeUpload.bind(this)}
-                multiple
-                showUploadList={false}
-                disabled={uploading}
-                listType="picture"
-              >
-                <p className="ant-upload-drag-icon">
-                  <UploadOutlined />
-                </p>
-                <p className="ant-upload-text">
-                  Click here or drag & drop your VIDEO files to this area to upload
-                </p>
-              </Dragger>
-            </Form.Item>
-            <VideoUploadList
-              files={fileList}
-              remove={this.remove.bind(this)}
-            />
-            <Form.Item>
-              <Button
-                className="secondary"
-                htmlType="submit"
-                loading={uploading}
-                disabled={uploading || !fileList.length}
-              >
-                UPLOAD ALL
-              </Button>
-            </Form.Item>
-          </Form>
+          <div className="feed-form">
+            <Form
+              {...layout}
+              onFinish={this.submit.bind(this)}
+              validateMessages={validateMessages}
+              ref={this.formRef}
+            >
+              <Form.Item>
+                <Dragger
+                  accept="video/*"
+                  beforeUpload={this.beforeUpload.bind(this)}
+                  multiple
+                  showUploadList={false}
+                  disabled={uploading}
+                  listType="picture"
+                >
+                  <p className="ant-upload-drag-icon">
+                    <UploadOutlined />
+                  </p>
+                  <p className="ant-upload-text">
+                    Click here or drag & drop your VIDEO files to this area to upload
+                  </p>
+                </Dragger>
+              </Form.Item>
+              <VideoUploadList
+                files={fileList}
+                remove={this.remove.bind(this)}
+              />
+              <Form.Item>
+                <Button
+                  className="secondary"
+                  htmlType="submit"
+                  loading={uploading}
+                  disabled={uploading || !fileList.length}
+                >
+                  UPLOAD ALL
+                </Button>
+              </Form.Item>
+            </Form>
+          </div>
         </div>
       </>
     );

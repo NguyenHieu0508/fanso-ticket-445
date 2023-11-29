@@ -33,6 +33,7 @@
     margin: 0 5px;
     outline: none;
     border-radius: 50%;
+    font-size: 14px !important;
     @media screen and (max-width: var.$screenMobile) {
       width: auto;
       height: auto;
@@ -41,6 +42,7 @@
       padding: 5px;
       width: calc(45% - 10px);
       margin: 3px;
+      vertical-align: middle;
     }
     :global {
       .show-mobile {
@@ -61,12 +63,12 @@
   &.darkmode {
 
     :global .ant-btn {
-      color: var.$colorPrimary;
+      color: var.$colorPrimary !important;
       border: 1px solid var.$colorDarkGrey !important;
 
       &.active {
         background-color: var.$colorPrimary;
-        color: var.$darkmodeColorBlack;
+        color: var.$darkmodeColorBlack !important;
       }
     }
   }

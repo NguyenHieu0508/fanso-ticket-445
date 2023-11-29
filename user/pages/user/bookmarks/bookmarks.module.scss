@@ -1,6 +1,7 @@
 @use '../../../style/variables.module.scss' as var;
 
 .user-account {
+  margin-bottom: 20px;
   :global .ant-tabs {
     padding: 0;
 

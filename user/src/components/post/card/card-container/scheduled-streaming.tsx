@@ -51,10 +51,11 @@ export default function ScheduledStreamingContent({ feed }: P) {
         fallbackSrc="/live-streaming.jpg"
       />
       <div className={style['stream-txt-box']}>
-        {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>Start streaming on </>}
+        {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>The model will stream in  </>}
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) ? (
           <>
             {`${moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 ? `${moment(feed?.streamingScheduled).diff(moment(), 'days')}D ` : ''}`}
+            <br />
             <ReactMomentCountDown toDate={moment(feed?.streamingScheduled)} />
           </>
         ) : (
@@ -67,7 +68,8 @@ export default function ScheduledStreamingContent({ feed }: P) {
         )}
         {!isFollowed && !feed.isSubscribed && !user?.isPerformer && <Divider><BellOutlined /></Divider>}
         {!isFollowed && !feed.isSubscribed && !user?.isPerformer && (
-        <Button className={style['notify-btn']} onClick={() => handleFollow()}>
+        <Button className="secondary" onClick={() => handleFollow()}>
+
           Get Notified!
         </Button>
         )}

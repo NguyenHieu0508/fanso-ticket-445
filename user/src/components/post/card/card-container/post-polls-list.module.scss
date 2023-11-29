@@ -25,7 +25,7 @@
   .p-item {
     position: relative;
     margin-bottom: 10px;
-    border-radius: 25px;
+    border-radius: 5px;
     counter-increment: orderedlist;
     display: flex;
     align-items: center;
@@ -50,7 +50,7 @@
       max-width: 100%;
       top: 0;
       left: 0;
-      border-radius: 50px;
+      border-radius: 5px;
     }
 
     &::before {
@@ -92,6 +92,14 @@
   }
 
   &.darkmode {
-    
+    background: var.$darkModeColorBgSecondary;
+    color: var.$colorWhite;
+    .total-vote {
+      color: var.$colorWhite;
+    }
+    .p-item {
+      background: #3f3f3f;
+      color: var.$colorWhite;
+    }
   }
 }

@@ -34,6 +34,9 @@
   justify-content: space-between;
   align-items: center;
   border-radius: 10px;
+  @media screen and (max-width: var.$screenMobile) {
+    padding: 0 10px;
+  }
   :global .ant-btn {
     background-color: var.$colorWhite;
   }

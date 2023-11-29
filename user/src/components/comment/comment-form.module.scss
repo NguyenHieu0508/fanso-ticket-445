@@ -7,7 +7,7 @@
   margin-bottom: 20px;
 
   :global .cmt-area {
-    padding: 0 5px;
+    padding: 0 5px 0 0;
     width: 100%;
     position: relative;
 
@@ -95,10 +95,12 @@
   &.darkmode {
     :global .cmt-area {
       .ant-form-item-control-input-content {
-        .ant-input {
-          background-color: var.$darkmodeColorWhite;
+        .ant-input, [class^=ant-input]:not(.ant-input-data-count) {
+          background-color: var.$darkModeColorBgSecondary;
           color: var.$colorGrey;
+          border-color: var.$darkmodeColorLightgrey;
         }
+        
       }
     }
   }

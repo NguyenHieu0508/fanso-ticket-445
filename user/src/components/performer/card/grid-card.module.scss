@@ -204,15 +204,19 @@
     background-color: var.$colorPrimary;
     padding: 6px;
     text-align: center;
-    font-weight: 600;
-    text-transform: capitalize;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
+    h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: capitalize;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      max-width: calc(100% - 77px);
+    }
     @media screen and (max-width: var.$screenMobile) {
       position: relative;
       background-color: transparent;
@@ -223,12 +227,16 @@
     }
     [class~="anticon"] {
       margin-left: 2px;
+      display: inline-block;
+      vertical-align: middle;
+      font-size: 17px;
     }
 
     .model-country {
       width: auto;
       height: 20px;
       margin: 0 5px;
+      vertical-align: middle;
     }
 
   }
@@ -268,5 +276,17 @@
       background-color: #4ec52a;
     }
   }
-
+  &.darkmode {
+    @media screen and (max-width: var.$screenMobile) {
+      &::before {
+        background-color: var.$darkmodeColorLightgrey;
+      }
+      .model-name {
+        color: var.$darkmodeColorBlack;
+      }
+      .card-stat {
+        color: var.$darkmodeColorBlack;
+      }
+    }
+  }
 }
