@@ -23,13 +23,13 @@ function PerformerVideosList() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
 
-  const search = async (page = 1) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await videoService.search({
         ...filter,
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
       });
@@ -69,7 +69,7 @@ function PerformerVideosList() {
     }
     try {
       await videoService.delete(id);
-      await search(pagination.current);
+      search();
     } catch (e) {
       showError(e);
     }

@@ -21,13 +21,13 @@ function PerformerProductsList() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
 
-  const search = async (page = 1) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await productService.search({
         ...filter,
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
       });
@@ -72,7 +72,7 @@ function PerformerProductsList() {
     try {
       await productService.delete(id);
       message.success('Deleted successfully');
-      await search(pagination.current);
+      await search();
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');

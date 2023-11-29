@@ -61,8 +61,8 @@ function PerformerEarningList() {
   }, [JSON.stringify(pagination), sort, sortBy]);
 
   const handleFilter = async (data) => {
-    await setType(data.type);
-    await setDateRange({
+    setType(data.type);
+    setDateRange({
       ...dateRange,
       fromDate: data.fromDate,
       toDate: data.toDate
@@ -70,7 +70,7 @@ function PerformerEarningList() {
   };
 
   const handleTabsChange = async (pag, filters, sorter) => {
-    await setPagination({ ...pagination, current: pag.current });
+    setPagination({ ...pagination, current: pag.current });
     setSortBy(sorter.field || 'updatedAt');
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order

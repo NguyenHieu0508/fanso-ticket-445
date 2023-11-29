@@ -16,14 +16,14 @@ function PerformerPayoutRequestList() {
   const [sort, setSort] = useState('desc');
   const [sortBy, setSortBy] = useState('updatedAt');
 
-  const getData = async (page = 1) => {
+  const getData = async () => {
     try {
       setLoading(true);
       const resp = await payoutRequestService.search({
         sort,
         sortBy,
         limit: pagination.pageSize,
-        offset: (page - 1) * pagination.pageSize
+        offset: (pagination.current - 1) * pagination.pageSize
       });
       setItems(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });

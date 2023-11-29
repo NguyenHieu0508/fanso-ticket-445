@@ -26,15 +26,15 @@ function PerformerOrderList({ user }: PropsFromRedux) {
   const [sort, setSort] = useState('desc');
   const [sortBy, setSortBy] = useState('updatedAt');
 
-  const search = async (page = 1, event = { sort: 'desc', sortBy: 'createdAt' }) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await orderService.performerSearch({
         ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort: event.sort,
-        sortBy: event.sortBy
+        limit: pagination.pageSize,
+        offset: (pagination.current - 1) * limit,
+        sort,
+        sortBy
       });
       setList(resp.data.data);
       setPagination({
