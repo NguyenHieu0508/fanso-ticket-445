@@ -9,18 +9,21 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Button, Tooltip } from 'antd';
 import { IUser } from '@interfaces/user';
+import { IConversation } from '@interfaces/message';
 import style from './tip-btn.module.scss';
 
 const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
 
 type Props = {
   performer: IPerformer;
+  sessionId: string;
+  activeConversation: IConversation;
   hideText?: boolean;
   classes?: string;
 };
 
 export function TipPerformerButton({
-  performer, hideText, classes
+  performer, hideText, classes, sessionId, activeConversation
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
@@ -53,6 +56,8 @@ export function TipPerformerButton({
         onClose={() => setOpenModal(false)}
         performer={performer}
         open={openModal}
+        sessionId={sessionId}
+        activeConversation={activeConversation}
       />
       )}
     </>

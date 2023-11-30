@@ -74,12 +74,10 @@ function ViewerLiveWrapper({
     viewerStatRef.current.stopDuraion();
     message.info('Streaming session ended! Redirecting...', 10);
     _timeout.current = setTimeout(() => {
-      router.push(
-        {
-          pathname: '/[profileId]',
-          query: { profileId: performer.username }
-        }, `/${performer.username}`
-      );
+      router.push({
+        pathname: '/[profileId]',
+        query: { profileId: performer.username }
+      }, `/${performer.username}`);
     }, 10 * 1000);
   };
 
@@ -181,7 +179,7 @@ function ViewerLiveWrapper({
                 >
                   Leave Chat
                 </Button>
-                <TipBtn performer={performer} />
+                <TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} />
               </Space>
               <h3>{stream?.title || `${performer?.name || performer?.username} Live`}</h3>
               <h5>{stream?.description || 'No description'}</h5>
