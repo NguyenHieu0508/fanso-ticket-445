@@ -16,8 +16,8 @@ const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
 
 type Props = {
   performer: IPerformer;
-  sessionId: string;
-  activeConversation: IConversation;
+  sessionId?: string;
+  activeConversation?: IConversation;
   hideText?: boolean;
   classes?: string;
 };
@@ -66,7 +66,9 @@ export function TipPerformerButton({
 
 TipPerformerButton.defaultProps = {
   hideText: false,
-  classes: ''
+  classes: '',
+  sessionId: '',
+  activeConversation: null
 };
 
 export default TipPerformerButton;
