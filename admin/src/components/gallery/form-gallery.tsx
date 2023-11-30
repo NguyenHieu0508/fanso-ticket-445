@@ -49,7 +49,7 @@ export function FormGallery(props: IProps) {
     >
       <Form.Item name="performerId" label="Creator" rules={[{ required: true }]}>
         <SelectPerformerDropdown
-          showAll
+          showAll={false}
           defaultValue={gallery && gallery.performerId}
           onSelect={(val) => setFormVal('performerId', val)}
         />
