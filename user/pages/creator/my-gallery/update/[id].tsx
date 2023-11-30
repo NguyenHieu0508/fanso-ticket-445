@@ -157,13 +157,15 @@ GalleryUpdatePage.onlyPerformer = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
-    const gallery = await (await galleryService.findById(`${ctx.query.id}`)).data;
+    const gallery = await (await galleryService.findById(`${ctx.query.id}`, {
+      Authorization: token || ''
+    })).data;
     return {
       props: {
         gallery
       }
     };
-  } catch {
+  } catch (e) {
     return { notFound: true };
   }
 };

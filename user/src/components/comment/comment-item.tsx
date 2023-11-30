@@ -25,6 +25,7 @@ function CommentItem({
   item,
   onDelete = () => { },
   canReply = true
+  
 }: IProps) {
   const [totalReply, setTotalReply] = useState(item.totalReply);
   const [isOpenComment, setIsOpenComment] = useState(false);
@@ -80,6 +81,7 @@ function CommentItem({
               objectType="comment"
               performerId={item.creator._id}
               totalLike={item.totalLike || 0}
+              liked={item.isLiked}
             />
             {canReply && (
             <Button

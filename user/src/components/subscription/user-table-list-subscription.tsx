@@ -28,7 +28,7 @@ export function UserTableListSubscription({
 }: IProps) {
   const columns = [
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       render(data, records: ISubscription) {
         return (
