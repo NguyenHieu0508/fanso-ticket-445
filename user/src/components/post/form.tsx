@@ -208,7 +208,7 @@ export function FeedForm({
       text
     };
 
-    setUploading(true);
+    // setUploading(true);
     // create polls
     let pollIds = feed?.pollIds || [];
     // update feed can't edit poll
@@ -269,6 +269,10 @@ export function FeedForm({
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
     formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
+    if (['video', 'photo', 'audio'].includes(feed?.type || type) && !_fileIds.length) {
+      message.error(`Please add ${feed?.type || type} file`);
+      return;
+    }
     if (['text', 'scheduled-streaming'].includes(type)) {
       formValues.fileIds = [];
       formValues.teaserId = null;
