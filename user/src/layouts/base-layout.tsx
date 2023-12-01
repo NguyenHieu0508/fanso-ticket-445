@@ -85,7 +85,7 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
           // Seed Token
           colorPrimary: '#42b1e8',
           colorLink: '#42b1e8'
-        },
+        }
       }}
     >
       <Container>
