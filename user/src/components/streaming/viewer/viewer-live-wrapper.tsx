@@ -40,7 +40,7 @@ const ForwardedSubscriber = forwardRef((props: {
   <Subscriber {...props} forwardedRef={ref} />
 ));
 
-const ForwardedStats = forwardRef((props: { initialDuration: number }, ref) => (
+const ForwardedStats = forwardRef((props: { initialDuration: number, conversationId: string }, ref) => (
   <StreamViewerStats {...props} forwardedRef={ref} />
 ));
 
@@ -167,10 +167,13 @@ function ViewerLiveWrapper({
                 sessionId={stream.sessionId}
                 onStreamStatusChange={onStreamStatusChange}
               />
+              {stream?.conversationId && (
               <ForwardedStats
                 initialDuration={stream?.streamingTime || 0}
+                conversationId={stream.conversationId}
                 ref={viewerStatRef}
               />
+              )}
               <Space>
                 <Button
                   block
