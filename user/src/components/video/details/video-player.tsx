@@ -3,10 +3,11 @@ import { Button, Spin, message } from 'antd';
 import { formatDate } from '@lib/date';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { showError } from '@lib/utils';
 import { ImageWithFallback } from '@components/common';
+import { updateBalance } from '@redux/user/actions';
 import style from './video-player.module.scss';
 
 const VideoSubscribeButtons = dynamic(() => import('@components/video/details/subscribe-button'), { ssr: false });
@@ -24,6 +25,7 @@ function VideoDetailPlayer({
   const user = useSelector((state: any) => state.user.current);
   const thumbUrl = video.thumbnail?.url || (video.teaser?.thumbnails && video.teaser?.thumbnails[0]) || (video.video.thumbnails && video.video.thumbnails[0]) || '/no-image.jpg';
   const { isSubscribed } = video;
+  const dispatch = useDispatch();
 
   const viewable = (!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule);
 
@@ -58,9 +60,8 @@ function VideoDetailPlayer({
       setRequesting(true);
       await tokenTransctionService.purchaseVideo(video._id, {});
       message.success('Video is unlocked!');
+      dispatch(updateBalance({ token: -video.price }));
       setIsBought(true);
-      // handleUpdateBalance({ token: -video.price });
-      // this.setState({ isBought: true, requesting: false });
       setRequesting(false);
       // TODO - reload video
     } catch (e) {
