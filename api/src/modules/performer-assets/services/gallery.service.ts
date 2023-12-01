@@ -250,7 +250,9 @@ export class GalleryService {
     if (subscription && subscription.usedFreeSubscription) {
       dto.performer.isFreeSubscription = false;
     }
-    await this.galleryModel.updateOne({ _id: gallery._id }, { $inc: { 'stats.views': 1 } });
+    if (`${user?._id}` !== `${gallery?.performerId}`) {
+      await this.galleryModel.updateOne({ _id: gallery._id }, { $inc: { 'stats.views': 1 } });
+    }
     return dto;
   }
 
