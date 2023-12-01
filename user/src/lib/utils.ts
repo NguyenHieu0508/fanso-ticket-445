@@ -1,44 +1,29 @@
 import { authService } from '@services/auth.service';
-import { userService } from '@services/user.service';
 import { message } from 'antd';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
-export function getResponseError(data: any) {
-  if (!data) {
-    return '';
-  }
-
-  if (Array.isArray(data.message)) {
-    const item = data.message[0];
-    if (!item.constraints) {
-      return data.error || 'Bad request!';
-    }
-    return Object.values(item.constraints)[0];
-  }
-
-  // TODO - parse for langauge or others
-  return typeof data.message === 'string' ? data.message : 'Bad request!';
-}
-
 export function redirectLogin(ctx: NextPageContext) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    Router.replace('/auth/login');
+    return;
+  }
   // console.log(ctx);
   // fix for production build
   ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
-  return {};
 }
 
-export function redirectTo(pathname, ctx) {
+export function clearToken(ctx: NextPageContext) {
   if (typeof window !== 'undefined') {
     authService.removeToken();
-    window.location.href = pathname;
     return;
   }
-
-  ctx.res.writeHead && ctx.res.writeHead(302, { Location: pathname });
-  ctx.res.end && ctx.res.end();
+  // console.log(ctx);
+  // fix for production build
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
 }
 
 export function getImageBase64(img, callback) {
@@ -49,24 +34,7 @@ export function getImageBase64(img, callback) {
 
 export async function showError(e, text = 'Something went wrong, please try again later') {
   const error = await e;
-  message.error(error?.message || text);
-}
-
-export async function handleLoggedInRedirect(token, ctx) {
-  try {
-    const user = await userService.me({
-      Authorization: token || ''
-    });
-    if (user.data.isPerformer) {
-      redirectTo(`/${user.data.username}`, ctx);
-      return;
-    }
-    redirectTo('/home', ctx);
-  } catch {
-    // fix for production build
-    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
-    ctx.res.end && ctx.res.end();
-  }
+  message.error(error?.message || error?.message?.message || text);
 }
 
 export function getThumbnail(item, defaultThumb = '/leaf.jpg') {

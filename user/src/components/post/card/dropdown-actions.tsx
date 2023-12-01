@@ -42,20 +42,20 @@ function DropdownActions({
     message.success('Copied to clipboard');
   };
 
-  const handleDelete = async () => {
-    if (user._id !== feed.fromSourceId) {
-      return;
-    }
-    if (!window.confirm('Are you sure to remove this post?')) {
-      return;
-    }
-    try {
-      await feedService.delete(feed._id);
-      message.success('Removed successfully');
-    } catch (e) {
-      showError(e);
-    }
-  };
+  // const handleDelete = async () => {
+  //   if (user._id !== feed.fromSourceId) {
+  //     return;
+  //   }
+  //   if (!window.confirm('Are you sure to remove this post?')) {
+  //     return;
+  //   }
+  //   try {
+  //     await feedService.delete(feed._id);
+  //     message.success('Removed successfully');
+  //   } catch (e) {
+  //     showError(e);
+  //   }
+  // };
 
   const items: MenuProps['items'] = [
     {
@@ -89,17 +89,20 @@ function DropdownActions({
       {
         key: `edit_${feed._id}`,
         label: (
-          <Link href={{ pathname: '/creator/my-post/edit', query: { id: feed._id } }}>
+          <Link
+            href={{ pathname: '/creator/my-post/edit/[id]', query: { id: feed._id } }}
+            as={`/creator/my-post/edit/${feed._id}`}
+          >
             Edit post
           </Link>
         )
       },
-      {
-        key: `delete_${feed._id}`,
-        label: (
-          <a aria-hidden onClick={handleDelete}>Delete post</a>
-        )
-      }
+      // {
+      //   key: `delete_${feed._id}`,
+      //   label: (
+      //     <a aria-hidden onClick={handleDelete}>Delete post</a>
+      //   )
+      // }
     ]);
   }
 

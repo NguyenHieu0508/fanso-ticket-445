@@ -2,8 +2,7 @@ import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
 import { EntityNotFoundException } from 'src/kernel';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { UserSearchService, UserService } from 'src/modules/user/services';
 import { PerformerService, PerformerSearchService } from 'src/modules/performer/services';
@@ -57,7 +56,7 @@ export class ConversationService {
     return this.conversationModel.deleteOne({ _id: id });
   }
 
-  public async createStreamConversation(stream: StreamDto, recipients?: any) {
+  public async createStreamConversation(stream: StreamDto, recipients = []) {
     return this.conversationModel.create({
       streamId: stream._id,
       performerId: stream.performerId,

@@ -54,13 +54,14 @@ function VideoDetailsWrapper({
         </div>
         <VideoDetailPlayer video={video} />
       </div>
-      <div className="vid-split">
+      <div className={classNames(
+        style['vid-act'],
+        { [style.darkmode]: checkDarkmode(theme) }
+      )}
+      >
         <div className="main-container">
-          <div className={classNames(
-            style['vid-act'],
-            { [style.darkmode]: checkDarkmode(theme) }
-          )}
-          >
+
+          <div className="vid-split">
             <PerformerAvatar performer={video.performer} />
             <ReactionButtons
               objectId={video._id}

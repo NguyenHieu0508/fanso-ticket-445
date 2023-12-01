@@ -34,14 +34,12 @@ function GalleryTab({
           {' '}
           {total > 1 ? 'GALLERIES' : 'GALLERY'}
         </h4>
-        <SearchPostBar tab="photo" handleSearch={handleFilterSearch} />
+        <SearchPostBar tab="photo" onFilter={handleFilterSearch} />
       </div>
-      <div className="main-container">
         <ScrollListGallery
           query={filter}
           getTotal={(t) => setTotal(t)}
         />
-      </div>
     </>
   );
 }

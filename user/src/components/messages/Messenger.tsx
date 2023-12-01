@@ -1,16 +1,16 @@
-import { deactiveConversation, sendMessageSuccess } from '@redux/message/actions';
+import { deactiveConversation, deletePrivateMessageSuccess, sendMessageSuccess } from '@redux/message/actions';
 import { useContext, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import dynamic from 'next/dynamic';
-import { Skeleton, Spin } from 'antd';
 import { SocketContext } from 'src/socket';
 import { IMessage } from '@interfaces/message';
+import { skeletonLoading } from '@lib/loading';
 import style from './Messenger.module.scss';
 
-const MessageList = dynamic(() => (import('./MessageList')), { ssr: false, loading: () => <Skeleton avatar paragraph={{ rows: 10 }} /> });
-const ConversationList = dynamic(() => (import('./ConversationList')), { ssr: false, loading: () => <Spin /> });
+const MessageList = dynamic(() => (import('./MessageList')), { ssr: false, loading: skeletonLoading });
+const ConversationList = dynamic(() => (import('./ConversationList')), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   toSource?: string;
@@ -32,7 +32,7 @@ function Messenger({
     }
     event === 'created' && dispatch(sendMessageSuccess(message));
     // handle delete
-    // event === 'deleted' && dispatch(sendMessageSuccess(message));
+    event === 'deleted' && dispatch(deletePrivateMessageSuccess(message));
   };
 
   useEffect(() => {

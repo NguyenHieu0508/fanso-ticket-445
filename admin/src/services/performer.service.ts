@@ -1,12 +1,21 @@
 import getConfig from 'next/config';
+import md5 from 'md5';
 import { APIRequest } from './api-request';
 
 export class PerformerService extends APIRequest {
   create(payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = md5(payload.password);
+    }
     return this.post('/admin/performers', payload);
   }
 
   update(id: string, payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = md5(payload.password);
+    }
     return this.put(`/admin/performers/${id}`, payload);
   }
 

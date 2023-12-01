@@ -1,12 +1,15 @@
 /* eslint-disable default-case */
 import { formatDate } from '@lib/date';
 import { Table, Tag } from 'antd';
+import Avatar from 'antd/es/avatar/avatar';
+import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { IEarning } from 'src/interfaces';
 
 interface IProps {
   dataSource: IEarning[];
   rowKey: string;
-  pagination: {};
+  pagination: any;
   onChange: Function;
   loading: boolean;
 }
@@ -21,9 +24,11 @@ export function TableListEarning(props: IProps) {
       dataIndex: 'userInfo',
       render(userInfo) {
         return (
-          <span>
+          <Link href={{ pathname: '/messages', query: { toSource: 'user', toId: userInfo?._id } }}>
+            <Avatar src={userInfo?.avatar || '/no-avatar.jpg'} />
+            &nbsp;
             {userInfo?.name || userInfo?.username || 'N/A'}
-          </span>
+          </Link>
         );
       }
     },
@@ -33,17 +38,15 @@ export function TableListEarning(props: IProps) {
       render(type: string) {
         switch (type) {
           case 'monthly_subscription':
-            return <Tag color="red">Monthly</Tag>;
+            return <Tag color="red">Monthly subs</Tag>;
           case 'yearly_subscription':
-            return <Tag color="red">Yearly</Tag>;
+            return <Tag color="red">Yearly subs</Tag>;
           case 'public_chat':
             return <Tag color="violet">Paid Streaming</Tag>;
           case 'feed':
             return <Tag color="green">Post</Tag>;
           case 'tip':
             return <Tag color="orange">Tip</Tag>;
-          case 'gift':
-            return <Tag color="orange">Gift</Tag>;
           case 'message':
             return <Tag color="pink">Message</Tag>;
           case 'product':
@@ -108,7 +111,9 @@ export function TableListEarning(props: IProps) {
         dataSource={dataSource}
         columns={columns}
         rowKey={rowKey}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={onChange.bind(this)}
       />
     </div>

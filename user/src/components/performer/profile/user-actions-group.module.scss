@@ -2,10 +2,20 @@
 
 .actions-grp {
   display: flex;
-  margin-top: -55px;
-  padding: 0 5px;
+  width: 50%;
   justify-content: flex-end;
   align-items: center;
+  margin-top: 45px;
+  @media screen and (max-width: var.$screenMobile) {
+    margin-top: 10px;
+    width: 100%;
+    display: block;
+    text-align: center;
+  }
+  .tip,
+  .bookmark {
+    border: 1px solid var.$colorLightGrey !important;
+  }
 
   :global .ant-btn {
     color: var.$colorPrimary;
@@ -19,12 +29,28 @@
     padding: 0;
     display: inline-flex;
     justify-content: center;
-    align-content: center;
     align-items: center;
     margin: 0 5px;
     outline: none;
     border-radius: 50%;
-
+    font-size: 14px !important;
+    @media screen and (max-width: var.$screenMobile) {
+      width: auto;
+      height: auto;
+      flex: inherit;
+      border-radius: 5px;
+      padding: 5px;
+      width: calc(45% - 10px);
+      margin: 3px;
+      vertical-align: middle;
+    }
+    :global {
+      .show-mobile {
+        @media screen and (max-width: var.$screenMobile) {
+          display: block !important;
+        }
+      }
+    }
     :global .anticon {
       font-size: 20px;
 
@@ -32,44 +58,17 @@
         font-size: 22px;
       }
     }
-
-    &.active {
-      background-color: var.$colorPrimary;
-      color: var.$colorWhite;
-    }
-  }
-
-  @media screen and (max-width: var.$screenTablet) {
-    margin-top: -52px;
-  }
-
-  @media screen and (max-width: var.$screenMobile) {
-    margin-top: -90px;
-
-    :global .ant-btn {
-      width: 30px;
-      height: 30px;
-      flex: 0 0 30px;
-      margin: 0 2px;
-
-      .anticon {
-        font-size: 14px;
-
-        &.anticon-custom {
-          font-size: 15px;
-        }
-      }
-    }
   }
 
   &.darkmode {
+
     :global .ant-btn {
-      color: var.$colorPrimary;
-      border: 1px solid var.$darkModeColorBorder;
+      color: var.$colorPrimary !important;
+      border: 1px solid var.$colorDarkGrey !important;
 
       &.active {
         background-color: var.$colorPrimary;
-        color: var.$darkModeColorText;
+        color: var.$darkmodeColorBlack !important;
       }
     }
   }

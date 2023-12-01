@@ -13,7 +13,9 @@ interface IProps {
   submiting: boolean;
 }
 
-export function TipPerformerForm(props: IProps) {
+export function TipPerformerForm({
+  onFinish, submiting = false, performer
+}: IProps) {
   const [price, setPrice] = useState(10);
   const { minimumTipPrice, maximumTipPrice } = useSelector((state: any) => state.settings) as ISettings;
 
@@ -21,9 +23,6 @@ export function TipPerformerForm(props: IProps) {
     setPrice(val);
   };
 
-  const {
-    onFinish, submiting = false, performer
-  } = props;
   return (
     <div className="confirm-purchase-form">
       <div className="left-col">
@@ -85,7 +84,7 @@ export function TipPerformerForm(props: IProps) {
         </div>
         <Button
           className="primary"
-          disabled={submiting}
+          disabled={submiting || !price}
           loading={submiting}
           onClick={() => onFinish(price)}
         >

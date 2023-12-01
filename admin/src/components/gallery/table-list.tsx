@@ -6,6 +6,7 @@ import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { CoverGallery } from '@components/gallery/cover-gallery';
 import { DropdownAction } from '@components/common/dropdown-action';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;
@@ -21,9 +22,17 @@ export function TableListGallery({
 }: IProps) {
   const columns = [
     {
-      title: '',
+      title: 'Thumbnail',
       render(data, record) {
-        return <CoverGallery gallery={record} />;
+        return <Link
+          href={{
+            pathname: '/gallery/update/[id]',
+            query: { id: record._id }
+          }}
+          as={`/gallery/update/${record._id}`}
+        >
+          <CoverGallery gallery={record} />
+        </Link>;
       }
     },
     {
@@ -126,10 +135,10 @@ export function TableListGallery({
               children: (
                 <Link
                   href={{
-                    pathname: '/gallery/update',
+                    pathname: '/gallery/update/[id]',
                     query: { id: record._id }
                   }}
-                  as={`/gallery/update?id=${record._id}`}
+                  as={`/gallery/update/${record._id}`}
                 >
                   <EditOutlined />
                   {' '}
@@ -161,7 +170,7 @@ export function TableListGallery({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{ ...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

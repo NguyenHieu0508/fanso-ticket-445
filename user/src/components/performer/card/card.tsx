@@ -11,6 +11,7 @@ import { COUNTRIES } from 'src/constants/countries';
 import Image from 'next/image';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
+import { StarOutlined } from '@ant-design/icons';
 import style from './card.module.scss';
 import FollowButton from '../follow/follow-button';
 
@@ -60,17 +61,16 @@ export function PerformerCard({ performer, onFollow }: IProps) {
             className: style['cover-img'],
             sizes: '(max-width: 767px) 50vw, (min-width: 768px) 20vw'
           }}
-          src={performer?.cover || '/banner-image.jpg'}
-          fallbackSrc="/banner-image.jpg"
+          src={performer?.cover || '/default-banner.jpeg'}
+          fallbackSrc="/default-banner.jpeg"
           alt="cover"
         />
       </Link>
-      {performer?.isFeatured && <span className={style['featured-tag']}>Featured</span>}
       {performer?.isFreeSubscription && (
-      <span className={style['free-tag']}>Free</span>
+        <span className={style['free-tag']}>Free</span>
       )}
       {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
-      <FollowButton performer={performer} onFollow={onFollow} classes={style['follow-btn']} />
+      <FollowButton performer={performer} onFollow={onFollow} classes="follow-btn" />
       <Link
         href={{
           pathname: '/[profileId]',
@@ -101,30 +101,31 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           <div className={style['name-grp']}>
             <div className={style.name}>
               {performer?.name || 'N/A'}
-              {' '}
+              &nbsp;
               {country && (
-                <Image
-                  width={40}
-                  height={40}
-                  quality={30}
-                  sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
-                  alt="performer-country"
-                  className={style['model-country']}
-                  src={country.flag}
-                />
+              <Image
+                width={40}
+                height={40}
+                quality={30}
+                sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
+                alt="performer-country"
+                className={style['model-country']}
+                src={country.flag}
+              />
               )}
-              {' '}
+              &nbsp;
               {performer?.verifiedAccount && <TickIcon />}
+              &nbsp;
+              {performer?.isFeatured && <StarOutlined />}
             </div>
             <div className={style.username}>
               {`@${performer?.username || 'n/a'}`}
             </div>
           </div>
-          {performer.dateOfBirth && (
           <span className={style.age}>
-            {moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
+
+            {performer.dateOfBirth && moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
-          )}
         </div>
       </Link>
     </div>

@@ -16,6 +16,10 @@ import getConfig from 'next/config';
 import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
 import { validateMessages } from '@lib/message';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
+import style from './form-upload.module.scss';
 
 interface IProps {
   product?: IProduct;
@@ -37,7 +41,7 @@ export function FormProduct(props: IProps) {
   const [previewImageProduct, setPreviewImageProduct] = useState(null);
   const [isDigitalProduct, setIsDigitalProduct] = useState(false);
   const [digitalFileAdded, setDigitalFileAdded] = useState(false);
-
+  const theme = useSelector((state: any) => state.ui.theme);
   const [formRef] = Form.useForm();
 
   useEffect(() => {
@@ -85,19 +89,23 @@ export function FormProduct(props: IProps) {
 
   const haveProduct = !!product;
   return (
-    <Form
-      {...layout}
-      onFinish={(data) => {
-        if (data.stock) {
-          data.stock = Math.round(data.stock);
-        }
-        submit(data);
-      }}
-      onFinishFailed={() => message.error('Please complete the required fields')}
-      name="form-upload"
-      form={formRef}
-      validateMessages={validateMessages}
-      initialValues={
+    <div className={classNames(style['feed-form'], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}
+    >
+      <Form
+        {...layout}
+        onFinish={(data) => {
+          if (data.stock) {
+            data.stock = Math.round(data.stock);
+          }
+          submit(data);
+        }}
+        onFinishFailed={() => message.error('Please complete the required fields')}
+        name="form-upload"
+        form={formRef}
+        validateMessages={validateMessages}
+        initialValues={
         product || ({
           name: '',
           price: 1,
@@ -108,45 +116,45 @@ export function FormProduct(props: IProps) {
           type: 'physical'
         })
       }
-      className="account-form"
-      scrollToFirstError
-    >
-      <Row>
-        <Col md={12} xs={24}>
-          <Form.Item
-            name="name"
-            rules={[{ required: true, message: 'Please input name of product!' }]}
-            label="Name"
-          >
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={12}>
-          <Form.Item
-            name="type"
-            label="Type"
-            rules={[{ required: true, message: 'Please select a type!' }]}
-          >
-            <Select onChange={(val) => setFormVal('type', val)}>
-              <Select.Option key="physical" value="physical">
-                Physical
-              </Select.Option>
-              <Select.Option key="digital" value="digital">
-                Digital
-              </Select.Option>
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={12}>
-          <Form.Item
-            name="price"
-            label="Price"
-            rules={[{ required: true, message: 'Price is required!' }]}
-          >
-            <InputNumber style={{ width: '100%' }} min={1} />
-          </Form.Item>
-        </Col>
-        {!isDigitalProduct && (
+        className="account-form"
+        scrollToFirstError
+      >
+        <Row>
+          <Col md={12} xs={24}>
+            <Form.Item
+              name="name"
+              rules={[{ required: true, message: 'Please input name of product!' }]}
+              label="Name"
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={12}>
+            <Form.Item
+              name="type"
+              label="Type"
+              rules={[{ required: true, message: 'Please select a type!' }]}
+            >
+              <Select onChange={(val) => setFormVal('type', val)}>
+                <Select.Option key="physical" value="physical">
+                  Physical
+                </Select.Option>
+                <Select.Option key="digital" value="digital">
+                  Digital
+                </Select.Option>
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={12}>
+            <Form.Item
+              name="price"
+              label="Price"
+              rules={[{ required: true, message: 'Price is required!' }]}
+            >
+              <InputNumber style={{ width: '100%' }} min={1} />
+            </Form.Item>
+          </Col>
+          {!isDigitalProduct && (
           <Col md={12} xs={12}>
             <Form.Item
               name="stock"
@@ -161,40 +169,40 @@ export function FormProduct(props: IProps) {
               />
             </Form.Item>
           </Col>
-        )}
-        <Col span={24}>
-          <Form.Item name="description" label="Description" rules={[{ required: true, message: 'Please add a description!' }]}>
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col md={!isDigitalProduct ? 24 : 12} xs={!isDigitalProduct ? 24 : 12}>
-          <Form.Item
-            name="status"
-            label="Status"
-            rules={[{ required: true, message: 'Please select status!' }]}
-          >
-            <Select>
-              <Select.Option key="active" value="active">
-                Active
-              </Select.Option>
-              <Select.Option key="inactive" value="inactive">
-                Inactive
-              </Select.Option>
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={12}>
-          <Form.Item label="Image">
-            <Upload
-              accept="image/*"
-              listType="picture-card"
-              multiple={false}
-              showUploadList={false}
-              disabled={uploading}
-              beforeUpload={(file) => beforeUploadThumb(file)}
-              customRequest={() => false}
+          )}
+          <Col span={24}>
+            <Form.Item name="description" label="Description" rules={[{ required: true, message: 'Please add a description!' }]}>
+              <Input.TextArea rows={3} />
+            </Form.Item>
+          </Col>
+          <Col md={!isDigitalProduct ? 24 : 12} xs={!isDigitalProduct ? 24 : 12}>
+            <Form.Item
+              name="status"
+              label="Status"
+              rules={[{ required: true, message: 'Please select status!' }]}
             >
-              {previewImageProduct && (
+              <Select>
+                <Select.Option key="active" value="active">
+                  Active
+                </Select.Option>
+                <Select.Option key="inactive" value="inactive">
+                  Inactive
+                </Select.Option>
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={12}>
+            <Form.Item label="Image">
+              <Upload
+                accept="image/*"
+                listType="picture-card"
+                multiple={false}
+                showUploadList={false}
+                disabled={uploading}
+                beforeUpload={(file) => beforeUploadThumb(file)}
+                customRequest={() => false}
+              >
+                {previewImageProduct && (
                 <ImageWithFallback
                   options={{
                     style: { width: '100%' }
@@ -202,12 +210,12 @@ export function FormProduct(props: IProps) {
                   src={previewImageProduct}
                   alt="file"
                 />
-              )}
-              <CameraOutlined />
-            </Upload>
-          </Form.Item>
-        </Col>
-        {isDigitalProduct && (
+                )}
+                <CameraOutlined />
+              </Upload>
+            </Form.Item>
+          </Col>
+          {isDigitalProduct && (
           <Col md={12} xs={12}>
             <Form.Item label="Digital file">
               <Upload
@@ -224,23 +232,24 @@ export function FormProduct(props: IProps) {
               {product?.digitalFileUrl && <div className="ant-form-item-explain" style={{ textAlign: 'left' }}><a download target="_blank" href={product?.digitalFileUrl} rel="noreferrer">Click to download</a></div>}
             </Form.Item>
           </Col>
-        )}
-      </Row>
-      {uploadPercentage > 0 ? (
-        <Progress percent={Math.round(uploadPercentage)} />
-      ) : null}
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-        <Button
-          className="primary"
-          type="primary"
-          htmlType="submit"
-          loading={uploading}
-          disabled={uploading}
-        >
-          {haveProduct ? 'Update' : 'Upload'}
-        </Button>
-      </Form.Item>
-    </Form>
+          )}
+        </Row>
+        {uploadPercentage > 0 ? (
+          <Progress percent={Math.round(uploadPercentage)} />
+        ) : null}
+        <Form.Item wrapperCol={{ ...layout.wrapperCol }} className={style['button-form']} style={{ padding: '0 5px' }}>
+          <Button
+            className="primary"
+            type="primary"
+            htmlType="submit"
+            loading={uploading}
+            disabled={uploading}
+          >
+            {haveProduct ? 'Update' : 'Upload'}
+          </Button>
+        </Form.Item>
+      </Form>
+    </div>
   );
 }
 

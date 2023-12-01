@@ -118,7 +118,7 @@ function PerformerAdvancedFilter({
           </Button>
         </Form.Item>
       </div>
-      <div className={classNames(style['filter-block'], {
+      <div className={classNames(style['filter-block'], style['filter-dropdown'], {
         [style.hide]: !showMore
       })}
       >

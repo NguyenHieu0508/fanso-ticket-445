@@ -6,17 +6,29 @@ import { reportProviders } from './providers';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
+import { DeleteAssetsListener, DeleteUserReactionListener } from './listeners';
+import { MailerModule } from '../mailer/mailer.module';
+import { SettingModule } from '../settings/setting.module';
+import { FeedModule } from '../feed/feed.module';
 
 @Module({
   imports: [
-    QueueModule.forRoot(),
-    MongoDBModule,
-    forwardRef(() => UserModule),
-    forwardRef(() => AuthModule),
-    forwardRef(() => PerformerModule)
+  QueueModule.forRoot(),
+  MongoDBModule,
+  forwardRef(() => MailerModule),
+  forwardRef(() => UserModule),
+  forwardRef(() => AuthModule),
+  forwardRef(() => PerformerModule),
+  forwardRef(() => SettingModule),
+  forwardRef(() => FeedModule)
   ],
-  providers: [...reportProviders, ReportService],
+  providers: [
+  ...reportProviders,
+  DeleteAssetsListener,
+  DeleteUserReactionListener,
+  ReportService
+  ],
   controllers: [ReportController],
   exports: [ReportService]
-})
-export class ReportModule {}
+  })
+export class ReportModule { }

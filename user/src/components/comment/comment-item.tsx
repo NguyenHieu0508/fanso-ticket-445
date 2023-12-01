@@ -1,22 +1,23 @@
 import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
-import LikeButton from '@components/action-buttons/like-button';
 import { checkDarkmode } from '@lib/string';
-import { Dropdown, Menu, MenuProps } from 'antd';
+import {
+  Button, Dropdown, MenuProps
+} from 'antd';
 import classNames from 'classnames';
 import moment from 'moment';
 import { useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IComment, IUser } from 'src/interfaces/index';
-
+import dynamic from 'next/dynamic';
 import style from './comment-item.module.scss';
 import { ListComments } from './list-comments';
 
+const LikeButton = dynamic(() => import('@components/action-buttons/like-button'));
+
 interface IProps {
   item: IComment;
-  // eslint-disable-next-line react/require-default-props
   onDelete?: Function;
-  // eslint-disable-next-line react/require-default-props
   canReply?: boolean;
 }
 
@@ -24,6 +25,7 @@ function CommentItem({
   item,
   onDelete = () => { },
   canReply = true
+  
 }: IProps) {
   const [totalReply, setTotalReply] = useState(item.totalReply);
   const [isOpenComment, setIsOpenComment] = useState(false);
@@ -51,7 +53,7 @@ function CommentItem({
   ];
 
   return (
-    <div>
+    <>
       <div
         className={classNames(
           style['cmt-item'],
@@ -74,8 +76,25 @@ function CommentItem({
           </div>
           <p className="cmt-text">{item.content}</p>
           <div className="cmt-action">
-            <LikeButton objectId={item._id} objectType="comment" performerId={item.creator._id} totalLike={item.totalLike || 0} />
-            {canReply && <a aria-hidden className={!isReply ? 'cmt-reply' : 'cmt-reply active'} onClick={() => setIsReply(!isReply)}>Reply</a>}
+            <LikeButton
+              objectId={item._id}
+              objectType="comment"
+              performerId={item.creator._id}
+              totalLike={item.totalLike || 0}
+              liked={item.isLiked}
+            />
+            {canReply && (
+            <Button
+              aria-hidden
+              className={classNames({
+                'cmt-reply': true,
+                active: isReply
+              })}
+              onClick={() => setIsReply(!isReply)}
+            >
+              Reply
+            </Button>
+            )}
           </div>
           <div className={isReply ? `${style['reply-bl-form']} ${style.active}` : style['reply-bl-form']}>
             <div className="feed-comment">
@@ -109,8 +128,13 @@ function CommentItem({
           />
         </div>
       )}
-    </div>
+    </>
   );
 }
+
+CommentItem.defaultProps = {
+  onDelete: () => {},
+  canReply: false
+};
 
 export default CommentItem;

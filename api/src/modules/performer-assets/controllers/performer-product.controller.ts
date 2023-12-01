@@ -133,8 +133,11 @@ export class PerformerProductController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async delete(@Param('id') id: string): Promise<any> {
-    const resp = await this.productService.delete(id);
+  async delete(
+    @Param('id') id: string,
+    @CurrentUser() user: UserDto
+  ): Promise<any> {
+    const resp = await this.productService.delete(id, user);
     return DataResponse.ok(resp);
   }
 

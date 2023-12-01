@@ -41,7 +41,6 @@ export function UpdatePasswordForm({ onFinish, updating = false }: IProps) {
             name="confirm"
             validateTrigger={['onChange', 'onBlur']}
             dependencies={['password']}
-            hasFeedback
             rules={[
               {
                 required: true,

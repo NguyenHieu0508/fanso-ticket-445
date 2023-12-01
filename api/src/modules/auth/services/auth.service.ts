@@ -25,7 +25,7 @@ import {
 import {
   AuthModel, ForgotModel, VerificationModel, OAuthLoginModel, AuthSessionModel
 } from '../models';
-import { AuthCreateDto, AuthUpdateDto } from '../dtos';
+import { AuthCreateDto } from '../dtos';
 import { AuthGooglePayload } from '../payloads';
 
 const { OAuth2Client } = require('google-auth-library');
@@ -103,7 +103,37 @@ export class AuthService {
     return auth.save();
   }
 
-  public async updateAuthPassword(data: AuthUpdateDto) {
+  public async create(data: AuthCreateDto): Promise<AuthModel> {
+    const salt = this.generateSalt();
+    let newVal = data.value;
+    if (['email', 'username'].includes(data.type) && newVal) {
+      newVal = this.encryptPassword(newVal, salt);
+    }
+
+    // avoid admin update
+    // TODO - should listen via user event?
+    let auth = await this.authModel.findOne({
+      type: data.type,
+      source: data.source,
+      sourceId: data.sourceId
+    });
+    if (!auth) {
+      // eslint-disable-next-line new-cap
+      auth = new this.authModel({
+        type: data.type,
+        source: data.source,
+        sourceId: data.sourceId
+      });
+    }
+
+    auth.salt = salt;
+    auth.value = newVal;
+    auth.key = data.key;
+
+    return auth.save();
+  }
+
+  public async updateAuthPassword(data: AuthCreateDto) {
     const user = data.source === 'user'
       ? await this.userService.findById(data.sourceId)
       : await this.performerService.findById(data.sourceId);
@@ -118,7 +148,7 @@ export class AuthService {
     });
   }
 
-  public async updateKey(data: AuthUpdateDto) {
+  public async updateKey(data: AuthCreateDto) {
     const auths = await this.authModel.find({
       source: data.source,
       sourceId: data.sourceId

@@ -4,11 +4,14 @@
   width: 30%;
   max-width: 320px;
   border-radius: 5px;
-  border: 2px solid var.$colorSecondary;
+  border: 2px solid var.$colorPrimary;
   padding: 5px;
   background-color: var.$colorBlack;
   position: relative;
-
+  @media screen and (max-width: var.$screenMobile) {
+    width: 100%;
+    max-width: 100%;
+  }
   .card-info {
     padding: 10px;
     display: flex;
@@ -33,13 +36,14 @@
     color: var.$colorWhite;
     background-color: var.$colorBlack;
     height: 45px;
-    border: 2px solid var.$colorSecondary;
+    border: 2px solid var.$colorPrimary;
     border-radius: 50%;
   }
 
   &:hover {
     .remove-btn {
       display: block;
+      background-color: var.$colorBlack !important;
     }
   }
 }

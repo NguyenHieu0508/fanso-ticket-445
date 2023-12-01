@@ -8,6 +8,8 @@ import { EVENT } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { FeedService } from 'src/modules/feed/services';
+import { MailerService } from 'src/modules/mailer';
+import { VideoService } from 'src/modules/performer-assets/services';
 import { CommentModel } from '../models/comment.model';
 import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 import {
@@ -17,11 +19,13 @@ import { UserDto } from '../../user/dtos';
 import { CommentDto } from '../dtos/comment.dto';
 import { UserService } from '../../user/services';
 import { PerformerService } from '../../performer/services';
-import { COMMENT_CHANNEL } from '../contants';
+import { COMMENT_CHANNEL, OBJECT_TYPE } from '../contants';
 
 @Injectable()
 export class CommentService {
   constructor(
+    @Inject(forwardRef(() => VideoService))
+    private readonly videoService: VideoService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
@@ -31,7 +35,8 @@ export class CommentService {
     @Inject(COMMENT_MODEL_PROVIDER)
     private readonly commentModel: Model<CommentModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly reactionService: ReactionService
+    private readonly reactionService: ReactionService,
+    private readonly mailerService: MailerService
   ) { }
 
   public async increaseComment(commentId, num = 1) {
@@ -48,13 +53,21 @@ export class CommentService {
     comment.updatedAt = new Date();
 
     let resp;
+    let link = '#';
     switch (comment.objectType) {
-      case 'feed':
+      case OBJECT_TYPE.FEED:
         // eslint-disable-next-line no-case-declarations
         resp = await this.feedService.findById(comment.objectId);
         comment.recipientId = resp.fromSourceId;
+        link = `${process.env.USER_URL}/post/${comment.objectId}`;
         break;
-      case 'comment':
+      case OBJECT_TYPE.VIDEO:
+        // eslint-disable-next-line no-case-declarations
+        resp = await this.videoService.findById(comment.objectId);
+        comment.recipientId = resp.performerId;
+        link = `${process.env.USER_URL}/video/${comment.objectId}`;
+        break;
+      case OBJECT_TYPE.COMMENT:
         // eslint-disable-next-line no-case-declarations
         resp = await this.findById(comment.objectId);
         comment.recipientId = resp.recipientId;
@@ -71,10 +84,23 @@ export class CommentService {
         data: new CommentDto(newComment)
       })
     );
-    const [performerInfo, userInfo] = await Promise.all([
+    const [performerInfo, userInfo, performer] = await Promise.all([
       this.performerService.findById(user._id),
-      this.userService.findById(user._id)
+      this.userService.findById(user._id),
+      comment.recipientId && this.performerService.findById(comment.recipientId)
     ]);
+
+    performer?.email && await this.mailerService.send({
+      subject: 'New comment',
+      to: performer?.email,
+      data: {
+        contentType: comment.objectType,
+        userName: user?.name || user?.username,
+        link
+      },
+      template: 'performer-comment-content'
+    });
+
     const returnData = new CommentDto(newComment);
     // eslint-disable-next-line no-nested-ternary
     returnData.creator = (userInfo && new UserDto(userInfo).toResponse()) || (performerInfo && new PerformerDto(performerInfo).toResponse());

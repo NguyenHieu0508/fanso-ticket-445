@@ -23,7 +23,7 @@ import { FeedService } from '../services';
 import { FeedSearchRequest } from '../payloads';
 
 @Injectable()
-@Controller('feeds')
+@Controller('user/feeds')
 export class UserFeedController {
   constructor(
     private readonly feedService: FeedService,

@@ -38,7 +38,7 @@ function MessageImageBlurBgWithFallback(props: IProps) {
           }}
         />
       </div>
-      <div className={style['blur-content']}>
+      {/* <div className={style['blur-content']}>
         <Image
           key={key}
           width={256}
@@ -52,7 +52,7 @@ function MessageImageBlurBgWithFallback(props: IProps) {
             setImgSrc(fallbackSrc);
           }}
         />
-      </div>
+      </div> */}
     </div>
   );
 }

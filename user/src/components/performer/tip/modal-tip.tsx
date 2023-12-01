@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 
 import { IUser } from '@interfaces/user';
+import { IConversation } from '@interfaces/message';
 import style from './modal-tip.module.scss';
 import { TipPerformerForm } from './tip-form';
 
@@ -27,6 +28,8 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 type Props = {
   performer: IPerformer;
   open?: boolean;
+  sessionId: string;
+  activeConversation: IConversation;
   onClose?: Function;
 } & PropsFromRedux;
 
@@ -34,6 +37,8 @@ export function ModalTip({
   performer,
   loggedIn,
   hdUpdateBalance,
+  sessionId,
+  activeConversation,
   open = true,
   onClose = () => {}
 }: Props) {
@@ -57,7 +62,12 @@ export function ModalTip({
         router.push('/wallet');
         return;
       }
-      await tokenTransctionService.sendTip(performer._id, { performerId: performer._id, price });
+      await tokenTransctionService.sendTip(performer._id, {
+        price,
+        conversationId: activeConversation?._id,
+        sessionId,
+        streamType: 'stream_public'
+      });
       message.success('Thank you for the tip');
       hdUpdateBalance({
         token: -price

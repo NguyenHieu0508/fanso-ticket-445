@@ -42,11 +42,7 @@ function Header({
   };
 
   return (
-    <div className={classNames(
-      style['main-header'],
-      { [style.darkmode]: checkDarkmode(theme) }
-    )}
-    >
+    <>
       <Event
         event="update_balance"
         handler={handleUpdateBalance}
@@ -55,12 +51,19 @@ function Header({
         event="payment_status_callback"
         handler={handlePaymentStatusCallback}
       />
-      <div className="main-container">
-        <Layout.Header className={style.header} id="layoutHeader">
+      <Layout.Header
+        className={classNames(
+          style.header,
+          style['main-header'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        id="layoutHeader"
+      >
+        <div className="main-container">
           <MiddleMenu />
-        </Layout.Header>
-      </div>
-    </div>
+        </div>
+      </Layout.Header>
+    </>
   );
 }
 

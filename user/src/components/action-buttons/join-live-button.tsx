@@ -29,7 +29,13 @@ export function JoinStreamButton({ feed, user }: P) {
     }, `/streaming/${feed?.performer?.username || feed?.performer?._id}`);
   };
 
-  return <Button onClick={handleJoinStream} className={style['live-status']}>Live</Button>;
+  return (
+    <Button onClick={handleJoinStream} className={style['live-status']}>
+      <i />
+      {' '}
+      Live
+    </Button>
+  );
 }
 
 export default JoinStreamButton;

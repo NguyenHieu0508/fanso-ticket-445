@@ -68,7 +68,7 @@ function SubscriptionPage(props: IProps) {
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [JSON.stringify(query), JSON.stringify(pagination), sort, sortBy]);
 
   const cancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel this subscription!')) return;

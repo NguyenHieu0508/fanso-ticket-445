@@ -1,5 +1,5 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { deactiveConversation, deletePrivateMessageSuccess, loadMoreMessages } from '@redux/message/actions';
+import { deactiveConversation, loadMoreMessages } from '@redux/message/actions';
 import { Avatar, Button, Spin } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
@@ -27,7 +27,6 @@ interface IProps {
   conversation: IConversation;
   currentUser: IUser;
   theme: string;
-  deletePrivateMessageSuccess: Function;
 }
 
 let onScrolling = false;
@@ -35,7 +34,6 @@ let onScrolling = false;
 export function MessageList({
   deactiveConversation: onDeactiveConversation,
   loadMoreMessages: handleLoadMoreMessages,
-  deletePrivateMessageSuccess: deleteMessage,
   messageState,
   conversation,
   currentUser,
@@ -130,7 +128,7 @@ export function MessageList({
   };
 
   const scrollToBottom = () => {
-    if (onScrolling || fetching) return;
+    // if (onScrolling || fetching) return;
     const ele = messagesRef.current as HTMLDivElement;
     if (ele && ele.scrollTop === ele.scrollHeight) return;
     onScrolling = true;
@@ -144,10 +142,6 @@ export function MessageList({
     conversation?._id && onDeactiveConversation(conversation._id);
   };
 
-  const onMessageDelete = (message: IMessage) => {
-    deleteMessage(message);
-  };
-
   return (
     <div
       className={classNames(
@@ -159,7 +153,6 @@ export function MessageList({
       {conversation && conversation._id
         ? (
           <>
-            <Event event="message_deleted" handler={onMessageDelete} />
             <div aria-hidden className={style['mess-recipient']}>
               <span
                 className={style.recipient}
@@ -216,5 +209,5 @@ const mapStates = (state: any) => {
   };
 };
 
-const mapDispatch = { loadMoreMessages, deactiveConversation, deletePrivateMessageSuccess };
+const mapDispatch = { loadMoreMessages, deactiveConversation };
 export default connect(mapStates, mapDispatch)(MessageList);

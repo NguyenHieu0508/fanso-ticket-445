@@ -20,7 +20,7 @@ export class SearchFilter extends PureComponent<IProps> {
   render() {
     const { onSubmit, defaultStatus, defaultEmailStatus } = this.props;
     return (
-      <Row gutter={24}>
+      <Row gutter={24} className="search-filter">
         <Col md={5} xs={12}>
           <Input
             placeholder="Enter keyword"
@@ -52,17 +52,18 @@ export class SearchFilter extends PureComponent<IProps> {
         </Col>
         <Col md={5} xs={12}>
           <Select
-            defaultValue={defaultEmailStatus}
+            defaultValue={defaultEmailStatus || ''}
             style={{ width: '100%' }}
             onChange={(val) => this.setState({ verifiedEmail: val })}
           >
-            <Select.Option key="" value="">Status</Select.Option>
+            <Select.Option key="" value="">All email verification</Select.Option>
             <Select.Option key="true" value="true">Verified Email</Select.Option>
             <Select.Option key="false" value="false">Not Verified Email</Select.Option>
           </Select>
         </Col>
         <Col md={4} xs={12}>
           <Button
+            style={{ width: '100%' }}
             type="primary"
             onClick={() => onSubmit(this.state)}
           >

@@ -14,7 +14,7 @@ export class SettingDto {
 
   description: string;
 
-  group = 'system';
+  group: string;
 
   public = false;
 
@@ -37,7 +37,7 @@ export class SettingDto {
   constructor(data?: Partial<SettingDto>) {
     data && Object.assign(this, pick(data, [
       '_id', 'key', 'value', 'oldValue', 'name', 'description', 'type', 'visible', 'public', 'meta', 'createdAt', 'updatedAt', 'extra',
-      'autoload', 'ordering'
+      'autoload', 'ordering', 'group'
     ]));
   }
 

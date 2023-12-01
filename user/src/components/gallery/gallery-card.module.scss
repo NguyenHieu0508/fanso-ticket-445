@@ -3,7 +3,6 @@
 .gallery-card {
   box-shadow: 0 4px 16px rgba(0, 0, 0, .05);
   position: relative;
-  transition: all 0.3s ease-in-out;
   cursor: pointer;
   border-radius: 3px;
   overflow: hidden;
@@ -16,6 +15,12 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
+
+    img {
+      height: 100%;
+      width: 100%;
+      transition: transform 0.2s ease-in-out;
+    }
 
     .lock-middle {
       position: relative;
@@ -47,7 +52,6 @@
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center;
-      transition: all 0.3s ease-in-out;
     }
 
     @media screen and (max-width: var.$screenMobile) {
@@ -99,7 +103,7 @@
     position: absolute;
     left: 0px;
     top: 10px;
-    z-index: 99;
+    z-index: 1;
 
     .label-price {
       color: var.$colorWhite;
@@ -109,14 +113,24 @@
       padding: 3px 15px;
       clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
       font-weight: 600;
-      margin: 5px 0;
     }
   }
 
   &:hover {
-    opacity: 0.9;
+    .gallery-thumb img {
+      transform: scale(1.2);
+      z-index: 0;
+    }
+  }
+
+  &.darkmode {
     .gallery-info {
-      background-color: var.$colorSecondary;
+      background-color: var.$darkmodeColorPrimary;
+    }
+    .gallery-price {
+      .label-price {
+        background-color: var.$darkmodeColorSecondary;
+      }
     }
   }
 }

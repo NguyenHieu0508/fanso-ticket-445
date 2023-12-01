@@ -52,7 +52,7 @@ function ScrollListGallery({ query, getTotal, isBookmark }: IProps) {
   useEffect(() => {
     offset.current = 0;
     getItems();
-  }, [query]);
+  }, [JSON.stringify(query)]);
 
   return (
     <InfiniteScroll

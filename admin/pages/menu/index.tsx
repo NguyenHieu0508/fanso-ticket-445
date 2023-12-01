@@ -7,6 +7,7 @@ import { menuService } from '@services/menu.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListMenu } from '@components/menu/table-list';
 import { BreadcrumbComponent } from '@components/common';
+import { isMobile } from 'react-device-detect';
 
 function Menus() {
   const [pagination, setPagination] = useState({} as any);
@@ -90,7 +91,9 @@ function Menus() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deleteMenu={deleteMenu}
           />

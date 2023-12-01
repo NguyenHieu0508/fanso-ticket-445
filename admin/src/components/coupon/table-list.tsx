@@ -98,10 +98,10 @@ export function TableListCoupon(props: IProps) {
               children: (
                 <Link
                   href={{
-                    pathname: '/coupon/update',
+                    pathname: '/coupon/update/[id]',
                     query: { id: record._id }
                   }}
-                  as={`/coupon/update?id=${record._id}`}
+                  as={`/coupon/update/${record._id}`}
                 >
                   <EditOutlined />
                   {' '}
@@ -132,10 +132,10 @@ export function TableListCoupon(props: IProps) {
   return (
     <Table
       dataSource={dataSource}
+      pagination={pagination}
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
       onChange={onChange.bind(this)}
     />
   );

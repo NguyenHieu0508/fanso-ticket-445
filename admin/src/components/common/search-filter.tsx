@@ -134,6 +134,7 @@ export class SearchFilter extends PureComponent<IProps> {
               style={{ width: '100%' }}
               onSelect={(val) => this.setState({ performerId: val || '' }, () => onSubmit(this.state))}
               defaultValue={performerId || ''}
+              showAll
             />
           </Col>
         )}
@@ -144,6 +145,7 @@ export class SearchFilter extends PureComponent<IProps> {
               style={{ width: '100%' }}
               onSelect={(val) => this.setState({ galleryId: val || '' }, () => onSubmit(this.state))}
               defaultValue={galleryId || ''}
+              showAll
             />
           </Col>
         )}

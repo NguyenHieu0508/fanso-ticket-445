@@ -103,13 +103,14 @@ export function FormUploadPhoto({
     >
       <Form.Item name="performerId" label="Creator" rules={[{ required: true, message: 'Please select a creator' }]}>
         <SelectPerformerDropdown
+          showAll={false}
           defaultValue={selectedPerformerId || ''}
           onSelect={(val) => setFormVal('performerId', val)}
         />
       </Form.Item>
       <Form.Item name="galleryId" label="Gallery" rules={[{ required: true, message: 'Please select a gallery' }]}>
         <SelectGalleryDropdown
-          defaultValue={photo && photo.galleryId ? photo.galleryId : ''}
+          defaultValue={photo?.galleryId || ''}
           onSelect={(val) => setFormVal('galleryId', val)}
           performerId={selectedPerformerId}
         />

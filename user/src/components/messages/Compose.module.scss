@@ -1,12 +1,11 @@
 @use "../../../style/variables.module.scss" as var;
 
 .compose-container {
-  align-items: center;
   position: absolute;
   width: calc(100% + 2px);
   bottom: -1px;
   left: -1px;
-  border: 1px solid var.$colorLightBlue;
+  border: 1px solid var.$colorGray;
   background-color: var.$colorWhite;
 
   .compose-chat {
@@ -32,6 +31,7 @@
     color: var.$colorBlack;
     outline: thin;
     padding: 5px 10px;
+
     @media screen and (max-width: var.$screenMobile) {
       font-size: 12px;
     }
@@ -41,70 +41,72 @@
     opacity: 0.3;
   }
 
-  :global .ant-btn-default {
-    border-color: unset;
-    border: 0px;
-
-    &:disabled {
-      border-color: unset;
-      background-color: unset;
-    }
-  }
-
-  .btn-upload-photo {
+  .btn-upload {
     border: unset;
     display: flex;
     margin: auto;
     background: none;
+    font-size: 24px;
 
-    &:hover {
-      color: unset;
-      border-color: unset;
+    &.active {
+      color: var.$colorPrimary;
     }
-
-    :global {
-      .anticon-picture,
-      .anticon-plus-circle {
-        font-size: 22px;
-      }
-    }
-
-  }
-
-  .active {
-    color: var.$colorPrimary;
-  }
-
-  .deactive {
-    color: #666;
   }
 
   .grp-icons {
     width: 48px;
     height: 48px;
     cursor: pointer;
-    position: relative;
     font-size: 22px;
-    color: var.$colorGrey;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    color: var.$colorDarkGrey;
+    background: none;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    position: relative;
 
-    &.custom {
-      display: flex;
 
-      .anticon-send {
-        margin-left: 15px;
+    .btn-upload {
+      color: var.$colorDarkGrey;
+    }
+
+    :global .emoji-picker {
+      visibility: hidden;
+      opacity: 0;
+      z-index: -1;
+      bottom: 100%;
+      position: absolute;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    &:hover {
+      opacity: 1;
+
+      :global .emoji-picker {
+        visibility: visible;
+        opacity: 1;
+        z-index: 1;
+
+        @media screen and (max-width: var.$screenMobile) {
+          right: -85px;
+        }
       }
+    }
 
+    &.active {
+      color: var.$colorPrimary;
     }
   }
 
   .grp-send {
     height: 48px;
-    background: var.$themeColor;
+    background: var.$colorPrimaryLight;
     padding: 7px 15px;
-    border-radius: 5px;
+    border-radius: 0;
+    border: none;
 
     [class~="anticon"] {
       font-size: 18px;
@@ -115,39 +117,34 @@
     &:hover {
       background: var.$colorPrimary;
     }
+
     @media screen and (max-width: var.$screenMobile) {
       padding: 8px 15px;
     }
   }
 
-  &.stream {
-    border-color: var.$colorPrimary;
-    border-bottom-left-radius: 3px;
-    border-bottom-right-radius: 3px;
+  &.darkmode {
+    border-color: var.$colorDarkGrey;
+    background-color: var.$darkmodeColorWhite;
 
-    .grp-icons {
-      .grp-emotions {
-        position: relative;
-        right: 0;
-        top: 0;
+    .compose-input {
+      color: var.$colorGrey;
+
+      &::placeholder {
+        color: var.$darkmodeColorBlack;
       }
     }
 
-    .grp-send {
-      padding: 5px 15px;
+    .grp-icons {
+      color: var.$darkmodeColorBlack;
+
+      .btn-upload {
+        color: var.$darkmodeColorBlack;
+      }
     }
   }
 
-  &.darkmode {
-    border-color: var.$darkModeColorBorder;
-    background-color: var.$darkModeColorInput;
-
-    .compose-input {
-      color: var.$darkModeColorTextSecondary;
-
-      &::placeholder {
-        color: var.$darkModeColorText;
-      }
-    }
+  @media screen and (max-width: var.$screenMobile) {
+    position: fixed;
   }
 }

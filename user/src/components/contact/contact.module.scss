@@ -53,13 +53,13 @@
   }
 
   :global .ant-input {
-    border-radius: 20px;
+    border-radius: 5px;
   }
 
   &.darkmode {
     :global .content-right {
       .title {
-        color: var.$darkModeColorText;
+        color: var.$darkmodeColorBlack;
       }
     }
   }

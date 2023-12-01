@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
 const PerformerPostListing = dynamic(() => import('@components/performer/list/performer-post-list'));
+
 function PostListing() {
   return (
     <>

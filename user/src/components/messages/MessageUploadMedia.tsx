@@ -10,8 +10,13 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import getConfig from 'next/config';
-
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
+import { getImageBase64 } from '@lib/utils';
 import style from './MessageUploadMedia.module.scss';
+
+const { publicRuntimeConfig: config } = getConfig();
 
 const VideoPlayerViewModal = dynamic(
   () => import('@components/messages/modal/video-player-view'),
@@ -23,19 +28,17 @@ interface IProps {
   disabled: boolean;
 }
 
-function getBase64(file, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(file);
-}
+// function getBase64(file, callback) {
+//   const reader = new FileReader();
+//   reader.addEventListener('load', () => callback(reader.result));
+//   reader.readAsDataURL(file);
+// }
 
 function MessageUploadMedia({
   onFilesSelected, disabled
 }: IProps) {
-  const { publicRuntimeConfig: config } = getConfig();
-
+  const { theme } = useSelector((state: any) => state.ui);
   const [files, setFiles] = useState([]);
-
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -55,7 +58,7 @@ function MessageUploadMedia({
         );
         return false;
       }
-      getBase64(file, (fileUrl) => {
+      getImageBase64(file, (fileUrl) => {
         // eslint-disable-next-line no-param-reassign
         file.url = fileUrl;
         forceUpdate();
@@ -68,7 +71,7 @@ function MessageUploadMedia({
         message.error(`Video ${file.name} must be less than ${config.MAX_SIZE_VIDEO || 5000}MB!`);
         return false;
       }
-      getBase64(file, (fileUrl) => {
+      getImageBase64(file, (fileUrl) => {
         // eslint-disable-next-line no-param-reassign
         file.url = fileUrl;
         forceUpdate();
@@ -102,7 +105,10 @@ function MessageUploadMedia({
   }, []);
 
   return (
-    <div className={style['message-upload-list']}>
+    <div className={classNames(style['message-upload-list'], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}
+    >
       {files.length > 0 && (
         <div className={style['list-files']}>
           {files.map((file) => (

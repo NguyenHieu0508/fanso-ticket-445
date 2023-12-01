@@ -1,5 +1,23 @@
 @use '../../../style/variables.module.scss' as var;
 
+.feed-form {
+  background-color: var.$colorLightGrey;
+  padding: 10px;
+  width: 600px;
+  max-width: 100%;
+  margin: 20px auto ;
+  :global .ant-row .ant-col {
+    padding:5px 5px 0 5px;
+  } 
+  .button-form {
+    :global .ant-btn {
+      margin: 10px 10px 10px 0;
+    }
+  }
+  &.darkmode {
+    background-color: var.$darkModeColorBgSecondary;
+  }
+}
 .upload-bl {
   position: relative;
   background-color: var.$colorLightGrey;
@@ -10,6 +28,6 @@
     top: 0;
   }
   &.darkmode {
-    background-color: var.$darkModeColorInput;
+    background-color: var.$darkmodeColorWhite;
   }
 }

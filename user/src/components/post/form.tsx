@@ -11,19 +11,22 @@ import {
 import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
-import { useReducer, useState } from 'react';
-import { IFeed } from 'src/interfaces';
-import { debounce } from 'lodash';
+import { useReducer, useRef, useState } from 'react';
+import { IFeed, IUIConfig } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
 import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
+import { useSelector } from 'react-redux';
+import { showError } from '@lib/utils';
 import style from './form.module.scss';
-import AddPollDurationForm from './add-poll-duration';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
+const PollForm = dynamic(() => (import('./poll/poll-form')), { ssr: false });
 
 const { TextArea } = Input;
 
@@ -47,28 +50,26 @@ interface IProps {
 export function FeedForm({
   type, discard, feed
 }: IProps) {
+  const { theme } = useSelector((state: any) => state.ui) as IUIConfig;
   const [uploading, setUploading] = useState<boolean>(false);
   const [fileList, setFileList] = useState<any[]>(feed?.files || []);
   const [fileIds, setFileIds] = useState<any[]>(feed?.fileIds || []);
-  const [pollList, setPollList] = useState<any[]>(feed?.polls || []);
-  const [openPollDuration, setOpenPollDuration] = useState<boolean>(false);
-  const [expirePollTime, setExpirePollTime] = useState<Number>(7);
-  const [expiredPollAt, setExpiredPollAt] = useState<any>(moment().endOf('day').add(7, 'days').toDate());
   // eslint-disable-next-line no-nested-ternary
   const [intendedFor, setIntendedFor] = useState(!feed?.isSale ? 'subscriber' : feed?.isSale && feed?.price ? 'sale' : 'follower');
   const [text, setText] = useState(feed?.text);
   const [thumbnail, setThumbnail] = useState<any>(feed?.thumbnail);
   const [thumbnailId, setThumbnailId] = useState<string>(feed?.thumbnailId);
   const [thumbnailBlob, setThumbnailBlob] = useState<any>(null);
-  const [streamingScheduled, setStreamingScheduled] = useState<any>(dayjs().add(1, 'd').startOf('d'));
-
+  const [streamingScheduled, setStreamingScheduled] = useState<any>(feed?.streamingScheduled ? dayjs(feed?.streamingScheduled) : dayjs().add(1, 'd').startOf('d'));
   const [teaser, setTeaser] = useState<any>(feed?.teaser);
   const [teaserId, setTeaserId] = useState<string>(feed?.teaserId);
   const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState<boolean>(false);
   const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
-  const [audioUrl, setAudioUrl] = useState(feed?.files[0]?.url || '');
+  const [audioUrl, setAudioUrl] = useState((feed?.files && feed?.files[0] && feed?.files[0]?.url) || '');
   const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
+  const pollList = useRef(feed?.polls || []);
+  const expiredPollAt = useRef(feed?.pollExpiredAt || moment().endOf('day').add(7, 'days').toDate());
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
   const [formRef] = Form.useForm();
@@ -76,11 +77,11 @@ export function FeedForm({
   const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
       setThumbnail(null);
-      setThumbnailId('');
+      setThumbnailId(null);
     }
     if (field === 'teaser') {
       setTeaser(null);
-      setTeaserId('');
+      setTeaserId(null);
     }
   };
 
@@ -92,28 +93,13 @@ export function FeedForm({
     forceUpdate();
   };
 
-  const onChangePoll = debounce((index: number, value: string) => {
-    const result = pollList;
-    result[index] = value;
-    setPollList([...result]);
-  }, 300);
-
-  const onChangePollDuration = (numberDays) => {
-    const date = !numberDays ? moment().endOf('day').add(99, 'years').toDate() : moment().endOf('day').add(numberDays, 'days').toDate();
-    setOpenPollDuration(false);
-    setExpiredPollAt(date);
-    setExpirePollTime(numberDays);
-  };
-
-  const onClearPolls = () => setPollList([]);
-
   const removeFile = async (file) => {
     setFileList(fileList.filter((f) => f?._id !== file?._id || f?.uid !== file?.uid));
     setFileIds(fileIds.filter((id) => id !== file?._id));
   };
 
   const onEmojiClick = (emoji) => {
-    setText(`${text} ${emoji} `);
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
   };
 
   const beforeUploadFiles = (file, listFile) => {
@@ -134,6 +120,7 @@ export function FeedForm({
     setThumbnail(file);
     return true;
   };
+
   const beforeUploadAudio = async (file) => {
     if (!(file.type).includes('audio') && !(file.type).includes('video')) {
       message.error('Only mp3 or mp4 files are uploaded');
@@ -176,8 +163,14 @@ export function FeedForm({
     setAudioUrl(blob);
     return true;
   };
+
   const onStartStopRecord = (value) => {
     setIsRecord(value);
+  };
+
+  const onChangePolls = ({ polls, expiredAt }) => {
+    pollList.current = polls;
+    expiredPollAt.current = expiredAt;
   };
 
   const getTimeRecord = (timer) => {
@@ -211,17 +204,19 @@ export function FeedForm({
       return;
     }
     const formValues = {
-      ...payload
+      ...payload,
+      text
     };
 
-    setUploading(true);
+    // setUploading(true);
     // create polls
     let pollIds = feed?.pollIds || [];
     // update feed can't edit poll
-    if (pollList.length >= 2 && !feed) {
-      await pollList.reduce(async (lp, poll) => {
+    if (pollList.current.length >= 2 && !feed) {
+      await pollList.current.reduce(async (lp, poll) => {
         await lp;
-        const resp = await feedService.addPoll({ description: poll?.description || poll, expiredAt: expiredPollAt });
+        if (!poll.trim() || poll?._id) return Promise.resolve();
+        const resp = await feedService.addPoll({ description: poll?.description || poll, expiredAt: expiredPollAt.current });
         pollIds = [...pollIds, resp.data._id];
         return Promise.resolve();
       }, Promise.resolve());
@@ -266,27 +261,38 @@ export function FeedForm({
       _thumbnailId = resp.data._id;
     }
 
-    formValues.isSale = intendedFor === 'sale';
+    formValues.isSale = intendedFor !== 'subscriber';
     formValues.pollIds = pollIds;
-    formValues.pollExpiredAt = expiredPollAt;
+    formValues.pollExpiredAt = expiredPollAt.current;
     formValues.fileIds = _fileIds;
     formValues.teaserId = _teaserId;
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
-    formValues.streamingScheduled = streamingScheduled.toDate();
-
+    formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
+    if (['video', 'photo', 'audio'].includes(feed?.type || type) && !_fileIds.length) {
+      message.error(`Please add ${feed?.type || type} file`);
+      return;
+    }
+    if (['text', 'scheduled-streaming'].includes(type)) {
+      formValues.fileIds = [];
+      formValues.teaserId = null;
+      formValues.thumbnailId = null;
+    }
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
       message.success('Posted successfully!');
       Router.push('/creator/my-post');
-    } catch {
-      message.success('Something went wrong, please try again later');
+    } catch (e) {
+      showError(e);
       setUploading(false);
     }
   };
 
   return (
-    <div className="feed-form">
+    <div className={classNames(style['feed-form'], {
+      [style.darkmode]: checkDarkmode(theme)
+    })}
+    >
       <Form
         form={formRef}
         {...layout}
@@ -384,77 +390,35 @@ export function FeedForm({
           </Form.Item>
         )}
         {['scheduled-streaming'].includes(type) && (
-        <Form.Item label="Scheduled for streaming">
-          <DatePicker
-            showTime={{ format: 'HH:mm' }}
-            onChange={(v) => setStreamingScheduled(v)}
-            disabledDate={(current) => current && current < dayjs().endOf('d')}
-            defaultValue={streamingScheduled}
-          />
-        </Form.Item>
+          <Form.Item
+            label="Scheduled for streaming"
+            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}
+          >
+            <DatePicker
+              showTime={{ format: 'HH:mm' }}
+              onChange={(v) => setStreamingScheduled(v)}
+              disabledDate={(current) => current && current < dayjs().endOf('d')}
+              defaultValue={streamingScheduled}
+            />
+          </Form.Item>
         )}
         <Row>
-          <Col md={8} xs={24}>
-            <div className={style['poll-form']}>
-              <div className={style['poll-top']}>
-                {!feed ? (
-                  <span aria-hidden onClick={() => setOpenPollDuration(true)}>
-                    Poll duration -
-                    {' '}
-                    {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
-                  </span>
-                ) : (<span>Poll</span>)}
-              </div>
-              <Form.Item
-                name="pollDescription"
-                className={style['form-item-no-pad']}
-                validateTrigger={['onChange', 'onBlur']}
-                rules={[{ required: pollList.length > 0, message: 'Please add a question' }]}
-              >
-                <Input disabled={!!feed} placeholder="Question" />
-              </Form.Item>
-              <Input
-                disabled={!!feed?._id}
-                className={style['poll-input']}
-                placeholder="Poll 1"
-                defaultValue={pollList.length > 0 && pollList[0]?._id ? pollList[0]?.description : pollList[0] || ''}
-                onChange={(e) => onChangePoll(0, e.target.value)}
-              />
-              <Input
-                disabled={!!feed?._id || !pollList.length}
-                placeholder="Poll 2"
-                className={style['poll-input']}
-                defaultValue={pollList.length > 1 && pollList[1]?._id ? pollList[1]?.description : pollList[1] || ''}
-                onChange={(e) => onChangePoll(1, e.target.value)}
-              />
-              {pollList.map((poll, index) => {
-                if (index === 0 || index === 1) return null;
-                return (
-                  <Input
-                    autoFocus
-                    disabled={!!feed?._id}
-                    placeholder={`Poll ${index + 1}`}
-                    key={poll?.description || poll}
-                    value={(poll._id ? poll.description : poll) || ''}
-                    className={style['poll-input']}
-                    onChange={(e) => onChangePoll(index, e.target.value)}
-                  />
-                );
-              })}
-              {!feed && pollList.length > 1 && (
-                <p style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <a aria-hidden onClick={() => setPollList(pollList.concat(['']))}>Add another option</a>
-                  <a aria-hidden onClick={onClearPolls}>Clear polls</a>
-                </p>
-              )}
-            </div>
+          <Col md={12} xs={24}>
+            <PollForm feed={feed} onChange={onChangePolls} />
           </Col>
-          {openPollDuration && <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />}
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={8} xs={12}>
-              <Form.Item label="Thumbnail">
-                <div style={{ position: 'relative' }}>
-                  <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, left: 2 }}><DeleteOutlined /></Button>
+              <Form.Item label="Thumbnail" className="text-center">
+                <div style={{ display: 'inline-block', position: 'relative' }}>
+                  <Button
+                    type="primary"
+                    onClick={() => handleDeleteFile('thumbnail')}
+                    style={{
+                      position: 'absolute', top: 2, left: 2, zIndex: 1
+                    }}
+                  >
+                    <DeleteOutlined />
+                  </Button>
                   <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} width="150px" />
                 </div>
               </Form.Item>
@@ -493,7 +457,7 @@ export function FeedForm({
           )}
         </Row>
         <div className={style['submit-btns']}>
-          {['video', 'photo', 'audio'].includes(type) && [
+          {['video', 'photo', 'audio', 'scheduled-streaming'].includes(type) && [
             <Upload
               key="upload_thumb"
               customRequest={() => true}
@@ -530,7 +494,6 @@ export function FeedForm({
             </Upload>
           ]}
         </div>
-        <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />
         {feed && (
           <Form.Item
             name="status"

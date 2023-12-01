@@ -20,6 +20,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 import { IPerformer } from 'src/interfaces';
 
 export default function Performers() {
@@ -197,10 +198,10 @@ export default function Performers() {
                 children: (
                   <Link
                     href={{
-                      pathname: '/creator/update',
+                      pathname: '/creator/update/[id]',
                       query: { id }
                     }}
-                    as={`/creator/update?id=${id}`}
+                    as={`/creator/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}
@@ -331,7 +332,9 @@ export default function Performers() {
             columns={columns}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
           />
         </div>

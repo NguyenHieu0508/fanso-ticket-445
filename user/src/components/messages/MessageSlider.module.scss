@@ -3,7 +3,10 @@
 .message-slider {
   position: relative;
   overflow-y: hidden;
-
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
   .slide-pagination {
     position: absolute;
     top: 10px;
@@ -11,7 +14,7 @@
     display: flex;
     justify-content: center;
     height: 25px;
-    border-radius: 24px;
+    border-radius: 5px;
     width: 60px;
     gap: 5px;
     z-index: 2;
@@ -34,25 +37,28 @@
   :global .ant-carousel {
     border-radius: 5px;
 
-    .slick-list {
-      height: 40vh !important;
-    }
+    // .slick-list {
+    //   height: 40vh !important;
+    // }
 
     .slick-slide {
       height: 100%;
       line-height: normal;
 
       &>div {
-        height: 100%;
-        display: flex;
-        align-items: center;
+        // height: 100%;
+        // display: flex;
+        // align-items: center;
+        // text-align: left;
       }
 
       img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
+        max-width: 100%;
+        width: auto;
+        height: auto;
+        display: inline-block;
+        // object-fit: cover;
+        // object-position: center;
       }
     }
 
@@ -113,13 +119,11 @@
 
   .message-video-container {
     position: relative;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
     margin: 0;
     transition: all 0.5s ease-in-out;
     overflow: hidden;
-
+    width: 500px;
+    max-width: 100%;
     .blur-content {
       position: absolute;
       top: 0;
@@ -129,7 +133,7 @@
       background-size: cover;
       background-repeat: no-repeat;
       background-position: center;
-      filter: blur(10px) opacity(80%);
+      // filter: blur(10px) opacity(80%);
 
       img {
         width: 100%;
@@ -144,7 +148,6 @@
       height: 100%;
 
        video-js {
-        height: 40vh;
         background: unset;
         video {
           object-fit: contain;

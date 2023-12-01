@@ -1,10 +1,11 @@
 import 'video.js/dist/video-js.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useInView, defaultFallbackInView } from 'react-intersection-observer';
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
 import videojs from 'video.js';
+import { isMobile } from 'react-device-detect';
 import style from './video-player.module.scss';
 
 type IProps = {
@@ -20,9 +21,25 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
   const playerRef = useRef(null);
   const { theme } = useSelector((state: any) => state.ui);
 
+  const [preInview, setPreInview] = useState(false);
   const { ref, inView } = useInView({
-    threshold: 0.99
+    threshold: isMobile ? 0.7 : 0.99
   });
+
+  const onChangeVolume = () => {
+    const players = videojs.getAllPlayers();
+    const { current } = playerRef;
+    if (!current) return;
+    const volume = current.volume();
+    const isMuted = current.muted();
+    sessionStorage.setItem('defaultVolume', `${isMuted ? 0 : volume}`);
+    ([...players]).forEach((player) => {
+      if (player.id_ === `${current.id_}`) return;
+      // eslint-disable-next-line no-param-reassign
+      player.volume(volume);
+      player.muted(isMuted);
+    });
+  };
 
   useEffect(() => {
     // Make sure Video.js player is only initialized once
@@ -41,6 +58,10 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
           pictureInPictureToggle: false
         }
       }, () => {
+        const defaultVol = Number(sessionStorage?.getItem('defaultVolume') || 0);
+        playerRef.current.volume(defaultVol);
+        playerRef.current.muted(!defaultVol);
+        playerRef.current.on('volumechange', onChangeVolume);
         // videojs.log('player is ready');
         onReady && onReady(player);
       });
@@ -63,6 +84,7 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
     return () => {
       if (player && !player.isDisposed()) {
         player.dispose();
+        player.off('volumechange', onChangeVolume);
         playerRef.current = null;
       }
       player && onPlaying && player.off('play', () => onPlaying(true, player));
@@ -72,12 +94,19 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
 
   useEffect(() => {
     const player = playerRef.current;
-    if (player && player.isReady_) {
-      const isPlaying = player.currentTime() > 0 && !player.paused() && !player.ended();
-      !isPlaying && !!options?.playInview && inView && !!options?.isActive && player.play();
-      ((isPlaying && !inView) || (isPlaying && !options?.isActive)) && player.pause();
+    if (inView) {
+      setTimeout(() => {
+        setPreInview(true);
+      }, 1000);
+    } else {
+      setPreInview(false);
     }
-  }, [inView, options?.isActive]);
+    if (player && options?.playInview && player.isReady_) {
+      const video = player.el().querySelector('video');
+      video.paused && inView && preInview && !!options?.isActive && player.readyState() >= 3 && player.play();
+      (!inView || !options?.isActive) && player.pause();
+    }
+  }, [inView, options?.isActive, preInview]);
 
   return (
     <div
@@ -93,8 +122,8 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
 }
 
 VideoPlayer.defaultProps = {
-  onReady: () => {},
-  onPlaying: () => {}
+  onReady: () => { },
+  onPlaying: () => { }
 };
 
 export default VideoPlayer;

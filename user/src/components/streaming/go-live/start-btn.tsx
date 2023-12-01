@@ -37,7 +37,7 @@ function StartBtn({
           {' '}
           Start Broadcasting
         </Button>
-        {open && (
+        {openPriceModal && (
           <Modal
             centered
             key="update_stream"

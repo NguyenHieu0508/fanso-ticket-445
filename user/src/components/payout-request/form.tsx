@@ -13,6 +13,9 @@ import {
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
 import { ISettings, IUser, PayoutRequestInterface } from 'src/interfaces';
+import { checkDarkmode } from '@lib/string';
+import classNames from 'classnames';
+import style from './payout-request.module.scss';
 
 interface Props {
   submit: Function;
@@ -28,134 +31,148 @@ interface Props {
 function PayoutRequestForm({
   payout, submit, submiting, statsPayout
 }: Props) {
+  const theme = useSelector((state: any) => state.ui.theme);
   const { minimumPayoutAmount } = useSelector((state: any) => state.settings) as ISettings;
   const { balance } = useSelector((state: any) => state.user.current) as IUser;
-  const [form] = Form.useForm();
   const {
     requestNote, requestTokens, status, paymentAccountType
   } = payout;
 
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      className="payout-request-form"
-      name="payoutRequestForm"
-      onFinish={(data) => {
-        if (data.requestTokens < minimumPayoutAmount) {
-          message.error(`Minimum payout amount is $${minimumPayoutAmount}`);
-          return;
-        }
-        if (data.requestTokens > balance) {
-          message.error('Requested amount must be less than or equal your wallet balance');
-          return;
-        }
-        submit(data);
-      }}
-      initialValues={{
-        requestNote: requestNote || '',
-        requestTokens: requestTokens || statsPayout?.remainingUnpaidTokens || 0,
-        paymentAccountType: paymentAccountType || 'banking'
-      }}
-      scrollToFirstError
+    <div className={classNames(
+      style['payout-request-form'],
+      { [style.darkmode]: checkDarkmode(theme) }
+    )}
     >
-      <div>
-        <Space size="large">
-          <Statistic
-            title="Total Earned"
-            value={statsPayout?.totalEarnedTokens || 0}
-            precision={2}
-            prefix="$"
-          />
-          <Statistic
-            title="Withdrew"
-            value={statsPayout?.previousPaidOutTokens || 0}
-            precision={2}
-            prefix="$"
-          />
-          <Statistic
-            title="Wallet Balance"
-            value={statsPayout?.remainingUnpaidTokens || 0}
-            precision={2}
-            prefix="$"
-          />
-        </Space>
-      </div>
-      <Form.Item
-        label="Requested amount"
-        name="requestTokens"
-        extra={`Mimumum payout amount is $${minimumPayoutAmount}`}
-        rules={[{
-          required: true,
-          message: 'Please add payout amount!'
-        }, {
-          min: minimumPayoutAmount,
-          message: `Mimumum payout amount is $${minimumPayoutAmount}`
-        }]}
+      <Form
+        layout="vertical"
+        className="payout-request-form"
+        name="payoutRequestForm"
+        onFinish={(data) => {
+          if (data.requestTokens < minimumPayoutAmount) {
+            message.error(`Minimum payout amount is $${minimumPayoutAmount}`);
+            return;
+          }
+          if (data.requestTokens > balance) {
+            message.error('Requested amount must be less than or equal your wallet balance');
+            return;
+          }
+          submit(data);
+        }}
+        initialValues={{
+          requestNote: requestNote || '',
+          requestTokens: requestTokens || statsPayout?.remainingUnpaidTokens || minimumPayoutAmount,
+          paymentAccountType: paymentAccountType || 'banking'
+        }}
+        scrollToFirstError
       >
-        <InputNumber
-          style={{ width: '100%' }}
-          disabled={payout && payout.status === 'done'}
-          min={minimumPayoutAmount}
-          max={statsPayout?.remainingUnpaidTokens}
-        />
-      </Form.Item>
-      <Form.Item label="Note to Admin" name="requestNote">
-        <Input.TextArea disabled={payout && payout.status === 'done'} placeholder="Text something to admin here" rows={3} />
-      </Form.Item>
-      {payout?.adminNote && (
-        <Form.Item label="Admin noted">
-          <Alert type="info" message={payout?.adminNote} />
+        <div style={{ margin: '0 0 10px 0 ' }}>
+          <Space size="large">
+            <Statistic
+              title="Total Earned"
+              value={statsPayout?.totalEarnedTokens || 0}
+              precision={2}
+              prefix="$"
+            />
+            <Statistic
+              title="Withdrew"
+              value={statsPayout?.previousPaidOutTokens || 0}
+              precision={2}
+              prefix="$"
+            />
+            <Statistic
+              title="Wallet Balance"
+              value={statsPayout?.remainingUnpaidTokens || 0}
+              precision={2}
+              prefix="$"
+            />
+          </Space>
+        </div>
+        <Form.Item
+          label="Requested amount"
+          name="requestTokens"
+          extra={`Minimum payout amount is $${minimumPayoutAmount}`}
+          validateTrigger={['onChange', 'onBlur']}
+          rules={[{
+            required: true,
+            message: 'Please add the payout amount!'
+          },
+          {
+            type: 'number',
+            min: minimumPayoutAmount,
+            message: `Minimum payout amount is $${minimumPayoutAmount}`
+          },
+          {
+            type: 'number',
+            max: statsPayout?.remainingUnpaidTokens,
+            message: `Maximum payout amount is $${statsPayout?.remainingUnpaidTokens}`
+          }
+          ]}
+        >
+          <InputNumber
+            style={{ width: '100%' }}
+            disabled={payout && payout.status === 'done'}
+            min={minimumPayoutAmount}
+            max={statsPayout?.remainingUnpaidTokens}
+          />
         </Form.Item>
-      )}
-      {payout._id && (
-        <Form.Item label="Status">
-          <Tag color="orange" style={{ textTransform: 'capitalize' }}>{status}</Tag>
+        <Form.Item label="Note to Admin" name="requestNote">
+          <Input.TextArea disabled={payout && payout.status === 'done'} placeholder="Text something to admin here" rows={3} />
         </Form.Item>
-      )}
-      <Form.Item label="Select payout method" name="paymentAccountType">
-        <Select>
-          {/* {settings?.paymentGateway === 'stripe' && (
-            <Select.Option value="stripe" key="stripe">
-              <img src="/stripe-icon.jpeg" width="30px" alt="stripe" />
+        {payout?.adminNote && (
+          <Form.Item label="Admin noted">
+            <Alert type="info" message={payout?.adminNote} />
+          </Form.Item>
+        )}
+        {payout._id && (
+          <Form.Item label="Status">
+            <Tag color="orange" style={{ textTransform: 'capitalize' }}>{status}</Tag>
+          </Form.Item>
+        )}
+        <Form.Item label="Select payout method" name="paymentAccountType">
+          <Select>
+            {/* {settings?.paymentGateway === 'stripe' && (
+              <Select.Option value="stripe" key="stripe">
+                <img src="/stripe-icon.jpeg" width="30px" alt="stripe" />
+                {' '}
+                Stripe
+              </Select.Option>
+            )} */}
+            <Select.Option value="banking" key="banking">
+              <img src="/banking-ico.png" width="30px" alt="banking" />
               {' '}
-              Stripe
+              Banking
             </Select.Option>
-          )} */}
-          <Select.Option value="banking" key="banking">
-            <img src="/banking-ico.png" width="30px" alt="banking" />
-            {' '}
-            Banking
-          </Select.Option>
-          <Select.Option value="paypal" key="paypal">
-            <img src="/paypal-ico.png" width="30px" alt="paypal" />
-            {' '}
-            Paypal
-          </Select.Option>
-        </Select>
-      </Form.Item>
-      <Form.Item>
-        <Button
-          className="primary"
-          loading={submiting}
-          htmlType="submit"
-          disabled={['done', 'approved'].includes(status) || submiting}
-          style={{ margin: '0 5px' }}
-        >
-          Submit
-        </Button>
-        <Button
-          className="secondary"
-          loading={submiting}
-          htmlType="button"
-          disabled={submiting}
-          style={{ margin: '0 5px' }}
-          onClick={() => Router.back()}
-        >
-          Cancel
-        </Button>
-      </Form.Item>
-    </Form>
+            <Select.Option value="paypal" key="paypal">
+              <img src="/paypal-ico.png" width="30px" alt="paypal" />
+              {' '}
+              Paypal
+            </Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item>
+          <Button
+            className="primary"
+            loading={submiting}
+            htmlType="submit"
+            disabled={['done', 'approved'].includes(status) || submiting}
+            style={{ margin: '0 5px' }}
+          >
+            Submit
+          </Button>
+          <Button
+            className="secondary"
+            loading={submiting}
+            htmlType="button"
+            disabled={submiting}
+            style={{ margin: '0 5px' }}
+            onClick={() => Router.back()}
+          >
+            Cancel
+          </Button>
+        </Form.Item>
+      </Form>
+    </div>
   );
 }
 

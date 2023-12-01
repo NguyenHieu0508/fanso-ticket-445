@@ -8,30 +8,37 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Button, Tooltip } from 'antd';
+import { IUser } from '@interfaces/user';
+import { IConversation } from '@interfaces/message';
 import style from './tip-btn.module.scss';
 
 const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
 
 type Props = {
   performer: IPerformer;
+  sessionId?: string;
+  activeConversation?: IConversation;
   hideText?: boolean;
   classes?: string;
 };
 
 export function TipPerformerButton({
-  performer, hideText, classes
+  performer, hideText, classes, sessionId, activeConversation
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
+  const user = useSelector((state: any) => state.user.current) as IUser;
+
   return (
     <>
       <Tooltip title="Send Tip">
         <Button
-          aria-hidden
+          disabled={!user?._id || user?.isPerformer}
           className={
           classNames(
             classes,
             style['tip-btn'],
+            style['action-btn'],
             {
               [style.darkmode]: checkDarkmode(theme)
             }
@@ -41,6 +48,7 @@ export function TipPerformerButton({
         >
           <DollarOutlined />
           {!hideText && <span className={style.txt}>Send tip</span>}
+          <span className="show-mobile">Send tip</span>
         </Button>
       </Tooltip>
       {openModal && (
@@ -48,6 +56,8 @@ export function TipPerformerButton({
         onClose={() => setOpenModal(false)}
         performer={performer}
         open={openModal}
+        sessionId={sessionId}
+        activeConversation={activeConversation}
       />
       )}
     </>
@@ -56,7 +66,9 @@ export function TipPerformerButton({
 
 TipPerformerButton.defaultProps = {
   hideText: false,
-  classes: ''
+  classes: '',
+  sessionId: '',
+  activeConversation: null
 };
 
 export default TipPerformerButton;

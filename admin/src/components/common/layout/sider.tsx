@@ -2,7 +2,6 @@ import React from 'react';
 import { Layout, Switch } from 'antd';
 import Link from 'next/link';
 import getConfig from 'next/config';
-import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
 import style from './sider.module.scss';
 
@@ -41,19 +40,11 @@ function Sider(props: ISiderProps) {
       </div>
 
       <div className={style.menuContainer}>
-        <ScrollBar
-          options={{
-            // Disabled horizontal scrolling, https://github.com/utatti/perfect-scrollbar#options
-            suppressScrollX: true
-          }}
-        >
-          <SiderMenu
-            menus={menus}
-            theme={theme}
-            isMobile={isMobile}
-          // onCollapseChange={onCollapseChange}
-          />
-        </ScrollBar>
+        <SiderMenu
+          menus={menus}
+          theme={theme}
+          isMobile={isMobile}
+        />
       </div>
       {!collapsed && (
         <div className={style.switchTheme}>

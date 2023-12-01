@@ -1,12 +1,16 @@
 @use '../../../../style/variables.module.scss' as var;
 
 .stream-active-grp {
+  @media (max-width: var.$screenMobile) {
+    padding-top: 8px;
+  }
   .title {
     display: flex;
     width: 100%;
     align-items: center;
     justify-content: space-between;
     margin-top: 0;
+    margin-bottom: 5px;
     .txt {
       font-size: 18px;
       color: var.$colorGrey;
@@ -21,7 +25,7 @@
   .stream-list {
     overflow: auto;
     width: 100%;
-    padding: 10px 0;
+    padding: 10px 0 15px 0;
     margin-bottom: 15px;
     display: flex;
     border-bottom: 1px solid var.$colorLightGrey;
@@ -30,28 +34,27 @@
 
 .stream-card {
   .blink-border {
-    width: 100%;
-    height: 100%;
+    width:calc( 100% + 6px);
+    height: calc( 100% + 6px);
     border-radius: 50%;
     position: absolute;
-    top: 0;
-    left: 0;
-    padding: 2px;
+    top: -3px;
+    left: -3px;
     background: linear-gradient(90deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorError 90%);
-    // animation: blackpink 1.5s linear infinite;
   }
 
   cursor: pointer;
   margin-right: 10px;
   text-align: center;
   position: relative;
-
+  width: 65px;
+  height: 65px;
+  margin-left: 3px;
   .per-avatar {
-    width: 65px;
-    height: 65px;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     position: relative;
-    margin: 3px;
     border: 2px solid white;
   }
 

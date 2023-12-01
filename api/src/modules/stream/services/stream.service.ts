@@ -152,13 +152,10 @@ export class StreamService {
     const streams = data.map((d) => new StreamDto(d));
     const [performers, subscriptions, conversations] = await Promise.all([
       this.performerService.findByIds(performerIds),
-      user
-        ? this.subscriptionService.findSubscriptionList({
-          performerId: { $in: performerIds },
-          userId: user._id,
-          expiredAt: { $gt: new Date() }
-        })
-        : [],
+      user ? this.subscriptionService.findSubscriptionList({
+        performerId: { $in: performerIds },
+        userId: user._id
+      }) : [],
       this.conversationService.findByStreamIds(streams.map((s) => s._id))
     ]);
     streams.forEach((stream) => {
@@ -172,7 +169,7 @@ export class StreamService {
         ? new PerformerDto(performer).toResponse()
         : null;
       // eslint-disable-next-line no-param-reassign
-      stream.isSubscribed = !!subscription;
+      stream.isSubscribed = subscription && moment().isBefore(subscription.expiredAt);
       const conversation = conversations.find((c) => `${c.streamId}` === `${stream._id}`);
       // eslint-disable-next-line no-param-reassign
       stream.conversationId = conversation && conversation._id;
@@ -243,22 +240,18 @@ export class StreamService {
     stream.description = description;
     stream.stats = { members: 0, likes: 0 };
     await stream.save();
-
+    const dto = new StreamDto(stream);
     let conversation = await this.conversationService.findOne({
       type: `stream_${PUBLIC_CHAT}`,
       performerId: performer._id,
       streamId: stream._id
     });
     if (!conversation) {
-      conversation = await this.conversationService.createStreamConversation(
-        new StreamDto(stream)
-      );
+      conversation = await this.conversationService.createStreamConversation(dto);
     }
 
-    return {
-      conversation,
-      ...new StreamDto(stream).toResponse(true)
-    };
+    dto.conversationId = conversation._id;
+    return dto;
   }
 
   public async editLive(id, payload: UpdateStreamPayload) {
@@ -284,18 +277,32 @@ export class StreamService {
       throw new StreamOfflineException();
     }
 
-    const hasSubscribed = this.subscriptionService.checkSubscribed(
-      performerId,
-      user._id
-    );
-    if (!hasSubscribed) throw new ForbiddenException();
+    const conversation = await this.conversationService.findOne({
+      type: `stream_${PUBLIC_CHAT}`,
+      performerId: stream.performerId,
+      streamId: stream._id
+    });
 
-    const hasPurchased = !stream.isFree && !!(await this.tokenTransactionService.findOne({
-      status: PURCHASE_ITEM_STATUS.SUCCESS,
-      sourceId: user._id,
-      sessionId: stream.sessionId
-    }));
-    return new StreamDto({ ...stream, hasPurchased }).toResponse();
+    if (!conversation) {
+      throw new EntityNotFoundException();
+    }
+
+    const [hasSubscribed, hasPurchased] = await Promise.all([
+      this.subscriptionService.checkSubscribed(
+        performerId,
+        user._id
+      ),
+      !stream.isFree ? this.tokenTransactionService.findOne({
+        status: PURCHASE_ITEM_STATUS.SUCCESS,
+        sourceId: user._id,
+        sessionId: stream.sessionId
+      }) : false
+    ]);
+    if (!hasSubscribed) throw new ForbiddenException('Please subscribe to join creator\'s live');
+    const dto = new StreamDto(stream).toResponse();
+    dto.hasPurchased = !!hasPurchased;
+    dto.conversationId = conversation._id;
+    return dto;
   }
 
   public getRoomName(id: string | Types.ObjectId, roomType: string) {

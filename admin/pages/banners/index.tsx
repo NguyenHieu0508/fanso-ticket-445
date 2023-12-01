@@ -6,6 +6,7 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListBanner } from '@components/banner/table-list';
 import { BreadcrumbComponent } from '@components/common';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function Banners() {
   const [pagination, setPagination] = useState({} as any);
@@ -101,7 +102,9 @@ function Banners() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deleteBanner={deleteBanner}
           />

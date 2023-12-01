@@ -176,9 +176,10 @@ export class PerformerVideosController {
   @Roles('performer')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
-    @Param('id') id: string
+    @Param('id') id: string,
+    @CurrentUser() user: UserDto
   ) {
-    const details = await this.videoService.delete(id);
+    const details = await this.videoService.delete(id, user);
     return DataResponse.ok(details);
   }
 

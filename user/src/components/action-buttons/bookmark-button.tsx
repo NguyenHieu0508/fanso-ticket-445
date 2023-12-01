@@ -9,6 +9,7 @@ import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import { IUser } from '@interfaces/user';
 import style from './bookmark-button.module.scss';
 
 type Props = {
@@ -27,6 +28,7 @@ export function BookmarkButton({
   const [isBookmarked, setBookmarked] = useState(bookmarked);
   const [loading, setLoading] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
+  const user = useSelector((state: any) => state.user.current) as IUser;
 
   const onReaction = async () => {
     try {
@@ -57,6 +59,7 @@ export function BookmarkButton({
           classNames(
             classes,
             style['action-ico'],
+            style['action-btn'],
             {
               [style.active]: isBookmarked,
               [style.darkmode]: checkDarkmode(theme)
@@ -64,9 +67,10 @@ export function BookmarkButton({
           )
         }
         onClick={onReaction}
-        disabled={loading}
+        disabled={loading || !user?._id || user?.isPerformer}
       >
         {isBookmarked ? <BookFilled /> : <BookOutlined />}
+        <span className="show-mobile">Bookmarks</span>
       </Button>
     </Tooltip>
   );

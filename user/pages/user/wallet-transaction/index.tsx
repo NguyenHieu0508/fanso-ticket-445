@@ -3,8 +3,7 @@ import PageHeading from '@components/common/page-heading';
 import { SearchFilter } from '@components/common/search-filter';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import PaymentTableList from '@components/user/payment-token-history-table';
-import { getResponseError } from '@lib/utils';
-import { message } from 'antd';
+import { showError } from '@lib/utils';
 import { useEffect, useState } from 'react';
 import { ITransaction } from 'src/interfaces';
 import { tokenTransctionService } from 'src/services';
@@ -21,7 +20,7 @@ function PurchasedItemHistoryPage() {
   const [sort, setSort] = useState('desc');
   const [filter, setFilter] = useState({});
 
-  const userSearchTransactions = async () => {
+  const search = async () => {
     try {
       setLoading(true);
       const resp = await tokenTransctionService.userSearch({
@@ -36,16 +35,16 @@ function PurchasedItemHistoryPage() {
         ...pagination,
         total: resp.data.total
       });
-    } catch (error) {
-      message.error(getResponseError(await error));
+    } catch (e) {
+      showError(e);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    userSearchTransactions();
-  }, [filter]);
+    search();
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleTableChange = (pag, filters, sorter) => {
     setPagination({ ...pagination, current: pag.current });
@@ -56,7 +55,6 @@ function PurchasedItemHistoryPage() {
         ? 'desc'
         : 'asc'
       : 'desc');
-    userSearchTransactions();
   };
 
   const handleFilter = (values) => {

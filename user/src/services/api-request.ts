@@ -12,13 +12,7 @@ export interface IResponse<T> {
 export const TOKEN = 'token';
 
 export abstract class APIRequest {
-  static token: string = '';
-
   static API_ENDPOINT: string = null;
-
-  setAuthHeaderToken(token: string) {
-    APIRequest.token = token;
-  }
 
   /**
    * Parses the JSON returned by a network request
@@ -78,7 +72,7 @@ export abstract class APIRequest {
     const updatedHeader = {
       'Content-Type': 'application/json',
       // TODO - check me
-      Authorization: APIRequest.token || cookie.get(TOKEN) || null,
+      Authorization: cookie.get(TOKEN) || null,
       ...(headers || {})
     };
     const baseApiEndpoint = this.getBaseApiEndpoint();
@@ -184,7 +178,7 @@ export abstract class APIRequest {
       req.responseType = 'json';
       req.open(options.method || 'POST', uploadUrl);
 
-      const token: any = APIRequest.token || cookie.get(TOKEN);
+      const token: any = cookie.get(TOKEN);
       req.setRequestHeader('Authorization', token || '');
       req.send(formData);
     });

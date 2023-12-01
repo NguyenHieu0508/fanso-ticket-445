@@ -19,8 +19,8 @@ export class PayoutRequestService extends APIRequest {
     return this.post(`/admin/payout-requests/payout/${id}`);
   }
 
-  findById(id: string) {
-    return this.get(`/admin/payout-requests/${id}`);
+  findById(id: string, headers?: any) {
+    return this.get(`/admin/payout-requests/${id}`, headers);
   }
 
   delete(id: string) {

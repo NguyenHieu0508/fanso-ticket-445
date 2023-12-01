@@ -2,7 +2,7 @@ import { VideoCameraOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { FormUploadVideo } from '@components/video';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { message } from 'antd';
 import Router from 'next/router';
@@ -90,10 +90,8 @@ function UploadVideo(props: IProps) {
       )) as IResponse;
       message.success('Your video has been uploaded');
       Router.replace('/creator/my-video');
-    } catch (error) {
-      message.error(
-        getResponseError(error) || 'An error occurred, please try again!'
-      );
+    } catch (e) {
+      showError(e);
     } finally {
       setUploading(false);
     }

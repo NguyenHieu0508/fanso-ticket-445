@@ -6,7 +6,7 @@ import {
 import { Spin } from 'antd';
 import { debounce } from 'lodash';
 import {
-  PureComponent, useEffect, useRef, useState
+  useEffect, useRef
 } from 'react';
 import { connect } from 'react-redux';
 import { MessageIcon } from 'src/icons';
@@ -54,7 +54,7 @@ function ConversationList({
 
   useEffect(() => {
     getConversationsHandler({
-      limit: 25, offset: 0, type: 'private', keyword: ''
+      limit: 25, offset: 0, type: 'private', keyword: '', isMore: false
     });
     if (toSource && toId) {
       setTimeout(() => {
@@ -71,7 +71,11 @@ function ConversationList({
     offset.current = 0;
     keyword.current = e.target.value;
     getConversationsHandler({
-      limit: 25, offset: 0, type: 'private', keyword: keyword.current
+      limit: 25,
+      offset: 0,
+      type: 'private',
+      keyword: keyword.current,
+      isMore: false
     });
   }, 500);
 
@@ -83,7 +87,11 @@ function ConversationList({
     if ((ele.offsetHeight + ele.scrollTop >= ele.scrollHeight - 10) && !requesting && canLoadMore) {
       offset.current += 1;
       getConversationsHandler({
-        keyword: keyword.current, limit: 25, offset: offset.current, type: 'private'
+        keyword: keyword.current,
+        limit: 25,
+        offset: offset.current,
+        type: 'private',
+        isMore: true
       });
     }
   };
@@ -95,6 +103,7 @@ function ConversationList({
 
   const { data: conversations, requesting } = conversationState.list;
   const { mapping, activeConversation = {} } = conversationState;
+
   return (
     <div className={classNames(
       style['conversation-list'],
@@ -103,8 +112,8 @@ function ConversationList({
     >
       <div className={style['user-bl']}>
         <MessageIcon />
-        {' '}
-        Chats
+        &nbsp;
+        Messages
       </div>
       <ConversationSearch
         onSearch={(e) => {

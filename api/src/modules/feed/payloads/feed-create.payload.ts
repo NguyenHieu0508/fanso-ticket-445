@@ -40,6 +40,11 @@ export class FeedCreatePayload {
     teaserId: string;
 
   @ApiProperty()
+  @IsString()
+  @IsOptional()
+    pollDescription: string;
+
+  @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
     pollIds: string[];

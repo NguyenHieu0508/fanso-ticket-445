@@ -1,6 +1,5 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { IUser } from '@interfaces/user';
-import { redirectTo } from '@lib/utils';
 import { userService } from '@services/user.service';
 import nextCookie from 'next-cookies';
 import dynamic from 'next/dynamic';
@@ -16,7 +15,7 @@ function GoLive({
 }: IPrps) {
   return (
     <>
-      <SeoMetaHead pageTitle="Live" />
+      <SeoMetaHead pageTitle="Go Live" />
       <GoLiveWrapper />
     </>
   );
@@ -30,13 +29,18 @@ export const getServerSideProps = async (ctx) => {
   try {
     const { token } = nextCookie(ctx);
     const resp = await userService.me({
-      Authorization: token
+      Authorization: token || ''
     });
     const user = resp.data;
 
     if (!user.verifiedDocument) {
       const path = `/creator/account?msg=${encodeURI('Your account is not verified ID documents yet! You could not post any content right now.')}`;
-      return redirectTo(path, ctx);
+      return {
+        redirect: {
+          permanent: false,
+          destination: path
+        }
+      };
     }
 
     return {

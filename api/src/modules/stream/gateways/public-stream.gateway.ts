@@ -12,13 +12,13 @@ import { ConversationService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { QueueEventService } from 'src/kernel';
-import { STREAM_FEED_CHANNEL } from 'src/modules/feed/constants';
-import { EVENT } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { MailerService } from 'src/modules/mailer/services';
 import { uniq } from 'lodash';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { StreamModel } from '../models';
 import { STREAM_MODEL_PROVIDER } from '../providers/stream.provider';
 
@@ -68,7 +68,6 @@ export class PublicStreamWsGateway {
       conversationId
     });
     await Promise.all([
-      // this.queueEventService.publish({ channel: STREAM_FEED_CHANNEL, eventName: EVENT.CREATED, data: { conversation, stream } }),
       this.performerService.goLive(user._id),
       this.streamModel.updateOne({ _id: conversation.streamId }, { $set: { isStreaming: 1 } })
     ]);
@@ -84,9 +83,9 @@ export class PublicStreamWsGateway {
     const fuids = follows.map((s) => s.followerId.toString());
     const users = await this.userService.find({ _id: uniq(suids.concat(fuids)) });
     const redirectLink = `${process.env.USER_URL}/streaming/${user.username}`;
-    // eslint-disable-next-line no-restricted-syntax
-    for (const u of users) {
-      u.email && this.mailService.send({
+    await users.reduce(async (cb, u) => {
+      await cb;
+      u.email && await this.mailService.send({
         subject: 'New live stream',
         to: u.email,
         data: {
@@ -95,7 +94,17 @@ export class PublicStreamWsGateway {
         },
         template: 'performer-live-notify-followers'
       });
-    }
+    }, Promise.resolve());
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    adminEmail && await this.mailService.send({
+      subject: 'New live stream',
+      to: adminEmail,
+      data: {
+        redirectLink,
+        performerName: user.name || user.username
+      },
+      template: 'performer-live-notify-admin'
+    });
   }
 
   @SubscribeMessage('public-stream/join')
@@ -166,13 +175,13 @@ export class PublicStreamWsGateway {
     });
     if (!stream) return;
     if (role !== 'model') {
-      this.streamModel.updateOne(
+      await this.streamModel.updateOne(
         { _id: stream._id },
         { $set: { $inc: { 'stats.members': 1 } } }
       );
     }
     if (stream.isStreaming) {
-      this.socketService.emitToRoom(roomName, 'join-broadcaster', {
+      await this.socketService.emitToRoom(roomName, 'join-broadcaster', {
         performerId,
         conversationId
       });
@@ -228,8 +237,7 @@ export class PublicStreamWsGateway {
               stream && stream.isStreaming && this.streamModel.updateOne(
                 { _id: stream._id },
                 { $set: { lastStreamingTime: new Date(), isStreaming: 0, streamingTime: streamTime / 1000 } }
-              ),
-              this.queueEventService.publish({ channel: STREAM_FEED_CHANNEL, eventName: EVENT.DELETED, data: { conversation } })
+              )
             ]);
           } else if (role === 'member') {
             this.streamModel.updateOne(

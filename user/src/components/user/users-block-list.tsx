@@ -3,6 +3,7 @@ import {
   Avatar,
   Button, Table, Tooltip
 } from 'antd';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   items: any[];
@@ -83,8 +84,7 @@ function UsersBlockList({
       columns={columns}
       className="table"
       pagination={{
-        total,
-        pageSize
+        total, pageSize, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
       }}
       loading={searching}
       onChange={onPaginationChange.bind(this)}

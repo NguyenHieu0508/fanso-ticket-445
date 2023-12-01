@@ -26,7 +26,7 @@
       img {
         width: 70px;
         height: 70px;
-        border: 2px solid var.$themeColor;
+        border: 2px solid var.$colorPrimaryLight;
         border-radius: 50%;
       }
 
@@ -41,14 +41,6 @@
         opacity: 0.8;
 
         &.active {
-          animation-name: twinkle;
-          animation-duration: 2s;
-          animation-timing-function: ease-out;
-          animation-delay: 0s;
-          animation-direction: alternate;
-          animation-iteration-count: infinite;
-          animation-fill-mode: none;
-          animation-play-state: running;
           background-color: var.$colorSuccess;
         }
       }
@@ -69,7 +61,6 @@
       flex-direction: column;
       position: relative;
       text-align: center;
-
       .name {
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -79,17 +70,34 @@
         font-weight: 700;
         display: flex;
         align-items: center;
-        justify-content: center;
-
+        padding-left: 111px;
         img {
-          width: auto;
+          width: 22px;
+          height: 25px;
+          object-fit: cover;
+          display: inline-block;
+        }
+        :global .anticon {
+          font-size: 17px;
+          color: var.$colorPrimary;
+        }
+
+        .featured-tag {
+          background-color: var.$colorSecondary;
+          border-radius: 50%;
           height: 20px;
-          margin: 0 5px;
+          width: 20px;
+          line-height: 20px;
+          color: var.$colorWhite;
+          font-size: 10px;
         }
       }
 
       .username {
+        text-align: left;
         font-size: 10px;
+        padding-left: 111px;
+        margin-top: -3px;
       }
     }
 
@@ -100,6 +108,14 @@
       font-size: 12px;
       z-index: 1;
       color: var.$colorWhite;
+      display: inline-flex;
+      gap: 5px;
+
+      img {
+        width: auto;
+        height: 20px;
+        margin: 0 5px;
+      }
     }
   }
 
@@ -107,8 +123,8 @@
     position: absolute;
     right: 0;
     top: 0;
-    color: var.$colorWhite;
-    background-color: transparent;
+    color: var.$colorLightBlue;
+    background-color: transparent !important;
     border: none;
     outline: none;
     box-shadow: none;
@@ -118,16 +134,6 @@
     &.active {
       color: var.$colorPrimary;
     }
-  }
-
-  .featured-tag {
-    position: absolute;
-    top: 5px;
-    right: 60px;
-    font-weight: 700;
-    color: var.$colorSecondary;
-    font-size: 8px;
-
   }
 
   .free-tag {
@@ -169,5 +175,6 @@
     position: absolute;
     right: 5px;
     top: 0;
+    color: var.$colorPrimary;
   }
 }

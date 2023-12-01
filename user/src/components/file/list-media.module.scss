@@ -33,7 +33,7 @@
         }
 
         [class~="anticon"] {
-          color: var.$themeColor;
+          color: var.$colorPrimaryLight;
           font-size: 22px;
         }
       }
@@ -63,9 +63,9 @@
     align-self: center;
     justify-content: center;
     padding: 10px;
-    background-color: var.$colorLightGrey;
+    background-color: var.$colorWhite;
     border-radius: 5px;
-
+    border: 1px solid var.$darkmodeColorBlack;
     &:hover {
       opacity: 0.8;
     }
@@ -84,20 +84,21 @@
 
   &.darkmode {
     .add-more {
-      background-color: var.$darkModeColorInput;
+      background-color: var.$darkmodeColorLightgrey;
+      border: 0;
     }
 
     .f-upload-item {
-      background-color: var.$darkModeColorInput;
-      color: var.$darkModeColorTextSecondary;
+      background-color: var.$darkmodeColorWhite;
+      color: var.$colorGrey;
       .f-upload-thumb {
         .f-thumb-vid {
-          background-color: var.$darkModeColorInput;
+          background-color: var.$darkmodeColorWhite;
           &:hover {
-            background-color: var.$darkModeColorInputSecondary;
+            background-color: var.$colorGray;
           }
           [class~="anticon"] {
-            color: var.$themeColor;
+            color: var.$colorPrimaryLight;
           }
         }
       }

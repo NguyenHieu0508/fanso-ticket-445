@@ -1,34 +1,32 @@
 import {
-  ArrowLeftOutlined, EditOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined
+  ArrowLeftOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
+  StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, Image, message, Skeleton, Tabs
+  Button, message, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { checkDarkmode } from '@lib/string';
-import { isMobile } from 'react-device-detect';
+import { skeletonLoading } from '@lib/loading';
 import style from './profile.module.scss';
-
-const loading = () => <Skeleton active paragraph={{ rows: 5 }} />;
 
 const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
 const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
-const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading });
-const PostTab = dynamic(() => import('./post-tab'), { ssr: false, loading });
-const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading });
-const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading });
+const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading: skeletonLoading });
+const PostTab = dynamic(() => import('./post-tab'), { ssr: false, loading: skeletonLoading });
+const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading: skeletonLoading });
+const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading: skeletonLoading });
 const SubscribeButtons = dynamic(() => import('./subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 
-const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading });
+const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading: skeletonLoading });
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
 
 const mapStates = (state: any) => ({
@@ -93,7 +91,6 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
-
   return (
     <div className={
       classNames({
@@ -102,7 +99,7 @@ function ProfileContainer({
       })
     }
     >
-      <div className="main-container" style={isMobile ? { padding: 0 } : {}}>
+      <div className="main-container">
         <div className={style['top-profile']}>
           <PhotoLightBox>
             <ImageWithPreview
@@ -114,61 +111,73 @@ function ProfileContainer({
                 className: style['cover-image'],
                 sizes: '(max-width: 768px) 100vw, (max-width: 2100px) 50vw'
               }}
-              fallbackSrc="/banner-image.jpg"
-              src={performer?.cover || '/banner-image.jpg'}
+              fallbackSrc="/default-banner.jpeg"
+              src={performer?.cover || '/default-banner.jpeg'}
             />
           </PhotoLightBox>
           <div className={style['bg-2nd']} />
-          {previousRoute && (
-            <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
-              <ArrowLeftOutlined />
-              BACK
-            </Button>
-          )}
-          <StatsRow performer={performer} />
-        </div>
-      </div>
-      <div className={style['main-profile']}>
-        <div className="main-container">
-          <div className={style['fl-col']}>
-            <PhotoLightBox>
-              <ImageWithPreview
-                options={{
-                  quality: 80,
-                  width: 200,
-                  height: 200,
-                  alt: 'creator-avatar',
-                  className: style.avatar,
-                  sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
-                }}
-                fallbackSrc="/no-avatar.jpg"
-                src={performer.avatar || '/no-avatar.jpg'}
-              />
-            </PhotoLightBox>
-            {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
-            <div className={style['m-user-name']}>
-              <h4>
-                {performer.name || 'N/A'}
-                &nbsp;
-                {performer.verifiedAccount && (
-                  <TickIcon />
-                )}
-                &nbsp;
-                {performer.live > 0 && user?._id !== performer._id && <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>Live</Button>}
-                {user?._id === performer._id && <Link href="/creator/account"><EditOutlined className="primary-color" /></Link>}
-              </h4>
-              <h5 style={{ textTransform: 'none' }}>
-                {`@${performer.username || 'n/a'}`}
-              </h5>
-            </div>
+          <div className={style['top-right-profile']}>
+            {previousRoute && (
+              <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
+                <ArrowLeftOutlined />
+                BACK
+              </Button>
+            )}
+            <StatsRow performer={performer} />
           </div>
-          <UserActionsGroup performer={performer} />
+        </div>
+
+        <div className={style['main-profile']}>
+          <div className={style['img-name-grp']}>
+            <div className={style['left-col']}>
+              <div className={style['left-col-photo']}>
+                <PhotoLightBox>
+                  <ImageWithPreview
+                    options={{
+                      quality: 80,
+                      width: 200,
+                      height: 200,
+                      alt: 'creator-avatar',
+
+                      className: classNames(
+                        style.avatar,
+                        { [style.live]: performer.live > 0 }
+                      ),
+                      sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
+                    }}
+                    fallbackSrc="/no-avatar.jpg"
+                    src={performer.avatar || '/no-avatar.jpg'}
+                  />
+                </PhotoLightBox>
+                {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+                {performer.live > 0 && (
+                <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
+                  <i />
+                  {' '}
+                  Live
+                </Button>
+                )}
+              </div>
+              <div className={style['m-user-name']}>
+                <div className={style.name}>
+                  {performer.name || 'N/A'}
+                  &nbsp;
+                  {performer.verifiedAccount && (
+                    <TickIcon />
+                  )}
+                  &nbsp;
+                  {performer?.isFeatured && <StarOutlined />}
+                </div>
+                <div className={style.username}>
+                  {`@${performer.username || 'n/a'}`}
+                </div>
+              </div>
+            </div>
+            <UserActionsGroup performer={performer} />
+          </div>
           <AboutPerformer performer={performer} theme={theme} />
           <SubscribeButtons performer={performer} />
         </div>
-      </div>
-      <div style={{ marginTop: '20px' }} />
-      <div className="main-container">
         <div className={style['model-content']}>
           <Tabs
             defaultActiveKey="post"

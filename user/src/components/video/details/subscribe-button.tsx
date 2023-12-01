@@ -33,6 +33,7 @@ function VideoSubscribeButtons({
       {!performer.isSubscribed && !user.isPerformer && (
         <Button
           className={style['btn-primary']}
+          type="primary"
           disabled={(!loggedIn || user.isPerformer)}
           onClick={() => handleSubscribe('monthly')}
         >
@@ -44,6 +45,7 @@ function VideoSubscribeButtons({
       )}
       {!performer.isSubscribed && !user.isPerformer && (
         <Button
+          type="primary"
           className={style['btn-primary']}
           disabled={(!user._id || user.isPerformer)}
           onClick={() => handleSubscribe('yearly')}

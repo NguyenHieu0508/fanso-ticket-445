@@ -1,3 +1,4 @@
+import { ISettings } from '@interfaces/setting';
 import AgoraRTC, { ClientConfig, IAgoraRTCClient } from 'agora-rtc-sdk-ng';
 import Router from 'next/router';
 import React, {
@@ -32,10 +33,8 @@ export function AgoraProvider({
   children
 }: React.PropsWithChildren<Props>) {
   const [client, setClient] = useState<IAgoraRTCClient>();
-  const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>(
-    {} as any
-  );
-  const { loading, data: settings } = useSettings(['agoraEnable', 'agoraAppId']);
+  const { agoraEnable, agoraAppId } = useSelector((state: any) => state.settings) as ISettings;
+  const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>({ agoraEnable, agoraAppId });
 
   // const settings = useSelector((state: any) => state.streaming.settings);
 
@@ -62,15 +61,17 @@ export function AgoraProvider({
   }, []);
 
   useEffect(() => {
-    if (settings) setAppConfiguration(settings as AppConfiguration);
-  }, [settings]);
+    setAppConfiguration({ agoraEnable, agoraAppId });
+  }, []);
 
   const value = useMemo(
-    () => ({ client, appConfiguration, config }),
+    () => ({
+      client,
+      appConfiguration,
+      config
+    }),
     [client, appConfiguration, config]
   );
-
-  if (loading) return <span>Loading settings...</span>;
 
   return React.createElement(AgoraContext.Provider, { value }, children);
 }

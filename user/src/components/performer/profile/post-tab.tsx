@@ -14,7 +14,7 @@ function PostTab({
   const [isGrid, setGrid] = useState(false);
   const [filters, setFilters] = useState({ performerId: performer._id });
 
-  const handleFilterSearch = (values) => {
+  const handleFilter = (values) => {
     setFilters({ ...values, performerId: performer._id });
   };
 
@@ -26,15 +26,13 @@ function PostTab({
           {' '}
           {total > 1 ? 'POSTS' : 'POST'}
         </h4>
-        <SearchPostBar tab="post" handleSearch={handleFilterSearch} handleViewGrid={(val) => setGrid(val)} />
+        <SearchPostBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
-      <div className={isGrid ? 'main-container' : 'main-container custom'}>
         <ScrollListFeed
           query={filters}
           getTotal={(t) => setTotal(t)}
           isGrid={isGrid}
         />
-      </div>
     </>
   );
 }

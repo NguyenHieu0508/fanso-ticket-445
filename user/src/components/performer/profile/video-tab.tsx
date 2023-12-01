@@ -34,14 +34,12 @@ function VideoTab({
           {' '}
           {total > 1 ? 'VIDEOS' : 'VIDEO'}
         </h4>
-        <SearchPostBar tab="video" handleSearch={handleFilterSearch} />
+        <SearchPostBar tab="video" onFilter={handleFilterSearch} />
       </div>
-      <div className="main-container">
         <ScrollListVideo
           query={filter}
           getTotal={(t) => setTotal(t)}
         />
-      </div>
     </>
   );
 }

@@ -1,0 +1,11 @@
+@use '../../../style/variables.module.scss' as var;
+.payout-request-form {
+    background-color: var.$colorLightGrey;
+    padding: 20px;
+    width: 500px;
+    max-width: 100%;
+    margin: 20px auto;
+    &.darkmode {
+        background-color: var.$darkModeColorBgSecondary;
+    }
+}

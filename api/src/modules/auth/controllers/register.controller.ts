@@ -27,7 +27,6 @@ import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { Response } from 'express';
 import { UserRegisterPayload } from 'src/modules/user/payloads';
 import { PerformerRegisterPayload } from 'src/modules/performer/payloads';
-import { AuthCreateDto } from '../dtos';
 import { EmailVerificationPayload } from '../payloads';
 import { AuthService } from '../services';
 
@@ -41,22 +40,22 @@ export class RegisterController {
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     private readonly authService: AuthService
-  ) {}
+  ) { }
 
   @Post('users/register')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userRegister(
-    @Body() req: UserRegisterPayload
+    @Body() payload: UserRegisterPayload
   ): Promise<DataResponse<{ message: string }>> {
-    const user = await this.userService.register(req);
-    await this.authService.createAuthPassword(new AuthCreateDto({
+    const user = await this.userService.register(payload);
+    await this.authService.createAuthPassword({
       source: 'user',
       sourceId: user._id,
       type: 'password',
-      value: req.password,
-      key: req.email
-    }));
+      value: payload.password,
+      key: user.email
+    });
     // always send email verification
     user.email && await this.authService.sendVerificationEmail(user);
     return DataResponse.ok({
@@ -106,16 +105,14 @@ export class RegisterController {
         idVerificationId: files?.idVerification?._id as any,
         documentVerificationId: files?.documentVerification?._id as any
       });
+      await this.authService.createAuthPassword({
+        source: 'performer',
+        sourceId: performer._id,
+        type: 'password',
+        key: performer.email,
+        value: payload.password
+      });
 
-      if (payload.password) {
-        await this.authService.createAuthPassword({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'password',
-          key: performer.email,
-          value: payload.password
-        });
-      }
       performer.email && await this.authService.sendVerificationEmail(performer);
       return DataResponse.ok({ message: `Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to ${performer.email || 'your email address'} with the status update.` });
     } catch (e) {
@@ -123,7 +120,7 @@ export class RegisterController {
         && (await this.fileService.remove(files.idVerification._id));
       files.documentVerification
         && (await this.fileService.remove(files.documentVerification._id));
-      throw new HttpException(e, 500);
+      throw e
     }
   }
 

@@ -13,6 +13,7 @@ export interface ISettings {
   requireEmailVerification: boolean;
   stripePublishableKey: string;
   agoraEnable: boolean;
+  agoraAppId: string;
   paymentGateway: string;
   minimumSubscriptionPrice: number;
   maximumSubscriptionPrice: number;

@@ -28,7 +28,7 @@
     }
 
     &.left {
-      background: linear-gradient(90deg, var.$themeColor 10%, var.$colorPrimary 50%, var.$themeColor 90%);
+      background: linear-gradient(90deg, var.$colorPrimaryLight 10%, var.$colorPrimary 50%, var.$colorPrimaryLight 90%);
     }
 
     &.right {

@@ -1,12 +1,10 @@
-import '../style/antd.min.css';
 import '../style/index.scss';
 
 import BaseLayout from '@layouts/base-layout';
-import { redirectLogin } from '@lib/utils';
+import { clearToken, redirectLogin } from '@lib/utils';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateSettings } from '@redux/settings/actions';
 import { wrapper } from '@redux/store';
-import { updateLiveStreamSettings } from '@redux/streaming/actions';
 import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { APIRequest } from '@services/api-request';
@@ -25,7 +23,7 @@ import { END } from 'redux-saga';
 import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
 import Script from 'next/script';
-import { StyleProvider } from '@ant-design/cssinjs';
+import { Store } from 'redux';
 
 const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
@@ -60,7 +58,8 @@ async function auth(
   }
 }
 
-async function loadUser(token, store, ctx) {
+async function loadUser(token: string, store: Store, ctx: NextPageContext) {
+  if (!token) return;
   const state = store.getState();
   if (state.auth && state.auth.loggedIn) {
     return;
@@ -75,12 +74,11 @@ async function loadUser(token, store, ctx) {
     store.dispatch(updateCurrentUser(user.data));
     // eslint-disable-next-line no-empty
   } catch {
-    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
-    ctx.res.end && ctx.res.end();
+    clearToken(ctx);
   }
 }
 
-async function updateSettingsStore(store, settings) {
+async function updateSettingsStore(store: Store, settings) {
   store.dispatch(
     updateUIValue({
       logo: settings.logoUrl || '',
@@ -89,18 +87,12 @@ async function updateSettingsStore(store, settings) {
       menus: settings.menus || []
     })
   );
-  store.dispatch(
-    updateLiveStreamSettings(
-      pick(settings, [
-        SETTING_KEYS.AGORA_APPID,
-        SETTING_KEYS.AGORA_ENABLE
-      ])
-    )
-  );
 
   store.dispatch(
     updateSettings(
       pick(settings, [
+        SETTING_KEYS.AGORA_APPID,
+        SETTING_KEYS.AGORA_ENABLE,
         SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
@@ -153,13 +145,11 @@ function Application({
       <Script src="/lib/cubiq.min.js" />
       <Provider store={store}>
         <Socket>
-          <StyleProvider hashPriority="high">
-            <BaseLayout layout={layout} maintenance={false}>
-              <main className={myFont.className}>
-                <Component {...props.pageProps} />
-              </main>
-            </BaseLayout>
-          </StyleProvider>
+          <BaseLayout layout={layout} maintenance={false}>
+            <main className={myFont.className}>
+              <Component {...props.pageProps} />
+            </main>
+          </BaseLayout>
         </Socket>
         {ga && (
           <noscript
@@ -190,16 +180,15 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     await updateSettingsStore(store, {
       ...setting
     });
-    // won't check auth for un-authenticated page such as login, register
-    // use static field in the component
-    const { noredirect, authenticate, onlyPerformer } = Component as any;
-    const { token } = nextCookie(ctx);
-    if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
-    else if (token) {
-    // load user if needed
-      await loadUser(token, store, ctx);
-    }
   }
+  // won't check auth for un-authenticated page such as login, register
+  // use static field in the component
+  const { noredirect, authenticate, onlyPerformer } = Component as any;
+  const { token } = nextCookie(ctx);
+  // load user if needed
+  if (token) {
+    await loadUser(token, store, ctx);
+  } else if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
 
   // Wait for all page actions to dispatch
   const pageProps = {

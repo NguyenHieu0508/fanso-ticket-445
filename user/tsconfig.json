@@ -1,21 +1,12 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
+    "target": "es5",
     "lib": [
-      "ES5",
-      "ES6",
-      "ES7",
-      "DOM",
-      "DOM.Iterable",
+      "dom",
+      "dom.iterable",
       "esnext",
-      "ES2015",
-      "ES2016",
-      "ES2017",
-      "ES2018",
-      "ES2019",
-      "ES2020",
-      "ES2021",
-      "ES2022"
+      "es2015",
+      "es2017"
     ],
     "allowJs": true,
     "skipLibCheck": true,
@@ -51,8 +42,8 @@
       "src/*": [
         "./src/*"
       ],
-      "public/*": [
-        "public/*"
+      "static/*": [
+        "./static/*"
       ]
     },
     "incremental": true

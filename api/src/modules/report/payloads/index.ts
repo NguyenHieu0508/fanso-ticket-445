@@ -1,5 +1,4 @@
 import { SearchRequest } from 'src/kernel/common';
-import { Types } from 'mongoose';
 import {
   IsString, IsOptional, IsNotEmpty, IsIn
 } from 'class-validator';
@@ -7,15 +6,15 @@ import { ApiProperty } from '@nestjs/swagger';
 import { REPORT_TARGET } from '../constants';
 
 export class ReportSearchRequestPayload extends SearchRequest {
-  targetId?: string | Types.ObjectId;
+  targetId: string;
 
-  target?: string;
+  target: string;
 
-  source?: string;
+  source: string;
 
-  sourceId?: string | Types.ObjectId;
+  sourceId: string;
 
-  performerId?: string | Types.ObjectId;
+  performerId: string;
 }
 
 export class ReportCreatePayload {
@@ -36,6 +35,11 @@ export class ReportCreatePayload {
   @IsString()
   @IsNotEmpty()
   targetId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  performerId: string;
 
   @ApiProperty()
   @IsString()

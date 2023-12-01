@@ -56,225 +56,227 @@ function Dashboard() {
       <Head>
         <title>Dashboard</title>
       </Head>
-      <Row className="dashboard-stats">
-        <Col md={8} xs={12}>
-          <Link href={{ pathname: '/users', query: { status: 'active' } }}>
-            <Card loading={fetching}>
-              <Statistic
-                title="ACTIVE USERS"
-                value={stats.totalActiveUsers}
-                valueStyle={{ color: '#ffc107' }}
-                prefix={<LineChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href={{ pathname: '/users', query: { status: 'inactive' } }}>
-            <Card loading={fetching}>
-              <Statistic
-                title="INACTIVE USERS"
-                value={stats.totalInactiveUsers}
-                valueStyle={{ color: '#ffc107' }}
-                prefix={<LineChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href={{ pathname: '/users', query: { verifiedEmail: false } }}>
-            <Card loading={fetching}>
-              <Statistic
-                title="NOT VERIFIED EMAIL USERS"
-                value={stats.totalPendingUsers}
-                valueStyle={{ color: '#ffc107' }}
-                prefix={<LineChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href={{ pathname: '/creator', query: { status: 'active' } }}>
-            <Card loading={fetching}>
-              <Statistic
-                title="ACTIVE CREATORS"
-                value={stats.totalActivePerformers}
-                valueStyle={{ color: '#009688' }}
-                prefix={<BarChartOutlined />}
-              />
-            </Card>
-          </Link>
+      <div>
+        <Row className="dashboard-stats">
+          <Col md={8} xs={12}>
+            <Link href={{ pathname: '/users', query: { status: 'active' } }}>
+              <Card loading={fetching}>
+                <Statistic
+                  title="ACTIVE USERS"
+                  value={stats.totalActiveUsers}
+                  valueStyle={{ color: '#ffc107' }}
+                  prefix={<LineChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href={{ pathname: '/users', query: { status: 'inactive' } }}>
+              <Card loading={fetching}>
+                <Statistic
+                  title="INACTIVE USERS"
+                  value={stats.totalInactiveUsers}
+                  valueStyle={{ color: '#ffc107' }}
+                  prefix={<LineChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href={{ pathname: '/users', query: { verifiedEmail: false } }}>
+              <Card loading={fetching}>
+                <Statistic
+                  title="NOT VERIFIED EMAIL USERS"
+                  value={stats.totalPendingUsers}
+                  valueStyle={{ color: '#ffc107' }}
+                  prefix={<LineChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href={{ pathname: '/creator', query: { status: 'active' } }}>
+              <Card loading={fetching}>
+                <Statistic
+                  title="ACTIVE CREATORS"
+                  value={stats.totalActivePerformers}
+                  valueStyle={{ color: '#009688' }}
+                  prefix={<BarChartOutlined />}
+                />
+              </Card>
+            </Link>
 
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href={{ pathname: '/creator', query: { status: 'inactive' } }}>
-            <Card loading={fetching}>
-              <Statistic
-                title="INACTIVE CREATORS"
-                value={stats.totalInactivePerformers}
-                valueStyle={{ color: '#009688' }}
-                prefix={<BarChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href={{ pathname: '/creator', query: { verifiedDocument: false } }}>
-            <Card loading={fetching}>
-              <Statistic
-                title="NOT VERIFIED ID CREATORS"
-                value={stats.totalPendingPerformers}
-                valueStyle={{ color: '#009688' }}
-                prefix={<BarChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/feed">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL POSTS"
-                value={stats.totalPosts}
-                valueStyle={{ color: '#5399d0' }}
-                prefix={<PieChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/gallery">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL GALLERIES"
-                value={stats.totalGalleries}
-                valueStyle={{ color: '#5399d0' }}
-                prefix={<PieChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/photos">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL PHOTOS"
-                value={stats.totalPhotos}
-                valueStyle={{ color: '#5399d0' }}
-                prefix={<PieChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/video">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL VIDEOS"
-                value={stats.totalVideos}
-                valueStyle={{ color: '#5399d0' }}
-                prefix={<PieChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/product">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL PRODUCTS"
-                value={stats.totalProducts}
-                valueStyle={{ color: '#5399d0' }}
-                prefix={<PieChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/subscription">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL SUBSCRIBERS"
-                value={stats.totalSubscribers}
-                valueStyle={{ color: '#941fd0' }}
-                prefix={<DotChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/earnings">
-            <Card loading={fetching}>
-              <Statistic
-                title="TOTAL EARNINGS"
-                value={`${stats?.totalGrossPrice.toFixed(2)}`}
-                valueStyle={{ color: '#fb2b2b' }}
-                prefix="$"
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/earnings">
-            <Card loading={fetching}>
-              <Statistic
-                title="PLATFORM EARNINGS"
-                value={`${stats?.totalPriceCommission.toFixed(2)}`}
-                valueStyle={{ color: '#fb2b2b' }}
-                prefix="$"
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/earnings">
-            <Card loading={fetching}>
-              <Statistic
-                title="CREATOR'S EARNINGS"
-                value={`${stats?.totalNetPrice.toFixed(2)}`}
-                valueStyle={{ color: '#fb2b2b' }}
-                prefix="$"
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/order?deliveryStatus=shipping">
-            <Card loading={fetching}>
-              <Statistic
-                title="SHIPPED ORDERS"
-                value={stats.totalShippingdOrders}
-                valueStyle={{ color: '#c8d841' }}
-                prefix={<AreaChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/order?deliveryStatus=delivered">
-            <Card loading={fetching}>
-              <Statistic
-                title="DELIVERED ORDERS"
-                value={stats.totalDeliveredOrders}
-                valueStyle={{ color: '#c8d841' }}
-                prefix={<AreaChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-        <Col md={8} xs={12}>
-          <Link href="/order?deliveryStatus=refunded">
-            <Card loading={fetching}>
-              <Statistic
-                title="REFUNDED ORDERS"
-                value={stats.totalRefundedOrders}
-                valueStyle={{ color: '#c8d841' }}
-                prefix={<AreaChartOutlined />}
-              />
-            </Card>
-          </Link>
-        </Col>
-      </Row>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href={{ pathname: '/creator', query: { status: 'inactive' } }}>
+              <Card loading={fetching}>
+                <Statistic
+                  title="INACTIVE CREATORS"
+                  value={stats.totalInactivePerformers}
+                  valueStyle={{ color: '#009688' }}
+                  prefix={<BarChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href={{ pathname: '/creator', query: { verifiedDocument: false } }}>
+              <Card loading={fetching}>
+                <Statistic
+                  title="NOT VERIFIED ID CREATORS"
+                  value={stats.totalPendingPerformers}
+                  valueStyle={{ color: '#009688' }}
+                  prefix={<BarChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/feed">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL POSTS"
+                  value={stats.totalPosts}
+                  valueStyle={{ color: '#5399d0' }}
+                  prefix={<PieChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/gallery">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL GALLERIES"
+                  value={stats.totalGalleries}
+                  valueStyle={{ color: '#5399d0' }}
+                  prefix={<PieChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/photos">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL PHOTOS"
+                  value={stats.totalPhotos}
+                  valueStyle={{ color: '#5399d0' }}
+                  prefix={<PieChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/video">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL VIDEOS"
+                  value={stats.totalVideos}
+                  valueStyle={{ color: '#5399d0' }}
+                  prefix={<PieChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/product">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL PRODUCTS"
+                  value={stats.totalProducts}
+                  valueStyle={{ color: '#5399d0' }}
+                  prefix={<PieChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/subscription">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL SUBSCRIBERS"
+                  value={stats.totalSubscribers}
+                  valueStyle={{ color: '#941fd0' }}
+                  prefix={<DotChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/earnings">
+              <Card loading={fetching}>
+                <Statistic
+                  title="TOTAL EARNINGS"
+                  value={`${stats?.totalGrossPrice.toFixed(2)}`}
+                  valueStyle={{ color: '#fb2b2b' }}
+                  prefix="$"
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/earnings">
+              <Card loading={fetching}>
+                <Statistic
+                  title="PLATFORM EARNINGS"
+                  value={`${stats?.totalPriceCommission.toFixed(2)}`}
+                  valueStyle={{ color: '#fb2b2b' }}
+                  prefix="$"
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/earnings">
+              <Card loading={fetching}>
+                <Statistic
+                  title="CREATOR'S EARNINGS"
+                  value={`${stats?.totalNetPrice.toFixed(2)}`}
+                  valueStyle={{ color: '#fb2b2b' }}
+                  prefix="$"
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/order?deliveryStatus=shipping">
+              <Card loading={fetching}>
+                <Statistic
+                  title="SHIPPED ORDERS"
+                  value={stats.totalShippingdOrders}
+                  valueStyle={{ color: '#c8d841' }}
+                  prefix={<AreaChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/order?deliveryStatus=delivered">
+              <Card loading={fetching}>
+                <Statistic
+                  title="DELIVERED ORDERS"
+                  value={stats.totalDeliveredOrders}
+                  valueStyle={{ color: '#c8d841' }}
+                  prefix={<AreaChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+          <Col md={8} xs={12}>
+            <Link href="/order?deliveryStatus=refunded">
+              <Card loading={fetching}>
+                <Statistic
+                  title="REFUNDED ORDERS"
+                  value={stats.totalRefundedOrders}
+                  valueStyle={{ color: '#c8d841' }}
+                  prefix={<AreaChartOutlined />}
+                />
+              </Card>
+            </Link>
+          </Col>
+        </Row>
+      </div>
     </Layout>
   );
 }

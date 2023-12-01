@@ -5,6 +5,7 @@ import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import * as moment from 'moment';
 import { PERFORMER_PRODUCT_MODEL_PROVIDER } from '../providers';
 import { ProductModel } from '../models';
 import { ProductDto } from '../dtos';
@@ -32,11 +33,14 @@ export class ProductSearchService {
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.status) query.status = req.status;
@@ -95,7 +99,9 @@ export class ProductSearchService {
     req: ProductSearchRequest,
     user: UserDto
   ): Promise<PageableData<ProductDto>> {
-    const query = {} as any;
+    const query = {
+      performerId: user._id
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
@@ -104,13 +110,16 @@ export class ProductSearchService {
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
-    query.performerId = user._id;
+
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.status) query.status = req.status;
     let sort = {};
     if (req.sort && req.sortBy) {
@@ -183,9 +192,14 @@ export class ProductSearchService {
         }
       ];
     }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.performerId) query.performerId = req.performerId;
     if (req.excludedId) query._id = { $ne: req.excludedId };
-    if (req.includedIds) query._id = { $in: req.includedIds };
     let sort = {};
     if (req.sort && req.sortBy) {
       sort = {

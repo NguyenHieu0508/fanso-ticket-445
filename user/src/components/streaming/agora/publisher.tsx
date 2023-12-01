@@ -97,10 +97,5 @@ export default function Publisher({
     };
   }, []);
 
-  React.useImperativeHandle(forwardedRef, () => ({
-    publish,
-    leave
-  }));
-
   return <Player tracks={tracks} />;
 }

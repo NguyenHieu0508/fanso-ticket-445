@@ -3,26 +3,22 @@ import { useSelector } from 'react-redux';
 import { Event } from 'src/socket';
 import { videoDuration } from '@lib/duration';
 import {
-  forwardRef, useEffect, useImperativeHandle, useRef, useState
+  useEffect, useImperativeHandle, useRef, useState
 } from 'react';
-import { IStream } from '@interfaces/stream';
+import { WalletSvg } from 'src/icons';
 import style from './stream-viewer-stats.module.scss';
-
-enum STREAM_EVENT {
-  JOIN_BROADCASTER = 'join-broadcaster',
-  MODEL_LEFT = 'model-left',
-  ROOM_INFORMATIOM_CHANGED = 'public-room-changed',
-}
+import { STREAM_EVENT } from '../constants';
 
 type Props = {
   initialDuration?: number;
+  forwardedRef: any;
 };
 
-const StreamViewerStats = forwardRef(({
-  initialDuration = 0
-}: Props, ref) => {
+function StreamViewerStats({
+  initialDuration, forwardedRef
+}: Props) {
   const [t, setTotal] = useState(0);
-  const [sessionDuration, setDuration] = useState(initialDuration);
+  const [sessionDuration, setSessionDuration] = useState(initialDuration);
 
   const user = useSelector((state: any) => state.user.current);
   const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
@@ -44,14 +40,18 @@ const StreamViewerStats = forwardRef(({
     }, 1000);
   };
 
-  useImperativeHandle(ref, () => ({
-    setDuration(newDuration) {
-      setDuration(newDuration);
-    },
+  const stopDuration = () => {
+    durationTimeout.current && clearTimeout(durationTimeout.current);
+  };
+
+  const setDuration = (d) => {
+    setSessionDuration(d);
+  };
+
+  useImperativeHandle(forwardedRef, () => ({
+    setDuration,
     startDuration,
-    stopDuration() {
-      if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
-    }
+    stopDuration
   }));
 
   useEffect(() => () => {
@@ -59,26 +59,31 @@ const StreamViewerStats = forwardRef(({
   }, []);
 
   return (
-    <div className={style['stream-stats']}>
+    <>
       <Event
         event={STREAM_EVENT.ROOM_INFORMATIOM_CHANGED}
         handler={onChangeMembers}
       />
-      <span style={{ marginRight: 5 }}>
-        <ClockCircleOutlined />
-        {' '}
-        {videoDuration(sessionDuration)}
-      </span>
-      <span>
-        {`$${(user?.balance || 0).toFixed(2)}`}
-      </span>
-      <span>
-        <EyeOutlined />
-        {' '}
-        {t}
-      </span>
-    </div>
+      <div className={style['stats-grp']}>
+        <span className="stat-item">
+          <ClockCircleOutlined />
+          {videoDuration(sessionDuration)}
+        </span>
+        <span className="stat-item">
+          <WalletSvg />
+          {`$${(user?.balance || 0).toFixed(2)}`}
+        </span>
+        <span className="stat-item">
+          <EyeOutlined />
+          {t}
+        </span>
+      </div>
+    </>
   );
-});
+}
+
+StreamViewerStats.defaultProps = {
+  initialDuration: 0
+};
 
 export default StreamViewerStats;

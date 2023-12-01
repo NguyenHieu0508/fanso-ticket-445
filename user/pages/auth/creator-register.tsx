@@ -1,10 +1,9 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { skeletonLoading } from '@lib/loading';
 import { performerCategoryService } from '@services/perfomer-category.service';
 import { IPerformerCategory } from '@interfaces/performer-category';
 
-const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'), { ssr: false, loading: skeletonLoading });
+const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'));
 
 type P = {
   categories: IPerformerCategory[]

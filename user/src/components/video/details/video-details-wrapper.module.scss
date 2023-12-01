@@ -12,19 +12,29 @@
 }
 
 .vid-act {
-  padding: 0 20px;
-  background-color: var.$colorLightGrey;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-radius: 25px;
+  
+  // border-radius: 25px;
+  :global .vid-split {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var.$colorLightGrey;
+    padding: 0 20px;
+    border-radius: 10px;
+    @media screen and (max-width: var.$screenMobile) {
+      padding: 0 10px;
+    }
+  
+  }
   :global .ant-btn {
     background-color: var.$colorWhite;
   }
   &.darkmode {
+    :global .vid-split {
     background-color: var.$darkModeColorBgSecondary;
+    }
     :global .ant-btn {
-      background-color: var.$darkModeColorInput;
+      background-color: var.$darkmodeColorWhite;
     }
   }
 }

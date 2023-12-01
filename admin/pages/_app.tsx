@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-import '../style/antd.min.css';
 import '../style/global.scss';
 
 import BaseLayout from '@layouts/base-layout';
@@ -21,7 +20,6 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import withTheme from 'src/theme/with-theme';
-import { message } from 'antd';
 
 async function auth(ctx: NextPageContext, store) {
   try {
@@ -50,26 +48,6 @@ async function auth(ctx: NextPageContext, store) {
     store.dispatch(updateCurrentUser(user.data));
   } catch (e) {
     redirectLogin(ctx);
-  }
-}
-
-async function loadUser(token, store, ctx) {
-  try {
-    const state = store.getState();
-    if (state.auth && state.auth.loggedIn) {
-      return;
-    }
-    authService.setToken(token);
-    const { data: user } = await userService.me({ Authorization: token });
-    if (!user?.roles || !user.roles.includes('admin')) {
-      redirectLogin(ctx);
-      return;
-    }
-
-    store.dispatch(loginSuccess());
-    store.dispatch(updateCurrentUser(user));
-  } catch {
-    ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
   }
 }
 
@@ -102,25 +80,19 @@ function Application({
 
 Application.getInitialProps = wrapper.getInitialAppProps((store) => async (context: any) => {
   const { Component, ctx } = context;
-  let settings = {};
   if (typeof window === 'undefined') {
     const { serverRuntimeConfig } = getConfig();
     APIRequest.API_ENDPOINT = serverRuntimeConfig.API_ENDPOINT;
 
-    const resp = await settingService.public();
-    // TODO encrypt, decypt header script, footer script or other info if needed
-    settings = resp?.data;
-    settings && await updateSettingsStore(store, settings);
+    const settings = await settingService.public();
+    await updateSettingsStore(store, settings);
   }
   // won't check auth for un-authenticated page such as login, register
   // use static field in the component
   const { noAuthenticate } = Component as any;
   const { token } = nextCookie(ctx);
   (context as any).token = token || '';
-  if (token) {
-    // load user if needed
-    await loadUser(token, store, ctx);
-  } else if (!noAuthenticate) await auth(ctx, store);
+  if (!noAuthenticate) await auth(ctx, store);
 
   // Wait for all page actions to dispatch
   const pageProps = {

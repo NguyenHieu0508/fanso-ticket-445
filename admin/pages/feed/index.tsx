@@ -9,6 +9,7 @@ import { BreadcrumbComponent } from '@components/common';
 import { showError } from '@lib/message';
 import { useRouter } from 'next/router';
 import { usePagination, useSearch } from '@lib/request';
+import { isMobile } from 'react-device-detect';
 
 function Feeds() {
   const limit = 10;
@@ -44,7 +45,7 @@ function Feeds() {
 
   useEffect(() => {
     search();
-  }, [JSON.stringify(query), sortBy, sort]);
+  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
 
   const handleTableChange = async (page, filters, sorter) => {
     const pager = { ...page };
@@ -86,10 +87,10 @@ function Feeds() {
 
   const type = !router?.query?.type ? [
     { key: '', text: 'All Posts' },
-    { key: 'video', text: 'Video Posts' },
-    { key: 'photo', text: 'Photo Posts' },
-    { key: 'text', text: 'Text Posts' },
-    { key: 'scheduled-streaming', text: 'Streaming Posts' }
+    { key: 'video', text: 'Video' },
+    { key: 'photo', text: 'Photo' },
+    { key: 'text', text: 'Text' },
+    { key: 'scheduled-streaming', text: 'Scheduled streaming' }
   ] : [];
 
   return (
@@ -113,7 +114,9 @@ function Feeds() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deleteFeed={deleteFeed}
           />

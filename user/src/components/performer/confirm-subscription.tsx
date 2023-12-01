@@ -189,7 +189,7 @@ function ConfirmSubscriptionPerformerForm() {
         </div>
       </Modal>
       )}
-      <Loader active={submiting} customText="Your payment is on processing, it might take 15 seconds to 1 min." />
+      <Loader active={submiting} customText="Your payment is processing, it might take 15 seconds to 1 min." />
     </>
   );
 }

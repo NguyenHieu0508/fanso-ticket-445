@@ -23,14 +23,6 @@ export const {
 } = createAsyncAction('deletePrivateMessage', 'DELETE_PRIVATE_MESSAGE');
 
 export const {
-  receiveMessageSuccess
-} = createAsyncAction('receiveMessageSuccess', 'RECEIVE_MESSAGE_SUCCESS');
-
-export const {
-  sentFileSuccess
-} = createAsyncAction('sentFileSuccess', 'SENT_FILE_SUCCESS');
-
-export const {
   deactiveConversation
 } = createAsyncAction('deactiveConversation', 'DEACTIVE_CONVERSATION');
 

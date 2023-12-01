@@ -3,16 +3,21 @@
 @import './global.scss';
 @import './dark-mode.scss';
 
+// @import url('https://fonts.googleapis.com/css2?family=Merriweather+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Roboto:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
 html {
   scroll-behavior: smooth;
 }
 
 ::-webkit-scrollbar-thumb {
   background-color: var.$colorGrey;
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar {
   width: 5px;
+  height: 3px;
+  border-radius: 10px;
 }
 
 body {
@@ -21,6 +26,11 @@ body {
   color: var.$colorBlack;
   font-size: 14px;
   line-height: 23px;
+  font-family: 'Merriweather Sans', sans-serif;
+}
+
+.ant-descriptions {
+  font-family: 'Merriweather Sans', sans-serif !important;
 }
 
 button {

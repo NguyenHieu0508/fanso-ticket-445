@@ -1,21 +1,26 @@
 @use "../../../style/variables.module.scss" as var;
 
-.action-ico {
-  cursor: pointer;
+.action-ico.action-btn {
   padding: 5px 10px;
-  background-color: unset;
+  background-color: transparent;
   border: unset;
+  outline: none;
+  box-shadow: none;
 
-  [class~="anticon"] {
+  :global .anticon {
     font-size: 20px;
   }
 
+  &:disabled {
+    background-color: transparent
+  }
+
   &.darkmode {
-    color: var.$darkModeColorTextSecondary;
+    color: var.$colorGrey;
   }
 
   &:hover,
   &.active {
-    color: var.$themeColor;
+    color: var.$colorPrimaryLight;
   }
 }

@@ -1,15 +1,8 @@
 import { APIRequest } from './api-request';
 
 export class SettingService extends APIRequest {
-  private _settings;
-
-  async all() {
-    if (this._settings) {
-      return this._settings;
-    }
-    const resp = await this.get(this.buildUrl('/settings/public'));
-    this._settings = resp.data;
-    return this._settings;
+  all() {
+    return this.get(this.buildUrl('/settings/public')).then((resp) => resp.data);
   }
 
   contact(data) {

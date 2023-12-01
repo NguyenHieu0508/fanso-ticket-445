@@ -1,33 +1,21 @@
 @use "../../../style/variables.module.scss" as var;
 
-.cmt-like {
-  color: var.$colorDarkGrey;
-
-  &.darkmode {
-    color: var.$darkModeColorTextSecondary;
-  }
-
-  &.active {
-    color: var.$colorPrimary;
-  }
-}
-
-.action-ico {
-  cursor: pointer;
+.ant-btn.action-btn {
   padding: 5px 10px;
-  background-color: unset;
-  border: unset;
+  background-color: transparent;
+  outline: none;
+  box-shadow: none;
+  border: none;
 
-  [class~="anticon"] {
+  :global .anticon {
     font-size: 20px;
   }
 
   &.darkmode {
-    color: var.$darkModeColorTextSecondary;
+    color: var.$colorGrey;
   }
 
-  &:hover,
-  &.active {
-    color: var.$themeColor;
+  &.active, &.hover {
+    color: var.$colorPrimary;
   }
 }

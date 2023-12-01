@@ -8,7 +8,7 @@ export class AlreadyVotedException extends RuntimeException {
 }
 
 export class PollExpiredException extends RuntimeException {
-  constructor(msg: string | object = 'This poll has already expired to vote', error = 'ALREADY_EXPIRED_TO_VOTE') {
+  constructor(msg: string | object = 'The poll is now closed', error = 'ALREADY_EXPIRED_TO_VOTE') {
     super(msg, error, HttpStatus.FORBIDDEN);
   }
 }

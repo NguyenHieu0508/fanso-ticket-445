@@ -13,6 +13,7 @@ import {
   PURCHASE_ITEM_STATUS,
   PURCHASE_ITEM_TYPE
 } from '../constants';
+import { TokenTransactionDto } from '../dtos';
 
 const HANDLE_MAILER_TOPIC = 'HANDLE_MAILER_TOPIC';
 
@@ -37,12 +38,12 @@ export class PaymentTokenListener {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }
-    const transaction = event.data;
+    const transaction = event.data as TokenTransactionDto;
     // TOTO handle more event transaction
     if (transaction.status !== PURCHASE_ITEM_STATUS.SUCCESS) {
       return;
     }
-    if ([PURCHASE_ITEM_TYPE.PRIVATE_CHAT, PURCHASE_ITEM_TYPE.PUBLIC_CHAT, PURCHASE_ITEM_TYPE.GROUP_CHAT, PURCHASE_ITEM_TYPE.INVITATION_REGISTER].includes(transaction.type)) {
+    if ([PURCHASE_ITEM_TYPE.PRIVATE_CHAT, PURCHASE_ITEM_TYPE.PUBLIC_CHAT, PURCHASE_ITEM_TYPE.GROUP_CHAT].includes(transaction.type)) {
       return;
     }
     const adminEmail = await SettingService.getByKey('adminEmail').value || process.env.ADMIN_EMAIL;
@@ -50,17 +51,29 @@ export class PaymentTokenListener {
     const user = await this.userService.findById(transaction.sourceId);
     // mail to performer
     if (performer && performer.email) {
-      await this.mailService.send({
-        subject: 'New Wallet Purchased Success',
-        to: performer.email,
-        data: {
-          performer,
-          user,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase(),
-          products: transaction.products
-        },
-        template: 'performer-payment-success'
-      });
+      if ([PURCHASE_ITEM_TYPE.TIP, PURCHASE_ITEM_TYPE.STREAM_TIP].includes(transaction.type)) {
+        await this.mailService.send({
+          subject: 'You have a Tip',
+          to: performer.email,
+          data: {
+            performerName: performer?.name || performer?.username,
+            userName: user?.name || user?.username,
+            tipAmount: transaction.totalPrice
+          },
+          template: 'performer-tip-success'
+        });
+      } else {
+        await this.mailService.send({
+          subject: 'New Wallet Purchased Success',
+          to: performer.email,
+          data: {
+            performer,
+            user,
+            transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
+          },
+          template: 'performer-payment-success'
+        });
+      }
     }
     // mail to admin
     if (adminEmail) {
@@ -70,8 +83,7 @@ export class PaymentTokenListener {
         data: {
           performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
           userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase(),
-          products: transaction.products
+          transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
         },
         template: 'admin-payment-success'
       });
@@ -83,8 +95,7 @@ export class PaymentTokenListener {
         to: user.email,
         data: {
           userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase(),
-          products: transaction.products
+          transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
         },
         template: 'user-payment-success'
       });

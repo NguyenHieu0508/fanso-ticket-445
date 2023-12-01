@@ -29,6 +29,7 @@ import style from './accountFrom.module.scss';
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
+
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 const { Option } = Select;
@@ -142,7 +143,7 @@ export function PerformerAccountForm({
           backgroundImage:
             user?.cover
               ? `url('${user.cover}')`
-              : "url('/banner-image.jpg')"
+              : "url('/default-banner.jpeg')"
         }}
       >
         <div className={style['avatar-upload']}>
@@ -559,7 +560,7 @@ export function PerformerAccountForm({
           )}
         </Col>
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+      <Form.Item className="text-center">
         <Button className="primary" type="primary" htmlType="submit" loading={isUploadingVideo} disabled={updating || isUploadingVideo}>
           Save Changes
         </Button>

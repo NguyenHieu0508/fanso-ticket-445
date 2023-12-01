@@ -95,7 +95,7 @@ export class GalleryService {
   }
 
   public async update(
-    id: string | Types.ObjectId,
+    id: string,
     payload: GalleryUpdatePayload,
     creator?: UserDto
   ): Promise<GalleryDto> {
@@ -111,7 +111,7 @@ export class GalleryService {
         _id: { $ne: gallery._id }
       });
       if (slugCheck) {
-        slug = `${slug}-${StringHelper.randomString(8)}`;
+        slug = `${slug}-${new Date().getTime()}`;
       }
     }
     merge(gallery, payload);
@@ -294,11 +294,14 @@ export class GalleryService {
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.status) query.status = req.status;
@@ -372,7 +375,9 @@ export class GalleryService {
     req: GallerySearchRequest,
     user: UserDto
   ): Promise<PageableData<GalleryDto>> {
-    const query = {} as any;
+    const query = {
+      performerId: user._id
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
@@ -381,13 +386,15 @@ export class GalleryService {
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
-    query.performerId = user._id;
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.status) query.status = req.status;
     let sort = {};
     if (req.sort && req.sortBy) {
@@ -462,11 +469,14 @@ export class GalleryService {
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.excludedId) {

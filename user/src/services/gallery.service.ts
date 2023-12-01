@@ -17,8 +17,8 @@ class GalleryService extends APIRequest {
     return this.put(`/performer/performer-assets/galleries/${id}`, payload);
   }
 
-  findById(id: string) {
-    return this.get(`/performer/performer-assets/galleries/${id}/view`);
+  findById(id: string, headers?: any) {
+    return this.get(`/performer/performer-assets/galleries/${id}/view`, headers);
   }
 
   userViewDetails(id: string, headers?: any) {

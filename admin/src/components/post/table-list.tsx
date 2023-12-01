@@ -27,11 +27,12 @@ export function TableListPost(props: IProps) {
         return (
           <Link
             href={{
-              pathname: '/posts/update',
+              pathname: '/posts/update/[id]',
               query: {
                 id: record._id
               }
             }}
+            as={`/posts/update/${record._id}`}
           >
             {record.title}
           </Link>
@@ -79,10 +80,10 @@ export function TableListPost(props: IProps) {
               <Menu.Item key="edit">
                 <Link
                   href={{
-                    pathname: '/posts/update',
+                    pathname: '/posts/update/[id]',
                     query: { id }
                   }}
-                  as={`/posts/update?id=${id}`}
+                  as={`/posts/update/${id}`}
                 >
                   <EditOutlined />
                   {' '}

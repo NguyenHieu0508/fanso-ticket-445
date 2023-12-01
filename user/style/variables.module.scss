@@ -1,9 +1,8 @@
-$themeColor: #1ea2f1;
-$colorPrimary: #00aff0;
+$colorPrimaryLight: #42b1e8;
+$colorPrimary: #42b1e8;
 $colorSecondary: #ff0066;
 $colorOrange: #ffa75c;
 $colorLight: #ccf1ff;
-$colorConversationBg: #f5f5f5;
 $colorInfo: #1ea2f1;
 $colorSuccess: #4ec52a;
 $colorProcessing: #00a2ae;
@@ -13,18 +12,15 @@ $colorWhite: #fff;
 $colorBlack: #333;
 
 $colorDarkGrey: #666;
-$colorGrey: #8a96a3;
-$colorGray: #888;
+$colorGrey: #929292;
+$colorGray: #ccc;
 $colorLightGrey: #eee;
 $colorLightBlue: #f7f7f7;
 
-$colorAliceblue: #f0f8ff;
-
 // Dark mode color
-
-$darkModeColorBgBody: #121212;
-$darkModeColorBg: #202020;
+$darkModeColorBg: #141414;
 $darkModeColorBgSecondary: #2e2e2e;
+<<<<<<< HEAD
 $darkModeColorInput: #3C3C3C;
 $darkModeColorInputSecondary: #4A4A4A;
 $darkModeColorBorder: #585858;
@@ -35,8 +31,35 @@ $darkmodeColorLightBlue: #1E0D34;
 $darkmodeColorWhite: #12111E;
 $darkmodeColorBlack: #fafafa;
 $darkmodeColorIcons: #fafafa;
+=======
+$darkmodeColorLightgrey: #3b3b3b;
+$darkmodeColorLightBlue: #2a3643;
+$darkmodeColorWhite: #252525;
+$darkmodeColorBlack: #DFDFDF;
+$darkmodeColorPrimary: #1d8dd0;
+$darkmodeColorSecondary: #42b1e8;
+>>>>>>> 2ff1b4b82e5573209863911770f64b7c2fb8cddd
 
 
 $screenTablet: 768px;
 $screenMobile: 550px;
 
+@keyframes skeleton-loading {
+  0% {
+    background-color: hsl(0, 0%, 96.9%);
+  }
+
+  100% {
+    background-color: hsl(0, 0%, 80%);
+  }
+}
+
+@keyframes scaling {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.8);
+  }
+}

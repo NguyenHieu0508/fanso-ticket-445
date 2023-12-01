@@ -9,7 +9,7 @@
 
   &:hover,
   &.active {
-    background: var.$colorConversationBg;
+    background: var.$colorLightBlue;
     cursor: pointer;
   }
 
@@ -99,7 +99,7 @@
   &.darkmode {
     &:hover,
     &.active {
-      background: var.$darkModeColorBgSecondary;
+      background: var.$darkmodeColorLightBlue;
       cursor: pointer;
     }
   }

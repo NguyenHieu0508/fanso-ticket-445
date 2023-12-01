@@ -26,23 +26,15 @@ const streamMessageSagas = [
     on: getStreamConversation,
     * worker(data: IReduxAction<Record<string, any>>) {
       try {
-        const { conversation } = data.payload;
-        const { type } = conversation;
-        const resp = type === 'stream_public'
-          ? yield messageService.findPublicConversationPerformer(
-            conversation.performerId
-          )
-          : yield messageService.getConversationByStreamId(
-            conversation.streamId
-          );
+        const { streamId } = data.payload;
+        const resp = yield messageService.getConversationByStreamId(streamId);
         if (resp && resp.data) {
           yield put(getStreamConversationSuccess({ data: resp.data }));
           yield put(
             loadStreamMessages({
               conversationId: resp.data._id,
               limit: 25,
-              offset: 0,
-              type
+              offset: 0
             })
           );
         }

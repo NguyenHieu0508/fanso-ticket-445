@@ -7,7 +7,7 @@
   margin-bottom: 20px;
 
   :global .cmt-area {
-    padding: 0 5px 0 5px;
+    padding: 0 5px 0 0;
     width: 100%;
     position: relative;
 
@@ -34,26 +34,46 @@
       }
     }
 
+    .grp-emotions {
+      position: absolute;
+      right: 10px;
+      padding: 0;
+      top: 0;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      z-index: 1;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      background: none;
+    
+      .anticon {
+        font-size: 22px;
+        color: var.$colorPrimary;
+      }
+    }
+    
+
     @media screen and (max-width: var.$screenMobile) {
       padding: 0 5px 0 0;
     }
 
     .ant-form-item-control-input-content {
       .ant-input {
-        background-color: #eee;
+        background-color: var.$colorLightGrey;
         padding: 5px 15px;
         padding-right: 15px;
         padding-right: 30px;
         border: none;
-        height: 50px;
         min-height: unset;
-        color: #333;
+        color: var.$colorBlack
       }
     }
   }
 
   .submit-btn {
-    background-image: linear-gradient(0deg, var.$themeColor, var.$colorPrimary);
+    background-image: linear-gradient(0deg, var.$colorPrimaryLight, var.$colorPrimary);
     color: var.$colorWhite;
     box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
     padding: 0.7em 2em;
@@ -75,10 +95,12 @@
   &.darkmode {
     :global .cmt-area {
       .ant-form-item-control-input-content {
-        .ant-input {
-          background-color: var.$darkModeColorInput;
-          color: var.$darkModeColorTextSecondary;
+        .ant-input, [class^=ant-input]:not(.ant-input-data-count) {
+          background-color: var.$darkModeColorBgSecondary;
+          color: var.$colorGrey;
+          border-color: var.$darkmodeColorLightgrey;
         }
+        
       }
     }
   }

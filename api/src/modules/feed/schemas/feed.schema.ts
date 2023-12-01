@@ -38,8 +38,7 @@ export const FeedSchema = new Schema({
     default: Date.now
   },
   streamingScheduled: {
-    type: Date,
-    default: null
+    type: Date
   },
   teaserId: {
     type: Schema.Types.ObjectId

@@ -1,5 +1,4 @@
 import { CloseOutlined, SearchOutlined, FilterOutlined } from '@ant-design/icons';
-import ScrollListFeed from '@components/post/scroll-list';
 import { checkDarkmode } from '@lib/string';
 import {
   bannerService, streamService
@@ -14,20 +13,20 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { connect, useSelector } from 'react-redux';
 import {
-  IBanner, ISettings, IStream, IUser
+  IBanner, ISettings, IUser
 } from 'src/interfaces';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { skeletonLoading } from '@lib/loading';
 
 import style from './home.module.scss';
 
-const Banners = dynamic(() => import('@components/common/banner'), { ssr: false, loading: skeletonLoading });
+const Banners = dynamic(() => import('@components/common/banner'));
 const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading: skeletonLoading });
 const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'), { ssr: false, loading: skeletonLoading });
+const ScrollListFeed = dynamic(() => import('@components/post/scroll-list'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   banners: IBanner[];
-  streams: IStream[];
   settings: ISettings;
   user: IUser;
 }
@@ -38,11 +37,9 @@ function isInViewport(el) {
   return rect?.bottom <= bodyHeight + 250;
 }
 
-function HomePage(props: IProps) {
-  const {
-    user, settings, banners, streams
-  } = props;
-
+function HomePage({
+  user, settings, banners
+}: IProps) {
   const [keyword, setKeyword] = useState('');
   const [openSearch, setOpenSearch] = useState(false);
   const [showFooter, setShowFooter] = useState(true);
@@ -52,7 +49,6 @@ function HomePage(props: IProps) {
   const theme = useSelector((state: any) => state.ui.theme);
 
   const handleScroll = () => {
-    if (typeof window === 'undefined') return;
     const footer = document.getElementById('main-footer');
     if (isInViewport(footer)) {
       setShowFooter(false);
@@ -108,13 +104,13 @@ function HomePage(props: IProps) {
           <div className={style['home-container']}>
             <div className={style['left-container']}>
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/creator/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
-              {streams.length > 0 && <StreamActiveItems streams={streams} />}
+              <StreamActiveItems />
               <div className={style['filter-wrapper']}>
-                <FilterOutlined />
                 <Button className={classNames({ active: feedType === '' })} onClick={() => setFeedType('')}>All Posts</Button>
                 <Button className={classNames({ active: feedType === 'text' })} onClick={() => setFeedType('text')}>Text</Button>
                 <Button className={classNames({ active: feedType === 'video' })} onClick={() => setFeedType('video')}>Video</Button>
                 <Button className={classNames({ active: feedType === 'photo' })} onClick={() => setFeedType('photo')}>Photos</Button>
+                <Button className={classNames({ active: feedType === 'audio' })} onClick={() => setFeedType('audio')}>Audio</Button>
                 <Button className={classNames({ active: feedType === 'scheduled-streaming' })} onClick={() => setFeedType('scheduled-streaming')}>Scheduled Streaming</Button>
               </div>
               {!totalFeeds && (
@@ -154,14 +150,12 @@ HomePage.authenticate = true;
 HomePage.noredirect = true;
 
 export const getServerSideProps = async () => {
-  const [banners, streams] = await Promise.all([
-    bannerService.search({ limit: 99 }),
-    streamService.search({ limit: 99 })
+  const [banners] = await Promise.all([
+    bannerService.search({ limit: 99 })
   ]);
   return {
     props: {
-      banners: banners?.data?.data || [],
-      streams: streams?.data?.data || []
+      banners: banners?.data?.data || []
     }
   };
 };

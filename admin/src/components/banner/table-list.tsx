@@ -3,6 +3,7 @@ import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;

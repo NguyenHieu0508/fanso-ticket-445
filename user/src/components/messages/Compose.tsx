@@ -1,11 +1,11 @@
 import {
-  SendOutlined, SmileOutlined, PlusCircleOutlined
+  SendOutlined, SmileOutlined, PaperClipOutlined
 } from '@ant-design/icons';
 import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
 import { messageService } from '@services/index';
 import {
-  Button, Input, Popover, Tooltip, message
+  Button, Input, message
 } from 'antd';
 import classNames from 'classnames';
 import {
@@ -19,7 +19,7 @@ import { showError } from '@lib/utils';
 import { skeletonLoading } from '@lib/loading';
 import style from './Compose.module.scss';
 
-const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: skeletonLoading });
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div style={{ width: 320 }} className="skeleton-loading" /> });
 const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
@@ -32,8 +32,7 @@ function Compose({
 }: IProps) {
   const _input = useRef() as any;
   const dispatch = useDispatch();
-
-  const theme = useSelector((state: any) => state.ui.theme);
+  const { theme } = useSelector((state: any) => state.ui);
 
   const [files, setFiles] = useState([]);
   const [typeMessage, setTypeMessage] = useState<string>('text');
@@ -71,7 +70,7 @@ function Compose({
 
   const onEmojiClick = (emoji) => {
     if (disabled) return;
-    setText(`${text} ${emoji} `);
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
   };
 
   const onSubmit = async () => {
@@ -152,10 +151,10 @@ function Compose({
     )}
     >
       {isOpenUploadMedia && (
-      <MessageUploadMedia
-        onFilesSelected={(_files) => setFiles(_files)}
-        disabled={disabled}
-      />
+        <MessageUploadMedia
+          onFilesSelected={(_files) => setFiles(_files)}
+          disabled={disabled}
+        />
       )}
       <div className={style['compose-chat']}>
         <Input.TextArea
@@ -168,37 +167,29 @@ function Compose({
           ref={_input}
           autoFocus
         />
-        <Tooltip title="Icon">
-          <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} trigger="click">
-            <div className={style['grp-icons']}>
-              <SmileOutlined />
-            </div>
-          </Popover>
-        </Tooltip>
-        <Tooltip title="Media">
-          <Button
-            disabled={disabled || !conversation._id || submiting}
-            onClick={handleOpenUploadMedia}
-            className={
-                  classNames(
-                    style['btn-upload-photo'],
-                    { [style.active]: isOpenUploadMedia },
-                    { [style.deactive]: !isOpenUploadMedia }
-                  )
-                }
-          >
-            <PlusCircleOutlined className="default-icon" />
-          </Button>
-        </Tooltip>
-        <Tooltip title="Send">
-          <Button
-            disabled={disabled || !conversation._id || submiting}
-            className={style['grp-send']}
-            onClick={send}
-          >
-            <SendOutlined />
-          </Button>
-        </Tooltip>
+        <Button className={style['grp-icons']}>
+          <Emotions onEmojiClick={onEmojiClick} />
+          <SmileOutlined />
+        </Button>
+        <Button
+          disabled={disabled || !conversation._id || submiting}
+          onClick={handleOpenUploadMedia}
+          className={
+                classNames(
+                  style['grp-icons'],
+                  { [style.active]: isOpenUploadMedia }
+                )
+              }
+        >
+          <PaperClipOutlined />
+        </Button>
+        <Button
+          disabled={disabled || !conversation._id || submiting}
+          className={style['grp-send']}
+          onClick={send}
+        >
+          <SendOutlined />
+        </Button>
       </div>
     </div>
   );

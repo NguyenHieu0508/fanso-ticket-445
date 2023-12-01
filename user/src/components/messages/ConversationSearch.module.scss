@@ -1,51 +1,47 @@
 @use '../../../style/variables.module.scss' as var;
+
 .conversation-search {
-  position: relative;
   margin-bottom: 12px;
   padding: 0 12px;
-  input {
-    padding: 1em 2.5em;
-    width: 100%;
-    border: none;
-    background: var.$colorConversationBg;
-    color: var.$colorGrey;
-    font-size: 0.9em;
-    border-radius: 0.5em;
-    outline: none;
-    height: 40px;
-  }
-  [class~='anticon-search'] {
-      font-size: 18px;
+  border-radius: 10px;
+  overflow: hidden;
+
+  :global .ant-input-group-wrapper {
+    .ant-input-group-addon {
+      border: none;
+      font-size: 20px;
+      color: var.$colorPrimary;
+      background-color: var.$colorLightBlue;
+    }
+    .ant-input {
+      padding: 8px 10px;
+      font-size: 14px;
+      width: 100%;
+      border: none;
+      outline: none;
+      background-color: var.$colorLightBlue;
       color: var.$colorGrey;
-      position: absolute;
-      top: calc(50% - 9px);
-      left: 28px;
-  }
-  .conversation-search-input {
-    background: var.$colorLightGrey;
-    padding: 8px 10px;
-    border-radius: 10px;
-    border: none;
-    font-size: 14px;
-    padding-left: 39px
-  }
+      font-size: 0.9em;
+      height: 40px;
+    }
 
-  .conversation-search-input::placeholder {
-    text-align: center;
-  }
+    .ant-input::placeholder {
+      text-align: center;
+    }
 
-  .conversation-search-input:focus::placeholder {
-    text-align: left;
+    .ant-input:focus::placeholder {
+      text-align: left;
+    }
   }
 
   &.darkmode {
-    input {
-      background: var.$darkModeColorInput;
-      color: var.$darkModeColorTextSecondary;
-    }
-    [class~='anticon-search'] {
-      color: var.$darkModeColorTextSecondary;
+    :global .ant-input-group-wrapper {
+      .ant-input-group-addon {
+        background-color: var.$darkmodeColorLightBlue;
+      }
+      .ant-input { 
+        background-color: var.$darkmodeColorLightBlue;
+      }
     }
   }
 }
-

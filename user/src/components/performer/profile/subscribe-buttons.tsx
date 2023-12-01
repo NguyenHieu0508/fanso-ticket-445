@@ -26,6 +26,8 @@ function SubscribeButtons({
   user,
   loggedIn
 }: Props) {
+  if (!performer) return null;
+
   const theme = useSelector((state: any) => state.ui.theme);
   const dispatch = useDispatch();
 
@@ -35,7 +37,7 @@ function SubscribeButtons({
 
   return (
     <>
-      {!performer.isSubscribed && !user.isPerformer && (
+      {!performer?.isSubscribed && (
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
@@ -44,17 +46,18 @@ function SubscribeButtons({
           <h5>Monthly Subscription</h5>
           <Button
             className={style['sub-btn']}
+            type="primary"
             disabled={(!loggedIn || user.isPerformer)}
             onClick={() => handleSubscribe('monthly')}
           >
             SUBSCRIBE FOR
             {' '}
             $
-            {performer && performer.monthlyPrice.toFixed(2)}
+            {(performer?.monthlyPrice || 0).toFixed(2)}
           </Button>
         </div>
       )}
-      {!performer.isSubscribed && !user.isPerformer && (
+      {!performer.isSubscribed && (
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
@@ -62,6 +65,7 @@ function SubscribeButtons({
         >
           <h5>Yearly Subscription</h5>
           <Button
+            type="primary"
             className={style['sub-btn']}
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('yearly')}
@@ -73,7 +77,7 @@ function SubscribeButtons({
           </Button>
         </div>
       )}
-      {performer.isFreeSubscription && !performer.isSubscribed && !user.isPerformer && (
+      {performer.isFreeSubscription && !performer?.isSubscribed && (
         <div className={classNames(
           style['subscription-bl'],
           { [style.darkmode]: checkDarkmode(theme) }
@@ -81,6 +85,7 @@ function SubscribeButtons({
         >
           <h5>Free Subscription</h5>
           <Button
+            type="primary"
             className={style['sub-btn']}
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('free')}

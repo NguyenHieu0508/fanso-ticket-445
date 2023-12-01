@@ -3,6 +3,7 @@ import { CoverGallery } from '@components/gallery/cover-gallery';
 import { formatDate } from '@lib/date';
 import { Button, Table, Tag } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: [];
@@ -106,9 +107,10 @@ export function TableListGallery(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/creator/my-gallery/update',
+                pathname: '/creator/my-gallery/update/[id]',
                 query: { id: record._id }
               }}
+              as={`/creator/my-gallery/update/${record._id}`}
             >
               <EditOutlined />
             </Link>
@@ -130,7 +132,9 @@ export function TableListGallery(props: IProps) {
         columns={columns}
         rowKey={rowKey}
         loading={loading}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         // eslint-disable-next-line react/jsx-no-bind
         onChange={onChange.bind(this)}
       />

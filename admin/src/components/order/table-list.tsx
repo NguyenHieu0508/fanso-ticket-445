@@ -5,6 +5,7 @@ import {
 import { IOrder } from 'src/interfaces';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: IOrder[];
@@ -130,7 +131,9 @@ function OrderTableList({
     <Table
       dataSource={dataSource}
       columns={columns}
-      pagination={pagination}
+      pagination={{
+        ...pagination, showSizeChanger: false, position: ['bottomCenter'], simple: isMobile
+      }}
       rowKey={rowKey}
       loading={loading}
       onChange={onChange.bind(this)}

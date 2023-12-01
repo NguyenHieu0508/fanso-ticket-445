@@ -9,6 +9,8 @@
   .content-left {
     padding: 20px 30px;
     width: 50%;
+    position: relative;
+    min-height: 75vh;
 
     img {
       width: 100%;
@@ -63,7 +65,7 @@
     .ant-checkbox-wrapper .ant-checkbox-inner,
     .ant-checkbox .ant-checkbox-inner {
       border: 1.5px solid var.$colorWhite;
-      background-color: var.$themeColor;
+      background-color: var.$colorPrimaryLight;
     }
 
     .ant-checkbox-wrapper:hover .ant-checkbox-inner,

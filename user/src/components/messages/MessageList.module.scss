@@ -10,7 +10,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var.$colorLightBlue;
+    border-bottom: 1px solid var.$colorGray;
     padding: 5px;
 
     .recipient {
@@ -42,7 +42,7 @@
   }
 
   .message-list-container {
-    padding: 0 10px;
+    padding: 0 10px 30px;
     overflow-y: auto;
     max-height: calc(100% - 90px);
 
@@ -61,9 +61,9 @@
 
   &.darkmode {
     background-color: var.$darkModeColorBg;
-    color: var.$darkModeColorTextSecondary;
+    color: var.$colorGrey;
     .mess-recipient {
-      border-color: var.$darkModeColorBorder;
+      border-color: var.$colorDarkGrey;
     }
   }
 }

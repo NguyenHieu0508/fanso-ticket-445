@@ -5,6 +5,7 @@ import {
   Button, Table, Tag, Tooltip
 } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: [];
@@ -121,10 +122,10 @@ export function TableListProduct(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/creator/my-store/update',
+                pathname: '/creator/my-store/update/[id]',
                 query: { id }
               }}
-              as={`/creator/my-store/update?id=${id}`}
+              as={`/creator/my-store/update/${id}`}
             >
               <EditOutlined />
             </Link>
@@ -146,7 +147,9 @@ export function TableListProduct(props: IProps) {
         columns={columns}
         rowKey={rowKey}
         loading={loading}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={(p, f, s) => onChange(p, f, s)}
       />
     </div>

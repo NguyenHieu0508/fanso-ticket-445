@@ -4,6 +4,7 @@ import {
   Button, Table, Tag
 } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { ISubscription } from 'src/interfaces';
 
 interface IProps {
@@ -56,6 +57,8 @@ export function UserTableListSubscription({
             return <Tag color="red">Yearly</Tag>;
           case 'free':
             return <Tag color="orange">Free</Tag>;
+          case 'system':
+            return <Tag color="default">System</Tag>;
           default:
             return <Tag color="orange">{subscriptionType}</Tag>;
         }
@@ -74,7 +77,7 @@ export function UserTableListSubscription({
       dataIndex: 'expiredAt',
       sorter: true,
       render(date: Date, record: ISubscription) {
-        return <span>{record.status !== 'active' ? formatDate(date, 'll') : ''}</span>;
+        return <span>{record.status !== 'active' || !nowIsBefore(record.expiredAt) ? formatDate(date, 'll') : ''}</span>;
       }
     },
     {
@@ -131,12 +134,12 @@ export function UserTableListSubscription({
         return (
           <>
             {record.status === 'active' && nowIsBefore(record.expiredAt) && (
-              <Button danger onClick={() => cancelSubscription(record)}>
+              <Button type="primary" danger onClick={() => cancelSubscription(record)}>
                 Cancel
               </Button>
             )}
             {!nowIsBefore(record.expiredAt) && (
-              <Button type="primary" onClick={() => activeSubscription(record)}>
+              <Button className="primary" onClick={() => activeSubscription(record)}>
                 Activate
               </Button>
             )}
@@ -151,7 +154,9 @@ export function UserTableListSubscription({
         columns={columns}
         dataSource={dataSource}
         rowKey={rowKey}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={onChange}
         loading={loading}
       />

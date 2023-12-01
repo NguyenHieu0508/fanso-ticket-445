@@ -26,15 +26,14 @@ const validateMessages = {
 export function FormUploadBanner({ banner = null }: IProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadPercentage, setUploadPercentage] = useState(0);
-
-  const _banner = useRef<File>(null);
+  const _banner = useRef(null);
 
   const onUploading = (resp: any) => {
     setUploadPercentage(resp.percentage);
   };
 
   const submit = async (data: any) => {
-    if (!_banner.current) {
+    if (!banner && !_banner.current) {
       message.error('Please select a banner!');
       return;
     }
@@ -59,6 +58,7 @@ export function FormUploadBanner({ banner = null }: IProps) {
         reader.onload = () => resolve(reader.result);
       });
     }
+
     const image = new Image();
     image.src = src;
     const imgWindow = window.open(src);
@@ -144,9 +144,8 @@ export function FormUploadBanner({ banner = null }: IProps) {
       </Form.Item>
       <Form.Item label="Banner" help="Ratio dimension 4:1 (eg: 1600px:400px)">
         {banner ? <img src={banner?.photo?.url || './banner-image.jpg'} alt="banner" style={{ width: '100%' }} /> : (
-          <ImgCrop aspect={1600 / 400} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
+          <ImgCrop aspect={1600 / 400} cropShape="rect" quality={1} modalTitle="Edit banner" modalWidth={768}>
             <Upload
-              customRequest={() => false}
               accept="image/*"
               listType="picture-card"
               showUploadList

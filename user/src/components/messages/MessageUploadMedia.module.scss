@@ -3,12 +3,11 @@
 .message-upload-list {
   display: flex;
   flex-wrap: nowrap;
-  background: #fafafa;
   width: 100%;
   gap: 10px;
   padding: 10px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var.$colorGray;
 
   .list-files {
     display: flex;
@@ -96,7 +95,7 @@
         }
 
         .play-button {
-          color: var.$themeColor;
+          color: var.$colorPrimaryLight;
           width: 32px !important;
         }
       }
@@ -182,8 +181,6 @@
     }
   }
 
-
-
   .add-more {
     display: flex;
     align-self: center;
@@ -235,22 +232,15 @@
     // }
   }
 
+  &.darkmode {
+    backdrop-filter: blur(50px);
+    background-color: rgba(50, 50, 50, 0.3);
+    color: var.$darkmodeColorBlack;
+    border-bottom: 1px solid var.$darkmodeColorBlack;
 
-  // @media screen and (max-width: @mobile-screen) {
-  //   gap: 17px;
-
-  // &::-webkit-scrollbar {
-  //   display: none;
-  // }
-  // }
-}
-
-.preview-upload-video {
-  :global .ant-modal-body {
-    div {
-      video {
-        background: var.$colorLightGrey;
-        max-height: 50vh;
+    .list-files {
+      .f-upload-item { 
+        background-color: var.$darkmodeColorLightBlue;
       }
     }
   }

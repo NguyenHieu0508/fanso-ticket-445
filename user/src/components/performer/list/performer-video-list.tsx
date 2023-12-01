@@ -1,12 +1,14 @@
-import { UploadOutlined, VideoCameraOutlined } from '@ant-design/icons';
+import { UploadOutlined } from '@ant-design/icons';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
+import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import {
-  Button, Col, message, Row
+  Button, Col, Row
 } from 'antd';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function PerformerVideosList() {
   const [list, setList] = useState([] as any);
@@ -21,13 +23,13 @@ function PerformerVideosList() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [filter, setFilter] = useState({});
 
-  const search = async (page = 1) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await videoService.search({
         ...filter,
         limit,
-        offset: (page - 1) * limit,
+        offset: (pagination.current - 1) * limit,
         sort,
         sortBy
       });
@@ -38,7 +40,7 @@ function PerformerVideosList() {
         pageSize: limit
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
+      showError(e);
     } finally {
       setSearching(false);
     }
@@ -46,7 +48,7 @@ function PerformerVideosList() {
 
   useEffect(() => {
     search();
-  }, [filter]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleTableChange = (pag, filters, sorter) => {
     const pager = { ...pagination };
@@ -55,7 +57,6 @@ function PerformerVideosList() {
     setSortBy(sorter.field || '');
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : '');
-    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -63,18 +64,15 @@ function PerformerVideosList() {
   };
 
   const deleteVideo = async (id: string) => {
-    // eslint-disable-next-line no-alert
     if (!window.confirm('Are you sure you want to delete this video?')) {
-      return false;
+      return;
     }
     try {
       await videoService.delete(id);
-      await search(pagination.current);
+      search();
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
-    return undefined;
   };
 
   const statuses = [
@@ -95,15 +93,21 @@ function PerformerVideosList() {
   return (
     <>
       <div>
-        <Row>
-          <Col lg={16} xs={24}>
+        <Row style={{ margin: '0 0 10px 0' }}>
+          <Col lg={16} xs={24} style={{ padding: '0' }}>
             <SearchFilter
               searchWithKeyword
               statuses={statuses}
               onSubmit={handleFilter}
             />
           </Col>
-          <Col lg={8} xs={24} style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+          <Col
+            lg={8}
+            xs={24}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
+            }}
+          >
             <Button className="primary">
               <Link href="/creator/my-video/upload">
                 <UploadOutlined />
@@ -127,7 +131,9 @@ function PerformerVideosList() {
           dataSource={list}
           rowKey="_id"
           loading={searching}
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           onChange={handleTableChange}
           onDelete={deleteVideo}
         />

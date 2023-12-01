@@ -1,19 +1,34 @@
 @use '../../../../style/variables.module.scss' as var;
 
-.stream-stats {
+.stats-grp {
   display: flex;
-  justify-content: flex-start;
+  gap: 20px;
   align-items: center;
-  :global .anticon-clock-circle,
-  :global .ant-rate-star-full .anticon {
-    color: var.$themeColor;
-  }
   font-size: 14px;
   color: var.$colorGrey;
-  margin: 0;
+  margin: 5px 0 10px;
 
+  :global .stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: var.$colorGrey;
 
-  > * {
-    margin-right: 10px;
+    svg {
+      height: 22px;
+      width: auto;
+    }
+  
+    :global {
+      .anticon {
+        font-size: 20px;
+        svg {
+          height: unset;
+        }
+      }
+    }
   }
+
+  
 }

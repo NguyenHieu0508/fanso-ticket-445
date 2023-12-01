@@ -9,17 +9,21 @@ import { message } from 'antd';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 
 function Photos() {
   const limit = 10;
+  const router = useRouter();
+
   const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
-  const { query, setFieldsValue } = useSearch(limit);
+  const { query, setFieldsValue } = useSearch(limit, {
+    performerId: router?.query?.performerId || '',
+    galleryId: router?.query?.galleryId || ''
+  });
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([]);
   const [sortBy, setSortBy] = useState('createdAt');
   const [sort, setSort] = useState('desc');
-  const router = useRouter();
-
   const search = async () => {
     try {
       setSearching(true);
@@ -44,7 +48,7 @@ function Photos() {
 
   useEffect(() => {
     search();
-  }, [JSON.stringify(query), sortBy, sort]);
+  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
 
   const handleTableChange = async (page, filters, sorter) => {
     const pager = { ...page };
@@ -83,13 +87,6 @@ function Photos() {
     }
   };
 
-  useEffect(() => {
-    setFieldsValue({
-      performerId: router?.query?.performerId || '',
-      galleryId: router?.query?.galleryId || ''
-    });
-  }, [JSON.stringify(router.query)]);
-
   const statuses = [
     {
       key: '',
@@ -126,7 +123,9 @@ function Photos() {
             dataSource={list}
             rowKey="_id"
             loading={searching}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             deletePhoto={deletePhoto}
           />

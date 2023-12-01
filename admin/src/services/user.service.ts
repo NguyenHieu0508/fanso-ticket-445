@@ -1,5 +1,6 @@
 import { IUser } from 'src/interfaces';
 import getConfig from 'next/config';
+import md5 from 'md5';
 import { APIRequest, IResponse } from './api-request';
 
 export class UserService extends APIRequest {
@@ -8,14 +9,26 @@ export class UserService extends APIRequest {
   }
 
   updateMe(payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = md5(payload.password);
+    }
     return this.put('/users', payload);
   }
 
   create(payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = md5(payload.password);
+    }
     return this.post('/admin/users', payload);
   }
 
   update(id: string, payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = md5(payload.password);
+    }
     return this.put(`/admin/users/${id}`, payload);
   }
 

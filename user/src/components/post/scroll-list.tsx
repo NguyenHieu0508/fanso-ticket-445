@@ -6,9 +6,11 @@ import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 import { reactionService } from '@services/reaction.service';
+import dynamic from 'next/dynamic';
 import style from './scroll-list.module.scss';
-import FeedCard from './card/feed-card';
-import { FeedGridCard } from './card/grid-card';
+
+const FeedCard = dynamic(() => import('./card/feed-card'));
+const FeedGridCard = dynamic(() => import('./card/grid-card'));
 
 interface IProps {
   query: any; // todo - defind interface
@@ -50,6 +52,7 @@ function ScrollListFeed({
   };
 
   const getMore = () => {
+    if (Math.round(total / 12) === offset.current) return;
     offset.current += 1;
     getItems(true);
   };
@@ -57,18 +60,21 @@ function ScrollListFeed({
   useEffect(() => {
     offset.current = 0;
     getItems();
-  }, [query]);
+  }, [JSON.stringify(query)]);
 
   return (
     <InfiniteScroll
       dataLength={items.length}
       hasMore={total > items.length}
       loader={null}
-      next={getMore}
+      next={() => {
+        !fetching && getMore();
+      }}
       endMessage={null}
-      scrollThreshold={0.8}
+      scrollThreshold={0.7}
+    // scrollableTarget="primaryLayout"
     >
-      <div className={isGrid ? style['grid-view'] : 'fixed-scroll'}>
+      <div className={isGrid ? style['grid-view'] : style['fixed-scroll']}>
         {items?.map((item: any) => {
           if (isGrid) {
             return <FeedGridCard feed={item} key={item._id} />;
@@ -82,7 +88,7 @@ function ScrollListFeed({
         })}
       </div>
       {!items.length && !fetching && (
-        <div className="main-container custom">
+        <div className={style['fixed-scroll']}>
           <Alert
             className="text-center"
             message="No post was found"
@@ -101,7 +107,7 @@ function ScrollListFeed({
 
 ScrollListFeed.defaultProps = {
   isGrid: false,
-  getTotal: () => {},
+  getTotal: () => { },
   isBookmark: false
 };
 

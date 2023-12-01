@@ -2,7 +2,7 @@ import { HeartFilled, HeartOutlined } from '@ant-design/icons';
 import { IPerformer } from '@interfaces/performer';
 import { IUser } from '@interfaces/user';
 import { followService } from '@services/follow.service';
-import { Button, message, Tooltip } from 'antd';
+import { Button, Tooltip, message } from 'antd';
 import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -49,6 +49,7 @@ function FollowButton({ performer, onFollow, classes }: P) {
       })}
     >
       {isFollowed ? <Tooltip title="Following"><HeartFilled /></Tooltip> : <Tooltip title="Follow"><HeartOutlined /></Tooltip>}
+      <span className="show-mobile">{isFollowed ? 'Following' : 'Follow'}</span>
     </Button>
   );
 }

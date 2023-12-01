@@ -1,15 +1,19 @@
-import StreamMessenger from '@components/stream-chat/Messenger';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import { Button, message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { messageService } from 'src/services';
 
+import dynamic from 'next/dynamic';
+import { IPerformer } from '@interfaces/performer';
+import { IConversation } from '@interfaces/message';
 import style from './chat-box.module.scss';
+
+const StreamMessenger = dynamic(() => import('@components/stream-chat/Messenger'), { ssr: false });
 
 interface IProps {
   resetAllStreamMessage?: Function;
-  user?: any;
-  activeConversation?: any;
+  user: IPerformer;
+  activeConversation: IConversation;
 }
 
 const checkPermission = (user, conversation) => {
@@ -20,9 +24,9 @@ const checkPermission = (user, conversation) => {
 };
 
 function ChatBox({
-  resetAllStreamMessage = () => {},
-  user = null,
-  activeConversation = null
+  resetAllStreamMessage,
+  user,
+  activeConversation
 }: IProps) {
   const [removing, setRemoving] = useState(false);
   const [canReset, setCanReset] = useState(false);
@@ -42,12 +46,11 @@ function ChatBox({
         return;
       }
       await messageService.deleteAllMessageInConversation(
-        activeConversation.data._id
+        activeConversation._id
       );
-      resetAllStreamMessage({ conversationId: activeConversation.data._id });
+      resetAllStreamMessage({ conversationId: activeConversation._id });
     } catch (e) {
-      const error = await Promise.resolve(e);
-      message.error(getResponseError(error));
+      showError(e);
     } finally {
       setRemoving(false);
     }
@@ -62,8 +65,8 @@ function ChatBox({
           items={[{
             label: 'CHAT',
             key: 'chat_content',
-            children: activeConversation?.data?.streamId ? (
-              <StreamMessenger streamId={activeConversation.data.streamId} />
+            children: activeConversation?.streamId ? (
+              <StreamMessenger streamId={activeConversation.streamId} />
             ) : <p className="text-center">Let start a conversation</p>
           }]}
         />
@@ -82,5 +85,9 @@ function ChatBox({
     </>
   );
 }
+
+ChatBox.defaultProps = {
+  resetAllStreamMessage: () => {}
+};
 
 export default ChatBox;

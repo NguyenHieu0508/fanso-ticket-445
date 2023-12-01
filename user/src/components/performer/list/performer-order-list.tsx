@@ -1,7 +1,7 @@
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
+import { showError } from '@lib/utils';
 import { orderService } from '@services/index';
-import { message } from 'antd';
 import { useEffect, useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 
@@ -14,31 +14,36 @@ const connector = connect(mapStatesToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function PerformerOrderList({ user }: PropsFromRedux) {
-  const [pagination, setPagination] = useState({} as any);
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([] as any);
-  const [filter, setFilter] = useState({} as any);
   const limit = 10;
+  const [pagination, setPagination] = useState({
+    total: 0,
+    current: 1,
+    pageSize: limit
+  });
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([]);
+  const [filter, setFilter] = useState({}) as any;
+  const [sort, setSort] = useState('desc');
+  const [sortBy, setSortBy] = useState('updatedAt');
 
-  const search = async (page = 1, event = { sort: 'desc', sortBy: 'createdAt' }) => {
+  const search = async () => {
     try {
       setSearching(true);
       const resp = await orderService.performerSearch({
         ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort: event.sort,
-        sortBy: event.sortBy
+        limit: pagination.pageSize,
+        offset: (pagination.current - 1) * limit,
+        sort,
+        sortBy
       });
       setList(resp.data.data);
       setPagination({
         ...pagination,
         total: resp.data.total,
-        pageSize: limit,
-        responsive: Boolean
+        pageSize: limit
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
+      showError(e);
     } finally {
       setSearching(false);
     }
@@ -46,14 +51,19 @@ function PerformerOrderList({ user }: PropsFromRedux) {
 
   useEffect(() => {
     search();
-  }, [filter]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const handleTableChange = (pag, filters, sorter) => {
     const pager = { ...pagination };
     pager.current = pag.current;
     setPagination(pager);
+    setSortBy(sorter.field || 'updatedAt');
     // eslint-disable-next-line no-nested-ternary
-    search(pager.current, { sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc', sortBy: sorter.field || 'createdAt' });
+    setSort(sorter.order
+      ? sorter.order === 'descend'
+        ? 'desc'
+        : 'asc'
+      : 'desc');
   };
 
   const handleFilter = (values) => {

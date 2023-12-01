@@ -1,7 +1,7 @@
 import { TableListEarning } from '@components/earning/table-earning';
-import { getResponseError } from '@lib/utils';
+import { showError } from '@lib/utils';
 import {
-  message, Statistic
+  Statistic
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { SearchFilter } from 'src/components/common/search-filter';
@@ -10,6 +10,7 @@ import {
 } from 'src/interfaces';
 import { earningService } from 'src/services';
 
+import { isMobile } from 'react-device-detect';
 import style from './performer-earning-list.module.scss';
 
 function PerformerEarningList() {
@@ -35,8 +36,8 @@ function PerformerEarningList() {
       });
       setEarning(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });
-    } catch (error) {
-      message.error(getResponseError(await error));
+    } catch (e) {
+      showError(e);
     } finally {
       setLoading(false);
     }
@@ -51,13 +52,17 @@ function PerformerEarningList() {
   };
 
   useEffect(() => {
-    getData();
+    setPagination({ ...pagination, current: 1 });
     getPerformerStats();
   }, [type]);
 
+  useEffect(() => {
+    getData();
+  }, [JSON.stringify(pagination), sort, sortBy]);
+
   const handleFilter = async (data) => {
-    await setType(data.type);
-    await setDateRange({
+    setType(data.type);
+    setDateRange({
       ...dateRange,
       fromDate: data.fromDate,
       toDate: data.toDate
@@ -65,7 +70,7 @@ function PerformerEarningList() {
   };
 
   const handleTabsChange = async (pag, filters, sorter) => {
-    await setPagination({ ...pagination, current: pag.current });
+    setPagination({ ...pagination, current: pag.current });
     setSortBy(sorter.field || 'updatedAt');
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order
@@ -73,7 +78,6 @@ function PerformerEarningList() {
         ? 'desc'
         : 'asc'
       : 'desc');
-    getData();
   };
 
   return (
@@ -118,7 +122,9 @@ function PerformerEarningList() {
         <TableListEarning
           dataSource={earning}
           rowKey="_id"
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           loading={loading}
           onChange={handleTabsChange}
         />

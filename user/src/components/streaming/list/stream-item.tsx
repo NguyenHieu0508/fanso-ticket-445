@@ -27,20 +27,17 @@ export default function StreamItem({ stream }: Props) {
     if (user.isPerformer) return;
     if (!stream?.isSubscribed) {
       message.error('Please subscribe to join live chat!');
-      dispatch(setSubscription({ showModal: true, performerId: stream.performerId, subscriptionType: 'monthly' }));
+      dispatch(setSubscription({ showModal: true, performer: stream.performerInfo, subscriptionType: 'monthly' }));
       return;
     }
     Router.push(
       {
         pathname: '/streaming/details',
         query: {
-          username:
-            stream?.performerInfo?.username || stream?.performerInfo?._id
+          username: stream?.performerInfo?.username || stream?.performerInfo?._id
         }
       },
-      `/streaming/${
-        stream?.performerInfo?.username || stream?.performerInfo?._id
-      }`
+      `/streaming/${stream?.performerInfo?.username || stream?.performerInfo?._id}`
     );
   };
 

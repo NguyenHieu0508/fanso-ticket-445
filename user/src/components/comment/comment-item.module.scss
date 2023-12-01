@@ -2,10 +2,12 @@
 
 .cmt-item {
   display: flex;
-  margin-left: 10px;
-  margin-bottom: 10px;
-  padding: 5px;
-
+  margin-bottom: 15px;
+  padding: 10px;
+  border-bottom: 1px solid var.$colorLightGrey;
+  &:last-child {
+    border: 0;
+  }
   img {
     margin-top: 10px;
     width: 30px;
@@ -19,8 +21,7 @@
     display: flex;
     width: 100%;
     flex-direction: column;
-    padding: 0 10px;
-    padding-right: 30px;
+    padding-left: 10px;
 
     .cmt-user {
       font-size: 13px;
@@ -52,7 +53,9 @@
       .cmt-reply {
         font-size: 13px;
         color: var.$colorDarkGrey;
-        margin-left: 15px;
+        border: none;
+        box-shadow: none;
+        background: none;
 
         &.active {
           color: var.$colorPrimary;
@@ -77,9 +80,10 @@
   }
 
   &.darkmode {
+    border-color: var.$darkmodeColorLightgrey;
     :global .cmt-content {
       .cmt-reply {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
 
         &.active {
           color: var.$colorPrimary;
@@ -87,7 +91,7 @@
       }
 
       .cmt-text {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
       }
     }
   }

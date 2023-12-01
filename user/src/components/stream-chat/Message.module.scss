@@ -3,36 +3,39 @@
 .message {
   display: flex;
   flex-direction: column;
+  margin: 5px 0px;
 
   .bubble-container {
     font-size: 14px;
     display: flex;
 
+    .user-grp {
+      display: inline-flex;
+      align-items: center;
+      .avatar {
+        width: 30px;
+        height: 30px;
+        margin-right: 5px;
+        border-radius: 50%;
+      }
+
+      .name {
+        color: var.$colorPrimary;
+        font-size: 12px;
+        font-weight: 600;
+      }
+    }
+
     .bubble {
-      margin: 5px 0px;
-      background: var.$themeColor;
-      padding: 10px 15px;
-      border-radius: 10px;
-      max-width: 75%;
-      border-radius: 5px;
-      color: var.$colorWhite;
+      padding: 0 10px;
+      white-space: pre-line;
 
       :global .anticon-ellipsis {
         transform: rotate(90deg);
         font-size: 12px;
       }
-
-      img {
-        width: 100%;
-        max-width: 320px;
-      }
     }
 
-    .avatar {
-      width: 22px;
-      height: 22px;
-      margin: 6px 8px 0 0;
-    }
   }
 
   .tip-box {
@@ -56,15 +59,8 @@
 
     .bubble-container {
       justify-content: flex-end;
-
       .bubble {
-        background: var.$colorConversationBg;
-        max-width: 75%;
-        color: var.$colorBlack;
-      }
-
-      .avatar {
-        margin: 6px 0 0 8px;
+        font-weight: 600;
       }
     }
   }

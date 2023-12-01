@@ -33,7 +33,7 @@ const conversationSagas = [
     * worker(data: IReduxAction<Record<string, string>>) {
       try {
         const resp = yield messageService.getConversations(data.payload);
-        yield put(getConversationsSuccess(resp.data));
+        yield put(getConversationsSuccess({ ...resp.data, isMore: data.payload.isMore }));
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);

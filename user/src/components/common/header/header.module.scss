@@ -1,34 +1,53 @@
 @use '../../../../style/variables.module.scss' as var;
 
-.main-header {
+.main-header.header {
+  padding: 0;
   border-bottom: 1px solid var.$colorLightGrey;
   background-color: var.$colorWhite;
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  max-width: 100vw;
   z-index: 999;
-  &.darkmode {
-    border-bottom: 1px solid var.$darkModeColorBorder;
-    background-color: var.$darkModeColorBgSecondary;
-  }
-}
-
-.header {
-  padding: 0;
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  z-index: 9;
-  align-items: center;
-  background-color: transparent;
-  height: unset;
-  line-height: unset;
+  height: 50px;
+  line-height: 50px;
 
   .nav-bar {
     padding: 2px 5px;
     width: 100%;
+
+    @media (max-width: var.$screenTablet) {
+      .nav-icons {
+        .logo-nav {
+          width: 75%;
+        }
+      }
+    }
+
+    @media (max-width: var.$screenMobile) {
+      .nav-icons {
+        width: 100%;
+        justify-content: space-between;
+
+        li {
+          font-size: 14px;
+          padding: 2px 12px;
+
+          span {
+            font-size: 25px;
+          }
+        }
+
+        .logo-nav {
+          width: 50%;
+
+          img {
+            height: 23px;
+            width: auto;
+          }
+        }
+      }
+    }
   }
 
   .button {
@@ -42,41 +61,11 @@
       background-color: var.$colorPrimary;
     }
   }
-}
 
-@media (max-width: var.$screenTablet) {
-  .nav-bar {
-    .nav-icons {
-      .logo-nav {
-        width: 75%;
-      }
-    }
-  }
-}
 
-@media (max-width: var.$screenMobile) {
-  .nav-bar {
-    .nav-icons {
-      width: 100%;
-      justify-content: space-between;
+  &.darkmode {
+    border-bottom: 1px solid var.$colorDarkGrey;
+    background-color: var.$darkModeColorBgSecondary;
 
-      li {
-        font-size: 14px;
-        padding: 2px 12px;
-
-        span {
-          font-size: 25px;
-        }
-      }
-
-      .logo-nav {
-        width: 50%;
-
-        img {
-          height: 23px;
-          width: auto;
-        }
-      }
-    }
   }
 }

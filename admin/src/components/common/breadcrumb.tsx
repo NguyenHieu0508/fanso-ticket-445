@@ -1,6 +1,7 @@
 import { Breadcrumb } from 'antd';
 import { HomeOutlined } from '@ant-design/icons';
 import Link from 'next/link';
+import style from './breadcrumb.module.scss';
 
 interface IBreadcrum {
   title: string;
@@ -13,7 +14,7 @@ interface IProps {
 
 export function BreadcrumbComponent({ breadcrumbs }: IProps) {
   return (
-    <div style={{ marginBottom: '16px' }}>
+    <div className={style.breadcrumb}>
       <Breadcrumb>
         <Breadcrumb.Item href="/" key="home_ico">
           <HomeOutlined />

@@ -8,39 +8,22 @@
   justify-content: space-between;
   align-items: center;
 
-  :global .ant-picker.ant-picker-range {
-    height: 40px;
-    position: absolute;
-    left: 0;
-    width: calc(100% - 180px);
-  }
-
-  :global .ant-input-group-wrapper.ant-input-search {
-    position: absolute;
-    left: 0;
-    width: calc(100% - 180px);
-
-    input {
-      height: 30px;
-    }
-
-    .ant-input-search-button {
-      height: 40px;
-    }
-  }
-
   .grid-btns {
     width: 100%;
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: 12px;
 
-    a {
-      margin: 0 5px;
-      padding: 0 5px;
+    :global .ant-btn {
       font-size: 20px;
       color: var.$colorDarkGrey;
       border-radius: 3px;
+      background: none;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      padding: 0 5px;
 
       &.active {
         color: var.$colorPrimary;
@@ -49,15 +32,11 @@
   }
 
   @media screen and (max-width: var.$screenMobile) {
-    :global .ant-picker.ant-picker-range {
-      width: calc(100% - 140px);
-    }
-
-    :global .ant-input-group-wrapper.ant-input-search {
-      width: calc(100% - 140px);
-    }
-
     .grid-btns {
+      gap: 15px;
+      :global .ant-btn { 
+        padding: 0;
+      }
       a {
         margin: 0;
       }

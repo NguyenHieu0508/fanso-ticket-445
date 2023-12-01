@@ -23,23 +23,23 @@
       .feed-name {
         padding: 0 10px;
 
-        h4 {
+        .name {
           font-size: 14px;
           margin: 0;
           text-transform: capitalize;
           display: inline-flex;
           align-items: center;
+          color: var.$colorPrimary;
 
           [class~="anticon"] {
             margin-left: 2px;
             font-size: 16px;
-            color: var.$colorPrimary;
           }
         }
 
-        h5 {
+        .username {
           font-size: 13px;
-          color: var.$colorGray;
+          color: var.$colorGrey;
           margin: 0;
         }
       }
@@ -54,14 +54,6 @@
         left: 32px;
 
         &.active {
-          animation-name: twinkle;
-          animation-duration: 2s;
-          animation-timing-function: ease-out;
-          animation-delay: 0s;
-          animation-direction: alternate;
-          animation-iteration-count: infinite;
-          animation-fill-mode: none;
-          animation-play-state: running;
           background-color: var.$colorSuccess;
         }
       }
@@ -70,7 +62,7 @@
     .feed-top-right {
       .feed-time {
         font-size: 11px;
-        color: var.$colorGray;
+        color: var.$colorGrey;
         margin: 0 10px;
         white-space: nowrap;
         text-align: right;
@@ -78,14 +70,14 @@
 
       .dropdown-options {
         font-size: 14px;
-        color: var.$colorGray;
+        color: var.$colorGrey;
       }
     }
   }
 
   .feed-container {
     .feed-text {
-      margin: 0 0 5px 15px;
+      margin: 10px 0;
       font-size: 12px;
       color: var.$colorDarkGrey;
       white-space: pre-line;
@@ -99,49 +91,49 @@
   .feed-actions {
     display: flex;
     width: 100%;
-    transition: all 0.3s ease-in-out;
+    padding: 5px 0;
 
     .action-item {
       width: 100%;
-      padding: 5px 10px;
-      text-align: left;
       align-items: center;
       display: flex;
 
       &:last-child {
-        text-align: right;
         justify-content: flex-end;
         width: 25%;
-      }
-
-      [class~="react-btn"] {
-        background-color: unset;
-        font-size: 15px;
-        cursor: pointer;
-        border: unset;
-        margin: 0 5px;
-
-        &.active {
-          color: var.$colorPrimary;
-        }
       }
     }
   }
 
   &.darkmode {
+    .feed-top { 
+      .feed-top-left {
+        .feed-name {
+          padding: 0 10px;
+  
+          .name {
+            color: var.$darkmodeColorPrimary;
+          }
+  
+          .username {
+            color: var.$colorGray;
+          }
+        }
+      }
+    }
     .feed-container {
       .feed-text {
-        color: var.$darkModeColorTextSecondary;
+        color: var.$colorGrey;
       }
       .lock-content {
         .lock-middle {
           :global .ant-btn {
             background-color: var.$colorSecondary;
-            color: var.$darkModeColorText;
+            color: var.$darkmodeColorBlack;
           }
         }
       }
     }
-    border-bottom: var.$darkModeColorBorder;
+    border-bottom: 1px solid var.$darkmodeColorLightgrey;
   }
 }

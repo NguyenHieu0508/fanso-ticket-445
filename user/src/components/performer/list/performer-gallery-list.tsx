@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { TableListGallery } from '@components/gallery/table-list';
 import { showError } from '@lib/utils';
+import { isMobile } from 'react-device-detect';
 
 function PerformerGalleriesList() {
   const [galleries, setGalleries] = useState([] as any);
@@ -15,7 +16,7 @@ function PerformerGalleriesList() {
   const [filters, setFilters] = useState({});
   const [sortBy, setSortBy] = useState('createdAt');
   const [sort, setSort] = useState('desc');
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 12, total: 0 });
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
 
   const search = async () => {
     try {
@@ -40,7 +41,7 @@ function PerformerGalleriesList() {
 
   useEffect(() => {
     search();
-  }, [filters, sortBy, sort]);
+  }, [JSON.stringify(filters), JSON.stringify(pagination), sort, sortBy]);
 
   const handleSorterChange = async (pag, filter, sorter) => {
     setPagination({
@@ -89,18 +90,24 @@ function PerformerGalleriesList() {
   return (
     <>
       <div>
-        <Row>
-          <Col lg={20} xs={24}>
+        <Row style={{ margin: '0 0 10px 0' }}>
+          <Col lg={20} xs={24} style={{ padding: '0' }}>
             <SearchFilter statuses={statuses} searchWithKeyword onSubmit={handleFilter} />
           </Col>
-          <Col lg={4} xs={24} style={{ display: 'flex', alignItems: 'center' }}>
-            <Button className="secondary">
-              <Link href="/creator/my-gallery/create">
+          <Col
+            lg={4}
+            xs={24}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
+            }}
+          >
+            <Link href="/creator/my-gallery/create">
+              <Button className="secondary">
                 <PlusOutlined />
                 {' '}
                 Create New
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </Col>
         </Row>
       </div>
@@ -109,7 +116,9 @@ function PerformerGalleriesList() {
           dataSource={galleries}
           rowKey="_id"
           loading={loading}
-          pagination={pagination}
+          pagination={{
+            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+          }}
           onChange={handleSorterChange}
           deleteGallery={handleDeleteGallery}
         />

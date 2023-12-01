@@ -1,6 +1,6 @@
+/* eslint-disable react/jsx-no-useless-fragment */
 import {
-  HeartOutlined,
-  LikeOutlined
+  HeartOutlined, HeartFilled, LikeOutlined, LikeFilled
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
 import { checkDarkmode } from '@lib/string';
@@ -27,15 +27,15 @@ function LikeButton({
   performerId,
   objectType,
   objectId,
-  liked = false,
-  totalLike = 0,
-  displayType = 'default'
+  liked,
+  totalLike,
+  displayType
 }: Props) {
   const [isLiked, setLiked] = useState(liked);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(totalLike);
 
-  const theme = useSelector((state: any) => state.ui.theme);
+  const { theme } = useSelector((state: any) => state.ui);
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const onReaction = async () => {
@@ -58,7 +58,6 @@ function LikeButton({
         setLiked(false);
         setTotal(total - 1);
       }
-      message.success(!isLiked ? 'Liked' : 'Unliked');
     } catch (e) {
       showError(e);
     } finally {
@@ -70,65 +69,40 @@ function LikeButton({
     setTotal(totalLike);
   }, [totalLike]);
 
-  if (displayType === 'comment') {
-    return (
-      <a
-        aria-hidden
-        className={classNames(
-          style['cmt-like'],
-          {
-            [style.active]: isLiked,
-            [style.darkmode]: checkDarkmode(theme)
-          }
-        )}
-        onClick={onReaction.bind(this)}
-      >
-        <HeartOutlined />
-        {' '}
-        {total > 0 && total}
-      </a>
-    );
-  }
-
-  if (displayType === 'feed') {
-    return (
-      <span
-        aria-hidden
-        className={
-          classNames(
-            style['action-ico'],
-            {
-              [style.active]: isLiked,
-              [style.darkmode]: checkDarkmode(theme)
-            }
-          )
-        }
-        onClick={onReaction.bind(this)}
-      >
-        <HeartOutlined />
-        {' '}
-        {shortenLargeNumber(total)}
-      </span>
-    );
-  }
-
   return (
     <Button
       className={classNames(
-        style['action-ico'],
+        style['ant-btn'],
+        style['action-btn'],
         {
           [style.active]: isLiked,
           [style.darkmode]: checkDarkmode(theme)
         }
       )}
-      onClick={onReaction.bind(this)}
+      onClick={onReaction}
       disabled={loading}
     >
-      {shortenLargeNumber(total)}
-      {' '}
-      <LikeOutlined />
+      {total > 0 && shortenLargeNumber(total)}
+      &nbsp;
+      {['feed'].includes(displayType) ? (
+        <>
+          {isLiked ? <HeartFilled /> : <HeartOutlined />}
+        </>
+      ) : (
+        <>
+          {isLiked ? <LikeFilled /> : <LikeOutlined />}
+        </>
+      )}
+
     </Button>
   );
 }
+
+LikeButton.defaultProps = {
+  liked: false,
+  totalLike: 0,
+  performerId: '',
+  displayType: 'default'
+};
 
 export default LikeButton;

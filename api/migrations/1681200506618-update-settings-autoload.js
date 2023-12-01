@@ -24,8 +24,6 @@ module.exports.up = async function up(next) {
         'homeMetaDescription',
         'headerScript',
         'afterBodyScript',
-        'agoraEnable',
-        'agoraAppId',
         'twitterClientId',
         'googleClientId'
       ]

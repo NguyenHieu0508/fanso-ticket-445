@@ -1,4 +1,3 @@
-import { TwitterOutlined } from '@ant-design/icons';
 import { showError } from '@lib/utils';
 import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
@@ -67,9 +66,9 @@ function TwitterLoginButton() {
   return (
     <Button
       onClick={() => loginTwitter()}
-      className={style['twitter-button']}
+      className={`${style['twitter-button']} ${style['btn-login']}`}
     >
-      <Image src="/twitter.svg" alt="twitter" quality={30} width={50} height={50} />
+      <Image src="/twitter.svg" alt="twitter" priority sizes="5vw" quality={30} width={50} height={50} />
       {' '}
       LOG IN / SIGN UP WITH TWITTER
     </Button>

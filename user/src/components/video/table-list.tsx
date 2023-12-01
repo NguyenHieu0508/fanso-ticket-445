@@ -5,6 +5,7 @@ import {
 } from 'antd';
 import Link from 'next/link';
 
+import { isMobile } from 'react-device-detect';
 import { ThumbnailVideo } from './thumbnail-video';
 
 interface IProps {
@@ -108,10 +109,10 @@ export function TableListVideo(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/creator/my-video/update',
+                pathname: '/creator/my-video/update/[id]',
                 query: { id }
               }}
-              as={`/creator/my-video/update?id=${id}`}
+              as={`/creator/my-video/update/${id}`}
             >
               <EditOutlined />
             </Link>
@@ -131,7 +132,9 @@ export function TableListVideo(props: IProps) {
         columns={columns}
         rowKey={rowKey}
         loading={loading}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={onChange.bind(this)}
       />
     </div>

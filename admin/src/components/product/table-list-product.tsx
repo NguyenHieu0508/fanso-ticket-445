@@ -103,10 +103,10 @@ export function TableListProduct({
               children: (
                 <Link
                   href={{
-                    pathname: '/product/update',
+                    pathname: '/product/update/[id]',
                     query: { id }
                   }}
-                  as={`/product/update?id=${id}`}
+                  as={`/product/update/${id}`}
                 >
                   <EditOutlined />
                   {' '}

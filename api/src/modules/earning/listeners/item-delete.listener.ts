@@ -19,8 +19,11 @@ import { ORDER_STATUS, REFUND_ORDER_CHANNEL } from 'src/modules/order/constants'
 import { OrderDto } from 'src/modules/order/dtos';
 import { ORDER_MODEL_PROVIDER } from 'src/modules/order/providers';
 import { OrderModel } from 'src/modules/order/models';
-import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { MailerService } from 'src/modules/mailer';
 import { EarningModel } from '../models/earning.model';
+import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 
 // const HANDLE_DELETE_FEED_TOPIC = 'HANDLE_DELETE_FEED_TOPIC';
 // const HANDLE_DELETE_MESSAGE_TOPIC = 'HANDLE_DELETE_MESSAGE_TOPIC';
@@ -40,7 +43,9 @@ export class HandleDeleteItemListener {
     @Inject(PAYMENT_TOKEN_MODEL_PROVIDER)
     private readonly tokenTransactionModel: Model<TokenTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly mailerService: MailerService
+
   ) {
     // this.queueEventService.subscribe(
     //   PERFORMER_FEED_CHANNEL,
@@ -139,6 +144,17 @@ export class HandleDeleteItemListener {
       this.notifyPerformerBalance(earning.performerId, -earning.netPrice),
       this.earningModel.deleteOne({ _id: earning._id })
     ]);
+
+    const order = await this.orderModel.findOne({ transactionId });
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    order && adminEmail && await this.mailerService.send({
+      subject: 'Order Refunded',
+      to: adminEmail,
+      data: {
+        orderNumber: order.orderNumber
+      },
+      template: 'admin-refund-order'
+    });
   }
 
   private async notifyPerformerBalance(performerId: Types.ObjectId, token: number) {

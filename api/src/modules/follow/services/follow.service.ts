@@ -9,6 +9,7 @@ import { uniq } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
+import { MailerService } from 'src/modules/mailer';
 import { FollowModel } from '../models/follow.model';
 import { FOLLOW_MODEL_PROVIDER } from '../providers';
 import {
@@ -25,8 +26,8 @@ export class FollowService {
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(FOLLOW_MODEL_PROVIDER)
-    private readonly followModel: Model<FollowModel>
-
+    private readonly followModel: Model<FollowModel>,
+    private readonly mailerService: MailerService
   ) { }
 
   public async countOne(query) {
@@ -58,10 +59,22 @@ export class FollowService {
       createdAt: new Date(),
       updatedAt: new Date()
     });
-    await Promise.all([
+    const [performer] = await Promise.all([
+      this.performerService.findById(follow.followingId),
       this.performerService.updateStats(followingId, { 'stats.followers': 1 }),
       this.userService.updateStats(user._id, { 'stats.following': 1 })
     ]);
+
+    performer?.email && await this.mailerService.send({
+      subject: 'User follow/unfollow',
+      to: performer?.email,
+      data: {
+        userName: user?.name || user?.username,
+        action: 'followed'
+      },
+      template: 'performer-follow'
+    });
+
     return new FollowDto(follow);
   }
 
@@ -74,10 +87,21 @@ export class FollowService {
       throw new EntityNotFoundException();
     }
     await this.followModel.deleteOne({ _id: follow._id });
-    await Promise.all([
+    const [performer] = await Promise.all([
+      this.performerService.findById(follow.followingId),
       this.performerService.updateStats(followingId, { 'stats.followers': -1 }),
       this.userService.updateStats(user._id, { 'stats.following': -1 })
     ]);
+
+    performer?.email && await this.mailerService.send({
+      subject: 'User follow/unfollow',
+      to: performer?.email,
+      data: {
+        userName: user?.name || user?.username,
+        action: 'unfollowed'
+      },
+      template: 'performer-follow'
+    });
     return true;
   }
 

@@ -16,7 +16,7 @@ select:-webkit-autofill:focus {
 }
 
 .theme-color {
-  color: var.$themeColor !important;
+  color: var.$colorPrimaryLight !important;
 }
 
 .error-color {
@@ -43,17 +43,13 @@ select:-webkit-autofill:focus {
   color: var.$colorBlack !important;
 }
 
-.ant-layout {
-  background-color: var.$colorWhite;
+.ant-layout.main-layout {
+  background: var.$colorWhite;
 }
 
-.ant-layout-content {
+.ant-layout-content.content {
   min-height: 80vh;
-  padding: 42px 0 0;
-
-  @media screen and (max-width: var.$screenMobile) {
-    padding: 45px 0 0;
-  }
+  padding: 51px 0 0;
 }
 
 .ant-collapse-header-text,
@@ -116,22 +112,14 @@ select:-webkit-autofill:focus {
   margin: auto;
   max-width: 1080px;
   width: 100%;
-  
 
   &.user-account {
     padding: 20px 5px;
   }
 
-  &.custom {
-    max-width: 720px;
-    padding: 0;
-  }
 
-  @media screen and (max-width: var.$screenMobile) { 
+  @media screen and (max-width: var.$screenMobile) {
     padding: 0 10px;
-    &.custom {
-      padding: 0;
-    }
   }
 }
 
@@ -214,11 +202,16 @@ select:-webkit-autofill:focus {
   text-align: center;
 }
 
+.__se__float-center {
+  display: flex;
+  justify-content: center;
+}
+
 .ant-row {
   width: 100%;
 
   .ant-col {
-    padding: 5px;
+    padding: 7px;
   }
 
   &.ant-form-item {
@@ -271,64 +264,53 @@ select:-webkit-autofill:focus {
   overflow-x: auto;
 }
 
-.ant-form-item {
-  margin-bottom: 5px;
+.ant-form {
 
-  textarea.ant-input {
-    min-height: 65px;
-  }
+  .ant-form-item {
+    margin-bottom: 5px;
 
-  .ant-form-item-label {
-    padding: 0 5px;
+    textarea.ant-input {
+      min-height: 65px;
+    }
 
-    label {
-      font-size: 10px;
+    .ant-form-item-label {
+      padding: 0 5px;
+
+      label {
+        font-size: 13px;
+        height: auto;
+      }
+    }
+
+    .ant-input-password {
+      padding: 0 11px;
+    }
+
+    .ant-input,
+    .ant-input-number,
+    .ant-select-selector,
+    .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+      min-height: 40px;
+
+      .ant-select-selection-item {
+        line-height: 3;
+      }
+
+      .ant-input-number-input-wrap input {
+        min-height: 38px;
+      }
+    }
+
+    .ant-select-multiple .ant-select-selector .ant-select-selection-item {
+      line-height: normal;
       height: auto;
     }
-  }
 
-  .ant-input-password {
-    padding: 0 11px;
-  }
-
-  .ant-input,
-  .ant-input-number,
-  .ant-select-selector,
-  .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
-    min-height: 40px;
-
-    .ant-select-selection-item {
-      line-height: 3;
-    }
-
-    .ant-input-number-input-wrap input {
-      min-height: 38px;
-    }
-  }
-
-  .ant-select-multiple .ant-select-selector .ant-select-selection-item {
-    line-height: normal;
-    height: auto;
-  }
-
-  .ant-form-item-has-error :not(.ant-input-disabled).ant-input,
-  .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper,
-  .ant-form-item-has-error :not(.ant-input-disabled).ant-input:hover,
-  .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper:hover {
-    box-shadow: none;
-  }
-}
-
-.user-verification {
-  .anticon {
-    font-size: 25px;
-
-    &.anticon-issues-close {
-      color: var.$colorError;
-    }
-
-    &.anticon-check-circle {
-      color: var.$colorSuccess;
+    .ant-form-item-has-error :not(.ant-input-disabled).ant-input,
+    .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper,
+    .ant-form-item-has-error :not(.ant-input-disabled).ant-input:hover,
+    .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper:hover {
+      box-shadow: none;
     }
   }
 }
@@ -345,7 +327,7 @@ select:-webkit-autofill:focus {
 }
 
 .ant-btn.primary {
-  background-image: linear-gradient(0deg, var.$themeColor, var.$colorPrimary);
+  background-image: linear-gradient(0deg, var.$colorPrimaryLight, var.$colorPrimary);
   color: var.$colorWhite;
   -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
@@ -355,9 +337,16 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
-  &:hover {
-    color: var.$colorWhite;
+  border: 0;
+  a {
+    color: #fff !important;
   }
+  &:hover {
+    color: var.$colorWhite!important;
+  }
+}
+.ant-btn.secondary {
+  border: 0;
 }
 
 .ant-btn.success {
@@ -371,8 +360,9 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
+
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
@@ -387,28 +377,31 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
+
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
 .ant-btn.secondary {
   background: var.$colorSecondary;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  padding: 0.7em 2em;
+  // padding: 0.7em 2em;
   font-size: 0.9em;
   font-weight: 600;
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
   color: var.$colorWhite;
-
+  a {
+    color: #fff !important;
+  }
   &.active {
     background: var.$colorSuccess;
   }
 
   &:hover {
-    color: var.$colorWhite;
+    color: var.$colorWhite!important;
   }
 }
 
@@ -420,6 +413,9 @@ select:-webkit-autofill:focus {
   height: auto;
   background-color: var.$colorInfo;
   margin-right: 5px;
+  a {
+    color: #fff !important;
+  }
 }
 
 .ant-btn.danger {
@@ -430,6 +426,12 @@ select:-webkit-autofill:focus {
   height: auto;
   background-color: var.$colorError;
   margin-right: 5px;
+  a {
+    color: #fff !important;
+  }
+  &:hover {
+    color: var.$colorWhite!important;
+  }
 }
 
 .cover-upload {
@@ -454,10 +456,12 @@ select:-webkit-autofill:focus {
 }
 
 .avatar-uploader.ant-upload-wrapper {
+  display: block;
+  text-align: center;
   .ant-upload-select {
-    border: 2px solid var.$colorLightBlue;
+    border: 2px dashed var.$colorGray !important;
     border-radius: 50% !important;
-
+    margin: auto;
     .ant-upload {
       position: relative;
 
@@ -469,9 +473,8 @@ select:-webkit-autofill:focus {
       .anticon {
         font-size: 18px;
         padding: 8px;
-        background-color: var.$themeColor;
+        background-color: var.$colorPrimaryLight;
         color: var.$colorWhite;
-        ;
         border-radius: 50%;
         position: absolute;
         bottom: 15px;
@@ -504,18 +507,6 @@ select:-webkit-autofill:focus {
     background-color: rgba(1, 1, 1, 0.3);
   }
 
-}
-
-.grp-emotions {
-  position: absolute;
-  right: 10px;
-  top: 15px;
-  z-index: 2;
-
-  .anticon {
-    font-size: 22px;
-    color: var.$colorPrimary;
-  }
 }
 
 .ant-popover {
@@ -553,7 +544,6 @@ select:-webkit-autofill:focus {
   h4 {
     white-space: nowrap;
     font-size: 20px;
-    margin-left: 10px;
   }
 }
 
@@ -569,6 +559,9 @@ select:-webkit-autofill:focus {
 .ant-descriptions-item-container .ant-descriptions-item-content {
   align-items: center;
 }
+:where(.css-dev-only-do-not-override-1r927o8).ant-descriptions .ant-descriptions-item-label {
+  color: inherit;
+}
 
 .subscription-btn-grp {
   max-width: 400px;
@@ -579,7 +572,14 @@ select:-webkit-autofill:focus {
   .ant-btn {
     width: 100%;
     margin: 5px 0;
+    border: 0 !important;
   }
+}
+
+.skeleton-loading {
+  animation: skeleton-loading 1s linear infinite alternate;
+  max-width: 100%;
+  border-radius: 5px;
 }
 
 .confirm-purchase-form {
@@ -612,6 +612,7 @@ select:-webkit-autofill:focus {
 
     .lock-icon {
       height: 60px;
+      width: auto !important;
     }
   }
 
@@ -677,6 +678,7 @@ select:-webkit-autofill:focus {
       .ant-btn {
         margin: 2px 5px;
         color: var.$colorBlack;
+
         &.ant-btn-primary {
           color: var.$colorWhite;
         }
@@ -705,6 +707,68 @@ select:-webkit-autofill:focus {
     .right-col {
       width: 100%;
       padding: 10px 0;
+    }
+  }
+}
+.ant-input-number-out-of-range .ant-input-number-input-wrap input {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+// :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
+//   background-color: #30bcf8 !important;
+// }
+:where(.css-dev-only-do-not-override-1r927o8).ant-select-single {
+  height: auto !important;
+}
+:where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-cell, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-tbody>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-tbody>tr>td, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper tfoot>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper tfoot>tr>td {
+  padding: 10px 5px !important;
+}
+:where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead >tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead >tr>td {
+  font-weight: normal !important;
+}
+.ant-btn {
+  border-radius: 3px !important;
+  line-height: 15px;
+}
+:where(.css-dev-only-do-not-override-1r927o8)[class^="ant-layout"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-layout"] {
+  font-family: 'Merriweather Sans', sans-serif !important;
+}
+.ant-select-dropdown .rc-virtual-list .rc-virtual-list-holder .rc-virtual-list-holder-inner .ant-select-item .ant-select-item-option-content img {
+  @media screen and (max-width: var.$screenMobile) {
+    display: none;
+  }
+}
+.show-mobile {
+  display: none !important;
+}
+#home-footer {
+  font-size: 11px;
+}
+.feed-form {
+  background-color: var.$colorLightGrey;
+  padding: 10px;
+  width: 600px;
+  max-width: 100%;
+  margin: 20px auto ;
+  .ant-row .ant-col {
+    padding:5px 5px 0 5px;
+  } 
+  .button-form {
+    :global .ant-btn {
+      margin: 10px 10px 10px 0;
+    }
+  }
+}
+.dark {
+  .feed-form {
+    background-color: var.$darkModeColorBgSecondary;
+  }
+}
+.related-items {
+  margin: 30px 0;
+  .ant-row {
+    margin: 0 -5px;
+    .ant-col {
+
     }
   }
 }

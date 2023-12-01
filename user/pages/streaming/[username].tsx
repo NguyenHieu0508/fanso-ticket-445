@@ -1,6 +1,5 @@
 import nextCookie from 'next-cookies';
 import { performerService } from '@services/performer.service';
-import { redirectTo } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import dynamic from 'next/dynamic';
 import { NextPageContext } from 'next/types';
@@ -8,38 +7,42 @@ import { IPerformer } from '@interfaces/performer';
 import { IStream } from '@interfaces/stream';
 import SeoMetaHead from '@components/common/seo-meta-head';
 
-const ModelLiveWrapper = dynamic(() => import('@components/streaming/viewer/model-live-wrapper'), { ssr: false });
+const ViewerLiveWrapper = dynamic(() => import('@components/streaming/viewer/viewer-live-wrapper'), { ssr: false });
 
 interface P {
   performer: IPerformer;
   stream: IStream;
 }
 
-function ModelLiveStream({ performer, stream }: P) {
+function UserStreaming({ performer, stream }: P) {
   return (
     <>
-      <SeoMetaHead pageTitle={`View live stream of ${performer?.username}`} />
-      <ModelLiveWrapper performer={performer} stream={stream} />
+      <SeoMetaHead pageTitle={`Live streaming of ${performer?.username}`} />
+      <ViewerLiveWrapper performer={performer} stream={stream} />
     </>
   );
 }
 
-ModelLiveStream.layout = 'stream';
-ModelLiveStream.authenticate = true;
+UserStreaming.layout = 'stream';
+UserStreaming.authenticate = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
-    const headers = { Authorization: token };
+    const headers = { Authorization: token || '' };
     const resp = await performerService.findOne(
       `${query.username}`,
       headers
     );
     const performer = resp.data;
-
     if (!performer.isSubscribed) {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`, ctx);
+      return {
+        redirect: {
+          permanent: false,
+          destination: `/${performer.username}?msg=${encodeURI('Please subscribe to join live chat!')}`
+        }
+      };
     }
 
     try {
@@ -50,12 +53,17 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
           stream: stream.data
         }
       };
-    } catch {
-      return redirectTo(`/${performer.username}?msg=${encodeURI('Creator does not live chat!')}`, ctx);
+    } catch (e) {
+      return {
+        redirect: {
+          permanent: false,
+          destination: `/${performer.username}?msg=${encodeURI("Creator hasn't started streaming!")}`
+        }
+      };
     }
-  } catch {
+  } catch (e) {
     return { notFound: true };
   }
 };
 
-export default ModelLiveStream;
+export default UserStreaming;

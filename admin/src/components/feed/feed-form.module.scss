@@ -35,6 +35,7 @@
     .f-upload-thumb {
       height: 100px;
       width: 120px;
+      cursor: pointer;
 
       .f-thumb-vid {
         position: relative;
@@ -45,8 +46,8 @@
         align-items: center;
         background: "#fff";
 
-        .anticon {
-          color: var.$colorText;
+       :global .anticon {
+          color: var.$colorPrimary;
           font-size: 22px;
         }
       }
@@ -131,10 +132,9 @@
 }
 
 .submit-btns {
-  justify-content: space-around;
   margin: 10px auto;
-  width: 200px;
   display: flex;
+  justify-content: center;
 }
 
 .audio-wrapper {

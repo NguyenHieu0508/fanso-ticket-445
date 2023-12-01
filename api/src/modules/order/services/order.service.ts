@@ -12,8 +12,7 @@ import {
 import {
   EntityNotFoundException, QueueEvent, QueueEventService
 } from 'src/kernel';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import * as moment from 'moment';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { MailerService } from 'src/modules/mailer';
@@ -30,7 +29,6 @@ import {
   ORDER_STATUS, REFUND_ORDER_CHANNEL
 } from '../constants';
 import { OrderDto } from '../dtos';
-
 
 @Injectable()
 export class OrderService {
@@ -157,8 +155,11 @@ export class OrderService {
       throw new EntityNotFoundException();
     }
     await this.orderModel.updateOne({ _id: id }, data);
+    const [user, performer] = await Promise.all([
+      this.userService.findById(order.userId),
+      this.performerService.findById(order.performerId)
+    ]);
     if (data.deliveryStatus !== ORDER_STATUS.PROCESSING) {
-      const user = await this.userService.findById(order.userId);
       user?.email && await this.mailService.send({
         subject: 'Order Status Changed',
         to: user.email,
@@ -178,6 +179,15 @@ export class OrderService {
           data: new OrderDto(order)
         })
       );
+      user?.email && await this.mailService.send({
+        subject: 'Order Refunded',
+        to: user?.email,
+        data: {
+          orderNumber: order.orderNumber,
+          userName: user?.name || user?.username
+        },
+        template: 'user-refunded-order'
+      });
     }
     return { success: true };
   }
@@ -245,6 +255,17 @@ export class OrderService {
     order.deliveryAddressId = payload.deliveryAddressId;
     order.deliveryAddress = deliveryAddress;
     await order.save();
+    if (order?.deliveryAddressId && payload?.deliveryAddressId && `${order?.deliveryAddressId}` !== `${payload?.deliveryAddressId}`) {
+      const performer = await this.performerService.findById(order.performerId);
+      performer?.email && await this.mailService.send({
+        subject: 'Order Delivery Address Changed',
+        to: performer?.email,
+        data: {
+          order
+        },
+        template: 'update-order-delivery-address'
+      });
+    }
     return new OrderDto(order);
   }
 }

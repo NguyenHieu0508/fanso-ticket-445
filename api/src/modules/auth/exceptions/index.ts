@@ -5,7 +5,7 @@ import {
 
 export class AccountExistedException extends HttpException {
   constructor() {
-    super(ACCOUNT_EXISTED, 400);
+    super(ACCOUNT_EXISTED, 422);
   }
 }
 
@@ -17,19 +17,19 @@ export class AccountInactiveException extends HttpException {
 
 export class AccountNotFoundxception extends HttpException {
   constructor() {
-    super(ACCOUNT_NOT_FOUND, 400);
+    super(ACCOUNT_NOT_FOUND, 404);
   }
 }
 
 export class AuthErrorException extends HttpException {
   constructor() {
-    super(CANNOT_AUTHENTICATE, 400);
+    super(CANNOT_AUTHENTICATE, 403);
   }
 }
 
 export class EmailNotVerifiedException extends HttpException {
   constructor() {
-    super(EMAIL_NOT_VERIFIED, 400);
+    super(EMAIL_NOT_VERIFIED, 422);
   }
 }
 

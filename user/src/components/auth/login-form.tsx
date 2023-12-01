@@ -33,7 +33,6 @@ function LoginForm({
     <div className={style['login-form']}>
       <Form
         name="normal_login"
-        className={style['login-form']}
         initialValues={{ remember: true }}
         onFinish={handleLogin}
       >

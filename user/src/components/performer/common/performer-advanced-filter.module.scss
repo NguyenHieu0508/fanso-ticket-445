@@ -8,41 +8,38 @@
   width: 100%;
 
   .filter-item {
-    width: calc(33.33% - 5px);
+    width: 33.33%;
+    @media screen and (max-width: var.$screenMobile) {
+      width: 50%;
+    }
   }
-
   &.hide {
     display: none;
   }
-
-  input {
-    height: 40px;
-    background-color: var.$colorWhite;
-    border: 1px solid #ced4da;
-    border-radius: 3px;
-  }
-
-  .ant-select-selector {
-    font-weight: 400;
-    line-height: 1.5;
-    color: var.$colorBlack;
-    background-color: var.$colorWhite;
-    background-clip: padding-box;
-    border: 1px solid #ced4da;
-    border-radius: 0.25rem;
-    transition:
-      border-color 0.15s ease-in-out,
-      box-shadow 0.15s ease-in-out;
-    padding: 5px 11px;
-    min-height: 40px;
-
-    .ant-select-selection-item {
-      line-height: 3;
+  :global {
+    .ant-row {
+      .ant-col {
+        padding: 5px;
+      }
     }
   }
+  :global {
+    .ant-input {
+      height: 40px;
+      background-color: var.$colorWhite;
+    }
 
-  button {
-    height: 40px;
+    .ant-select {
+      font-weight: 400;
+      color: var.$colorBlack;
+      background-clip: padding-box;
+      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+      height: 40px;
+    }
+
+    .ant-btn {
+      height: 40px;
+    }
   }
 
   &.custom {

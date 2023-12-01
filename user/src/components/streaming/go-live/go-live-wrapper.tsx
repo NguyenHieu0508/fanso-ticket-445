@@ -1,5 +1,4 @@
 import { Col, Row } from 'antd';
-
 import dynamic from 'next/dynamic';
 import {
   forwardRef, useContext, useEffect, useRef, useState
@@ -10,20 +9,29 @@ import {
   ClockCircleOutlined
 } from '@ant-design/icons';
 import { useSelector, useDispatch } from 'react-redux';
-import ChatBox from '@components/stream-chat/chat-box';
 import { streamService } from '@services/stream.service';
 import { showError } from '@lib/utils';
 import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
 import Price from '@components/common/price';
 import { useRouter } from 'next/router';
+import { WalletSvg } from 'src/icons';
+import { IStream } from '@interfaces/stream';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
-
-import style from './go-live.module.scss';
 import CallTime from '../call-time';
 import Watching from './watching';
+import { STREAM_EVENT } from '../constants';
+import style from './go-live.module.scss';
 
-const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), { ssr: false });
+const Publisher = dynamic(() => import('@components/streaming/agora/publisher'), {
+  ssr: false,
+  loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
+});
+
+const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'), {
+  ssr: false,
+  loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
+});
 
 const ForwardedPublisher = forwardRef((props: {
   uid: string,
@@ -32,19 +40,13 @@ const ForwardedPublisher = forwardRef((props: {
   sessionId: string;
 }, ref) => <Publisher {...props} forwardedRef={ref} />);
 
-const EVENT_NAME = {
-  ROOM_INFORMATIOM_CHANGED: 'public-room-changed',
-  ADMIN_END_SESSION_STREAM: 'admin-end-session-stream',
-  LEAVE_STREAM: 'public-stream/leave'
-};
-
 function GoLiveWrapper() {
   const user = useSelector((state: any) => state.user.current);
   const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
-  const { connected, getSocket } = useContext(SocketContext);
+  const { connected, socket } = useContext(SocketContext);
   const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [activeStream, setActiveStream] = useState(null);
+  const [activeStream, setActiveStream] = useState<IStream>(null);
   const publisherRef = useRef(null);
   const callTimeRef = useRef(null);
   const setDurationStreamTimeOut = useRef(null);
@@ -54,14 +56,13 @@ function GoLiveWrapper() {
   const updateStreamDuration = async () => {
     setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
     if (!activeStream) return;
-
     const { sec } = callTimeRef.current.getCurrent();
     if (sec > 0) {
       await streamService.updateStreamDuration({ streamId: activeStream._id, duration: sec });
+    } else {
+      callTimeRef.current.start();
     }
-    setDurationStreamTimeOut.current = setTimeout(() => {
-      updateStreamDuration();
-    }, 15 * 1000);
+    setDurationStreamTimeOut.current = setTimeout(() => updateStreamDuration, 15 * 1000);
   };
 
   const onStart = async (payload) => {
@@ -90,18 +91,16 @@ function GoLiveWrapper() {
     if (started) {
       setInitialized(true);
       setLoading(false);
-      callTimeRef.current.start();
       updateStreamDuration();
     } else {
-      callTimeRef.current.stop();
+      initialized && callTimeRef.current.stop();
       setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
     }
   };
 
   const leavePublicRoom = () => {
-    const socket = getSocket();
-    if (socket && activeStream?.conversation?._id) {
-      socket && socket.emit(EVENT_NAME.LEAVE_STREAM, { conversationId: activeStream.conversation._id });
+    if (socket && activeStream?.conversationId) {
+      socket.emit(STREAM_EVENT.LEAVE_ROOM, { conversationId: activeStream.conversationId });
       dispatch(resetStreamMessage());
     }
   };
@@ -111,24 +110,22 @@ function GoLiveWrapper() {
   };
 
   useEffect(() => {
-    if (!activeStream) return;
-    dispatch(getStreamConversation({
-      conversation: activeStream.conversation
-    }));
-    const socket = getSocket();
-    socket.emit('public-stream/join', {
-      conversationId: activeStream.conversation._id
-    });
-    publisherRef.current?.publish();
+    if (activeStream) {
+      dispatch(getStreamConversation({
+        streamId: activeStream._id
+      }));
+      socket && socket.emit(STREAM_EVENT.JOIN_ROOM, {
+        conversationId: activeStream.conversationId
+      });
+      publisherRef.current && publisherRef.current.publish();
+    }
+    return () => {
+      initialized && callTimeRef.current.stop();
+      setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
+    };
   }, [activeStream]);
 
-  useEffect(() => () => {
-    setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
-
-    leavePublicRoom();
-  }, []);
-
-  if (!connected()) return <p>Initiating connection...</p>;
+  if (!connected()) return <div className="text-center">Initiating connection...</div>;
 
   return (
     <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>
@@ -139,17 +136,20 @@ function GoLiveWrapper() {
               uid={user._id}
               onStatusChange={onStreamStatusChange}
               ref={publisherRef}
-              conversationId={activeStream?.conversation?._id}
+              conversationId={activeStream?.conversationId || ''}
               sessionId={activeStream?.sessionId}
             />
-            <p className={style['stream-duration']}>
-              <span>
+            <div className={style['stats-grp']}>
+              <span className="stat-item">
                 <ClockCircleOutlined />
-                <CallTime ref={callTimeRef} />
+                <CallTime ref={callTimeRef} started={initialized} />
               </span>
-              <Price amount={user?.balance || 0} />
-              <Watching conversation={activeStream?.conversation} />
-            </p>
+              <span className="stat-item">
+                <WalletSvg />
+                <Price amount={user?.balance || 0} />
+              </span>
+              <Watching conversationId={activeStream?.conversationId || ''} />
+            </div>
             <div className={style['stream-description']}>
               <StartBtn
                 initialized={initialized}
@@ -163,7 +163,7 @@ function GoLiveWrapper() {
           <Col xs={24} sm={24} md={8} style={{ padding: 10 }}>
             <ChatBox
               user={user}
-              activeConversation={activeConversation}
+              activeConversation={activeConversation.data}
               resetAllStreamMessage={resetAllMessages}
             />
           </Col>

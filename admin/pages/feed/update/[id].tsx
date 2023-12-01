@@ -12,10 +12,10 @@ import { NextPageContext } from 'next/types';
 import nextCookie from 'next-cookies';
 
 interface IProps {
-    feed: IFeed;
+  feed: IFeed;
 }
 
-function FeedUpdate({ feed }:IProps) {
+function FeedUpdate({ feed }: IProps) {
   const deleteFeed = async () => {
     if (!window.confirm('Are you sure you want to delete this post?')) {
       return;
@@ -54,7 +54,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   const { id } = ctx.query;
   const { token } = nextCookie(ctx);
   const resp = await feedService.findById(`${id}`, {
-    authorization: token || ''
+    Authorization: token || ''
   });
   return {
     props: {

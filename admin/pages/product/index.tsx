@@ -7,6 +7,7 @@ import { productService } from '@services/product.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
 import { BreadcrumbComponent } from '@components/common';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   performerId: string;
@@ -144,7 +145,9 @@ class Products extends PureComponent<IProps> {
               dataSource={list}
               rowKey="_id"
               loading={searching}
-              pagination={pagination}
+              pagination={{
+                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              }}
               onChange={this.handleTableChange.bind(this)}
               deleteProduct={this.deleteProduct.bind(this)}
             />

@@ -6,6 +6,7 @@ import { ThumbnailPhoto } from '@components/photo/thumbnail-photo';
 import { DropdownAction } from '@components/common/dropdown-action';
 import Image from 'next/image';
 import { IPerformer } from 'src/interfaces';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any;
@@ -119,7 +120,7 @@ export function TableListPhoto({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

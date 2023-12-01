@@ -3,6 +3,7 @@ import { EyeOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import { Table, Tag, Tooltip } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { IOrder, IUser } from 'src/interfaces';
 
 interface IProps {
@@ -27,9 +28,12 @@ function OrderTableList({
       title: 'ID',
       dataIndex: 'orderNumber',
       key: 'orderNumber',
-      render(orderNumber, record) {
+      render(orderNumber, record: IOrder) {
         return (
-          <Link href={{ pathname: user.isPerformer ? '/creator/my-order/detail' : '/user/orders/detail', query: { id: record._id } }}>
+          <Link
+            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+          >
             {orderNumber || 'N/A'}
           </Link>
         );
@@ -95,10 +99,12 @@ function OrderTableList({
     },
     {
       title: 'Action',
-      dataIndex: '_id',
-      render(id: string) {
+      render(record: IOrder) {
         return (
-          <Link href={{ pathname: user.isPerformer ? '/creator/my-order/detail' : '/user/orders/detail', query: { id } }}>
+          <Link
+            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+          >
             <EyeOutlined />
             {' '}
             view
@@ -112,7 +118,9 @@ function OrderTableList({
       <Table
         dataSource={dataSource}
         columns={columns}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         rowKey={rowKey}
         loading={loading}
         onChange={onChange.bind(this)}
