@@ -69,6 +69,11 @@ function UserAccountFormComponent() {
     >
       <Row>
         <Col xs={24} sm={12}>
+          <Form.Item>
+          <li className="nav-item ms-5">
+            <i className="bi bi-brightness-high" id="toggleDark" />
+          </li>
+          </Form.Item>
           <Form.Item
             name="firstName"
             label="First Name"
