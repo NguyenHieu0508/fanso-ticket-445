@@ -4,7 +4,7 @@ import {
 import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
-  QueueEventService, QueueEvent, ForbiddenException, StringHelper
+  QueueEventService, QueueEvent, ForbiddenException
 } from 'src/kernel';
 import { flattenDeep, uniq } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
@@ -334,7 +334,7 @@ export class FeedService {
       new QueueEvent({
         channel: PERFORMER_FEED_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new FeedDto(feed)
+        data: { ...new FeedDto(feed), user }
       })
     );
     return { success: true };

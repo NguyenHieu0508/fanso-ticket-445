@@ -95,7 +95,7 @@ export class VideoService {
       await videos.reduce(async (lp, video) => {
         await lp;
         const v = new VideoDto(video);
-       await this.PerformerVideoModel.updateOne(
+        await this.PerformerVideoModel.updateOne(
           {
             _id: v._id
           },
@@ -495,7 +495,7 @@ export class VideoService {
     return dto;
   }
 
-  public async delete(id: string) {
+  public async delete(id: string, user: UserDto) {
     const video = await this.PerformerVideoModel.findById(id);
     if (!video) {
       throw new EntityNotFoundException();
@@ -508,7 +508,7 @@ export class VideoService {
       new QueueEvent({
         channel: PERFORMER_COUNT_VIDEO_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new VideoDto(video)
+        data: { ...new VideoDto(video), user }
       })
     );
     await this.queueEventService.publish(
