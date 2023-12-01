@@ -76,6 +76,7 @@ function Login({
             <Image
               alt="welcome-placeholder"
               fill
+              priority
               quality={70}
               sizes="(max-width: 768px) 100vw, (max-width: 2100px) 40vw"
               src={loginPlaceholderImage || '/auth-img.png'}
@@ -90,6 +91,7 @@ function Login({
                     width={150}
                     height={150}
                     quality={70}
+                    priority
                     sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
                     src={logo}
                   />
@@ -100,7 +102,6 @@ function Login({
               <small>Sign up to make money and interact with your fans!</small>
             </p>
             <SocialLoginGroup />
-            <Divider>Or</Divider>
             <LoginForm />
           </div>
         </div>
