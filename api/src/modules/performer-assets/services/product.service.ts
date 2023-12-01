@@ -168,7 +168,7 @@ export class ProductService {
     return dto;
   }
 
-  public async delete(id: string | Types.ObjectId): Promise<boolean> {
+  public async delete(id: string | Types.ObjectId, user: UserDto): Promise<boolean> {
     const product = await this.productModel.findOne({ _id: id });
     if (!product) {
       throw new EntityNotFoundException();
@@ -181,7 +181,7 @@ export class ProductService {
       new QueueEvent({
         channel: PERFORMER_PRODUCT_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new ProductDto(product)
+        data: { ...new ProductDto(product), user }
       })
     );
     await this.queueEventService.publish(
