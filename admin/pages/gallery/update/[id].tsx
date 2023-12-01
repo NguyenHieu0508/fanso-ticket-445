@@ -22,7 +22,11 @@ class GalleryUpdate extends PureComponent<IProps> {
     return ctx.query;
   }
 
-  async componentDidMount() {
+  componentDidMount() {
+    this.getData();
+  }
+
+  getData = async () => {
     const { id } = this.props;
     try {
       const resp = await galleryService.findById(id);
@@ -32,7 +36,7 @@ class GalleryUpdate extends PureComponent<IProps> {
     } finally {
       this.setState({ fetching: false });
     }
-  }
+  };
 
   async submit(data: any) {
     const { id } = this.props;
@@ -63,7 +67,7 @@ class GalleryUpdate extends PureComponent<IProps> {
         <BreadcrumbComponent
           breadcrumbs={[
             { title: 'Galleries', href: '/gallery' },
-            { title: gallery.title ? gallery.title : 'Update Gallery' }
+            { title: gallery?.title || 'Update Gallery' }
           ]}
         />
         <Page>
