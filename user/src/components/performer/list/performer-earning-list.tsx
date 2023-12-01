@@ -54,11 +54,11 @@ function PerformerEarningList() {
   useEffect(() => {
     setPagination({ ...pagination, current: 1 });
     getPerformerStats();
-  }, [type]);
+  }, [type, dateRange]);
 
   useEffect(() => {
     getData();
-  }, [JSON.stringify(pagination), sort, sortBy]);
+  }, [JSON.stringify(pagination), sort, sortBy, type, dateRange]);
 
   const handleFilter = async (data) => {
     setType(data.type);

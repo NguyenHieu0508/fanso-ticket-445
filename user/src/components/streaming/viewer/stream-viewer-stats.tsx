@@ -12,20 +12,20 @@ import { STREAM_EVENT } from '../constants';
 type Props = {
   initialDuration?: number;
   forwardedRef: any;
+  conversationId: string;
 };
 
 function StreamViewerStats({
-  initialDuration, forwardedRef
+  initialDuration, forwardedRef, conversationId
 }: Props) {
   const [t, setTotal] = useState(0);
   const [sessionDuration, setSessionDuration] = useState(initialDuration);
 
   const user = useSelector((state: any) => state.user.current);
-  const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
   const durationTimeout = useRef(null);
 
-  const onChangeMembers = ({ total, conversationId }) => {
-    if (activeConversation?.data?._id === conversationId) {
+  const onChangeMembers = ({ total, conversationId: cId }) => {
+    if (conversationId === cId.toString()) {
       setTotal(total);
     }
   };
