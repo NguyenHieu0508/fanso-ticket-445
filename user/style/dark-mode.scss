@@ -4,12 +4,39 @@ body.dark {
   background-color: var.$darkModeColorBgBody;
   color: var.$darkModeColorTextSecondary;
 
+  .middle-menu_nav-icons__5W0NA li a {
+    color: var.$darkmodeColorIcons
+  }
   a {
     color: var.$themeColor;
   }
 
+  h3, h1 {
+    color: var.$darkModeColorTextSecondary !important
+  }
+
   p {
     color: var.$darkModeColorTextSecondary;
+  }
+
+  .home-listing_sug-text__DQJBx {
+      color: var.$darkModeColorTextSecondary !important
+  }
+  .style_stream-active-grp__WS_rt .style_title__dPguC .style_txt__413Zd {
+    color: var.$darkModeColorTextSecondary !important
+  }
+
+  .profile_performer-profile__uM_7i .profile_model-content___22_F .ant-tabs .ant-tabs-nav .ant-tabs-tab {
+    color: var.$darkmodeColorIcons
+  }
+
+  .bookmarks_user-account__mj3uk .ant-tabs .ant-tabs-nav .ant-tabs-tab {
+    color: var.$darkmodeColorIcons
+  }
+
+  :where(.css-dev-only-do-not-override-k7429z).ant-alert-warning {
+    color: var.$darkModeColorTextSecondary;
+    background-color: black
   }
 
   .ant-breadcrumb {
