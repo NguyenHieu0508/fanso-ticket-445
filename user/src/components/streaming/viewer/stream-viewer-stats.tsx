@@ -25,7 +25,7 @@ function StreamViewerStats({
   const durationTimeout = useRef(null);
 
   const onChangeMembers = ({ total, conversationId: cId }) => {
-    if (conversationId === cId.toString()) {
+    if (conversationId === cId) {
       setTotal(total);
     }
   };
@@ -54,8 +54,11 @@ function StreamViewerStats({
     stopDuration
   }));
 
-  useEffect(() => () => {
-    if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
+  useEffect(() => {
+    durationTimeout.current && clearTimeout(durationTimeout.current);
+    return () => {
+      durationTimeout.current && clearTimeout(durationTimeout.current);
+    };
   }, []);
 
   return (

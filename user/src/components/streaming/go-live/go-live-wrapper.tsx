@@ -1,4 +1,4 @@
-import { Col, Row } from 'antd';
+import { Col, Row, message } from 'antd';
 import dynamic from 'next/dynamic';
 import {
   forwardRef, useContext, useEffect, useRef, useState
@@ -79,12 +79,13 @@ function GoLiveWrapper() {
 
   const onStop = async () => {
     leavePublicRoom();
+    message.success('Stream session has ended! Redirecting...');
     router.push({
       pathname: '/[profileId]',
       query: {
         profileId: user.username || user._id
       }
-    });
+    }, `/${user.username || user._id}`);
   };
 
   const onStreamStatusChange = (started: boolean) => {

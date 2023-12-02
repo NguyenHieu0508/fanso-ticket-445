@@ -134,7 +134,6 @@ function StreamMessageList({
     <>
       <Event event={`message_created_conversation_${conversation._id}`} handler={(data) => onMessage('created', data)} />
       <Event event={`message_deleted_conversation_${conversation._id}`} handler={(data) => onMessage('deleted', data)} />
-      {/* <Event event={`user_joined_${conversation._id}`} handler={this.onUserJoined.bind(this)} /> */}
       <div
         className={style['message-list']}
         onScroll={handleScroll}

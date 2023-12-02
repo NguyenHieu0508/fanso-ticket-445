@@ -53,7 +53,6 @@ const nextConfig = {
   publicRuntimeConfig: {
     // Will be available on both server and client
     API_ENDPOINT: process.env.API_ENDPOINT,
-    SOCKET_ENDPOINT: process.env.SOCKET_ENDPOINT || process.env.API_ENDPOINT,
     MAX_SIZE_IMAGE: process.env.MAX_SIZE_IMAGE || 5,
     MAX_SIZE_FILE: process.env.MAX_SIZE_FILE || 100,
     MAX_SIZE_TEASER: process.env.MAX_SIZE_TEASER || 200,

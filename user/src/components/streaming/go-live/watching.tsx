@@ -22,10 +22,12 @@ function Watching({
 
   return (
     <>
+      {conversationId && (
       <Event
         event={STREAM_EVENT.ROOM_INFORMATIOM_CHANGED}
         handler={onRoomChange}
       />
+      )}
       <span className="stat-item">
         <EyeOutlined />
         {t}

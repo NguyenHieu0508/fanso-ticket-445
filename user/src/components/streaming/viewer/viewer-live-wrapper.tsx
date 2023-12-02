@@ -56,7 +56,6 @@ function ViewerLiveWrapper({
   const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
-  const _timeout = useRef(null);
 
   const subscribeStream = async ({ performerId }) => {
     try {
@@ -73,7 +72,7 @@ function ViewerLiveWrapper({
   const modelLeftHandler = ({ conversationId, performerId }) => {
     viewerStatRef.current.stopDuraion();
     message.info('Streaming session ended! Redirecting...', 10);
-    _timeout.current = setTimeout(() => {
+    setTimeout(() => {
       router.push({
         pathname: '/[profileId]',
         query: { profileId: performer.username }
@@ -139,9 +138,6 @@ function ViewerLiveWrapper({
 
   useEffect(() => {
     if (stream.isFree || stream.hasPurchased) joinConversation();
-    return () => {
-      _timeout.current && clearTimeout(_timeout.current);
-    };
   }, [stream]);
 
   return (
