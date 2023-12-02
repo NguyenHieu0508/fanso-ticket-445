@@ -47,84 +47,12 @@ export class HandleDeleteItemListener {
     private readonly mailerService: MailerService
 
   ) {
-    // this.queueEventService.subscribe(
-    //   PERFORMER_FEED_CHANNEL,
-    //   HANDLE_DELETE_FEED_TOPIC,
-    //   this.handleDeleteFeed.bind(this)
-    // );
-    // this.queueEventService.subscribe(
-    //   MESSAGE_CHANNEL,
-    //   HANDLE_DELETE_MESSAGE_TOPIC,
-    //   this.handleDeleteMessage.bind(this)
-    // );
     this.queueEventService.subscribe(
       REFUND_ORDER_CHANNEL,
       HANDLE_REFUND_ORDER_EARNING_TOPIC,
       this.handleRefundOrder.bind(this)
     );
   }
-
-  // private async handleDeleteFeed(event: QueueEvent) {
-  //   if (![EVENT.DELETED].includes(event.eventName)) {
-  //     return;
-  //   }
-  //   const { _id }: FeedDto = event.data;
-  //   const total = await this.tokenTransactionModel.countDocuments({
-  //     target: PURCHASE_ITEM_TARTGET_TYPE.FEED,
-  //     targetId: _id,
-  //     status: PURCHASE_ITEM_STATUS.SUCCESS
-  //   });
-  //   for (let i = 0; i <= total / 90; i += 1) {
-  //     const transactions = await this.tokenTransactionModel.find({
-  //       target: PURCHASE_ITEM_TARTGET_TYPE.FEED,
-  //       targetId: _id,
-  //       status: PURCHASE_ITEM_STATUS.SUCCESS
-  //     }).limit(99).skip(i * 99).lean();
-  //     const transactionIds = transactions.map((t) => t._id);
-  //     const earnings = await this.earningModel.find({
-  //       transactionId: { $in: transactionIds }
-  //     });
-  //     await this.tokenTransactionModel.updateMany({ _id: { $in: transactionIds } }, { status: PURCHASE_ITEM_STATUS.REFUNDED });
-  //     await Promise.all(earnings.map((earning) => {
-  //       this.userModel.updateOne({ _id: earning.userId }, { $inc: { balance: earning.grossPrice } });
-  //       this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } });
-  //       this.notifyPerformerBalance(earning.performerId, -earning.grossPrice);
-  //       this.notifyUserBalance(earning);
-  //       return earning.remove();
-  //     }));
-  //   }
-  // }
-
-  // private async handleDeleteMessage(event: QueueEvent) {
-  //   if (![EVENT.DELETED].includes(event.eventName)) {
-  //     return;
-  //   }
-  //   const { _id }: MessageModel = event.data;
-  //   const total = await this.tokenTransactionModel.countDocuments({
-  //     target: PURCHASE_ITEM_TARTGET_TYPE.MESSAGE,
-  //     targetId: _id,
-  //     status: PURCHASE_ITEM_STATUS.SUCCESS
-  //   });
-  //   for (let i = 0; i <= total / 90; i += 1) {
-  //     const transactions = await this.tokenTransactionModel.find({
-  //       target: PURCHASE_ITEM_TARTGET_TYPE.MESSAGE,
-  //       targetId: _id,
-  //       status: PURCHASE_ITEM_STATUS.SUCCESS
-  //     }).limit(99).skip(i * 99).lean();
-  //     const transactionIds = transactions.map((t) => t._id);
-  //     const earnings = await this.earningModel.find({
-  //       transactionId: { $in: transactionIds }
-  //     });
-  //     await this.tokenTransactionModel.updateMany({ _id: { $in: transactionIds } }, { status: PURCHASE_ITEM_STATUS.REFUNDED });
-  //     await Promise.all(earnings.map(async (earning) => {
-  //       this.userModel.updateOne({ _id: earning.userId }, { $inc: { balance: earning.grossPrice } });
-  //       this.notifyPerformerBalance(earning.performerId, -earning.grossPrice);
-  //       this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } });
-  //       this.notifyUserBalance(earning);
-  //       return earning.remove();
-  //     }));
-  //   }
-  // }
 
   private async handleRefundOrder(event: QueueEvent) {
     if (![EVENT.CREATED].includes(event.eventName)) {

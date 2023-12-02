@@ -8,11 +8,13 @@ import { MailerService } from 'src/modules/mailer/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { AuthService } from 'src/modules/auth/services';
 import { UserService } from 'src/modules/user/services';
+import { REFUND_ORDER_CHANNEL } from 'src/modules/order/constants';
+import { OrderDto } from 'src/modules/order/dtos';
 import { ProductService } from '../services';
 import { PRODUCT_TYPE } from '../constants';
 import { ProductDto } from '../dtos';
 
-const UPDATE_STOCK_CHANNEL = 'UPDATE_STOCK_CHANNEL';
+const UPDATE_STOCK_TOPIC = 'UPDATE_STOCK_TOPIC';
 
 @Injectable()
 export class StockProductListener {
@@ -29,12 +31,28 @@ export class StockProductListener {
   ) {
     this.queueEventService.subscribe(
       TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-      UPDATE_STOCK_CHANNEL,
+      UPDATE_STOCK_TOPIC,
       this.handleStockProducts.bind(this)
+    );
+    this.queueEventService.subscribe(
+      REFUND_ORDER_CHANNEL,
+      UPDATE_STOCK_TOPIC,
+      this.handleRefundedOrder.bind(this)
     );
   }
 
-  public async handleStockProducts(event: QueueEvent) {
+  private async handleRefundedOrder(event: QueueEvent) {
+    if (![EVENT.CREATED].includes(event.eventName)) {
+      return;
+    }
+    const { productId, quantity }: OrderDto = event.data;
+    const product = await this.productService.findById(productId);
+    if (!product || product.type !== 'physical') {
+      await this.productService.updateStock(product._id, quantity);
+    }
+  }
+
+  private async handleStockProducts(event: QueueEvent) {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return false;
     }

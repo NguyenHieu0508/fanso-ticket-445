@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   QueueEventService, QueueEvent, EntityNotFoundException, ForbiddenException, getConfig
 } from 'src/kernel';
@@ -74,21 +73,15 @@ export class PhotoService {
     await photo.save();
     // add default cover photo to gallery
     if (file.status === 'error' || !photo.galleryId) return;
-    await this.galleryService.updatePhotoStats(photo.galleryId);
     // update cover field in the photo list
     const photoCover = await this.photoModel.findOne({
       galleryId: photo.galleryId,
       isGalleryCover: true
     });
     if (photoCover) return;
-    const defaultCover = await this.photoModel.findOne({
-      galleryId: photo.galleryId,
-      status: PHOTO_STATUS.ACTIVE
-    });
-    if (!defaultCover || (photoCover && photoCover._id.toString() === defaultCover.toString())) return;
-    await this.galleryService.updateCover(photo.galleryId, defaultCover._id);
+    await this.galleryService.updateCover(photo.galleryId, photo._id);
     await this.photoModel.updateOne(
-      { _id: defaultCover._id },
+      { _id: photo._id },
       {
         isGalleryCover: true
       }
@@ -129,7 +122,8 @@ export class PhotoService {
         },
         publishChannel: PHOTO_CONVERT_CHANNEL,
         thumbnailSize: getConfig('image').blurThumbnail
-      })
+      }),
+      this.galleryService.updatePhotoStats(photo.galleryId, 1)
     ]);
 
     const dto = new PhotoDto(photo);

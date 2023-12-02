@@ -1,6 +1,6 @@
 import { IUser } from '@interfaces/index';
 import {
-  Avatar, Button, Dropdown, Image, MenuProps, Popover
+  Avatar, Dropdown, MenuProps
 } from 'antd';
 import moment from 'moment';
 import React from 'react';
@@ -10,8 +10,10 @@ import { useSelector, useDispatch } from 'react-redux';
 import { checkDarkmode } from '@lib/string';
 import { deletePrivateMessage } from '@redux/message/actions';
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import style from './Message.module.scss';
-import MessageMediaSlider from './MessageSlider';
+
+const MessageMediaSlider = dynamic(() => import('./MessageSlider'), { ssr: false });
 
 interface IProps {
   data: any;
@@ -76,7 +78,7 @@ export function Message({
           >
             {data?.type === 'media' && data?.files && data.files?.length > 0 && (
             <div className={classNames(style['media-viewer'], { [style.mediaone]: data?.files && data.files.length === 1 })}>
-              <MessageMediaSlider files={data.files} />
+              <MessageMediaSlider files={data.files} messageId={data._id} />
             </div>
             )}
             <div className={classNames({ [style['message-text']]: true })}>

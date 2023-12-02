@@ -112,7 +112,8 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
     <div
       className={classNames(options?.classes, {
         [style['videojs-player']]: true,
-        [style.darkmode]: checkDarkmode(theme)
+        [style.darkmode]: checkDarkmode(theme),
+        [style.active]: true
       })}
       ref={ref}
     >

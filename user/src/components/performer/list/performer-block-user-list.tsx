@@ -6,6 +6,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { blockService, userService } from 'src/services';
 import { showError } from '@lib/utils';
+import { SelectUserDropdown } from '@components/user';
 import style from './performer-block-user.module.scss';
 
 function PerformerBlockList() {
@@ -13,10 +14,10 @@ function PerformerBlockList() {
   const [loading, setLoading] = useState(false);
   const [submiting, setsubmiting] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [blockUsername, setBlockUsername] = useState('');
   const [userBlockedList, setUserBlockedList] = useState([]);
   const [totalBlockedUsers, setTotalBlockedUsers] = useState(0);
   const [openBlockModal, setOpenBlockModal] = useState(false);
+  const [formRef] = Form.useForm();
 
   const getBlockList = async () => {
     try {
@@ -54,20 +55,10 @@ function PerformerBlockList() {
   };
 
   const handleBlockUser = async (data) => {
-    const { reason } = data;
-    if (!blockUsername) {
-      message.error('Please enter a username');
-      return;
-    }
-    const userData = (await userService.search({ q: blockUsername, limit: 1, exactMatch: true })).data.data;
-    const blockUserId = (userData?.[0]?._id) ? userData[0]._id : undefined;
-    if (!blockUserId) {
-      message.error('Please enter a valid username');
-      return;
-    }
+    const { reason, targetId } = data;
     try {
       setsubmiting(true);
-      await blockService.blockUser({ targetId: blockUserId, target: 'user', reason });
+      await blockService.blockUser({ targetId, target: 'user', reason });
       message.success('User profile is blocked successfully');
       getBlockList();
     } catch (e) {
@@ -111,6 +102,7 @@ function PerformerBlockList() {
         destroyOnClose
       >
         <Form
+          form={formRef}
           name="blockForm"
           onFinish={(data) => handleBlockUser(data)}
           initialValues={{ reason: '' }}
@@ -118,8 +110,10 @@ function PerformerBlockList() {
           wrapperCol={{ span: 24 }}
           className="account-form"
         >
-          <Form.Item label="Please enter the username you want to block">
-            <Input onChange={(e) => setBlockUsername(e.target.value)} />
+          <Form.Item name="targetId" label="Please enter the username you want to block">
+            <SelectUserDropdown
+              onSelect={(id) => formRef.setFieldValue('targetId', id)}
+            />
           </Form.Item>
           <Form.Item
             name="reason"
