@@ -1,4 +1,4 @@
-@use "../../../../style/variables.module.scss" as var;
+// @use "../../../../style/variables.module.scss" as var;
 
 .profile-drawer {
   :global .ant-drawer-body {
@@ -33,7 +33,7 @@
       font-size: 13px;
 
       .sub-name {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
         font-size: 11px;
         text-transform: none;
       }
@@ -48,7 +48,7 @@
     font-size: 12px;
 
     a {
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
 
       &.user-balance {
         display: inline-flex;
@@ -70,7 +70,7 @@
         }
 
         :global .anticon-plus-circle {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
           margin: 0 5px;
           font-size: 18px;
 
@@ -90,22 +90,22 @@
       margin-bottom: 2px;
       cursor: pointer;
       font-size: 15px;
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
 
       &.active,
       &:hover {
-        background-color: var.$colorPrimaryLight;
-        color: var.$colorWhite;
+        background-color: var(--colorPrimaryLight);
+        color: var(--colorWhite);
         border-radius: 5px;
 
         :global .anticon {
-          color: var.$colorWhite;
+          color: var(--colorWhite);
         }
       }
 
       :global .anticon {
         font-size: 18px;
-        color: var.$colorDarkGrey;
+        color: var(--colorDarkGrey);
       }
     }
 
@@ -115,32 +115,32 @@
   }
 
   &.darkmode {
-    color: var.$darkmodeColorBlack;
+    // color: var(--darkmodeColorBlack);
 
-    .profile-menu-item {
-      .menu-item {
-        color: var.$darkmodeColorBlack;
+    // .profile-menu-item {
+    //   .menu-item {
+    //     color: var(--darkmodeColorBlack);
 
-        &.active,
-        &:hover {
-          background-color: var.$darkmodeColorSecondary;
-          color: var.$darkmodeColorBlack;
+    //     &.active,
+    //     &:hover {
+    //       background-color: var(--darkmodeColorSecondary);
+    //       color: var(--darkmodeColorBlack);
 
-          :global .anticon {
-            color: var.$darkmodeColorBlack;
-          }
-        }
+    //       :global .anticon {
+    //         color: var(--darkmodeColorBlack);
+    //       }
+    //     }
 
-        :global .anticon {
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
+    //     :global .anticon {
+    //       color: var(--darkmodeColorBlack);
+    //     }
+    //   }
+    // }
 
-    .sub-info {
-      a {
-        color: var.$darkmodeColorBlack;
-      }
-    }
+    // .sub-info {
+    //   a {
+    //     color: var(--darkmodeColorBlack);
+    //   }
+    // }
   }
 }

@@ -90,36 +90,36 @@
     }
   }
 
-  &.darkmode {
-    .welcome-content {
-      background-color: var.$darkModeColorBgSecondary;
+  // &.darkmode {
+  //   .welcome-content {
+  //     background-color: var.$darkModeColorBgSecondary;
 
-      h3 {
-        color: var.$darkmodeColorBlack;
-      }
+  //     h3 {
+  //       color: var.$darkmodeColorBlack;
+  //     }
 
-      ul {
-        li {
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
+  //     ul {
+  //       li {
+  //         color: var.$darkmodeColorBlack;
+  //       }
+  //     }
+  //   }
 
-    a {
-      color: var.$colorPrimaryLight;
-    }
+  //   a {
+  //     color: var.$colorPrimaryLight;
+  //   }
 
-    .switch-btn {
-      :global .ant-btn {
-        color: var.$darkmodeColorBlack;
+  //   .switch-btn {
+  //     :global .ant-btn {
+  //       color: var.$darkmodeColorBlack;
 
-        &:hover,
-        &.ant-btn-primary {
-          color: var.$colorPrimary;
-          // border-bottom: 2px solid var.$colorPrimary;
-          background-color: unset;
-        }
-      }
-    }
-  }
+  //       &:hover,
+  //       &.ant-btn-primary {
+  //         color: var.$colorPrimary;
+  //         // border-bottom: 2px solid var.$colorPrimary;
+  //         background-color: unset;
+  //       }
+  //     }
+  //   }
+  // }
 }

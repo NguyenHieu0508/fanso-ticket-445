@@ -13,6 +13,7 @@ import { Skeleton, Switch } from 'antd';
 import { CloudOutlined, BulbOutlined } from '@ant-design/icons';
 import { updateUIValue } from '@redux/ui/actions';
 import style from './style.module.scss';
+import DarkmodeSwitch from '../base/darkmode-switch';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,
@@ -103,11 +104,6 @@ function Footer({
     );
   };
 
-  const onChangeTheme = (value: boolean) => {
-    dispatch(updateUIValue({ theme: value ? 'dark' : 'light' }));
-    cookie.set('theme', value ? 'dark' : 'light', { expires: 365 });
-  };
-
   useEffect(() => {
     loadContent();
   }, []);
@@ -125,21 +121,7 @@ function Footer({
         {/* eslint-disable-next-line react/no-danger */}
         {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
-      {/* <Switch
-        className={style.switch_theme_btn}
-        checked={checkDarkmode(theme)}
-        checkedChildren={(
-          <>
-            <CloudOutlined />
-          </>
-        )}
-        unCheckedChildren={(
-          <>
-            <BulbOutlined />
-          </>
-        )}
-        onChange={onChangeTheme}
-      /> */}
+      <DarkmodeSwitch />
     </div>
   );
 }

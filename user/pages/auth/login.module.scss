@@ -1,4 +1,4 @@
-@use "../../style/variables.module.scss" as var;
+// @use "../../style/variables.module.scss" as var;
 
 .login-box {
   min-height: 90vh;
@@ -18,7 +18,7 @@
       object-fit: contain;
     }
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: var(--screenMobile)) {
       display: none;
     }
   }
@@ -51,7 +51,7 @@
     a {
       font-weight: 600;
       font-size: 11px;
-      color: var.$colorPrimary;
+      color: var(--colorPrimary);
     }
 
     p a {
@@ -64,16 +64,16 @@
 
     .ant-checkbox-wrapper .ant-checkbox-inner,
     .ant-checkbox .ant-checkbox-inner {
-      border: 1.5px solid var.$colorWhite;
-      background-color: var.$colorPrimaryLight;
+      border: 1.5px solid var(--colorWhite);
+      background-color: var(--colorPrimaryLight);
     }
 
     .ant-checkbox-wrapper:hover .ant-checkbox-inner,
     .ant-checkbox:hover .ant-checkbox-inner {
-      border: 1.5px solid var.$colorWhite;
+      border: 1.5px solid var(--colorWhite);
     }
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: var(--screenMobile)) {
       padding: 0;
       width: 100%;
     }

@@ -1,8 +1,6 @@
-@use './variables.module.scss' as var;
+@use './variables.module.scss';
 @import './cubiq.scss';
 @import './global.scss';
-@import './dark-mode.scss';
-
 // @import url('https://fonts.googleapis.com/css2?family=Merriweather+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Roboto:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 html {
@@ -10,7 +8,7 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var.$colorGrey;
+  background-color: var(--colorGrey);
   border-radius: 10px;
 }
 
@@ -22,8 +20,8 @@ html {
 
 body {
   margin: 0;
-  background-color: var.$colorWhite;
-  color: var.$colorBlack;
+  background-color: var(--colorWhite);
+  color: var(--colorBlack);
   font-size: 14px;
   line-height: 23px;
   font-family: 'Merriweather Sans', sans-serif;
@@ -58,7 +56,7 @@ h5 {
 }
 
 
-@media screen and (max-width: var.$screenMobile) {
+@media screen and (max-width: var(--screenMobile)) {
   textarea:focus,
   input:focus {
     font-size: 16px !important;

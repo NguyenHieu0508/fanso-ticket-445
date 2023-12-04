@@ -1,8 +1,8 @@
-@use '../../../style/variables.module.scss' as var;
+// @use '../../../style/variables.module.scss' as var;
 
 .twitter-button.btn-login {
-  background-color: var.$colorInfo;
-  color: var.$colorWhite;
+  background-color: var(--colorInfo);
+  color: var(--colorWhite);
   padding: 5px 12px;
   border-radius: 25px;
   width: 100%;

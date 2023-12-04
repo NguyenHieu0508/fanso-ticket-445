@@ -8,7 +8,7 @@ import { shortenLargeNumber } from '@lib/number';
 import { checkDarkmode } from '@lib/string';
 import { logout } from '@redux/auth/actions';
 import {
-  Divider, Drawer, Switch
+  Divider, Drawer
 } from 'antd';
 import Link from 'next/link';
 import Router, { useRouter } from 'next/router';
@@ -18,7 +18,6 @@ import {
   HomeIcon, TickIcon, WalletSvg,
   LiveIcon
 } from 'src/icons';
-import { updateUIValue } from 'src/redux/ui/actions';
 import {
   authService
 } from 'src/services';
@@ -34,7 +33,6 @@ type IProps = {
   openProfile: boolean;
   onCloseProfile: Function;
   logoutHandler: Function;
-  handleUpdateUI: Function;
   settings: ISettings;
 }
 
@@ -44,8 +42,7 @@ const mapState = (state: any) => ({
   theme: state.ui.theme
 });
 const mapDispatch = {
-  logoutHandler: logout,
-  handleUpdateUI: updateUIValue
+  logoutHandler: logout
 };
 
 const connector = connect(mapState, mapDispatch);
@@ -74,10 +71,6 @@ function UserMenuDrawer({
       });
     }
     logoutHandler();
-  };
-
-  const onThemeChange = (t: string) => {
-    handleUpdateUI({ theme: t });
   };
 
   return (

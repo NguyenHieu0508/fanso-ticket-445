@@ -1,9 +1,9 @@
-@use '../../../../style/variables.module.scss' as var;
+// @use '../../../../style/variables.module.scss' as var;
 
 .main-footer {
   padding: 10px 0;
   // margin-top: 60px;
-  background-color: var.$colorLightBlue;
+  background-color: var(--colorLightBlue);
   position: relative;
   // font-size: 11px;
   ul {
@@ -18,7 +18,7 @@
       margin: 0 10px;
       text-transform: capitalize;
       a {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
         font-weight: 600;
       }
     }
@@ -32,20 +32,20 @@
     span,
     a {
       font-size: 0.9em;
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
       font-weight: 500;
     }
   }
 
   .footer-content {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
     background: transparent;
     text-align: center;
-    border-top: 1px solid var.$colorLightGrey;
+    border-top: 1px solid var(--colorLightGrey);
     padding-top: 10px;
     p,
     span {
-      color: var.$colorGrey;
+      color: var(--colorGrey);
       margin: 0;
     }
   }
@@ -59,7 +59,7 @@
     :global .anticon {
       font-size: 16px;
     }
-    @media (max-width: var.$screenMobile) { 
+    @media (max-width: var(--screenMobile)) { 
       position: unset;
       display: block;
       margin: 20px auto 0;
@@ -67,31 +67,31 @@
   }
 
   &.darkmode {
-    background-color: var.$darkModeColorBgSecondary;
+    background-color: var(--darkModeColorBgSecondary);
     ul {
       li {
         a {
-          color: var.$colorGrey;
+          color: var(--colorGrey);
         }
       }
     }
     .copyright-text {
       span,
       a {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
       }
     }
 
     .footer-content {
-      color: var.$colorGrey;
+      color: var(--colorGrey);
       background: transparent;
       text-align: center;
-      border-top: 1px solid var.$colorDarkGrey;
+      border-top: 1px solid var(--colorDarkGrey);
       padding-top: 1em;
 
       p,
       span {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
       }
     }
   }

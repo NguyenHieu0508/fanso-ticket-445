@@ -24,6 +24,7 @@ import { SETTING_KEYS } from 'src/constants';
 import { Socket } from 'src/socket';
 import Script from 'next/script';
 import { Store } from 'redux';
+import { ThemeProvider } from 'next-themes';
 
 const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
 
@@ -143,23 +144,25 @@ function Application({
       />
       )}
       <Script src="/lib/cubiq.min.js" />
-      <Provider store={store}>
-        <Socket>
-          <BaseLayout layout={layout} maintenance={false}>
-            <main className={myFont.className}>
-              <Component {...props.pageProps} />
-            </main>
-          </BaseLayout>
-        </Socket>
-        {ga && (
+      <ThemeProvider>
+        <Provider store={store}>
+          <Socket>
+            <BaseLayout layout={layout} maintenance={false}>
+              <main className={myFont.className}>
+                <Component {...props.pageProps} />
+              </main>
+            </BaseLayout>
+          </Socket>
+          {ga && (
           <noscript
           // eslint-disable-next-line react/no-danger
             dangerouslySetInnerHTML={{
               __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
             }}
           />
-        )}
-      </Provider>
+          )}
+        </Provider>
+      </ThemeProvider>
     </>
 
   );

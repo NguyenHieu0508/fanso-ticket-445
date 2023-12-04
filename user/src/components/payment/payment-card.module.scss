@@ -1,14 +1,14 @@
-@use '../../../style/variables.module.scss' as var;
+// @use '../../../style/variables.module.scss' as var;
 
 .card-item {
   width: 30%;
   max-width: 320px;
   border-radius: 5px;
-  border: 2px solid var.$colorPrimary;
+  border: 2px solid var(--colorPrimary);
   padding: 5px;
-  background-color: var.$colorBlack;
+  background-color: var(--colorBlack);
   position: relative;
-  @media screen and (max-width: var.$screenMobile) {
+  @media screen and (max-width: var(--screenMobile)) {
     width: 100%;
     max-width: 100%;
   }
@@ -18,13 +18,13 @@
     width: 100%;
     align-items: center;
     justify-content: space-between;
-    color: var.$colorWhite;
+    color: var(--colorWhite);
   }
 
   .card-holder-name {
     padding: 5px;
     text-transform: uppercase;
-    color: var.$colorWhite;
+    color: var(--colorWhite);
     font-weight: 600;
   }
 
@@ -33,17 +33,17 @@
     position: absolute;
     top: -25px;
     right: -25px;
-    color: var.$colorWhite;
-    background-color: var.$colorBlack;
+    color: var(--colorWhite);
+    background-color: var(--colorBlack);
     height: 45px;
-    border: 2px solid var.$colorPrimary;
+    border: 2px solid var(--colorPrimary);
     border-radius: 50%;
   }
 
   &:hover {
     .remove-btn {
       display: block;
-      background-color: var.$colorBlack !important;
+      background-color: var(--colorBlack) !important;
     }
   }
 }

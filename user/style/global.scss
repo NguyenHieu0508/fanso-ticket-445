@@ -716,53 +716,42 @@ select:-webkit-autofill:focus {
 // :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:not(:disabled):not(.ant-btn-disabled):hover {
 //   background-color: #30bcf8 !important;
 // }
+
 :where(.css-dev-only-do-not-override-1r927o8).ant-select-single {
   height: auto !important;
 }
+
 :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-cell, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-tbody>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-tbody>tr>td, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper tfoot>tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper tfoot>tr>td {
   padding: 10px 5px !important;
 }
+
 :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead >tr>th, :where(.css-dev-only-do-not-override-1r927o8).ant-table-wrapper .ant-table-thead >tr>td {
   font-weight: normal !important;
 }
+
 .ant-btn {
   border-radius: 3px !important;
   line-height: 15px;
 }
+
 :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-layout"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-layout"] {
   font-family: 'Merriweather Sans', sans-serif !important;
 }
+
 .ant-select-dropdown .rc-virtual-list .rc-virtual-list-holder .rc-virtual-list-holder-inner .ant-select-item .ant-select-item-option-content img {
   @media screen and (max-width: var.$screenMobile) {
     display: none;
   }
 }
+
 .show-mobile {
   display: none !important;
 }
+
 #home-footer {
   font-size: 11px;
 }
-.feed-form {
-  background-color: var.$colorLightGrey;
-  padding: 10px;
-  width: 600px;
-  max-width: 100%;
-  margin: 20px auto ;
-  .ant-row .ant-col {
-    padding:5px 5px 0 5px;
-  } 
-  .button-form {
-    :global .ant-btn {
-      margin: 10px 10px 10px 0;
-    }
-  }
-}
-.dark {
-  .feed-form {
-    background-color: var.$darkModeColorBgSecondary;
-  }
-}
+
 .related-items {
   margin: 30px 0;
   .ant-row {

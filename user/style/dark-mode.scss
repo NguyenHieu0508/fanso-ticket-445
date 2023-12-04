@@ -1,566 +1,566 @@
-@use "./variables.module.scss" as var;
+// @use "./variables.module.scss" as var;
 
 
-body.dark {
-  background-color: var.$darkModeColorBg;
-  color: var.$darkmodeColorBlack;
+// body.dark {
+//   background-color: var.$darkModeColorBg;
+//   color: var.$darkmodeColorBlack;
 
-  // .middle-menu_nav-icons__5W0NA li a {
-  //   color: var.$darkmodeColorIcons
-  // }
-  a {
-    color: var.$darkmodeColorPrimary;
-  }
+//   // .middle-menu_nav-icons__5W0NA li a {
+//   //   color: var.$darkmodeColorIcons
+//   // }
+//   a {
+//     color: var.$darkmodeColorPrimary;
+//   }
 
-  h3, h1 {
-    color: var.$darkModeColorTextSecondary !important
-  }
+//   h3, h1 {
+//     color: var.$darkModeColorTextSecondary !important
+//   }
 
-  p {
-    color: var.$darkModeColorTextSecondary;
-  }
+//   p {
+//     color: var.$darkModeColorTextSecondary;
+//   }
 
-  .home-listing_sug-text__DQJBx {
-      color: var.$darkModeColorTextSecondary !important
-  }
-  .style_stream-active-grp__WS_rt .style_title__dPguC .style_txt__413Zd {
-    color: var.$darkModeColorTextSecondary !important
-  }
+//   .home-listing_sug-text__DQJBx {
+//       color: var.$darkModeColorTextSecondary !important
+//   }
+//   .style_stream-active-grp__WS_rt .style_title__dPguC .style_txt__413Zd {
+//     color: var.$darkModeColorTextSecondary !important
+//   }
 
-  .profile_performer-profile__uM_7i .profile_model-content___22_F .ant-tabs .ant-tabs-nav .ant-tabs-tab {
-    color: var.$darkmodeColorIcons
-  }
+//   .profile_performer-profile__uM_7i .profile_model-content___22_F .ant-tabs .ant-tabs-nav .ant-tabs-tab {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .bookmarks_user-account__mj3uk .ant-tabs .ant-tabs-nav .ant-tabs-tab {
-    color: var.$darkmodeColorIcons
-  }
+//   .bookmarks_user-account__mj3uk .ant-tabs .ant-tabs-nav .ant-tabs-tab {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-alert"] [class^="ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-alert"] [class^="ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-alert"] [class*=" ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-alert"] [class*=" ant-alert"] {
-    color: var.$darkModeColorTextSecondary;
-  }
+//   :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-alert"] [class^="ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-alert"] [class^="ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-alert"] [class*=" ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-alert"] [class*=" ant-alert"] {
+//     color: var.$darkModeColorTextSecondary;
+//   }
 
-  :where(.css-dev-only-do-not-override-1r927o8).ant-alert-warning {
-    background-color: black;
-  }
+//   :where(.css-dev-only-do-not-override-1r927o8).ant-alert-warning {
+//     background-color: black;
+//   }
 
-  .style_stream-active-grp__mtCSO .style_title__s6os_ .style_txt__ogCU4 {
-    color: var.$darkModeColorTextSecondary;
-  }
+//   .style_stream-active-grp__mtCSO .style_title__s6os_ .style_txt__ogCU4 {
+//     color: var.$darkModeColorTextSecondary;
+//   }
 
-  .style_main-footer__B4nUK.style_darkmode__MPL15 ul li a {
-    color: var.$darkModeColorTextSecondary;
-  }
+//   .style_main-footer__B4nUK.style_darkmode__MPL15 ul li a {
+//     color: var.$darkModeColorTextSecondary;
+//   }
 
-  .middle-menu_nav-bar__PM1Cv .middle-menu_nav-icons__QcKgt li a {
-    color: var.$darkmodeColorIcons
-  }
+//   .middle-menu_nav-bar__PM1Cv .middle-menu_nav-icons__QcKgt li a {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .home-listing_suggestion-bl__6vVWf .home-listing_sug-top__ToPel .home-listing_sug-text__BGjVl {
-    color: var.$darkmodeColorIcons
-  }
+//   .home-listing_suggestion-bl__6vVWf .home-listing_sug-top__ToPel .home-listing_sug-text__BGjVl {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .like-button_ant-btn__boETC.like-button_action-btn__pmeOQ .anticon {
-    color: var.$darkmodeColorIcons
-  }
+//   .like-button_ant-btn__boETC.like-button_action-btn__pmeOQ .anticon {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .comment-button_ant-btn__Uzf4l.comment-button_action-btn__zbgmX .anticon {
-    color: var.$darkmodeColorIcons
+//   .comment-button_ant-btn__Uzf4l.comment-button_action-btn__zbgmX .anticon {
+//     color: var.$darkmodeColorIcons
 
-  }
+//   }
 
-  .tip-btn_tip-btn__pbccv.tip-btn_action-btn__r1udP.tip-btn_darkmode__0FXnb {
-    color: var.$darkmodeColorIcons
-  }
+//   .tip-btn_tip-btn__pbccv.tip-btn_action-btn__r1udP.tip-btn_darkmode__0FXnb {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .feed-card_feed-card__Q2LXg.feed-card_darkmode__FqxHZ .feed-card_feed-container__8s_9D .feed-card_feed-text__o1_BG {
-    color: var.$darkmodeColorIcons
-  }
+//   .feed-card_feed-card__Q2LXg.feed-card_darkmode__FqxHZ .feed-card_feed-container__8s_9D .feed-card_feed-text__o1_BG {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .feed-card_feed-card__Q2LXg .feed-card_feed-top__2ELZr .feed-card_feed-top-right__8REoy .feed-card_feed-time__ZZi7l {
-    color: var.$darkmodeColorIcons
-  }
+//   .feed-card_feed-card__Q2LXg .feed-card_feed-top__2ELZr .feed-card_feed-top-right__8REoy .feed-card_feed-time__ZZi7l {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .lock-content-middle_lock-content__BCTT_ .lock-content-middle_lock-middle__YTtHT .ant-btn.secondary {
-    color: var.$darkmodeColorIcons
-  }
+//   .lock-content-middle_lock-content__BCTT_ .lock-content-middle_lock-middle__YTtHT .ant-btn.secondary {
+//     color: var.$darkmodeColorIcons
+//   }
 
-  .ant-breadcrumb {
-    span {
-      .ant-breadcrumb-link,
-      .ant-breadcrumb-separator {
-        color: var.$colorPrimaryLight !important;
-      }
-    }
+//   .ant-breadcrumb {
+//     span {
+//       .ant-breadcrumb-link,
+//       .ant-breadcrumb-separator {
+//         color: var.$colorPrimaryLight !important;
+//       }
+//     }
 
-    & > span:last-child {
-      .ant-breadcrumb-link {
-        color: var.$darkmodeColorBlack !important;
-      }
-    }
-  }
+//     & > span:last-child {
+//       .ant-breadcrumb-link {
+//         color: var.$darkmodeColorBlack !important;
+//       }
+//     }
+//   }
 
   
 
-  .ant-card {
-    background-color: var.$darkModeColorBg;
-    .ant-card-meta-title {
-      color: var.$darkmodeColorBlack;
-    }
-    .ant-card-meta-description {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-card {
+//     background-color: var.$darkModeColorBg;
+//     .ant-card-meta-title {
+//       color: var.$darkmodeColorBlack;
+//     }
+//     .ant-card-meta-description {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-checkbox-wrapper {
-    color: var.$darkmodeColorBlack;
-    .ant-checkbox-inner {
-      background-color: var.$darkmodeColorWhite;
-      border-color: var.$colorGray;
-    }
-    .ant-checkbox-checked > .ant-checkbox-inner {
-      background-color: var.$colorPrimaryLight;
-    }
-  }
+//   .ant-checkbox-wrapper {
+//     color: var.$darkmodeColorBlack;
+//     .ant-checkbox-inner {
+//       background-color: var.$darkmodeColorWhite;
+//       border-color: var.$colorGray;
+//     }
+//     .ant-checkbox-checked > .ant-checkbox-inner {
+//       background-color: var.$colorPrimaryLight;
+//     }
+//   }
 
-  .ant-descriptions {
-    .ant-descriptions-item-label {
-      color: var.$darkmodeColorBlack;
-    }
-    .ant-descriptions-item-content {
-      color: var.$colorWhite;
-    }
-  }
+//   .ant-descriptions {
+//     .ant-descriptions-item-label {
+//       color: var.$darkmodeColorBlack;
+//     }
+//     .ant-descriptions-item-content {
+//       color: var.$colorWhite;
+//     }
+//   }
 
-  .ant-divider {
-    &[role="separator"] {
-      border-color: var.$colorGray;
-    }
-    .ant-divider-inner-text {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-divider {
+//     &[role="separator"] {
+//       border-color: var.$colorGray;
+//     }
+//     .ant-divider-inner-text {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-drawer {
-    .ant-drawer-title {
-      color: var.$darkmodeColorBlack;
-    }
+//   .ant-drawer {
+//     .ant-drawer-title {
+//       color: var.$darkmodeColorBlack;
+//     }
 
-    .ant-drawer-close {
-      color: var.$darkmodeColorBlack;
-    }
+//     .ant-drawer-close {
+//       color: var.$darkmodeColorBlack;
+//     }
 
-    .ant-drawer-wrapper-body {
-      background-color: var.$darkModeColorBgSecondary;
-    }
-  }
+//     .ant-drawer-wrapper-body {
+//       background-color: var.$darkModeColorBgSecondary;
+//     }
+//   }
 
-  .ant-dropdown {
-    border-color: var.$colorGray;
-    .ant-dropdown-menu {
-      background-color: var.$darkmodeColorWhite;
-      .ant-dropdown-menu-item {
-        .ant-dropdown-menu-title-content {
-          color: var.$darkmodeColorBlack;
-          svg {
-            color: var.$colorPrimaryLight;
-          }
-        }
-        &:hover {
-          background-color: var.$darkmodeColorWhite;
-          .ant-dropdown-menu-title-content {
-            color: var.$darkmodeColorBlack;
-          }
-        }
-      }
-    }
-  }
+//   .ant-dropdown {
+//     border-color: var.$colorGray;
+//     .ant-dropdown-menu {
+//       background-color: var.$darkmodeColorWhite;
+//       .ant-dropdown-menu-item {
+//         .ant-dropdown-menu-title-content {
+//           color: var.$darkmodeColorBlack;
+//           svg {
+//             color: var.$colorPrimaryLight;
+//           }
+//         }
+//         &:hover {
+//           background-color: var.$darkmodeColorWhite;
+//           .ant-dropdown-menu-title-content {
+//             color: var.$darkmodeColorBlack;
+//           }
+//         }
+//       }
+//     }
+//   }
 
-  .ant-empty {
-    .ant-empty-description {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-empty {
+//     .ant-empty-description {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-float-btn {
-    background-color: var.$darkmodeColorWhite;
-    .ant-badge {
-      .ant-float-btn-body {
-        background-color: var.$darkmodeColorWhite;
-        svg {
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
-  }
+//   .ant-float-btn {
+//     background-color: var.$darkmodeColorWhite;
+//     .ant-badge {
+//       .ant-float-btn-body {
+//         background-color: var.$darkmodeColorWhite;
+//         svg {
+//           color: var.$darkmodeColorBlack;
+//         }
+//       }
+//     }
+//   }
 
-  .ant-form {
-    color: var.$darkmodeColorBlack;
-  }
+//   .ant-form {
+//     color: var.$darkmodeColorBlack;
+//   }
 
-  .ant-form-item {
-    .ant-form-item-extra {
-      color: var.$darkmodeColorBlack;
-    }
-    .ant-form-item-control-input-content,
-    label {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-form-item {
+//     .ant-form-item-extra {
+//       color: var.$darkmodeColorBlack;
+//     }
+//     .ant-form-item-control-input-content,
+//     label {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-form-item-explain {
-    color: var.$darkmodeColorBlack;
-  }
+//   .ant-form-item-explain {
+//     color: var.$darkmodeColorBlack;
+//   }
 
-  [class^="ant-input"]:not(.ant-input-data-count) {
-    background-color: var.$darkModeColorBg;
-    border-color: var.$darkmodeColorLightgrey;
-    color: var.$darkmodeColorBlack !important;
-    &::placeholder {
-      color: var.$darkModeColorTextSecondary;
-    }
-    svg {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   [class^="ant-input"]:not(.ant-input-data-count) {
+//     background-color: var.$darkModeColorBg;
+//     border-color: var.$darkmodeColorLightgrey;
+//     color: var.$darkmodeColorBlack !important;
+//     &::placeholder {
+//       color: var.$darkModeColorTextSecondary;
+//     }
+//     svg {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-input-data-count {
-    color: var.$colorGray;
-  }
+//   .ant-input-data-count {
+//     color: var.$colorGray;
+//   }
 
-  .ant-layout {
-    background-color: var.$darkModeColorBg;
-    color: var.$darkmodeColorBlack;
-  }
+//   .ant-layout {
+//     background-color: var.$darkModeColorBg;
+//     color: var.$darkmodeColorBlack;
+//   }
 
-  .ant-message {
-    .ant-message-notice {
-      .ant-message-notice-content {
-        background-color: var.$darkmodeColorWhite;
-        color: var.$darkmodeColorBlack;
-      }
-    }
-  }
+//   .ant-message {
+//     .ant-message-notice {
+//       .ant-message-notice-content {
+//         background-color: var.$darkmodeColorWhite;
+//         color: var.$darkmodeColorBlack;
+//       }
+//     }
+//   }
 
-  :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:disabled, :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary.ant-btn-disabled {
-    color: var.$darkmodeColorBlack
-  }
+//   :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:disabled, :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary.ant-btn-disabled {
+//     color: var.$darkmodeColorBlack
+//   }
 
-  .ant-modal-root {
-    .ant-modal-wrap {
-      .ant-modal-content {
-        background-color: var.$darkModeColorBgSecondary;
-        border-color: var.$colorGray;
-        .ant-modal-header {
-          background-color: var.$darkModeColorBgSecondary;
-          .ant-modal-title {
-            color: var.$darkmodeColorBlack;
-          }
-        }
-        .ant-modal-close {
-          color: var.$colorPrimaryLight;
-        }
-        .ant-modal-body {
-          background-color: var.$darkModeColorBgSecondary;
-          border-color: var.$colorGray;
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
-  }
+//   .ant-modal-root {
+//     .ant-modal-wrap {
+//       .ant-modal-content {
+//         background-color: var.$darkModeColorBgSecondary;
+//         border-color: var.$colorGray;
+//         .ant-modal-header {
+//           background-color: var.$darkModeColorBgSecondary;
+//           .ant-modal-title {
+//             color: var.$darkmodeColorBlack;
+//           }
+//         }
+//         .ant-modal-close {
+//           color: var.$colorPrimaryLight;
+//         }
+//         .ant-modal-body {
+//           background-color: var.$darkModeColorBgSecondary;
+//           border-color: var.$colorGray;
+//           color: var.$darkmodeColorBlack;
+//         }
+//       }
+//     }
+//   }
 
-  .ant-pagination {
-    button span {
-      color: var.$darkmodeColorBlack;
-    }
-    .ant-pagination-item {
-      background: var.$darkmodeColorWhite;
-      a {
-        color: var.$darkmodeColorBlack;
-      }
-      &.ant-pagination-item-active {
-        a {
-          color: var.$colorPrimary;
-        }
-      }
-    }
-  }
+//   .ant-pagination {
+//     button span {
+//       color: var.$darkmodeColorBlack;
+//     }
+//     .ant-pagination-item {
+//       background: var.$darkmodeColorWhite;
+//       a {
+//         color: var.$darkmodeColorBlack;
+//       }
+//       &.ant-pagination-item-active {
+//         a {
+//           color: var.$colorPrimary;
+//         }
+//       }
+//     }
+//   }
 
-  .ant-picker {
-    background-color: var.$darkModeColorBg !important;
-    border-color: var.$darkmodeColorLightgrey !important;
-    [class^="ant-picker"] {
-      color: var.$darkmodeColorBlack;
-      input {
-        color: var.$darkmodeColorBlack;
-        &::placeholder {
-          color: var.$colorGray;
-        }
-      }
-      svg {
-        color: var.$darkmodeColorBlack;
-      }
-    }
-    .ant-picker-clear {
-      background: var.$darkmodeColorWhite;
-    }
-  }
+//   .ant-picker {
+//     background-color: var.$darkModeColorBg !important;
+//     border-color: var.$darkmodeColorLightgrey !important;
+//     [class^="ant-picker"] {
+//       color: var.$darkmodeColorBlack;
+//       input {
+//         color: var.$darkmodeColorBlack;
+//         &::placeholder {
+//           color: var.$colorGray;
+//         }
+//       }
+//       svg {
+//         color: var.$darkmodeColorBlack;
+//       }
+//     }
+//     .ant-picker-clear {
+//       background: var.$darkmodeColorWhite;
+//     }
+//   }
 
-  .ant-picker-dropdown {
-    .ant-picker-panel-container {
-      background-color: var.$darkmodeColorWhite;
-      border-color: var.$colorGray;
-      [class$="panel"] {
-        .ant-picker-header {
-          color: var.$darkmodeColorBlack;
-          button {
-            color: var.$darkmodeColorBlack;
-          }
-        }
-        .ant-picker-body {
-          th {
-            color: var.$darkmodeColorBlack;
-          }
-          .ant-picker-cell {
-            color: var.$colorGray;
-            &.ant-picker-cell-disabled {
-              color: var.$colorGray;
-              &::before {
-                background-color: var.$darkModeColorBgSecondary;
-              }
-            }
-          }
-          .ant-picker-cell-in-view {
-            color: var.$darkmodeColorBlack;
-          }
-          .ant-picker-cell-in-range,
-          .ant-picker-cell-range-start,
-          .ant-picker-cell-range-end {
-            &::before {
-              background-color: var.$colorPrimary;
-            }
-          }
-        }
-      }
-      .ant-picker-today-btn {
-        color: var.$darkmodeColorBlack;
-      }
-    }
-  }
+//   .ant-picker-dropdown {
+//     .ant-picker-panel-container {
+//       background-color: var.$darkmodeColorWhite;
+//       border-color: var.$colorGray;
+//       [class$="panel"] {
+//         .ant-picker-header {
+//           color: var.$darkmodeColorBlack;
+//           button {
+//             color: var.$darkmodeColorBlack;
+//           }
+//         }
+//         .ant-picker-body {
+//           th {
+//             color: var.$darkmodeColorBlack;
+//           }
+//           .ant-picker-cell {
+//             color: var.$colorGray;
+//             &.ant-picker-cell-disabled {
+//               color: var.$colorGray;
+//               &::before {
+//                 background-color: var.$darkModeColorBgSecondary;
+//               }
+//             }
+//           }
+//           .ant-picker-cell-in-view {
+//             color: var.$darkmodeColorBlack;
+//           }
+//           .ant-picker-cell-in-range,
+//           .ant-picker-cell-range-start,
+//           .ant-picker-cell-range-end {
+//             &::before {
+//               background-color: var.$colorPrimary;
+//             }
+//           }
+//         }
+//       }
+//       .ant-picker-today-btn {
+//         color: var.$darkmodeColorBlack;
+//       }
+//     }
+//   }
 
-  .ant-popover {
-    .ant-popover-content {
-      .ant-popover-inner {
-        background-color: var.$darkmodeColorWhite;
-        .ant-popover-title {
-          color: var.$darkmodeColorBlack;
-        }
-        .ant-popover-inner-content {
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
-  }
+//   .ant-popover {
+//     .ant-popover-content {
+//       .ant-popover-inner {
+//         background-color: var.$darkmodeColorWhite;
+//         .ant-popover-title {
+//           color: var.$darkmodeColorBlack;
+//         }
+//         .ant-popover-inner-content {
+//           color: var.$darkmodeColorBlack;
+//         }
+//       }
+//     }
+//   }
 
-  .ant-radio-group {
-    .ant-radio-inner {
-      background-color: var.$darkmodeColorWhite;
-      border-color: var.$colorGray;
-    }
-    .ant-radio-checked > .ant-radio-inner {
-      background-color: var.$colorPrimaryLight;
-    }
-  }
+//   .ant-radio-group {
+//     .ant-radio-inner {
+//       background-color: var.$darkmodeColorWhite;
+//       border-color: var.$colorGray;
+//     }
+//     .ant-radio-checked > .ant-radio-inner {
+//       background-color: var.$colorPrimaryLight;
+//     }
+//   }
 
-  .ant-result {
-    [class^="ant-result"] {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-result {
+//     [class^="ant-result"] {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-select {
-    .ant-select-selector {
-      background-color: var.$darkModeColorBg;
-      border-color: var.$darkmodeColorLightgrey;
-      [class^="ant-select"] {
-        color: var.$darkmodeColorBlack;
-        input {
-          color: var.$darkmodeColorBlack;
-          &::placeholder {
-            color: var.$colorGray;
-          }
-        }
-      }
-    }
-    svg {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-select {
+//     .ant-select-selector {
+//       background-color: var.$darkModeColorBg;
+//       border-color: var.$darkmodeColorLightgrey;
+//       [class^="ant-select"] {
+//         color: var.$darkmodeColorBlack;
+//         input {
+//           color: var.$darkmodeColorBlack;
+//           &::placeholder {
+//             color: var.$colorGray;
+//           }
+//         }
+//       }
+//     }
+//     svg {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-select-dropdown {
-    background-color: var.$darkmodeColorWhite;
-    border-color: var.$colorGray;
-    div {
-      color: var.$darkmodeColorBlack;
-      .ant-select-item {
-        &:hover {
-          background-color: var.$darkmodeColorWhite;
-        }
-        &.ant-select-item-option-selected {
-          background-color: var.$colorPrimaryLight;
-          .ant-select-item-option-content {
-            color: var.$darkmodeColorBlack;
-          }
-        }
-      }
-    }
-  }
+//   .ant-select-dropdown {
+//     background-color: var.$darkmodeColorWhite;
+//     border-color: var.$colorGray;
+//     div {
+//       color: var.$darkmodeColorBlack;
+//       .ant-select-item {
+//         &:hover {
+//           background-color: var.$darkmodeColorWhite;
+//         }
+//         &.ant-select-item-option-selected {
+//           background-color: var.$colorPrimaryLight;
+//           .ant-select-item-option-content {
+//             color: var.$darkmodeColorBlack;
+//           }
+//         }
+//       }
+//     }
+//   }
 
-  .ant-statistic {
-    .ant-statistic-title {
-      color: var.$darkmodeColorBlack;
-    }
-    .ant-statistic-content {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .ant-statistic {
+//     .ant-statistic-title {
+//       color: var.$darkmodeColorBlack;
+//     }
+//     .ant-statistic-content {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .ant-switch,
-  .ant-switch:hover {
-    background: var.$darkmodeColorWhite;
-    &.ant-switch-checked,
-    &.ant-switch-checked:hover {
-      background: var.$colorPrimaryLight;
-    }
-  }
-  .ant-table-wrapper .ant-table {
-    background: transparent !important;
-  }
-  .ant-table-content {
+//   .ant-switch,
+//   .ant-switch:hover {
+//     background: var.$darkmodeColorWhite;
+//     &.ant-switch-checked,
+//     &.ant-switch-checked:hover {
+//       background: var.$colorPrimaryLight;
+//     }
+//   }
+//   .ant-table-wrapper .ant-table {
+//     background: transparent !important;
+//   }
+//   .ant-table-content {
     
-    table {
-      border-color: var.$darkmodeColorLightgrey;
-      thead {
-        tr {
-          .ant-table-cell {
-            background: var.$darkModeColorBgSecondary;
-            border-color: var.$darkmodeColorLightgrey;
-            color: var.$darkmodeColorBlack;
-            &:hover {
-              background: var.$darkModeColorBgSecondary;
-            }
-            &::before {
-              z-index: -1;
-            }
-          }
-        }
-      }
-      tbody {
-        .ant-table-placeholder {
-          .ant-table-cell {
-            background: var.$darkModeColorBgSecondary;
-            border-color: var.$darkmodeColorLightgrey;
-            color: var.$colorGray;
-          }
-        }
-        .ant-table-row {
-          &:hover > td {
-            background: var.$darkModeColorBgSecondary;
-          }
-          .ant-table-cell {
-            background: var.$darkModeColorBg;
-            border-color: var.$darkmodeColorLightgrey;
-            color: var.$darkmodeColorBlack;
-          }
-        }
-      }
-    }
-  }
+//     table {
+//       border-color: var.$darkmodeColorLightgrey;
+//       thead {
+//         tr {
+//           .ant-table-cell {
+//             background: var.$darkModeColorBgSecondary;
+//             border-color: var.$darkmodeColorLightgrey;
+//             color: var.$darkmodeColorBlack;
+//             &:hover {
+//               background: var.$darkModeColorBgSecondary;
+//             }
+//             &::before {
+//               z-index: -1;
+//             }
+//           }
+//         }
+//       }
+//       tbody {
+//         .ant-table-placeholder {
+//           .ant-table-cell {
+//             background: var.$darkModeColorBgSecondary;
+//             border-color: var.$darkmodeColorLightgrey;
+//             color: var.$colorGray;
+//           }
+//         }
+//         .ant-table-row {
+//           &:hover > td {
+//             background: var.$darkModeColorBgSecondary;
+//           }
+//           .ant-table-cell {
+//             background: var.$darkModeColorBg;
+//             border-color: var.$darkmodeColorLightgrey;
+//             color: var.$darkmodeColorBlack;
+//           }
+//         }
+//       }
+//     }
+//   }
 
-  .ant-tabs {
-    color: var.$darkmodeColorBlack;
-    .ant-tabs-nav::before {
-      border-color: var.$darkmodeColorLightgrey;
-    }
-    .ant-tabs-tab {
-      color: var.$darkmodeColorBlack;
-      .ant-tabs-tab-btn {
-        .tab-name {
-          color: var.$colorPrimaryLight;
-        }
-      }
-    }
-    .ant-tabs-tab-active {
-      .ant-tabs-tab-btn {
-        .tab-name {
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
-    .ant-tabs-tab.ant-tabs-tab-active {
-      border-color: var.$darkmodeColorLightgrey !important;
-    }
-    .ant-tabs-nav .ant-tabs-tab {
-      border-color: var.$darkmodeColorLightgrey !important;
-    }
-    .ant-tabs-nav-wrap {
-      &::before, &::after  {
-        border-color: var.$darkmodeColorLightgrey !important;
-      }
-    }
-    .ant-tabs-ink-bar {
-      background-color: var.$darkmodeColorLightgrey !important;
-    }
-  }
+//   .ant-tabs {
+//     color: var.$darkmodeColorBlack;
+//     .ant-tabs-nav::before {
+//       border-color: var.$darkmodeColorLightgrey;
+//     }
+//     .ant-tabs-tab {
+//       color: var.$darkmodeColorBlack;
+//       .ant-tabs-tab-btn {
+//         .tab-name {
+//           color: var.$colorPrimaryLight;
+//         }
+//       }
+//     }
+//     .ant-tabs-tab-active {
+//       .ant-tabs-tab-btn {
+//         .tab-name {
+//           color: var.$darkmodeColorBlack;
+//         }
+//       }
+//     }
+//     .ant-tabs-tab.ant-tabs-tab-active {
+//       border-color: var.$darkmodeColorLightgrey !important;
+//     }
+//     .ant-tabs-nav .ant-tabs-tab {
+//       border-color: var.$darkmodeColorLightgrey !important;
+//     }
+//     .ant-tabs-nav-wrap {
+//       &::before, &::after  {
+//         border-color: var.$darkmodeColorLightgrey !important;
+//       }
+//     }
+//     .ant-tabs-ink-bar {
+//       background-color: var.$darkmodeColorLightgrey !important;
+//     }
+//   }
 
-  .ant-upload {
-    color: var.$darkmodeColorBlack;
-    [class^="ant-upload"] {
-      color: var.$darkmodeColorBlack;
-      p {
-        color: var.$darkmodeColorBlack;
-      }
-    }
-  }
+//   .ant-upload {
+//     color: var.$darkmodeColorBlack;
+//     [class^="ant-upload"] {
+//       color: var.$darkmodeColorBlack;
+//       p {
+//         color: var.$darkmodeColorBlack;
+//       }
+//     }
+//   }
 
-  .img-crop-control {
-    button {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .img-crop-control {
+//     button {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .page-heading {
-    a {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+//   .page-heading {
+//     a {
+//       color: var.$darkmodeColorBlack;
+//     }
+//   }
 
-  .poll-form {
-    .poll-top {
-      color: var.$darkmodeColorBlack;
-      a {
-        color: var.$colorPrimary;
-      }
-    }
-  }
+//   .poll-form {
+//     .poll-top {
+//       color: var.$darkmodeColorBlack;
+//       a {
+//         color: var.$colorPrimary;
+//       }
+//     }
+//   }
 
-  input:-webkit-autofill {
-    -webkit-text-fill-color: var.$darkmodeColorBlack;
-    caret-color: var.$darkmodeColorBlack;
-  }
+//   input:-webkit-autofill {
+//     -webkit-text-fill-color: var.$darkmodeColorBlack;
+//     caret-color: var.$darkmodeColorBlack;
+//   }
 
-  .ant-list .ant-list-item {
-    color: var.$darkmodeColorBlack;
-  }
-  .ant-image-preview-root .ant-image-preview-mask {
-    background-color: var.$darkModeColorBg;
-  }
-  .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner {
-    color: var.$darkmodeColorBlack;
-  }
-  .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
-    background-color: var.$darkmodeColorLightgrey;
-  }
-  .page-heading {
-    color: var.$darkmodeColorBlack;
-  }
-}
+//   .ant-list .ant-list-item {
+//     color: var.$darkmodeColorBlack;
+//   }
+//   .ant-image-preview-root .ant-image-preview-mask {
+//     background-color: var.$darkModeColorBg;
+//   }
+//   .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner {
+//     color: var.$darkmodeColorBlack;
+//   }
+//   .ant-picker-dropdown .ant-picker-time-panel-column >li.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
+//     background-color: var.$darkmodeColorLightgrey;
+//   }
+//   .page-heading {
+//     color: var.$darkmodeColorBlack;
+//   }
+// }

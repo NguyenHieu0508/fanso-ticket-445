@@ -1,9 +1,9 @@
-@use '../../../style/variables.module.scss' as var;
+// @use '../../../style/variables.module.scss' as var;
 
 .google-button.btn-login {
   height: 48px;
-  background-color: var.$colorError;
-  color: var.$colorWhite;
+  background-color: var(--colorError);
+  color: var(--colorWhite);
   padding: 5px 12px;
   border-radius: 25px;
   width: 100%;

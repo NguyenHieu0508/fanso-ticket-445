@@ -1,24 +1,17 @@
-import { useSelector, useDispatch } from 'react-redux';
 import {
   BulbOutlined, CloudOutlined
 } from '@ant-design/icons';
 import { checkDarkmode } from '@lib/string';
-import { updateUIValue } from '@redux/ui/actions';
 import { Switch } from 'antd';
+import { useTheme } from 'next-themes';
 import style from './darkmode-switch.module.scss';
 
 export default function DarkmodeSwitch() {
-  const { theme } = useSelector((state: any) => state.ui);
-  const dispatch = useDispatch();
-
+  const { theme, setTheme } = useTheme();
+  console.log(123, theme);
   const onThemeChange = (t: string) => {
-    if (theme === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-    if (theme === 'light') {
-      document.documentElement.removeAttribute('data-theme');
-    }
-    dispatch(updateUIValue({ theme: t }));
+    console.log(t);
+    setTheme(t);
   };
 
   return (
@@ -31,7 +24,8 @@ export default function DarkmodeSwitch() {
         <BulbOutlined />
       )}
       <Switch
-        checked={theme === 'dark'}
+        // checked={theme === 'dark'}
+        defaultChecked={theme === 'dark'}
         checkedChildren="Dark"
         unCheckedChildren="Light"
         onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}

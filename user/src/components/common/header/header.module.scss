@@ -1,9 +1,9 @@
-@use '../../../../style/variables.module.scss' as var;
+// @use '../../../../style/variables.module.scss' as var;
 
 .main-header.header {
   padding: 0;
-  border-bottom: 1px solid var.$colorLightGrey;
-  background-color: var.$colorWhite;
+  border-bottom: 1px solid var(--colorLightGrey);
+  background-color: var(--colorWhite);
   position: fixed;
   top: 0;
   left: 0;
@@ -16,7 +16,7 @@
     padding: 2px 5px;
     width: 100%;
 
-    @media (max-width: var.$screenTablet) {
+    @media (max-width: var(--screenTablet)) {
       .nav-icons {
         .logo-nav {
           width: 75%;
@@ -24,7 +24,7 @@
       }
     }
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: var(--screenMobile)) {
       .nav-icons {
         width: 100%;
         justify-content: space-between;
@@ -57,15 +57,15 @@
     transition: color 0.3s background-color 0.3s;
 
     &:hover {
-      color: var.$colorWhite;
-      background-color: var.$colorPrimary;
+      color: var(--colorWhite);
+      background-color: var(--colorPrimary);
     }
   }
 
 
   &.darkmode {
-    border-bottom: 1px solid var.$colorDarkGrey;
-    background-color: var.$darkModeColorBgSecondary;
+    border-bottom: 1px solid var(--colorDarkGrey);
+    background-color: var(--darkModeColorBgSecondary);
 
   }
 }
