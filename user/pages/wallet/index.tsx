@@ -15,7 +15,7 @@ import {
 import Router from 'next/router';
 import { useState } from 'react';
 import { connect, useSelector } from 'react-redux';
-import { WalletSvg } from 'src/icons';
+import { WalletIcon } from 'src/icons';
 import { showError } from '@lib/utils';
 import style from './wallet.module.scss';
 
@@ -98,7 +98,7 @@ function TokenPackages({ user, settings }: IProps) {
         </div>
         <div className={style['purchase-form']}>
           <div className="current-balance">
-            <WalletSvg />
+            <WalletIcon />
             <div className="balance">
               <b>Current Balance</b>
               <span className="amount">

@@ -21,7 +21,6 @@ export default function Subscriber({
   const { client, appConfiguration } = useAgora();
   const { agoraAppId } = appConfiguration;
   const clientRef = useRef<any>();
-
   const join = async () => {
     if (!client || !sessionId) return;
     const resp = await streamService.fetchAgoraAppToken({
@@ -102,5 +101,5 @@ export default function Subscriber({
     leave
   }));
 
-  return <Player tracks={tracks} />;
+  return <Player tracks={tracks} type="subscribe" />;
 }

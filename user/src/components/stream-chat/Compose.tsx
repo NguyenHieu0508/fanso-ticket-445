@@ -94,7 +94,7 @@ function StreamChatCompose({ conversation }: IProps) {
           </div>
         </Popover>
       </div>
-      <div className={style['grp-icons']} style={{ paddingRight: 0 }}>
+      <div className={style['grp-btn']} style={{ paddingRight: 0 }}>
         <div aria-hidden className={style['grp-send']} onClick={send}>
           <SendOutlined />
         </div>

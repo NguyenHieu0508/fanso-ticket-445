@@ -97,5 +97,5 @@ export default function Publisher({
     };
   }, []);
 
-  return <Player tracks={tracks} />;
+  return <Player tracks={tracks} type="publish" />;
 }

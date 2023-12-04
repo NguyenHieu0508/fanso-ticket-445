@@ -28,10 +28,10 @@ function Watching({
         handler={onRoomChange}
       />
       )}
-      <span className="stat-item">
+      <div>
         <EyeOutlined />
-        {t}
-      </span>
+        <span className="number-badge">{t}</span>
+      </div>
     </>
   );
 }

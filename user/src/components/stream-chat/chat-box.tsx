@@ -2,6 +2,9 @@ import { showError } from '@lib/utils';
 import { Button, message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { messageService } from 'src/services';
+import {
+  DownOutlined, UpOutlined
+} from '@ant-design/icons';
 
 import dynamic from 'next/dynamic';
 import { IPerformer } from '@interfaces/performer';
@@ -30,6 +33,7 @@ function ChatBox({
 }: IProps) {
   const [removing, setRemoving] = useState(false);
   const [canReset, setCanReset] = useState(false);
+  const [showChat, setShowChat] = useState(true);
 
   useEffect(() => {
     setCanReset(checkPermission(user, activeConversation));
@@ -58,7 +62,25 @@ function ChatBox({
 
   return (
     <>
-      <div className={style['conversation-stream']}>
+      <div className={`${style['conversation-stream']} ${!showChat ? 'hide-conversation' : ' '}`}>
+        {activeConversation?.streamId && (
+        <Button className="hide-chat" onClick={() => setShowChat(!showChat)}>
+          {showChat && (
+          <span>
+            <DownOutlined />
+            {' '}
+            Hide chat
+          </span>
+          )}
+          {!showChat && (
+          <span>
+            <UpOutlined />
+            {' '}
+            Show chat
+          </span>
+          )}
+        </Button>
+        )}
         <Tabs
           defaultActiveKey="chat_content"
           centered
@@ -67,7 +89,7 @@ function ChatBox({
             key: 'chat_content',
             children: activeConversation?.streamId ? (
               <StreamMessenger streamId={activeConversation.streamId} />
-            ) : <p className="text-center">Let start a conversation</p>
+            ) : <p className="start-conversation">Let start a conversation</p>
           }]}
         />
       </div>

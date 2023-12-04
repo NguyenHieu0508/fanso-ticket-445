@@ -9,6 +9,7 @@ import videojs from 'video.js';
 
 import style from './player.module.scss';
 import 'video.js/dist/video-js.css';
+import { useAgora } from './AgoraProvider';
 
 interface Props {
   tracks: Array<
@@ -18,13 +19,15 @@ interface Props {
     | IRemoteAudioTrack
     | undefined
   >;
+  type: 'publish' | 'subscribe';
 }
 
-export function Player({ tracks }: Props) {
+export function Player({ tracks, type }: Props) {
   const player = useRef<HTMLVideoElement>(null);
 
   const ref = useRef<any>();
 
+  const { setPublishRef, setPlayRef } = useAgora();
   useEffect(() => {
     ref.current = videojs(player.current, {
       bigPlayButton: false,
@@ -34,6 +37,12 @@ export function Player({ tracks }: Props) {
         playToggle: false,
         pictureInPictureToggle: false,
         volumePanel: false
+      }
+    }, () => {
+      if (type === 'publish') {
+        setPublishRef(ref.current);
+      } else {
+        setPlayRef(ref.current);
       }
     });
   }, []);

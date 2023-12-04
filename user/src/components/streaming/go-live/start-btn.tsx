@@ -1,7 +1,7 @@
 import { Button, Modal } from 'antd';
 
 import {
-  PlayCircleOutlined
+  PlayCircleOutlined, CloseOutlined
 } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';
@@ -68,9 +68,9 @@ function StartBtn({
       disabled={loading}
       block
     >
-      <PlayCircleOutlined />
+      <CloseOutlined />
       {' '}
-      Stop Broadcasting
+      <span>Stop Broadcasting</span>
     </Button>
   );
 }

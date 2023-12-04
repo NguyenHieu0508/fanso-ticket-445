@@ -13,7 +13,7 @@ type IProps = {
 export function AboutPerformer({
   performer
 }: IProps) {
-  const country = performer.country && COUNTRIES.find((c) => c.code === performer.country);
+  const country = performer?.country && COUNTRIES.find((c) => c.code === performer.country);
 
   const replaceURLs = (str: string) => {
     if (!str) return 'No bio yet';

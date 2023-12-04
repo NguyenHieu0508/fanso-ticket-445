@@ -53,15 +53,17 @@
       }
 
       &.logo-nav {
-        padding: 0;
+        padding:15px 0 0 0;
         width: 81%;
-
+        &:hover {
+          border: 0 !important;
+        }
         img {
           height: 35px;
           width: auto;
         }
       }
-
+      
       &.menu-profile {
         img {
           height: 32px;
@@ -80,6 +82,10 @@
         }
       }
 
+    }
+    .header-right-nologin {
+      display: flex;
+      white-space: nowrap;
     }
 
     .right-menu {
