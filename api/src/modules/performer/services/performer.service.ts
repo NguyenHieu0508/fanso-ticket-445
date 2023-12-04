@@ -684,8 +684,10 @@ export class PerformerService {
     await this.performerModel.updateOne(
       { _id: id },
       {
-        $set: { lastStreamingTime: new Date(), live: 0, streamingStatus: 'offline' },
-        $inc: { 'stats.totalStreamTime': streamTime }
+        $inc: { 'stats.totalStreamTime': streamTime },
+        lastStreamingTime: new Date(),
+        live: 0,
+        streamingStatus: 'offline'
       }
     );
   }

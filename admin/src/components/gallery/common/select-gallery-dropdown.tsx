@@ -32,7 +32,7 @@ export function SelectGalleryDropdown({
     const resp = await galleryService.search(!q ? {
       limit: 100, status: 'active', performerId: performerId || ''
     } : {
-      limit: 100, status: 'active'
+      limit: 100, status: 'active', q
     });
     const data = [...[{
       disabled: showAll,
@@ -42,7 +42,7 @@ export function SelectGalleryDropdown({
       value: d._id,
       label: galleryEl(d)
     }))];
-    defaultValue && setDefaultOptions(data);
+    (defaultValue || showAll) && setDefaultOptions(data);
     return data;
   };
 

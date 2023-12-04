@@ -8,15 +8,15 @@ const { DB, COLLECTION } = require('./lib');
 const TEMPLATE_DIR = join(__dirname, '..', 'templates', 'emails');
 
 const templateMap = {
-  'performer-live-notify-admin': {
-    name: 'Admin notification creator live',
-    subject: 'Creator start streaming',
-    desc: 'Notification email will be sent to administrator once the creator start streaming'
-  },
   'admin-report': {
     name: 'Admin content get reported',
     subject: 'User report a post',
     desc: 'Notification email will be sent to administrator once a user reports a post'
+  },
+  'admin-refund-order': {
+    name: 'Admin refunded order',
+    subject: 'Order refunded',
+    desc: 'Notification email will be sent to administrator once a creator refunded an physical order'
   },
   'admin-cancel-subscription': {
     name: 'Cancel susbscription email to admin',
@@ -28,6 +28,16 @@ const templateMap = {
     subject: 'Coupon Used',
     desc: 'Notification email will be sent to administrator once a user used a coupon'
   },
+  'performer-live-notify-admin': {
+    name: 'Admin notification creator live',
+    subject: 'Creator start streaming',
+    desc: 'Notification email will be sent to administrator once the creator start streaming'
+  },
+  'performer-report': {
+    name: 'Creator content get reported',
+    subject: 'User reported a post',
+    desc: 'Notification email will be sent to creator once a user reports a post'
+  },
   'performer-follow': {
     name: 'Notification to creator follow/unfollow',
     subject: 'User follow/unfollow',
@@ -37,6 +47,11 @@ const templateMap = {
     name: 'Creator new order product',
     subject: 'New Order',
     desc: 'Notification email will be sent to creator once a user ordered physical product'
+  },
+  'performer-comment-content': {
+    name: 'Creator new comment',
+    subject: 'New comment',
+    desc: 'Notification email will be sent to creator once a user comments on his content'
   },
   'performer-like-content': {
     name: 'Creator new like',

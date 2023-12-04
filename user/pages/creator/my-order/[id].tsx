@@ -51,7 +51,7 @@ function OrderDetailPage({ order }: IProps) {
 
   const onUpdate = async () => {
     if (!shippingCode) {
-      message.error('Missing shipping code1');
+      message.error('Missing shipping code!');
       return;
     }
     try {

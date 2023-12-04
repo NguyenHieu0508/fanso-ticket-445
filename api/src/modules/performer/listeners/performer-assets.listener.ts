@@ -109,7 +109,7 @@ export class PerformerAssetsListener {
       return;
     }
     const {
-      performerId, status, oldStatus, description, _id
+      performerId, status, oldStatus, _id: videoId, user
     } = event.data;
     let increase = 0;
 
@@ -144,10 +144,12 @@ export class PerformerAssetsListener {
       );
     }
     if (increase === -1) {
-      await this.handleDeleteMailer('video', description, performerId);
+      if (user?.roles.includes('admin')) {
+        await this.handleDeleteMailer('video', videoId, performerId);
+      }
     }
     if (increase === 1) {
-      await this.handleNewMailer('video', _id, performerId);
+      await this.handleNewMailer('video', videoId, performerId);
     }
   }
 
@@ -157,7 +159,7 @@ export class PerformerAssetsListener {
       return;
     }
     const {
-      performerId, status, oldStatus, count, description
+      performerId, status, oldStatus, count, _id: productId, user
     } = event.data;
     if (count) {
       await this.performerModel.updateOne(
@@ -202,8 +204,14 @@ export class PerformerAssetsListener {
         }
       );
     }
+
     if (increase === -1) {
-      await this.handleDeleteMailer('video', description, performerId);
+      if (user?.roles.includes('admin')) {
+        await this.handleDeleteMailer('product', productId, performerId);
+      }
+    }
+    if (increase === 1) {
+      await this.handleNewMailer('product', productId, performerId);
     }
   }
 
@@ -213,7 +221,7 @@ export class PerformerAssetsListener {
       return;
     }
     const {
-      fromSourceId, count, status, oldStatus, text
+      fromSourceId, count, status, oldStatus, _id: feedId, user
     } = event.data;
     if (count) {
       await this.performerModel.updateOne(
@@ -259,7 +267,12 @@ export class PerformerAssetsListener {
       );
     }
     if (increase === -1) {
-      await this.handleDeleteMailer('video', text, fromSourceId);
+      if (user?.roles.includes('admin')) {
+        await this.handleDeleteMailer('post', feedId, fromSourceId);
+      }
+    }
+    if (increase === 1) {
+      await this.handleNewMailer('post', feedId, fromSourceId);
     }
   }
 
@@ -289,7 +302,7 @@ export class PerformerAssetsListener {
     const users = await this.userService.findByIds(userIds);
     await users.reduce(async (cb, user) => {
       performer && await this.mailerService.send({
-        subject: 'Content was deleted',
+        subject: 'New content',
         to: performer?.email,
         data: {
           link: `${process.env.USER_URL}/${contentType}/${contentId}`,

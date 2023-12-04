@@ -21,10 +21,10 @@ import getConfig from 'next/config';
 import { VideoPlayer } from '@components/common';
 import { convertBlobUrlToFile, getBase64 } from '@lib/file';
 import dynamic from 'next/dynamic';
-import AddPollDurationForm from './add-poll-duration';
 import dayjs from 'dayjs';
-import style from './feed-form.module.scss';
 import { showError } from '@lib/message';
+import AddPollDurationForm from './add-poll-duration';
+import style from './feed-form.module.scss';
 
 const PreviewAudioPlayer = dynamic(() => (import('@components/file/preview-audio-player')), { ssr: false });
 const AudioRecorder = dynamic(() => (import('@components/file/audio-recorder')), { ssr: false });
@@ -47,7 +47,7 @@ function FormFeed({ feed, onDelete }: IProps) {
 
   const pollIds = useRef(feed?.pollIds || []);
 
-  const thumbnailId = useRef(feed?.teaserId || null)
+  const thumbnailId = useRef(feed?.teaserId || null);
 
   const teaserId = useRef(feed?.thumbnailId || null);
 
@@ -321,11 +321,11 @@ function FormFeed({ feed, onDelete }: IProps) {
         formValues.teaserId = null;
         formValues.thumbnailId = null;
       }
-      !feed ? await feedService.create({ ...formValues, type }) : await feedService.update(feed._id, { ...formValues, type: type });
+      !feed ? await feedService.create({ ...formValues, type }) : await feedService.update(feed._id, { ...formValues, type });
       message.success(`${!feed ? 'Posted' : 'Updated'} successfully!`);
       Router.push('/feed');
     } catch (e) {
-      showError(e)
+      showError(e);
       setUploading(false);
     }
   };
@@ -352,8 +352,8 @@ function FormFeed({ feed, onDelete }: IProps) {
             { required: true, message: 'Please select a creator!' }]}
         >
           <SelectPerformerDropdown
-            showAll
-            defaultValue={feed && (feed?.fromSourceId || '')}
+            showAll={false}
+            defaultValue={(feed?.fromSourceId || '')}
             onSelect={(val) => setFormVal('fromSourceId', val)}
           />
         </Form.Item>
@@ -532,8 +532,10 @@ function FormFeed({ feed, onDelete }: IProps) {
           </Form.Item>
         )}
         {['scheduled-streaming'].includes(type) && (
-          <Form.Item label="Scheduled for streaming"
-            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}>
+          <Form.Item
+            label="Scheduled for streaming"
+            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}
+          >
             <DatePicker
               showTime={{ format: 'HH:mm' }}
               onChange={(v) => setStreamingScheduled(v)}
@@ -617,7 +619,8 @@ function FormFeed({ feed, onDelete }: IProps) {
         </div>
       </Form>
 
-      {isShowPreviewTeaser && <Modal
+      {isShowPreviewTeaser && (
+      <Modal
         width={767}
         footer={null}
         onOk={() => setIsShowPreviewTeaser(false)}
@@ -639,7 +642,8 @@ function FormFeed({ feed, onDelete }: IProps) {
             ]
           }}
         />
-      </Modal>}
+      </Modal>
+      )}
     </div>
   );
 }

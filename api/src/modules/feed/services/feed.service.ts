@@ -4,7 +4,7 @@ import {
 import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
-  QueueEventService, QueueEvent, ForbiddenException, StringHelper
+  QueueEventService, QueueEvent, ForbiddenException
 } from 'src/kernel';
 import { flattenDeep, uniq } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
@@ -21,6 +21,7 @@ import { isObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { Storage } from 'src/modules/storage/contants';
 import { FollowService } from 'src/modules/follow/services/follow.service';
+import { BlockService } from 'src/modules/block/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -60,7 +61,8 @@ export class FeedService {
     private readonly scheduledStreamNotificationModel: Model<ScheduledStreamNotificationModel>,
     @Inject(FEED_PROVIDER)
     private readonly feedModel: Model<FeedModel>,
-    private readonly queueEventService: QueueEventService
+    private readonly queueEventService: QueueEventService,
+    private readonly blockService: BlockService
   ) {
   }
 
@@ -334,7 +336,7 @@ export class FeedService {
       new QueueEvent({
         channel: PERFORMER_FEED_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new FeedDto(feed)
+        data: { ...new FeedDto(feed), user }
       })
     );
     return { success: true };
@@ -427,6 +429,15 @@ export class FeedService {
     const sort = {
       updatedAt: -1
     } as any;
+
+    // check performer block user
+    if (user && !user.isPerformer) {
+      const blocks = await this.blockService.userSearch(user._id);
+      const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
+
+      query.fromSourceId = { $nin: performerIds };
+    }
+
     const [data, total] = await Promise.all([
       this.feedModel
         .find(query)

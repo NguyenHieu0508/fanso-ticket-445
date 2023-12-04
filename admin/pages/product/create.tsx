@@ -63,7 +63,7 @@ class CreateProduct extends PureComponent {
         this.onUploading.bind(this)
       )) as IResponse;
       message.success('Product has been created');
-      Router.push(`/product/update?id=${resp.data._id}`);
+      Router.push(`/product/update/${resp.data._id}`);
     } catch (error) {
       message.error('An error occurred, please try again!');
       this.setState({

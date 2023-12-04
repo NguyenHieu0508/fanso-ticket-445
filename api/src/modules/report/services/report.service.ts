@@ -77,7 +77,7 @@ export class ReportService {
           title: newreport.title,
           description: newreport.description
         },
-        template: 'admin-report'
+        template: 'performer-report'
       })
     ]);
     return new ReportDto(newreport);

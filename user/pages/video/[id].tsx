@@ -3,6 +3,7 @@ import VideoDetailsWrapper from '@components/video/details/video-details-wrapper
 import { IVideo } from '@interfaces/video';
 import { videoService } from '@services/video.service';
 import { NextPageContext } from 'next/types';
+import nextCookie from 'next-cookies';
 
 type Props = {
   video: IVideo;
@@ -24,7 +25,10 @@ VideoDetail.authenticate = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { id } = ctx.query;
-    const res = await videoService.findOne(`${id}`);
+    const { token = '' } = nextCookie(ctx);
+    const res = await videoService.findOne(`${id}`, {
+      Authorization: token
+    });
     return {
       props: {
         video: res.data

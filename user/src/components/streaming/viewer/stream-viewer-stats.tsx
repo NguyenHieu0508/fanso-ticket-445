@@ -12,7 +12,7 @@ type Props = {
 };
 
 function StreamViewerStats({
-  initialDuration, forwardedRef
+  initialDuration, forwardedRef, conversationId
 }: Props) {
   const [sessionDuration, setSessionDuration] = useState(initialDuration);
 
@@ -42,8 +42,11 @@ function StreamViewerStats({
     stopDuration
   }));
 
-  useEffect(() => () => {
-    if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
+  useEffect(() => {
+    durationTimeout.current && clearTimeout(durationTimeout.current);
+    return () => {
+      durationTimeout.current && clearTimeout(durationTimeout.current);
+    };
   }, []);
 
   return (

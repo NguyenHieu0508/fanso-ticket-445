@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { EntityNotFoundException } from 'src/kernel';
-import { SiteBlockCountryModel } from '../models';
-import { SITE_BLOCK_COUNTRY_PROVIDER } from '../providers';
+import { PerformerBlockUserModel, SiteBlockCountryModel } from '../models';
+import { PERFORMER_BLOCK_USER_PROVIDER, SITE_BLOCK_COUNTRY_PROVIDER } from '../providers';
 import {
   BlockCountryCreatePayload
 } from '../payloads';
@@ -11,7 +11,9 @@ import {
 export class BlockService {
   constructor(
     @Inject(SITE_BLOCK_COUNTRY_PROVIDER)
-    private readonly blockCountryModel: Model<SiteBlockCountryModel>
+    private readonly blockCountryModel: Model<SiteBlockCountryModel>,
+    @Inject(PERFORMER_BLOCK_USER_PROVIDER)
+    private readonly blockedByPerformerModel: Model<PerformerBlockUserModel>
   ) {}
 
   public async create(payload: BlockCountryCreatePayload): Promise<any> {
@@ -42,5 +44,11 @@ export class BlockService {
     const country = await this.blockCountryModel.countDocuments({ countryCode });
 
     return { blocked: country > 0 };
+  }
+
+  public async userSearch(userId: Types.ObjectId) {
+    const blocks = await this.blockedByPerformerModel.find({ targetId: userId });
+
+    return blocks;
   }
 }

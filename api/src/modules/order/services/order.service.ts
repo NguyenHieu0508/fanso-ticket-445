@@ -155,9 +155,9 @@ export class OrderService {
       throw new EntityNotFoundException();
     }
     await this.orderModel.updateOne({ _id: id }, data);
-    const [user, performer] = await Promise.all([
-      this.userService.findById(order.userId),
-      this.performerService.findById(order.performerId)
+    const [user] = await Promise.all([
+      this.userService.findById(order.userId)
+      // this.performerService.findById(order.performerId)
     ]);
     if (data.deliveryStatus !== ORDER_STATUS.PROCESSING) {
       user?.email && await this.mailService.send({
@@ -187,16 +187,6 @@ export class OrderService {
           userName: user?.name || user?.username
         },
         template: 'user-refunded-order'
-      });
-    }
-    if (order?.deliveryAddressId && data?.deliveryAddressId && `${order?.deliveryAddressId}` !== `${data?.deliveryAddressId}`) {
-      performer?.email && await this.mailService.send({
-        subject: 'Order Delivery Address Changed',
-        to: performer?.email,
-        data: {
-          order
-        },
-        template: 'update-order-delivery-address'
       });
     }
     return { success: true };
@@ -265,6 +255,17 @@ export class OrderService {
     order.deliveryAddressId = payload.deliveryAddressId;
     order.deliveryAddress = deliveryAddress;
     await order.save();
+    if (order?.deliveryAddressId && payload?.deliveryAddressId && `${order?.deliveryAddressId}` !== `${payload?.deliveryAddressId}`) {
+      const performer = await this.performerService.findById(order.performerId);
+      performer?.email && await this.mailService.send({
+        subject: 'Order Delivery Address Changed',
+        to: performer?.email,
+        data: {
+          order
+        },
+        template: 'update-order-delivery-address'
+      });
+    }
     return new OrderDto(order);
   }
 }

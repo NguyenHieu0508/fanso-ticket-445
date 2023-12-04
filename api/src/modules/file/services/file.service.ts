@@ -685,7 +685,7 @@ export class FileService {
     const { publicDir, photoDir } = getConfig('file');
     let thumbnailAbsolutePath = '';
     let thumbnailPath = '';
-    let absolutePath = fileData.absolutePath;
+    let { absolutePath } = fileData;
     let photoPath = join(publicDir, fileData.path);
 
     if (existsSync(fileData.absolutePath)) {
@@ -858,5 +858,19 @@ export class FileService {
     } catch (e) {
       throw new EntityNotFoundException();
     }
+  }
+
+  public async getFileStatus(fileId: string, query: any, jwToken: string) {
+    const file = await this.fileModel.findById(fileId);
+    const dto = new FileDto(file);
+    let fileUrl = dto.getUrl(true);
+    if (file.server !== Storage.S3) {
+      fileUrl = `${fileUrl}?${query.taget}=${query.targetId}&token=${jwToken}`;
+    }
+    return {
+      ...dto.toResponse(),
+      thumbnails: dto.getThumbnails(),
+      url: fileUrl
+    };
   }
 }

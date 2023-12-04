@@ -33,6 +33,7 @@ import { MuteButton } from './mute-button';
 type Props = {
   performer: IPerformer;
   stream: IStream;
+  conversationId: string;
 };
 
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false, loading: () => <Skeleton.Button /> });
@@ -53,13 +54,13 @@ const ForwardedSubscriber = forwardRef((props: {
   <Subscriber {...props} forwardedRef={ref} />
 ));
 
-const ForwardedStats = forwardRef((props: { initialDuration: number }, ref) => (
+const ForwardedStats = forwardRef((props: { initialDuration: number, conversationId: string }, ref) => (
   <StreamViewerStats {...props} forwardedRef={ref} />
 ));
 
 function ViewerLiveWrapper({
   performer,
-  stream
+  stream, conversationId
 }: Props) {
   const [initialized, setInitialized] = useState(false);
   const { socket } = useContext(SocketContext);
@@ -75,8 +76,8 @@ function ViewerLiveWrapper({
   const [openInfoModal, setOpenInfoModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
 
-  const onChangeMembers = ({ total, conversationId }) => {
-    if (activeConversation?.data?._id === conversationId) {
+  const onChangeMembers = ({ total, conversationId: cId }) => {
+    if (conversationId === cId) {
       setTotal(total);
     }
   };
@@ -93,10 +94,10 @@ function ViewerLiveWrapper({
     }
   };
 
-  const modelLeftHandler = ({ conversationId, performerId }) => {
+  const modelLeftHandler = ({ performerId }) => {
     viewerStatRef.current.stopDuraion();
     message.info('Streaming session ended! Redirecting...', 10);
-    _timeout.current = setTimeout(() => {
+    setTimeout(() => {
       router.push({
         pathname: '/[profileId]',
         query: { profileId: performer.username }
@@ -162,9 +163,6 @@ function ViewerLiveWrapper({
 
   useEffect(() => {
     if (stream.isFree || stream.hasPurchased) joinConversation();
-    return () => {
-      _timeout.current && clearTimeout(_timeout.current);
-    };
   }, [stream]);
 
   return (
@@ -199,6 +197,7 @@ function ViewerLiveWrapper({
                 </div>
                 <ForwardedStats
                   initialDuration={stream?.streamingTime || 0}
+                  conversationId={stream.conversationId}
                   ref={viewerStatRef}
                 />
               </div>
@@ -210,7 +209,7 @@ function ViewerLiveWrapper({
                 {performer.live && (
                 <MuteButton type="subscribe" />
                 )}
-                <div className="btntip-mobile"><TipBtn performer={performer} /></div>
+                <div className="btntip-mobile"><TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} /></div>
                 <div>
                   <EyeOutlined />
                   <span className="number-badge">{t}</span>
@@ -232,7 +231,7 @@ function ViewerLiveWrapper({
               >
                 Leave Chat
               </Button>
-              <TipBtn performer={performer} />
+              <TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} />
             </div>
             <div className="page-streaming-bottom">
               <h3>{stream?.title || `${performer?.name || performer?.username} Live`}</h3>

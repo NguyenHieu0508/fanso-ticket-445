@@ -37,7 +37,7 @@ function VideoDetailsWrapper({
       <div className="main-container">
         <PageHeading icon={<VideoCameraOutlined />} title={video.title || 'Video'} />
         <div className={style['vid-duration']}>
-          <a>
+          <span className={style.stats}>
             <HourglassOutlined />
             &nbsp;
             {videoDuration(video?.video?.duration || 0)}
@@ -45,12 +45,12 @@ function VideoDetailsWrapper({
             <EyeOutlined />
             &nbsp;
             {shortenLargeNumber(video.stats.views || 0)}
-          </a>
-          <a>
+          </span>
+          <span className={style.stats}>
             <CalendarOutlined />
             &nbsp;
             {formatDate(video.updatedAt, 'll')}
-          </a>
+          </span>
         </div>
         <VideoDetailPlayer video={video} />
       </div>

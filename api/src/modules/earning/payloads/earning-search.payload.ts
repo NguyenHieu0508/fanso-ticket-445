@@ -3,25 +3,51 @@ import { Types } from 'mongoose';
 import {
   IsString,
   IsOptional,
-  IsNotEmpty
+  IsNotEmpty,
+  IsBoolean
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class EarningSearchRequestPayload extends SearchRequest {
-  performerId?: string | Types.ObjectId;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    performerId?: string | Types.ObjectId;
 
-  transactionId?: string | Types.ObjectId;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    transactionId?: string | Types.ObjectId;
 
-  sourceType?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    sourceType?: string;
 
-  type?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    type?: string;
 
-  fromDate?: string | Date;
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+    fromDate?: string | Date;
 
-  toDate?: string | Date;
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+    toDate?: string | Date;
 
-  paidAt?: string | Date;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    paidAt?: string | Date;
 
-  isPaid?: boolean;
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    isPaid?: boolean;
 
   isToken?: any;
 }
@@ -29,13 +55,13 @@ export class EarningSearchRequestPayload extends SearchRequest {
 export class UpdateEarningStatusPayload {
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @IsString()
   @IsNotEmpty()
-  fromDate: string | Date;
+    fromDate: string | Date;
 
   @IsString()
   @IsNotEmpty()
-  toDate: string | Date;
+    toDate: string | Date;
 }

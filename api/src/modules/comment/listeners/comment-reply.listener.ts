@@ -20,22 +20,16 @@ export class ReplyCommentListener {
   }
 
   public async handleReplyComment(event: QueueEvent) {
-    try {
-      if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
-        return false;
-      }
-      const { objectId: commentId, objectType } = event.data;
-      if (objectType !== OBJECT_TYPE.COMMENT) {
-        return false;
-      }
-      await this.commentService.increaseComment(
-        commentId,
-        event.eventName === EVENT.CREATED ? 1 : -1
-      );
-      return true;
-    } catch (e) {
-      // TODO - log me
-      return false;
+    if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
+      return;
     }
+    const { objectId: commentId, objectType } = event.data;
+    if (objectType !== OBJECT_TYPE.COMMENT) {
+      return;
+    }
+    await this.commentService.increaseComment(
+      commentId,
+      event.eventName === EVENT.CREATED ? 1 : -1
+    );
   }
 }

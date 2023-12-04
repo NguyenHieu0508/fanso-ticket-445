@@ -30,7 +30,7 @@
     "lodash": "^4.17.21",
     "md5": "^2.3.0",
     "moment": "^2.29.4",
-    "next": "13.5.4-canary.1",
+    "next": "13.3.0",
     "next-cookies": "^2.0.3",
     "next-redux-saga": "^4.1.2",
     "next-redux-wrapper": "^8.1.0",

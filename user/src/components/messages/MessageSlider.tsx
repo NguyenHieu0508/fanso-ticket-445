@@ -1,54 +1,37 @@
-import {
-  Carousel, Skeleton, Spin
-} from 'antd';
-import dynamic from 'next/dynamic';
 import 'react-photo-view/dist/react-photo-view.css';
-
-import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
-import { ImageWithFallback } from '@components/common';
 import MessageImageBlurBgWithFallback from './MessageImageBlurBgWithFallback';
-
 import style from './MessageSlider.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
+const VideoStatusPlayer = dynamic(() => import('@components/video/player/video-player-with-file-status'), { ssr: false });
 interface IProps {
+  messageId: string;
   files: any;
 }
 
-function MessageMediaSlider({ files }: IProps) {
-  const totalMedia = (files && files.length) || 0;
-  const [slide, setSlide] = useState(1);
+function MessageMediaSlider({ files, messageId }: IProps) {
+  // const totalMedia = (files && files.length) || 0;
+  // const [slide, setSlide] = useState(1);
   const { showPopup } = useViewPopup();
 
   // eslint-disable-next-line react/no-unstable-nested-components
-  function SlidePagination() {
-    return totalMedia > 1 && (
-      <div className={style['slide-pagination']}>
-        <span>
-          {slide}
-        </span>
-        /
-        <div>
-          {totalMedia}
-        </div>
-      </div>
-    );
-  }
+  // function SlidePagination() {
+  //   return totalMedia > 1 && (
+  //     <div className={style['slide-pagination']}>
+  //       <span>
+  //         {slide}
+  //       </span>
+  //       /
+  //       <div>
+  //         {totalMedia}
+  //       </div>
+  //     </div>
+  //   );
+  // }
   return files && files?.length > 0 && (
     <div className={style['message-slider']}>
-      {/* <SlidePagination />
-      <Carousel
-        adaptiveHeight
-        effect="fade"
-        draggable
-        swipe
-        swipeToSlide
-        arrows
-        dots={false}
-        infinite
-        beforeChange={(current, next) => setSlide(next + 1)}
-      > */}
         {files.map((f, index) => (
           [(f.type === 'message-photo') && (
             <MessageImageBlurBgWithFallback
@@ -66,50 +49,46 @@ function MessageMediaSlider({ files }: IProps) {
           ),
           f.type === 'message-video' && (
             <div className={style['message-video-container']}>
-              {f.status === 'finished' ? (
-                <>
-                  <div className={style['blur-content']}>
-                    <ImageWithFallback
-                      options={{
-                        width: 100,
-                        height: 100,
-                        className: style.avatar,
-                        style: { height: '100%' }
-                      }}
-                      alt="Avatar"
-                      fallbackSrc="/no-avatar.jpg"
-                      src={f.thumbnails[0] || '/no-avatar.jpg'}
-                    />
-                  </div>
-                  <div className={style['message-video-content']}>
-                    <VideoPlayer
-                      options={{
-                        autoplay: false,
-                        controls: true,
-                        playsinline: true,
-                        fluid: false,
-                        isActive: slide === index,
-                        sources: [
-                          {
-                            src: f.url,
-                            type: 'video/mp4'
-                          }
-                        ]
-                      }}
-
-                    />
-                  </div>
-                </>
-              ) : (
-                <div className={style.processing}>
-                  <Spin />
-                  <p>Your media is currently processing</p>
-                </div>
-              )}
+              <div className={style['message-video-content']}>
+                {f.status === 'finished' ? (
+                  <VideoPlayer
+                    options={{
+                      autoplay: false,
+                      controls: true,
+                      playsinline: true,
+                      fluid: false,
+                      sources: [
+                        {
+                          src: f.url,
+                          type: 'video/mp4'
+                        }
+                      ]
+                    }}
+                  />
+                ) : (
+                  <VideoStatusPlayer
+                    target="messageId"
+                    fileId={f._id}
+                    targetId={messageId}
+                    thumbUrl={f?.thumbnails && f?.thumbnails[0]}
+                    options={{
+                      autoplay: false,
+                      controls: true,
+                      playsinline: true,
+                      fluid: false,
+                      sources: [
+                        {
+                          src: f.url,
+                          type: 'video/mp4'
+                        }
+                      ]
+                    }}
+                  />
+                )}
+              </div>
             </div>
           )]
         ))}
-      {/* </Carousel> */}
     </div>
   );
 }

@@ -10,10 +10,11 @@ import {
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { IGallery } from 'src/interfaces';
 import { galleryService } from 'src/services';
 import nextCookie from 'next-cookies';
+import { uniqBy } from 'lodash';
 
 interface IProps {
   gallery: IGallery;
@@ -75,12 +76,11 @@ function GalleryUpdatePage({ gallery }: IProps) {
   };
 
   const getPhotosInGallery = async () => {
-    try {
-      const photos = await (await photoService.searchPhotosInGallery({ galleryId: gallery._id })).data;
-      setFileList(photos?.data || []);
-    } catch (e) {
-      showError(e);
-    }
+    const photos = await (await photoService.searchPhotosInGallery({
+      galleryId: gallery._id,
+      limit: 100
+    })).data;
+    setFileList(photos?.data || []);
   };
 
   const setCover = async (file) => {
@@ -118,7 +118,12 @@ function GalleryUpdatePage({ gallery }: IProps) {
 
   const beforeUpload = (file, files) => {
     const { publicRuntimeConfig: config } = getConfig();
-
+    const _files = uniqBy([...filesList, ...files], ((f) => f?._id || f?.uid));
+    if (files.length > 100) {
+      message.error('Please upload maximum 100 photos per gallery!');
+      setFileList(_files.slice(0, 100));
+      return false;
+    }
     if (file.size / 1024 / 1024 > (config.MAX_SIZE_IMAGE || 5)) {
       message.error(`${file.name} is over ${config.MAX_SIZE_IMAGE || 5}MB`);
       return false;
@@ -128,9 +133,13 @@ function GalleryUpdatePage({ gallery }: IProps) {
       file.thumbUrl = imageUrl;
       forceUpdate();
     });
-    setFileList((f) => [...f, ...files]);
+    setFileList(_files);
     return true;
   };
+
+  useEffect(() => {
+    gallery?._id && getPhotosInGallery();
+  }, [gallery]);
 
   return (
     <>
@@ -157,13 +166,15 @@ GalleryUpdatePage.onlyPerformer = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
-    const gallery = await (await galleryService.findById(`${ctx.query.id}`)).data;
+    const gallery = await (await galleryService.findById(`${ctx.query.id}`, {
+      Authorization: token || ''
+    })).data;
     return {
       props: {
         gallery
       }
     };
-  } catch {
+  } catch (e) {
     return { notFound: true };
   }
 };

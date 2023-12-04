@@ -1,11 +1,87 @@
 @use "./variables.module.scss" as var;
 
+
 body.dark {
   background-color: var.$darkModeColorBg;
   color: var.$darkmodeColorBlack;
 
+  // .middle-menu_nav-icons__5W0NA li a {
+  //   color: var.$darkmodeColorIcons
+  // }
   a {
     color: var.$darkmodeColorPrimary;
+  }
+
+  h3, h1 {
+    color: var.$darkModeColorTextSecondary !important
+  }
+
+  p {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  .home-listing_sug-text__DQJBx {
+      color: var.$darkModeColorTextSecondary !important
+  }
+  .style_stream-active-grp__WS_rt .style_title__dPguC .style_txt__413Zd {
+    color: var.$darkModeColorTextSecondary !important
+  }
+
+  .profile_performer-profile__uM_7i .profile_model-content___22_F .ant-tabs .ant-tabs-nav .ant-tabs-tab {
+    color: var.$darkmodeColorIcons
+  }
+
+  .bookmarks_user-account__mj3uk .ant-tabs .ant-tabs-nav .ant-tabs-tab {
+    color: var.$darkmodeColorIcons
+  }
+
+  :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-alert"] [class^="ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-alert"] [class^="ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class^="ant-alert"] [class*=" ant-alert"], :where(.css-dev-only-do-not-override-1r927o8)[class*=" ant-alert"] [class*=" ant-alert"] {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  :where(.css-dev-only-do-not-override-1r927o8).ant-alert-warning {
+    background-color: black;
+  }
+
+  .style_stream-active-grp__mtCSO .style_title__s6os_ .style_txt__ogCU4 {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  .style_main-footer__B4nUK.style_darkmode__MPL15 ul li a {
+    color: var.$darkModeColorTextSecondary;
+  }
+
+  .middle-menu_nav-bar__PM1Cv .middle-menu_nav-icons__QcKgt li a {
+    color: var.$darkmodeColorIcons
+  }
+
+  .home-listing_suggestion-bl__6vVWf .home-listing_sug-top__ToPel .home-listing_sug-text__BGjVl {
+    color: var.$darkmodeColorIcons
+  }
+
+  .like-button_ant-btn__boETC.like-button_action-btn__pmeOQ .anticon {
+    color: var.$darkmodeColorIcons
+  }
+
+  .comment-button_ant-btn__Uzf4l.comment-button_action-btn__zbgmX .anticon {
+    color: var.$darkmodeColorIcons
+
+  }
+
+  .tip-btn_tip-btn__pbccv.tip-btn_action-btn__r1udP.tip-btn_darkmode__0FXnb {
+    color: var.$darkmodeColorIcons
+  }
+
+  .feed-card_feed-card__Q2LXg.feed-card_darkmode__FqxHZ .feed-card_feed-container__8s_9D .feed-card_feed-text__o1_BG {
+    color: var.$darkmodeColorIcons
+  }
+
+  .feed-card_feed-card__Q2LXg .feed-card_feed-top__2ELZr .feed-card_feed-top-right__8REoy .feed-card_feed-time__ZZi7l {
+    color: var.$darkmodeColorIcons
+  }
+
+  .lock-content-middle_lock-content__BCTT_ .lock-content-middle_lock-middle__YTtHT .ant-btn.secondary {
+    color: var.$darkmodeColorIcons
   }
 
   .ant-breadcrumb {
@@ -140,7 +216,7 @@ body.dark {
     border-color: var.$darkmodeColorLightgrey;
     color: var.$darkmodeColorBlack !important;
     &::placeholder {
-      color: var.$colorGray;
+      color: var.$darkModeColorTextSecondary;
     }
     svg {
       color: var.$darkmodeColorBlack;
@@ -163,6 +239,10 @@ body.dark {
         color: var.$darkmodeColorBlack;
       }
     }
+  }
+
+  :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary:disabled, :where(.css-dev-only-do-not-override-1r927o8).ant-btn-primary.ant-btn-disabled {
+    color: var.$darkmodeColorBlack
   }
 
   .ant-modal-root {

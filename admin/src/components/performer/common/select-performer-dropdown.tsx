@@ -26,6 +26,7 @@ const performerEl = (performer: any) => (
       }}
       src={performer?.avatar || '/no-avatar.jpg'}
       sizes="10vw"
+      priority
     />
     {`${performer?.name || performer?.username || 'Unknow'}`}
   </div>
@@ -50,7 +51,7 @@ export function SelectPerformerDropdown({
       value: d._id,
       label: performerEl(d)
     }))];
-    defaultValue && setDefaultOptions(data);
+    (defaultValue || showAll) && setDefaultOptions(data);
     return data;
   };
 
@@ -79,7 +80,7 @@ SelectPerformerDropdown.defaultProps = {
   style: null,
   defaultValue: '',
   disabled: false,
-  showAll: false
+  showAll: true
 };
 
 export default SelectPerformerDropdown;

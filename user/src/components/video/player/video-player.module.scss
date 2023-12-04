@@ -1,10 +1,12 @@
 @use '../../../../style/variables.module.scss' as var;
 
 .videojs-player {
+  display: none;
   div[data-vjs-player="true"] {
     height: 100%;
     width: 100%;
   }
+
   :global .video-js {
     background-color: var.$colorBlack;
     // border-radius: 24px;
@@ -106,5 +108,45 @@
         padding-top: max(65%);
       }
     }
+  }
+
+  &.active {
+    display: block;
+  }
+}
+
+.processing-bl {
+  position: relative;
+  height: 30dvh;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+  display: none;
+
+  &.active {
+    display: flex;
+  }
+
+  img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .play-btn {
+    position: absolute;
+    font-size: 60px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    outline: none;
+    height: auto;
+    color: var.$colorWhite;
+  }
+
+  .loading-scr {
+    position: absolute;
   }
 }

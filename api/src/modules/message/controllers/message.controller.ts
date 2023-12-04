@@ -23,7 +23,6 @@ import {
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
-import { AuthService } from 'src/modules/auth/services';
 import { MessageService, NotificationMessageService } from '../services';
 import {
   MessageListRequest, MessageCreatePayload
@@ -34,7 +33,6 @@ import { MessageDto } from '../dtos';
 @Controller('messages')
 export class MessageController {
   constructor(
-    private readonly authService: AuthService,
     private readonly messageService: MessageService,
     private readonly notificationMessageService: NotificationMessageService
   ) { }

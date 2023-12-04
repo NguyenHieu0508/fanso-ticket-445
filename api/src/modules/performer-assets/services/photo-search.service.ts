@@ -102,9 +102,10 @@ export class PhotoSearchService {
   }
 
   public async performerSearch(req: PhotoSearchRequest, user: UserDto, jwToken: string): Promise<PageableData<PhotoDto>> {
-    const query = {} as any;
+    const query = {
+      performerId: user._id
+    } as any;
     if (req.q) query.title = { $regex: req.q };
-    query.performerId = user._id;
     if (req.galleryId) query.galleryId = req.galleryId;
     if (req.status) query.status = req.status;
     const [data, total] = await Promise.all([

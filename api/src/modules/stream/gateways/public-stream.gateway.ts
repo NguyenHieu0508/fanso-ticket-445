@@ -11,7 +11,6 @@ import { PerformerService } from 'src/modules/performer/services';
 import { ConversationService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { QueueEventService } from 'src/kernel';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { FollowService } from 'src/modules/follow/services/follow.service';
@@ -21,6 +20,17 @@ import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { StreamModel } from '../models';
 import { STREAM_MODEL_PROVIDER } from '../providers/stream.provider';
+
+export const STREAM_EVENT = {
+  JOIN_BROADCASTER: 'join-broadcaster',
+  MODEL_JOINED: 'model-joined',
+  MODEL_LEFT: 'model-left',
+  ROOM_INFORMATIOM_CHANGED: 'public-room-changed',
+  LEAVE_ROOM: 'public-stream/leave',
+  JOIN_ROOM: 'public-stream/join',
+  GO_LIVE: 'public-stream/live',
+  ADMIN_END_SESSION_STREAM: 'admin-end-session-stream'
+};
 
 @WebSocketGateway()
 export class PublicStreamWsGateway {
@@ -42,11 +52,10 @@ export class PublicStreamWsGateway {
     @Inject(STREAM_MODEL_PROVIDER)
     private readonly streamModel: Model<StreamModel>,
     private readonly streamService: StreamService,
-    private readonly queueEventService: QueueEventService,
     private readonly mailService: MailerService
   ) { }
 
-  @SubscribeMessage('public-stream/live')
+  @SubscribeMessage(STREAM_EVENT.GO_LIVE)
   async goLive(client: Socket, payload: { conversationId: string }) {
     const { conversationId } = payload;
     if (!conversationId) return;
@@ -63,7 +72,7 @@ export class PublicStreamWsGateway {
     const stream = await this.streamService.findOne({ _id: conversation.streamId });
     if (!stream) return;
     const roomName = this.streamService.getRoomName(conversation._id, conversation.type);
-    this.socketService.emitToRoom(roomName, 'join-broadcaster', {
+    this.socketService.emitToRoom(roomName, STREAM_EVENT.JOIN_BROADCASTER, {
       performerId: user._id,
       conversationId
     });
@@ -107,7 +116,7 @@ export class PublicStreamWsGateway {
     });
   }
 
-  @SubscribeMessage('public-stream/join')
+  @SubscribeMessage(STREAM_EVENT.JOIN_ROOM)
   async handleJoinPublicRoom(
     client: Socket,
     payload: { conversationId: string }
@@ -128,15 +137,15 @@ export class PublicStreamWsGateway {
     let role = 'guest';
     if (user) {
       role = `${user._id}` === `${performerId}` ? 'model' : 'member';
-      await this.socketService.emitToRoom(
-        roomName,
-        `user_joined_${conversationId}`,
-        {
-          user,
-          role,
-          conversationId
-        }
-      );
+      // await this.socketService.emitToRoom(
+      //   roomName,
+      //   `user_joined_${conversationId}`,
+      //   {
+      //     user,
+      //     role,
+      //     conversationId
+      //   }
+      // );
     }
 
     if (role === 'model') {
@@ -159,7 +168,7 @@ export class PublicStreamWsGateway {
     });
 
     if (memberIds.length && role === 'model') {
-      await this.socketService.emitToUsers(memberIds, 'model-joined', { conversationId });
+      await this.socketService.emitToUsers(memberIds, STREAM_EVENT.MODEL_JOINED, { conversationId });
     }
 
     const members = (memberIds.length && await this.userService.findByIds(memberIds)) || [];
@@ -168,7 +177,7 @@ export class PublicStreamWsGateway {
       total: members.length,
       members: members.map((m) => new UserDto(m).toResponse())
     };
-    this.socketService.emitToRoom(roomName, 'public-room-changed', data);
+    await this.socketService.emitToRoom(roomName, STREAM_EVENT.ROOM_INFORMATIOM_CHANGED, data);
 
     const stream = await this.streamService.findByPerformerId(performerId, {
       type: PUBLIC_CHAT
@@ -181,14 +190,14 @@ export class PublicStreamWsGateway {
       );
     }
     if (stream.isStreaming) {
-      await this.socketService.emitToRoom(roomName, 'join-broadcaster', {
+      await this.socketService.emitToRoom(roomName, STREAM_EVENT.JOIN_BROADCASTER, {
         performerId,
         conversationId
       });
     }
   }
 
-  @SubscribeMessage('public-stream/leave')
+  @SubscribeMessage(STREAM_EVENT.LEAVE_ROOM)
   async handleLeavePublicRoom(
     client: Socket,
     payload: { conversationId: string }
@@ -240,7 +249,7 @@ export class PublicStreamWsGateway {
               )
             ]);
           } else if (role === 'member') {
-            this.streamModel.updateOne(
+            await this.streamModel.updateOne(
               { _id: stream._id },
               { $set: { $inc: { 'stats.members': -1 } } }
             );
@@ -272,8 +281,8 @@ export class PublicStreamWsGateway {
     };
 
     if (memberIds.length && user instanceof PerformerDto) {
-      await this.socketService.emitToUsers(memberIds, 'model-left', { conversationId, performerId });
+      await this.socketService.emitToUsers(memberIds, STREAM_EVENT.MODEL_LEFT, { conversationId, performerId });
     }
-    await this.socketService.emitToRoom(roomName, 'public-room-changed', data);
+    await this.socketService.emitToRoom(roomName, STREAM_EVENT.ROOM_INFORMATIOM_CHANGED, data);
   }
 }
