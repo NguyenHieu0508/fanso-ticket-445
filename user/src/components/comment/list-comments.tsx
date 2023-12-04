@@ -1,4 +1,3 @@
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { commentService } from '@services/comment.service';
 import { message, Spin } from 'antd';
@@ -33,7 +32,6 @@ export const ListComments = forwardRef(({
     total: 0
   });
   const offsetRef = useRef(offset);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const loadComments = async (query = {}) => {
     try {
@@ -106,8 +104,7 @@ export const ListComments = forwardRef(({
 
   return (
     <div className={classNames(
-      style['cmt-list'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['cmt-list']
     )}
     >
       {data.data.map(

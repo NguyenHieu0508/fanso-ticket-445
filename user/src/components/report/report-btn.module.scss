@@ -1,5 +1,3 @@
-@use "../../../style/variables.module.scss" as var;
-
 .action-ico.action-btn {
   box-shadow: none;
   outline: none;
@@ -13,11 +11,11 @@
   }
 
   &.darkmode {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
   }
 
   &:hover,
   &.active {
-    color: var.$colorPrimaryLight;
+    color: var(--colorPrimaryLight);
   }
 }

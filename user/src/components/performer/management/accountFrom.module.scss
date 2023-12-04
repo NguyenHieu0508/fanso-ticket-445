@@ -1,4 +1,4 @@
-@use '../../../../style/variables.module.scss' as var;
+// @use '../../../../style/variables.module.scss' as var;
 
 .top-profile {
   background-size: cover;
@@ -23,20 +23,20 @@
       top: 20px;
   
       .ant-dropdown-trigger.dropdown-options {
-        color: var.$colorWhite;
+        color: var(--colorWhite);
         font-size: 22px;
       }
     }
 
     .top-banner {
       display: flex;
-      color: var.$colorWhite;
+      color: var(--colorWhite);
       align-items: center;
       background-image: linear-gradient(to top, #04040e00 0%, rgba(60, 60, 60, .5) 100%);
     
       .arrow-back {
         font-size: 22px;
-        color: var.$colorWhite;
+        color: var(--colorWhite);
       }
     
       .stats-row {
@@ -46,7 +46,7 @@
         flex-direction: column;
         padding: 5px 15px;
         .tab-stat {
-          color: var.$colorWhite;
+          color: var(--colorWhite);
           display: flex;
       
           .tab-item {
@@ -71,11 +71,11 @@
     }
   }
 
-  @media screen and (max-width: var.$screenTablet) {
+  @media screen and (max-width: var(--screenTablet)) {
     height: 165px;
   }
 
-  @media screen and (max-width: var.$screenMobile) {
+  @media screen and (max-width: var(--screenMobile)) {
     height: 95px;
   }
 }

@@ -8,7 +8,7 @@ import {
 import { ShareIcon } from 'src/icons';
 import { Popover, Button } from 'antd';
 import Image from 'next/image';
-import { checkDarkmode } from '@lib/string';
+import { useTheme } from 'next-themes';
 import style from './share-profile.module.scss';
 
 const mapStates = (state: any) => ({
@@ -25,7 +25,7 @@ type IProps = {
 
 function SocialSharePerformer({ performer, siteName }: IProps) {
   const shareUrl = `${window?.location?.origin}/${performer?.username || performer?._id}`;
-  const { theme } = useSelector((state: any) => state.ui);
+  const { theme } = useTheme();
 
   const shareContent = (
     <div className={style['social-share-btns']}>

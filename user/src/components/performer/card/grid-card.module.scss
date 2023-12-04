@@ -1,5 +1,3 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .grid-card {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
   background-repeat: no-repeat;
@@ -8,11 +6,13 @@
   border-radius: 5px;
   overflow: hidden;
   position: relative;
-  @media screen and (max-width: var.$screenMobile) {
+
+  @media screen and (max-width: var(--screenMobile)) {
     display: flex;
     align-items: center;
     box-shadow: none;
     overflow: inherit;
+
     &::before {
       content: ' ';
       bottom: -10px;
@@ -20,29 +20,34 @@
       width: calc(100% - 80px);
       position: absolute;
       height: 1px;
-      background-color: var.$colorLightGrey;
+      background-color: var(--colorLightGrey);
     }
   }
+
   &-img {
     padding-top: 130%;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       padding-top: 0;
       width: 70px;
       height: 70px;
       position: relative;
+
       &.live {
         img {
-          border: 2px solid var.$colorSecondary;;
+          border: 2px solid var(--colorSecondary);
         }
       }
     }
   }
+
   &-txt {
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       width: calc(100% - 143px);
       padding-left: 10px;
     }
   }
+
   .avatar {
     object-fit: cover;
     height: 100%;
@@ -51,7 +56,8 @@
     position: absolute;
     top: 0;
     left: 0;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       border-radius: 50%;
     }
   }
@@ -65,28 +71,32 @@
     outline: none;
     box-shadow: none;
     font-size: 25px;
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
     padding: 0 7px;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       height: auto;
-      border: 1px solid var.$colorPrimary;
-      color: var.$colorPrimary;
+      border: 1px solid var(--colorPrimary);
+      color: var(--colorPrimary);
       font-size: 13px;
       padding: 5px 7px;
       min-width: 72px;
       position: relative;
       top: auto;
       right: auto;
+
       :global .anticon {
         display: none;
       }
+
       :global .show-mobile {
         display: block !important;
         margin: 0;
       }
+
       &:global(.active) {
-        background-color: var.$colorPrimary;
-        color: var.$colorWhite;
+        background-color: var(--colorPrimary);
+        color: var(--colorWhite);
         border: 0;
       }
     }
@@ -94,8 +104,8 @@
 
   .featured-tag {
     padding: 1px 4px;
-    background-color: var.$colorSecondary;
-    color: var.$colorWhite;
+    background-color: var(--colorSecondary);
+    color: var(--colorWhite);
     text-align: center;
     position: absolute;
     top: 5px;
@@ -105,11 +115,12 @@
     font-weight: 700;
     border-radius: 5px;
     opacity: 0.7;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       position: relative;
       top: auto;
       left: auto;
-      color: var.$colorSecondary;
+      color: var(--colorSecondary);
       background: transparent;
     }
   }
@@ -118,8 +129,8 @@
     position: absolute;
     top: 5px;
     left: 93px;
-    background: var.$colorSecondary;
-    color: var.$colorWhite;
+    background: var(--colorSecondary);
+    color: var(--colorWhite);
     padding: 2px 5px 4px 8px;
     border-radius: 5px;
     font-size: 12px;
@@ -128,17 +139,20 @@
     z-index: 2;
     font-weight: bold;
     opacity: 0.7;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       top: 53px;
       left: 8px;
       padding: 0 6px 1px 6px;
       opacity: 1;
       font-size: 11px;
     }
+
     span {
       display: inline-block;
       vertical-align: middle;
     }
+
     i {
       width: 8px;
       height: 8px;
@@ -148,6 +162,7 @@
       background-color: #fff;
       margin: 0 5px 0 0;
       position: relative;
+
       &::before {
         content: " ";
         position: absolute;
@@ -166,8 +181,8 @@
         animation-iteration-count: infinite;
         animation-fill-mode: none;
         animation-play-state: running;
+      }
     }
-  }
   }
 
   .card-stat {
@@ -178,18 +193,20 @@
     left: 0;
     width: 100%;
     padding: 5px;
-    color: var.$colorWhite;
+    color: var(--colorWhite);
     font-size: 11px;
     background-image: linear-gradient(to bottom, #9a9a9a00 0%, #292929 100%);
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       position: relative;
       bottom: auto;
       left: auto;
       background-image: none;
-      justify-content:inherit;
-      color: var.$colorDarkGrey;
+      justify-content: inherit;
+      color: var(--colorDarkGrey);
       font-size: 13px;
       padding: 0;
+
       span {
         margin-right: 7px;
       }
@@ -200,11 +217,12 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    color: var.$colorWhite;
-    background-color: var.$colorPrimary;
+    color: var(--colorWhite);
+    background-color: var(--colorPrimary);
     padding: 6px;
     text-align: center;
     width: 100%;
+
     h3 {
       margin: 0;
       font-size: 14px;
@@ -217,14 +235,16 @@
       vertical-align: middle;
       max-width: calc(100% - 77px);
     }
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       position: relative;
       background-color: transparent;
-      color: var.$colorBlack;
+      color: var(--colorBlack);
       text-align: left;
       justify-content: left;
       padding: 0;
     }
+
     [class~="anticon"] {
       margin-left: 2px;
       display: inline-block;
@@ -251,6 +271,7 @@
       z-index: 0;
     }
   }
+
   .online-status {
     position: absolute;
     left: 7px;
@@ -259,11 +280,13 @@
     height: 10px;
     border-radius: 50%;
     background-color: #888;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       left: auto;
       right: -2px;
       top: 20px;
     }
+
     &.active {
       animation-name: twinkle;
       animation-duration: 2s;
@@ -273,19 +296,22 @@
       animation-iteration-count: infinite;
       animation-fill-mode: none;
       animation-play-state: running;
-      background-color: #4ec52a;
+      background-color: var(--colorSuccess);
     }
   }
+
   &.darkmode {
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       &::before {
-        background-color: var.$darkmodeColorLightgrey;
+        // background-color: var(--darkmodeColorLightgrey);
       }
+
       .model-name {
-        color: var.$darkmodeColorBlack;
+        // color: var(--darkmodeColorBlack);
       }
+
       .card-stat {
-        color: var.$darkmodeColorBlack;
+        // color: var(--darkmodeColorBlack);
       }
     }
   }

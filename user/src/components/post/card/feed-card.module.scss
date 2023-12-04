@@ -1,8 +1,6 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .feed-card {
   margin-bottom: 25px;
-  border-bottom: 0.5px solid var.$colorLightGrey;
+  border-bottom: 0.5px solid var(--colorLightGrey);
 
   .feed-top {
     display: flex;
@@ -29,7 +27,7 @@
           text-transform: capitalize;
           display: inline-flex;
           align-items: center;
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
 
           [class~="anticon"] {
             margin-left: 2px;
@@ -39,7 +37,7 @@
 
         .username {
           font-size: 13px;
-          color: var.$colorGrey;
+          color: var(--colorGrey);
           margin: 0;
         }
       }
@@ -47,14 +45,14 @@
       .online-status {
         width: 8px;
         height: 8px;
-        background-color: var.$colorGray;
+        background-color: var(--colorGray);
         border-radius: 50%;
         position: absolute;
         bottom: 12px;
         left: 32px;
 
         &.active {
-          background-color: var.$colorSuccess;
+          background-color: var(--colorSuccess);
         }
       }
     }
@@ -62,7 +60,7 @@
     .feed-top-right {
       .feed-time {
         font-size: 11px;
-        color: var.$colorGrey;
+        color: var(--colorGrey);
         margin: 0 10px;
         white-space: nowrap;
         text-align: right;
@@ -70,7 +68,7 @@
 
       .dropdown-options {
         font-size: 14px;
-        color: var.$colorGrey;
+        color: var(--colorGrey);
       }
     }
   }
@@ -79,7 +77,7 @@
     .feed-text {
       margin: 10px 0;
       font-size: 12px;
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
       white-space: pre-line;
       overflow-wrap: break-word;
       &::first-letter {
@@ -105,35 +103,35 @@
     }
   }
 
-  &.darkmode {
-    .feed-top { 
-      .feed-top-left {
-        .feed-name {
-          padding: 0 10px;
+  // &.darkmode {
+  //   .feed-top { 
+  //     .feed-top-left {
+  //       .feed-name {
+  //         padding: 0 10px;
   
-          .name {
-            color: var.$darkmodeColorPrimary;
-          }
+  //         .name {
+  //           color: var(--darkmodeColorPrimary);
+  //         }
   
-          .username {
-            color: var.$colorGray;
-          }
-        }
-      }
-    }
-    .feed-container {
-      .feed-text {
-        color: var.$colorGrey;
-      }
-      .lock-content {
-        .lock-middle {
-          :global .ant-btn {
-            background-color: var.$colorSecondary;
-            color: var.$darkmodeColorBlack;
-          }
-        }
-      }
-    }
-    border-bottom: 1px solid var.$darkmodeColorLightgrey;
-  }
+  //         .username {
+  //           color: var(--colorGray);
+  //         }
+  //       }
+  //     }
+  //   }
+  //   .feed-container {
+  //     .feed-text {
+  //       color: var(--colorGrey);
+  //     }
+  //     .lock-content {
+  //       .lock-middle {
+  //         :global .ant-btn {
+  //           background-color: var(--colorSecondary);
+  //           color: var(--darkmodeColorBlack);
+  //         }
+  //       }
+  //     }
+  //   }
+  //   border-bottom: 1px solid var(--darkmodeColorLightgrey);
+  // }
 }

@@ -1,4 +1,4 @@
-@use "../../../style/variables.module.scss" as var;
+// @use "../../../style/variables.module.scss" as var;
 
 .messenger {
   display: flex;
@@ -9,16 +9,16 @@
 
   .sidebar {
     width: 30%;
-    border: 1px solid var.$colorGray;
+    border: 1px solid var(--colorGray);
   }
 
   .chat-content {
     width: 70%;
-    border: 1px solid var.$colorGray;
+    border: 1px solid var(--colorGray);
     border-left: none;
   }
 
-  @media all and (max-width: var.$screenMobile) {
+  @media all and (max-width: var(--screenMobile)) {
     .sidebar {
       width: 100%;
     }
@@ -39,17 +39,17 @@
       width: 100%;
       height: 100%;
       z-index: 99;
-      background-color: var.$colorWhite;
+      background-color: var(--colorWhite);
     }
   }
 
   &.darkmode {
     .sidebar {
-      border-color: var.$colorDarkGrey;
+      border-color: var(--colorDarkGrey);
     }
 
     .chat-content {
-      border-color: var.$colorDarkGrey;
+      border-color: var(--colorDarkGrey);
     }
   }
 }

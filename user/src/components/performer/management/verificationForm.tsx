@@ -5,10 +5,7 @@ import {
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
-
-import { useSelector } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './verificationForm.module.scss';
 
 const layout = {
@@ -23,7 +20,6 @@ interface IProps {
 export function PerformerVerificationForm(props: IProps) {
   const [idImage, setIdImage] = useState('');
   const [documentImage, setDocumentImage] = useState('');
-  const theme = useSelector((state: any) => state.ui.theme);
 
   useEffect(() => {
     const { user } = props;
@@ -62,8 +58,7 @@ export function PerformerVerificationForm(props: IProps) {
             labelCol={{ span: 24 }}
             label="Your government issued ID"
             className={classNames(
-              style['model-photo-verification'],
-              { [style.darkmode]: checkDarkmode(theme) }
+              style['model-photo-verification']
             )}
           >
             <div className={style['document-upload']}>
@@ -87,8 +82,7 @@ export function PerformerVerificationForm(props: IProps) {
             labelCol={{ span: 24 }}
             label="Your selfie with your ID and handwritten note"
             className={classNames(
-              style['model-photo-verification'],
-              { [style.darkmode]: checkDarkmode(theme) }
+              style['model-photo-verification']
             )}
           >
             <div className={style['document-upload']}>

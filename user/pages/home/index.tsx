@@ -1,7 +1,6 @@
-import { CloseOutlined, SearchOutlined, FilterOutlined } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
+import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
 import {
-  bannerService, streamService
+  bannerService
 } from '@services/index';
 import {
   Alert, Button, Input
@@ -74,8 +73,7 @@ function HomePage({
     <>
       <SeoMetaHead pageTitle="Home" />
       <div className={classNames(
-        style['home-page'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['home-page']
       )}
       >
         <Banners banners={topBanners} />

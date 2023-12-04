@@ -10,13 +10,11 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { checkDarkmode } from '@lib/index';
 import classNames from 'classnames';
 import style from './create.module.scss';
 
 function CreatePost() {
   const router = useRouter();
-  const theme = useSelector((state: any) => state.ui.theme);
   const user: IPerformer = useSelector((state: any) => state.user.current);
 
   const [chosenType, setChosenType] = useState(false);
@@ -37,8 +35,7 @@ function CreatePost() {
         <div>
           {!chosenType ? (
             <div className={classNames(
-              style['story-switch-type'],
-              { [style.darkmode]: checkDarkmode(theme) }
+              style['story-switch-type']
             )}
             >
               <div aria-hidden className={`${style['type-item']} ${style.left}`} onClick={() => { setType('photo'); setChosenType(true); }}>

@@ -3,8 +3,6 @@ import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
 import { isMobile } from 'react-device-detect';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
-import { useSelector } from 'react-redux';
 import { useState } from 'react';
 import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
 import style from './post-slider.module.scss';
@@ -18,14 +16,13 @@ interface IProps {
 
 export default function FeedSlider({ feed }: IProps) {
   if (!feed?.files || !feed.files.length) return null;
-  const { theme } = useSelector((state: any) => state.ui);
   const [_, setCount] = useState(1);
   const [current, setCurrent] = useState(0);
   const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 720;
   const { showPopup } = useViewPopup();
 
   return (
-    <div className={classNames(style['feed-slider'], { [style.darkmode]: checkDarkmode(theme) })}>
+    <div className={classNames(style['feed-slider'])}>
       <Carousel
         effect="fade"
         draggable

@@ -1,27 +1,22 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .actions-grp {
   display: flex;
   width: 50%;
   justify-content: flex-end;
   align-items: center;
   margin-top: 45px;
-  @media screen and (max-width: var.$screenMobile) {
+
+  @media screen and (max-width: var(--screenMobile)) {
     margin-top: 10px;
     width: 100%;
     display: block;
     text-align: center;
   }
-  .tip,
-  .bookmark {
-    border: 1px solid var.$colorLightGrey !important;
-  }
 
   :global .ant-btn {
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
     font-weight: 500;
-    background-color: transparent;
-    border: 1px solid var.$colorLightGrey;
+    background-color: transparent!important;
+    border: 1px solid var(--colorLightGrey);
     position: relative;
     width: 48px;
     height: 48px;
@@ -34,7 +29,8 @@
     outline: none;
     border-radius: 50%;
     font-size: 14px !important;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       width: auto;
       height: auto;
       flex: inherit;
@@ -44,31 +40,20 @@
       margin: 3px;
       vertical-align: middle;
     }
+
     :global {
       .show-mobile {
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: var(--screenMobile)) {
           display: block !important;
         }
       }
     }
+
     :global .anticon {
       font-size: 20px;
 
       &.anticon-custom {
         font-size: 22px;
-      }
-    }
-  }
-
-  &.darkmode {
-
-    :global .ant-btn {
-      color: var.$colorPrimary !important;
-      border: 1px solid var.$colorDarkGrey !important;
-
-      &.active {
-        background-color: var.$colorPrimary;
-        color: var.$darkmodeColorBlack !important;
       }
     }
   }

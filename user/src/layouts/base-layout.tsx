@@ -34,7 +34,6 @@ const LayoutMap = {
 };
 
 export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
-  const { theme } = useSelector((state: any) => state.ui);
   const [geoBlocked, setGeoBlocked] = useState(false);
   const [routerChange, setRouterChange] = useState(false);
 
@@ -47,15 +46,6 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
       setGeoBlocked(true);
     }
   };
-
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.body.classList.add('dark');
-    }
-    if (theme === 'light') {
-      document.body.classList.remove('dark');
-    }
-  }, [theme]);
 
   useEffect(() => {
     dispatch(loadUIValue());

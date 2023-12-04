@@ -19,7 +19,6 @@ import { convertBlobUrlToFile } from '@lib/file';
 import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
 import { showError } from '@lib/utils';
 import style from './form.module.scss';
@@ -50,7 +49,6 @@ interface IProps {
 export function FeedForm({
   type, discard, feed
 }: IProps) {
-  const { theme } = useSelector((state: any) => state.ui) as IUIConfig;
   const [uploading, setUploading] = useState<boolean>(false);
   const [fileList, setFileList] = useState<any[]>(feed?.files || []);
   const [fileIds, setFileIds] = useState<any[]>(feed?.fileIds || []);
@@ -289,10 +287,7 @@ export function FeedForm({
   };
 
   return (
-    <div className={classNames(style['feed-form'], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}
-    >
+    <div className={classNames(style['feed-form'])}>
       <Form
         form={formRef}
         {...layout}

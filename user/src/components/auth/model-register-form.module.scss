@@ -1,4 +1,4 @@
-@use "../../../style/variables.module.scss" as var;
+// @use "../../../style/variables.module.scss" as var;
 
 .register-box {
   min-height: 80vh;
@@ -18,11 +18,11 @@
     font-weight: bolder;
     margin: 5px 0;
     font-weight: 600;
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
   }
 
   :global .ant-select-selector {
-    border-radius: 25px !important;
+    border-radius: 5px;
   }
 
   :global .ant-input-affix-wrapper {
@@ -31,11 +31,10 @@
 
   .form-button {
     width: 100%;
-    background-image: linear-gradient(0deg, var.$colorPrimary, var.$colorPrimaryLight);
-    border-color: var.$colorPrimaryLight;
-    color: var.$colorWhite;
+    background-image: linear-gradient(0deg, var(--colorPrimary), var(--colorPrimaryLight));
+    border-color: var(--colorPrimaryLight);
+    color: var(--colorWhite);
     height: 48px;
-    border-radius: 25px;
     font-size: 16px;
     margin-bottom: 20px;
   }
@@ -63,7 +62,6 @@
   :global .ant-picker {
     width: 100%;
     height: 40px;
-    border-radius: 25px;
 
     input {
       padding: 0 5px;
@@ -72,6 +70,12 @@
 
   :global .ant-select {
     border-radius: 5px;
+  }
+
+  .upload-grp {
+   :global .ant-form-item .ant-form-item-explain {
+      color: var(--colorBlack)
+    }
   }
 }
 

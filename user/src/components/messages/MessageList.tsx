@@ -7,11 +7,8 @@ import Router from 'next/router';
 import { useRef } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
-
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
-import { Event } from 'src/socket';
-import { IMessage, IConversation } from '@interfaces/message';
+import { IConversation } from '@interfaces/message';
 import { IUser } from '@interfaces/user';
 import dynamic from 'next/dynamic';
 import style from './MessageList.module.scss';
@@ -26,21 +23,19 @@ interface IProps {
   messageState: any;
   conversation: IConversation;
   currentUser: IUser;
-  theme: string;
 }
-
-let onScrolling = false;
 
 export function MessageList({
   deactiveConversation: onDeactiveConversation,
   loadMoreMessages: handleLoadMoreMessages,
   messageState,
   conversation,
-  currentUser,
-  theme
+  currentUser
 }: IProps) {
   const messagesRef = useRef<HTMLDivElement>();
   const offset = useRef(0);
+
+  let onScrolling = false;
 
   const { fetching, items, total } = messageState;
 
@@ -145,8 +140,7 @@ export function MessageList({
   return (
     <div
       className={classNames(
-        style['message-list'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['message-list']
       )}
       onScroll={handleScroll}
     >
@@ -204,8 +198,7 @@ const mapStates = (state: any) => {
       fetching
     },
     conversation: activeConversation,
-    currentUser: state.user.current,
-    theme: state.ui.theme
+    currentUser: state.user.current
   };
 };
 

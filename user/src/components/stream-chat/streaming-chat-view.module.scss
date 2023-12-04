@@ -1,5 +1,3 @@
-@use '../../../style/variables.module.scss' as var;
-
 .conversation-users {
   .users {
     height: 435px;
@@ -10,7 +8,7 @@
       margin: 0 0 5px;
       padding: 5px;
       border-radius: 5px;
-      background-color: var.$colorWhite;
+      background-color: var(--colorWhite);
       text-transform: capitalize;
 
       img {

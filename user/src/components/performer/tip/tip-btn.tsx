@@ -2,7 +2,6 @@ import {
   DollarOutlined
 } from '@ant-design/icons';
 import { IPerformer } from '@interfaces/performer';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
@@ -26,7 +25,6 @@ export function TipPerformerButton({
   performer, hideText, classes, sessionId, activeConversation
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   return (
@@ -38,10 +36,7 @@ export function TipPerformerButton({
           classNames(
             classes,
             style['tip-btn'],
-            style['action-btn'],
-            {
-              [style.darkmode]: checkDarkmode(theme)
-            }
+            style['action-btn']
           )
         }
           onClick={() => setOpenModal(true)}

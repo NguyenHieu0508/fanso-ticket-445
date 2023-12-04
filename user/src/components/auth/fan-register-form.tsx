@@ -1,21 +1,16 @@
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
-  Button, Col, Divider,
-  Form, Input, message,
-  Row
+  Button, Form, Input, message
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import Image from 'next/image';
-import { IUIConfig } from '@interfaces/ui-config';
-import style from './fan-register-form.module.scss';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
+import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 type P = {
@@ -24,7 +19,6 @@ type P = {
 
 function FanRegisterForm({ loginPlaceholderImage }: P) {
   const [requesting, setRequesting] = useState(false);
-  const { theme } = useSelector((state: any) => state.ui) as IUIConfig;
   const router = useRouter();
 
   const onRegister = async (values) => {
@@ -44,7 +38,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
   };
 
   return (
-    <div className='main-container'>
+    <div className="main-container">
       <p className="text-center">
         <small>
           Do not create an account on this page if you are a creator. Creators must create an account on
@@ -52,9 +46,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
           <a href="/auth/creator-register">this link</a>
         </small>
       </p>
-      <div className={classNames(style['register-box'], {
-        [style.darkmode]: checkDarkmode(theme)
-      })}>
+      <div className={classNames(style['register-box'])}>
         <div className={`${style['content-left']}`}>
           <Image
             alt="welcome-placeholder"
@@ -70,8 +62,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
             <small>Sign up to interact with your idols!</small>
           </p>
           <SocialLoginGroup />
-          <Divider>Or</Divider>
-          <div className={style["register-form"]}>
+          <div className={style['register-form']}>
             <Form
               labelCol={{ span: 24 }}
               name="member_register"
@@ -90,7 +81,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   }
                 ]}
               >
-                <Input className={style['input']} placeholder="First name" />
+                <Input placeholder="First name" />
               </Form.Item>
               <Form.Item
                 name="lastName"
@@ -103,7 +94,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   }
                 ]}
               >
-                <Input className={style['input']} placeholder="Last name" />
+                <Input placeholder="Last name" />
               </Form.Item>
               <Form.Item
                 name="username"
@@ -133,7 +124,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   }
                 ]}
               >
-                <Input className={style['input']} placeholder="Email address" />
+                <Input placeholder="Email address" />
               </Form.Item>
               <Form.Item
                 name="password"
@@ -147,48 +138,48 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   { required: true, message: 'Please enter your password!' }
                 ]}
               >
-                <Input.Password className={style['input']} placeholder="Password" />
+                <Input.Password placeholder="Password" />
               </Form.Item>
-              <Form.Item style={{ textAlign: 'center' }}>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  className={style['form-button']}
-                  disabled={requesting}
-                  loading={requesting}
-                >
-                  SIGN UP
-                </Button>
-                <p>
-                  By signing up you agree to our
-                  {' '}
-                  <Link href="/page/terms-of-service" target="_blank">
-                    Terms of Service
-                  </Link>
-                  {' '}
-                  and
-                  {' '}
-                  <Link href="/page/privacy-policy" target="_blank">
-                    Privacy Policy
-                  </Link>
-                  , and confirm that you are at least 18 years old.
-                </p>
-                <p>
-                  Have an account already?
-                  &nbsp;
-                  <Link href="/auth/login">
-                    Log in here.
-                  </Link>
-                </p>
-                <p>
-                  Are you a creator?
-                  &nbsp;
-                  <Link href="/auth/creator-register">
-                    Sign up here.
-                  </Link>
-                </p>
-              </Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                className={style['form-button']}
+                disabled={requesting}
+                loading={requesting}
+              >
+                SIGN UP
+              </Button>
             </Form>
+            <div className="text-center">
+              <p>
+                By signing up you agree to our
+                {' '}
+                <Link href="/page/terms-of-service" target="_blank">
+                  Terms of Service
+                </Link>
+                {' '}
+                and
+                {' '}
+                <Link href="/page/privacy-policy" target="_blank">
+                  Privacy Policy
+                </Link>
+                , and confirm that you are at least 18 years old.
+              </p>
+              <p>
+                Have an account already?
+                &nbsp;
+                <Link href="/auth/login">
+                  Log in here.
+                </Link>
+              </p>
+              <p>
+                Are you a creator?
+                &nbsp;
+                <Link href="/auth/creator-register">
+                  Sign up here.
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </div>

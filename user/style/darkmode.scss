@@ -1,0 +1,28 @@
+[data-theme='dark'] body {
+  .ant-divider, .ant-divider-horizontal {
+    color: var(--colorBlack);
+    border-block-start: 1px solid var(--colorGray);;
+
+    &::before,
+    &::after {
+      background: var(--colorBlack);
+    }
+  }
+
+  .ant-btn-default:disabled,
+  .ant-btn-default.ant-btn-disabled,
+  .ant-btn-primary:disabled,
+  .ant-btn-primary.ant-btn-disabled {
+    background-color: transparent;
+    color: var(--colorGray);
+    opacity: 0.5;
+  }
+
+  .ant-descriptions {
+
+    .ant-descriptions-item-label,
+    .ant-descriptions-item-content {
+      color: var(--colorGray);
+    }
+  }
+}

@@ -8,9 +8,8 @@ import style from './darkmode-switch.module.scss';
 
 export default function DarkmodeSwitch() {
   const { theme, setTheme } = useTheme();
-  console.log(123, theme);
+
   const onThemeChange = (t: string) => {
-    console.log(t);
     setTheme(t);
   };
 
@@ -24,8 +23,7 @@ export default function DarkmodeSwitch() {
         <BulbOutlined />
       )}
       <Switch
-        // checked={theme === 'dark'}
-        defaultChecked={theme === 'dark'}
+        checked={checkDarkmode(theme)}
         checkedChildren="Dark"
         unCheckedChildren="Light"
         onChange={(checked) => onThemeChange(checked ? 'dark' : 'light')}

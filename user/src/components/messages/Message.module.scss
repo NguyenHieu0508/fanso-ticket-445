@@ -1,5 +1,3 @@
-@use "../../../style/variables.module.scss" as var;
-
 .message {
   display: flex;
   flex-direction: column;
@@ -90,10 +88,10 @@
       // }
 
       .message-text {
-        color: var.$colorBlack;
+        color: var(--colorBlack);
         font-size: 13px;
         white-space: pre-line;
-        background-color: var.$colorLightGrey;
+        background-color: var(--colorLightGrey);
         padding: 3px 5px;
         border-radius: 5px;
       }
@@ -114,7 +112,7 @@
   .timestamp {
     display: flex;
     justify-content: flex-start;
-    color: var.$colorGrey;
+    color: var(--colorGrey);
     font-weight: 600;
     font-size: 8px;
     margin: 5px 0px;
@@ -148,8 +146,8 @@
     .bubble-container {
       .bubble {
         .message-text {
-          color: var.$darkmodeColorBlack;
-          background-color: var.$darkModeColorBgSecondary;
+          // color: var(--darkmodeColorBlack);
+          // background-color: var(--darkModeColorBgSecondary);
         }
       }
     }

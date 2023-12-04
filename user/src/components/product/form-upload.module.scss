@@ -1,7 +1,6 @@
-@use '../../../style/variables.module.scss' as var;
 
-.feed-form {
-  background-color: var.$colorLightGrey;
+.product-form {
+  background-color: var(--colorLightGrey);
   padding: 10px;
   width: 600px;
   max-width: 100%;
@@ -15,6 +14,6 @@
     }
   }
   &.darkmode {
-    background-color: var.$darkModeColorBgSecondary;
+    // background-color: var(--darkModeColorBgSecondary);
   }
 }

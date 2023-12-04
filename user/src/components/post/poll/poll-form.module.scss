@@ -1,11 +1,10 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .poll-form {
   width: 100%;
   padding: 10px;
   border-radius: 5px;
-  background-color: var.$colorWhite;
-  border: 1px solid var.$darkmodeColorBlack;
+  background-color: var(--colorWhite);
+  border: 1px solid var(--colorGray);
+
   .poll-top {
     margin-top: 5px;
     padding: 5px 0;
@@ -17,15 +16,15 @@
       cursor: pointer;
 
       &:hover {
-        color: var.$colorPrimaryLight;
+        color: var(--colorPrimaryLight);
       }
     }
 
     a {
-      color: var.$colorWhite;
+      color: var(--colorWhite);
       padding: 1px 7px;
       border-radius: 50%;
-      background-color: var.$colorPrimaryLight;
+      background-color: var(--colorPrimaryLight);
     }
   }
 
@@ -44,7 +43,7 @@
   }
 
   &.darkmode {
-    background-color: var.$darkmodeColorLightgrey;
+    // background-color: var(--darkmodeColorLightgrey);
     border: 0;
   }
 }

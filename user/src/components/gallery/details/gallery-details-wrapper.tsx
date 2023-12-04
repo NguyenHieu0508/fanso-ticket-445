@@ -3,7 +3,7 @@ import {
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import {
-  checkDarkmode, skeletonLoading, formatDate, shortenLargeNumber
+  skeletonLoading, formatDate, shortenLargeNumber
 } from '@lib/index';
 import {
   Tabs
@@ -35,7 +35,6 @@ function GalleryDetailsWrapper({
   gallery, relatedGalleries, photos
 }: Props) {
   const user = useSelector((state: any) => state.user.current) as IUser;
-  const theme = useSelector((state: any) => state.ui.theme);
   const viewable = (gallery.isSale && gallery.isBought) || (!gallery.isSale && gallery.isSubscribed) || user?._id === gallery?.performerId;
 
   return (
@@ -86,8 +85,7 @@ function GalleryDetailsWrapper({
       </div>
       <div className="main-container">
         <div className={classNames(
-          style['page-middle'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['page-middle']
         )}
         >
           <PerformerAvatar performer={gallery?.performer} />

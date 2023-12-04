@@ -6,13 +6,12 @@ import moment from 'moment';
 import { useState } from 'react';
 import ReactMomentCountDown from 'react-moment-countdown';
 import { showError } from '@lib/utils';
-import style from './post-polls-list.module.scss';
 import { useSelector } from 'react-redux';
 import { IUser } from '@interfaces/user';
 import { BarChartOutlined } from '@ant-design/icons';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { round } from 'lodash';
+import style from './post-polls-list.module.scss';
 
 interface IProps {
   feed: IFeed;
@@ -57,23 +56,21 @@ export default function Polls({ feed }: IProps) {
   const convertVotePercent = (vote: number) => (totalVote > 0 ? round((vote * 100) / totalVote, 2) : 0);
 
   return (
-    <div className={classNames(style["feed-polls"], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}>
+    <div className={classNames(style['feed-polls'])}>
       {feed.pollDescription && (
-      <div className={style["p-question"]}>
+      <div className={style['p-question']}>
         <BarChartOutlined />
         {feed.pollDescription}
       </div>
       )}
       {polls.map((poll) => (
-        <div aria-hidden className={style["p-item"]} key={poll._id} onClick={() => votePoll(poll)}>
-          <span className={style['progress']} style={{ width: `${convertVotePercent(poll?.totalVote) || 0}%` }}></span>
-          <span className={style["p-desc"]}>{poll?.description}</span>
-          <span className={style["p-voted"]}>{poll?.totalVote || 0}</span>
+        <div aria-hidden className={style['p-item']} key={poll._id} onClick={() => votePoll(poll)}>
+          <span className={style.progress} style={{ width: `${convertVotePercent(poll?.totalVote) || 0}%` }} />
+          <span className={style['p-desc']}>{poll?.description}</span>
+          <span className={style['p-voted']}>{poll?.totalVote || 0}</span>
         </div>
       ))}
-      <div className={style["total-vote"]}>
+      <div className={style['total-vote']}>
         <span>
           Total
           {' '}

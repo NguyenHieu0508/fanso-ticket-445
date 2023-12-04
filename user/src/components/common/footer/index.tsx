@@ -3,17 +3,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import {
-  connect, ConnectedProps, useSelector, useDispatch
+  connect, ConnectedProps
 } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
-import { IUIConfig } from '@interfaces/ui-config';
-import cookie from 'js-cookie';
-import { Skeleton, Switch } from 'antd';
-import { CloudOutlined, BulbOutlined } from '@ant-design/icons';
-import { updateUIValue } from '@redux/ui/actions';
+import { Skeleton } from 'antd';
 import style from './style.module.scss';
-import DarkmodeSwitch from '../base/darkmode-switch';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,
@@ -35,10 +29,8 @@ function Footer({
   currentUser = null,
   menus = []
 }: IProps) {
-  const { theme }: IUIConfig = useSelector((state: any) => state.ui);
   const [content, setContent] = useState('');
   const router = useRouter();
-  const dispatch = useDispatch();
 
   const footerMenus = menus?.filter((m) => m.section === 'footer').map((m) => {
     const obj = { ...m };
@@ -111,8 +103,7 @@ function Footer({
   return (
     <div
       className={classNames(
-        style['main-footer'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['main-footer']
       )}
       id={customId || 'main-footer'}
     >
@@ -121,7 +112,6 @@ function Footer({
         {/* eslint-disable-next-line react/no-danger */}
         {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
-      <DarkmodeSwitch />
     </div>
   );
 }

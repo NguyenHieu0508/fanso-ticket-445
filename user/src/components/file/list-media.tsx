@@ -4,9 +4,6 @@ import {
   Progress, Tooltip, Upload
 } from 'antd';
 import { useState } from 'react';
-
-import { connect } from 'react-redux';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import style from './list-media.module.scss';
@@ -18,14 +15,11 @@ interface IProps {
   files: any[];
   onAddMore: Function;
   uploading: boolean;
-  // eslint-disable-next-line react/require-default-props
-  type?: string;
-  // eslint-disable-next-line react/require-default-props
-  theme?: string;
+  type: string;
 }
 
 export function UploadList({
-  remove, files, onAddMore, uploading, type, theme
+  remove, files, onAddMore, uploading, type
 }: IProps) {
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -36,8 +30,7 @@ export function UploadList({
 
   return (
     <div className={classNames(
-      style['f-upload-list'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['f-upload-list']
     )}
     >
       {files && files.map((file) => (
@@ -120,8 +113,4 @@ export function UploadList({
   );
 }
 
-const mapStates = (state: any) => ({
-  theme: state.ui.theme
-});
-
-export default connect(mapStates)(UploadList);
+export default UploadList;

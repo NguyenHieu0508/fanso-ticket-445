@@ -14,7 +14,6 @@ import PerformerAvatar from '@components/performer/performer-avatar';
 import Price from '@components/common/price';
 
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
 import style from './product-details-wrapper..module.scss';
 
@@ -28,7 +27,6 @@ type Props = {
 function ProductDetailsWrapper({
   product
 }: Props) {
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
       <div className="main-container">
@@ -53,8 +51,7 @@ function ProductDetailsWrapper({
           </div>
           <div className={style['prod-info']}>
             <p className={classNames(
-              style['prod-desc'],
-              { [style.darkmode]: checkDarkmode(theme) }
+              style['prod-desc']
             )}
             >
               {product.description || 'No description yet'}
@@ -74,8 +71,7 @@ function ProductDetailsWrapper({
       <div className="vid-split">
         <div className="main-container">
           <div className={classNames(
-            style['prod-act'],
-            { [style.darkmode]: checkDarkmode(theme) }
+            style['prod-act']
           )}
           >
             <div className="o-w-ner">

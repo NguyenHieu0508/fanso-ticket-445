@@ -13,7 +13,6 @@ import { MessageIcon } from 'src/icons';
 import { IUser } from 'src/interfaces';
 
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './ConversationList.module.scss';
 import ConversationListItem from './ConversationListItem';
 import ConversationSearch from './ConversationSearch';
@@ -36,7 +35,6 @@ interface IProps {
   toSource: string;
   toId: string;
   user: IUser;
-  theme: string;
 }
 
 function ConversationList({
@@ -46,7 +44,6 @@ function ConversationList({
   toId,
   toSource,
   user,
-  theme,
   conversationState
 }: IProps) {
   const offset = useRef(0);
@@ -106,8 +103,7 @@ function ConversationList({
 
   return (
     <div className={classNames(
-      style['conversation-list'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['conversation-list']
     )}
     >
       <div className={style['user-bl']}>
@@ -144,8 +140,7 @@ function ConversationList({
 
 const mapStates = (state: any) => ({
   conversationState: { ...state.conversation },
-  user: { ...state.user.current },
-  theme: state.ui.theme
+  user: { ...state.user.current }
 });
 
 const mapDispatch = {

@@ -13,7 +13,6 @@ import {
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
 import { ISettings, IUser, PayoutRequestInterface } from 'src/interfaces';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import style from './payout-request.module.scss';
 
@@ -31,7 +30,6 @@ interface Props {
 function PayoutRequestForm({
   payout, submit, submiting, statsPayout
 }: Props) {
-  const theme = useSelector((state: any) => state.ui.theme);
   const { minimumPayoutAmount } = useSelector((state: any) => state.settings) as ISettings;
   const { balance } = useSelector((state: any) => state.user.current) as IUser;
   const {
@@ -40,8 +38,7 @@ function PayoutRequestForm({
 
   return (
     <div className={classNames(
-      style['payout-request-form'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['payout-request-form']
     )}
     >
       <Form

@@ -1,5 +1,3 @@
-@use "../../../style/variables.module.scss" as var;
-
 .register-box {
   min-height: 75vh;
   display: flex;
@@ -18,7 +16,7 @@
       object-fit: contain;
     }
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: var(--screenMobile)) {
       display: none;
     }
   }
@@ -50,7 +48,8 @@
       max-width: 400px;
       margin: auto;
     
-      .input {
+      :global .ant-input {
+        height: 50px;
         border-radius: 5px;
         padding: 0 20px;
         width: 100%;
@@ -58,9 +57,9 @@
     
       .form-button {
         width: 100%;
-        background-image: linear-gradient(0deg, var.$colorPrimary, var.$colorPrimaryLight);
-        border-color: var.$colorPrimaryLight;
-        color: var.$colorWhite;
+        background-image: linear-gradient(0deg, var(--colorPrimary), var(--colorPrimaryLight));
+        border-color: var(--colorPrimaryLight);
+        color: var(--colorWhite);
         height: 48px;
         border-radius: 25px;
         font-size: 16px;
@@ -90,7 +89,7 @@
     a {
       font-weight: 600;
       font-size: 11px;
-      color: var.$colorPrimary;
+      color: var(--colorPrimary);
     }
 
     p a {
@@ -103,16 +102,16 @@
 
     .ant-checkbox-wrapper .ant-checkbox-inner,
     .ant-checkbox .ant-checkbox-inner {
-      border: 1.5px solid var.$colorWhite;
-      background-color: var.$colorPrimaryLight;
+      border: 1.5px solid var(--colorWhite);
+      background-color: var(--colorPrimaryLight);
     }
 
     .ant-checkbox-wrapper:hover .ant-checkbox-inner,
     .ant-checkbox:hover .ant-checkbox-inner {
-      border: 1.5px solid var.$colorWhite;
+      border: 1.5px solid var(--colorWhite);
     }
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: var(--screenMobile)) {
       padding: 0;
       width: 100%;
     }

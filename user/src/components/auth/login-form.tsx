@@ -60,36 +60,36 @@ function LoginForm({
             Forgot password?
           </Link>
         </p>
-        <Form.Item style={{ textAlign: 'center' }}>
-          <Button
-            disabled={loginAuth.requesting}
-            loading={loginAuth.requesting}
-            type="primary"
-            htmlType="submit"
-            className={style['form-button']}
-          >
-            LOG IN
-          </Button>
-          <p style={{ fontSize: 11 }}>
-            Visit
-            {' '}
-            <Link href="/page/help">Help Center</Link>
-            {' '}
-            for any help if you are not able to login with your existing
-            {' '}
-            {siteName || 'Fanso'}
-            {' '}
-            account
-          </p>
-          <Divider style={{ margin: '15px 0' }} />
-          <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>
-          <p>
-            <Link href="/auth/register">
-              {`Sign up for ${siteName}`}
-            </Link>
-          </p>
-        </Form.Item>
+        <Button
+          disabled={loginAuth.requesting}
+          loading={loginAuth.requesting}
+          type="primary"
+          htmlType="submit"
+          className={style['form-button']}
+        >
+          LOG IN
+        </Button>
       </Form>
+      <div className="text-center">
+        <p style={{ fontSize: 11 }}>
+          Visit
+          {' '}
+          <Link href="/page/help">Help Center</Link>
+          {' '}
+          for any help if you are not able to login with your existing
+          {' '}
+          {siteName || 'Fanso'}
+          {' '}
+          account
+        </p>
+        <Divider style={{ margin: '15px 0' }} />
+        <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>
+        <p>
+          <Link href="/auth/register">
+            {`Sign up for ${siteName}`}
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

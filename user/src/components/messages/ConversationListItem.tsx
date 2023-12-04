@@ -1,5 +1,5 @@
 import { IConversation } from '@interfaces/message';
-import { checkDarkmode, formatDateFromnow } from '@lib/index';
+import { formatDateFromnow } from '@lib/index';
 import { Badge } from 'antd';
 import { TickIcon } from 'src/icons';
 
@@ -19,12 +19,10 @@ export default function ConversationListItem(props: IProps) {
   const {
     recipientInfo, lastMessage, _id, totalNotSeenMessages = 0, lastMessageCreatedAt, updatedAt
   } = data;
-  const theme = useSelector((state: any) => state.ui.theme);
   const className = classNames(
     style['conversation-list-item'],
     {
-      [style.active]: selected,
-      [style.darkmode]: checkDarkmode(theme)
+      [style.active]: selected
     }
   );
   return (

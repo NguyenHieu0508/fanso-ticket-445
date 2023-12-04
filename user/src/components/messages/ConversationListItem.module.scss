@@ -1,15 +1,14 @@
-@use '../../../style/variables.module.scss' as var;
 
 .conversation-list-item {
   display: flex;
   align-items: center;
   padding: 10px;
   position: relative;
-  color: var.$colorWhite;
+  color: var(--colorWhite);
 
   &:hover,
   &.active {
-    background: var.$colorLightBlue;
+    background: var(--colorLightBlue);
     cursor: pointer;
   }
 
@@ -24,10 +23,10 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: var.$colorGray;
+    background-color: var(--colorGray);
 
     &.active {
-      background-color: var.$colorSuccess;
+      background-color: var(--colorSuccess);
     }
   }
 
@@ -60,7 +59,7 @@
       font-weight: 600;
       text-transform: capitalize;
       margin: 0;
-      color: var.$colorGrey;
+      color: var(--colorGrey);
 
       .re-name {
         max-width: 150px;
@@ -69,7 +68,7 @@
         :global .anticon {
           margin-left: 3px;
           font-size: 14px;
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
         }
       }
 
@@ -82,7 +81,7 @@
 
     .conversation-snippet {
       font-size: 12px;
-      color: var.$colorGray;
+      color: var(--colorGray);
       margin: 0;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -97,10 +96,10 @@
   }
 
   &.darkmode {
-    &:hover,
-    &.active {
-      background: var.$darkmodeColorLightBlue;
-      cursor: pointer;
-    }
+    // &:hover,
+    // &.active {
+    //   background: var(--darkmodeColorLightBlue);
+    //   cursor: pointer;
+    // }
   }
 }

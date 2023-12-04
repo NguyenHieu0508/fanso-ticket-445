@@ -1,6 +1,5 @@
 /* eslint-disable no-nested-ternary */
 import { IUIConfig } from '@interfaces/index';
-import { checkDarkmode } from '@lib/string';
 import { Spin } from 'antd';
 import classNames from 'classnames';
 
@@ -19,7 +18,6 @@ function Loader({ customText, active }: IProps) {
     <div className={classNames(
       style['loading-screen'],
       {
-        [style.darkmode]: checkDarkmode(theme),
         [style.active]: active
       }
     )}

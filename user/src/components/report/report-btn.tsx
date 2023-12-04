@@ -2,7 +2,6 @@ import {
   FlagOutlined
 } from '@ant-design/icons';
 import { IPerformer } from '@interfaces/performer';
-import { checkDarkmode } from '@lib/string';
 import { Button, Modal, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { useState } from 'react';
@@ -27,7 +26,6 @@ function ReportBtn({
 }: IProps) {
   const user = useSelector((state: any) => state.user.current) as IUser;
   const [openModal, setOpenModal] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   return (
     <>
@@ -38,8 +36,7 @@ function ReportBtn({
             style['action-ico'],
             style['action-btn'],
             {
-              [style.active]: openModal,
-              [style.darkmode]: checkDarkmode(theme)
+              [style.active]: openModal
             }
           )
         }

@@ -3,18 +3,15 @@ import { Collapse, Descriptions } from 'antd';
 import { IPerformer } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { ImageWithFallback } from '@components/common';
 import style from './about-profile.module.scss';
 
 type IProps = {
   performer: IPerformer;
-  theme: string;
 }
 
 export function AboutPerformer({
-  performer,
-  theme
+  performer
 }: IProps) {
   const country = performer.country && COUNTRIES.find((c) => c.code === performer.country);
 
@@ -58,8 +55,7 @@ export function AboutPerformer({
 
   return (
     <div className={classNames(
-      style['about-block'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['about-block']
     )}
     >
       <Collapse defaultActiveKey={['1']} bordered={false} accordion>

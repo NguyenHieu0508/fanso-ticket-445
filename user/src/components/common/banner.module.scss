@@ -1,10 +1,8 @@
-@use "../../../style/variables.module.scss" as var;
-
 .banner-carousel {
   margin-bottom: 20px;
   :global .slick-arrow {
-    background-color: var.$colorBlack !important;
-    color: var.$colorWhite !important;
+    background-color: var(--colorBlack) !important;
+    color: var(--colorWhite) !important;
     height: 28px;
     width: 28px;
     line-height: 30px;

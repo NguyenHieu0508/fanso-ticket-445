@@ -1,5 +1,3 @@
-@use '../../../style/variables.module.scss' as var;
-
 .message-list {
   height: 100%;
   width: 100%;
@@ -13,12 +11,12 @@
 
     .sub-text {
       text-align: center;
-      color: var.$colorError;
+      color: var(--colorError);
       padding: 10px;
       font-size: 16px;
       cursor: pointer;
 
-      @media all and (max-width: var.$screenMobile) {
+      @media all and (max-width: var(--screenMobile)) {
         font-size: 14px;
       }
     }

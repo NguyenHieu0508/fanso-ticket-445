@@ -8,7 +8,6 @@ import { fileService } from 'src/services';
 import { LoadingOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './video-player.module.scss';
 
 interface ITranscodePlayer {
@@ -26,7 +25,6 @@ export function VideoStatusPlayer({
   thumbUrl,
   fileId
 }: ITranscodePlayer) {
-  const { theme } = useSelector((state: any) => state.ui);
   const videoRef = useRef(null);
   const playerRef = useRef(null);
   const timeout = useRef(null);
@@ -136,7 +134,6 @@ export function VideoStatusPlayer({
       <div
         className={classNames(options?.classes, {
           [style['videojs-player']]: true,
-          [style.darkmode]: checkDarkmode(theme),
           [style.active]: videoUrl
         })}
       >

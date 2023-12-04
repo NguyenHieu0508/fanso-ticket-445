@@ -17,8 +17,6 @@ import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
 import { validateMessages } from '@lib/message';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
-import { useSelector } from 'react-redux';
 import style from './form-upload.module.scss';
 
 interface IProps {
@@ -41,7 +39,6 @@ export function FormProduct(props: IProps) {
   const [previewImageProduct, setPreviewImageProduct] = useState(null);
   const [isDigitalProduct, setIsDigitalProduct] = useState(false);
   const [digitalFileAdded, setDigitalFileAdded] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
   const [formRef] = Form.useForm();
 
   useEffect(() => {
@@ -89,10 +86,7 @@ export function FormProduct(props: IProps) {
 
   const haveProduct = !!product;
   return (
-    <div className={classNames(style['feed-form'], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}
-    >
+    <div className={classNames(style['product-form'])}>
       <Form
         {...layout}
         onFinish={(data) => {

@@ -8,8 +8,6 @@ import {
 import Router from 'next/router';
 import { useState } from 'react';
 import { IGallery } from 'src/interfaces';
-import { checkDarkmode } from '@lib/string';
-import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import style from './form-upload.module.scss';
 
@@ -36,12 +34,8 @@ function FormGallery({
 }: IProps) {
   const [form] = Form.useForm();
   const [isSale, setSale] = useState(gallery?.isSale || false);
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
-    <div className={classNames(style['feed-form'], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}
-    >
+    <div className={classNames(style['feed-form'])}>
       <Form
         form={form}
         name="galleryForm"

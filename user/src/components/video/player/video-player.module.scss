@@ -1,5 +1,3 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .videojs-player {
   display: none;
   div[data-vjs-player="true"] {
@@ -8,14 +6,14 @@
   }
 
   :global .video-js {
-    background-color: var.$colorBlack;
+    background-color: var(--colorBlack);
     // border-radius: 24px;
     overflow: hidden;
     width: 100%;
     height: 100%;
 
     .vjs-big-play-button {
-      color: var.$colorWhite;
+      color: var(--colorWhite);
       height: 80px;
       width: 80px;
       line-height: 75px;
@@ -34,13 +32,13 @@
         &::before {
           font-size: 48px;
 
-          @media screen and (max-width: var.$screenMobile) {
+          @media screen and (max-width: var(--screenMobile)) {
             font-size: 24px;
           }
         }
       }
 
-      @media screen and (max-width: var.$screenMobile) {
+      @media screen and (max-width: var(--screenMobile)) {
         height: 40px;
         width: 40px;
         line-height: 40px;
@@ -52,18 +50,18 @@
 
     .vjs-progress-control {
       .vjs-progress-holder {
-        background-color: var.$colorPrimary;
+        background-color: var(--colorPrimary);
       }
 
       .vjs-play-progress.vjs-slider-bar {
-        background-color: var.$colorPrimary;
+        background-color: var(--colorPrimary);
       }
     }
 
     .vjs-poster {
       background-size: cover;
       background-repeat: no-repeat;
-      border: 1px solid var.$colorPrimary;
+      border: 1px solid var(--colorPrimary);
       border-radius: 5px;
     }
 
@@ -83,7 +81,7 @@
         line-height: 48px;
       }
 
-      @media screen and (max-width: var.$screenMobile) {
+      @media screen and (max-width: var(--screenMobile)) {
         padding: 0;
       }
     }
@@ -93,10 +91,10 @@
     }
 
     .vjs-volume-level {
-      background-color: var.$colorPrimary;
+      background-color: var(--colorPrimary);
     }
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       border-radius: 12px;
       padding-top: 100%;
     }
@@ -104,7 +102,7 @@
 
   :global {
     .vjs-fluid:not(.vjs-audio-only-mode) {
-      @media screen and (min-width: var.$screenTablet) {
+      @media screen and (min-width: var(--screenTablet)) {
         padding-top: max(56.25%);
       }
     }
@@ -143,7 +141,7 @@
     box-shadow: none;
     outline: none;
     height: auto;
-    color: var.$colorWhite;
+    color: var(--colorWhite);
   }
 
   .loading-scr {

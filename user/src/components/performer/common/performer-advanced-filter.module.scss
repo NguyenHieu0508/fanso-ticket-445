@@ -1,5 +1,3 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .filter-block {
   display: flex;
   align-items: center;
@@ -9,13 +7,16 @@
 
   .filter-item {
     width: 33.33%;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       width: 50%;
     }
   }
+
   &.hide {
     display: none;
   }
+
   :global {
     .ant-row {
       .ant-col {
@@ -23,15 +24,16 @@
       }
     }
   }
+
   :global {
     .ant-input {
       height: 40px;
-      background-color: var.$colorWhite;
+      background-color: var(--colorWhite);
     }
 
     .ant-select {
       font-weight: 400;
-      color: var.$colorBlack;
+      color: var(--colorBlack);
       background-clip: padding-box;
       transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
       height: 40px;
@@ -57,7 +59,7 @@
       }
     }
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       flex-wrap: wrap;
 
       .filter-item {

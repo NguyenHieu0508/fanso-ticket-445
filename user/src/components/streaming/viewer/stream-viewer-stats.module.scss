@@ -1,11 +1,9 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .stats-grp {
   display: flex;
   gap: 20px;
   align-items: center;
   font-size: 14px;
-  color: var.$colorGrey;
+  color: var(--colorGrey);
   margin: 5px 0 10px;
 
   :global .stat-item {
@@ -13,7 +11,7 @@
     align-items: center;
     gap: 4px;
     font-size: 14px;
-    color: var.$colorGrey;
+    color: var(--colorGrey);
 
     svg {
       height: 22px;

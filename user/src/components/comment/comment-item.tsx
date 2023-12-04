@@ -1,6 +1,5 @@
 import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
-import { checkDarkmode } from '@lib/string';
 import {
   Button, Dropdown, MenuProps
 } from 'antd';
@@ -25,7 +24,6 @@ function CommentItem({
   item,
   onDelete = () => { },
   canReply = true
-  
 }: IProps) {
   const [totalReply, setTotalReply] = useState(item.totalReply);
   const [isOpenComment, setIsOpenComment] = useState(false);
@@ -33,7 +31,6 @@ function CommentItem({
   const listRef = useRef(null);
 
   const user: IUser = useSelector((state: any) => state.user.current);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const onOpenComment = () => {
     setIsOpenComment(!isOpenComment);
@@ -56,8 +53,7 @@ function CommentItem({
     <>
       <div
         className={classNames(
-          style['cmt-item'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['cmt-item']
         )}
         key={item._id}
       >

@@ -1,5 +1,3 @@
-@use '../../style/variables.module.scss' as var;
-
 .home-page {
   .home-heading {
     padding: 10px 5px;
@@ -7,7 +5,7 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    border-bottom: 1px solid var.$colorLightGrey;
+    border-bottom: 1px solid var(--colorLightGrey);
     flex-wrap: nowrap;
     position: relative;
 
@@ -17,7 +15,7 @@
       gap: 45px;
 
       h3 {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
         font-size: 16px;
         margin: 0;
       }
@@ -54,7 +52,7 @@
       }
 
       .open-search {
-        color: var.$colorGray;
+        color: var(--colorGray);
 
         [class~='anticon'] {
           font-size: 25px;
@@ -62,7 +60,7 @@
       }
     }
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       // .home-heading{
       //   margin-left: 5px;
       // }
@@ -89,7 +87,7 @@
     .right-container {
       width: 35%;
       padding: 10px 0 10px 10px;
-      @media screen and (max-width: var.$screenMobile) { 
+      @media screen and (max-width: var(--screenMobile)) { 
         display: none;
       }
       .suggestion-bl {
@@ -105,7 +103,7 @@
 
           .sug-text {
             font-size: 18px;
-            color: var.$colorGrey;
+            color: var(--colorGrey);
             width: 60%;
           }
 
@@ -115,13 +113,13 @@
 
           .reload-btn {
             font-size: 22px;
-            color: var.$colorGrey;
+            color: var(--colorGrey);
           }
 
           .free-btn {
             font-size: 22px;
             margin-right: 15px;
-            color: var.$colorGrey;
+            color: var(--colorGrey);
 
             .anticon-tag.active {
               position: relative;
@@ -152,7 +150,7 @@
             left: unset;
             padding: 12px;
             border-radius: 50%;
-            background-color: var.$colorPrimary;
+            background-color: var(--colorPrimary);
             opacity: 0.8;
 
             &::before {
@@ -163,7 +161,7 @@
 
             &:hover,
             &:focus {
-              background-color: var.$colorPrimary;
+              background-color: var(--colorPrimary);
               opacity: 0.5;
             }
           }
@@ -174,7 +172,7 @@
             left: unset;
             padding: 12px;
             border-radius: 50%;
-            background-color: var.$colorPrimary;
+            background-color: var(--colorPrimary);
             opacity: 0.8;
 
             &::before {
@@ -185,7 +183,7 @@
 
             &:hover,
             &:focus {
-              background-color: var.$colorPrimary;
+              background-color: var(--colorPrimary);
               opacity: 0.5;
             }
           }
@@ -194,18 +192,18 @@
             bottom: -5px;
 
             button {
-              background: var.$colorGray;
+              background: var(--colorGray);
             }
 
             .slick-active {
               button {
-                background: var.$colorPrimaryLight;
+                background: var(--colorPrimaryLight);
               }
             }
           }
         }
 
-        @media screen and (max-width: var.$screenTablet) {
+        @media screen and (max-width: var(--screenTablet)) {
           .sug-top {
             .sug-text {
               width: 50%;
@@ -230,7 +228,7 @@
           }
         }
 
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: var(--screenMobile)) {
           .sug-top {
             .sug-text {
               width: 85%;
@@ -240,7 +238,7 @@
       }
     }
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       flex-direction: column-reverse;
 
       .left-container,
@@ -257,30 +255,30 @@
     margin-bottom: 20px;
     padding: 10px 0;
     white-space: nowrap;
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: var(--screenMobile)) {
       &::-webkit-scrollbar {
         display: none;
       }
     }
     :global .anticon {
       font-size: 20px;
-      color: var.$colorSecondary;
+      color: var(--colorSecondary);
     }
 
     :global .ant-btn {
       border: none;
       box-shadow: none;
       font-size: 14px;
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
       border-radius: 6px;
-      background-color: var.$colorLightGrey;
+      background-color: var(--colorLightGrey);
       margin-left: 7px;
       &:first-child {
         margin: 0;
       }
       &.active {
-        background-color: var.$colorPrimary;
-        color: var.$colorWhite !important;
+        background-color: var(--colorPrimary);
+        color: var(--colorWhite) !important;
       }
     }
 
@@ -291,18 +289,18 @@
   }
 
   &.darkmode {
-    .home-heading {
-      border-color: var.$darkmodeColorLightgrey;
-    }
-    .filter-wrapper {
-      :global .ant-btn {
-        background-color: var.$darkModeColorBgSecondary;
-        color: var.$darkmodeColorBlack;
-        &.active {
-          background-color: var.$colorPrimary;
-          color: var.$colorWhite;
-        }
-      }
-    }
+    // .home-heading {
+    //   border-color: var(--darkmodeColorLightgrey);
+    // }
+    // .filter-wrapper {
+    //   :global .ant-btn {
+    //     background-color: var(--darkModeColorBgSecondary);
+    //     color: var(--darkmodeColorBlack);
+    //     &.active {
+    //       background-color: var(--colorPrimary);
+    //       color: var(--colorWhite);
+    //     }
+    //   }
+    // }
   }
 }

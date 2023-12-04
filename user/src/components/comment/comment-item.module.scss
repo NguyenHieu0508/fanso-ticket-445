@@ -1,10 +1,8 @@
-@use "../../../style/variables.module.scss" as var;
-
 .cmt-item {
   display: flex;
   margin-bottom: 15px;
   padding: 10px;
-  border-bottom: 1px solid var.$colorLightGrey;
+  border-bottom: 1px solid var(--colorLightGrey);
   &:last-child {
     border: 0;
   }
@@ -30,7 +28,7 @@
       justify-content: space-between;
 
       .cmt-time {
-        color: var.$colorDarkGrey;
+        color: var(--colorDarkGrey);
         font-size: 10px;
         font-weight: normal;
         margin-left: 20px;
@@ -46,33 +44,33 @@
         border: unset;
 
         &.active {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
         }
       }
 
       .cmt-reply {
         font-size: 13px;
-        color: var.$colorDarkGrey;
+        color: var(--colorDarkGrey);
         border: none;
         box-shadow: none;
         background: none;
 
         &.active {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
         }
       }
 
       .cmt-like {
-        color: var.$colorDarkGrey;
+        color: var(--colorDarkGrey);
 
         &.active {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
         }
       }
     }
 
     .cmt-text {
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
       margin: 0 0 5px;
       word-wrap: break-word;
       white-space: pre-line;
@@ -80,18 +78,18 @@
   }
 
   &.darkmode {
-    border-color: var.$darkmodeColorLightgrey;
+    border-color: var(--darkmodeColorLightgrey);
     :global .cmt-content {
       .cmt-reply {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
 
         &.active {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
         }
       }
 
       .cmt-text {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
       }
     }
   }
@@ -107,7 +105,7 @@
     }
 
     .comment-form .cmt-area .ant-input {
-      background: var.$colorLightGrey;
+      background: var(--colorLightGrey);
       height: 40px;
     }
   }
@@ -136,12 +134,12 @@
 
       .ant-dropdown-menu-title-content {
         .ant-menu {
-          background-color: var.$colorWhite;
+          background-color: var(--colorWhite);
           border: none;
 
           .ant-menu-item {
             .ant-menu-title-content {
-              color: var.$colorBlack;
+              color: var(--colorBlack);
             }
           }
         }

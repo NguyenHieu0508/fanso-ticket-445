@@ -1,10 +1,8 @@
-@use "../../../../../style/variables.module.scss" as var;
-
 .feed-polls {
   margin: 15px 0;
   padding: 20px;
   border-radius: 5px;
-  background: linear-gradient(180deg, var.$colorLightBlue 0%, var.$colorLightGrey 100%);
+  background: linear-gradient(180deg, var(--colorLightBlue) 0%, var(--colorLightGrey) 100%);
 
   .p-question {
     margin-bottom: 10px;
@@ -15,7 +13,7 @@
     text-transform: capitalize;
 
     svg {
-      color: var.$colorGrey;
+      color: var(--colorGrey);
       height: 25px;
       width: auto;
       margin-right: 10px;
@@ -32,18 +30,17 @@
     justify-content: space-between;
     padding: 8px 10px;
     padding-left: 40px;
-    background: var.$colorWhite;
-    color: var.$darkModeColorBg;
+    background: var(--colorWhite);
+    color: var(--colorLightGrey);
     font-family: inherit;
     cursor: pointer;
     border: none;
-    width: 100%;
     text-align: left;
     transition: opacity 0.3s ease-in-out;
 
     .progress {
       position: absolute;
-      background-color: var.$colorPrimary;
+      background-color: var(--colorPrimary);
       opacity: 0.3;
       height: 100%;
       width: 100%;
@@ -63,7 +60,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var.$colorDarkGrey;
+      border: 1px solid var(--colorDarkGrey);
     }
 
     .p-desc {
@@ -73,7 +70,7 @@
     }
 
     .p-voted {
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
       margin-left: 10px;
     }
 
@@ -88,18 +85,19 @@
     justify-content: space-between;
     margin: 10px 0;
     font-size: 12px;
-    color: var.$colorDarkGrey;
+    color: var(--colorDarkGrey);
   }
+}
 
-  &.darkmode {
-    background: var.$darkModeColorBgSecondary;
-    color: var.$colorWhite;
-    .total-vote {
-      color: var.$colorWhite;
-    }
-    .p-item {
-      background: #3f3f3f;
-      color: var.$colorWhite;
-    }
+
+[data-theme='dark'] .feed-polls {
+  background: var(--colorLightBlue);
+  color: var(--colorBlack);
+  .total-vote {
+    color: var(--colorBlack);
+  }
+  .p-item {
+    background: var(--colorLightGrey);;
+    color: var(--colorWhite);
   }
 }

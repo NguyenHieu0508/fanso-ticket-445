@@ -3,7 +3,6 @@ import {
   HeartOutlined, HeartFilled, LikeOutlined, LikeFilled
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { reactionService } from '@services/reaction.service';
 import { Button, message } from 'antd';
@@ -35,7 +34,6 @@ function LikeButton({
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(totalLike);
 
-  const { theme } = useSelector((state: any) => state.ui);
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const onReaction = async () => {
@@ -75,8 +73,7 @@ function LikeButton({
         style['ant-btn'],
         style['action-btn'],
         {
-          [style.active]: isLiked,
-          [style.darkmode]: checkDarkmode(theme)
+          [style.active]: isLiked
         }
       )}
       onClick={onReaction}

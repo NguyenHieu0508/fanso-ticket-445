@@ -1,7 +1,6 @@
 import {
   SendOutlined, SmileOutlined, PaperClipOutlined
 } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
 import { sendMessageSuccess } from '@redux/message/actions';
 import { messageService } from '@services/index';
 import {
@@ -32,7 +31,6 @@ function Compose({
 }: IProps) {
   const _input = useRef() as any;
   const dispatch = useDispatch();
-  const { theme } = useSelector((state: any) => state.ui);
 
   const [files, setFiles] = useState([]);
   const [typeMessage, setTypeMessage] = useState<string>('text');
@@ -146,8 +144,7 @@ function Compose({
 
   return (
     <div className={classNames(
-      style['compose-container'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['compose-container']
     )}
     >
       {isOpenUploadMedia && (

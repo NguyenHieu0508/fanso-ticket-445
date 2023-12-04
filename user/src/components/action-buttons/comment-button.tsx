@@ -2,7 +2,6 @@ import {
   CommentOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import { useSelector } from 'react-redux';
 import { Button } from 'antd';
@@ -19,7 +18,6 @@ function CommentButton({
   totalComment = 0,
   active = false
 }: IProps) {
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <Button
       onClick={() => onClick()}
@@ -27,8 +25,7 @@ function CommentButton({
         style['ant-btn'],
         style['action-btn'],
         {
-          [style.active]: active,
-          [style.darkmode]: checkDarkmode(theme)
+          [style.active]: active
         }
       )}
     >

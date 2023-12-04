@@ -2,7 +2,6 @@ import { deactiveConversation, deletePrivateMessageSuccess, sendMessageSuccess }
 import { useContext, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import dynamic from 'next/dynamic';
 import { SocketContext } from 'src/socket';
 import { IMessage } from '@interfaces/message';
@@ -22,7 +21,6 @@ function Messenger({
   toId
 }: IProps) {
   const activeConversation = useSelector((state: any) => state.conversation.activeConversation);
-  const theme = useSelector((state: any) => state.ui.theme);
   const dispatch = useDispatch();
   const { socket } = useContext(SocketContext);
 
@@ -53,8 +51,7 @@ function Messenger({
 
   return (
     <div className={classNames(
-      style.messenger,
-      { [style.darkmode]: checkDarkmode(theme) }
+      style.messenger
     )}
     >
       <div className={!activeConversation._id ? style.sidebar : `${style.sidebar} ${style.active}`}>

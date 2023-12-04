@@ -1,13 +1,12 @@
 import { StarOutlined } from '@ant-design/icons';
 import { dobToAge, shortenLargeNumber } from '@lib/index';
 import Link from 'next/link';
-import { connect, useSelector } from 'react-redux';
+import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './grid-card.module.scss';
 import FollowButton from '../follow/follow-button';
 
@@ -18,11 +17,9 @@ interface IProps {
 
 function PerformerGridCard({ performer, user }: IProps) {
   const country = COUNTRIES.find((c) => c.code === performer.country);
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <div className={classNames(
-      style['grid-card'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['grid-card']
     )}
     >
       <div className={classNames(style['grid-card-img'], {
@@ -53,11 +50,11 @@ function PerformerGridCard({ performer, user }: IProps) {
         })}
         />
         {performer?.live > 0 && (
-        <span className={style['live-status']}>
-          <i />
-          {' '}
-          <span>Live</span>
-        </span>
+          <span className={style['live-status']}>
+            <i />
+            {' '}
+            <span>Live</span>
+          </span>
         )}
       </div>
       <div className={style['grid-card-txt']}>
@@ -65,13 +62,13 @@ function PerformerGridCard({ performer, user }: IProps) {
 
           <h3>{performer?.name || performer?.username || 'N/A'}</h3>
           {country && (
-          <ImageWithFallback
-            alt="performer-country"
-            src={country.flag}
-            options={{
-              className: style['model-country']
-            }}
-          />
+            <ImageWithFallback
+              alt="performer-country"
+              src={country.flag}
+              options={{
+                className: style['model-country']
+              }}
+            />
           )}
           {performer?.verifiedAccount && <TickIcon />}
           &nbsp;
@@ -84,16 +81,16 @@ function PerformerGridCard({ performer, user }: IProps) {
             <StarOutlined />
           </span>
           {performer?.dateOfBirth && (
-          <span>
-            {dobToAge(performer?.dateOfBirth)}
-          </span>
+            <span>
+              {dobToAge(performer?.dateOfBirth)}
+            </span>
           )}
         </div>
       </div>
       <div>
         {/* {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>} */}
         {!user?.isPerformer && (
-        <FollowButton performer={performer} classes={style['follow-btn']} />
+          <FollowButton performer={performer} classes={style['follow-btn']} />
         )}
       </div>
     </div>

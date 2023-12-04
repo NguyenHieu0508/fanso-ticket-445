@@ -12,7 +12,6 @@ import { Event } from 'src/socket';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { IUIConfig } from '@interfaces/ui-config';
 import ImageWithFallback from '../base/image-fallback';
 import style from './middle-menu.module.scss';
@@ -68,10 +67,7 @@ export function MiddleMenu({
         event="nofify_read_messages_in_conversation"
         handler={handleMessage}
       />
-      <div className={classNames(style['nav-bar'], {
-        [style.darkmode]: checkDarkmode(theme)
-      })}
-      >
+      <div className={classNames(style['nav-bar'])}>
         <ul className={style['nav-icons']}>
           {currentUser._id && (
             <li className={classNames({ [style.active]: router.pathname === '/home' })}>

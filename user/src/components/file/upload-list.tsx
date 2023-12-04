@@ -3,10 +3,8 @@ import {
   DeleteOutlined, FileDoneOutlined,
   PictureOutlined
 } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
 import { Progress } from 'antd';
 import classNames from 'classnames';
-import { useSelector } from 'react-redux';
 
 import style from './upload-list.module.scss';
 
@@ -17,7 +15,6 @@ interface IProps {
 }
 export default function PhotoUploadList(props: IProps) {
   const { files, remove, setCover } = props;
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <div className="ant-upload-list ant-upload-list-picture">
       {files.length > 0 && files.map((file) => (
@@ -27,8 +24,7 @@ export default function PhotoUploadList(props: IProps) {
           style={{ height: 'auto' }}
         >
           <div className={classNames(
-            style['photo-upload-list'],
-            { [style.darkmode]: checkDarkmode(theme) }
+            style['photo-upload-list']
           )}
           >
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -37,7 +33,7 @@ export default function PhotoUploadList(props: IProps) {
               </div>
               <div>
                 <p>
-                  {`${file?.name || file?.title} | ${((file?.size || file?.photo?.size) / (1024 * 1024)).toFixed(2)} MB`}
+                  {`${file?.name || file?.title} | ${((file?.size || Number(file?.photo?.size)) / (1024 * 1024)).toFixed(2)} MB`}
                   {' '}
                   {file._id && <FileDoneOutlined style={{ color: 'green' }} />}
                 </p>

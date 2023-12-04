@@ -1,12 +1,10 @@
-@use "../../../style/variables.module.scss" as var;
-
 .compose-container {
   position: absolute;
   width: calc(100% + 2px);
   bottom: -1px;
   left: -1px;
-  border: 1px solid var.$colorGray;
-  background-color: var.$colorWhite;
+  border: 1px solid var(--colorGray);
+  background-color: var(--colorWhite);
 
   .compose-chat {
     display: flex;
@@ -14,12 +12,12 @@
   }
 
   .toolbar-button {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
     margin-left: 15px;
   }
 
   .toolbar-button:hover {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
   }
 
   .compose-input {
@@ -28,11 +26,11 @@
     font-size: 14px;
     height: 48px;
     background: none;
-    color: var.$colorBlack;
+    color: var(--colorBlack);
     outline: thin;
     padding: 5px 10px;
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       font-size: 12px;
     }
   }
@@ -49,7 +47,7 @@
     font-size: 24px;
 
     &.active {
-      color: var.$colorPrimary;
+      color: var(--colorPrimary);
     }
   }
 
@@ -61,7 +59,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var.$colorDarkGrey;
+    color: var(--colorDarkGrey);
     background: none;
     border: none;
     box-shadow: none;
@@ -70,7 +68,7 @@
 
 
     .btn-upload {
-      color: var.$colorDarkGrey;
+      color: var(--colorDarkGrey);
     }
 
     :global .emoji-picker {
@@ -90,61 +88,61 @@
         opacity: 1;
         z-index: 1;
 
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: var(--screenMobile)) {
           right: -85px;
         }
       }
     }
 
     &.active {
-      color: var.$colorPrimary;
+      color: var(--colorPrimary);
     }
   }
 
   .grp-send {
     height: 48px;
-    background: var.$colorPrimaryLight;
+    background: var(--colorPrimaryLight);
     padding: 7px 15px;
     border-radius: 0;
     border: none;
 
     [class~="anticon"] {
       font-size: 18px;
-      color: var.$colorWhite;
+      color: var(--colorWhite);
       transform: rotate(-45deg);
     }
 
     &:hover {
-      background: var.$colorPrimary;
+      background: var(--colorPrimary);
     }
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: var(--screenMobile)) {
       padding: 8px 15px;
     }
   }
 
   &.darkmode {
-    border-color: var.$colorDarkGrey;
-    background-color: var.$darkmodeColorWhite;
+    // border-color: var(--colorDarkGrey);
+    // background-color: var(--darkmodeColorWhite);
 
-    .compose-input {
-      color: var.$colorGrey;
+    // .compose-input {
+    //   color: var(--colorGrey);
 
-      &::placeholder {
-        color: var.$darkmodeColorBlack;
-      }
-    }
+    //   &::placeholder {
+    //     color: var(--darkmodeColorBlack);
+    //   }
+    // }
 
-    .grp-icons {
-      color: var.$darkmodeColorBlack;
+    // .grp-icons {
+    //   color: var(--darkmodeColorBlack);
 
-      .btn-upload {
-        color: var.$darkmodeColorBlack;
-      }
-    }
+    //   .btn-upload {
+    //     color: var(--darkmodeColorBlack);
+    //   }
+    // }
   }
 
-  @media screen and (max-width: var.$screenMobile) {
+  @media screen and (max-width: var(--screenMobile)) {
     position: fixed;
   }
 }

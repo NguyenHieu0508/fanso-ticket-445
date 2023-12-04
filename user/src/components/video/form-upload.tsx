@@ -2,7 +2,6 @@ import {
   CameraOutlined, DeleteOutlined,
   FileDoneOutlined, VideoCameraAddOutlined
 } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
 import { performerService, videoService } from '@services/index';
 import {
   Avatar,
@@ -68,8 +67,6 @@ export function FormUploadVideo(props: IProps) {
   const [previewType, setPreviewType] = useState('');
   const [removedTeaser, setRemovedTeaser] = useState(false);
   const [removedThumbnail, setRemovedThumbnail] = useState(false);
-
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const getPerformers = debounce(async (q, performerIds) => {
     try {
@@ -192,10 +189,7 @@ export function FormUploadVideo(props: IProps) {
   const { publicRuntimeConfig: config } = getConfig();
 
   return (
-    <div className={classNames(style['feed-form'], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}
-    >
+    <div className={classNames(style['feed-form'])}>
       <Form
         {...layout}
         onFinish={(values) => {
@@ -333,8 +327,7 @@ export function FormUploadVideo(props: IProps) {
             <Form.Item
               label="Video"
               className={classNames(
-                style['upload-bl'],
-                { [style.darkmode]: checkDarkmode(theme) }
+                style['upload-bl']
               )}
               help={
               (previewVideo && (
@@ -371,8 +364,7 @@ export function FormUploadVideo(props: IProps) {
             <Form.Item
               label="Teaser"
               className={classNames(
-                style['upload-bl'],
-                { [style.darkmode]: checkDarkmode(theme) }
+                style['upload-bl']
               )}
               help={
               (previewTeaser && !removedTeaser && (
@@ -409,8 +401,7 @@ export function FormUploadVideo(props: IProps) {
           <Col xs={24} md={8}>
             <Form.Item
               className={classNames(
-                style['upload-bl'],
-                { [style.darkmode]: checkDarkmode(theme) }
+                style['upload-bl']
               )}
               label="Thumbnail"
               help={

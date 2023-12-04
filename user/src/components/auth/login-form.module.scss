@@ -23,6 +23,11 @@
   }
 
   :global .ant-form-item {
+
+    .ant-form-item-control  {
+      padding: 7px 0;
+    }
+
     input {
       border-radius: 5px;
       padding: 0 20px;

@@ -1,10 +1,8 @@
-@use '../../../style/variables.module.scss' as var;
-
 .message-stream {
   height: 428px;
 }
 
-@media all and (max-width: var.$screenMobile) {
+@media all and (max-width: var(--screenMobile)) {
   .message-stream {
     height: 388px;
   }
