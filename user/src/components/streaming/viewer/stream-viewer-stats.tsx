@@ -1,13 +1,10 @@
-import { ClockCircleOutlined, EyeOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
-import { Event } from 'src/socket';
 import { videoDuration } from '@lib/duration';
 import {
   useEffect, useImperativeHandle, useRef, useState
 } from 'react';
-import { WalletSvg } from 'src/icons';
-import style from './stream-viewer-stats.module.scss';
-import { STREAM_EVENT } from '../constants';
+import { WalletIcon } from 'src/icons';
 
 type Props = {
   initialDuration?: number;
@@ -17,19 +14,10 @@ type Props = {
 function StreamViewerStats({
   initialDuration, forwardedRef
 }: Props) {
-  const [t, setTotal] = useState(0);
   const [sessionDuration, setSessionDuration] = useState(initialDuration);
 
   const user = useSelector((state: any) => state.user.current);
-  const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
   const durationTimeout = useRef(null);
-
-  const onChangeMembers = ({ total, conversationId }) => {
-    if (activeConversation?.data?._id === conversationId) {
-      setTotal(total);
-    }
-  };
-
   const startDuration = (val = null) => {
     if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);
     if (val) setDuration(val);
@@ -60,23 +48,13 @@ function StreamViewerStats({
 
   return (
     <>
-      <Event
-        event={STREAM_EVENT.ROOM_INFORMATIOM_CHANGED}
-        handler={onChangeMembers}
-      />
-      <div className={style['stats-grp']}>
-        <span className="stat-item">
-          <ClockCircleOutlined />
-          {videoDuration(sessionDuration)}
-        </span>
-        <span className="stat-item">
-          <WalletSvg />
-          {`$${(user?.balance || 0).toFixed(2)}`}
-        </span>
-        <span className="stat-item">
-          <EyeOutlined />
-          {t}
-        </span>
+      <div className="stat-item">
+        <WalletIcon />
+        {`$${(user?.balance || 0).toFixed(2)}`}
+      </div>
+      <div className="stat-item">
+        <ClockCircleOutlined />
+        {videoDuration(sessionDuration)}
       </div>
     </>
   );

@@ -2,7 +2,8 @@ import { IPerformer } from '@interfaces/performer';
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import {
-  Button, Card, Col, Row, Skeleton, Space, message
+  Avatar,
+  Button, Modal, Skeleton, message
 } from 'antd';
 import { useRouter } from 'next/router';
 import {
@@ -15,7 +16,19 @@ import dynamic from 'next/dynamic';
 import { getStreamConversation, resetStreamMessage } from '@redux/stream-chat/actions';
 import { AgoraProvider } from 'src/agora/AgoraProvider';
 import { skeletonLoading } from '@lib/loading';
+import {
+  CloseOutlined,
+  EyeOutlined
+} from '@ant-design/icons';
+import {
+  InfoIcon
+} from 'src/icons';
+import classNames from 'classnames';
+import { checkDarkmode } from '@lib/string';
 import { STREAM_EVENT } from '../constants';
+import style from '../streaming.module.scss';
+import { AboutPerformer } from '../../performer/profile/about-profile';
+import { MuteButton } from './mute-button';
 
 type Props = {
   performer: IPerformer;
@@ -57,6 +70,16 @@ function ViewerLiveWrapper({
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
   const _timeout = useRef(null);
+  const [t, setTotal] = useState(0);
+  const [openUserModal, setOpenUserModal] = useState(false);
+  const [openInfoModal, setOpenInfoModal] = useState(false);
+  const theme = useSelector((state: any) => state.ui.theme);
+
+  const onChangeMembers = ({ total, conversationId }) => {
+    if (activeConversation?.data?._id === conversationId) {
+      setTotal(total);
+    }
+  };
 
   const subscribeStream = async ({ performerId }) => {
     try {
@@ -74,12 +97,10 @@ function ViewerLiveWrapper({
     viewerStatRef.current.stopDuraion();
     message.info('Streaming session ended! Redirecting...', 10);
     _timeout.current = setTimeout(() => {
-      router.push(
-        {
-          pathname: '/[profileId]',
-          query: { profileId: performer.username }
-        }, `/${performer.username}`
-      );
+      router.push({
+        pathname: '/[profileId]',
+        query: { profileId: performer.username }
+      }, `/${performer.username}`);
     }, 10 * 1000);
   };
 
@@ -156,12 +177,45 @@ function ViewerLiveWrapper({
         event={STREAM_EVENT.MODEL_LEFT}
         handler={modelLeftHandler}
       />
+      <Event
+        event={STREAM_EVENT.ROOM_INFORMATIOM_CHANGED}
+        handler={onChangeMembers}
+      />
       <AgoraProvider
         config={{ codec: 'h264', mode: 'live', role: 'audience' }}
       >
-        <div className="main-container">
-          <Row>
-            <Col md={16} xs={24}>
+        <div className={classNames(
+          style['page-streaming'],
+          { [style.darkmode]: checkDarkmode(theme) }
+        )}
+        >
+          <div className="page-streaming-left">
+            <div className="box-streaming-left">
+              <div className="left-top-streaming">
+                <div className="page-heading">
+                  <Avatar src={performer?.avatar || 'no-avatar.png'} />
+                  {' '}
+                  <span style={{ textTransform: 'capitalize' }}>{performer?.name}</span>
+                </div>
+                <ForwardedStats
+                  initialDuration={stream?.streamingTime || 0}
+                  ref={viewerStatRef}
+                />
+              </div>
+              <div className="right-top-streaming">
+                <Button className="close-streaming" onClick={leaveChat}><CloseOutlined /></Button>
+              </div>
+              <div className="buttons-stream">
+                <div onClick={() => setOpenInfoModal(true)} aria-hidden><InfoIcon /></div>
+                {performer.live && (
+                <MuteButton type="subscribe" />
+                )}
+                <div className="btntip-mobile"><TipBtn performer={performer} /></div>
+                <div>
+                  <EyeOutlined />
+                  <span className="number-badge">{t}</span>
+                </div>
+              </div>
               <ForwardedSubscriber
                 localUId={user._id}
                 remoteUId={performer._id}
@@ -169,30 +223,29 @@ function ViewerLiveWrapper({
                 sessionId={stream.sessionId}
                 onStreamStatusChange={onStreamStatusChange}
               />
-              <ForwardedStats
-                initialDuration={stream?.streamingTime || 0}
-                ref={viewerStatRef}
-              />
-              <Space>
-                <Button
-                  block
-                  className="primary"
-                  onClick={leaveChat}
-                >
-                  Leave Chat
-                </Button>
-                <TipBtn performer={performer} />
-              </Space>
+            </div>
+            <div className="show-streaming-button">
+              <Button
+                block
+                className="primary"
+                onClick={leaveChat}
+              >
+                Leave Chat
+              </Button>
+              <TipBtn performer={performer} />
+            </div>
+            <div className="page-streaming-bottom">
               <h3>{stream?.title || `${performer?.name || performer?.username} Live`}</h3>
               <h5>{stream?.description || 'No description'}</h5>
-            </Col>
-            <Col md={8} xs={24}>
-              <ChatBox
-                user={user}
-                activeConversation={activeConversation.data}
-              />
-            </Col>
-          </Row>
+            </div>
+
+          </div>
+          <div className="page-streaming-right">
+            <ChatBox
+              user={user}
+              activeConversation={activeConversation.data}
+            />
+          </div>
         </div>
         <PurchaseStreamModal
           performer={performer}
@@ -201,6 +254,20 @@ function ViewerLiveWrapper({
           onCancel={onCancelPurchase}
         />
       </AgoraProvider>
+      <Modal
+        title="Bio"
+        visible={openInfoModal}
+        className="modal-bottom"
+        footer={null}
+        destroyOnClose
+        centered
+        onCancel={() => setOpenInfoModal(false)}
+      >
+        <div className="content-body-model">
+          {' '}
+          <AboutPerformer performer={performer} theme={theme} />
+        </div>
+      </Modal>
     </>
   );
 }

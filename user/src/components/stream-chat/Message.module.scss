@@ -8,10 +8,7 @@
   .bubble-container {
     font-size: 14px;
     display: flex;
-
     .user-grp {
-      display: inline-flex;
-      align-items: center;
       .avatar {
         width: 30px;
         height: 30px;
@@ -19,17 +16,31 @@
         border-radius: 50%;
       }
 
+    }
+
+    .bubble {
+      padding: 0;
+      white-space: pre-line;
+      margin-bottom: 5px;
+      .bubbletext {
+        display: block;
+        padding: 3px 5px;
+        border-radius: 0 5px 5px 5px;
+        background-color: var.$colorLightGrey;
+        display: inline-block;
+        min-width: 50px;
+        @media screen and (max-width: var.$screenMobile) {
+          background-color: rgba($color: #000000, $alpha: 0.2);
+          color:var.$colorWhite;
+        }
+      }
+      
       .name {
         color: var.$colorPrimary;
         font-size: 12px;
         font-weight: 600;
+        display: block;
       }
-    }
-
-    .bubble {
-      padding: 0 10px;
-      white-space: pre-line;
-
       :global .anticon-ellipsis {
         transform: rotate(90deg);
         font-size: 12px;
@@ -41,15 +52,27 @@
   .tip-box {
     margin: 3px 0;
     text-align: center;
+    background-color: var.$colorLightGrey;
+    border-radius: 5px;
+    padding: 3px 7px;
+    @media screen and (max-width: var.$screenMobile) {
+      background-color: rgba($color: #000000, $alpha: 0.2);
+      color:var.$colorWhite;
+      text-align: left;
+    }
   }
 
   .timestamp {
     display: flex;
     justify-content: flex-start;
     color: var.$colorGrey;
-    font-weight: 600;
-    font-size: 8px;
-    margin: 5px 0px;
+    font-weight: normal;
+    font-size: 11px;
+    margin: 5px 0px 10px 0;
+    @media screen and (max-width: var.$screenMobile) {
+      color: #fff;
+      display: none;
+    }
   }
 
   &.mine {
@@ -62,6 +85,18 @@
       .bubble {
         font-weight: 600;
       }
+    }
+  }
+  &.darkmode {
+    .bubble-container {
+      .bubble {
+        .bubbletext {
+          background-color: var.$darkModeColorBgSecondary;
+        }
+      }
+    }
+    .tip-box {
+      background-color: var.$darkModeColorBgSecondary;
     }
   }
 }

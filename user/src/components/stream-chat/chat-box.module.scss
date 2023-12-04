@@ -2,12 +2,31 @@
 
 .conversation-stream {
   width: 100%;
-  min-height: 375px;
-  max-height: 600px;
-  height: 480px;
   border: solid 1px var.$colorPrimary;
-  border-radius: 5px;
   position: relative;
+  min-height: 524px;
+  @media screen and (max-width: var.$screenMobile) {
+    position: absolute;
+    z-index: 10;
+    bottom: 0;
+    left: 0;
+    width: calc(100% - 60px);
+    border: 0;
+    min-height: auto;
+    &:global(.hide-conversation) {
+      :global .ant-tabs-tabpane > div {
+        height: auto;
+        & > div > div:first-child {
+        display: none;
+        }
+      }
+    }
+  }
+  :global .ant-tabs-nav{
+    @media screen and (max-width: var.$screenMobile) {
+      display: none !important;
+    }
+  }
   .tablist {
     margin: 0;
   }
@@ -18,20 +37,19 @@
   
   :global .ant-tabs-nav-list {
     width: 100%;
-    border-top-left-radius: 3px;
-    border-top-right-radius: 3px;
     overflow: hidden;
     .ant-tabs-tab {
       width: 100%;
       justify-content: center;
       margin: 0;
       height: 50px;
+      
     }
     .ant-tabs-tab-active {
       background-color: var.$colorPrimary;
       color: var.$colorWhite;
       .ant-tabs-tab-btn {
-        color: var.$colorWhite;;
+        color: var.$colorWhite !important;
       }
     }
   }
@@ -40,14 +58,19 @@
       width: 100%;
     }
   }
-}
-
-@media screen and (max-width: var.$screenMobile) {
-  .conversation-stream {
-    height: 440px;
-
-    .message-stream {
-      height: 388px;
+  :global {
+    .hide-chat {
+      display: none;
+      @media screen and (max-width: var.$screenMobile) {
+        display: block;
+      }
+    }
+    .start-conversation {
+      text-align: center;
+      @media screen and (max-width: var.$screenMobile) {
+        color: var.$colorWhite;
+        width: calc(100% + 60px);
+      }
     }
   }
 }

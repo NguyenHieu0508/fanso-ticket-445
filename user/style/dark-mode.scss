@@ -483,4 +483,7 @@ body.dark {
   .page-heading {
     color: var.$darkmodeColorBlack;
   }
+  .modal-bottom .ant-modal-body .content-body-model {
+    background-color: var.$darkmodeColorLightgrey;
+  }
 }

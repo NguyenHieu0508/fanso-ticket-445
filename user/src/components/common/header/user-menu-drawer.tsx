@@ -15,7 +15,7 @@ import Router, { useRouter } from 'next/router';
 import { useContext } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import {
-  HomeIcon, TickIcon, WalletSvg,
+  HomeIcon, TickIcon, WalletIcon,
   LiveIcon
 } from 'src/icons';
 import { updateUIValue } from 'src/redux/ui/actions';
@@ -123,7 +123,7 @@ function UserMenuDrawer({
               className={style['user-balance']}
               onClick={() => (!currentUser?.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}
             >
-              <WalletSvg />
+              <WalletIcon />
               &nbsp;
               $
               {(currentUser?.balance || 0).toFixed(2)}

@@ -45,7 +45,8 @@
       vertical-align: middle;
     }
     :global {
-      .show-mobile {
+      .btn-sendtip, .show-mobile {
+        display: none;
         @media screen and (max-width: var.$screenMobile) {
           display: block !important;
         }

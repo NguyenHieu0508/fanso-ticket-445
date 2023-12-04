@@ -2,8 +2,9 @@ import { EllipsisOutlined } from '@ant-design/icons';
 import { Divider, Dropdown, Menu } from 'antd';
 import moment from 'moment';
 import { ImageWithFallback } from '@components/common';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { deleteMessage } from '@redux/stream-chat/actions';
+import { checkDarkmode } from '@lib/string';
 import style from './Message.module.scss';
 
 interface IProps {
@@ -25,7 +26,7 @@ export default function Message({
 }: IProps) {
   const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
-
+  const { theme } = useSelector((state: any) => state.ui);
   const onDelete = () => {
     dispatch(deleteMessage({ messageId: data._id }));
   };
@@ -44,7 +45,8 @@ export default function Message({
       className={[
         style.message,
         `${startsSequence ? 'start' : ''}`,
-        `${endsSequence ? 'end' : ''}`
+        `${endsSequence ? 'end' : ''}`,
+        `${checkDarkmode(theme) ? style.darkmode : ''}`
       ].join(' ')}
     >
       {showTimestamp && (
@@ -64,13 +66,13 @@ export default function Message({
               alt="avatar"
               src={data?.senderInfo?.avatar || '/no-avatar.jpg'}
             />
+          </div>
+          <div className={style.bubble} title={friendlyTimestamp}>
             <span className={style.name}>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
               :
             </span>
-          </div>
-          <div className={style.bubble} title={friendlyTimestamp}>
-            {data.text}
+            <span className={style.bubbletext}>{data.text}</span>
           </div>
           {isMine && !data.isDeleted && (
           <Dropdown overlay={menu} placement="topRight" trigger={['click']}>

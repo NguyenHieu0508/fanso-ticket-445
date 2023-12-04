@@ -7,6 +7,7 @@ import { streamService } from '@services/stream.service';
 import {
   Button, Card, Col, Row
 } from 'antd';
+import TextArea from 'antd/es/input/TextArea';
 import { useEffect, useRef, useState } from 'react';
 
 type Props = {
@@ -45,32 +46,29 @@ function EditStream({
   }, [stream]);
 
   return (
-    <Card bordered={false} bodyStyle={{ padding: 0 }}>
-      <Card.Meta
-        title={s?.title}
-        description={s?.description && (
-          <div>
-            {edit ? (
-              <Row>
-                <Col xs={24}>
-                  <textarea className="ant-input" ref={descriptionRef} defaultValue={s.description} />
-                </Col>
-                <Col xs={24}>
-                  <Button className="primary" icon={<EditOutlined />} onClick={editStream}>Update</Button>
-                </Col>
-              </Row>
-            ) : (
-              <>
-                {s.description}
-                {' '}
-                <EditOutlined onClick={() => setEdit(true)} />
-              </>
-            )}
-          </div>
+    <div>
+      {s?.description && (
+      <div className="page-streaming-bottom">
+        <h3>{s?.title}</h3>
+        {edit ? (
+          <Row>
+            <Col xs={24}>
+              <textarea className="ant-input" ref={descriptionRef} defaultValue={s.description} style={{ width: '100%', margin: '5px 0' }} />
+            </Col>
+            <Col xs={24}>
+              <Button className="primary" icon={<EditOutlined />} onClick={editStream}>Update</Button>
+            </Col>
+          </Row>
+        ) : (
+          <>
+            {s.description}
+            {' '}
+            <EditOutlined onClick={() => setEdit(true)} />
+          </>
         )}
-      />
-
-    </Card>
+      </div>
+      )}
+    </div>
   );
 }
 

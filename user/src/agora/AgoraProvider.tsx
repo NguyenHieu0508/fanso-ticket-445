@@ -6,10 +6,12 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState
 } from 'react';
 import { useSelector } from 'react-redux';
 import useSettings from 'src/hooks/use-settings';
+import Player from 'video.js/dist/types/player';
 
 type Props = {
   config: ClientConfig;
@@ -19,6 +21,10 @@ type AgoraRTCProviderState = {
   client: IAgoraRTCClient;
   appConfiguration: AppConfiguration;
   config: ClientConfig;
+  setPublishRef: (player: Player) => void;
+  getPublishRef: () => Player;
+  setPlayRef: (player: Player) => void;
+  getPlayRef: () => Player;
 };
 
 type AppConfiguration = {
@@ -35,6 +41,9 @@ export function AgoraProvider({
   const [client, setClient] = useState<IAgoraRTCClient>();
   const { agoraEnable, agoraAppId } = useSelector((state: any) => state.settings) as ISettings;
   const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>({ agoraEnable, agoraAppId });
+
+  const publishRef = useRef<Player>();
+  const playRef = useRef<Player>();
 
   // const settings = useSelector((state: any) => state.streaming.settings);
 
@@ -64,13 +73,32 @@ export function AgoraProvider({
     setAppConfiguration({ agoraEnable, agoraAppId });
   }, []);
 
+  const setPublishRef = (player) => {
+    publishRef.current = player;
+  };
+
+  const getPublishRef = () => publishRef.current;
+
+  const setPlayRef = (player) => {
+    playRef.current = player;
+  };
+
+  const getPlayRef = () => playRef.current;
+
   const value = useMemo(
     () => ({
       client,
       appConfiguration,
-      config
+      config,
+      setPublishRef,
+      getPublishRef,
+      setPlayRef,
+      getPlayRef
     }),
-    [client, appConfiguration, config]
+    [client, appConfiguration, config, setPublishRef,
+      getPublishRef,
+      setPlayRef,
+      getPlayRef]
   );
 
   return React.createElement(AgoraContext.Provider, { value }, children);

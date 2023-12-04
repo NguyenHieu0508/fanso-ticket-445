@@ -1,4 +1,4 @@
-import { CloseOutlined, SearchOutlined, FilterOutlined } from '@ant-design/icons';
+import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
 import { checkDarkmode } from '@lib/string';
 import {
   bannerService, streamService

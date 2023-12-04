@@ -26,10 +26,10 @@ function Watching({
         event={STREAM_EVENT.ROOM_INFORMATIOM_CHANGED}
         handler={onRoomChange}
       />
-      <span className="stat-item">
+      <div>
         <EyeOutlined />
-        {t}
-      </span>
+        <span className="number-badge">{t}</span>
+      </div>
     </>
   );
 }
