@@ -12,7 +12,7 @@ type Props = {
 };
 
 function StreamViewerStats({
-  initialDuration, forwardedRef, conversationId
+  initialDuration, forwardedRef
 }: Props) {
   const [sessionDuration, setSessionDuration] = useState(initialDuration);
 

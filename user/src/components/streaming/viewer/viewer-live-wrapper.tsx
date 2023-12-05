@@ -60,7 +60,8 @@ const ForwardedStats = forwardRef((props: { initialDuration: number, conversatio
 
 function ViewerLiveWrapper({
   performer,
-  stream, conversationId
+  stream,
+  conversationId
 }: Props) {
   const [initialized, setInitialized] = useState(false);
   const { socket } = useContext(SocketContext);
@@ -264,7 +265,7 @@ function ViewerLiveWrapper({
       >
         <div className="content-body-model">
           {' '}
-          <AboutPerformer performer={performer} theme={theme} />
+          <AboutPerformer performer={performer} />
         </div>
       </Modal>
     </>
