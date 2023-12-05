@@ -25,6 +25,7 @@
   }
 
   .ant-descriptions {
+
     .ant-descriptions-item-label,
     .ant-descriptions-item-content {
       color: var(--colorGray);
@@ -51,11 +52,12 @@
       color: var(--colorGray)
     }
 
-    .ant-pagination-next, .ant-pagination-prev {
+    .ant-pagination-next,
+    .ant-pagination-prev {
       button {
         color: var(--colorGray)
       }
-    } 
+    }
 
     .ant-pagination-disabled,
     .ant-pagination-disabled:hover {
@@ -66,7 +68,30 @@
     }
   }
 
-  .ant-input-disabled, .ant-input[disabled] {
+  .ant-input-disabled,
+  .ant-input[disabled] {
     background-color: none;
+  }
+
+  .ant-popover {
+    .ant-popover-inner {
+      background-color: var(--colorWhite);
+      color: var(--colorBlack);
+    }
+
+    .ant-popover-title {
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-modal {
+    .ant-modal-close-x {
+      color: var(--colorBlack);
+    }
+
+    .ant-modal-content {
+      background-color: var(--colorWhite);
+      color: var(--colorBlack);
+    }
   }
 }

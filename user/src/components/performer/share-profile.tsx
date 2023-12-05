@@ -1,5 +1,5 @@
 import { IPerformer } from '@interfaces/index';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 import {
   FacebookIcon,
   FacebookShareButton,

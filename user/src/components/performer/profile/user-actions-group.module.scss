@@ -54,6 +54,7 @@
 
   .btn-action.btn-border {
     border: 1px solid var(--colorLightGrey);
+    color: var(--colorPrimary);
   }
 
   @media screen and (max-width: var(--screenMobile)) {

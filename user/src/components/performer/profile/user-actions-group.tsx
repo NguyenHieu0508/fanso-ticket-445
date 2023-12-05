@@ -55,7 +55,7 @@ function UserActionsGroup({
         <span className="show-mobile">Message</span>
       </Button>
       <BookmarkButton
-        classes={style.bookmark}
+        classes={classNames(style['btn-action'], style['btn-border'])}
         objectId={performer?._id}
         objectType="performer"
         bookmarked={!!performer?.isBookMarked}
