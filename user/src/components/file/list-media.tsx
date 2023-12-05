@@ -24,10 +24,6 @@ export function UploadList({
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
 
-  const beforeUpload = (file, fileList) => {
-    onAddMore(file, fileList);
-  };
-
   return (
     <div className={classNames(
       style['f-upload-list']
@@ -38,7 +34,7 @@ export function UploadList({
           <div className={style['f-upload-thumb']}>
             {/* eslint-disable-next-line no-nested-ternary */}
             {(file.type.includes('feed-photo') || file.type.includes('image'))
-              ? <Image placeholder alt="img" src={file.url ? file.url : file.thumbnail} width="100%" />
+              ? <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />
               : file.type.includes('video') ? (
                 <span className={style['f-thumb-vid']} aria-hidden onClick={() => { setIsShowPreview(true); setPreviewUrl(file?.url); }}>
                   <PlayCircleOutlined />
@@ -67,9 +63,9 @@ export function UploadList({
       {(type === 'photo' || (type === 'video' && !files.length)) && (
       <div className={style['add-more']}>
         <Upload
-          customRequest={() => true}
+          customRequest={() => false}
           accept={type === 'video' ? 'video/*' : 'image/*'}
-          beforeUpload={beforeUpload.bind(this)}
+          beforeUpload={onAddMore.bind(this)}
           multiple={type === 'photo'}
           showUploadList={false}
           disabled={uploading}

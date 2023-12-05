@@ -1,8 +1,6 @@
 .poll-form {
-  width: 100%;
   padding: 10px;
   border-radius: 5px;
-  background-color: var(--colorWhite);
   border: 1px solid var(--colorGray);
 
   .poll-top {
@@ -14,10 +12,7 @@
 
     span {
       cursor: pointer;
-
-      &:hover {
-        color: var(--colorPrimaryLight);
-      }
+      color: var(--colorPrimaryLight);
     }
 
     a {
@@ -34,6 +29,10 @@
 
   .poll-input {
     margin-bottom: 10px;
+    color: var(--colorBlack);
+    &::placeholder {
+      color: var(--colorBlack);
+    }
   }
 
   .form-item-no-pad {
@@ -42,8 +41,4 @@
     }
   }
 
-  &.darkmode {
-    // background-color: var(--darkmodeColorLightgrey);
-    border: 0;
-  }
 }

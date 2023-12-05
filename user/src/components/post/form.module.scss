@@ -1,10 +1,11 @@
 
 .feed-form {
-  background-color: var(--colorLightGrey);
+  background-color: var(--colorLightBlue);
   padding: 10px;
   width: 600px;
   max-width: 100%;
   margin: 20px auto;
+  border-radius: 6px;
 
   .input-f-desc {
     position: relative;
@@ -140,8 +141,10 @@
       margin-top: 5px;
     }
   }
+}
 
-  &.darkmode {
-    // background-color: var(--darkModeColorBgSecondary);
+[data-theme="dark"] .feed-form {
+  :global .ant-radio-wrapper {
+    color: var(--colorBlack);
   }
 }

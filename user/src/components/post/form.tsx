@@ -102,6 +102,11 @@ export function FeedForm({
 
   const beforeUploadFiles = (file, listFile) => {
     if (listFile.indexOf(file) === (listFile.length - 1)) {
+      listFile.forEach((f) => {
+        if (!f.type.includes('image')) return f;
+        f.thumbnail = URL.createObjectURL(f);
+        return f;
+      });
       setFileList([...fileList, ...listFile]);
     }
   };
