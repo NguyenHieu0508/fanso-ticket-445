@@ -3,18 +3,22 @@
   width: 100%;
   position: relative;
   padding-bottom: 50px;
+
   .message-list-container {
     padding: 0 10px;
     overflow-y: auto;
     height: 423px;
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       padding: 0 7px;
-      -webkit-mask-image: -webkit-linear-gradient(top,transparent -5%,#000 30%);
+      -webkit-mask-image: -webkit-linear-gradient(top, transparent -5%, #000 30%);
       height: 30vh;
+
       &::-webkit-scrollbar {
         display: none;
       }
     }
+
     .sub-text {
       text-align: center;
       color: var(--colorError);

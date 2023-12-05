@@ -679,6 +679,7 @@ select:-webkit-autofill:focus {
 
     .tip-grps {
       text-align: center;
+
       .ant-btn {
         margin: 2px;
         color: var(--colorBlack);
@@ -774,16 +775,20 @@ select:-webkit-autofill:focus {
     .ant-col {}
   }
 }
+
 .modal-bottom {
   .ant-collapse-header {
     display: none !important;
   }
+
   .ant-descriptions-row {
     display: block;
+
     .ant-descriptions-item {
       display: block;
     }
   }
+
   @media screen and (max-width: var(--screenMobile)) {
     bottom: 0 !important;
     top: auto !important;
@@ -793,24 +798,30 @@ select:-webkit-autofill:focus {
     margin: 0;
     padding-bottom: 0;
     max-width: 100%;
+
     .ant-modal-content {
-      border-radius: 10px 10px 0 0 ;
+      border-radius: 10px 10px 0 0;
       padding: 10px;
+
       .ant-modal-header {
         background-color: transparent;
         border: 0;
+
         .ant-modal-title {
           text-align: center;
         }
-        
+
       }
     }
+
     .ant-modal-close .ant-modal-close-x {
       background-color: transparent;
       color: #999;
     }
+
     .ant-modal-body {
       padding: 0 10px 10px 10px;
+
       .content-body-model {
         background-color: #eee;
         border-radius: 5px;
@@ -818,17 +829,21 @@ select:-webkit-autofill:focus {
         max-height: calc(100vh - 100px);
         overflow: auto;
       }
+
       .ant-input-number {
         background-color: transparent;
         border-color: #666;
       }
     }
+
     .ant-modal-footer {
       text-align: center;
-      border:0
+      border: 0
     }
   }
 }
-.ant-modal-title, :where(.css-dev-only-do-not-override-1r927o8).ant-modal .ant-modal-title {
+
+.ant-modal-title,
+:where(.css-dev-only-do-not-override-1r927o8).ant-modal .ant-modal-title {
   font-size: 18px;
 }

@@ -9,7 +9,7 @@ import {
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { IUser } from 'src/interfaces';
+import style from './account-form.module.scss';
 
 const layout = {
   labelCol: { span: 24 },
@@ -53,13 +53,11 @@ function UserAccountFormComponent() {
     }
   };
 
-  useEffect(() => {
-    return () => { countRef.current && clearTimeout(countRef.current); };
-  }, [countTime]);
+  useEffect(() => () => { countRef.current && clearTimeout(countRef.current); }, [countTime]);
 
   return (
     <Form
-      className="account-form"
+      className={style['account-form']}
       {...layout}
       name="user-account-form"
       onFinish={(data) => onFinish(data)}
@@ -68,11 +66,6 @@ function UserAccountFormComponent() {
     >
       <Row>
         <Col xs={24} sm={12}>
-          <Form.Item>
-          <li className="nav-item ms-5">
-            <i className="bi bi-brightness-high" id="toggleDark" />
-          </li>
-          </Form.Item>
           <Form.Item
             name="firstName"
             label="First Name"
@@ -251,7 +244,7 @@ function UserAccountFormComponent() {
         <Col xs={24} sm={12}>
           {user.twitterConnected && (
             <Form.Item>
-              <p>
+              <p className="primary-color">
                 <TwitterOutlined style={{ color: '#1ea2f1', fontSize: '30px' }} />
                 {' '}
                 Signup/login via Twitter
@@ -260,7 +253,7 @@ function UserAccountFormComponent() {
           )}
           {user.googleConnected && (
             <Form.Item>
-              <p>
+              <p className="primary-color">
                 <GoogleOutlined style={{ color: '#d64b40', fontSize: '30px' }} />
                 {' '}
                 Signup/login via Google

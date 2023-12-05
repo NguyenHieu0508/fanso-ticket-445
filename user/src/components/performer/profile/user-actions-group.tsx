@@ -40,7 +40,7 @@ function UserActionsGroup({
     )}
     >
       <FollowButton performer={performer} />
-      <TipPerformerButton classes={style.tip} performer={performer} hideText />
+      <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />
       <Button
         disabled={!user._id || user.isPerformer}
         onClick={() => router.push({

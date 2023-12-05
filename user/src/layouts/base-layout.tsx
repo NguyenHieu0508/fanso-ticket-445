@@ -69,7 +69,12 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   // eslint-disable-next-line no-nested-ternary
   const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
   return (
-    <ConfigProvider>
+    <ConfigProvider theme={{
+      token: {
+        colorPrimary: '#42b1e8'
+      }
+    }}
+    >
       <Container>
         {children}
         <Loader active={routerChange} />

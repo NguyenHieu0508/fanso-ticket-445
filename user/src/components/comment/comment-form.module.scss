@@ -89,20 +89,20 @@
       transform: rotate(-45deg);
     }
   }
-
-  &.darkmode {
-    // :global .cmt-area {
-    //   .ant-form-item-control-input-content {
-    //     .ant-input, [class^=ant-input]:not(.ant-input-data-count) {
-    //       background-color: var(--darkModeColorBgSecondary);
-    //       color: var(--colorGrey);
-    //       border-color: var(--darkmodeColorLightgrey);
-    //     }
-        
-    //   }
-    // }
-  }
   @media screen and (max-width: var(--screenMobile)) {
     margin: 0px 5px;
+  }
+}
+
+[data-theme="dark"] .comment-form  {
+  :global .cmt-area {
+    .ant-form-item-control-input-content {
+      .ant-input, [class^=ant-input]:not(.ant-input-data-count) {
+        color: var(--colorBlack);
+        &::placeholder {
+          color: var(--colorBlack);
+        }
+      }
+    }
   }
 }

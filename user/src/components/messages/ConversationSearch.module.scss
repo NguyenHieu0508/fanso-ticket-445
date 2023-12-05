@@ -11,6 +11,7 @@
       color: var(--colorPrimary);
       background-color: var(--colorLightBlue);
     }
+
     .ant-input {
       padding: 8px 10px;
       font-size: 14px;
@@ -31,15 +32,18 @@
       text-align: left;
     }
   }
+}
 
-  &.darkmode {
-    // :global .ant-input-group-wrapper {
-    //   .ant-input-group-addon {
-    //     background-color: var(--darkmodeColorLightBlue);
-    //   }
-    //   .ant-input { 
-    //     background-color: var(--darkmodeColorLightBlue);
-    //   }
-    // }
+
+[data-theme="dark"] .conversation-search {
+  :global .ant-input-group-wrapper {
+
+
+    .ant-input {
+      color: var(--colorBlack);
+      &::placeholder {
+        color: var(--colorBlack);
+      }
+    }
   }
 }

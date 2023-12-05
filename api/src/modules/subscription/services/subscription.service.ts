@@ -1,5 +1,7 @@
 /* eslint-disable no-await-in-loop */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable, Inject, forwardRef, HttpException
+} from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
   PageableData,
@@ -22,7 +24,6 @@ import {
 } from '../payloads';
 import { SubscriptionDto } from '../dtos/subscription.dto';
 import {
-  SUBSCRIPTION_TYPE,
   SUBSCRIPTION_STATUS
 } from '../constants';
 
@@ -75,11 +76,12 @@ export class SubscriptionService {
   ): Promise<SubscriptionDto> {
     const payload = { ...data } as any;
     const existSubscription = await this.subscriptionModel.findOne({
-      subscriptionType: SUBSCRIPTION_TYPE.FREE,
       userId: payload.userId,
-      performerId: payload.performerId,
-      expiredAt: payload.expiredAt
+      performerId: payload.performerId
     });
+    if (existSubscription && moment(existSubscription.expiredAt).isAfter(moment())) {
+      throw new HttpException('You already have an existing subscription!', 422);
+    }
     if (existSubscription) {
       existSubscription.expiredAt = new Date(payload.expiredAt);
       existSubscription.updatedAt = new Date();

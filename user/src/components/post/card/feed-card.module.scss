@@ -49,7 +49,7 @@
         border-radius: 50%;
         position: absolute;
         bottom: 12px;
-        left: 32px;
+        left: 34px;
 
         &.active {
           background-color: var(--colorSuccess);
@@ -77,9 +77,9 @@
     .feed-text {
       margin: 10px 0;
       font-size: 12px;
-      color: var(--colorDarkGrey);
       white-space: pre-line;
       overflow-wrap: break-word;
+
       &::first-letter {
         text-transform: capitalize;
       }
@@ -108,11 +108,11 @@
   //     .feed-top-left {
   //       .feed-name {
   //         padding: 0 10px;
-  
+
   //         .name {
   //           color: var(--darkmodeColorPrimary);
   //         }
-  
+
   //         .username {
   //           color: var(--colorGray);
   //         }

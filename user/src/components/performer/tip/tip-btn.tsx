@@ -6,7 +6,7 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Button, Tooltip } from 'antd';
+import { Button } from 'antd';
 import { IUser } from '@interfaces/user';
 import { IConversation } from '@interfaces/message';
 import style from './tip-btn.module.scss';
@@ -29,23 +29,21 @@ export function TipPerformerButton({
 
   return (
     <>
-      <Tooltip title="Send Tip">
-        <Button
-          disabled={!user?._id || user?.isPerformer}
-          className={
+      <Button
+        disabled={!user?._id || user?.isPerformer}
+        className={
           classNames(
             classes,
             style['tip-btn'],
             style['action-btn']
           )
         }
-          onClick={() => setOpenModal(true)}
-        >
-          <DollarOutlined />
-          {/* {!hideText && <span className={style.txt}>Send tip</span>} */}
-          <span className="btn-sendtip">Send tip</span>
-        </Button>
-      </Tooltip>
+        onClick={() => setOpenModal(true)}
+      >
+        <DollarOutlined />
+        {/* {!hideText && <span className={style.txt}>Send tip</span>} */}
+        <span className="btn-sendtip">Send tip</span>
+      </Button>
       {openModal && (
       <ModalTip
         onClose={() => setOpenModal(false)}

@@ -31,7 +31,6 @@
     padding: 8px 10px;
     padding-left: 40px;
     background: var(--colorWhite);
-    color: var(--colorLightGrey);
     font-family: inherit;
     cursor: pointer;
     border: none;
@@ -97,7 +96,6 @@
     color: var(--colorBlack);
   }
   .p-item {
-    background: var(--colorLightGrey);;
-    color: var(--colorWhite);
+    background: var(--colorLightGrey);
   }
 }

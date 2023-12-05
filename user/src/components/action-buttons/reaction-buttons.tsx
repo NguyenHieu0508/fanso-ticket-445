@@ -29,8 +29,8 @@ function ReactionButtons({
   return (
     <div className={style['act-btns']}>
       <LikeButton objectType={objectType} objectId={objectId} liked={isLiked} totalLike={totalLike} />
-      <BookmarkButton objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
       <CommentButton onClick={onCommentClick} active={activeComment} totalComment={totalComment} />
+      <BookmarkButton objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
     </div>
   );
 }

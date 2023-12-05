@@ -7,7 +7,8 @@
   max-width: 100%;
   margin: 30px auto;
   position: relative;
-  @media screen and (max-width: var.$screenMobile) {
+
+  @media screen and (max-width: var(--screenMobile)) {
     position: fixed;
     top: 0;
     left: 0;
@@ -18,47 +19,59 @@
     display: block;
     margin: 0;
   }
+
   :global {
     .page-streaming-left {
       width: calc(100% - 350px);
-      @media screen and (max-width: var.$screenMobile) {
+
+      @media screen and (max-width: var(--screenMobile)) {
         width: 100%;
       }
+
       .box-streaming-left {
         position: relative;
-        @media screen and (max-width: var.$screenMobile) {
+
+        @media screen and (max-width: var(--screenMobile)) {
           position: static;
         }
       }
     }
+
     .page-streaming-right {
       width: 350px;
-      @media screen and (max-width: var.$screenMobile) {
+
+      @media screen and (max-width: var(--screenMobile)) {
         width: 100%;
       }
     }
+
     .page-streaming-bottom {
-        width: 100%;
-        margin-top: 15px;
-        background-color: var.$colorLightGrey;
-        padding: 10px;
-        @media screen and (max-width: var.$screenMobile) {
-          display: none;
-        }
-        h3 {
-          font-size: 15px;
-          margin: 0;
-        }
-        h5 {
-          font-weight: normal;
-          margin: 0;
-        }
+      width: 100%;
+      margin-top: 15px;
+      background-color: var(--colorLightGrey);
+      padding: 10px;
+
+      @media screen and (max-width: var(--screenMobile)) {
+        display: none;
+      }
+
+      h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+
+      h5 {
+        font-weight: normal;
+        margin: 0;
+      }
     }
+
     .show-streaming {
       position: relative;
       min-height: 490px;
       background-color: #333;
-      @media screen and (max-width: var.$screenMobile) {
+
+      @media screen and (max-width: var(--screenMobile)) {
         position: absolute;
         top: 0;
         left: 0;
@@ -66,16 +79,19 @@
         height: 100% !important;
         min-height: auto;
       }
+
       &-box {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        @media screen and (max-width: var.$screenMobile) {
+
+        @media screen and (max-width: var(--screenMobile)) {
           height: 100vh !important;
         }
       }
+
       &-bg {
         position: absolute;
         top: 0;
@@ -88,6 +104,7 @@
         background-position: center center;
         filter: blur(9px);
         transform: scale(1.05);
+
         &::before {
           content: ' ';
           position: absolute;
@@ -98,43 +115,51 @@
           background-color: rgba(0, 0, 0, .5);
           z-index: 2;
         }
-        
+
       }
+
       &-center {
         position: absolute;
         top: 50%;
         left: 50%;
-        transform: translate(-50%,-50%);
+        transform: translate(-50%, -50%);
         z-index: 3;
-        color: var.$colorWhite;
-        @media screen and (max-width: var.$screenMobile) {
+        color: var(--colorWhite);
+
+        @media screen and (max-width: var(--screenMobile)) {
           top: 45%;
         }
+
         .box-streaming-center {
-          background-color:rgba(0, 0, 0, .2);
+          background-color: rgba(0, 0, 0, .2);
           border-radius: 10px;
           overflow: hidden;
           width: 280px;
           max-width: 90%;
           text-align: center;
           margin: auto;
+
           .streaming-title {
-            background-color: var.$colorPrimary;
+            background-color: var(--colorPrimary);
             padding: 10px;
             font-size: 16px;
             font-weight: bold;
           }
+
           .streaming-content {
             padding: 15px;
             display: inline-block;
             font-size: 15px;
             white-space: nowrap;
+
             h4 {
-              color: var.$colorWhite;
+              color: var(--colorWhite);
             }
+
             .anticon {
               font-size: 47px;
             }
+
             img {
               width: 40px;
               height: 40px;
@@ -142,23 +167,28 @@
               margin-bottom: 5px;
               display: inline-block;
             }
+
             .ant-btn {
               margin-top: 10px;
             }
           }
         }
-        
+
       }
     }
+
     .buttons-stream {
       position: absolute;
       bottom: 30px;
       right: 10px;
       z-index: 5;
-      @media screen and (max-width: var.$screenMobile) {
+
+      @media screen and (max-width: var(--screenMobile)) {
         bottom: 52px;
       }
-      > div, button {
+
+      >div,
+      button {
         width: 40px;
         height: 40px;
         line-height: 45px;
@@ -170,11 +200,13 @@
         position: relative;
         padding: 0;
         border: 0;
-        color: var.$colorWhite !important;
+        color: var(--colorWhite) !important;
         cursor: pointer;
+
         :global .btn-sendtip {
           display: none !important;
         }
+
         .number-badge {
           position: absolute;
           top: -5px;
@@ -183,32 +215,38 @@
           text-align: center;
           background-color: #ff4d4f;
           border-radius: 30px;
-          color: var.$colorWhite;
+          color: var(--colorWhite);
           line-height: 19px;
           padding: 0 5px;
         }
+
         .anticon {
           font-size: 19px;
         }
+
         &.hide-mobile {
-          @media screen and (max-width: var.$screenMobile) {
+          @media screen and (max-width: var(--screenMobile)) {
             display: none !important;
           }
         }
       }
-      :global .btntip-mobile{
+
+      :global .btntip-mobile {
         display: none;
-        @media screen and (max-width: var.$screenMobile) {
+
+        @media screen and (max-width: var(--screenMobile)) {
           display: block;
         }
       }
     }
+
     .show-streaming-button {
       padding: 5px;
-      background-color: var.$colorLightGrey;
+      background-color: var(--colorLightGrey);
       display: flex;
       justify-content: space-between;
-      @media screen and (max-width: var.$screenMobile) {
+
+      @media screen and (max-width: var(--screenMobile)) {
         position: absolute;
         top: calc(50% + 10px);
         left: 50%;
@@ -217,18 +255,22 @@
         background-color: transparent;
         display: none;
       }
+
       .ant-btn {
         display: inline-block;
         width: auto;
       }
+
       &.stop-streaming {
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: var(--screenMobile)) {
           top: 5px;
           left: auto;
           right: 5px;
           transform: none;
+
           .ant-btn {
             padding: 5px 5px 5px 14px;
+
             span:last-child {
               display: none;
             }
@@ -236,24 +278,27 @@
         }
       }
     }
-    
+
     .hide-chat {
       border-radius: 20px;
-      background: rgba(0,0,0,0.5);
-      color: var.$colorWhite;
+      background: rgba(0, 0, 0, 0.5);
+      color: var(--colorWhite);
       display: none;
       padding: 3px 10px;
       margin-bottom: 5px;
       margin-left: 7px;
       color: #fff !important;
-      @media screen and (max-width: var.$screenMobile) {
+
+      @media screen and (max-width: var(--screenMobile)) {
         display: inline-block !important;
       }
     }
+
     .ant-col {
       position: static;
       padding: 0 5px;
     }
+
     .left-top-streaming {
       position: absolute;
       top: 10px;
@@ -261,120 +306,135 @@
       z-index: 10;
       font-size: 13px;
       width: calc(100% - 62px);
-      > div {
+
+      >div {
         display: inline-block;
-        color: var.$colorWhite;
+        color: var(--colorWhite);
         border-radius: 20px;
         margin: 0 5px 3px 0;
-        background: rgba(0,0,0,0.2);
+        background: rgba(0, 0, 0, 0.2);
         padding: 3px 8px;
-        @media screen and (max-width: var.$screenMobile) {
-          padding:  3px 5px;
+
+        @media screen and (max-width: var(--screenMobile)) {
+          padding: 3px 5px;
         }
+
         .anticon {
           margin-right: 3px;
         }
       }
+
       .page-heading {
         position: relative;
         padding: 3px 10px 3px 3px;
         font-size: 13px;
+
         .ant-avatar {
           width: 25px;
           height: 25px;
         }
       }
     }
+
     .right-top-streaming {
       position: absolute;
       top: 10px;
       right: 10px;
       z-index: 10;
       text-align: right;
-      > div {
+
+      >div {
         display: inline-block;
-        color: var.$colorWhite;
+        color: var(--colorWhite);
         border-radius: 20px;
         margin: 0 0 3px 5px;
-        background: rgba(0,0,0,0.2);
+        background: rgba(0, 0, 0, 0.2);
         padding: 5px 10px;
         font-size: 13px;
-        .anticon  {
+
+        .anticon {
           display: inline-block;
           vertical-align: middle;
           margin-right: 3px;
         }
       }
+
       .close-streaming {
-          color: var.$colorWhite;
-          width: 35px;
-          height: 35px;
-          line-height: 35px;
-          text-align: center;
-          background-color: var.$colorPrimary;
-          font-size: 18px;
-          display: block;
-          border-radius: 20px;
-          padding: 0;
-          border: 0;
-          display: inline-block;
+        color: var(--colorWhite);
+        width: 35px;
+        height: 35px;
+        line-height: 35px;
+        text-align: center;
+        background-color: var(--colorPrimary);
+        font-size: 18px;
+        display: block;
+        border-radius: 20px;
+        padding: 0;
+        border: 0;
+        display: inline-block;
       }
     }
+
     .icon-streaming {
-      display:block;
+      display: block;
       width: 60px;
       height: 60px;
       border-radius: 50%;
-      background-color: var.$colorPrimary;
+      background-color: var(--colorPrimary);
       text-align: center;
       margin: 0 auto 10px auto;
-      color: var.$colorWhite;
+      color: var(--colorWhite);
       padding-top: 10px;
+
       svg {
         width: 35px;
         height: 35px;
         display: inline-block;
       }
     }
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: var(--screenMobile)) {
       .vjs-control-bar {
         display: none !important;
       }
     }
+
     .page-streaming-model {
       .show-streaming-button {
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: var(--screenMobile)) {
           display: block;
         }
       }
-      .right-top-streaming{
+
+      .right-top-streaming {
         display: none;
       }
     }
+
     .video-js {
       .vjs-control-bar {
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: var(--screenMobile)) {
           display: none;
         }
+
         .vjs-live-control {
           padding-left: 10px;
         }
       }
-      
+
     }
-  }
-  
-  &.darkmode {
-    :global {
-      .show-streaming-button {
-        background-color: var.$darkModeColorBgSecondary;
-      }
-    .page-streaming-bottom {
-      background-color: var.$darkModeColorBgSecondary;
-    }
-    }
-  }
-    
   }
 
-  
+  &.darkmode {
+    // :global {
+    //   .show-streaming-button {
+    //     background-color: var.$darkModeColorBgSecondary;
+    //   }
+
+    //   .page-streaming-bottom {
+    //     background-color: var.$darkModeColorBgSecondary;
+    //   }
+    // }
+  }
+
+}

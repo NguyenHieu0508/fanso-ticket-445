@@ -51,9 +51,8 @@ export function BookmarkButton({
   };
 
   return (
-    <Tooltip title={isBookmarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>
-      <Button
-        className={
+    <Button
+      className={
           classNames(
             classes,
             style['action-ico'],
@@ -63,13 +62,12 @@ export function BookmarkButton({
             }
           )
         }
-        onClick={onReaction}
-        disabled={loading || !user?._id || user?.isPerformer}
-      >
-        {isBookmarked ? <BookFilled /> : <BookOutlined />}
-        <span className="show-mobile">Bookmarks</span>
-      </Button>
-    </Tooltip>
+      onClick={onReaction}
+      disabled={loading || !user?._id || user?.isPerformer}
+    >
+      {isBookmarked ? <BookFilled /> : <BookOutlined />}
+      <span className="show-mobile">Bookmarks</span>
+    </Button>
   );
 }
 

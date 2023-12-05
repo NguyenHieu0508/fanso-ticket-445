@@ -44,7 +44,7 @@ li {
 
 a {
   text-decoration: none;
-  transition: 0.3s;
+  color: var(--colorPrimary);
 
   &:hover {
     opacity: 0.8;

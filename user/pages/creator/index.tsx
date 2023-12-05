@@ -3,7 +3,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import PerformerGridCard from '@components/performer/card/grid-card';
 import dynamic from 'next/dynamic';
 import {
-  Col, message, Pagination, Row, Spin
+  Col, Pagination, Row, Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';

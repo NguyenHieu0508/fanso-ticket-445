@@ -102,7 +102,7 @@
 
   :global {
     .vjs-fluid:not(.vjs-audio-only-mode) {
-      @media screen and (min-width: var.$screenTablet) {
+      @media screen and (min-width: var(--screenTable)) {
         padding-top: max(65%);
       }
     }

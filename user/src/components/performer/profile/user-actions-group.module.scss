@@ -5,13 +5,6 @@
   align-items: center;
   margin-top: 45px;
 
-  @media screen and (max-width: var(--screenMobile)) {
-    margin-top: 10px;
-    width: 100%;
-    display: block;
-    text-align: center;
-  }
-
   :global .ant-btn {
     color: var(--colorPrimary);
     font-weight: 500;
@@ -57,5 +50,16 @@
         font-size: 22px;
       }
     }
+  }
+
+  .btn-action.btn-border {
+    border: 1px solid var(--colorLightGrey);
+  }
+
+  @media screen and (max-width: var(--screenMobile)) {
+    margin-top: 10px;
+    width: 100%;
+    display: block;
+    text-align: center;
   }
 }
