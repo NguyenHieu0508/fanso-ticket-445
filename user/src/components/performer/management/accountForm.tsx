@@ -437,7 +437,7 @@ export function PerformerAccountForm({
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
               {bodyInfo?.ethnicities?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
@@ -448,7 +448,7 @@ export function PerformerAccountForm({
           <Form.Item name="height" label="Height">
             <Select showSearch>
               {bodyInfo?.heights?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
@@ -459,7 +459,7 @@ export function PerformerAccountForm({
           <Form.Item name="weight" label="Weight">
             <Select showSearch>
               {bodyInfo?.weights?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
@@ -470,7 +470,7 @@ export function PerformerAccountForm({
           <Form.Item name="bodyType" label="Body Type">
             <Select>
               {bodyInfo?.bodyTypes?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
@@ -481,7 +481,7 @@ export function PerformerAccountForm({
           <Form.Item name="eyes" label="Eye color">
             <Select>
               {bodyInfo?.eyes?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
@@ -492,7 +492,7 @@ export function PerformerAccountForm({
           <Form.Item name="hair" label="Hair color">
             <Select>
               {bodyInfo?.hairs?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
@@ -503,7 +503,7 @@ export function PerformerAccountForm({
           <Form.Item name="butt" label="Butt size">
             <Select>
               {bodyInfo?.butts?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
+                <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
               ))}
