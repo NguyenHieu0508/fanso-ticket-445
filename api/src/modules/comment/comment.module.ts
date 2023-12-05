@@ -33,6 +33,6 @@ import { MailerModule } from '../mailer/mailer.module';
   controllers: [
     CommentController
   ],
-  exports: []
+  exports: [CommentService]
 })
 export class CommentModule {}
