@@ -80,7 +80,7 @@ export class FeedService {
     return data;
   }
 
-  public async handleCommentStat(feedId: string, num = 1) {
+  public async handleCommentStat(feedId: string | Types.ObjectId, num = 1) {
     await this.feedModel.updateOne({ _id: feedId }, { $inc: { totalComment: num } });
   }
 
