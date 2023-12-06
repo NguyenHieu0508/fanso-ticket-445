@@ -5,8 +5,8 @@ module.exports.up = async function (next) {
   await feeds.reduce(async (cb, feed) => {
     await cb;
     let total = 0;
-    const comments = await DB.collection('comments').countDocuments({ objectId: feed._id });
-    total += comments;
+    const comments = await DB.collection('comments').find({ objectId: feed._id }).toArray();
+    total += comments.length;
     await comments.reduce(async (lp, comment) => {
       await lp;
       const replies = await DB.collection('comments').countDocuments({ objectId: comment._id });
@@ -25,8 +25,8 @@ module.exports.up = async function (next) {
   await videos.reduce(async (cb, video) => {
     await cb;
     let total = 0;
-    const comments = await DB.collection('comments').countDocuments({ objectId: video._id });
-    total += comments;
+    const comments = await DB.collection('comments').find({ objectId: video._id }).toArray();
+    total += comments.length;
     await comments.reduce(async (lp, comment) => {
       await lp;
       const replies = await DB.collection('comments').countDocuments({ objectId: comment._id });
