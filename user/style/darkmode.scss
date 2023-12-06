@@ -59,7 +59,7 @@
       }
 
       &.ant-pagination-item-active {
-        background-color: var(--colorLightBlue);
+        background-color: var(--colorPrimary);
         border-color: var(--colorLightBlue);
       }
     }
@@ -111,12 +111,17 @@
     }
   }
 
+  .ant-input-affix-wrapper  {
+    background-color: transparent;
+  }
+
   .ant-picker {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
 
     .ant-picker-clear {
       color: var(--colorBlack);
+      background-color: transparent;
     }
 
     .ant-picker-input>input,

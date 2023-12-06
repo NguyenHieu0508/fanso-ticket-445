@@ -401,9 +401,18 @@ export class FeedService {
     const query = {
       status: STATUS.ACTIVE
     } as any;
+
+    // check performer block user
+    if (user && !user.isPerformer && !req.performerId) {
+      const blocks = await this.blockService.userSearch(user._id);
+      const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
+      query.fromSourceId = { $nin: performerIds };
+    }
+
     if (req.performerId) {
       query.fromSourceId = toObjectId(req.performerId);
     }
+
     if (req.type) {
       query.type = req.type;
     }
@@ -426,14 +435,6 @@ export class FeedService {
     const sort = {
       updatedAt: -1
     } as any;
-
-    // check performer block user
-    if (user && !user.isPerformer) {
-      const blocks = await this.blockService.userSearch(user._id);
-      const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
-
-      query.fromSourceId = { $nin: performerIds };
-    }
 
     const [data, total] = await Promise.all([
       this.feedModel

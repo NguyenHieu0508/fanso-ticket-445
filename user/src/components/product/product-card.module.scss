@@ -22,7 +22,7 @@
     left: 0;
     width: 100%;
     text-transform: capitalize;
-    color: var(--colorWhite);
+    color: #fff;
     background-color: var(--colorPrimary);
     padding: 5px 10px;
     text-align: center;
@@ -42,7 +42,7 @@
     z-index: 1;
 
     .label-wrapper-price {
-      color: var(--colorWhite);
+      color: #fff;
       background-color: var(--colorSecondary);
       padding: 3px 15px;
       clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
@@ -52,7 +52,7 @@
     }
 
     .label-wrapper-digital {
-      color: var(--colorWhite);
+      color: #fff;
       background-color: var(--colorPrimary);
       padding: 3px 15px;
       clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
@@ -71,27 +71,6 @@
     .thumbnail {
       transform: scale(1.2);
       z-index: 0;
-    }
-  }
-
-  &.darkmode {
-    // .prd-info {
-    //   background-color: var(--darkmodeColorPrimary);
-    // }
-    .label-wrapper {
-      // .label-wrapper-price {
-      //   background-color: var(--darkmodeColorSecondary);
-      //   color: var(--darkmodeColorBlack);
-      // }
-      // .label-wrapper-digital {
-      //   background-color: var(--darkmodeColorPrimary);
-      //   color: var(--darkmodeColorBlack);
-      // }
-    }
-    &:hover {
-      .prd-info {
-        // background-color: var(--darkmodeColorSecondary);
-      }
     }
   }
 
