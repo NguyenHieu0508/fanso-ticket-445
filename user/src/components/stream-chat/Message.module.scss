@@ -29,7 +29,7 @@
         background-color: var(--colorLightGrey);
         display: inline-block;
         min-width: 50px;
-        color: #fff;
+        color: var(--colorBlack);
 
         @media screen and (max-width: 550px) {
           background-color: rgba($color: #000000, $alpha: 0.2);
@@ -57,7 +57,7 @@
     background-color: var(--colorLightGrey);
     border-radius: 5px;
     padding: 3px 7px;
-    color: #fff;
+    color: var(--colorSecondary);
 
     @media screen and (max-width: 550px) {
       background-color: rgba($color: #000000, $alpha: 0.2);
@@ -88,6 +88,16 @@
 
       .bubble {
         font-weight: 600;
+      }
+    }
+  }
+}
+
+[data-theme="dark"] .message {
+  .bubble-container {
+    .bubble {
+      .bubbletext {
+        background-color: transparent;
       }
     }
   }

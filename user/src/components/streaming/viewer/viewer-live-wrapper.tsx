@@ -199,7 +199,12 @@ function ViewerLiveWrapper({
               <div className="buttons-stream">
                 <div onClick={() => setOpenInfoModal(true)} aria-hidden><InfoIcon /></div>
                 {performer.live && (
-                  <MuteButton type="subscribe" />
+                  <MuteButton
+                    onMute={(v) => {
+                      subscriberRef.current.mute(v);
+                    }}
+                    type="subscribe"
+                  />
                 )}
                 <div className="btntip-mobile"><TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} /></div>
                 <div>
@@ -223,7 +228,7 @@ function ViewerLiveWrapper({
               >
                 Leave Chat
               </Button>
-              <TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} />
+              <TipBtn classes="tip-btn" performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} />
             </div>
             <div className="page-streaming-bottom">
               <h3>{stream?.title || `${performer?.name || performer?.username} Live`}</h3>

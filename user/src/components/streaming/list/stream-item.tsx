@@ -32,7 +32,7 @@ export default function StreamItem({ stream }: Props) {
     }
     Router.push(
       {
-        pathname: '/streaming/details',
+        pathname: '/streaming/[username]',
         query: {
           username: stream?.performerInfo?.username || stream?.performerInfo?._id
         }

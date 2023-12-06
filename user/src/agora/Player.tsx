@@ -23,47 +23,50 @@ interface Props {
 }
 
 export function Player({ tracks, type }: Props) {
-  const player = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<any>(null);
 
-  const ref = useRef<any>();
+  const playerRef = useRef<any>();
 
   const { setPublishRef, setPlayRef } = useAgora();
   useEffect(() => {
-    ref.current = videojs(player.current, {
-      bigPlayButton: false,
-      controls: true,
-      muted: false,
-      controlBar: {
-        playToggle: false,
-        pictureInPictureToggle: false,
-        volumePanel: false
-      }
-    }, () => {
-      if (type === 'publish') {
-        setPublishRef(ref.current);
-      } else {
-        setPlayRef(ref.current);
-      }
-    });
+    if (!playerRef.current) {
+      playerRef.current = videojs(videoRef.current, {
+        bigPlayButton: false,
+        controls: true,
+        muted: true,
+        controlBar: {
+          playToggle: false,
+          pictureInPictureToggle: false,
+          volumePanel: false
+        }
+      }, () => {
+        if (type === 'publish') {
+          setPublishRef(playerRef.current);
+        } else {
+          setPlayRef(playerRef.current);
+        }
+      });
+    }
   }, []);
 
   useEffect(() => {
-    if (ref.current) {
+    if (playerRef.current) {
       if (tracks.length) {
         const mediaStreamTracks = tracks.map((track) => track.getMediaStreamTrack());
         const mediaStream = new MediaStream(mediaStreamTracks);
-        (ref.current.tech().el() as HTMLVideoElement).srcObject = mediaStream;
+        (playerRef.current.tech().el() as HTMLVideoElement).srcObject = mediaStream;
       } else {
-        (ref.current.tech().el() as HTMLVideoElement).srcObject = null;
-        (ref.current.tech().el() as HTMLVideoElement).poster = '/processed.jpeg';
+        (playerRef.current.tech().el() as HTMLVideoElement).srcObject = null;
+        (playerRef.current.tech().el() as HTMLVideoElement).poster = '/processed.jpeg';
       }
     }
-  }, [ref, tracks]);
+  }, [playerRef.current, tracks]);
 
   return (
     <div className={style['publisher-player']}>
       <video
-        ref={player}
+        data-vjs-player
+        ref={videoRef}
         className="video-js vjs-16-9"
         controls
         autoPlay

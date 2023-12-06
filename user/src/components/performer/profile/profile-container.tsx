@@ -59,7 +59,7 @@ function ProfileContainer({
       return;
     }
     router.push({
-      pathname: '/streaming/details',
+      pathname: '/streaming/[username]',
       query: {
         performer: JSON.stringify(performer),
         username: performer?.username || performer?._id

@@ -5,15 +5,17 @@ import { VolumeIcon, VolumeMutedIcon } from 'src/icons';
 
 type Props = {
     type: any;
+    onMute?: Function;
   };
 export function MuteButton({
-  type
+  type, onMute
 }: Props) {
   const { getPlayRef, getPublishRef } = useAgora();
   const [muted, setMuted] = useState<boolean>(false);
   const player = type === 'publish' ? getPublishRef() : getPlayRef();
 
   const handleClick = () => {
+    onMute && onMute(!muted);
     player.muted(!muted);
     setMuted(!muted);
   };
@@ -30,3 +32,7 @@ export function MuteButton({
     </Button>
   );
 }
+
+MuteButton.defaultProps = {
+  onMute: () => {}
+};

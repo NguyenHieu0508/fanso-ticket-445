@@ -243,6 +243,11 @@
       background-color: var(--colorLightGrey);
       display: flex;
       justify-content: space-between;
+      align-items: center;
+
+      .tip-btn {
+        color: var(--colorSecondary);
+      }
 
       @media screen and (max-width: 550px) {
         position: absolute;
@@ -321,7 +326,7 @@
 
       >div {
         display: inline-block;
-        color: var(--colorWhite);
+        color: #fff;
         border-radius: 20px;
         margin: 0 5px 3px 0;
         background: rgba(0, 0, 0, 0.2);
@@ -358,7 +363,7 @@
 
       >div {
         display: inline-block;
-        color: var(--colorWhite);
+        color: #fff;
         border-radius: 20px;
         margin: 0 0 3px 5px;
         background: rgba(0, 0, 0, 0.2);
@@ -441,11 +446,6 @@
 
 [data-theme="dark"] .page-streaming {
   :global {
-    .left-top-streaming {
-      >div { 
-        color: var(--colorBlack);
-      }
-    }
     .show-streaming {
       &-center {
         .streaming-content { 
