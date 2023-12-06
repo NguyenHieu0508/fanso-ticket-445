@@ -93,5 +93,14 @@
       background-color: var(--colorWhite);
       color: var(--colorBlack);
     }
+
+    .ant-modal-title, .ant-modal-header {
+      background: none;
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-form .ant-form-item .ant-form-item-label label {
+    color: var(--colorBlack);
   }
 }

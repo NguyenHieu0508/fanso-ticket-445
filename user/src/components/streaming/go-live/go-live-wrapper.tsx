@@ -82,6 +82,7 @@ function GoLiveWrapper() {
   };
 
   const onStop = async () => {
+    if (!window.confirm('Are you sure you want to end this session?')) return;
     leavePublicRoom();
     message.success('Stream session has ended! Redirecting...');
     router.push({

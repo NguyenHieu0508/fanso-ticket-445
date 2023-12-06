@@ -67,7 +67,7 @@
     .show-streaming {
       position: relative;
       min-height: 490px;
-      background-color: #333;
+      background-color: var(--colorBlack);
 
       @media screen and (max-width: 550px) {
         position: absolute;
@@ -314,7 +314,8 @@
         padding: 3px 8px;
 
         @media screen and (max-width: 550px) {
-          padding: 3px 5px;
+          padding: 3px 10px;
+          border-radius: 12px;
         }
 
         .anticon {
@@ -425,13 +426,18 @@
 }
 
 [data-theme="dark"] .page-streaming {
-  // :global {
-  //   .show-streaming-button {
-  //     background-color: var.$darkModeColorBgSecondary;
-  //   }
-
-  //   .page-streaming-bottom {
-  //     background-color: var.$darkModeColorBgSecondary;
-  //   }
-  // }
+  :global {
+    .left-top-streaming {
+      >div { 
+        color: var(--colorBlack);
+      }
+    }
+    .show-streaming {
+      &-center {
+        .streaming-content { 
+          color: var(--colorBlack);
+        }
+      }
+    }
+  }
 }
