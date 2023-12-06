@@ -17,7 +17,7 @@ import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } fr
 import { REF_TYPE } from 'src/modules/file/constants';
 import { TokenTransactionSearchService, TokenTransactionService } from 'src/modules/token-transaction/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { Storage } from 'src/modules/storage/contants';
 import { FollowService } from 'src/modules/follow/services/follow.service';
@@ -352,7 +352,7 @@ export class FeedService {
     }
 
     if (user.roles && user.roles.includes('admin') && req.performerId) {
-      query.fromSourceId = req.performerId;
+      query.fromSourceId = toObjectId(req.performerId);
     }
 
     if (req.fromDate && req.toDate) {
@@ -405,7 +405,7 @@ export class FeedService {
     } as any;
 
     if (req.performerId) {
-      query.fromSourceId = req.performerId;
+      query.fromSourceId = toObjectId(req.performerId);
     }
     if (req.q) {
       const regexp = new RegExp(
@@ -416,9 +416,6 @@ export class FeedService {
       query.$or = [
         { text: searchValue }
       ];
-    }
-    if (req.type) {
-      query.type = req.type;
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
