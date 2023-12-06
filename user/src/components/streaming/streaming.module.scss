@@ -44,9 +44,9 @@
     }
 
     .page-streaming-bottom {
-      width: 100%;
       margin-top: 15px;
       background-color: var(--colorLightGrey);
+      color: #333;
       padding: 10px;
 
       @media screen and (max-width: 550px) {
@@ -267,7 +267,19 @@
           transform: none;
 
           .ant-btn {
-            padding: 5px 5px 5px 14px;
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            font-size: 18px;
+            display: block;
+            border-radius: 50%;
+            padding: 0;
+            border: 0;    
+            padding: 0 8px;
+            min-height: unset;
 
             span:last-child {
               display: none;

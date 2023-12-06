@@ -31,7 +31,7 @@
     font-size: 14px;
     height: 48px;
     background: none;
-    // color: var(--colorBlack);
+    color: var(--colorBlack);
     padding: 5px 10px;
     border-radius: 0;
 
@@ -78,7 +78,6 @@
   }
 
   .grp-send {
-    height: 48px;
     background: var(--colorPrimaryLight);
     padding: 12px 15px;
 
@@ -113,5 +112,11 @@
       }
     }
 
+  }
+}
+
+[data-theme="dark"] .compose {
+  .compose-input {
+    color: #fff;
   }
 }
