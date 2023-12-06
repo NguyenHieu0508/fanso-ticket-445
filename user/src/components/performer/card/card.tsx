@@ -1,5 +1,5 @@
 /* eslint-disable react/require-default-props */
-import { Avatar, message } from 'antd';
+import { message } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
 import Router from 'next/router';
@@ -11,7 +11,7 @@ import { COUNTRIES } from 'src/constants/countries';
 import Image from 'next/image';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
-import { StarOutlined } from '@ant-design/icons';
+import { StarFilled } from '@ant-design/icons';
 import style from './card.module.scss';
 import FollowButton from '../follow/follow-button';
 
@@ -116,7 +116,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               &nbsp;
               {performer?.verifiedAccount && <TickIcon />}
               &nbsp;
-              {performer?.isFeatured && <StarOutlined />}
+              {performer?.isFeatured && <StarFilled />}
             </div>
             <div className={style.username}>
               {`@${performer?.username || 'n/a'}`}
