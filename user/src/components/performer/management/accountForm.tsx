@@ -536,13 +536,13 @@ export function PerformerAccountForm({
             ) : null}
           </Form.Item>
           <Form.Item name="activateWelcomeVideo" valuePropName="checked">
-            <Checkbox>Activate intro video</Checkbox>
+            <Checkbox className="black-color">Activate intro video</Checkbox>
           </Form.Item>
         </Col>
         <Col lg={12} md={12} xs={24}>
           {user.twitterConnected && (
             <Form.Item>
-              <p>
+              <p className="black-color">
                 <TwitterOutlined style={{ color: '#1ea2f1', fontSize: '30px' }} />
                 {' '}
                 Signup/login via Twitter
@@ -551,7 +551,7 @@ export function PerformerAccountForm({
           )}
           {user.googleConnected && (
             <Form.Item>
-              <p>
+              <p className="black-color">
                 <GoogleOutlined style={{ color: '#d64b40', fontSize: '30px' }} />
                 {' '}
                 Signup/login via Google

@@ -50,23 +50,16 @@ export class UserController {
   ): Promise<DataResponse<UserDto>> {
     const user = await this.userService.update(currentUser._id, payload, currentUser);
     if (payload.password) {
-      await Promise.all([
-        user.email && this.authService.create({
-          source: 'user',
-          sourceId: user._id,
-          type: 'email',
-          key: user.email,
-          value: payload.password
-        }),
-        user.username && this.authService.create({
-          source: 'user',
-          sourceId: user._id,
-          type: 'username',
-          key: user.username,
-          value: payload.password
-        })
-      ]);
+      // generate auth if have pw, otherwise will create random and send to user email?
+      await this.authService.createAuthPassword({
+        type: 'password',
+        value: payload.password,
+        source: 'user',
+        key: user.email || user.username,
+        sourceId: user._id
+      });
     }
+
     return DataResponse.ok(new UserDto(user).toResponse(true));
   }
 

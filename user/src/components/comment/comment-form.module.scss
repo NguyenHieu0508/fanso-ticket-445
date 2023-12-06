@@ -72,17 +72,13 @@
 
   .submit-btn {
     background-image: linear-gradient(0deg, var(--colorPrimaryLight), var(--colorPrimary));
-    color: var(--colorWhite);
+    color: #fff;
     box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
     padding: 0.7em 2em;
     font-size: 0.9em;
     font-weight: 600;
     border-radius: 0.5em;
     height: 52px;
-
-    &:hover {
-      color: var(--colorWhite);
-    }
 
     [class~="anticon-send"] {
       font-size: 18px;

@@ -37,13 +37,10 @@ type Props = {
 };
 
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false, loading: () => <Skeleton.Button /> });
-const StreamViewerStats = dynamic(() => import('./stream-viewer-stats'), { ssr: false, loading: () => <div className="skeleton-loading" /> });
 const PurchaseStreamModal = dynamic(() => import('../purchase-stream-modal'), { ssr: false });
 const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'), { ssr: false, loading: skeletonLoading });
-const Subscriber = dynamic(() => import('@components/streaming/agora/subscriber'), {
-  ssr: false,
-  loading: () => <div style={{ height: 394, borderRadius: 6 }} className="skeleton-loading" />
-});
+const Subscriber = dynamic(() => import('@components/streaming/agora/subscriber'), { ssr: false });
+const StreamViewerStats = dynamic(() => import('./stream-viewer-stats'), { ssr: false });
 
 const ForwardedSubscriber = forwardRef((props: {
   localUId: string;
@@ -54,7 +51,10 @@ const ForwardedSubscriber = forwardRef((props: {
   <Subscriber {...props} forwardedRef={ref} />
 ));
 
-const ForwardedStats = forwardRef((props: { initialDuration: number, conversationId: string }, ref) => (
+const ForwardedStats = forwardRef((props: {
+  initialDuration: number,
+  conversationId: string
+}, ref) => (
   <StreamViewerStats {...props} forwardedRef={ref} />
 ));
 
@@ -71,15 +71,13 @@ function ViewerLiveWrapper({
   const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
-  const _timeout = useRef(null);
-  const [t, setTotal] = useState(0);
-  const [openUserModal, setOpenUserModal] = useState(false);
+  const [total, setTotal] = useState(0);
   const [openInfoModal, setOpenInfoModal] = useState(false);
   const theme = useSelector((state: any) => state.ui.theme);
 
-  const onChangeMembers = ({ total, conversationId: cId }) => {
+  const onChangeMembers = ({ total: _total, conversationId: cId }) => {
     if (conversationId === cId) {
-      setTotal(total);
+      setTotal(_total);
     }
   };
 
@@ -96,31 +94,24 @@ function ViewerLiveWrapper({
   };
 
   const modelLeftHandler = ({ performerId }) => {
-    viewerStatRef.current.stopDuraion();
-    message.info('Streaming session ended! Redirecting...', 10);
-    setTimeout(() => {
-      router.push({
-        pathname: '/[profileId]',
-        query: { profileId: performer.username }
-      }, `/${performer.username}`);
-    }, 10 * 1000);
-  };
-
-  const leaveChat = () => {
+    if (performerId !== performer._id) return;
+    viewerStatRef.current && viewerStatRef.current.stopDuration();
     dispatch(resetStreamMessage());
     if (socket && activeConversation?.data?._id) {
       socket.emit(STREAM_EVENT.LEAVE_ROOM, {
         conversationId: activeConversation.data._id
       });
     }
-
+    message.info('Streaming session has ended!');
     router.push({
       pathname: '/[profileId]',
-      query: {
-        profileId: performer.username
-      }
+      query: { profileId: performer.username }
     }, `/${performer.username}`);
-    // reset everything here?
+  };
+
+  const leaveChat = () => {
+    if (!window.confirm('Are you sure you want to leave?')) return;
+    modelLeftHandler({ performerId: performer._id });
   };
 
   const joinConversation = async () => {
@@ -208,12 +199,12 @@ function ViewerLiveWrapper({
               <div className="buttons-stream">
                 <div onClick={() => setOpenInfoModal(true)} aria-hidden><InfoIcon /></div>
                 {performer.live && (
-                <MuteButton type="subscribe" />
+                  <MuteButton type="subscribe" />
                 )}
                 <div className="btntip-mobile"><TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} /></div>
                 <div>
                   <EyeOutlined />
-                  <span className="number-badge">{t}</span>
+                  <span className="number-badge">{total}</span>
                 </div>
               </div>
               <ForwardedSubscriber
@@ -254,20 +245,19 @@ function ViewerLiveWrapper({
           onCancel={onCancelPurchase}
         />
       </AgoraProvider>
-      <Modal
-        title="Bio"
-        visible={openInfoModal}
-        className="modal-bottom"
-        footer={null}
-        destroyOnClose
-        centered
-        onCancel={() => setOpenInfoModal(false)}
-      >
-        <div className="content-body-model">
-          {' '}
+      {openInfoModal && (
+        <Modal
+          title="Bio"
+          open={openInfoModal}
+          className="modal-bottom"
+          footer={null}
+          destroyOnClose
+          centered
+          onCancel={() => setOpenInfoModal(false)}
+        >
           <AboutPerformer performer={performer} />
-        </div>
-      </Modal>
+        </Modal>
+      )}
     </>
   );
 }

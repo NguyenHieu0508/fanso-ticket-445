@@ -45,8 +45,6 @@ function HomePage({
   const [totalFeeds, setTotalFeeds] = useState(0);
   const [feedType, setFeedType] = useState('');
 
-  const theme = useSelector((state: any) => state.ui.theme);
-
   const handleScroll = () => {
     const footer = document.getElementById('main-footer');
     if (isInViewport(footer)) {

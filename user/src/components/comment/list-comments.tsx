@@ -5,7 +5,6 @@ import classNames from 'classnames';
 import {
   forwardRef, useEffect, useImperativeHandle, useRef, useState
 } from 'react';
-import { useSelector } from 'react-redux';
 import { IComment } from 'src/interfaces/index';
 
 import CommentItem from './comment-item';
@@ -33,15 +32,14 @@ export const ListComments = forwardRef(({
   });
   const offsetRef = useRef(offset);
 
-  const loadComments = async (query = {}) => {
+  const loadComments = async () => {
     try {
       setLoading(true);
       const resp = await commentService.search({
         objectId,
         objectType,
         limit,
-        offset: offsetRef.current,
-        ...query
+        offset: offsetRef.current * limit
       });
       setData({
         data: [
@@ -118,7 +116,7 @@ export const ListComments = forwardRef(({
         )
       )}
       {loading && <div className="text-center" style={{ margin: 20 }}><Spin /></div>}
-      {!loading && !data.data.length && <div className="text-center" style={{ padding: '15px 5px' }}>Be the first to comment</div>}
+      {!canReply && !loading && !data.data.length && <div className="text-center" style={{ padding: '15px 5px' }}>Be the first to comment</div>}
       {!loading && data.data.length < data.total && (
         <p className="text-center">
           <a aria-hidden onClick={loadMore}>

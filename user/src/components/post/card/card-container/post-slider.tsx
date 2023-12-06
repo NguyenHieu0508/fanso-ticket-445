@@ -1,4 +1,4 @@
-import { Carousel, Spin } from 'antd';
+import { Carousel } from 'antd';
 import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
 import { isMobile } from 'react-device-detect';
@@ -9,6 +9,7 @@ import style from './post-slider.module.scss';
 
 const ImageWithFallback = dynamic(() => import('@components/common/base/image-fallback'), { ssr: false });
 const VideoPlayer = dynamic(() => import('@components/video/player/video-player'), { ssr: false });
+const VideoStatusPlayer = dynamic(() => import('@components/video/player/video-player-with-file-status'), { ssr: false });
 
 interface IProps {
   feed: IFeed;
@@ -81,15 +82,38 @@ export default function FeedSlider({ feed }: IProps) {
               }}
             />
           ) : (
-            <div key={file._id} className={classNames(style.proccessing, 'skeleton-loading')}>
-              {file.status === 'processing' && <Spin />}
-              <p>
-                Your file is
-                {' '}
-                {file.status === 'processing' ? 'currently processing' : 'error'}
-              </p>
-            </div>
+            <VideoStatusPlayer
+              target="feedId"
+              fileId={file._id}
+              targetId={feed._id}
+              thumbUrl={file?.thumbnails && file?.thumbnails[0]}
+              options={{
+                classes: 'feed-player',
+                autoplay: false,
+                controls: true,
+                playsinline: true,
+                fluid: false,
+                audioPosterMode: file.type === 'feed-audio',
+                poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
+                sources: [
+                  {
+                    src: file.url,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
           );
+          // ) : (
+          //   <div key={file._id} className={classNames(style.proccessing, 'skeleton-loading')}>
+          //     {file.status === 'processing' && <Spin />}
+          //     <p>
+          //       Your file is
+          //       {' '}
+          //       {file.status === 'processing' ? 'currently processing' : 'error'}
+          //     </p>
+          //   </div>
+          // );
         })}
       </Carousel>
     </div>

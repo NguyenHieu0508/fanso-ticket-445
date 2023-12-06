@@ -198,7 +198,7 @@
         position: relative;
         padding: 0;
         border: 0;
-        color: var(--colorWhite) !important;
+        color: #fff !important;
         cursor: pointer;
 
         :global .btn-sendtip {
@@ -213,7 +213,7 @@
           text-align: center;
           background-color: #ff4d4f;
           border-radius: 30px;
-          color: var(--colorWhite);
+          color: #fff;
           line-height: 19px;
           padding: 0 5px;
         }
@@ -279,13 +279,15 @@
 
     .hide-chat {
       border-radius: 20px;
-      background: rgba(0, 0, 0, 0.5);
-      color: var(--colorWhite);
+      background: none;
+      outline: none;
+      box-shadow: none;
+      border: none;
       display: none;
       padding: 3px 10px;
       margin-bottom: 5px;
       margin-left: 7px;
-      color: #fff !important;
+      color: #fff;
 
       @media screen and (max-width: 550px) {
         display: inline-block !important;
@@ -359,15 +361,15 @@
       }
 
       .close-streaming {
-        color: var(--colorWhite);
+        color: #fff;
         width: 35px;
         height: 35px;
         line-height: 35px;
         text-align: center;
-        background-color: var(--colorPrimary);
+        background-color: rgba(0, 0, 0, 0.2);
         font-size: 18px;
         display: block;
-        border-radius: 20px;
+        border-radius: 50%;
         padding: 0;
         border: 0;
         display: inline-block;

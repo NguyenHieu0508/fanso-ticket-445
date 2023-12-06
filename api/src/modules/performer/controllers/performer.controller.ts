@@ -111,22 +111,13 @@ export class PerformerController {
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
 
     if (payload.password) {
-      await Promise.all([
-        performer.email && this.authService.create({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'email',
-          key: performer.email,
-          value: payload.password
-        }),
-        performer.username && this.authService.create({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'username',
-          key: performer.username,
-          value: payload.password
-        })
-      ]);
+      performer.email && await this.authService.create({
+        source: 'performer',
+        sourceId: performer._id,
+        type: 'password',
+        key: performer.email,
+        value: payload.password
+      });
     }
     return DataResponse.ok(new PerformerDto(performer).toResponse(true, false));
   }

@@ -66,6 +66,13 @@
         opacity: 0.7;
       }
     }
+
+    .ant-pagination-simple-pager {
+      color: var(--colorGray);
+      input { 
+        color: var(--colorWhite);
+      }
+    }
   }
 
   .ant-input-disabled,

@@ -6,7 +6,7 @@ import moment from 'moment';
 import React from 'react';
 import { MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { deletePrivateMessage } from '@redux/message/actions';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';

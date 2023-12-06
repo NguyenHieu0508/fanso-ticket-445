@@ -53,7 +53,7 @@ export function PerformerSubscriptionForm({
             <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => setIsFreeSubscription(val)} disabled={!freeSubscriptionEnabled} />
           </Form.Item>
           {isFreeSubscription && (
-            <p>
+            <p className="black-color">
               User can try
               <b>
                 {' '}
@@ -69,8 +69,8 @@ export function PerformerSubscriptionForm({
             name="monthlyPrice"
             label="Monthly Subscription Price"
             rules={[{ required: true, message: 'Please add monthly subscription price' },
-            { min: minimumSubscriptionPrice, type: "number", message: `Mininum price is $${minimumSubscriptionPrice}` },
-            { max: maximumSubscriptionPrice, type: "number", message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+              { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
+              { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
             // extra={(
             //   <>
             //     <p className='error-color'>
@@ -91,8 +91,8 @@ export function PerformerSubscriptionForm({
             name="yearlyPrice"
             label="Yearly Subscription Price"
             rules={[{ required: true, message: 'Please add yearly subscription price' },
-            { min: minimumSubscriptionPrice, type: "number", message: `Mininum price is $${minimumSubscriptionPrice}` },
-            { max: maximumSubscriptionPrice, type: "number", message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+              { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
+              { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
             // extra={(
             //   <>
             //      <p className='error-color'>
@@ -107,7 +107,7 @@ export function PerformerSubscriptionForm({
             // )}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <InputNumber  />
+            <InputNumber />
           </Form.Item>
           <Form.Item
             key="publicChatPrice"

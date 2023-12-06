@@ -135,7 +135,6 @@ function ProfileContainer({
                       width: 200,
                       height: 200,
                       alt: 'creator-avatar',
-
                       className: classNames(
                         style.avatar,
                         { [style.live]: performer.live > 0 }

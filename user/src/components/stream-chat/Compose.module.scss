@@ -6,6 +6,7 @@
   bottom: -1px;
   left: -1px;
   border: 1px solid var(--colorLightBlue);
+
   @media screen and (max-width: 550px) {
     bottom: 0;
     top: auto;
@@ -14,6 +15,7 @@
     border: 0;
     padding: 7px;
   }
+
   .toolbar-button {
     color: var(--colorGrey);
     margin-left: 15px;
@@ -29,18 +31,15 @@
     font-size: 14px;
     height: 48px;
     background: none;
-    color: var(--colorBlack);
+    // color: var(--colorBlack);
     padding: 5px 10px;
     border-radius: 0;
+
     @media screen and (max-width: 550px) {
       border-radius: 3px;
       height: 40px;
-      margin: 0 5px 0  0;
+      margin: 0 5px 0 0;
     }
-  }
-
-  .compose-input::placeholder {
-    opacity: 0.3;
   }
 
   .grp-icons {
@@ -49,29 +48,40 @@
     position: relative;
     font-size: 22px;
     color: var(--colorGrey);
-    @media screen and (max-width: 550px) {
-      position: absolute;
-      top: 10px;
-      right: 46px;
-    }
-    &.custom {
-      display: flex;
 
-      .anticon-send {
-        margin-left: 15px;
+    :global .emoji-picker {
+      visibility: hidden;
+      opacity: 0;
+      z-index: -1;
+      bottom: 100%;
+      position: absolute;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    &:hover {
+      :global .emoji-picker {
+        visibility: visible;
+        opacity: 1;
+        z-index: 1;
+
+        @media screen and (max-width: 550px) {
+          right: -15px;
+        }
       }
     }
-  }
 
-  .grp-file-icon {
-    height: 25px;
-    width: 28px;
+    // @media screen and (max-width: 550px) {
+    //   position: absolute;
+    //   top: 10px;
+    //   right: 46px;
+    // }
   }
 
   .grp-send {
     height: 48px;
     background: var(--colorPrimaryLight);
     padding: 12px 15px;
+
     @media screen and (max-width: 550px) {
       border-radius: 3px;
       padding: 0 !important;
@@ -80,9 +90,10 @@
       line-height: 40px;
       text-align: center;
     }
+
     [class~='anticon'] {
       font-size: 18px;
-      color: var(--colorWhite);
+      color: #fff;
       transform: rotate(-45deg);
     }
 
@@ -93,6 +104,7 @@
 
   &[class~='stream'] {
     border-color: var(--colorPrimary);
+
     .grp-icons {
       .grp-emotions {
         position: relative;
@@ -100,6 +112,6 @@
         top: 0
       }
     }
-    
+
   }
 }

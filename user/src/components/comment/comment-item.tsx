@@ -121,6 +121,7 @@ function CommentItem({
             objectId={item._id}
             objectType="comment"
             ref={listRef}
+            canReply={false}
           />
         </div>
       )}

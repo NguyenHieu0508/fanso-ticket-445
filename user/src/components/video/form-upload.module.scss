@@ -1,12 +1,18 @@
-.feed-form {
-  background-color: var(--colorLightGrey);
+.video-form {
   padding: 10px;
   width: 600px;
-  max-width: 100%;
+  max-width: calc(100% - 20px);
+  background-color: var(--colorLightBlue);
   margin: 20px auto;
 
-  :global .ant-row .ant-col {
-    padding: 5px 5px 0 5px;
+  :global {
+    .ant-form-item .ant-form-item-extra, .ant-form-item .ant-form-item-explain {
+      color: var(--colorBlack);
+    }
+
+    .ant-row .ant-col {
+      padding: 5px 5px 0 5px;
+    }
   }
 
   .button-form {
@@ -15,14 +21,12 @@
     }
   }
 
-  &.darkmode {
-    // background-color: var(--darkModeColorBgSecondary);
-  }
 }
 
 .upload-bl {
   position: relative;
-  background-color: var(--colorLightGrey);
+  background-color: var(--colorLightBlue);
+  color: var(--colorBlack);
   border-radius: 3px;
 
   .remove-btn {
@@ -31,7 +35,4 @@
     top: 0;
   }
 
-  &.darkmode {
-    // background-color: var(--darkmodeColorWhite);
-  }
 }

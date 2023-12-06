@@ -189,7 +189,7 @@ export function FormUploadVideo(props: IProps) {
   const { publicRuntimeConfig: config } = getConfig();
 
   return (
-    <div className={classNames(style['feed-form'])}>
+    <div className={classNames(style['video-form'])}>
       <Form
         {...layout}
         onFinish={(values) => {

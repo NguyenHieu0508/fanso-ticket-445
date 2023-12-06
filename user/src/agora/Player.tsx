@@ -32,7 +32,7 @@ export function Player({ tracks, type }: Props) {
     ref.current = videojs(player.current, {
       bigPlayButton: false,
       controls: true,
-      muted: true,
+      muted: false,
       controlBar: {
         playToggle: false,
         pictureInPictureToggle: false,

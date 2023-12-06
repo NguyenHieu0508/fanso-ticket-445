@@ -2,7 +2,7 @@ import { updateBalance } from '@redux/user/actions';
 import {
   Layout
 } from 'antd';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 import { Event } from 'src/socket';
 
 import dynamic from 'next/dynamic';

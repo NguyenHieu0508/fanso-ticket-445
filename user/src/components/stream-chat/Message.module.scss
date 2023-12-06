@@ -6,6 +6,7 @@
   .bubble-container {
     font-size: 14px;
     display: flex;
+
     .user-grp {
       .avatar {
         width: 30px;
@@ -20,6 +21,7 @@
       padding: 0;
       white-space: pre-line;
       margin-bottom: 5px;
+
       .bubbletext {
         display: block;
         padding: 3px 5px;
@@ -27,18 +29,20 @@
         background-color: var(--colorLightGrey);
         display: inline-block;
         min-width: 50px;
+        color: #fff;
+
         @media screen and (max-width: 550px) {
           background-color: rgba($color: #000000, $alpha: 0.2);
-          color:var(--colorWhite);
         }
       }
-      
+
       .name {
         color: var(--colorPrimary);
         font-size: 12px;
         font-weight: 600;
         display: block;
       }
+
       :global .anticon-ellipsis {
         transform: rotate(90deg);
         font-size: 12px;
@@ -53,9 +57,10 @@
     background-color: var(--colorLightGrey);
     border-radius: 5px;
     padding: 3px 7px;
+    color: #fff;
+
     @media screen and (max-width: 550px) {
       background-color: rgba($color: #000000, $alpha: 0.2);
-      color:var(--colorWhite);
       text-align: left;
     }
   }
@@ -67,6 +72,7 @@
     font-weight: normal;
     font-size: 11px;
     margin: 5px 0px 10px 0;
+
     @media screen and (max-width: 550px) {
       display: none;
     }
@@ -79,6 +85,7 @@
 
     .bubble-container {
       justify-content: flex-end;
+
       .bubble {
         font-weight: 600;
       }

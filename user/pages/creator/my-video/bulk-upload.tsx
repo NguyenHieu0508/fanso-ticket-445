@@ -6,11 +6,10 @@ import { videoService } from '@services/video.service';
 import {
   Button, Form, message, Upload
 } from 'antd';
-import { FormInstance } from 'antd/lib/form';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { createRef, PureComponent } from 'react';
-import { connect, useSelector } from 'react-redux';
+import { connect } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
 import style from './form-upload.module.scss';
 
@@ -56,13 +55,6 @@ class BulkUploadVideo extends PureComponent<IProps> {
     // eslint-disable-next-line no-param-reassign
     file.percent = resp.percentage;
     this.forceUpdate();
-  }
-
-  setFormVal(field: string, val: any) {
-    const instance = this.formRef.current as FormInstance;
-    instance.setFieldsValue({
-      [field]: val
-    });
   }
 
   beforeUpload(file, listFile) {
@@ -137,7 +129,7 @@ class BulkUploadVideo extends PureComponent<IProps> {
         <SeoMetaHead pageTitle="Upload Videos" />
         <div className="main-container">
           <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
-          <div className="feed-form">
+          <div className={style['video-form']}>
             <Form
               {...layout}
               onFinish={this.submit.bind(this)}

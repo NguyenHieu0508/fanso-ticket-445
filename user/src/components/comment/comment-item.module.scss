@@ -3,9 +3,11 @@
   margin-bottom: 15px;
   padding: 10px;
   border-bottom: 1px solid var(--colorLightGrey);
+
   &:last-child {
     border: 0;
   }
+
   img {
     margin-top: 10px;
     width: 30px;
@@ -76,23 +78,6 @@
       white-space: pre-line;
     }
   }
-
-  &.darkmode {
-    border-color: var(--darkmodeColorLightgrey);
-    :global .cmt-content {
-      .cmt-reply {
-        color: var(--colorGrey);
-
-        &.active {
-          color: var(--colorPrimary);
-        }
-      }
-
-      .cmt-text {
-        color: var(--colorGrey);
-      }
-    }
-  }
 }
 
 .reply-bl-form {
@@ -128,6 +113,7 @@
 
 .cmt-handle-options {
   cursor: pointer;
+
   :global .ant-dropdown-menu {
     .ant-dropdown-menu-item {
       padding: 0;
@@ -144,6 +130,24 @@
           }
         }
       }
+    }
+  }
+}
+
+[data-theme='dark'] .cmt-item {
+  border-color: var(--colorLightGrey);
+
+  :global .cmt-content {
+    .cmt-reply {
+      color: var(--colorGrey);
+
+      &.active {
+        color: var(--colorPrimary);
+      }
+    }
+
+    .cmt-text {
+      color: var(--colorBlack);
     }
   }
 }

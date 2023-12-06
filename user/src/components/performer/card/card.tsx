@@ -123,7 +123,6 @@ export function PerformerCard({ performer, onFollow }: IProps) {
             </div>
           </div>
           <span className={style.age}>
-
             {performer.dateOfBirth && moment().diff(moment(performer.dateOfBirth), 'years') > 0 && `${moment().diff(moment(performer.dateOfBirth), 'years')}+`}
           </span>
         </div>
