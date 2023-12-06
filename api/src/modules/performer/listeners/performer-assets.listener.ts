@@ -301,9 +301,9 @@ export class PerformerAssetsListener {
     ]);
     const users = await this.userService.findByIds(userIds);
     await users.reduce(async (cb, user) => {
-      performer && await this.mailerService.send({
+      await this.mailerService.send({
         subject: 'New content',
-        to: performer?.email,
+        to: user?.email,
         data: {
           link: `${process.env.USER_URL}/${contentType}/${contentId}`,
           contentType,
