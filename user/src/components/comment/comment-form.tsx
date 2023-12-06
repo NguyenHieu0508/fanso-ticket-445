@@ -33,7 +33,6 @@ export function CommentForm({
   onSuccess = () => { }
 }: Props) {
   const [formRef] = Form.useForm();
-  const [text, setText] = useState('');
   const [submiting, setsubmiting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
 
@@ -69,7 +68,6 @@ export function CommentForm({
     formRef.setFieldsValue({
       content: `${formRef.getFieldValue('content') || ''} ${emoji} `
     });
-    setText(`${text} ${emoji} `);
   };
 
   return (

@@ -5,7 +5,9 @@ import {
 } from 'antd';
 import classNames from 'classnames';
 import moment from 'moment';
-import { useRef, useState } from 'react';
+import {
+  useCallback, useEffect, useRef, useState
+} from 'react';
 import { useSelector } from 'react-redux';
 import { IComment, IUser } from 'src/interfaces/index';
 import dynamic from 'next/dynamic';
@@ -48,6 +50,10 @@ function CommentItem({
       onClick: () => onDelete(item)
     }
   ];
+
+  useEffect(() => {
+    setTotalReply(item.totalReply);
+  }, [item.totalReply]);
 
   return (
     <>
@@ -104,7 +110,7 @@ function CommentItem({
           </div>
           {canReply && totalReply > 0 && (
             <div className={style['view-cmt']}>
-              <a aria-hidden onClick={() => onOpenComment()}>
+              <a className="primary-color" aria-hidden onClick={() => onOpenComment()}>
                 {' '}
                 <CaretUpOutlined rotate={!isOpenComment ? 180 : 0} />
                 {' '}

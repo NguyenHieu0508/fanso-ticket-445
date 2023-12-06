@@ -116,7 +116,11 @@ export const ListComments = forwardRef(({
         )
       )}
       {loading && <div className="text-center" style={{ margin: 20 }}><Spin /></div>}
-      {!canReply && !loading && !data.data.length && <div className="text-center" style={{ padding: '15px 5px' }}>Be the first to comment</div>}
+      {!loading && !data.data.length && (
+      <div className="text-center" style={{ padding: '15px 5px' }}>
+        {objectType !== 'comment' ? 'Be the first to comment' : 'No reply comment'}
+      </div>
+      )}
       {!loading && data.data.length < data.total && (
         <p className="text-center">
           <a aria-hidden onClick={loadMore}>

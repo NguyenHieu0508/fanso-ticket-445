@@ -29,6 +29,7 @@
         border: none;
         height: 50px;
         min-height: unset;
+        color: #333;
       }
     }
 
@@ -45,13 +46,13 @@
       outline: none;
       box-shadow: none;
       background: none;
-    
+
       .anticon {
         font-size: 22px;
         color: var(--colorPrimary);
       }
     }
-    
+
 
     @media screen and (max-width: 550px) {
       padding: 0 5px 0 0;
@@ -65,7 +66,7 @@
         padding-right: 30px;
         border: none;
         min-height: unset;
-        color: var(--colorBlack)
+        color: #333;
       }
     }
   }
@@ -85,20 +86,24 @@
       transform: rotate(-45deg);
     }
   }
+
   @media screen and (max-width: 550px) {
     margin: 0px 5px;
   }
 }
 
-[data-theme="dark"] .comment-form  {
-  :global .cmt-area {
-    .ant-form-item-control-input-content {
-      .ant-input, [class^=ant-input]:not(.ant-input-data-count) {
-        color: var(--colorBlack);
-        &::placeholder {
-          color: var(--colorBlack);
-        }
-      }
-    }
-  }
-}
+// [data-theme="dark"] .comment-form {
+//   :global .cmt-area {
+//     .ant-form-item-control-input-content {
+
+//       .ant-input,
+//       [class^=ant-input]:not(.ant-input-data-count) {
+//         color: var(--colorBlack);
+
+//         &::placeholder {
+//           color: var(--colorBlack);
+//         }
+//       }
+//     }
+//   }
+// }

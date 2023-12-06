@@ -6,7 +6,6 @@ import videojs from 'video.js';
 import { Button, message } from 'antd';
 import { fileService } from 'src/services';
 import { LoadingOutlined, PlayCircleOutlined } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import style from './video-player.module.scss';
 
