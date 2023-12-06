@@ -1,5 +1,5 @@
 .my-order-detail {
-    background-color: var(--colorLightGrey);
+    background-color: var(--colorLightBlue);
     padding: 20px;
     border-radius: 5px;
     font-size: 14px;
@@ -8,7 +8,7 @@
     :global .ant-descriptions-view {
         margin-bottom: 15px;
         .ant-descriptions-item {
-            border-bottom: 1px solid var(--darkmodeColorBlack);
+            border-bottom: 1px solid var(--colorBlack);
             padding: 10px 0 !important;
             .ant-descriptions-item-label {
                 color: var(--colorBlack);
@@ -19,21 +19,11 @@
         }
     }
     .my-order-tags {
+        display: flex;
+        gap: 15px;
         margin-bottom: 15px;
         font-size: 14px;
         color: var(--colorBlack);
-    }
-
-    &.darkmode {
-        // background-color: var(--darkModeColorBgSecondary);
-        // :global .ant-descriptions-item {
-        //     border-bottom: 1px solid var(--darkmodeColorLightgrey);
-        //     .ant-descriptions-item-label {
-        //         color: var(--darkmodeColorBlack);
-        //     }
-        // }
-        // .my-order-tags {
-        //     color: var(--darkmodeColorBlack);
-        // }
+        text-transform: uppercase;
     }
 }

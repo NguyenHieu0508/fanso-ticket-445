@@ -17,19 +17,15 @@
       }
     }
 
-    .ant-input-textarea {
-      &::after {
-        font-size: 9px;
-      }
-
+    .ant-form-item-control-input-content {
       .ant-input {
-        background: var(--colorGrey);
         padding: 5px 15px;
+        padding-right: 15px;
         padding-right: 30px;
         border: none;
-        height: 50px;
+        outline: none;
+        box-shadow: none;
         min-height: unset;
-        color: #333;
       }
     }
 
@@ -58,17 +54,6 @@
       padding: 0 5px 0 0;
     }
 
-    .ant-form-item-control-input-content {
-      .ant-input {
-        background-color: var(--colorLightGrey);
-        padding: 5px 15px;
-        padding-right: 15px;
-        padding-right: 30px;
-        border: none;
-        min-height: unset;
-        color: #333;
-      }
-    }
   }
 
   .submit-btn {

@@ -2,9 +2,9 @@
   display: flex;
   align-items: center;
   position: absolute;
-  width: calc(100% + 2px);
-  bottom: -1px;
-  left: -1px;
+  width: 100%;
+  bottom: -3px;
+  left: 0;
   border: 1px solid var(--colorLightBlue);
 
   @media screen and (max-width: 550px) {
@@ -13,7 +13,7 @@
     width: calc(100% + 60px);
     background-color: transparent;
     border: 0;
-    padding: 7px;
+    padding: 0;
   }
 
   .toolbar-button {
@@ -69,25 +69,18 @@
         }
       }
     }
-
-    // @media screen and (max-width: 550px) {
-    //   position: absolute;
-    //   top: 10px;
-    //   right: 46px;
-    // }
   }
 
   .grp-send {
     background: var(--colorPrimaryLight);
-    padding: 12px 15px;
+    width: 47px;
+    height: 47px;
+    line-height: 47px;
+    text-align: center;
+    padding: 0;
 
     @media screen and (max-width: 550px) {
       border-radius: 3px;
-      padding: 0 !important;
-      width: 40px;
-      height: 40px;
-      line-height: 40px;
-      text-align: center;
     }
 
     [class~='anticon'] {
@@ -117,6 +110,10 @@
 
 [data-theme="dark"] .compose {
   .compose-input {
+    color: #fff;
+    background-color: transparent;
+  }
+  .grp-icons {
     color: #fff;
   }
 }

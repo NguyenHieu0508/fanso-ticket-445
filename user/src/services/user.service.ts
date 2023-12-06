@@ -1,3 +1,4 @@
+import md5 from 'md5';
 import { APIRequest } from './api-request';
 
 export class UserService extends APIRequest {
@@ -6,7 +7,8 @@ export class UserService extends APIRequest {
   }
 
   updateMe(payload: any) {
-    return this.put('/users', payload);
+    const password = payload.password ? md5(payload.password) : '';
+    return this.put('/users', { ...payload, password });
   }
 
   getAvatarUploadUrl(userId?: string) {

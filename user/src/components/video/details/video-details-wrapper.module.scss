@@ -16,7 +16,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: var(--colorLightGrey);
+    background-color: var(--colorLightBlue);
     padding: 0 20px;
     border-radius: 10px;
 
@@ -28,14 +28,5 @@
 
   :global .ant-btn {
     background-color: var(--colorWhite);
-  }
-
-  &.darkmode {
-    // :global .vid-split {
-    // background-color: var(--darkModeColorBgSecondary);
-    // }
-    // :global .ant-btn {
-    //   background-color: var(--darkmodeColorWhite;)
-    // }
   }
 }

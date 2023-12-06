@@ -26,7 +26,7 @@ ProductViewPage.getInitialProps = async (ctx: NextPageContext) => {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
     const product = await productService.userView(`${query.id}`, {
-      Authorization: token
+      Authorization: token || ''
     });
     return {
       product: product.data

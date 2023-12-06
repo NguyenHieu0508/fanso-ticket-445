@@ -45,8 +45,8 @@
 
     .page-streaming-bottom {
       margin-top: 15px;
-      background-color: var(--colorLightGrey);
-      color: #333;
+      background-color: var(--colorLightBlue);
+      color: var(--colorBlack);
       padding: 10px;
 
       @media screen and (max-width: 550px) {
@@ -240,7 +240,7 @@
 
     .show-streaming-button {
       padding: 5px;
-      background-color: var(--colorLightGrey);
+      background-color: var(--colorLightBlue);
       display: flex;
       justify-content: space-between;
       align-items: center;

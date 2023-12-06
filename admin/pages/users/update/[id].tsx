@@ -7,6 +7,7 @@ import { IUser } from 'src/interfaces';
 import { authService, userService } from '@services/index';
 import { UpdatePaswordForm } from '@components/user/update-password-form';
 import Loader from '@components/common/base/loader';
+import { showError } from '@lib/message';
 
 interface IProps {
   id: string;
@@ -18,7 +19,7 @@ function UserUpdate({ id }: IProps) {
   const [fetching, setFetching] = useState(false);
   const [user, setUser] = useState({} as IUser);
 
-  const updateUser = async () => {
+  const getUser = async () => {
     try {
       setFetching(true);
       const resp = await userService.findById(id);
@@ -43,9 +44,7 @@ function UserUpdate({ id }: IProps) {
       setUser(updated.data);
       message.success('Updated successfully');
     } catch (e) {
-      // TODO - exact error message
-      const error = await e;
-      message.error(error && (error.message || 'An error occurred, please try again!'));
+      showError(e);
     } finally {
       setUpdating(false);
     }
@@ -58,14 +57,14 @@ function UserUpdate({ id }: IProps) {
       await authService.updatePassword(data.password, id, 'user');
       message.success('Password has been updated!');
     } catch (e) {
-      message.error('An error occurred, please try again!');
+      showError(e);
     } finally {
       setPwUpdating(false);
     }
   };
 
   useEffect(() => {
-    updateUser();
+    getUser();
   }, []);
 
   const uploadHeaders = {

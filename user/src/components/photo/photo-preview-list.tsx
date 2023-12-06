@@ -28,7 +28,7 @@ function PhotoPreviewList({
             quality: 80,
             width: 200,
             height: 200,
-            className: style['photo-card']
+            className: `${style['photo-img']} ${isBlur ? [style.disabled] : ''}`
           }}
           alt="gallery-photo"
           fallbackSrc="/no-image.jpg"

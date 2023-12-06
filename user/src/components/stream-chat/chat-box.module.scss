@@ -4,6 +4,17 @@
   position: relative;
   min-height: 524px;
 
+  .stream-chat {
+    .chat-ttl {
+      padding: 20px;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      color: #fff;
+      background-color: var(--colorPrimary);
+    }
+  }
+
   @media screen and (max-width: 550px) {
     position: absolute;
     z-index: 10;
@@ -12,58 +23,6 @@
     width: calc(100% - 60px);
     border: 0;
     min-height: auto;
-
-    &:global(.hide-conversation) {
-      :global .ant-tabs-tabpane>div {
-        height: auto;
-
-        &>div>div:first-child {
-          display: none;
-        }
-      }
-    }
-  }
-
-  :global .ant-tabs-nav {
-    @media screen and (max-width: 550px) {
-      display: none !important;
-    }
-  }
-
-  .tablist {
-    margin: 0;
-  }
-
-  [class~=ant-tabs-nav] {
-    margin: 0 !important;
-  }
-
-  :global .ant-tabs-nav-list {
-    width: 100%;
-    overflow: hidden;
-
-    .ant-tabs-tab {
-      width: 100%;
-      justify-content: center;
-      margin: 0;
-      height: 50px;
-
-    }
-
-    .ant-tabs-tab-active {
-      background-color: var(--colorPrimary);
-      color: var(--colorWhite);
-
-      .ant-tabs-tab-btn {
-        color: var(--colorWhite) !important;
-      }
-    }
-  }
-
-  &.active {
-    [class~='ant-tabs-tab'] {
-      width: 100%;
-    }
   }
 
   :global {
@@ -77,9 +36,9 @@
 
     .start-conversation {
       text-align: center;
+      color: var(--colorBlack);
 
       @media screen and (max-width: 550px) {
-        color: var(--colorBlack);
         width: calc(100% + 60px);
       }
     }

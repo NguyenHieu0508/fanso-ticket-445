@@ -89,8 +89,8 @@
         color: var(--colorBlack);
         font-size: 13px;
         white-space: pre-line;
-        background-color: var(--colorLightGrey);
-        padding: 3px 5px;
+        // background-color: var(--colorLightGrey);
+        padding: 3px 0;
         border-radius: 5px;
       }
     }
@@ -141,16 +141,6 @@
     .bubble-container {
       .bubble-action {
         display: block;
-      }
-    }
-  }
-}
-
-[data-theme="dark"] .message {
-  .bubble-container {
-    .bubble {
-      .message-text {
-        background-color: var(--colorLightBlue);
       }
     }
   }

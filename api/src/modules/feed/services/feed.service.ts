@@ -25,7 +25,7 @@ import { BlockService } from 'src/modules/block/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
-  FEED_SOURCE, FEED_TYPES, POLL_TARGET_SOURCE,
+  FEED_TYPES, POLL_TARGET_SOURCE,
   PERFORMER_FEED_CHANNEL, VOTE_FEED_CHANNEL, FEED_TYPE
 } from '../constants';
 import { FeedCreatePayload, FeedSearchRequest, PollCreatePayload } from '../payloads';
@@ -344,7 +344,6 @@ export class FeedService {
 
   public async search(req: FeedSearchRequest, user: UserDto, jwToken: string) {
     const query = {
-      fromSource: FEED_SOURCE.PERFORMER
     } as any;
 
     if (!user.roles || !user.roles.includes('admin')) {
@@ -400,12 +399,13 @@ export class FeedService {
 
   public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
     const query = {
-      fromSource: FEED_SOURCE.PERFORMER,
       status: STATUS.ACTIVE
     } as any;
-
     if (req.performerId) {
       query.fromSourceId = toObjectId(req.performerId);
+    }
+    if (req.type) {
+      query.type = req.type;
     }
     if (req.q) {
       const regexp = new RegExp(
@@ -453,7 +453,6 @@ export class FeedService {
 
   public async searchSubscribedPerformerFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
     const query = {
-      fromSource: FEED_SOURCE.PERFORMER,
       status: STATUS.ACTIVE
     } as any;
 

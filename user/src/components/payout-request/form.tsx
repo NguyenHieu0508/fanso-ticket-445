@@ -63,7 +63,7 @@ function PayoutRequestForm({
         }}
         scrollToFirstError
       >
-        <div style={{ margin: '0 0 10px 0 ' }}>
+        <div style={{ margin: '0 0 10px 0 ', textAlign: 'center' }}>
           <Space size="large">
             <Statistic
               title="Total Earned"
@@ -147,13 +147,12 @@ function PayoutRequestForm({
             </Select.Option>
           </Select>
         </Form.Item>
-        <Form.Item>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
           <Button
             className="primary"
             loading={submiting}
             htmlType="submit"
             disabled={['done', 'approved'].includes(status) || submiting}
-            style={{ margin: '0 5px' }}
           >
             Submit
           </Button>
@@ -162,12 +161,11 @@ function PayoutRequestForm({
             loading={submiting}
             htmlType="button"
             disabled={submiting}
-            style={{ margin: '0 5px' }}
             onClick={() => Router.back()}
           >
             Cancel
           </Button>
-        </Form.Item>
+        </div>
       </Form>
     </div>
   );

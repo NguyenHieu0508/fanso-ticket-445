@@ -13,8 +13,8 @@
   }
 
   .tab-stat {
-    color: var(--colorWhite);
-    display: flex;
+    display: inline-flex;
+    align-items: center;
 
     .tab-item {
       padding: 3px 7px;

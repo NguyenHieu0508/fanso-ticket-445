@@ -5,8 +5,6 @@ import moment from 'moment';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import classNames from 'classnames';
-import { useSelector } from 'react-redux';
-import { IUIConfig } from '@interfaces/ui-config';
 import style from './poll-form.module.scss';
 
 const AddPollDurationForm = dynamic(() => import('./add-poll-duration'), { ssr: false, loading: skeletonLoading });

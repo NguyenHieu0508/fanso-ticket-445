@@ -12,14 +12,13 @@ import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useReducer, useRef, useState } from 'react';
-import { IFeed, IUIConfig } from 'src/interfaces';
+import { IFeed } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
 import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
 import classNames from 'classnames';
-import { useSelector } from 'react-redux';
 import { showError } from '@lib/utils';
 import style from './form.module.scss';
 

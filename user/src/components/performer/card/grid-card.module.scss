@@ -191,9 +191,8 @@
     position: absolute;
     bottom: 35px;
     left: 0;
-    width: 100%;
+    width: calc(100% - 10px);
     padding: 5px;
-    color: var(--colorWhite);
     font-size: 11px;
     background-image: linear-gradient(to bottom, #9a9a9a00 0%, #292929 100%);
 
@@ -217,7 +216,7 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    color: var(--colorWhite);
+    color: #fff;
     background-color: var(--colorPrimary);
     padding: 6px;
     text-align: center;
@@ -297,22 +296,6 @@
       animation-fill-mode: none;
       animation-play-state: running;
       background-color: var(--colorSuccess);
-    }
-  }
-
-  &.darkmode {
-    @media screen and (max-width: 550px) {
-      &::before {
-        // background-color: var(--darkmodeColorLightgrey);
-      }
-
-      .model-name {
-        // color: var(--darkmodeColorBlack);
-      }
-
-      .card-stat {
-        // color: var(--darkmodeColorBlack);
-      }
     }
   }
 }

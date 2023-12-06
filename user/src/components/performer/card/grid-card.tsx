@@ -1,4 +1,4 @@
-import { StarOutlined } from '@ant-design/icons';
+import { StarFilled, StarOutlined } from '@ant-design/icons';
 import { dobToAge, shortenLargeNumber } from '@lib/index';
 import Link from 'next/link';
 import { connect } from 'react-redux';
@@ -72,7 +72,7 @@ function PerformerGridCard({ performer, user }: IProps) {
           )}
           {performer?.verifiedAccount && <TickIcon />}
           &nbsp;
-          {performer?.isFeatured && <StarOutlined />}
+          {performer?.isFeatured && <StarFilled />}
         </div>
         <div className={style['card-stat']}>
           <span>

@@ -25,13 +25,13 @@
 
       [class~='anticon'] {
         font-size: 32px;
-        color: var(--colorWhite);
+        color: #fff;
         display: inline-block;
       }
 
       [class~='ant-btn'] {
         font-size: 11px;
-        color: var(--colorWhite);
+        color: #fff;
         font-weight: 600;
       }
     }
@@ -60,7 +60,7 @@
     width: 100%;
     align-items: center;
     justify-content: space-between;
-    color: var(--colorWhite);
+    color: #fff;
     font-size: 10px;
     padding: 5px 0 5px 5px;
     font-weight: 600;
@@ -69,13 +69,13 @@
     background-image: linear-gradient(to bottom, #04040e00 0%, rgba(60, 60, 60, .5) 100%);
 
     a {
-      color: var(--colorWhite);
+      color: #fff;
       padding-right: 10px;
     }
   }
 
   .vid-info {
-    color: var(--colorWhite);
+    color: #fff;
     background-color: var(--colorPrimary);
     padding: 5px;
     font-size: 12px;
@@ -99,8 +99,8 @@
     z-index: 1;
 
     .label-price {
-      color: var(--colorWhite);
-      background-color: var(--colorSecondary);
+      color: #fff;
+      background-color: var(--colorPrimary);
       padding: 3px 15px;
       clip-path: polygon(0px 0px, 0px 100%, 100% 100%, 90% 50%, 100% 0);
       font-size: 11px;
@@ -122,18 +122,6 @@
     .vid-thumb img {
       transform: scale(1.2);
       z-index: 0;
-    }
-  }
-
-  &.darkmode {
-    .vid-info {
-      // background-color: var(--darkmodeColorPrimary);
-    }
-
-    .vid-price {
-      .label-price {
-        // background-color: var(--darkmodeColorSecondary);
-      }
     }
   }
 }

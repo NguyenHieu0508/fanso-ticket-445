@@ -81,17 +81,12 @@ function ChatBox({
           )}
         </Button>
         )}
-        <Tabs
-          defaultActiveKey="chat_content"
-          centered
-          items={[{
-            label: 'CHAT',
-            key: 'chat_content',
-            children: activeConversation?.streamId ? (
-              <StreamMessenger streamId={activeConversation.streamId} />
-            ) : <p className="start-conversation">Let start a conversation</p>
-          }]}
-        />
+        <div className={style['stream-chat']}>
+          <div className={style['chat-ttl']}>CHAT</div>
+          {activeConversation?.streamId ? (
+            <StreamMessenger streamId={activeConversation.streamId} />
+          ) : <p className="start-conversation">Let start a conversation</p>}
+        </div>
       </div>
       {canReset && (
       <div style={{ margin: '10px' }}>

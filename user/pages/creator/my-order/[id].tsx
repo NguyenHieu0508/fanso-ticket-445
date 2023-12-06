@@ -10,7 +10,6 @@ import { useState } from 'react';
 import { IOrder } from 'src/interfaces';
 import { orderService } from 'src/services';
 import nextCookie from 'next-cookies';
-import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import style from './my-order.module.scss';
 
@@ -160,7 +159,9 @@ function OrderDetailPage({ order }: IProps) {
               </div>
             )}
         </div>
-        <Button onClick={() => Router.push('/creator/my-order')}>Back</Button>
+        <div className="text-center">
+          <Button className="primary" onClick={() => Router.push('/creator/my-order')}>Back</Button>
+        </div>
       </div>
     </>
   );

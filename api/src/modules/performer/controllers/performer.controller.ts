@@ -111,11 +111,11 @@ export class PerformerController {
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
 
     if (payload.password) {
-      performer.email && await this.authService.create({
+      await this.authService.create({
         source: 'performer',
         sourceId: performer._id,
         type: 'password',
-        key: performer.email,
+        key: performer.email || performer.username,
         value: payload.password
       });
     }

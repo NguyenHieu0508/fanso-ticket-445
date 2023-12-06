@@ -107,7 +107,7 @@ function Compose({
       }
 
       const payload = {
-        text: text || 'Sent a file',
+        text: text || 'Attached a file',
         fileIds,
         type: typeMessage
       };

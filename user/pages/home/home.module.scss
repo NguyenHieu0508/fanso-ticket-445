@@ -34,9 +34,13 @@
         padding: 0;
         outline: none;
         box-shadow: none;
-        transition: all 0.3s ease-in-out;
+        background: none;
+        color: var(--black);
+        transition: opacity 0.3s ease-in-out;
+        visibility: hidden;
 
         &.active {
+          visibility: visible;
           opacity: 1;
           bottom: 1px;
         }
@@ -61,9 +65,6 @@
     }
 
     @media screen and (max-width: 550px) {
-      // .home-heading{
-      //   margin-left: 5px;
-      // }
 
       .search-bar-feed {
         right: 10px;
@@ -72,7 +73,6 @@
       }
     }
   }
-
 
   //custom
   .home-container {
@@ -87,9 +87,11 @@
     .right-container {
       width: 35%;
       padding: 10px 0 10px 10px;
-      @media screen and (max-width: 550px) { 
+
+      @media screen and (max-width: 550px) {
         display: none;
       }
+
       .suggestion-bl {
         position: -webkit-sticky;
         position: sticky;
@@ -255,11 +257,13 @@
     margin-bottom: 20px;
     padding: 10px 0;
     white-space: nowrap;
+
     @media (max-width: 550px) {
       &::-webkit-scrollbar {
         display: none;
       }
     }
+
     :global .anticon {
       font-size: 20px;
       color: var(--colorSecondary);
@@ -268,17 +272,22 @@
     :global .ant-btn {
       border: none;
       box-shadow: none;
-      font-size: 14px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--colorDarkGrey);
       border-radius: 6px;
       background-color: var(--colorLightGrey);
       margin-left: 7px;
+      opacity: 0.9;
+
       &:first-child {
         margin: 0;
       }
+
       &.active {
+        opacity: 1;
         background-color: var(--colorPrimary);
-        color: var(--colorWhite) !important;
+        color: #fff;
       }
     }
 
@@ -287,20 +296,17 @@
       height: 2px;
     }
   }
+}
 
-  &.darkmode {
-    // .home-heading {
-    //   border-color: var(--darkmodeColorLightgrey);
-    // }
-    // .filter-wrapper {
-    //   :global .ant-btn {
-    //     background-color: var(--darkModeColorBgSecondary);
-    //     color: var(--darkmodeColorBlack);
-    //     &.active {
-    //       background-color: var(--colorPrimary);
-    //       color: var(--colorWhite);
-    //     }
-    //   }
-    // }
+[data-theme="dark"] .home-page {
+  .filter-wrapper {
+    :global .ant-btn {
+      background-color: var(--colorWhite);
+
+      &.active {
+        background-color: var(--colorPrimary);
+        color: #fff;
+      }
+    }
   }
 }

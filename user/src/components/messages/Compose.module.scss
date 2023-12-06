@@ -39,18 +39,6 @@
     opacity: 0.3;
   }
 
-  .btn-upload {
-    border: unset;
-    display: flex;
-    margin: auto;
-    background: none;
-    font-size: 24px;
-
-    &.active {
-      color: var(--colorPrimary);
-    }
-  }
-
   .grp-icons {
     width: 48px;
     height: 48px;
@@ -65,11 +53,6 @@
     box-shadow: none;
     outline: none;
     position: relative;
-
-
-    .btn-upload {
-      color: var(--colorDarkGrey);
-    }
 
     :global .emoji-picker {
       visibility: hidden;
@@ -108,7 +91,7 @@
 
     [class~="anticon"] {
       font-size: 18px;
-      color: var(--colorWhite);
+      color: #fff;
       transform: rotate(-45deg);
     }
 
@@ -138,10 +121,6 @@
   }
 
   .grp-icons {
-    color: var(--colorBlack);
-
-    .btn-upload {
-      color: var(--colorBlack);
-    }
+    color: #fff;
   }
 }

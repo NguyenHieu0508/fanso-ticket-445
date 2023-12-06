@@ -403,7 +403,7 @@ select:-webkit-autofill:focus {
   margin-right: 5px;
 
   a {
-    color: #fff!important;
+    color: #fff !important;
   }
 }
 
@@ -755,8 +755,6 @@ select:-webkit-autofill:focus {
 
   .ant-row {
     margin: 0 -5px;
-
-    .ant-col {}
   }
 }
 
@@ -819,15 +817,17 @@ select:-webkit-autofill:focus {
         border-color: #666;
       }
     }
-
-    .ant-modal-footer {
-      text-align: center;
-      border: 0
-    }
   }
 }
 
-.ant-modal-title,
-:where(.css-dev-only-do-not-override-1r927o8).ant-modal .ant-modal-title {
-  font-size: 18px;
+.ant-modal {
+  .ant-modal-footer {
+    text-align: center;
+    border: 0;
+    margin-top: 20px;
+  }
+
+  .ant-modal-title {
+    font-size: 18px;
+  }
 }

@@ -38,7 +38,7 @@
       right: auto;
       left: 0px;
       top: 10px;
-      color: var(--colorWhite);
+      color: #fff;
       line-height: 2em;
       background-color: var(--colorSecondary);
       width: auto;
@@ -54,7 +54,7 @@
       right: auto;
       left: 0px;
       top: 40px;
-      color: var(--colorWhite);
+      color: #fff;
       line-height: 2em;
       background-color: var(--colorPrimary);
       width: auto;
@@ -90,10 +90,6 @@
     .prod-desc {
       font-size: 13px;
       color: var(--colorDarkGrey);
-
-      &.darkmode {
-        // color: var(--darkmodeColorBlack);
-      }
     }
   }
 
@@ -110,7 +106,7 @@
 
 .prod-act {
   padding: 0 20px;
-  background-color: var(--colorLightGrey);
+  background-color: var(--colorLightBlue);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -118,13 +114,5 @@
 
   :global .ant-btn {
     background-color: var(--colorWhite);
-  }
-
-  &.darkmode {
-    // background-color: var(--darkModeColorBgSecondary);
-
-    // :global .ant-btn {
-    //   background-color: var(--darkmodeColorWhite);
-    // }
   }
 }

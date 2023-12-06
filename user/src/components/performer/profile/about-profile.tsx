@@ -58,7 +58,7 @@ export function AboutPerformer({
       style['about-block']
     )}
     >
-      <Collapse defaultActiveKey={['1']} bordered={false} accordion>
+      <Collapse bordered={false} accordion>
         <Collapse.Panel
           header={renderCountry()}
           key="1"
