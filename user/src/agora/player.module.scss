@@ -8,7 +8,7 @@
     .video-js:not(.vjs-audio-only-mode) {
       padding-top: 65% !important;
 
-      @media screen and (max-width: var(--screenMobile)) {
+      @media screen and (max-width: 550px) {
         padding-top: 0 !important;
         height: 100vh !important;
       }

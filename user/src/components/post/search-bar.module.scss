@@ -29,7 +29,7 @@
     }
   }
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     .grid-btns {
       gap: 15px;
       :global .ant-btn { 

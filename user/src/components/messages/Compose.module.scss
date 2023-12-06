@@ -30,7 +30,7 @@
     outline: thin;
     padding: 5px 10px;
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       font-size: 12px;
     }
   }
@@ -88,7 +88,7 @@
         opacity: 1;
         z-index: 1;
 
-        @media screen and (max-width: var(--screenMobile)) {
+        @media screen and (max-width: 550px) {
           right: -85px;
         }
       }
@@ -116,12 +116,12 @@
       background: var(--colorPrimary);
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       padding: 8px 15px;
     }
   }
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     position: fixed;
   }
 }

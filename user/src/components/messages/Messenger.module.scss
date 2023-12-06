@@ -16,7 +16,7 @@
     border-left: none;
   }
 
-  @media all and (max-width: var(--screenMobile)) {
+  @media all and (max-width: 550px) {
     .sidebar {
       width: 100%;
     }

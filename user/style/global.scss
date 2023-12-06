@@ -116,7 +116,7 @@ select:-webkit-autofill:focus {
   }
 
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     padding: 0 10px;
   }
 }
@@ -145,7 +145,7 @@ select:-webkit-autofill:focus {
 }
 
 .ant-picker-dropdown {
-  @media (max-width: var(--screenMobile)) {
+  @media (max-width: 550px) {
     .ant-picker-panels {
       flex-direction: column;
     }
@@ -190,7 +190,7 @@ select:-webkit-autofill:focus {
     font-size: 15px;
   }
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     margin: 10px 0;
     font-size: 16px;
   }
@@ -705,7 +705,7 @@ select:-webkit-autofill:focus {
     }
   }
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     flex-direction: column;
 
     .left-col,
@@ -753,7 +753,7 @@ select:-webkit-autofill:focus {
 }
 
 .ant-select-dropdown .rc-virtual-list .rc-virtual-list-holder .rc-virtual-list-holder-inner .ant-select-item .ant-select-item-option-content img {
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     display: none;
   }
 }
@@ -789,7 +789,7 @@ select:-webkit-autofill:focus {
     }
   }
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     bottom: 0 !important;
     top: auto !important;
     transform: none !important;

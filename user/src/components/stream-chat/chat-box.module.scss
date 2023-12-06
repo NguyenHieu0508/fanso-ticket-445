@@ -4,7 +4,7 @@
   position: relative;
   min-height: 524px;
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     position: absolute;
     z-index: 10;
     bottom: 0;
@@ -25,7 +25,7 @@
   }
 
   :global .ant-tabs-nav {
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       display: none !important;
     }
   }
@@ -70,7 +70,7 @@
     .hide-chat {
       display: none;
 
-      @media screen and (max-width: var(--screenMobile)) {
+      @media screen and (max-width: 550px) {
         display: block;
       }
     }
@@ -78,7 +78,7 @@
     .start-conversation {
       text-align: center;
 
-      @media screen and (max-width: var(--screenMobile)) {
+      @media screen and (max-width: 550px) {
         color: var(--colorWhite);
         width: calc(100% + 60px);
       }

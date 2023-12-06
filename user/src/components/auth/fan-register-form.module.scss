@@ -16,7 +16,7 @@
       object-fit: contain;
     }
 
-    @media (max-width: var(--screenMobile)) {
+    @media (max-width: 550px) {
       display: none;
     }
   }
@@ -111,7 +111,7 @@
       border: 1.5px solid var(--colorWhite);
     }
 
-    @media (max-width: var(--screenMobile)) {
+    @media (max-width: 550px) {
       padding: 0;
       width: 100%;
     }

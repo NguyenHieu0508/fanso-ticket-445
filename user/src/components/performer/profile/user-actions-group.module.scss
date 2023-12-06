@@ -23,7 +23,7 @@
     border-radius: 50%;
     font-size: 14px !important;
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       width: auto;
       height: auto;
       flex: inherit;
@@ -37,7 +37,7 @@
     :global {
       .btn-sendtip, .show-mobile {
         display: none;
-        @media screen and (max-width: var(--screenMobile)) {
+        @media screen and (max-width: 550px) {
           display: block !important;
         }
       }
@@ -57,7 +57,7 @@
     color: var(--colorPrimary);
   }
 
-  @media screen and (max-width: var(--screenMobile)) {
+  @media screen and (max-width: 550px) {
     margin-top: 10px;
     width: 100%;
     display: block;

@@ -60,7 +60,7 @@
       }
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       // .home-heading{
       //   margin-left: 5px;
       // }
@@ -87,7 +87,7 @@
     .right-container {
       width: 35%;
       padding: 10px 0 10px 10px;
-      @media screen and (max-width: var(--screenMobile)) { 
+      @media screen and (max-width: 550px) { 
         display: none;
       }
       .suggestion-bl {
@@ -203,7 +203,7 @@
           }
         }
 
-        @media screen and (max-width: var(--screenTablet)) {
+        @media screen and (max-width: 768px) {
           .sug-top {
             .sug-text {
               width: 50%;
@@ -228,7 +228,7 @@
           }
         }
 
-        @media screen and (max-width: var(--screenMobile)) {
+        @media screen and (max-width: 550px) {
           .sug-top {
             .sug-text {
               width: 85%;
@@ -238,7 +238,7 @@
       }
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       flex-direction: column-reverse;
 
       .left-container,
@@ -255,7 +255,7 @@
     margin-bottom: 20px;
     padding: 10px 0;
     white-space: nowrap;
-    @media (max-width: var(--screenMobile)) {
+    @media (max-width: 550px) {
       &::-webkit-scrollbar {
         display: none;
       }

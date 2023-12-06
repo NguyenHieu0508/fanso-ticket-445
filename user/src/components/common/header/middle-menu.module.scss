@@ -43,7 +43,7 @@
           background-color: var(--colorPrimary);
         }
 
-        @media (max-width: var(--screenMobile)) {
+        @media (max-width: 550px) {
           span {
             font-size: 11px;
           }

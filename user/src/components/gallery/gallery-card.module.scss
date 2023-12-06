@@ -52,7 +52,7 @@
       background-position: center;
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       height: 220px;
     }
   }
@@ -92,7 +92,7 @@
       color: var(--colorWhite);
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       font-size: 11px;
     }
   }

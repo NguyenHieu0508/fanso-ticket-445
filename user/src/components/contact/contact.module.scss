@@ -11,7 +11,7 @@
       object-fit: fill;
     }
 
-    @media (max-width: var(--screenMobile)) {
+    @media (max-width: 550px) {
       display: none;
     }
   }
@@ -21,7 +21,7 @@
     margin: 0 auto;
     padding: 20px 0;
 
-    @media (max-width: var(--screenMobile)) {
+    @media (max-width: 550px) {
       padding: unset;
     }
 

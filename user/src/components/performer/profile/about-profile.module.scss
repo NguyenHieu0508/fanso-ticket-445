@@ -15,7 +15,7 @@
     .ant-collapse-content {
       .ant-collapse-content-box {
         padding: 0 0 12px;
-        @media (max-width: var(--screenMobile)) {
+        @media (max-width: 550px) {
           margin-left: 0;
         }
       }

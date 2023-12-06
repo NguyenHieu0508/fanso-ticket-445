@@ -32,13 +32,13 @@
         &::before {
           font-size: 48px;
 
-          @media screen and (max-width: var(--screenMobile)) {
+          @media screen and (max-width: 550px) {
             font-size: 24px;
           }
         }
       }
 
-      @media screen and (max-width: var(--screenMobile)) {
+      @media screen and (max-width: 550px) {
         height: 40px;
         width: 40px;
         line-height: 40px;
@@ -81,7 +81,7 @@
         line-height: 48px;
       }
 
-      @media screen and (max-width: var(--screenMobile)) {
+      @media screen and (max-width: 550px) {
         padding: 0;
       }
     }
@@ -94,7 +94,7 @@
       background-color: var(--colorPrimary);
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       border-radius: 12px;
       padding-top: 100%;
     }

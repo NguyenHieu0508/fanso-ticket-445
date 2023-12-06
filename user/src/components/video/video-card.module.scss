@@ -49,7 +49,7 @@
       transition: all 0.3s ease-in-out;
     }
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       height: 180px;
     }
   }
@@ -86,7 +86,7 @@
     overflow: hidden;
     transition: all 0.3s ease-in-out;
 
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       font-size: 11px;
     }
   }

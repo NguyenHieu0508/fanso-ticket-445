@@ -14,7 +14,7 @@
     padding: 2px 5px;
     width: 100%;
 
-    @media (max-width: var(--screenTablet)) {
+    @media (max-width: 768px) {
       .nav-icons {
         .logo-nav {
           width: 75%;
@@ -22,7 +22,7 @@
       }
     }
 
-    @media (max-width: var(--screenMobile)) {
+    @media (max-width: 550px) {
       .nav-icons {
         width: 100%;
         justify-content: space-between;

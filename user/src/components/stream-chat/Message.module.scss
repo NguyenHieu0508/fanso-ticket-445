@@ -27,7 +27,7 @@
         background-color: var(--colorLightGrey);
         display: inline-block;
         min-width: 50px;
-        @media screen and (max-width: var(--screenMobile)) {
+        @media screen and (max-width: 550px) {
           background-color: rgba($color: #000000, $alpha: 0.2);
           color:var(--colorWhite);
         }
@@ -53,7 +53,7 @@
     background-color: var(--colorLightGrey);
     border-radius: 5px;
     padding: 3px 7px;
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       background-color: rgba($color: #000000, $alpha: 0.2);
       color:var(--colorWhite);
       text-align: left;
@@ -67,7 +67,7 @@
     font-weight: normal;
     font-size: 11px;
     margin: 5px 0px 10px 0;
-    @media screen and (max-width: var(--screenMobile)) {
+    @media screen and (max-width: 550px) {
       display: none;
     }
   }
