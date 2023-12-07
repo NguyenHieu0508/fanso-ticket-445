@@ -17,12 +17,11 @@ interface IProps {
   user: IPerformer;
 }
 
-export function PerformerVerificationForm(props: IProps) {
+export function PerformerVerificationForm({ user }: IProps) {
   const [idImage, setIdImage] = useState('');
   const [documentImage, setDocumentImage] = useState('');
 
   useEffect(() => {
-    const { user } = props;
     if (user.documentVerification) {
       setDocumentImage(user?.documentVerification?.url);
     }
@@ -62,7 +61,12 @@ export function PerformerVerificationForm(props: IProps) {
             )}
           >
             <div className={style['document-upload']}>
-              <ImageUpload accept="image/*" headers={headers} uploadUrl={`${documentUploadUrl}/idVerificationId`} onUploaded={(f) => onFileUploaded('idFile', f)} />
+              <ImageUpload
+                accept="image/*"
+                headers={headers}
+                uploadUrl={`${documentUploadUrl}/idVerificationId`}
+                onUploaded={(f) => onFileUploaded('idFile', f)}
+              />
               {idImage ? (
                 <Image alt="id-img" src={idImage} style={{ height: '150px' }} />
               ) : <img src="/front-id.png" height="150px" alt="id-img" />}
@@ -86,7 +90,12 @@ export function PerformerVerificationForm(props: IProps) {
             )}
           >
             <div className={style['document-upload']}>
-              <ImageUpload accept="image/*" headers={headers} uploadUrl={`${documentUploadUrl}/documentVerificationId`} onUploaded={(f) => onFileUploaded('documentFile', f)} />
+              <ImageUpload
+                accept="image/*"
+                headers={headers}
+                uploadUrl={`${documentUploadUrl}/documentVerificationId`}
+                onUploaded={(f) => onFileUploaded('documentFile', f)}
+              />
               {documentImage ? (
                 <Image alt="id-img" src={documentImage} style={{ height: '150px' }} />
               ) : <img src="/holding-id.jpg" height="150px" alt="holding-id" />}

@@ -826,18 +826,10 @@ export class PerformerService {
 
   public async checkAuthDocument(req: any, user: UserDto) {
     const { query } = req;
-    if (!query.documentId) {
-      throw new ForbiddenException();
-    }
     if (user.roles && user.roles.indexOf('admin') > -1) {
       return true;
     }
-    // check type video
-    const file = await this.fileService.findById(query.documentId);
-    if (!file || !file.refItems || (file.refItems[0] && file.refItems[0].itemType !== REF_TYPE.PERFORMER)) return false;
-    if (file.refItems && file.refItems[0].itemId && user._id.toString() === file.refItems[0].itemId.toString()) {
-      return true;
-    }
+    if (query.performerId === `${user._id}`) return true;
     throw new ForbiddenException();
   }
 }

@@ -175,12 +175,13 @@ export class PerformerController {
   async uploadPerformerDocument(
     @CurrentUser() currentUser: PerformerDto,
     @FileUploaded() file: FileDto,
-    @Param('type') type: any
+    @Param('type') type: any,
+    @Request() req: any
   ): Promise<any> {
     await this.performerService.updateDocument(currentUser._id, file, type);
     return DataResponse.ok({
       ...file,
-      url: `${file.getUrl(true)}`
+      url: `${file.getUrl(true)}?performerId=${currentUser._id}&token=${req.jwToken}`
     });
   }
 
@@ -297,14 +298,17 @@ export class PerformerController {
   async checkAuth(
     @Request() req: any
   ) {
-    if (!req.query.token) throw new ForbiddenException();
+    if (!req.query.token || !req.query.performerId) throw new ForbiddenException();
     const auth = await this.authService.verifySession(req.query.token);
     if (!auth) throw new ForbiddenException();
     const user = await this.authService.getSourceFromAuthSession({ source: auth.source, sourceId: auth.sourceId });
     if (!user) {
       throw new ForbiddenException();
     }
-    const valid = await this.performerService.checkAuthDocument(req, user);
-    return DataResponse.ok(valid);
+    if (user.roles && user.roles.indexOf('admin') > -1) {
+      return true;
+    }
+    if (req.query.performerId === `${user._id}`) return true;
+    throw new ForbiddenException();
   }
 }
