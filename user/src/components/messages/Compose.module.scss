@@ -124,7 +124,7 @@
   }
 
   &.darkmode {
-    border-color: var.$colorDarkGrey;
+    border-color: var.$darkmodeColorLightgrey;
     background-color: var.$darkmodeColorWhite;
 
     .compose-input {
