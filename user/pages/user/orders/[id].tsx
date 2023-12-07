@@ -53,6 +53,7 @@ function OrderDetailPage({ order }: IProps) {
     try {
       await orderService.updateDeliveryAddress(order._id, { deliveryAddressId });
       message.success('Updated delivery address successfully!');
+      Router.replace(Router.asPath, undefined, { shallow: false });
     } catch (e) {
       showError(e);
     } finally {
@@ -142,8 +143,7 @@ function OrderDetailPage({ order }: IProps) {
                         {' '}
                         -
                         {' '}
-                        <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
-                        {/* <a style={{ position: 'absolute', right: 0 }} aria-hidden onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a> */}
+                        <small>{`${a.streetNumber || ''} ${a.streetAddress || ''}, ${a.ward || ''}, ${a.district || ''}, ${a.city || ''}, ${a.state || ''} (${a.zipCode || ''}), ${a.country}`}</small>
                       </div>
                     </Select.Option>
                   ))}

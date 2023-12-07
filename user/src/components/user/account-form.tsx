@@ -199,7 +199,6 @@ function UserAccountFormComponent() {
           <Form.Item
             label="New Password"
             name="password"
-            extra="Keep it blank for current password"
             rules={[
               {
                 pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,

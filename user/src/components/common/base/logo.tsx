@@ -8,7 +8,6 @@ import { useSelector } from 'react-redux';
 function Logo() {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
-
   return (
     <Link href="/auth/login">
       {logo ? (

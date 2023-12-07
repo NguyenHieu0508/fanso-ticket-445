@@ -145,7 +145,7 @@ function Application({
       />
       )}
       <Script src="/lib/cubiq.min.js" />
-      <ThemeProvider themes={['light', 'dark']}>
+      <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
         <Provider store={store}>
           <Socket>
             <BaseLayout layout={layout} maintenance={false}>
