@@ -5,9 +5,6 @@ import moment from 'moment';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
-import { useSelector } from 'react-redux';
-import { IUIConfig } from '@interfaces/ui-config';
 import style from './poll-form.module.scss';
 
 const AddPollDurationForm = dynamic(() => import('./add-poll-duration'), { ssr: false, loading: skeletonLoading });
@@ -18,7 +15,6 @@ interface P {
 }
 
 function PollForm({ feed, onChange }: P) {
-  const { theme } = useSelector((state: any) => state.ui) as IUIConfig;
   const [pollList, setPollList] = useState<any[]>(feed?.polls || []);
   const [openPollDuration, setOpenPollDuration] = useState<boolean>(false);
   const [expirePollDays, setExpirePollDays] = useState<Number>(7);
@@ -45,10 +41,7 @@ function PollForm({ feed, onChange }: P) {
 
   return (
     <>
-      <div className={classNames(style['poll-form'], {
-        [style.darkmode]: checkDarkmode(theme)
-      })}
-      >
+      <div className={classNames(style['poll-form'])}>
         <div className={style['poll-top']}>
           {!feed ? (
             <span aria-hidden onClick={() => setOpenPollDuration(true)}>

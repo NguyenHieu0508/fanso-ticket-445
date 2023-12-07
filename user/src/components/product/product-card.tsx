@@ -4,7 +4,6 @@ import { IProduct, IUIConfig } from 'src/interfaces';
 import { ImageWithFallback } from '@components/common';
 import { useSelector } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './product-card.module.scss';
 
 interface IProps {
@@ -12,16 +11,12 @@ interface IProps {
 }
 
 export function ProductCard({ product }: IProps) {
-  const { theme }: IUIConfig = useSelector((state: any) => state.ui);
   return (
     <Link
       href={{ pathname: '/product/[id]', query: { id: product.slug || product._id } }}
       as={`/product/${product.slug || product._id}`}
     >
-      <div className={classNames(style['prd-card'], {
-        [style.darkmode]: checkDarkmode(theme)
-      })}
-      >
+      <div className={classNames(style['prd-card'])}>
         <ImageWithFallback
           options={{
             size: 300,

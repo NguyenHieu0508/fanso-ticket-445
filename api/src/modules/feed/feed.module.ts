@@ -22,6 +22,7 @@ import { ScheduledFeedAgendaJob, ScheduledStreamNofificationAgendaJob } from './
 import { MailerModule } from '../mailer/mailer.module';
 import { UserModule } from '../user/user.module';
 import { BlockModule } from '../block/block.module';
+import { CommentModule } from '../comment/comment.module';
 
 @Module({
   imports: [
@@ -37,7 +38,8 @@ import { BlockModule } from '../block/block.module';
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => FollowModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => BlockModule)
+    forwardRef(() => BlockModule),
+    forwardRef(() => CommentModule)
   ],
   providers: [
     ...feedProviders,

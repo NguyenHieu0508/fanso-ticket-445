@@ -1,5 +1,3 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .loading-screen {
   z-index: 99999;
   position: fixed;
@@ -11,6 +9,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 1);
+  background: var(--colorWhite);
   img {
     animation-name: loading;
     animation-duration: 2s;
@@ -35,11 +34,11 @@
     animation-play-state: running;
     padding: 20px;
     text-align: center;
-    color: var.$colorWhite;
+    color: var(--colorWhite);
     font-size: 30px;
   }
   p {
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
     font-size: 16px;
   }
 
@@ -47,12 +46,12 @@
     display: flex;
   }
 
-  &.darkmode {
-    background: var.$darkModeColorBg;
-    span {
-      color: var.$darkmodeColorBlack;
-    }
-  }
+  // &.darkmode {
+  //   background: var(--darkModeColorBg);
+  //   span {
+  //     color: var(--darkmodeColorBlack);
+  //   }
+  // }
 }
 
 @keyframes loading {

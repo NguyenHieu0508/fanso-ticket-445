@@ -143,7 +143,7 @@ export class AuthService {
     await this.createAuthPassword({
       source: data.source,
       sourceId: data.sourceId,
-      key: user.email,
+      key: user.email || user?.username,
       value: data.value
     });
   }

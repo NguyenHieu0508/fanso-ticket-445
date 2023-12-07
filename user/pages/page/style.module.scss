@@ -1,8 +1,6 @@
-@use '../../style/variables.module.scss' as var;
-
 .page-container {
   .page-content {
     padding: 5px 0;
-    color: var.$colorDarkGrey;
+    color: var(--colorDarkGrey);
   }
 }

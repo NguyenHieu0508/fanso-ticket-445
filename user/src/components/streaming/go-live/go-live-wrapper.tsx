@@ -55,7 +55,6 @@ function GoLiveWrapper() {
   const setDurationStreamTimeOut = useRef(null);
   const dispatch = useDispatch();
   const router = useRouter();
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const updateStreamDuration = async () => {
     setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
@@ -82,6 +81,7 @@ function GoLiveWrapper() {
   };
 
   const onStop = async () => {
+    if (!window.confirm('Are you sure you want to end this session?')) return;
     leavePublicRoom();
     message.success('Stream session has ended! Redirecting...');
     router.push({
@@ -135,8 +135,7 @@ function GoLiveWrapper() {
   return (
     <AgoraProvider config={{ mode: 'live', codec: 'h264', role: 'host' }}>
       <div className={classNames(
-        style['page-streaming'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['page-streaming']
       )}
       >
         <div className="page-streaming-left page-streaming-model">

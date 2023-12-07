@@ -1,4 +1,3 @@
-import { checkDarkmode } from '@lib/string';
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { settingService } from '@services/index';
@@ -15,8 +14,7 @@ import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
   logo: state.ui.logo,
-  siteName: state.ui.siteName,
-  theme: state.ui.theme
+  siteName: state.ui.siteName
 });
 
 const mapDispatch = { loginSuccess, updateCurrentUser };
@@ -34,8 +32,7 @@ type IProps = {
 function Register({
   loginPlaceholderImage,
   modelBenefit,
-  userBenefit,
-  theme
+  userBenefit
 }: IProps) {
   const [loginAs, setLoginAs] = useState('user');
 
@@ -48,8 +45,7 @@ function Register({
       <SeoMetaHead pageTitle="Register" />
       <div className="main-container">
         <div className={classNames(
-          style['welcome-box'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['welcome-box']
         )}
         >
           <div className={`${style['content-left']}`}>

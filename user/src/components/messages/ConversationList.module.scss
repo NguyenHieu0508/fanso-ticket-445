@@ -1,6 +1,3 @@
-
-@use '../../../style/variables.module.scss' as var;
-
 .conversation-list {
   height: 100%;
   width: 100%;
@@ -8,20 +5,20 @@
 
   .c-list-container {
     overflow: auto;
-    max-height: calc(100% - 100px);
+    max-height: calc(100% - 115px);
   }
 
   .user-bl {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
     font-size: 15px;
     padding: 5px 25px;
     height: 43px;
     margin-bottom: 10px;
     font-weight: 600;
-    border-bottom: 1px solid var.$colorGray;
+    border-bottom: 1px solid var(--colorGray);
     text-transform: capitalize;
     :global .anticon {
       font-size: 25px;
@@ -30,7 +27,7 @@
 
   &.darkmode {
     .user-bl {
-      border-color: var.$darkmodeColorLightgrey;
+      border-color: var(--colorDarkGrey);
     }
   }
 }

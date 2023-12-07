@@ -4,9 +4,6 @@ import {
   Progress, Tooltip, Upload
 } from 'antd';
 import { useState } from 'react';
-
-import { connect } from 'react-redux';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import style from './list-media.module.scss';
@@ -18,26 +15,18 @@ interface IProps {
   files: any[];
   onAddMore: Function;
   uploading: boolean;
-  // eslint-disable-next-line react/require-default-props
-  type?: string;
-  // eslint-disable-next-line react/require-default-props
-  theme?: string;
+  type: string;
 }
 
 export function UploadList({
-  remove, files, onAddMore, uploading, type, theme
+  remove, files, onAddMore, uploading, type
 }: IProps) {
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
 
-  const beforeUpload = (file, fileList) => {
-    onAddMore(file, fileList);
-  };
-
   return (
     <div className={classNames(
-      style['f-upload-list'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['f-upload-list']
     )}
     >
       {files && files.map((file) => (
@@ -45,7 +34,7 @@ export function UploadList({
           <div className={style['f-upload-thumb']}>
             {/* eslint-disable-next-line no-nested-ternary */}
             {(file.type.includes('feed-photo') || file.type.includes('image'))
-              ? <Image placeholder alt="img" src={file.url ? file.url : file.thumbnail} width="100%" />
+              ? <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />
               : file.type.includes('video') ? (
                 <span className={style['f-thumb-vid']} aria-hidden onClick={() => { setIsShowPreview(true); setPreviewUrl(file?.url); }}>
                   <PlayCircleOutlined />
@@ -74,9 +63,9 @@ export function UploadList({
       {(type === 'photo' || (type === 'video' && !files.length)) && (
       <div className={style['add-more']}>
         <Upload
-          customRequest={() => true}
+          customRequest={() => false}
           accept={type === 'video' ? 'video/*' : 'image/*'}
-          beforeUpload={beforeUpload.bind(this)}
+          beforeUpload={onAddMore.bind(this)}
           multiple={type === 'photo'}
           showUploadList={false}
           disabled={uploading}
@@ -120,8 +109,4 @@ export function UploadList({
   );
 }
 
-const mapStates = (state: any) => ({
-  theme: state.ui.theme
-});
-
-export default connect(mapStates)(UploadList);
+export default UploadList;

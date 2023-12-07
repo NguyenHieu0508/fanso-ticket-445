@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Input, Button, Select, Form
 } from 'antd';
-import { isNil, omitBy } from 'lodash';
+import { isNil, omitBy, debounce } from 'lodash';
 import { ArrowUpOutlined, ArrowDownOutlined, FilterOutlined } from '@ant-design/icons';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { performerCategoryService } from '@services/perfomer-category.service';
@@ -28,12 +28,12 @@ function PerformerAdvancedFilter({
     hairs = [], eyes = [], butts = [], ages = []
   } = bodyInfo;
 
-  const handleSubmit = (changedVal, allVal) => {
+  const handleSubmit = debounce((changedVal, allVal) => {
     const submitData = { ...allVal };
     // eslint-disable-next-line no-nested-ternary
     submitData.isFreeSubscription = submitData.isFreeSubscription === 'false' ? false : submitData.isFreeSubscription === 'true' ? true : '';
     onSubmit(omitBy(submitData, isNil));
-  };
+  }, 600);
 
   const getData = async () => {
     const [categoriesResp] = await Promise.all([
@@ -49,7 +49,7 @@ function PerformerAdvancedFilter({
   return (
     <Form
       style={{ width: '100%' }}
-      onValuesChange={handleSubmit.bind(this)}
+      onValuesChange={handleSubmit}
     >
       <div className={classNames(style['filter-block'], style.custom)}>
         <Form.Item className={classNames(style['filter-item'], style['item-30'])} name="q">

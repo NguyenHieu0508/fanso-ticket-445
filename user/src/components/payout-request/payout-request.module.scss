@@ -1,11 +1,22 @@
-@use '../../../style/variables.module.scss' as var;
 .payout-request-form {
-    background-color: var.$colorLightGrey;
+    background-color: var(--colorLightBlue);
     padding: 20px;
     width: 500px;
     max-width: 100%;
     margin: 20px auto;
-    &.darkmode {
-        background-color: var.$darkModeColorBgSecondary;
+    border-radius: 6px;
+
+    :global {
+        .ant-statistic * {
+            color: var(--colorBlack);
+        }
+
+        .ant-form-item {
+
+            .ant-form-item-explain,
+            .ant-form-item-extra {
+                color: var(--colorBlack);
+            }
+        }
     }
 }

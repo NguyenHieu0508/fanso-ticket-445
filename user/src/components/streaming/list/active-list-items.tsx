@@ -11,10 +11,9 @@ export default function StreamActiveItems() {
   const timeout = useRef() as any;
 
   const getLive = async () => {
-    timeout.current && clearTimeout(timeout.current);
     const resp = await streamService.search({ limit: 99 });
     setItems(resp?.data?.data || []);
-    timeout.current = setTimeout(() => getLive, 15000);
+    timeout.current = setTimeout(() => getLive(), 10000);
   };
 
   useEffect(() => {

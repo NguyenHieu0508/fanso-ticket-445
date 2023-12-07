@@ -1,5 +1,3 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .account_tabs {
   margin-top: 30px;
   :global {
@@ -20,12 +18,12 @@
         border-bottom: 1px solid;
         font-size: 15px;
         font-weight: 600;
-        color: var.$colorGray;
+        color: var(--colorGray);
         justify-content: center;
         margin: 0;
         padding: 8px 25px;
 
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: 550px) {
           font-size: 12px;
           padding: 8px 15px;
         }
@@ -35,7 +33,7 @@
     .ant-tabs-ink-bar {
       bottom: unset !important;
       top: 0;
-      background-color: var.$colorGray;
+      background-color: var(--colorGray);
       height: 1px !important;
     }
     
@@ -45,16 +43,16 @@
       &::before {
         opacity: 1;
         box-shadow: none;
-        border-bottom: 1px solid var.$colorGray;
+        border-bottom: 1px solid var(--colorGray);
       }
     
       &::after {
         opacity: 1;
         box-shadow: none;
-        border-bottom: 1px solid var.$colorGray;
+        border-bottom: 1px solid var(--colorGray);
       }
     
-      @media screen and (max-width: var.$screenMobile) {
+      @media screen and (max-width: 550px) {
         padding: 0;
         &::before {
           opacity: 0;

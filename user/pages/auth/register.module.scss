@@ -1,5 +1,3 @@
-@use "../../style/variables.module.scss" as var;
-
 .welcome-box {
   display: flex;
   align-items: center;
@@ -18,7 +16,7 @@
       object-fit: contain;
     }
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: 550px) {
       display: none;
     }
   }
@@ -27,7 +25,7 @@
     padding: 20px 30px;
     width: 50%;
 
-    @media (max-width: var.$screenMobile) {
+    @media (max-width: 550px) {
       padding: 0;
       width: 100%;
     }
@@ -36,7 +34,7 @@
   .welcome-content {
     padding: 20px;
     border-radius: 10px;
-    background-color: var.$colorLightGrey;
+    background-color: var(--colorLightGrey);
     button {
       border-radius: 30px;
       height: 48px;
@@ -46,7 +44,7 @@
     h3 {
       font-size: 25px;
       font-weight: 800;
-      color: var.$colorGrey;
+      color: var(--colorGrey);
       margin: 0;
       margin-bottom: 20px;
     }
@@ -76,50 +74,50 @@
       outline: none;
       box-shadow: none;
       background-color: transparent;
-      color: var.$colorBlack;
+      color: var(--colorBlack);
       height: auto;
       &.ant-btn-primary {
-        color: var.$colorPrimary !important;
+        color: var(--colorPrimary) !important;
         background-color: transparent;
-        border-bottom: 2px solid var.$colorPrimary;
+        border-bottom: 2px solid var(--colorPrimary);
         background-color: unset !important;
       }
       &:hover {
-        color: var.$colorPrimary !important;
+        color: var(--colorPrimary) !important;
       }
     }
   }
 
-  &.darkmode {
-    .welcome-content {
-      background-color: var.$darkModeColorBgSecondary;
+  // &.darkmode {
+  //   .welcome-content {
+  //     background-color: var(--darkModeColorBgSecondary);
 
-      h3 {
-        color: var.$darkmodeColorBlack;
-      }
+  //     h3 {
+  //       color: var(--darkmodeColorBlack);
+  //     }
 
-      ul {
-        li {
-          color: var.$darkmodeColorBlack;
-        }
-      }
-    }
+  //     ul {
+  //       li {
+  //         color: var(--darkmodeColorBlack);
+  //       }
+  //     }
+  //   }
 
-    a {
-      color: var.$colorPrimaryLight;
-    }
+  //   a {
+  //     color: var(--colorPrimaryLight);
+  //   }
 
-    .switch-btn {
-      :global .ant-btn {
-        color: var.$darkmodeColorBlack;
+  //   .switch-btn {
+  //     :global .ant-btn {
+  //       color: var(--darkmodeColorBlack);
 
-        &:hover,
-        &.ant-btn-primary {
-          color: var.$colorPrimary;
-          // border-bottom: 2px solid var.$colorPrimary;
-          background-color: unset;
-        }
-      }
-    }
-  }
+  //       &:hover,
+  //       &.ant-btn-primary {
+  //         color: var(--colorPrimary;
+  //         // border-bottom: 2px solid var(--colorPrimary);
+  //         background-color: unset;
+  //       }
+  //     }
+  //   }
+  // }
 }

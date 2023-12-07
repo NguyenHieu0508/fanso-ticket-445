@@ -1,5 +1,3 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .nav-bar {
   width: 100%;
 
@@ -19,11 +17,10 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease-in-out;
       height: 50px;
 
       a {
-        color: var.$colorGrey;
+        color: var(--colorGrey);
         font-weight: 600;
       }
 
@@ -43,10 +40,10 @@
         height: 20px;
 
         :global .ant-badge-count {
-          background-color: var.$colorPrimary;
+          background-color: var(--colorPrimary);
         }
 
-        @media (max-width: var.$screenMobile) {
+        @media (max-width: 550px) {
           span {
             font-size: 11px;
           }
@@ -73,13 +70,12 @@
         }
       }
 
-      &:hover,
       &.active {
-        color: var.$colorPrimary;
+        color: var(--colorPrimary);
         border-bottom: 2px solid;
 
         a {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
         }
       }
 
@@ -99,21 +95,21 @@
   }
 
   &.darkmode {
-    .nav-icons {
-      li {
-        &:hover,
-      &.active {
-        color: var.$darkmodeColorPrimary;
-        a {
-          color: var.$darkmodeColorPrimary;
-        }
-      }
-        .bagde {
-          :global .ant-badge-count {
-            background-color: var.$darkmodeColorPrimary;
-          }
-        }
-      }
-    }
+    // .nav-icons {
+    //   li {
+    //     &:hover,
+    //   &.active {
+    //     color: var(--darkmodeColorPrimary);
+    //     a {
+    //       color: var(--darkmodeColorPrimary);
+    //     }
+    //   }
+    //     .bagde {
+    //       :global .ant-badge-count {
+    //         background-color: var(--darkmodeColorPrimary);
+    //       }
+    //     }
+    //   }
+    // }
   }
 }

@@ -2,7 +2,6 @@ import 'video.js/dist/video-js.css';
 import { useEffect, useRef, useState } from 'react';
 import { useInView, defaultFallbackInView } from 'react-intersection-observer';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
 import videojs from 'video.js';
 import { isMobile } from 'react-device-detect';
@@ -19,7 +18,6 @@ defaultFallbackInView(false);
 export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
-  const { theme } = useSelector((state: any) => state.ui);
 
   const [preInview, setPreInview] = useState(false);
   const { ref, inView } = useInView({
@@ -112,7 +110,6 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
     <div
       className={classNames(options?.classes, {
         [style['videojs-player']]: true,
-        [style.darkmode]: checkDarkmode(theme),
         [style.active]: true
       })}
       ref={ref}

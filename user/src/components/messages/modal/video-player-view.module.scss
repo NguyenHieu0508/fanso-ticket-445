@@ -1,11 +1,8 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .modal-view-video {
   :global .ant-modal-body {
     div {
       video {
         max-height: 50vh;
-        background: var.$colorLightGrey;
         cursor: pointer;
       }
     }

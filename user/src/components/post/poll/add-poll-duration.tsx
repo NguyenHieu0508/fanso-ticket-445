@@ -11,14 +11,18 @@ interface IProps {
   openDurationPollModal: boolean;
 }
 
-export default function AddPollDurationForm({ onAddPollDuration, openDurationPollModal }:IProps) {
+export default function AddPollDurationForm({ onAddPollDuration, openDurationPollModal }: IProps) {
   const [limitTime, setLimitTime] = useState(7);
 
   const onChangePoll = async (value) => {
     setLimitTime(value);
   };
+
+  if (!openDurationPollModal) return null;
+
   return (
     <Modal
+      centered
       title={`Poll duration - ${!limitTime ? 'No limit' : `${limitTime} days`}`}
       open={openDurationPollModal}
       onCancel={() => onAddPollDuration(7)}

@@ -7,9 +7,9 @@ import { ShippingAddressForm } from '@components/product/shipping-address-form';
 import { showError } from '@lib/utils';
 import {
   Button, Descriptions, Divider, message, Modal,
-  Select, Spin, Tag
+  Select, Tag
 } from 'antd';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { COUNTRIES } from 'src/constants/countries';
 import {
@@ -26,8 +26,6 @@ interface IProps {
 }
 
 function OrderDetailPage({ order }: IProps) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const [addresses, setAddresses] = useState<IAddress[]>();
   const [onEditAddress, setOnEditAddress] = useState(false);
   const [submiting, setsubmiting] = useState(false);
@@ -85,129 +83,124 @@ function OrderDetailPage({ order }: IProps) {
     <>
       <SeoMetaHead pageTitle={`Order #${order?.orderNumber}`} />
       <div className="main-container">
-        {!loading && order && (
-          <div className="main-container">
-            <PageHeading title={`#${order?.orderNumber}`} icon={<ShoppingCartOutlined />} />
-            <Descriptions>
-              <Item key="seller" label="Creator">
-                {order?.performerInfo?.name || order?.performerInfo?.username || 'N/A'}
-              </Item>
-              <Item key="name" label="Product">
-                {order?.productInfo?.name || 'N/A'}
-              </Item>
-              <Item key="description" label="Description">
-                {order?.productInfo?.description || 'N/A'}
-              </Item>
-              <Item key="unitPrice" label="Unit price">
-                $
-                {(order?.unitPrice || 0).toFixed(2)}
-              </Item>
-              <Item key="quantiy" label="Quantity">
-                {order?.quantity || '0'}
-              </Item>
-              <Item key="totalPrice" label="Total Price">
-                $
-                {(order?.totalPrice || 0).toFixed(2)}
-              </Item>
-            </Descriptions>
-            {order?.productInfo?.type === 'digital' ? (
-              // eslint-disable-next-line react/jsx-no-useless-fragment
-              <>
-                {order?.deliveryStatus === 'delivered' ? (
-                  <div style={{ marginBottom: '10px' }}>
-                    Download Link:
-                    {' '}
-                    <a aria-hidden onClick={() => downloadFile()}>Click to download</a>
-                  </div>
-                ) : (
-                  <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
-                    Delivery Status:
-                    {' '}
-                    <Tag color="green">{order?.deliveryStatus || 'N/A'}</Tag>
-                  </div>
-                )}
-              </>
+        <PageHeading title={`#${order?.orderNumber}`} icon={<ShoppingCartOutlined />} />
+        <Descriptions>
+          <Item key="seller" label="Creator">
+            {order?.performerInfo?.name || order?.performerInfo?.username || 'N/A'}
+          </Item>
+          <Item key="name" label="Product">
+            {order?.productInfo?.name || 'N/A'}
+          </Item>
+          <Item key="description" label="Description">
+            {order?.productInfo?.description || 'N/A'}
+          </Item>
+          <Item key="unitPrice" label="Unit price">
+            $
+            {(order?.unitPrice || 0).toFixed(2)}
+          </Item>
+          <Item key="quantiy" label="Quantity">
+            {order?.quantity || '0'}
+          </Item>
+          <Item key="totalPrice" label="Total Price">
+            $
+            {(order?.totalPrice || 0).toFixed(2)}
+          </Item>
+        </Descriptions>
+        {order?.productInfo?.type === 'digital' ? (
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+          <>
+            {order?.deliveryStatus === 'delivered' ? (
+              <div style={{ marginBottom: '10px' }}>
+                Download Link:
+                {' '}
+                <a aria-hidden onClick={() => downloadFile()}>Click to download</a>
+              </div>
             ) : (
-              <div>
-                <Divider>Delivery information</Divider>
-                <div style={{ marginBottom: '10px' }}>
-                  Delivery Address:
-                  {' '}
-                  {!onEditAddress ? order?.deliveryAddress : (
-                    <Select
-                      style={{ minWidth: 250 }}
-                      defaultValue={order?.deliveryAddressId}
-                      onChange={(id) => onUpdateDeliveryAddress(id)}
-                    >
-                      {addresses.map((a: IAddress) => (
-                        <Select.Option value={a._id} key={a._id}>
-                          <div style={{ position: 'relative', paddingRight: 30 }}>
-                            {a.name}
-                            {' '}
-                            -
-                            {' '}
-                            <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
-                            {/* <a style={{ position: 'absolute', right: 0 }} aria-hidden onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a> */}
-                          </div>
-                        </Select.Option>
-                      ))}
-                    </Select>
-                  )}
-                  &nbsp;&nbsp;
-                  {order?.deliveryStatus === 'processing' && (
-                    // eslint-disable-next-line react/jsx-no-useless-fragment
-                    <>
-                      {!onEditAddress ? (
-                        <a aria-hidden onClick={() => setOnEditAddress(true)}>
-                          <EditOutlined />
-                          {' '}
-                          Change
-                        </a>
-                      ) : (
-                        // eslint-disable-next-line react/jsx-no-useless-fragment
-                        <>
-                          {addresses.length < 10 && (
-                            <a aria-hidden onClick={() => setOpenAddAddressModal(true)}>
-                              <PlusOutlined />
-                              {' '}
-                              Add New Address
-                            </a>
-                          )}
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  Phone Number:
-                  {' '}
-                  {order?.phoneNumber || 'N/A'}
-                </div>
-                <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
-                  Shipping Code:
-                  {' '}
-                  <Tag style={{
-                    display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', width: '205px', whiteSpace: 'normal', border: 'none', color: '#1ea2f1', verticalAlign: 'middle'
-                  }}
-                  >
-                    {order?.shippingCode || 'N/A'}
-                  </Tag>
-                </div>
-                <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
-                  Delivery Status:
-                  {' '}
-                  <Tag color="green">{order?.deliveryStatus || 'N/A'}</Tag>
-                </div>
+              <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
+                Delivery Status:
+                {' '}
+                <Tag color="green">{order?.deliveryStatus || 'N/A'}</Tag>
               </div>
             )}
+          </>
+        ) : (
+          <>
+            <Divider>Delivery information</Divider>
             <div style={{ marginBottom: '10px' }}>
-              <Button danger onClick={() => Router.back()}>
-                Back
-              </Button>
+              Delivery Address:
+              {' '}
+              {!onEditAddress ? order?.deliveryAddress : (
+                <Select
+                  style={{ minWidth: 250 }}
+                  defaultValue={order?.deliveryAddressId}
+                  onChange={(id) => onUpdateDeliveryAddress(id)}
+                >
+                  {addresses.map((a: IAddress) => (
+                    <Select.Option value={a._id} key={a._id}>
+                      <div style={{ position: 'relative', paddingRight: 30 }}>
+                        {a.name}
+                        {' '}
+                        -
+                        {' '}
+                        <small>{`${a.streetNumber} ${a.streetAddress}, ${a.ward}, ${a.district}, ${a.city}, ${a.state} (${a.zipCode}), ${a.country}`}</small>
+                        {/* <a style={{ position: 'absolute', right: 0 }} aria-hidden onClick={() => deleteAddress(a._id)}><DeleteOutlined /></a> */}
+                      </div>
+                    </Select.Option>
+                  ))}
+                </Select>
+              )}
+                  &nbsp;&nbsp;
+              {order?.deliveryStatus === 'processing' && (
+              // eslint-disable-next-line react/jsx-no-useless-fragment
+              <>
+                {!onEditAddress ? (
+                  <a aria-hidden onClick={() => setOnEditAddress(true)}>
+                    <EditOutlined />
+                    {' '}
+                    Change
+                  </a>
+                ) : (
+                // eslint-disable-next-line react/jsx-no-useless-fragment
+                  <>
+                    {addresses.length < 10 && (
+                    <a aria-hidden onClick={() => setOpenAddAddressModal(true)}>
+                      <PlusOutlined />
+                      {' '}
+                      Add New Address
+                    </a>
+                    )}
+                  </>
+                )}
+              </>
+              )}
             </div>
-          </div>
+            <div style={{ marginBottom: '10px' }}>
+              Phone Number:
+              {' '}
+              {order?.phoneNumber || 'N/A'}
+            </div>
+            <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
+              Shipping Code:
+              {' '}
+              <Tag style={{
+                display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', width: '205px', whiteSpace: 'normal', border: 'none', color: '#1ea2f1', verticalAlign: 'middle'
+              }}
+              >
+                {order?.shippingCode || 'N/A'}
+              </Tag>
+            </div>
+            <div style={{ marginBottom: '10px', textTransform: 'capitalize' }}>
+              Delivery Status:
+              {' '}
+              <Tag color="green">{order?.deliveryStatus || 'N/A'}</Tag>
+            </div>
+          </>
         )}
-        {loading && <div className="text-center" style={{ margin: 30 }}><Spin /></div>}
+      </div>
+      <div className="text-center" style={{ margin: '20px 0' }}>
+        <Button className="primary" onClick={() => Router.back()}>
+          Back
+        </Button>
       </div>
       {openAddAddressModal && (
       <Modal

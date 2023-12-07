@@ -1,5 +1,3 @@
-@use "../../../style/variables.module.scss" as var;
-
 .comment-form {
   display: flex;
   align-items: center;
@@ -19,17 +17,14 @@
       }
     }
 
-    .ant-input-textarea {
-      &::after {
-        font-size: 9px;
-      }
-
+    .ant-form-item-control-input-content {
       .ant-input {
-        background: var.$colorGrey;
         padding: 5px 15px;
+        padding-right: 15px;
         padding-right: 30px;
         border: none;
-        height: 50px;
+        outline: none;
+        box-shadow: none;
         min-height: unset;
       }
     }
@@ -47,34 +42,23 @@
       outline: none;
       box-shadow: none;
       background: none;
-    
+
       .anticon {
         font-size: 22px;
-        color: var.$colorPrimary;
+        color: var(--colorPrimary);
       }
     }
-    
 
-    @media screen and (max-width: var.$screenMobile) {
+
+    @media screen and (max-width: 550px) {
       padding: 0 5px 0 0;
     }
 
-    .ant-form-item-control-input-content {
-      .ant-input {
-        background-color: var.$colorLightGrey;
-        padding: 5px 15px;
-        padding-right: 15px;
-        padding-right: 30px;
-        border: none;
-        min-height: unset;
-        color: var.$colorBlack
-      }
-    }
   }
 
   .submit-btn {
-    background-image: linear-gradient(0deg, var.$colorPrimaryLight, var.$colorPrimary);
-    color: var.$colorWhite;
+    background-image: linear-gradient(0deg, var(--colorPrimaryLight), var(--colorPrimary));
+    color: #fff;
     box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
     padding: 0.7em 2em;
     font-size: 0.9em;
@@ -82,29 +66,29 @@
     border-radius: 0.5em;
     height: 52px;
 
-    &:hover {
-      color: #fff;
-    }
-
     [class~="anticon-send"] {
       font-size: 18px;
       transform: rotate(-45deg);
     }
   }
 
-  &.darkmode {
-    :global .cmt-area {
-      .ant-form-item-control-input-content {
-        .ant-input, [class^=ant-input]:not(.ant-input-data-count) {
-          background-color: var.$darkModeColorBgSecondary;
-          color: var.$colorGrey;
-          border-color: var.$darkmodeColorLightgrey;
-        }
-        
-      }
-    }
-  }
-  @media screen and (max-width: var.$screenMobile) {
+  @media screen and (max-width: 550px) {
     margin: 0px 5px;
   }
 }
+
+// [data-theme="dark"] .comment-form {
+//   :global .cmt-area {
+//     .ant-form-item-control-input-content {
+
+//       .ant-input,
+//       [class^=ant-input]:not(.ant-input-data-count) {
+//         color: var(--colorBlack);
+
+//         &::placeholder {
+//           color: var(--colorBlack);
+//         }
+//       }
+//     }
+//   }
+// }

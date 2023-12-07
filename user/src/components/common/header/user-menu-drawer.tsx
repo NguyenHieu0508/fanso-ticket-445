@@ -1,14 +1,13 @@
 import {
-  BankOutlined, BlockOutlined, BookOutlined, BulbOutlined, CloudOutlined, CreditCardOutlined,
+  BankOutlined, BlockOutlined, BookOutlined, CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
-import { checkDarkmode } from '@lib/string';
 import { logout } from '@redux/auth/actions';
 import {
-  Divider, Drawer, Switch
+  Divider, Drawer
 } from 'antd';
 import Link from 'next/link';
 import Router, { useRouter } from 'next/router';
@@ -18,7 +17,6 @@ import {
   HomeIcon, TickIcon, WalletIcon,
   LiveIcon
 } from 'src/icons';
-import { updateUIValue } from 'src/redux/ui/actions';
 import {
   authService
 } from 'src/services';
@@ -26,26 +24,25 @@ import { SocketContext } from 'src/socket';
 
 import classNames from 'classnames';
 import { ISettings } from '@interfaces/setting';
+import dynamic from 'next/dynamic';
 import style from './user-menu-drawer.module.scss';
 import ImageWithFallback from '../base/image-fallback';
-import DarkmodeSwitch from '../base/darkmode-switch';
+
+const DarkmodeSwitch = dynamic(() => import('@components/common/base/darkmode-switch'), { ssr: false });
 
 type IProps = {
   openProfile: boolean;
   onCloseProfile: Function;
   logoutHandler: Function;
-  handleUpdateUI: Function;
   settings: ISettings;
 }
 
 const mapState = (state: any) => ({
   currentUser: state.user.current,
-  settings: state.settings,
-  theme: state.ui.theme
+  settings: state.settings
 });
 const mapDispatch = {
-  logoutHandler: logout,
-  handleUpdateUI: updateUIValue
+  logoutHandler: logout
 };
 
 const connector = connect(mapState, mapDispatch);
@@ -57,9 +54,7 @@ function UserMenuDrawer({
   openProfile,
   currentUser,
   logoutHandler,
-  settings,
-  theme,
-  handleUpdateUI
+  settings
 }: IProps & PropsFromRedux) {
   if (!currentUser?._id) return null;
   const router = useRouter();
@@ -76,10 +71,6 @@ function UserMenuDrawer({
     logoutHandler();
   };
 
-  const onThemeChange = (t: string) => {
-    handleUpdateUI({ theme: t });
-  };
-
   return (
     <Drawer
       closable
@@ -87,8 +78,7 @@ function UserMenuDrawer({
       open={openProfile}
       key="profile-drawer"
       className={classNames(
-        style['profile-drawer'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['profile-drawer']
       )}
       width={300}
       title={(

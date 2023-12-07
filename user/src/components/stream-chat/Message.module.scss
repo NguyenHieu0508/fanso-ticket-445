@@ -1,5 +1,3 @@
-@use '../../../style/variables.module.scss' as var;
-
 .message {
   display: flex;
   flex-direction: column;
@@ -8,6 +6,7 @@
   .bubble-container {
     font-size: 14px;
     display: flex;
+
     .user-grp {
       .avatar {
         width: 30px;
@@ -22,25 +21,28 @@
       padding: 0;
       white-space: pre-line;
       margin-bottom: 5px;
+
       .bubbletext {
         display: block;
-        padding: 3px 5px;
+        padding: 3px 0;
         border-radius: 0 5px 5px 5px;
-        background-color: var.$colorLightGrey;
+        // background-color: var(--colorLightGrey);
         display: inline-block;
         min-width: 50px;
-        @media screen and (max-width: var.$screenMobile) {
-          background-color: rgba($color: #000000, $alpha: 0.2);
-          color:var.$colorWhite;
-        }
+        color: var(--colorBlack);
+
+        // @media screen and (max-width: 550px) {
+        //   background-color: rgba($color: #000000, $alpha: 0.2);
+        // }
       }
-      
+
       .name {
-        color: var.$colorPrimary;
+        color: var(--colorPrimary);
         font-size: 12px;
         font-weight: 600;
         display: block;
       }
+
       :global .anticon-ellipsis {
         transform: rotate(90deg);
         font-size: 12px;
@@ -52,12 +54,13 @@
   .tip-box {
     margin: 3px 0;
     text-align: center;
-    background-color: var.$colorLightGrey;
+    background-color: var(--colorLightBlue);
     border-radius: 5px;
     padding: 3px 7px;
-    @media screen and (max-width: var.$screenMobile) {
+    color: var(--colorSecondary);
+
+    @media screen and (max-width: 550px) {
       background-color: rgba($color: #000000, $alpha: 0.2);
-      color:var.$colorWhite;
       text-align: left;
     }
   }
@@ -65,12 +68,12 @@
   .timestamp {
     display: flex;
     justify-content: flex-start;
-    color: var.$colorGrey;
+    color: var(--colorGrey);
     font-weight: normal;
     font-size: 11px;
     margin: 5px 0px 10px 0;
-    @media screen and (max-width: var.$screenMobile) {
-      color: #fff;
+
+    @media screen and (max-width: 550px) {
       display: none;
     }
   }
@@ -82,21 +85,20 @@
 
     .bubble-container {
       justify-content: flex-end;
+
       .bubble {
         font-weight: 600;
       }
     }
   }
-  &.darkmode {
-    .bubble-container {
-      .bubble {
-        .bubbletext {
-          background-color: var.$darkModeColorBgSecondary;
-        }
+}
+
+[data-theme="dark"] .message {
+  .bubble-container {
+    .bubble {
+      .bubbletext {
+        color: #fff;
       }
-    }
-    .tip-box {
-      background-color: var.$darkModeColorBgSecondary;
     }
   }
 }

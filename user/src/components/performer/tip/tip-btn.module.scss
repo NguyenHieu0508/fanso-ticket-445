@@ -1,11 +1,10 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .tip-btn.action-btn {
   padding: 5px 10px;
   background-color: transparent;
   outline: none;
   box-shadow: none;
   border: unset;
+  color: var(--colorBlack);
 
   :global .anticon {
     font-size: 20px;
@@ -17,7 +16,7 @@
 
   &:hover,
   &.active {
-    color: var.$colorPrimaryLight;
+    color: var(--colorPrimaryLight);
   }
 
   &:disabled {
@@ -25,6 +24,6 @@
   }
 
   &.darkmode {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
   }
 }

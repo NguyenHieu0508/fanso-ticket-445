@@ -1,12 +1,10 @@
-@use "../../../style/variables.module.scss" as var;
-
 .compose-container {
   position: absolute;
   width: calc(100% + 2px);
   bottom: -1px;
   left: -1px;
-  border: 1px solid var.$colorGray;
-  background-color: var.$colorWhite;
+  border: 1px solid var(--colorGray);
+  background-color: var(--colorWhite);
 
   .compose-chat {
     display: flex;
@@ -14,12 +12,12 @@
   }
 
   .toolbar-button {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
     margin-left: 15px;
   }
 
   .toolbar-button:hover {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
   }
 
   .compose-input {
@@ -28,29 +26,17 @@
     font-size: 14px;
     height: 48px;
     background: none;
-    color: var.$colorBlack;
+    color: var(--colorBlack);
     outline: thin;
     padding: 5px 10px;
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: 550px) {
       font-size: 12px;
     }
   }
 
   .compose-input::placeholder {
     opacity: 0.3;
-  }
-
-  .btn-upload {
-    border: unset;
-    display: flex;
-    margin: auto;
-    background: none;
-    font-size: 24px;
-
-    &.active {
-      color: var.$colorPrimary;
-    }
   }
 
   .grp-icons {
@@ -61,17 +47,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var.$colorDarkGrey;
+    color: var(--colorDarkGrey);
     background: none;
     border: none;
     box-shadow: none;
     outline: none;
     position: relative;
-
-
-    .btn-upload {
-      color: var.$colorDarkGrey;
-    }
 
     :global .emoji-picker {
       visibility: hidden;
@@ -90,61 +71,56 @@
         opacity: 1;
         z-index: 1;
 
-        @media screen and (max-width: var.$screenMobile) {
+        @media screen and (max-width: 550px) {
           right: -85px;
         }
       }
     }
 
     &.active {
-      color: var.$colorPrimary;
+      color: var(--colorPrimary);
     }
   }
 
   .grp-send {
     height: 48px;
-    background: var.$colorPrimaryLight;
+    background: var(--colorPrimaryLight);
     padding: 7px 15px;
     border-radius: 0;
     border: none;
 
     [class~="anticon"] {
       font-size: 18px;
-      color: var.$colorWhite;
+      color: #fff;
       transform: rotate(-45deg);
     }
 
     &:hover {
-      background: var.$colorPrimary;
+      background: var(--colorPrimary);
     }
 
-    @media screen and (max-width: var.$screenMobile) {
+    @media screen and (max-width: 550px) {
       padding: 8px 15px;
     }
   }
 
-  &.darkmode {
-    border-color: var.$darkmodeColorLightgrey;
-    background-color: var.$darkmodeColorWhite;
+  @media screen and (max-width: 550px) {
+    position: fixed;
+  }
+}
 
-    .compose-input {
-      color: var.$colorGrey;
 
-      &::placeholder {
-        color: var.$darkmodeColorBlack;
-      }
-    }
+[data-theme="dark"] .compose-container {
 
-    .grp-icons {
-      color: var.$darkmodeColorBlack;
+  .compose-input {
+    color: var(--colorGrey);
 
-      .btn-upload {
-        color: var.$darkmodeColorBlack;
-      }
+    &::placeholder {
+      color: var(--colorBlack);
     }
   }
 
-  @media screen and (max-width: var.$screenMobile) {
-    position: fixed;
+  .grp-icons {
+    color: #fff;
   }
 }

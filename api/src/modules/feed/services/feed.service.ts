@@ -17,7 +17,7 @@ import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } fr
 import { REF_TYPE } from 'src/modules/file/constants';
 import { TokenTransactionSearchService, TokenTransactionService } from 'src/modules/token-transaction/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { Storage } from 'src/modules/storage/contants';
 import { FollowService } from 'src/modules/follow/services/follow.service';
@@ -25,7 +25,7 @@ import { BlockService } from 'src/modules/block/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
-  FEED_SOURCE, FEED_TYPES, POLL_TARGET_SOURCE,
+  FEED_TYPES, POLL_TARGET_SOURCE,
   PERFORMER_FEED_CHANNEL, VOTE_FEED_CHANNEL, FEED_TYPE
 } from '../constants';
 import { FeedCreatePayload, FeedSearchRequest, PollCreatePayload } from '../payloads';
@@ -80,7 +80,7 @@ export class FeedService {
     return data;
   }
 
-  public async handleCommentStat(feedId: string, num = 1) {
+  public async handleCommentStat(feedId: string | Types.ObjectId, num = 1) {
     await this.feedModel.updateOne({ _id: feedId }, { $inc: { totalComment: num } });
   }
 
@@ -344,7 +344,6 @@ export class FeedService {
 
   public async search(req: FeedSearchRequest, user: UserDto, jwToken: string) {
     const query = {
-      fromSource: FEED_SOURCE.PERFORMER
     } as any;
 
     if (!user.roles || !user.roles.includes('admin')) {
@@ -352,7 +351,7 @@ export class FeedService {
     }
 
     if (user.roles && user.roles.includes('admin') && req.performerId) {
-      query.fromSourceId = req.performerId;
+      query.fromSourceId = toObjectId(req.performerId);
     }
 
     if (req.fromDate && req.toDate) {
@@ -400,12 +399,22 @@ export class FeedService {
 
   public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
     const query = {
-      fromSource: FEED_SOURCE.PERFORMER,
       status: STATUS.ACTIVE
     } as any;
 
+    // check performer block user
+    if (user && !user.isPerformer && !req.performerId) {
+      const blocks = await this.blockService.userSearch(user._id);
+      const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
+      query.fromSourceId = { $nin: performerIds };
+    }
+
     if (req.performerId) {
-      query.fromSourceId = req.performerId;
+      query.fromSourceId = toObjectId(req.performerId);
+    }
+
+    if (req.type) {
+      query.type = req.type;
     }
     if (req.q) {
       const regexp = new RegExp(
@@ -417,9 +426,6 @@ export class FeedService {
         { text: searchValue }
       ];
     }
-    if (req.type) {
-      query.type = req.type;
-    }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
         $gte: moment(req.fromDate).startOf('day').toDate(),
@@ -429,14 +435,6 @@ export class FeedService {
     const sort = {
       updatedAt: -1
     } as any;
-
-    // check performer block user
-    if (user && !user.isPerformer) {
-      const blocks = await this.blockService.userSearch(user._id);
-      const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
-
-      query.fromSourceId = { $nin: performerIds };
-    }
 
     const [data, total] = await Promise.all([
       this.feedModel
@@ -456,7 +454,6 @@ export class FeedService {
 
   public async searchSubscribedPerformerFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
     const query = {
-      fromSource: FEED_SOURCE.PERFORMER,
       status: STATUS.ACTIVE
     } as any;
 

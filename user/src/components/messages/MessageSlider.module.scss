@@ -1,5 +1,3 @@
-@use "../../../style/variables.module.scss" as var;
-
 .message-slider {
   position: relative;
   overflow-y: hidden;
@@ -18,8 +16,8 @@
     width: 60px;
     gap: 5px;
     z-index: 2;
-    background: var.$colorDarkGrey;
-    color: var.$colorWhite;
+    background: var(--colorDarkGrey);
+    color: var(--colorWhite);
     font-size: 14px;
   }
 

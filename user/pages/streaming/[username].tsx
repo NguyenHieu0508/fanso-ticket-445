@@ -18,7 +18,7 @@ function UserStreaming({ performer, stream }: P) {
   return (
     <>
       <SeoMetaHead pageTitle={`Live streaming of ${performer?.username}`} />
-      <ViewerLiveWrapper performer={performer} stream={stream} />
+      <ViewerLiveWrapper performer={performer} stream={stream} conversationId={stream.conversationId} />
     </>
   );
 }

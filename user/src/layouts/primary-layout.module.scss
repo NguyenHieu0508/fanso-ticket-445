@@ -1,10 +1,9 @@
-@use '../../style/variables.module.scss' as var;
 
 .backTop {
   right: 50px;
 
   :global .ant-back-top-content {
-    background: var.$colorPrimary;
+    background: var(--colorPrimary);
     opacity: 0.3;
     transition: all 0.3s;
     box-shadow: 0 0 15px 1px rgba(69, 65, 78, 0.1);
@@ -15,7 +14,7 @@
   }
 }
 
-@media (max-width: var.$screenMobile) {
+@media (max-width: 550px) {
   .backTop {
     right: 20px;
     bottom: 20px;

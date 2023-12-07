@@ -4,7 +4,6 @@ import { merge } from 'lodash';
 import { loadUIValue, updateUIValue } from './actions';
 
 const initialState = {
-  theme: 'light',
   siteName: '',
   logo: '',
   menus: [],

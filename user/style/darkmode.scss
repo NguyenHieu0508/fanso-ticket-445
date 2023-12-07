@@ -1,0 +1,233 @@
+[data-theme='dark'] body {
+
+  .ant-divider,
+  .ant-divider-horizontal {
+    color: var(--colorBlack);
+    border-block-start: 1px solid var(--colorGray);
+
+    &.ant-divider-with-text {
+      border-block-start: none;
+    }
+
+    &::before,
+    &::after {
+      background: var(--colorBlack);
+    }
+  }
+
+  .ant-btn-default:disabled,
+  .ant-btn-default.ant-btn-disabled,
+  .ant-btn-primary:disabled,
+  .ant-btn-primary.ant-btn-disabled {
+    background-color: transparent;
+    color: var(--colorGray);
+    opacity: 0.5;
+  }
+
+  .ant-descriptions {
+
+    .ant-descriptions-item-label,
+    .ant-descriptions-item-content {
+      color: var(--colorGray);
+    }
+  }
+
+  .ant-tabs {
+    color: var(--colorBlack);
+
+    .ant-tabs-tab {
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-table-thead>tr>th,
+  .ant-table-tbody>tr>td,
+  .ant-table tfoot>tr>th,
+  .ant-table tfoot>tr>td {
+    background-color: var(--colorLightBlue);
+    color: var(--colorBlack);
+  }
+
+  .ant-table-wrapper .ant-table-tbody .ant-table-row>.ant-table-cell-row-hover {
+    background-color: var(--colorDarkGrey);
+  }
+
+  .ant-pagination {
+    .ant-pagination-item {
+      a {
+        color: var(--colorGray)
+      }
+
+      &.ant-pagination-item-active {
+        background-color: var(--colorPrimary);
+        border-color: var(--colorLightBlue);
+      }
+    }
+
+    .ant-pagination-next,
+    .ant-pagination-prev {
+      button {
+        color: var(--colorGray)
+      }
+    }
+
+    .ant-pagination-disabled,
+    .ant-pagination-disabled:hover {
+      .ant-pagination-item-link {
+        color: var(--colorGray);
+        opacity: 0.7;
+      }
+    }
+
+    .ant-pagination-simple-pager {
+      color: var(--colorGray);
+
+      input {
+        color: var(--colorWhite);
+      }
+    }
+
+    .ant-pagination-jump-prev,
+    .ant-pagination-jump-next {
+      .ant-pagination-item-container {
+        .ant-pagination-item-ellipsis {
+          color: var(--colorBlack);
+        }
+      }
+    }
+
+  }
+
+  .ant-input,
+  .ant-input-number,
+  .ant-select .ant-select-selector,
+  .ant-picker,
+  .ant-picker .ant-picker-input>input {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    &::placeholder {
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-input-affix-wrapper  {
+    background-color: transparent;
+  }
+
+  .ant-picker {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .ant-picker-clear {
+      color: var(--colorBlack);
+      background-color: transparent;
+    }
+
+    .ant-picker-input>input,
+    .ant-picker-separator {
+      background-color: var(--colorWhite);
+      color: var(--colorBlack);
+
+      &::placeholder {
+        color: var(--colorBlack);
+      }
+    }
+  }
+
+  .ant-picker-dropdown {
+    .ant-picker-range-arrow {
+
+      &::before,
+      &::after {
+        background-color: var(--colorLightBlue);
+      }
+    }
+
+    .ant-picker-panel-layout {
+      background-color: var(--colorLightBlue);
+      color: var(--colorBlack);
+    }
+
+    .ant-picker-header,
+    .ant-picker-content {
+
+      button,
+      th,
+      td {
+        color: var(--colorBlack);
+      }
+    }
+
+    .ant-picker-cell-in-view.ant-picker-cell-in-range {
+      &::before {
+        background-color: var(--colorDarkGrey);
+      }
+
+    }
+
+    .ant-picker-cell-range-start.ant-picker-cell-selected,
+    .ant-picker-dropdown .ant-picker-cell-in-view.ant-picker-cell-range-start:not(.ant-picker-cell-range-start-single),
+    .ant-picker-cell-in-view.ant-picker-cell-range-end:not(.ant-picker-cell-range-end-single) {
+      &::before {
+        background-color: var(--colorPrimary);
+      }
+    }
+  }
+
+  .ant-input-disabled,
+  .ant-input[disabled] {
+    background-color: none;
+  }
+
+  .ant-popover {
+    .ant-popover-inner {
+      background-color: var(--colorWhite);
+      color: var(--colorBlack);
+    }
+
+    .ant-popover-title {
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-modal {
+    .ant-modal-close-x {
+      color: var(--colorBlack);
+    }
+
+    .ant-modal-content {
+      background-color: var(--colorWhite);
+      color: var(--colorBlack);
+    }
+
+    .ant-modal-title,
+    .ant-modal-header {
+      background: none;
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-form .ant-form-item .ant-form-item-label label {
+    color: var(--colorBlack);
+  }
+
+  .ant-empty {
+    .ant-empty-description {
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-select-dropdown {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .ant-select-item {
+      color: var(--colorBlack);
+
+      &.ant-select-item-option-active {
+        background-color: var(--colorDarkGrey);
+      }
+    }
+  }
+}

@@ -2,11 +2,9 @@ import {
   CalendarOutlined,
   EyeOutlined, HourglassOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-import CommentWrapper from '@components/comment/comment-wrapper';
 import PageHeading from '@components/common/page-heading';
 import PerformerAvatar from '@components/performer/performer-avatar';
 import ReactionButtons from '@components/action-buttons/reaction-buttons';
-import { IPerformer } from '@interfaces/performer';
 import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';
 import { videoDuration } from '@lib/duration';
@@ -15,11 +13,13 @@ import { Tabs } from 'antd';
 import { useState } from 'react';
 
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/index';
-import { useSelector } from 'react-redux';
-import RelatedVideos from './related-videos';
+import dynamic from 'next/dynamic';
+import { skeletonLoading } from '@lib/loading';
 import style from './video-details-wrapper.module.scss';
-import VideoDetailPlayer from './video-player';
+
+const VideoDetailPlayer = dynamic(() => import('./video-player'));
+const VideoTabs = dynamic(() => import('./video-tabs'), { ssr: false, loading: skeletonLoading });
+const RelatedVideos = dynamic(() => import('./related-videos'), { ssr: false, loading: skeletonLoading });
 
 const { TabPane } = Tabs;
 
@@ -31,7 +31,6 @@ function VideoDetailsWrapper({
   video
 }: Props) {
   const [activeTab, setActiveTab] = useState('description');
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <>
       <div className="main-container">
@@ -55,8 +54,7 @@ function VideoDetailsWrapper({
         <VideoDetailPlayer video={video} />
       </div>
       <div className={classNames(
-        style['vid-act'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['vid-act']
       )}
       >
         <div className="main-container">
@@ -87,29 +85,7 @@ function VideoDetailsWrapper({
             ))}
           </div>
         )}
-        <Tabs
-          defaultActiveKey="description"
-          activeKey={activeTab}
-          onChange={(tab) => setActiveTab(tab)}
-          className="custom"
-        >
-          <TabPane tab="Description" key="description">
-            <p>{video.description || 'No description...'}</p>
-          </TabPane>
-          <TabPane tab="Participants" key="participants">
-            {video.participants?.length > 0 ? (
-              video.participants.map((per: IPerformer) => <PerformerAvatar performer={per} />)
-            ) : (
-              <p>No profile was found.</p>
-            )}
-          </TabPane>
-          <TabPane
-            tab="Comments"
-            key="comment"
-          >
-            <CommentWrapper objectId={video._id} objectType="video" />
-          </TabPane>
-        </Tabs>
+        <VideoTabs video={video} />
         <div className="related-items">
           <h4 className="ttl-1">You may also like</h4>
           <RelatedVideos videoId={video._id} />

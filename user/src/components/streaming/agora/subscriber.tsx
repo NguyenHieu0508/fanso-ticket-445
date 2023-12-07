@@ -67,6 +67,11 @@ export default function Subscriber({
     }
   };
 
+  const mute = (isMuted = false) => {
+    const remoteUser = client.remoteUsers.find(({ uid }) => uid === remoteUId);
+    remoteUser.audioTrack.setVolume(isMuted ? 0 : 100);
+  };
+
   useEffect(() => {
     clientRef.current = client;
     if (!client) return;
@@ -98,7 +103,8 @@ export default function Subscriber({
 
   useImperativeHandle(forwardedRef, () => ({
     join,
-    leave
+    leave,
+    mute
   }));
 
   return <Player tracks={tracks} type="subscribe" />;

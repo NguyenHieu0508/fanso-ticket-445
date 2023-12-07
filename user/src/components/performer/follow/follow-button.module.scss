@@ -1,16 +1,14 @@
-@use "../../../../style/variables.module.scss" as var;
-
 .follow-btn {
   background-color: transparent;
   border: none;
   outline: none;
   box-shadow: none;
   opacity: 0.8;
-  color: var.$colorWhite;
+  color: var(--colorWhite);
   font-weight: 500;
   font-size: 25px;
 
   &.active, &:hover {
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
   }
 }

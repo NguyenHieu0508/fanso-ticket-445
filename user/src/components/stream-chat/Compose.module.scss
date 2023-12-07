@@ -1,28 +1,28 @@
-@use '../../../style/variables.module.scss' as var;
-
 .compose {
   display: flex;
   align-items: center;
   position: absolute;
-  width: calc(100% + 2px);
-  bottom: -1px;
-  left: -1px;
-  border: 1px solid var.$colorLightBlue;
-  @media screen and (max-width: var.$screenMobile) {
+  width: 100%;
+  bottom: -3px;
+  left: 0;
+  border: 1px solid var(--colorLightBlue);
+
+  @media screen and (max-width: 550px) {
     bottom: 0;
     top: auto;
     width: calc(100% + 60px);
     background-color: transparent;
     border: 0;
-    padding: 7px;
+    padding: 0;
   }
+
   .toolbar-button {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
     margin-left: 15px;
   }
 
   .toolbar-button:hover {
-    color: var.$colorGrey;
+    color: var(--colorGrey);
   }
 
   .compose-input {
@@ -31,19 +31,15 @@
     font-size: 14px;
     height: 48px;
     background: none;
-    color: var.$colorBlack;
+    color: var(--colorBlack);
     padding: 5px 10px;
     border-radius: 0;
-    @media screen and (max-width: var.$screenMobile) {
-      border-radius: 3px;
-      background-color: #fff;
-      height: 40px;
-      margin: 0 5px 0  0;
-    }
-  }
 
-  .compose-input::placeholder {
-    opacity: 0.3;
+    @media screen and (max-width: 550px) {
+      border-radius: 3px;
+      height: 40px;
+      margin: 0 5px 0 0;
+    }
   }
 
   .grp-icons {
@@ -51,51 +47,56 @@
     cursor: pointer;
     position: relative;
     font-size: 22px;
-    color: var.$colorGrey;
-    @media screen and (max-width: var.$screenMobile) {
-      position: absolute;
-      top: 10px;
-      right: 46px;
-    }
-    &.custom {
-      display: flex;
+    color: var(--colorGrey);
 
-      .anticon-send {
-        margin-left: 15px;
+    :global .emoji-picker {
+      visibility: hidden;
+      opacity: 0;
+      z-index: -1;
+      bottom: 100%;
+      position: absolute;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    &:hover {
+      :global .emoji-picker {
+        visibility: visible;
+        opacity: 1;
+        z-index: 1;
+
+        @media screen and (max-width: 550px) {
+          right: -15px;
+        }
       }
     }
   }
 
-  .grp-file-icon {
-    height: 25px;
-    width: 28px;
-  }
-
   .grp-send {
-    height: 48px;
-    background: var.$colorPrimaryLight;
-    padding: 12px 15px;
-    @media screen and (max-width: var.$screenMobile) {
+    background: var(--colorPrimaryLight);
+    width: 47px;
+    height: 47px;
+    line-height: 47px;
+    text-align: center;
+    padding: 0;
+
+    @media screen and (max-width: 550px) {
       border-radius: 3px;
-      padding: 0 !important;
-      width: 40px;
-      height: 40px;
-      line-height: 40px;
-      text-align: center;
     }
+
     [class~='anticon'] {
       font-size: 18px;
-      color: var.$colorWhite;
+      color: #fff;
       transform: rotate(-45deg);
     }
 
     &:hover {
-      background: var.$colorPrimary;
+      background: var(--colorPrimary);
     }
   }
 
   &[class~='stream'] {
-    border-color: var.$colorPrimary;
+    border-color: var(--colorPrimary);
+
     .grp-icons {
       .grp-emotions {
         position: relative;
@@ -103,6 +104,16 @@
         top: 0
       }
     }
-    
+
+  }
+}
+
+[data-theme="dark"] .compose {
+  .compose-input {
+    color: #fff;
+    background-color: transparent;
+  }
+  .grp-icons {
+    color: #fff;
   }
 }

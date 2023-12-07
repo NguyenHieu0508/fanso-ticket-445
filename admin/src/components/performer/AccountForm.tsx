@@ -444,7 +444,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item name="bodyType" label="Body Type">
               <Select>
                 {BODY_TYPES.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -455,7 +455,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item name="height" label="Height">
               <Select showSearch>
                 {HEIGHTS.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -466,7 +466,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item name="weight" label="Weight">
               <Select showSearch>
                 {WEIGHTS.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -477,7 +477,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item name="eyes" label="Eyes">
               <Select>
                 {EYES.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -488,7 +488,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item name="hair" label="Hair color">
               <Select>
                 {HAIRS.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -499,7 +499,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item name="butt" label="Butt size">
               <Select>
                 {BUTTS.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}

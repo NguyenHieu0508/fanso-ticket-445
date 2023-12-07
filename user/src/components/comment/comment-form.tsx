@@ -1,7 +1,6 @@
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { commentService } from '@services/comment.service';
 import {
@@ -34,10 +33,8 @@ export function CommentForm({
   onSuccess = () => { }
 }: Props) {
   const [formRef] = Form.useForm();
-  const [text, setText] = useState('');
   const [submiting, setsubmiting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   // eslint-disable-next-line consistent-return
   const onFinish = async (values: ICreateComment) => {
@@ -71,7 +68,6 @@ export function CommentForm({
     formRef.setFieldsValue({
       content: `${formRef.getFieldValue('content') || ''} ${emoji} `
     });
-    setText(`${text} ${emoji} `);
   };
 
   return (
@@ -84,8 +80,7 @@ export function CommentForm({
       }}
     >
       <div className={classNames(
-        style['comment-form'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['comment-form']
       )}
       >
         <div className="cmt-area">

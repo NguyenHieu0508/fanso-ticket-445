@@ -126,11 +126,11 @@ function TokenPackages({ user, settings }: IProps) {
               validateTrigger={['onChange', 'onBlur']}
               extra={(
                 <>
-                  <p style={{ fontSize: 11 }}>
+                  <p className="black-color" style={{ fontSize: 11 }}>
                     Minimum top up wallet amount $
                     {minimumWalletPrice}
                   </p>
-                  <p style={{ fontSize: 11 }}>
+                  <p className="black-color" style={{ fontSize: 11 }}>
                     Maximum top up wallet amount $
                     {maximumWalletPrice}
                   </p>

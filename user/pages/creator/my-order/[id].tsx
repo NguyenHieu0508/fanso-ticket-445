@@ -10,8 +10,6 @@ import { useState } from 'react';
 import { IOrder } from 'src/interfaces';
 import { orderService } from 'src/services';
 import nextCookie from 'next-cookies';
-import { checkDarkmode } from '@lib/string';
-import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import style from './my-order.module.scss';
 
@@ -44,7 +42,6 @@ function getTagColor(deliveryStatus) {
   return color;
 }
 function OrderDetailPage({ order }: IProps) {
-  const theme = useSelector((state: any) => state.ui.theme);
   const [submiting, setsubmiting] = useState(false);
   const [shippingCode, setShippingCode] = useState(order?.shippingCode || '');
   const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
@@ -70,8 +67,7 @@ function OrderDetailPage({ order }: IProps) {
       <div className="main-container">
         <PageHeading title={`#${order?.orderNumber || ''}`} icon={<ShoppingCartOutlined />} />
         <div className={classNames(
-          style['my-order-detail'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['my-order-detail']
         )}
         >
           <Descriptions>
@@ -163,7 +159,9 @@ function OrderDetailPage({ order }: IProps) {
               </div>
             )}
         </div>
-        <Button onClick={() => Router.push('/creator/my-order')}>Back</Button>
+        <div className="text-center">
+          <Button className="primary" onClick={() => Router.push('/creator/my-order')}>Back</Button>
+        </div>
       </div>
     </>
   );

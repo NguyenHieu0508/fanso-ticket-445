@@ -28,11 +28,11 @@ function PostTab({
         </h4>
         <SearchPostBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
-        <ScrollListFeed
-          query={filters}
-          getTotal={(t) => setTotal(t)}
-          isGrid={isGrid}
-        />
+      <ScrollListFeed
+        query={filters}
+        getTotal={(t) => setTotal(t)}
+        isGrid={isGrid}
+      />
     </>
   );
 }

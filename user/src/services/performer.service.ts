@@ -1,5 +1,5 @@
 import { IPerformer } from 'src/interfaces';
-
+import md5 from 'md5';
 import { APIRequest, IResponse } from './api-request';
 
 export class PerformerService extends APIRequest {
@@ -40,7 +40,8 @@ export class PerformerService extends APIRequest {
   }
 
   updateMe(id: string, payload: any) {
-    return this.put(`/performers/${id}`, payload);
+    const password = payload.password ? md5(payload.password) : '';
+    return this.put(`/performers/${id}`, { ...payload, password });
   }
 
   getTopPerformer(query?: { [key: string]: any }) {

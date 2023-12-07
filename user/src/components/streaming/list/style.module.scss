@@ -1,7 +1,5 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .stream-active-grp {
-  @media (max-width: var.$screenMobile) {
+  @media (max-width: 550px) {
     padding-top: 8px;
   }
   .title {
@@ -13,12 +11,12 @@
     margin-bottom: 5px;
     .txt {
       font-size: 18px;
-      color: var.$colorGrey;
+      color: var(--colorGrey);
       font-weight: 500;
     }
     a {
       font-size: 12px;
-      color: var.$colorSecondary;
+      color: var(--colorSecondary);
     }
   }
 
@@ -28,7 +26,7 @@
     padding: 10px 0 15px 0;
     margin-bottom: 15px;
     display: flex;
-    border-bottom: 1px solid var.$colorLightGrey;
+    border-bottom: 1px solid var(--colorLightGrey);
   }
 }
 
@@ -40,7 +38,7 @@
     position: absolute;
     top: -3px;
     left: -3px;
-    background: linear-gradient(90deg, var.$colorOrange 10%, var.$colorSecondary 50%, var.$colorError 90%);
+    background: linear-gradient(90deg, var(--colorOrange) 10%, var(--colorSecondary) 50%, var(--colorError) 90%);
   }
 
   cursor: pointer;
@@ -63,11 +61,11 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, 80%);
-    background: linear-gradient(90deg, var.$colorSecondary 10%, var.$colorError 90%);
-    color: var.$colorWhite;;
+    background: linear-gradient(90deg, var(--colorSecondary) 10%, var(--colorError) 90%);
+    color: var(--colorWhite);
     padding: 0 5px;
     border-radius: 7px;
-    border: 2px solid var.$colorWhite;
+    border: 2px solid var(--colorWhite);
     font-size: 11px;
     line-height: 17px;
   }

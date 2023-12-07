@@ -3,7 +3,6 @@ import {
   connect, ConnectedProps, useDispatch, useSelector
 } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { setSubscription } from '@redux/subscription/actions';
 import { Button } from 'antd';
 import style from './subscribe-buttons.module.scss';
@@ -28,7 +27,6 @@ function SubscribeButtons({
 }: Props) {
   if (!performer) return null;
 
-  const theme = useSelector((state: any) => state.ui.theme);
   const dispatch = useDispatch();
 
   const handleSubscribe = (subscriptionType: string) => {
@@ -39,8 +37,7 @@ function SubscribeButtons({
     <>
       {!performer?.isSubscribed && (
         <div className={classNames(
-          style['subscription-bl'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['subscription-bl']
         )}
         >
           <h5>Monthly Subscription</h5>
@@ -59,8 +56,7 @@ function SubscribeButtons({
       )}
       {!performer.isSubscribed && (
         <div className={classNames(
-          style['subscription-bl'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['subscription-bl']
         )}
         >
           <h5>Yearly Subscription</h5>
@@ -79,8 +75,7 @@ function SubscribeButtons({
       )}
       {performer.isFreeSubscription && !performer?.isSubscribed && (
         <div className={classNames(
-          style['subscription-bl'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['subscription-bl']
         )}
         >
           <h5>Free Subscription</h5>

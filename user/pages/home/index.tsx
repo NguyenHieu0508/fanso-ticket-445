@@ -1,7 +1,6 @@
 import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
 import {
-  bannerService, streamService
+  bannerService
 } from '@services/index';
 import {
   Alert, Button, Input
@@ -46,8 +45,6 @@ function HomePage({
   const [totalFeeds, setTotalFeeds] = useState(0);
   const [feedType, setFeedType] = useState('');
 
-  const theme = useSelector((state: any) => state.ui.theme);
-
   const handleScroll = () => {
     const footer = document.getElementById('main-footer');
     if (isInViewport(footer)) {
@@ -74,8 +71,7 @@ function HomePage({
     <>
       <SeoMetaHead pageTitle="Home" />
       <div className={classNames(
-        style['home-page'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['home-page']
       )}
       >
         <Banners banners={topBanners} />

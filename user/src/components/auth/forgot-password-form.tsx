@@ -10,16 +10,15 @@ import { useSelector } from 'react-redux';
 import useCountdown from 'src/hooks/use-countdown';
 import { IForgot } from 'src/interfaces';
 import Image from 'next/image';
-import style from './forgot-password-form.module.scss';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
+import style from './forgot-password-form.module.scss';
 
 type P = {
   loginPlaceholderImage: string
 }
 
 function ForgotPasswordForm({ loginPlaceholderImage }: P) {
-  const { logo, siteName, theme } = useSelector((state: any) => state.ui);
+  const { logo, siteName } = useSelector((state: any) => state.ui);
   const [submiting, setsubmiting] = useState(false);
 
   const numCountdown = 60;
@@ -41,9 +40,7 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
   };
 
   return (
-    <div className={classNames(style['forgot-box'], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}>
+    <div className={classNames(style['forgot-box'])}>
       <div className={`${style['content-left']}`}>
         <Image
           alt="welcome-placeholder"
@@ -60,7 +57,8 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
               <ImageWithFallback
                 options={{
                   width: 100,
-                  height: 100
+                  height: 100,
+                  priority: true
                 }}
                 alt="logo"
                 src={logo}
@@ -105,22 +103,25 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
                   &nbsp;
               {countTime > 0 && `${countTime}s`}
             </Button>
-            <p>
-              Have an account already?
-              &nbsp;
-              <Link href="/auth/login">
-                Log in here.
-              </Link>
-            </p>
-            <p>
-              Don&apos;t have an account yet?
-              &nbsp;
-              <Link href="/auth/register">
-                Sign up here.
-              </Link>
-            </p>
+
           </Form.Item>
         </Form>
+        <div className="text-center">
+          <p>
+            Have an account already?
+            &nbsp;
+            <Link href="/auth/login">
+              Log in here.
+            </Link>
+          </p>
+          <p>
+            Don&apos;t have an account yet?
+            &nbsp;
+            <Link href="/auth/register">
+              Sign up here.
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

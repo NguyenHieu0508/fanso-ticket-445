@@ -57,7 +57,10 @@ export class ScheduledStreamNofificationAgendaJob {
     try {
       const notifications = await this.scheduledStreamNotificationModel.find({
         notified: false,
-        scheduledAt: { $lte: new Date() }
+        scheduledAt: {
+          $gte: moment().startOf('day').toDate(),
+          $lte: moment().add(1, 'day').endOf('day').toDate()
+        }
       });
       const performerIds = uniq(notifications.map((s) => `${s.performerId}`));
       if (!performerIds.length) return;

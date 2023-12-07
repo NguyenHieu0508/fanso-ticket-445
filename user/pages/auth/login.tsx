@@ -1,8 +1,5 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { settingService } from '@services/setting.service';
-import {
-  Divider
-} from 'antd';
 import dynamic from 'next/dynamic';
 import { connect, ConnectedProps } from 'react-redux';
 import { NextPageContext } from 'next/types';

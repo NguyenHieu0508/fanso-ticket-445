@@ -44,7 +44,7 @@ function SelectPerformerDropdown({
     });
 
     const data = [...[{
-      disabled: showAll,
+      disabled: !showAll,
       label: showAll ? 'All creators' : 'Select a creator',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({

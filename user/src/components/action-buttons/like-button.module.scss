@@ -1,21 +1,16 @@
-@use "../../../style/variables.module.scss" as var;
-
 .ant-btn.action-btn {
   padding: 5px 10px;
   background-color: transparent;
   outline: none;
   box-shadow: none;
   border: none;
+  color: var(--colorBlack);
 
   :global .anticon {
     font-size: 20px;
   }
-
-  &.darkmode {
-    color: var.$colorGrey;
-  }
-
+  
   &.active, &.hover {
-    color: var.$colorPrimary;
+    color: var(--colorPrimary);
   }
 }

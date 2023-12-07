@@ -70,7 +70,6 @@ export default function Message({
           <div className={style.bubble} title={friendlyTimestamp}>
             <span className={style.name}>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
-              :
             </span>
             <span className={style.bubbletext}>{data.text}</span>
           </div>

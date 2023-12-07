@@ -67,7 +67,7 @@ export class AdminUserController {
         type: 'password',
         value: payload.password,
         source: 'user',
-        key: payload.email,
+        key: user.email || user.username,
         sourceId: user._id
       });
     }

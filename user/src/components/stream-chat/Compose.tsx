@@ -1,9 +1,8 @@
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { IPerformer } from '@interfaces/performer';
 import { sendStreamMessage } from '@redux/stream-chat/actions';
-import { Input, message, Popover } from 'antd';
+import { Input, message } from 'antd';
 import {
   useEffect, useRef, useState
 } from 'react';
@@ -83,21 +82,11 @@ function StreamChatCompose({ conversation }: IProps) {
         rows={1}
       />
       <div className={style['grp-icons']}>
-        <Popover
-          className={style['emotion-popover']}
-          content={<Emotions onEmojiClick={onEmojiClick} />}
-          title={null}
-          trigger="click"
-        >
-          <div className={style['grp-emotions']}>
-            <SmileOutlined />
-          </div>
-        </Popover>
+        <Emotions onEmojiClick={onEmojiClick} />
+        <SmileOutlined />
       </div>
-      <div className={style['grp-btn']} style={{ paddingRight: 0 }}>
-        <div aria-hidden className={style['grp-send']} onClick={send}>
-          <SendOutlined />
-        </div>
+      <div aria-hidden className={style['grp-send']} onClick={send}>
+        <SendOutlined />
       </div>
     </div>
   );

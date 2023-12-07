@@ -5,7 +5,7 @@ import { Router, useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { useDispatch, useSelector } from 'react-redux';
-import { Button, ConfigProvider, Space } from 'antd';
+import { ConfigProvider } from 'antd';
 
 const Loader = dynamic(() => import('@components/common/base/loader'));
 const PublicLayout = dynamic(() => import('./public-layout'));
@@ -34,7 +34,6 @@ const LayoutMap = {
 };
 
 export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
-  const { theme } = useSelector((state: any) => state.ui);
   const [geoBlocked, setGeoBlocked] = useState(false);
   const [routerChange, setRouterChange] = useState(false);
 
@@ -47,15 +46,6 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
       setGeoBlocked(true);
     }
   };
-
-  useEffect(() => {
-    if (theme === 'dark') {
-      document.body.classList.add('dark');
-    }
-    if (theme === 'light') {
-      document.body.classList.remove('dark');
-    }
-  }, [theme]);
 
   useEffect(() => {
     dispatch(loadUIValue());
@@ -79,14 +69,11 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   // eslint-disable-next-line no-nested-ternary
   const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          // Seed Token
-          colorPrimary: '#42b1e8',
-          colorLink: '#42b1e8'
-        }
-      }}
+    <ConfigProvider theme={{
+      token: {
+        colorPrimary: '#42b1e8'
+      }
+    }}
     >
       <Container>
         {children}

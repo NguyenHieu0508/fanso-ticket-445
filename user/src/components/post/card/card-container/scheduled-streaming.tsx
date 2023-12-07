@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { ImageWithFallback } from '@components/common';
 import { Button, Divider, message } from 'antd';
 import { BellOutlined } from '@ant-design/icons';
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { showError } from '@lib/utils';
 import { followService } from '@services/follow.service';
 import { IUser } from '@interfaces/user';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { addFollowId, removeFollowId } from '@redux/follow/actions';
 import style from './scheduled-streaming.module.scss';
 
 type P = {
@@ -17,8 +18,9 @@ type P = {
 }
 
 export default function ScheduledStreamingContent({ feed }: P) {
-  const [isFollowed, setIsFollowed] = useState(!!feed?.isFollowed);
+  const { followedIds } = useSelector((state: any) => state.follow);
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const dispatch = useDispatch();
 
   const handleFollow = async () => {
     if (user.isPerformer) return;
@@ -29,15 +31,25 @@ export default function ScheduledStreamingContent({ feed }: P) {
     try {
       if (!isFollowed) {
         await followService.create(feed.fromSourceId);
-        setIsFollowed(true);
+        dispatch(addFollowId(feed.fromSourceId));
       } else {
         await followService.delete(feed.fromSourceId);
-        setIsFollowed(false);
+        dispatch(removeFollowId(feed.fromSourceId));
       }
     } catch (e) {
       showError(e);
     }
   };
+
+  useEffect(() => {
+    if (feed?.isFollowed) {
+      if (followedIds.includes(feed.fromSourceId)) return;
+      dispatch(addFollowId(feed.fromSourceId));
+    }
+  }, [feed, followedIds]);
+
+  const isFollowed = followedIds.includes(feed.fromSourceId);
+
   return (
     <div className={style['streaming-content']}>
       <ImageWithFallback

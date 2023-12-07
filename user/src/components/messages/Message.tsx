@@ -6,8 +6,7 @@ import moment from 'moment';
 import React from 'react';
 import { MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 
-import { useSelector, useDispatch } from 'react-redux';
-import { checkDarkmode } from '@lib/string';
+import { useDispatch } from 'react-redux';
 import { deletePrivateMessage } from '@redux/message/actions';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
@@ -28,7 +27,6 @@ interface IProps {
 export function Message({
   data, isMine, startsSequence, endsSequence, showTimestamp, currentUser, recipient
 }: IProps) {
-  const { theme } = useSelector((state: any) => state.ui);
   const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
 
@@ -58,8 +56,7 @@ export function Message({
         style.message,
         `${isMine ? style.mine : ''}`,
         `${startsSequence ? 'start' : ''}`,
-        `${endsSequence ? 'end' : ''}`,
-        `${checkDarkmode(theme) ? style.darkmode : ''}`
+        `${endsSequence ? 'end' : ''}`
       ].join(' ')}
     >
       {data.text && (

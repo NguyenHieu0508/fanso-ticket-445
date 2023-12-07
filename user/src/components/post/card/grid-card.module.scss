@@ -1,5 +1,3 @@
-@use '../../../../style/variables.module.scss' as var;
-
 .feed-grid-card {
   width: calc(33.33% - 15px);
   border-radius: 12px;
@@ -24,7 +22,7 @@
 
     [class~='anticon'] {
       font-size: 32px;
-      color: var.$colorWhite;
+      color: #fff;
       margin: 10px;
       display: grid;
       justify-content: space-around;
@@ -33,8 +31,8 @@
     [class~='ant-btn'] {
       font-size: 11px;
       font-weight: 600;
-      background-color: var.$colorBlack;
-      color: var.$colorWhite;
+      background-color: var(--colorBlack);
+      color: #fff;
     }
   }
 
@@ -42,7 +40,7 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    width: 100%;
+    width: calc(100% - 20px);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -51,7 +49,7 @@
 
     .count-media-item {
       background: rgba(121, 121, 121, .4);
-      color: var.$colorWhite;
+      color: var(--colorWhite);
       padding: 5px;
       border-radius: 5px;
       font-size: 10px;
@@ -62,16 +60,11 @@
       padding: 5px;
       border-radius: 5px;
       font-size: 10px;
-      display: flex;
-      color: var.$colorWhite;
+      display: inline-flex;
+      color: #fff;
 
       span {
         padding: 0 2px;
-      }
-
-      a {
-        margin-right: 10px;
-        color: var.$colorWhite;
       }
     }
   }
@@ -92,7 +85,7 @@
   }
 }
 
-@media screen and (max-width: var.$screenTablet) {
+@media screen and (max-width: 768px) {
   .feed-grid-card {
     width: 100%;
   }

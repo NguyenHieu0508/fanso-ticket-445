@@ -1,5 +1,3 @@
-import { ImageWithFallback } from '@components/common';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
@@ -20,7 +18,6 @@ const { TextArea } = Input;
 function ContactForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
   const [submiting, setsubmiting] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
@@ -42,8 +39,7 @@ function ContactForm() {
 
   return (
     <div className={classNames(
-      style['contact-box'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['contact-box']
     )}
     >
       <Row>

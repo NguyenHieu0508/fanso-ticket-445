@@ -22,7 +22,7 @@ function PrimaryLayout({
   const { stripePublishableKey, paymentGateway }: ISettings = useSelector((state: any) => state.settings);
 
   const MainLayout = (
-    <Layout id="primaryLayout" className="main-layout">
+    <div id="primaryLayout" className="main-layout">
       <Header />
       <Layout.Content
         className="content"
@@ -32,7 +32,7 @@ function PrimaryLayout({
       <Footer />
       <ConfirmSubscriptionPerformerForm />
       <FloatButton.BackTop className={style.backTop} />
-    </Layout>
+    </div>
   );
 
   if (paymentGateway === 'stripe' && stripePublishableKey) {

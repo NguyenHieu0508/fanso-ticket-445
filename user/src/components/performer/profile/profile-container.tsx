@@ -9,11 +9,10 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { skeletonLoading } from '@lib/loading';
 import style from './profile.module.scss';
 
@@ -46,7 +45,6 @@ type IProps = {
 function ProfileContainer({
   performer, user, previousRoute
 }: IProps) {
-  const theme = useSelector((state: any) => state.ui.theme);
   const router = useRouter();
 
   // TODO - move to other component
@@ -61,7 +59,7 @@ function ProfileContainer({
       return;
     }
     router.push({
-      pathname: '/streaming/details',
+      pathname: '/streaming/[username]',
       query: {
         performer: JSON.stringify(performer),
         username: performer?.username || performer?._id
@@ -94,8 +92,7 @@ function ProfileContainer({
   return (
     <div className={
       classNames({
-        [style['performer-profile']]: true,
-        [style.darkmode]: checkDarkmode(theme)
+        [style['performer-profile']]: true
       })
     }
     >
@@ -138,7 +135,6 @@ function ProfileContainer({
                       width: 200,
                       height: 200,
                       alt: 'creator-avatar',
-
                       className: classNames(
                         style.avatar,
                         { [style.live]: performer.live > 0 }
@@ -175,7 +171,7 @@ function ProfileContainer({
             </div>
             <UserActionsGroup performer={performer} />
           </div>
-          <AboutPerformer performer={performer} theme={theme} />
+          <AboutPerformer performer={performer} />
           <SubscribeButtons performer={performer} />
         </div>
         <div className={style['model-content']}>

@@ -6,7 +6,6 @@ import { useRouter } from 'next/router';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
 import { MessageIcon } from 'src/icons';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import dynamic from 'next/dynamic';
 import style from './user-actions-group.module.scss';
 
@@ -34,16 +33,14 @@ function UserActionsGroup({
   user
 }: Props) {
   const router = useRouter();
-  const theme = useSelector((state: any) => state.ui.theme);
 
   return (
     <div className={classNames(
-      style['actions-grp'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['actions-grp']
     )}
     >
       <FollowButton performer={performer} />
-      <TipPerformerButton classes={style.tip} performer={performer} hideText />
+      <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />
       <Button
         disabled={!user._id || user.isPerformer}
         onClick={() => router.push({
@@ -58,7 +55,7 @@ function UserActionsGroup({
         <span className="show-mobile">Message</span>
       </Button>
       <BookmarkButton
-        classes={style.bookmark}
+        classes={classNames(style['btn-action'], style['btn-border'])}
         objectId={performer?._id}
         objectType="performer"
         bookmarked={!!performer?.isBookMarked}

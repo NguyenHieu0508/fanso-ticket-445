@@ -13,7 +13,6 @@ import {
 import Router from 'next/router';
 import { useSelector } from 'react-redux';
 import { ISettings, IUser, PayoutRequestInterface } from 'src/interfaces';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import style from './payout-request.module.scss';
 
@@ -31,7 +30,6 @@ interface Props {
 function PayoutRequestForm({
   payout, submit, submiting, statsPayout
 }: Props) {
-  const theme = useSelector((state: any) => state.ui.theme);
   const { minimumPayoutAmount } = useSelector((state: any) => state.settings) as ISettings;
   const { balance } = useSelector((state: any) => state.user.current) as IUser;
   const {
@@ -40,8 +38,7 @@ function PayoutRequestForm({
 
   return (
     <div className={classNames(
-      style['payout-request-form'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['payout-request-form']
     )}
     >
       <Form
@@ -66,7 +63,7 @@ function PayoutRequestForm({
         }}
         scrollToFirstError
       >
-        <div style={{ margin: '0 0 10px 0 ' }}>
+        <div style={{ margin: '0 0 10px 0 ', textAlign: 'center' }}>
           <Space size="large">
             <Statistic
               title="Total Earned"
@@ -150,13 +147,12 @@ function PayoutRequestForm({
             </Select.Option>
           </Select>
         </Form.Item>
-        <Form.Item>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
           <Button
             className="primary"
             loading={submiting}
             htmlType="submit"
             disabled={['done', 'approved'].includes(status) || submiting}
-            style={{ margin: '0 5px' }}
           >
             Submit
           </Button>
@@ -165,12 +161,11 @@ function PayoutRequestForm({
             loading={submiting}
             htmlType="button"
             disabled={submiting}
-            style={{ margin: '0 5px' }}
             onClick={() => Router.back()}
           >
             Cancel
           </Button>
-        </Form.Item>
+        </div>
       </Form>
     </div>
   );

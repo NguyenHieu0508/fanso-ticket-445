@@ -2,7 +2,7 @@ import {
   CalendarOutlined,
   EyeOutlined, HourglassOutlined, LikeOutlined, LockOutlined, UnlockOutlined
 } from '@ant-design/icons';
-import { checkDarkmode, shortenLargeNumber, videoDuration } from '@lib/index';
+import { shortenLargeNumber, videoDuration } from '@lib/index';
 import { Tooltip } from 'antd';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -18,7 +18,6 @@ interface IProps {
 }
 
 export function VideoCard({ video }: IProps) {
-  const { theme }: IUIConfig = useSelector((state: any) => state.ui);
   const [isHovered, setIsHovered] = useState(false);
   const canView = (!video.isSale && video.isSubscribed) || (video.isSale && video.isBought);
   const thumbUrl = (canView ? video?.thumbnail?.url : (video?.thumbnail?.thumbnails && video?.thumbnail?.thumbnails[0])) || (video?.teaser?.thumbnails && video?.teaser?.thumbnails[0]) || (video?.video?.thumbnails && video?.video?.thumbnails[0]) || '/no-image.jpg';
@@ -28,9 +27,7 @@ export function VideoCard({ video }: IProps) {
       as={`/video/${video.slug || video._id}`}
     >
       <div
-        className={classNames(style['vid-card'], {
-          [style.darkmode]: checkDarkmode(theme)
-        })}
+        className={classNames(style['vid-card'])}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >

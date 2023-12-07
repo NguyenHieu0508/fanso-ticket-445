@@ -15,7 +15,6 @@ import { COUNTRIES } from 'src/constants/countries';
 
 import { IPerformerCategory } from '@interfaces/performer-category';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './model-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -23,8 +22,7 @@ const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-gro
 const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
-  siteName: state.settings.siteName,
-  theme: state.ui.theme
+  siteName: state.settings.siteName
 });
 
 const connector = connect(mapStatesToProps);
@@ -37,7 +35,6 @@ interface P extends PropsFromRedux {
 
 function ModelRegisterForm({
   siteName,
-  theme,
   categories
 }: P) {
   const router = useRouter();
@@ -97,16 +94,12 @@ function ModelRegisterForm({
 
   return (
     <div className="main-container">
-      <div className={classNames(style['register-box'], {
-        [style.darkmode]: checkDarkmode(theme)
-      })}
-      >
+      <div className={classNames(style['register-box'])}>
         <h1 className={style.title}>Creator Sign Up</h1>
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>
         </p>
         <SocialLoginGroup />
-        <Divider>Or</Divider>
         <Form
           name="member_register"
           initialValues={{
@@ -317,7 +310,7 @@ function ModelRegisterForm({
               </Row>
             </Col>
             <Col xs={24} sm={24} md={10} lg={10}>
-              <div className="register-form">
+              <div className={style['upload-grp']}>
                 <Form.Item
                   labelCol={{ span: 24 }}
                   className={style['model-photo-verification']}
@@ -352,36 +345,39 @@ function ModelRegisterForm({
             >
               CREATE YOUR ACCOUNT
             </Button>
-            <p>
-              By signing up you agree to our
-              {' '}
-              <Link href="/page/term-of-service" target="_blank">
-                Terms of Service
-              </Link>
-              {' '}
-              and
-              {' '}
-              <Link href="/page/privacy-policy" target="_blank">
-                Privacy Policy
-              </Link>
-              , and confirm that you are at least 18 years old.
-            </p>
-            <p>
-              Have an account already?
-              &nbsp;
-              <Link href="/auth/login">
-                Log in here.
-              </Link>
-            </p>
-            <p>
-              Are you a fan?
-              &nbsp;
-              <Link href="/auth/fan-register">
-                Sign up here.
-              </Link>
-            </p>
           </Form.Item>
         </Form>
+        <div className="text-center">
+          <p>
+            By signing up you agree to our
+            {' '}
+            <Link href="/page/term-of-service" target="_blank">
+              Terms of Service
+            </Link>
+            {' '}
+            and
+            {' '}
+            <Link href="/page/privacy-policy" target="_blank">
+              Privacy Policy
+            </Link>
+            , and confirm that you are at least 18 years old.
+          </p>
+          <p>
+            Have an account already?
+            &nbsp;
+            <Link href="/auth/login">
+              Log in here.
+            </Link>
+          </p>
+          <p>
+            Are you a fan?
+            &nbsp;
+            <Link href="/auth/fan-register">
+              Sign up here.
+            </Link>
+          </p>
+
+        </div>
       </div>
     </div>
   );

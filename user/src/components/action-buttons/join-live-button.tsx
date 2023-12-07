@@ -21,7 +21,7 @@ export function JoinStreamButton({ feed, user }: P) {
       return;
     }
     Router.push({
-      pathname: '/streaming/details',
+      pathname: '/streaming/[username]',
       query: {
         performer: JSON.stringify(feed?.performer),
         username: feed?.performer?.username || feed?.performer?._id

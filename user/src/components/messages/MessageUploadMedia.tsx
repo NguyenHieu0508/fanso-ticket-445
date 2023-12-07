@@ -11,7 +11,6 @@ import {
 import dynamic from 'next/dynamic';
 import getConfig from 'next/config';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { useSelector } from 'react-redux';
 import { getImageBase64 } from '@lib/utils';
 import style from './MessageUploadMedia.module.scss';
@@ -27,12 +26,6 @@ interface IProps {
   onFilesSelected: Function;
   disabled: boolean;
 }
-
-// function getBase64(file, callback) {
-//   const reader = new FileReader();
-//   reader.addEventListener('load', () => callback(reader.result));
-//   reader.readAsDataURL(file);
-// }
 
 function MessageUploadMedia({
   onFilesSelected, disabled
@@ -105,10 +98,7 @@ function MessageUploadMedia({
   }, []);
 
   return (
-    <div className={classNames(style['message-upload-list'], {
-      [style.darkmode]: checkDarkmode(theme)
-    })}
-    >
+    <div className={classNames(style['message-upload-list'])}>
       {files.length > 0 && (
         <div className={style['list-files']}>
           {files.map((file) => (

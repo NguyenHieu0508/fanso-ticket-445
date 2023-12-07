@@ -1,11 +1,12 @@
-@use "../../../style/variables.module.scss" as var;
 
 .feed-form {
-  background-color: var.$colorLightGrey;
+  background-color: var(--colorLightBlue);
   padding: 10px;
   width: 600px;
-  max-width: 100%;
-  margin: 20px auto ;
+  max-width: calc(100% - 20px);
+  margin: 20px auto;
+  border-radius: 6px;
+
   .input-f-desc {
     position: relative;
 
@@ -18,7 +19,7 @@
       cursor: pointer;
       :global .anticon {
         font-size: 22px;
-        color: var.$colorPrimaryLight;
+        color: var(--colorPrimaryLight);
       }
     }
     :global .ant-row .ant-col {
@@ -58,7 +59,7 @@
       overflow: hidden;
       padding: 5px;
       margin: 5px;
-      background-color: var.$colorLightBlue;
+      background-color: var(--colorLightBlue);
       position: relative;
 
       .f-upload-thumb {
@@ -72,15 +73,15 @@
           display: flex;
           justify-content: center;
           align-items: center;
-          background-color: var.$colorWhite;
+          background-color: var(--colorWhite);
           cursor: pointer;
 
           &:hover {
-            background-color: var.$colorLightGrey;
+            background-color: var(--colorLightGrey);
           }
 
           .anticon {
-            color: var.$colorPrimaryLight;
+            color: var(--colorPrimaryLight);
             font-size: 22px;
           }
         }
@@ -110,7 +111,7 @@
       align-self: center;
       justify-content: center;
       padding: 10px;
-      background-color: var.$colorLightGrey;
+      background-color: var(--colorLightGrey);
       border-radius: 5px;
 
       &:hover {
@@ -140,8 +141,10 @@
       margin-top: 5px;
     }
   }
+}
 
-  &.darkmode {
-    background-color: var.$darkModeColorBgSecondary;
+[data-theme="dark"] .feed-form {
+  :global .ant-radio-wrapper {
+    color: var(--colorBlack);
   }
 }

@@ -254,7 +254,6 @@ export class OrderService {
     const deliveryAddress = address ? `${address.name.toUpperCase()} - ${address.streetNumber} ${address.streetAddress}, ${address.ward}, ${address.district}, ${address.city}, ${address.state} ${address.zipCode}, ${address.country}` : '';
     order.deliveryAddressId = payload.deliveryAddressId;
     order.deliveryAddress = deliveryAddress;
-    await order.save();
     if (order?.deliveryAddressId && payload?.deliveryAddressId && `${order?.deliveryAddressId}` !== `${payload?.deliveryAddressId}`) {
       const performer = await this.performerService.findById(order.performerId);
       performer?.email && await this.mailService.send({
@@ -266,6 +265,7 @@ export class OrderService {
         template: 'update-order-delivery-address'
       });
     }
+    await order.save();
     return new OrderDto(order);
   }
 }

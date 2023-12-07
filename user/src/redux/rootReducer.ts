@@ -13,6 +13,7 @@ import streaming from './streaming/reducers';
 import subscription from './subscription/reducers';
 import ui from './ui/reducers';
 import user from './user/reducers';
+import follow from './follow/reducers';
 
 const reducers = merge(
   settings,
@@ -25,7 +26,8 @@ const reducers = merge(
   feed,
   streaming,
   conversation,
-  subscription
+  subscription,
+  follow
 );
 
 export default combineReducers(reducers);

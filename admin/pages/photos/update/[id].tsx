@@ -36,7 +36,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   const { id } = ctx.query;
   const { token } = nextCookie(ctx);
   const resp = await photoService.findById(`${id}`, {
-    authorization: token || ''
+    Authorization: token || ''
   });
   return {
     props: {

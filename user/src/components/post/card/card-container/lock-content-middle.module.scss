@@ -1,5 +1,3 @@
-@use "../../../../../style/variables.module.scss" as var;
-
 .lock-content {
   position: relative;
   height: 400px;
@@ -27,7 +25,7 @@
     bottom: 2px;
     padding: 2px 5px;
     font-size: 11px;
-    color: var.$colorLight;
+    color: var(--colorLight);
     text-align: center;
   }
 
@@ -41,7 +39,7 @@
 
     [class~="anticon"] {
       font-size: 32px;
-      color: var.$colorWhite;
+      color: #fff;
       margin: 10px;
     }
 
@@ -52,14 +50,16 @@
         font-size: 14px;
         font-weight: 600;
         width: auto;
-      }&:hover{
-        color: white;
+      }
+
+      &:hover {
+        color: #fff;
         opacity: 0.5;
       }
 
       &.ant-btn-link {
         font-size: 12px;
-        color: var.$colorWhite;
+        color: #fff;
 
         .anticon {
           font-size: 14px;
@@ -73,19 +73,19 @@
     text-transform: uppercase;
     font-size: 14px;
     font-weight: 600;
-    color: var.$colorWhite;
+    color: #fff;
     padding: 5px 15px;
     border: 1px solid;
     border-radius: 25px;
     font-weight: 600;
-    background-color: var.$colorSecondary;
+    background-color: var(--colorSecondary);
 
     &:hover {
       opacity: 0.8;
     }
   }
 
-  @media screen and (max-width: var.$screenMobile) {
+  @media screen and (max-width: 550px) {
     height: 215px;
   }
 }

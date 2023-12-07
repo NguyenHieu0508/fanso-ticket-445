@@ -15,6 +15,7 @@ import { S3Service, S3StorageService } from 'src/modules/storage/services';
 import { formatFileName } from 'src/kernel/helpers/multer.helper';
 import { join } from 'path';
 import * as jwt from 'jsonwebtoken';
+import { toPosixPath } from 'src/kernel/helpers/string.helper';
 import { FILE_MODEL_PROVIDER } from '../providers';
 import { FileModel } from '../models';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -140,8 +141,8 @@ export class FileService {
         writeFileSync(join(photoDir, thumbName), thumbBuffer);
         thumbnails.push({
           thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
-          path: join(photoDir, thumbName).replace(publicDir, ''),
-          absolutePath: join(photoDir, thumbName)
+          path: toPosixPath(join(photoDir, thumbName).replace(publicDir, '')),
+          absolutePath: toPosixPath(join(photoDir, thumbName))
         });
       }
     }
@@ -167,6 +168,7 @@ export class FileService {
       existsSync(multerData.path) && unlinkSync(multerData.path);
     } else {
       server = Storage.DiskStorage;
+      path = toPosixPath(path);
     }
     const data = {
       type,
@@ -462,8 +464,9 @@ export class FileService {
         server = Storage.DiskStorage;
         thumbnails = respThumb.map((name) => ({
           absolutePath: join(videoDir, name),
-          path: join(videoDir, name).replace(publicDir, '')
+          path: toPosixPath(join(videoDir, name).replace(publicDir, ''))
         }));
+        newPath = toPosixPath(newPath);
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
@@ -592,6 +595,7 @@ export class FileService {
         existsSync(respAudio.toPath) && unlinkSync(respAudio.toPath);
       } else {
         server = Storage.DiskStorage;
+        newPath = toPosixPath(newPath);
       }
       const meta = await this.videoService.getMetaData(audioPath);
       existsSync(audioPath) && unlinkSync(audioPath);
@@ -729,7 +733,7 @@ export class FileService {
         thumbnailAbsolutePath = upload.Key;
         thumbnailPath = upload.Location;
       } else {
-        thumbnailPath = join(photoDir, thumbName).replace(publicDir, '');
+        thumbnailPath = toPosixPath(join(photoDir, thumbName).replace(publicDir, ''));
         thumbnailAbsolutePath = join(photoDir, thumbName);
         writeFileSync(join(photoDir, thumbName), thumbBuffer);
       }
@@ -756,7 +760,7 @@ export class FileService {
       } else {
         writeFileSync(photoPath, buffer);
         absolutePath = photoPath;
-        photoPath = photoPath.replace(publicDir, '');
+        photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
       await this.fileModel.updateOne(

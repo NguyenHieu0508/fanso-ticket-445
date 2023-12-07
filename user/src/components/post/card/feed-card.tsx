@@ -4,7 +4,6 @@ import { formatDate } from '@lib/date';
 import { TickIcon } from 'src/icons';
 import { useSelector } from 'react-redux';
 import { useContext, useEffect, useState } from 'react';
-import { checkDarkmode } from '@lib/string';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
@@ -35,7 +34,6 @@ function FeedCard({
   feed
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
-  const { theme } = useSelector((state: any) => state.ui);
   const [openComment, setOpenComment] = useState(false);
   const { performer } = feed;
   const { socket } = useContext(SocketContext);
@@ -63,8 +61,7 @@ function FeedCard({
   }
   return (
     <div className={classNames(
-      style['feed-card'],
-      { [style.darkmode]: checkDarkmode(theme) }
+      style['feed-card']
     )}
     >
       <div className={style['feed-top']}>

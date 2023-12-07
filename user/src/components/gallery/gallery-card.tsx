@@ -9,7 +9,6 @@ import { IGallery, IUIConfig } from 'src/interfaces';
 import { ImageWithFallback } from '@components/common';
 import { useSelector } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import style from './gallery-card.module.scss';
 
 interface GalleryCardIProps {
@@ -17,7 +16,6 @@ interface GalleryCardIProps {
 }
 
 function GalleryCard({ gallery }: GalleryCardIProps) {
-  const { theme }: IUIConfig = useSelector((state: any) => state.ui);
   const [isHovered, setHover] = useState(false);
   const canView = (!gallery.isSale && gallery.isSubscribed) || (gallery.isSale && gallery.isBought);
   const thumbUrl = (!canView
@@ -31,9 +29,7 @@ function GalleryCard({ gallery }: GalleryCardIProps) {
       }}
     >
       <div
-        className={classNames(style['gallery-card'], {
-          [style.darkmode]: checkDarkmode(theme)
-        })}
+        className={classNames(style['gallery-card'])}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >

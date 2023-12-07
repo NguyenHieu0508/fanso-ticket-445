@@ -10,7 +10,7 @@ interface IProps {
 
 export default function BlankLayout({ children }: IProps) {
   return (
-    <Layout id="primaryLayout">
+    <div id="primaryLayout">
       <Layout.Content
         className="content"
       >
@@ -18,6 +18,6 @@ export default function BlankLayout({ children }: IProps) {
         <Footer />
         <FloatButton.BackTop className={style.backTop} />
       </Layout.Content>
-    </Layout>
+    </div>
   );
 }

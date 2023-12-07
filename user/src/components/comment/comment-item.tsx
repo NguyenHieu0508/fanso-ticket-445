@@ -1,12 +1,13 @@
 import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
-import { checkDarkmode } from '@lib/string';
 import {
   Button, Dropdown, MenuProps
 } from 'antd';
 import classNames from 'classnames';
 import moment from 'moment';
-import { useRef, useState } from 'react';
+import {
+  useCallback, useEffect, useRef, useState
+} from 'react';
 import { useSelector } from 'react-redux';
 import { IComment, IUser } from 'src/interfaces/index';
 import dynamic from 'next/dynamic';
@@ -25,7 +26,6 @@ function CommentItem({
   item,
   onDelete = () => { },
   canReply = true
-  
 }: IProps) {
   const [totalReply, setTotalReply] = useState(item.totalReply);
   const [isOpenComment, setIsOpenComment] = useState(false);
@@ -33,7 +33,6 @@ function CommentItem({
   const listRef = useRef(null);
 
   const user: IUser = useSelector((state: any) => state.user.current);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const onOpenComment = () => {
     setIsOpenComment(!isOpenComment);
@@ -52,12 +51,15 @@ function CommentItem({
     }
   ];
 
+  useEffect(() => {
+    setTotalReply(item.totalReply);
+  }, [item.totalReply]);
+
   return (
     <>
       <div
         className={classNames(
-          style['cmt-item'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['cmt-item']
         )}
         key={item._id}
       >
@@ -108,7 +110,7 @@ function CommentItem({
           </div>
           {canReply && totalReply > 0 && (
             <div className={style['view-cmt']}>
-              <a aria-hidden onClick={() => onOpenComment()}>
+              <a className="primary-color" aria-hidden onClick={() => onOpenComment()}>
                 {' '}
                 <CaretUpOutlined rotate={!isOpenComment ? 180 : 0} />
                 {' '}
@@ -125,6 +127,7 @@ function CommentItem({
             objectId={item._id}
             objectType="comment"
             ref={listRef}
+            canReply={false}
           />
         </div>
       )}

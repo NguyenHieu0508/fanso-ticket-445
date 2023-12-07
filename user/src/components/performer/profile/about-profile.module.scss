@@ -1,4 +1,3 @@
-@use '../../../../style/variables.module.scss' as var;
 
 .about-block {
   :global .ant-collapse {
@@ -9,14 +8,14 @@
     .ant-collapse-header {
       padding: 12px 0;
       margin-top: 10px;
-      color: var.$colorSecondary;
+      color: var(--colorSecondary);
       font-weight: 600;
     }
 
     .ant-collapse-content {
       .ant-collapse-content-box {
         padding: 0 0 12px;
-        @media (max-width: var.$screenMobile) {
+        @media (max-width: 550px) {
           margin-left: 0;
         }
       }
@@ -36,7 +35,7 @@
     font-size: 14px;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var.$colorGray;
+    border-bottom: 1px dashed var(--colorGray);
     ;
   }
 
@@ -48,11 +47,10 @@
       }
     }
   }
+}
 
-  &.darkmode {
-    .bio {
-      color: var.$colorWhite;
-      border-color: var.$darkmodeColorLightgrey;
-    }
+[data-theme='dark'] .about-block {
+  :global .ant-collapse .ant-collapse-content {
+    color: var(--colorBlack);
   }
 }

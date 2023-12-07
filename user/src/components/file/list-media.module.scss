@@ -1,5 +1,3 @@
-@use "../../../style/variables.module.scss" as var;
-
 .f-upload-list {
   display: flex;
   width: 100%;
@@ -11,12 +9,22 @@
     overflow: hidden;
     padding: 5px;
     margin: 5px;
-    background-color: var.$colorLightBlue;
+    background-color: var(--colorLightBlue);
+    color: var(--colorBlack);
     position: relative;
+    border: 1px solid;
 
     .f-upload-thumb {
       height: 100px;
       width: 120px;
+
+      :global .ant-image {
+        height: 100;
+        img {
+          height: 100px;
+          object-fit: cover;
+        }
+      }
 
       .f-thumb-vid {
         position: relative;
@@ -25,15 +33,15 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        background-color: var.$colorWhite;
+        background-color: var(--colorWhite);
         cursor: pointer;
 
         &:hover {
-          background-color: var.$colorLightGrey;
+          background-color: var(--colorLightGrey);
         }
 
         [class~="anticon"] {
-          color: var.$colorPrimaryLight;
+          color: var(--colorPrimaryLight);
           font-size: 22px;
         }
       }
@@ -63,9 +71,10 @@
     align-self: center;
     justify-content: center;
     padding: 10px;
-    background-color: var.$colorWhite;
+    color: var(--colorBlack);
+    background-color: var(--colorWhite);
+    border: 1px solid var(--colorLightGrey);
     border-radius: 5px;
-    border: 1px solid var.$darkmodeColorBlack;
     &:hover {
       opacity: 0.8;
     }
@@ -81,27 +90,28 @@
       font-size: 16px;
     }
   }
+}
 
-  &.darkmode {
-    .add-more {
-      background-color: var.$darkmodeColorLightgrey;
-      border: 0;
-    }
-
-    .f-upload-item {
-      background-color: var.$darkmodeColorWhite;
-      color: var.$colorGrey;
-      .f-upload-thumb {
-        .f-thumb-vid {
-          background-color: var.$darkmodeColorWhite;
-          &:hover {
-            background-color: var.$colorGray;
-          }
-          [class~="anticon"] {
-            color: var.$colorPrimaryLight;
-          }
-        }
-      }
-    }
+[data-theme="dark"] .f-upload-list {
+  
+  .add-more {
+    background-color: var(--colorBlack);
+    border: 0;
   }
+
+  // .f-upload-item {
+  //   background-color: var(--colorGray);
+  //   color: var(--colorGrey);
+  //   .f-upload-thumb {
+  //     .f-thumb-vid {
+  //       background-color: var(--colorGray);
+  //       &:hover {
+  //         background-color: var(--colorGray);
+  //       }
+  //       [class~="anticon"] {
+  //         color: var(--colorPrimaryLight);
+  //       }
+  //     }
+  //   }
+  // }
 }

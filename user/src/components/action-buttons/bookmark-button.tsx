@@ -1,7 +1,6 @@
 import {
   BookOutlined, BookFilled
 } from '@ant-design/icons';
-import { checkDarkmode } from '@lib/string';
 import { showError } from '@lib/utils';
 import { reactionService } from '@services/reaction.service';
 import { Button, message, Tooltip } from 'antd';
@@ -27,7 +26,6 @@ export function BookmarkButton({
 }: Props) {
   const [isBookmarked, setBookmarked] = useState(bookmarked);
   const [loading, setLoading] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const onReaction = async () => {
@@ -53,26 +51,23 @@ export function BookmarkButton({
   };
 
   return (
-    <Tooltip title={isBookmarked ? 'Remove from Bookmarks' : 'Add to Bookmarks'}>
-      <Button
-        className={
+    <Button
+      className={
           classNames(
             classes,
             style['action-ico'],
             style['action-btn'],
             {
-              [style.active]: isBookmarked,
-              [style.darkmode]: checkDarkmode(theme)
+              [style.active]: isBookmarked
             }
           )
         }
-        onClick={onReaction}
-        disabled={loading || !user?._id || user?.isPerformer}
-      >
-        {isBookmarked ? <BookFilled /> : <BookOutlined />}
-        <span className="show-mobile">Bookmarks</span>
-      </Button>
-    </Tooltip>
+      onClick={onReaction}
+      disabled={loading || !user?._id || user?.isPerformer}
+    >
+      {isBookmarked ? <BookFilled /> : <BookOutlined />}
+      <span className="show-mobile">Bookmarks</span>
+    </Button>
   );
 }
 

@@ -3,15 +3,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import {
-  connect, ConnectedProps, useSelector, useDispatch
+  connect, ConnectedProps
 } from 'react-redux';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
-import { IUIConfig } from '@interfaces/ui-config';
-import cookie from 'js-cookie';
-import { Skeleton, Switch } from 'antd';
-import { CloudOutlined, BulbOutlined } from '@ant-design/icons';
-import { updateUIValue } from '@redux/ui/actions';
+import { Skeleton } from 'antd';
 import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
@@ -34,10 +29,8 @@ function Footer({
   currentUser = null,
   menus = []
 }: IProps) {
-  const { theme }: IUIConfig = useSelector((state: any) => state.ui);
   const [content, setContent] = useState('');
   const router = useRouter();
-  const dispatch = useDispatch();
 
   const footerMenus = menus?.filter((m) => m.section === 'footer').map((m) => {
     const obj = { ...m };
@@ -103,11 +96,6 @@ function Footer({
     );
   };
 
-  const onChangeTheme = (value: boolean) => {
-    dispatch(updateUIValue({ theme: value ? 'dark' : 'light' }));
-    cookie.set('theme', value ? 'dark' : 'light', { expires: 365 });
-  };
-
   useEffect(() => {
     loadContent();
   }, []);
@@ -115,8 +103,7 @@ function Footer({
   return (
     <div
       className={classNames(
-        style['main-footer'],
-        { [style.darkmode]: checkDarkmode(theme) }
+        style['main-footer']
       )}
       id={customId || 'main-footer'}
     >
@@ -125,21 +112,6 @@ function Footer({
         {/* eslint-disable-next-line react/no-danger */}
         {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
-      {/* <Switch
-        className={style.switch_theme_btn}
-        checked={checkDarkmode(theme)}
-        checkedChildren={(
-          <>
-            <CloudOutlined />
-          </>
-        )}
-        unCheckedChildren={(
-          <>
-            <BulbOutlined />
-          </>
-        )}
-        onChange={onChangeTheme}
-      /> */}
     </div>
   );
 }
