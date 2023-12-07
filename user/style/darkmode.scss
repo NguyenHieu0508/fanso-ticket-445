@@ -98,14 +98,25 @@
 
   }
 
-  .ant-input,
-  .ant-input-number,
-  .ant-picker,
-  .ant-picker .ant-picker-input>input {
+  .ant-input {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
 
     &::placeholder {
+      color: var(--colorBlack);
+    }
+  }
+
+  .ant-input-number {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .ant-input-number-handler-wrap * {
+      background-color: var(--colorLightBlue);
+      color: var(--colorBlack);
+    }
+
+    .ant-input-number-input {
       color: var(--colorBlack);
     }
   }
@@ -119,6 +130,10 @@
         color: var(--colorBlack);
       }
     }
+  }
+
+  .ant-select-multiple .ant-select-selection-item-remove {
+    color: var(--colorBlack);
   }
 
   .ant-input-affix-wrapper {
@@ -259,6 +274,73 @@
     .ant-dropdown-menu-submenu-title {
 
       color: var(--colorBlack);
+    }
+  }
+
+  .sun-editor {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .se-toolbar {
+      background-color: transparent;
+    }
+
+    button {
+      color: var(--colorBlack);
+    }
+
+    .se-btn:enabled:focus,
+    .se-btn:enabled:hover {
+      background-color: var(--colorPrimary);
+      border-color: var(--colorPrimary);
+      color: #fff;
+      outline: 0 none;
+    }
+
+    .sun-editor-editable {
+      color: var(--colorBlack);
+      background-color: transparent;
+    }
+
+    .se-resizing-bar {
+      background-color: transparent;
+      color: var(--colorBlack);
+    }
+
+    .se-list-layer {
+      background-color: var(--colorLightBlue);
+      color: #fff;
+    }
+
+    .se-list-inner .se-list-basic li button.active {
+      background-color: var(--colorPrimary);
+      color: #fff;
+    }
+
+    .se-btn-list.default_value {
+      background-color: transparent;
+    }
+
+    .se-btn-primary {
+      background-color: var(--colorPrimary);
+      color: #fff;
+    }
+
+    .se-dialog {
+      .se-dialog-inner .se-dialog-content {
+        background-color: var(--colorLightBlue);
+        color: #fff;
+      }
+
+      button,
+      input,
+      label {
+        color: #fff;
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
     }
   }
 }
