@@ -176,6 +176,15 @@
     }
   }
 
+  .ant-picker:not(.ant-picker-disabled):not([disabled]).ant-picker-status-error {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .ant-picker-input>input {
+      min-height: 39px;
+    }
+  }
+
   .ant-picker-dropdown {
     .ant-picker-range-arrow {
 

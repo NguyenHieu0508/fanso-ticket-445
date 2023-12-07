@@ -4,6 +4,7 @@ import Document, {
   Head, Html, Main, NextScript
 } from 'next/document';
 import { StyleProvider, createCache, extractStyle } from '@ant-design/cssinjs';
+import { ConfigProvider } from 'antd';
 
 interface P {
   favicon: string;
@@ -31,7 +32,17 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
   ctx.renderPage = () => originalRenderPage({
     enhanceApp: (App) => (props) => (
       <StyleProvider cache={cache}>
-        <App {...props} />
+        <ConfigProvider theme={{
+          token: {
+            colorPrimary: '#42b1e8',
+            colorInfo: '#42b1e8',
+            colorLink: '#42b1e8',
+            colorSuccess: '#4ec52a'
+          }
+        }}
+        >
+          <App {...props} />
+        </ConfigProvider>
       </StyleProvider>
     )
   });
