@@ -27,7 +27,8 @@
 
   :global {
     .ant-input {
-      height: 40px;
+      height: 30px;
+      min-height: auto !important;
     }
 
     .ant-select {

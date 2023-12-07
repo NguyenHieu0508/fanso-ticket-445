@@ -333,7 +333,7 @@ select:-webkit-autofill:focus {
 
 .ant-btn.primary {
   background-image: linear-gradient(0deg, var(--colorPrimaryLight), var(--colorPrimary));
-  color: #fff;
+  color: #fff !important;
   -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
   padding: 0.7em 2em;
@@ -394,7 +394,7 @@ select:-webkit-autofill:focus {
   border-radius: 0.5em;
   min-height: 40px;
   height: auto;
-  color: #fff;
+  color: #fff !important;
   
   a {
     color: #fff !important;
