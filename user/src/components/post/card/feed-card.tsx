@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { skeletonLoading, skeletonLoadingBtn } from '@lib/loading';
 import { SocketContext } from 'src/socket';
-import { StarOutlined } from '@ant-design/icons';
+import { StarFilled } from '@ant-design/icons';
 import DropdownActions from './dropdown-actions';
 import style from './feed-card.module.scss';
 
@@ -84,7 +84,7 @@ function FeedCard({
                 {' '}
                 {performer?.verifiedAccount && <TickIcon />}
                 &nbsp;
-                {performer?.isFeatured && <StarOutlined />}
+                {performer?.isFeatured && <StarFilled />}
                 &nbsp;&nbsp;
                 {performer?.live > 0 && user?._id !== performer?._id && <JoinStreamButton feed={feed} user={user} />}
               </div>

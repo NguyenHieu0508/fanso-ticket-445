@@ -153,7 +153,7 @@ export function PerformerAccountForm({
             image={user.avatar}
           />
         </div>
-        <div className="cover-upload">
+        <div className={style['cover-upload']}>
           <CoverUpload
             uploadUrl={performerService.getCoverUploadUrl()}
             onUploaded={onCoverUploaded}
@@ -163,7 +163,7 @@ export function PerformerAccountForm({
         </div>
       </div>
       <Row>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="firstName"
             label="First Name"
@@ -180,7 +180,7 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="lastName"
             label="Last Name"
@@ -197,7 +197,7 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="name"
             label="Display Name"
@@ -218,7 +218,7 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="username"
             label="Username"
@@ -236,7 +236,7 @@ export function PerformerAccountForm({
             <Input placeholder="user1, john99,..." />
           </Form.Item>
         </Col>
-        <Col lg={24} md={24} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="email"
             label={(
@@ -278,7 +278,7 @@ export function PerformerAccountForm({
             <Input disabled={user.googleConnected} />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="gender"
             label="Gender"
@@ -294,7 +294,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="categoryIds" label="Categories">
             <Select showSearch mode="multiple">
               {categories?.map((s) => (
@@ -305,7 +305,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="sexualOrientation"
             label="Sexual orientation"
@@ -319,7 +319,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="country"
             label="Country"
@@ -339,7 +339,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item
             label="Date of Birth"
             name="dateOfBirth"
@@ -385,13 +385,13 @@ export function PerformerAccountForm({
               }
             ]}
           >
-            <Input.Password placeholder="New password" />
-            <p
-              style={{ fontSize: '10px', fontWeight: 'lighter' }}
-            >
-              Keep it blank for current password
-            </p>
+            <Input.Password />
           </Form.Item>
+          <p
+            style={{ fontSize: '10px', fontWeight: 'lighter' }}
+          >
+            Keep it blank for current password
+          </p>
         </Col>
         <Col md={12} xs={24}>
           <Form.Item
@@ -410,15 +410,15 @@ export function PerformerAccountForm({
               })
             ]}
           >
-            <Input.Password placeholder="Confirm new password" />
+            <Input.Password />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="state" label="State">
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="city" label="City">
             <Input />
           </Form.Item>
@@ -428,12 +428,12 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="zipcode" label="Zip Code">
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
               {bodyInfo?.ethnicities?.map((s) => (
@@ -444,7 +444,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="height" label="Height">
             <Select showSearch>
               {bodyInfo?.heights?.map((s) => (
@@ -455,7 +455,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="weight" label="Weight">
             <Select showSearch>
               {bodyInfo?.weights?.map((s) => (
@@ -466,7 +466,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="bodyType" label="Body Type">
             <Select>
               {bodyInfo?.bodyTypes?.map((s) => (
@@ -477,7 +477,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="eyes" label="Eye color">
             <Select>
               {bodyInfo?.eyes?.map((s) => (
@@ -488,7 +488,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="hair" label="Hair color">
             <Select>
               {bodyInfo?.hairs?.map((s) => (
@@ -499,7 +499,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item name="butt" label="Butt size">
             <Select>
               {bodyInfo?.butts?.map((s) => (
@@ -510,7 +510,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           <Form.Item label="Intro Video">
             <Upload
               accept={'video/*'}
@@ -539,7 +539,7 @@ export function PerformerAccountForm({
             <Checkbox className="black-color">Activate intro video</Checkbox>
           </Form.Item>
         </Col>
-        <Col lg={12} md={12} xs={24}>
+        <Col md={12} xs={24}>
           {user.twitterConnected && (
             <Form.Item>
               <p className="black-color">

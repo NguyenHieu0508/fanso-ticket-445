@@ -1,10 +1,11 @@
 import { EllipsisOutlined } from '@ant-design/icons';
-import { Divider, Dropdown, Menu } from 'antd';
+import { Divider, Dropdown } from 'antd';
 import moment from 'moment';
 import { ImageWithFallback } from '@components/common';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteMessage } from '@redux/stream-chat/actions';
 import { checkDarkmode } from '@lib/string';
+import { MenuProps } from 'antd/lib';
 import style from './Message.module.scss';
 
 interface IProps {
@@ -31,13 +32,13 @@ export default function Message({
     dispatch(deleteMessage({ messageId: data._id }));
   };
 
-  const menu = (
-    <Menu>
-      <Menu.Item onClick={() => onDelete()}>
-        Delete
-      </Menu.Item>
-    </Menu>
-  );
+  const items: MenuProps['items'] = [
+    {
+      key: 'delete',
+      label: 'Delete',
+      onClick: () => onDelete()
+    }
+  ];
 
   return (
     <div
@@ -74,7 +75,7 @@ export default function Message({
             <span className={style.bubbletext}>{data.text}</span>
           </div>
           {isMine && !data.isDeleted && (
-          <Dropdown overlay={menu} placement="topRight" trigger={['click']}>
+          <Dropdown menu={{ items }} placement="topRight" trigger={['click']}>
             <a>
               <EllipsisOutlined style={{ transform: 'rotate(90deg)' }} />
             </a>

@@ -60,16 +60,18 @@
     left: 5%;
     bottom: -30px;
 
-    .ant-upload-select.ant-upload-select-picture-card {
+    :global .ant-upload-select.ant-upload-select-picture-card {
       background-image: url('/no-avatar.jpg');
     }
   }
 
-  @media screen and (max-width: 768px) {
-    height: 165px;
+  .cover-upload {
+    position: absolute;
+    right: 10px;
+    top: 10px;
   }
-
-  @media screen and (max-width: 550px) {
-    height: 95px;
+  :global .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select {
+    background-color: rgba(0, 0, 0, 0.3);
+    color: #fff;
   }
 }

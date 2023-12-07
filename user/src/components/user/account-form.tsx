@@ -209,6 +209,11 @@ function UserAccountFormComponent() {
           >
             <Input.Password placeholder="New password" />
           </Form.Item>
+          <p
+            style={{ fontSize: '10px', fontWeight: 'lighter' }}
+          >
+            Keep it blank for current password
+          </p>
         </Col>
         <Col md={12} xs={24}>
           <Form.Item

@@ -1,11 +1,12 @@
 import { validateMessages } from '@lib/message';
 import { updatePerformer } from '@redux/user/actions';
 import {
-  Button, Col, Form, InputNumber, Row, Switch
+  Button, Col, Divider, Form, InputNumber, Row, Switch
 } from 'antd';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
+import style from './subscriptionForm.module.scss';
 
 const layout = {
   labelCol: { span: 24 },
@@ -44,7 +45,7 @@ export function PerformerSubscriptionForm({
       validateMessages={validateMessages}
       initialValues={user}
       labelAlign="left"
-      className="account-form"
+      className={style['subscription-form']}
       scrollToFirstError
     >
       <Row>
@@ -65,66 +66,49 @@ export function PerformerSubscriptionForm({
               of free subscription before subscribe to a subscription.
             </p>
           )}
+          <Divider>*</Divider>
           <Form.Item
             name="monthlyPrice"
             label="Monthly Subscription Price"
             rules={[{ required: true, message: 'Please add monthly subscription price' },
               { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
               { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
-            // extra={(
-            //   <>
-            //     <p className='error-color'>
-            //       <small>Minimum price is $
-            //       {minimumSubscriptionPrice}</small>
-            //     </p>
-            //     <p className='error-color'>
-            //       <small>Maximum price is $
-            //       {maximumSubscriptionPrice}</small>
-            //     </p>
-            //   </>
-            // )}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <InputNumber />
+            <InputNumber style={{ width: '100%' }} min={1} />
           </Form.Item>
           <Form.Item
+            className="text-left"
             name="yearlyPrice"
             label="Yearly Subscription Price"
             rules={[{ required: true, message: 'Please add yearly subscription price' },
               { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
               { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
-            // extra={(
-            //   <>
-            //      <p className='error-color'>
-            //       <small>Minimum price is $
-            //       {minimumSubscriptionPrice}</small>
-            //     </p>
-            //     <p className='error-color'>
-            //       <small>Maximum price is $
-            //       {maximumSubscriptionPrice}</small>
-            //     </p>
-            //   </>
-            // )}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <InputNumber />
+            <InputNumber style={{ width: '100%' }} min={1} />
           </Form.Item>
           <Form.Item
+            className="text-left"
             key="publicChatPrice"
             name="publicChatPrice"
             label="Default Streaming Price"
             rules={[{ required: true, message: 'Please add default streaming price' }
             ]}
           >
-            <InputNumber min={1} max={10000} />
+            <InputNumber style={{ width: '100%' }} min={1} max={10000} />
           </Form.Item>
+          <Button
+            block
+            className="primary"
+            htmlType="submit"
+            disabled={updating}
+            loading={updating}
+          >
+            Save Changes
+          </Button>
         </Col>
       </Row>
-      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-        <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
-          Save Changes
-        </Button>
-      </Form.Item>
     </Form>
   );
 }
