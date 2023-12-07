@@ -45,13 +45,13 @@ function OrderTableList({
       key: 'productInfo',
       render(product) {
         return (
-          <Tooltip title={product?.name}>
+          <Tooltip title={product?.name || 'N/A'}>
             <div style={{
               maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
             }}
             >
               <Link href={{ pathname: '/product', query: { id: product?.slug || product?._id } }} as={`/product/${product?.slug || product?._id}`}>
-                {product?.name}
+                {product?.name || 'N/A'}
               </Link>
             </div>
           </Tooltip>

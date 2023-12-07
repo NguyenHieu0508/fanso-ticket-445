@@ -100,7 +100,6 @@
 
   .ant-input,
   .ant-input-number,
-  .ant-select .ant-select-selector,
   .ant-picker,
   .ant-picker .ant-picker-input>input {
     background-color: var(--colorWhite);
@@ -111,8 +110,23 @@
     }
   }
 
-  .ant-input-affix-wrapper  {
+  .ant-select .ant-select-selector {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .ant-select-selection-search-input {
+      &::placeholder {
+        color: var(--colorBlack);
+      }
+    }
+  }
+
+  .ant-input-affix-wrapper {
     background-color: transparent;
+
+    .ant-input-clear-icon {
+      color: var(--colorBlack);
+    }
   }
 
   .ant-picker {
@@ -218,6 +232,11 @@
     }
   }
 
+  .ant-select .ant-select-clear {
+    background-color: transparent;
+    color: var(--colorBlack);
+  }
+
   .ant-select-dropdown {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
@@ -228,6 +247,18 @@
       &.ant-select-item-option-active {
         background-color: var(--colorDarkGrey);
       }
+    }
+  }
+
+  .ant-dropdown .ant-dropdown-menu,
+  .ant-dropdown-menu-submenu .ant-dropdown-menu {
+    background-color: var(--colorLightBlue);
+    color: var(--colorBlack);
+
+    .ant-dropdown-menu-item,
+    .ant-dropdown-menu-submenu-title {
+
+      color: var(--colorBlack);
     }
   }
 }
