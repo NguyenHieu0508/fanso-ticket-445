@@ -22,10 +22,7 @@
       color: var(--colorGrey);
       font-size: 0.9em;
       height: 40px;
-    }
-
-    .ant-input::placeholder {
-      text-align: center;
+      text-align: left;
     }
 
     .ant-input:focus::placeholder {

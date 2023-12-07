@@ -38,6 +38,8 @@
       display: none;
       @media all and (max-width: 550px) {
         display: block;
+        line-height: 10px;
+        color: var(--colorBlack);
       }
     }
   }
