@@ -5,6 +5,7 @@ import { Router, useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { useDispatch } from 'react-redux';
+import { ConfigProvider } from 'antd';
 
 const Loader = dynamic(() => import('@components/common/base/loader'));
 const PublicLayout = dynamic(() => import('./public-layout'));
@@ -68,9 +69,20 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   // eslint-disable-next-line no-nested-ternary
   const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
   return (
-    <Container>
-      {children}
-      <Loader active={routerChange} />
-    </Container>
+    <ConfigProvider theme={{
+      token: {
+        colorPrimary: '#42b1e8',
+        colorInfo: '#42b1e8',
+        colorLink: '#42b1e8',
+        colorSuccess: '#4ec52a'
+      }
+    }}
+    >
+      <Container>
+        {children}
+        <Loader active={routerChange} />
+      </Container>
+    </ConfigProvider>
+
   );
 }

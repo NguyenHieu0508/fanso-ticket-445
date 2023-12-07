@@ -385,9 +385,10 @@ export function PerformerAccountForm({
               }
             ]}
           >
-            <Input.Password />
+            <Input.Password placeholder="Enter new password here" />
           </Form.Item>
           <p
+            className="text-center"
             style={{ fontSize: '10px', fontWeight: 'lighter' }}
           >
             Keep it blank for current password
@@ -410,7 +411,7 @@ export function PerformerAccountForm({
               })
             ]}
           >
-            <Input.Password />
+            <Input.Password placeholder="Confirm new password" />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

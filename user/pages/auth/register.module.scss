@@ -35,10 +35,12 @@
     padding: 20px;
     border-radius: 10px;
     background-color: var(--colorLightGrey);
+
     button {
       border-radius: 30px;
       height: 48px;
       width: 100%;
+      background-color: var(--colorPrimary);
     }
 
     h3 {
@@ -87,37 +89,4 @@
       }
     }
   }
-
-  // &.darkmode {
-  //   .welcome-content {
-  //     background-color: var(--darkModeColorBgSecondary);
-
-  //     h3 {
-  //       color: var(--darkmodeColorBlack);
-  //     }
-
-  //     ul {
-  //       li {
-  //         color: var(--darkmodeColorBlack);
-  //       }
-  //     }
-  //   }
-
-  //   a {
-  //     color: var(--colorPrimaryLight);
-  //   }
-
-  //   .switch-btn {
-  //     :global .ant-btn {
-  //       color: var(--darkmodeColorBlack);
-
-  //       &:hover,
-  //       &.ant-btn-primary {
-  //         color: var(--colorPrimary;
-  //         // border-bottom: 2px solid var(--colorPrimary);
-  //         background-color: unset;
-  //       }
-  //     }
-  //   }
-  // }
 }

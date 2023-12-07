@@ -147,6 +147,10 @@
     border-color: var(--colorLightGrey);
   }
 
+  .ant-input-affix-wrapper .anticon.ant-input-password-icon {
+    color: var(--colorBlack);
+  }
+
   .ant-input-affix-wrapper {
     background-color: transparent;
 
@@ -401,7 +405,8 @@
   .ant-statistic .ant-statistic-title {
     color: var(--colorBlack);
   }
-  .ant-tabs-top >.ant-tabs-nav::before {
+
+  .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
   }
 }
