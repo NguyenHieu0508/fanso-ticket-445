@@ -6,7 +6,6 @@
   .bubble-container {
     font-size: 14px;
     display: flex;
-
     .user-grp {
       .avatar {
         width: 30px;
@@ -37,7 +36,7 @@
       }
 
       .name {
-        color: var(--colorPrimary);
+        color: var(--colorGrey);
         font-size: 12px;
         font-weight: 600;
         display: block;
@@ -52,7 +51,7 @@
   }
 
   .tip-box {
-    margin: 3px 0;
+    margin: 0;
     text-align: center;
     background-color: var(--colorLightBlue);
     border-radius: 5px;
@@ -96,8 +95,16 @@
 [data-theme="dark"] .message {
   .bubble-container {
     .bubble {
+      background-color: rgba($color: #000000, $alpha: 0.4);
+      border-radius: 10px ;
+      @media screen and (max-width: 550px) {
+        padding: 5px 10px;
+      }
       .bubbletext {
         color: #fff;
+      }
+      .name {
+        color: var(--colorBlack);
       }
     }
   }

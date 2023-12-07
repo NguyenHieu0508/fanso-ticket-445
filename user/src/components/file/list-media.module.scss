@@ -95,8 +95,12 @@
 [data-theme="dark"] .f-upload-list {
   
   .add-more {
-    background-color: var(--colorBlack);
+    background-color: var(--colorGray);
+    color: var(--colorWhite);
     border: 0;
+  }
+  .add-more [class~="ant-upload"] {
+    color: var(--colorBlack);
   }
 
   // .f-upload-item {

@@ -4,7 +4,7 @@
   border-radius: 5px;
   border: 2px solid var(--colorPrimary);
   padding: 5px;
-  background-color: var(--colorBlack);
+  background-color: var(--colorWhite);
   position: relative;
 
   @media screen and (max-width: 550px) {
@@ -18,13 +18,13 @@
     width: 100%;
     align-items: center;
     justify-content: space-between;
-    color: var(--colorWhite);
+    color: var(--colorBlack);
   }
 
   .card-holder-name {
     padding: 5px;
     text-transform: uppercase;
-    color: var(--colorWhite);
+    color: var(--colorBlack);
     font-weight: 600;
   }
 
@@ -33,8 +33,7 @@
     position: absolute;
     top: -25px;
     right: -25px;
-    color: var(--colorWhite);
-    background-color: var(--colorBlack);
+    color: var(--colorBlack);
     height: 45px;
     border: 2px solid var(--colorPrimary);
     border-radius: 50%;
@@ -43,7 +42,7 @@
   &:hover {
     .remove-btn {
       display: block;
-      background-color: var(--colorBlack) !important;
+      background-color: var(--colorWhite) !important;
     }
   }
 }

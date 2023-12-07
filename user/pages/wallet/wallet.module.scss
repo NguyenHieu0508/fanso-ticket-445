@@ -37,12 +37,16 @@
 
 .coupon-dc {
   width: 100%;
-
+  [class~='ant-input'] {
+    border-radius: 5px 0 0 5px;
+  }
   [class~='ant-btn'] {
     min-height: 40px;
+    background-color: var(--colorPrimary);
+    border-color: var(--colorPrimary);
+    color:#fff !important;
   }
 }
-
 .total-price {
   color: var(--colorBlack);
   [class~='amount'] {

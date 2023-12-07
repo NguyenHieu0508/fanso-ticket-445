@@ -6,12 +6,15 @@
 
   .stream-chat {
     .chat-ttl {
-      padding: 20px;
-      font-size: 18px;
+      padding: 14px;
+      font-size: 14px;
       font-weight: 600;
       text-align: center;
       color: #fff;
       background-color: var(--colorPrimary);
+      @media screen and (max-width: 550px) {
+        display: none;
+      }
     }
   }
 
@@ -23,6 +26,11 @@
     width: calc(100% - 60px);
     border: 0;
     min-height: auto;
+     &:global(.hide-conversation) {
+      :global .message-list-custom > div:first-child {
+        display: none;
+      }
+    }
   }
 
   :global {

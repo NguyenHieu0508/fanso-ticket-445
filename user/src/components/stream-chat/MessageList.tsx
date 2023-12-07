@@ -14,6 +14,7 @@ import {
 } from 'src/interfaces';
 import { Event } from 'src/socket';
 
+import classNames from 'classnames';
 import StreamChatCompose from './Compose';
 import Message from './Message';
 import style from './MessageList.module.scss';
@@ -135,7 +136,7 @@ function StreamMessageList({
       <Event event={`message_created_conversation_${conversation._id}`} handler={(data) => onMessage('created', data)} />
       <Event event={`message_deleted_conversation_${conversation._id}`} handler={(data) => onMessage('deleted', data)} />
       <div
-        className={style['message-list']}
+        className={classNames(style['message-list'], 'message-list-custom')}
         onScroll={handleScroll}
       >
         {conversation && conversation._id && (

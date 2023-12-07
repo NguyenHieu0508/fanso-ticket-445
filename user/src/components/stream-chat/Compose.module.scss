@@ -5,13 +5,12 @@
   width: 100%;
   bottom: -3px;
   left: 0;
-  border: 1px solid var(--colorLightBlue);
+  border-top: 1px solid var(--colorLightBlue);
 
   @media screen and (max-width: 550px) {
     bottom: 0;
     top: auto;
     width: calc(100% + 60px);
-    background-color: transparent;
     border: 0;
     padding: 0;
   }
@@ -109,6 +108,9 @@
 }
 
 [data-theme="dark"] .compose {
+  @media screen and (max-width: 550px) {
+   background-color: rgba(0, 0, 0,0.4);
+  }
   .compose-input {
     color: #fff;
     background-color: transparent;
