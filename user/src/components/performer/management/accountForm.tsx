@@ -153,7 +153,7 @@ export function PerformerAccountForm({
             image={user.avatar}
           />
         </div>
-        <div className="cover-upload">
+        <div className={style['cover-upload']}>
           <CoverUpload
             uploadUrl={performerService.getCoverUploadUrl()}
             onUploaded={onCoverUploaded}
@@ -385,13 +385,13 @@ export function PerformerAccountForm({
               }
             ]}
           >
-            <Input.Password placeholder="New password" />
-            <p
-              style={{ fontSize: '10px', fontWeight: 'lighter' }}
-            >
-              Keep it blank for current password
-            </p>
+            <Input.Password />
           </Form.Item>
+          <p
+            style={{ fontSize: '10px', fontWeight: 'lighter' }}
+          >
+            Keep it blank for current password
+          </p>
         </Col>
         <Col md={12} xs={24}>
           <Form.Item
@@ -410,7 +410,7 @@ export function PerformerAccountForm({
               })
             ]}
           >
-            <Input.Password placeholder="Confirm new password" />
+            <Input.Password />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

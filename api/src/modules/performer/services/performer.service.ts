@@ -253,7 +253,7 @@ export class PerformerService {
     if (idVerification) {
       let fileUrl = idVerification.getUrl(true);
       if (idVerification.server !== Storage.S3) {
-        fileUrl = `${fileUrl}?documentId=${idVerification._id}&token=${jwToken}`;
+        fileUrl = `${fileUrl}?performerId=${performer._id}&token=${jwToken}`;
       }
       dto.idVerification = {
         _id: idVerification._id,
@@ -264,7 +264,7 @@ export class PerformerService {
     if (documentVerification) {
       let fileUrl = documentVerification.getUrl(true);
       if (documentVerification.server !== Storage.S3) {
-        fileUrl = `${fileUrl}?documentId=${documentVerification._id}&token=${jwToken}`;
+        fileUrl = `${fileUrl}?performerId=${performer._id}&token=${jwToken}`;
       }
       dto.documentVerification = {
         _id: documentVerification._id,
