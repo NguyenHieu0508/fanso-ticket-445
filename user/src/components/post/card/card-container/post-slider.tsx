@@ -86,7 +86,7 @@ export default function FeedSlider({ feed }: IProps) {
               target="feedId"
               fileId={file._id}
               targetId={feed._id}
-              thumbUrl={file?.thumbnails && file?.thumbnails[0]}
+              thumbUrl={(file?.thumbnails && file?.thumbnails[0]) || '/leaf.jpg'}
               options={{
                 classes: 'feed-player',
                 autoplay: false,

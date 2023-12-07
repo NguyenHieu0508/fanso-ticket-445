@@ -869,7 +869,7 @@ export class FileService {
     const dto = new FileDto(file);
     let fileUrl = dto.getUrl(true);
     if (file.server !== Storage.S3) {
-      fileUrl = `${fileUrl}?${query.taget}=${query.targetId}&token=${jwToken}`;
+      fileUrl = `${fileUrl}?${query.target}=${query.targetId}&token=${jwToken}`;
     }
     return {
       ...dto.toResponse(),
