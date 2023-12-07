@@ -869,3 +869,9 @@ select:-webkit-autofill:focus {
 body :where(.css-dev-only-do-not-override-8edh12) a {
   color: var(--colorPrimary);
 }
+.ant-divider-horizontal {
+  &::before,
+  &::after {
+    background: #ddd;
+  }
+}

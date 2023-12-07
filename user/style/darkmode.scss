@@ -278,4 +278,7 @@
   .ant-upload-wrapper .ant-upload-drag p.ant-upload-text, .ant-form, .ant-upload-wrapper .ant-upload, .ant-statistic .ant-statistic-title{
     color: var(--colorBlack);
   }
+  .ant-tabs-top >.ant-tabs-nav::before {
+    border-color: var(--colorLightGrey);
+  }
 }
