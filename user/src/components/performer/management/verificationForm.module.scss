@@ -1,7 +1,7 @@
 .model-photo-verification {
   :global .ant-form-item-control {
     text-align: left;
-    padding: 0;
+    padding: 20px 5px;
   }
 
   :global .ant-form-item-label {
@@ -22,14 +22,7 @@
       font-size: 11px;
       margin-bottom: 5px;
       list-style: auto;
-    }
-  }
-
-  &.darkmode {
-    .list-issued-id {
-      li {
-        color: var(--colorGrey);
-      }
+      color: var(--colorBlack);
     }
   }
 }
