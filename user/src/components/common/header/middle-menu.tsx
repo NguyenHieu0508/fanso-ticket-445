@@ -12,13 +12,13 @@ import { Event } from 'src/socket';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
-import { IUIConfig } from '@interfaces/ui-config';
 import ImageWithFallback from '../base/image-fallback';
 import style from './middle-menu.module.scss';
 
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
+
 const mapState = (state: any) => ({
-  currentUser: state.user.current,
-  ui: state.ui
+  currentUser: state.user.current
 });
 
 const connector = connect(mapState);
@@ -28,12 +28,11 @@ const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 export function MiddleMenu({
-  currentUser, ui
+  currentUser
 }: PropsFromRedux) {
   const router = useRouter();
   const [totalNotReadMessage, setTotalNotReadMessage] = useState(0);
   const [openProfile, setOpenProfile] = useState(false);
-  const { logo, siteName, theme } = ui as IUIConfig;
 
   const handleMessage = async (event) => {
     event && setTotalNotReadMessage(event.total);
@@ -110,20 +109,7 @@ export function MiddleMenu({
           {!currentUser._id ? (
             <>
               <li key="logo" className={style['logo-nav']}>
-                <Link href="/home">
-                  {logo ? (
-                    <ImageWithFallback
-                      options={{
-                        height: 200,
-                        width: 200,
-                        quality: 50,
-                        sizes: '(max-width: 767px) 50vw, (min-width: 768px) 15vw'
-                      }}
-                      src={logo}
-                      alt="logo"
-                    />
-                  ) : `${siteName}`}
-                </Link>
+                <Logo />
               </li>
               <div className={style['header-right-nologin']}>
                 <li key="login" className={['/auth/login'].includes(router.pathname) ? 'active' : ''}>

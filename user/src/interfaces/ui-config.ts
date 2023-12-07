@@ -1,5 +1,5 @@
 export interface IUIConfig {
-  theme: string;
+  darkmodeLogo: string;
   siteName: string;
   logo: string;
   menus: any[];

@@ -11,14 +11,16 @@ import useCountdown from 'src/hooks/use-countdown';
 import { IForgot } from 'src/interfaces';
 import Image from 'next/image';
 import classNames from 'classnames';
+import dynamic from 'next/dynamic';
 import style from './forgot-password-form.module.scss';
+
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 type P = {
   loginPlaceholderImage: string
 }
 
 function ForgotPasswordForm({ loginPlaceholderImage }: P) {
-  const { logo, siteName } = useSelector((state: any) => state.ui);
   const [submiting, setsubmiting] = useState(false);
 
   const numCountdown = 60;
@@ -52,19 +54,7 @@ function ForgotPasswordForm({ loginPlaceholderImage }: P) {
       </div>
       <div className={style['content-right']}>
         <div className={style.logo}>
-          <a href="/auth/login">
-            {logo ? (
-              <ImageWithFallback
-                options={{
-                  width: 100,
-                  height: 100,
-                  priority: true
-                }}
-                alt="logo"
-                src={logo}
-              />
-            ) : siteName}
-          </a>
+          <Logo />
         </div>
         <h3
           style={{

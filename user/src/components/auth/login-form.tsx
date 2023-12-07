@@ -9,7 +9,6 @@ import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({
   loginAuth: { ...state.auth.loginAuth },
-  logo: state.ui.logo,
   siteName: state.ui.siteName
 });
 

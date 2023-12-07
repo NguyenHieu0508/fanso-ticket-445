@@ -13,30 +13,20 @@ import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 const LoginForm = dynamic(() => import('@components/auth/login-form'));
-
-const mapStatesToProps = (state: any) => ({
-  logo: state.ui.logo,
-  siteName: state.ui.siteName
-});
-
-const connector = connect(mapStatesToProps);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 type Props = {
   title: string;
   metaKeywords: string;
   metaDescription: string;
   loginPlaceholderImage: string;
-} & PropsFromRedux;
+};
 
 function Login({
   title,
   metaKeywords,
   metaDescription,
-  loginPlaceholderImage,
-  logo,
-  siteName
+  loginPlaceholderImage
 }: Props) {
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
@@ -82,17 +72,7 @@ function Login({
           <div className={`${style['content-right']}`}>
             <div className={style.logo}>
               <Link href="/auth/login">
-                {logo ? (
-                  <Image
-                    alt="logo"
-                    width={150}
-                    height={150}
-                    quality={70}
-                    priority
-                    sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
-                    src={logo}
-                  />
-                ) : siteName}
+                <Logo />
               </Link>
             </div>
             <p className="text-center">
@@ -127,4 +107,4 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   };
 };
 
-export default connector(Login);
+export default Login;

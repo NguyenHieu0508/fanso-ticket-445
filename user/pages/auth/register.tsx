@@ -13,8 +13,7 @@ import Image from 'next/image';
 import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
-  logo: state.ui.logo,
-  siteName: state.ui.siteName
+
 });
 
 const mapDispatch = { loginSuccess, updateCurrentUser };

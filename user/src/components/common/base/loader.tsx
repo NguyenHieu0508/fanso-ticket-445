@@ -1,11 +1,9 @@
-/* eslint-disable no-nested-ternary */
-import { IUIConfig } from '@interfaces/index';
-import { Spin } from 'antd';
 import classNames from 'classnames';
-
-import { useSelector } from 'react-redux';
+import dynamic from 'next/dynamic';
+import { Skeleton } from 'antd';
 import style from './loader.module.scss';
-import ImageWithFallback from './image-fallback';
+
+const Logo = dynamic(() => import('./logo'), { ssr: false, loading: () => <Skeleton.Button /> });
 
 interface IProps {
   active: boolean;
@@ -13,7 +11,6 @@ interface IProps {
 }
 
 function Loader({ customText, active }: IProps) {
-  const { theme, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
   return (
     <div className={classNames(
       style['loading-screen'],
@@ -23,19 +20,7 @@ function Loader({ customText, active }: IProps) {
     )}
     >
       <div style={{ textAlign: 'center' }}>
-        {logo ? (
-          <ImageWithFallback
-            options={{
-              width: 100,
-              height: 100,
-              quality: 50,
-              priority: true,
-              sizes: '(max-width: 767px) 50vw, (min-width: 768px) 20vw'
-            }}
-            alt="loading-ico"
-            src={logo}
-          />
-        ) : siteName ? <div className={style.txt}>{siteName}</div> : <Spin size="large" />}
+        <Logo />
         {customText && <p className="highlight-color">{customText}</p>}
       </div>
     </div>

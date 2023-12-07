@@ -82,6 +82,7 @@ async function loadUser(token: string, store: Store, ctx: NextPageContext) {
 async function updateSettingsStore(store: Store, settings) {
   store.dispatch(
     updateUIValue({
+      darkmodeLogo: settings.darkmodeLogoUrl || settings.logoUrl || '',
       logo: settings.logoUrl || '',
       siteName: settings.siteName || '',
       favicon: settings.favicon || '',
