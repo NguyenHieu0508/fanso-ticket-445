@@ -392,4 +392,7 @@
   .ant-statistic .ant-statistic-title {
     color: var(--colorBlack);
   }
+  .ant-tabs-top >.ant-tabs-nav::before {
+    border-color: var(--colorLightGrey);
+  }
 }
