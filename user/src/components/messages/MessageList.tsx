@@ -148,6 +148,7 @@ export function MessageList({
         ? (
           <>
             <div aria-hidden className={style['mess-recipient']}>
+              <Button type="link" onClick={() => onClose()} className={style['close-btn']}><ArrowLeftOutlined /></Button>
               <span
                 className={style.recipient}
                 aria-hidden
@@ -159,7 +160,7 @@ export function MessageList({
                 {' '}
                 {conversation?.recipientInfo?.verifiedAccount && <TickIcon />}
               </span>
-              <Button type="link" onClick={() => onClose()} className={style['close-btn']}><ArrowLeftOutlined /></Button>
+
             </div>
             <div className={style['message-list-container']} ref={messagesRef as any}>
               {fetching && <div className="text-center" style={{ margin: '30px 0' }}><Spin /></div>}
