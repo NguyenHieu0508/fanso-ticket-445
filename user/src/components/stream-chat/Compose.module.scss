@@ -13,6 +13,7 @@
     width: calc(100% + 60px);
     border: 0;
     padding: 0;
+    background-color: rgba(0, 0, 0, 0.4);
   }
 
   .toolbar-button {
@@ -38,6 +39,10 @@
       border-radius: 3px;
       height: 40px;
       margin: 0 5px 0 0;
+      color: #fff;
+      &::placeholder {
+        color: #ddd;
+      }
     }
   }
 
