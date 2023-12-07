@@ -276,7 +276,7 @@
       font-weight: 600;
       color: var(--colorDarkGrey);
       border-radius: 6px;
-      background-color: var(--colorLightGrey);
+      background-color: var(--colorLightBlue);
       margin-left: 7px;
       opacity: 0.9;
 
@@ -301,7 +301,7 @@
 [data-theme="dark"] .home-page {
   .filter-wrapper {
     :global .ant-btn {
-      background-color: var(--colorWhite);
+      // background-color: var(--colorWhite);
 
       &.active {
         background-color: var(--colorPrimary);

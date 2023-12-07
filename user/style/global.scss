@@ -59,6 +59,7 @@ select:-webkit-autofill:focus {
 .ant-select-selection-item {
   img {
     margin-right: 5px;
+    vertical-align: middle;
   }
 }
 
@@ -70,7 +71,6 @@ select:-webkit-autofill:focus {
           .ant-select-item-option-content {
             display: flex;
             align-items: center;
-
             img {
               margin-right: 5px;
             }
@@ -229,8 +229,11 @@ select:-webkit-autofill:focus {
 
 .ant-table-tbody>tr>td,
 .ant-table-thead>tr>th {
-  padding: 10px 5px;
+  padding: 10px 5px !important;
   border: 1px solid #dee2e6;
+  &::before {
+    display: none;
+  }
 }
 
 .ant-table-container table>thead>tr:first-child th:first-child {
@@ -250,7 +253,7 @@ select:-webkit-autofill:focus {
 .ant-table-tbody>tr>td,
 .ant-table tfoot>tr>th,
 .ant-table tfoot>tr>td {
-  background-color: var(--colorLightBlue);
+  background-color: var(--colorWhite);
 }
 
 .ant-table-thead>tr>th {
@@ -378,6 +381,7 @@ select:-webkit-autofill:focus {
 
 .ant-btn.secondary {
   background: var(--colorSecondary);
+  border-color: var(--colorSecondary);
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
   // padding: 0.7em 2em;
   font-size: 0.9em;
@@ -386,7 +390,7 @@ select:-webkit-autofill:focus {
   min-height: 40px;
   height: auto;
   color: #fff;
-
+  
   a {
     color: #fff !important;
   }
@@ -667,9 +671,10 @@ select:-webkit-autofill:focus {
       .ant-btn {
         margin: 2px;
         color: var(--colorBlack);
-
+        background-color: var(--colorWhite);
         &.ant-btn-primary {
           color: var(--colorWhite);
+          background-color: var(--colorPrimary);
         }
       }
     }
@@ -830,4 +835,19 @@ select:-webkit-autofill:focus {
   .ant-modal-title {
     font-size: 18px;
   }
+}
+.ant-table-container table>thead>tr:first-child >*:first-child {
+  border-start-start-radius: 0 !important;
+}
+.ant-table-container table>thead>tr:first-child >*:last-child {
+  border-start-end-radius: 0 !important;
+}
+.ant-select .ant-select-clear  {
+  background-color: transparent;
+}
+.ant-input-affix-wrapper, .ant-tabs-top >.ant-tabs-nav::before {
+  border-color: var(--colorLightGrey);
+}
+body :where(.css-dev-only-do-not-override-8edh12) a {
+  color: var(--colorPrimary);
 }

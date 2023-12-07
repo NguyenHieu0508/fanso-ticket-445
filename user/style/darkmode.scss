@@ -19,7 +19,7 @@
   .ant-btn-default.ant-btn-disabled,
   .ant-btn-primary:disabled,
   .ant-btn-primary.ant-btn-disabled {
-    background-color: transparent;
+    background-color: var(--colorLightBlue);
     color: var(--colorGray);
     opacity: 0.5;
   }
@@ -28,7 +28,7 @@
 
     .ant-descriptions-item-label,
     .ant-descriptions-item-content {
-      color: var(--colorGray);
+      color: var(--colorBlack);
     }
   }
 
@@ -37,19 +37,23 @@
 
     .ant-tabs-tab {
       color: var(--colorBlack);
+      border-color: var(--colorLightGrey);
     }
   }
-
+  .ant-table table {
+    border-color: var(--colorLightGrey);
+  }
   .ant-table-thead>tr>th,
   .ant-table-tbody>tr>td,
   .ant-table tfoot>tr>th,
   .ant-table tfoot>tr>td {
     background-color: var(--colorLightBlue);
     color: var(--colorBlack);
+    border-color: var(--colorLightGrey);
   }
 
   .ant-table-wrapper .ant-table-tbody .ant-table-row>.ant-table-cell-row-hover {
-    background-color: var(--colorDarkGrey);
+    background-color: var(--colorLightGrey);
   }
 
   .ant-pagination {
@@ -105,12 +109,14 @@
   .ant-picker .ant-picker-input>input {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
-
+    border-color: var(--colorLightGrey);
     &::placeholder {
       color: var(--colorBlack);
     }
   }
-
+  .ant-form .ant-form-item .ant-input-password {
+    border-color: var(--colorLightGrey);
+  }
   .ant-input-affix-wrapper  {
     background-color: transparent;
   }
@@ -219,15 +225,41 @@
   }
 
   .ant-select-dropdown {
-    background-color: var(--colorWhite);
+    background-color: var(--colorLightBlue);
     color: var(--colorBlack);
 
     .ant-select-item {
       color: var(--colorBlack);
 
       &.ant-select-item-option-active {
-        background-color: var(--colorDarkGrey);
+        background-color: var(--colorLightGrey);
       }
     }
+  }
+  .ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+    background-color: var(--colorLightGrey);
+  }
+  .ant-select .ant-select-clear, .ant-select .ant-select-arrow {
+    color: var(--colorBlack);
+  }
+  .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder:hover>th, 
+  .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder:hover>td,
+  .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder {
+    background-color: var(--colorLightGrey);
+  }
+  .ant-dropdown .ant-dropdown-menu {
+    background-color: var(--colorLightGrey);
+    a {
+      color: var(--colorBlack) !important;
+    }
+  }
+  .ant-input-number .ant-input-number-input {
+    color: var(--colorBlack) !important;
+  }
+  .ant-result .ant-result-title, .ant-result .ant-result-subtitle {
+    color: var(--colorBlack) !important;
+  }
+  .ant-upload-wrapper .ant-upload-drag p.ant-upload-text, .ant-form, .ant-upload-wrapper .ant-upload, .ant-statistic .ant-statistic-title{
+    color: var(--colorBlack);
   }
 }
