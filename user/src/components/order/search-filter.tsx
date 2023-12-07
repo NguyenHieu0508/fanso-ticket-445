@@ -3,6 +3,7 @@ import {
   Row, Select
 } from 'antd';
 import { PureComponent } from 'react';
+import style from './search-filter.module.scss';
 
 const { RangePicker } = DatePicker;
 
@@ -26,7 +27,7 @@ const deliveryStatuses = [
 ];
 
 interface IProps {
-  onSubmit?: Function;
+  onSubmit: Function;
 }
 
 export class OrderSearchFilter extends PureComponent<IProps> {
@@ -40,7 +41,7 @@ export class OrderSearchFilter extends PureComponent<IProps> {
   render() {
     const { onSubmit } = this.props;
     return (
-      <Row className="search-filter">
+      <Row className={style['search-filter']}>
         <Col lg={6} md={8} xs={12}>
           <Select
             onChange={(val) => this.setState({ deliveryStatus: val }, () => onSubmit(this.state))}

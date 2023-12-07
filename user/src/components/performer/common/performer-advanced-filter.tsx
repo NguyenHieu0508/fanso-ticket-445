@@ -54,6 +54,7 @@ function PerformerAdvancedFilter({
       <div className={classNames(style['filter-block'], style.custom)}>
         <Form.Item className={classNames(style['filter-item'], style['item-30'])} name="q">
           <Input
+            allowClear
             placeholder="Enter keyword"
           />
         </Form.Item>

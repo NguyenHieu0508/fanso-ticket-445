@@ -104,7 +104,6 @@
 
   .ant-input,
   .ant-input-number,
-  .ant-select .ant-select-selector,
   .ant-picker,
   .ant-picker .ant-picker-input>input {
     background-color: var(--colorWhite);
@@ -119,6 +118,10 @@
   }
   .ant-input-affix-wrapper  {
     background-color: transparent;
+
+    .ant-input-clear-icon {
+      color: var(--colorBlack);
+    }
   }
 
   .ant-picker {
@@ -222,6 +225,11 @@
     .ant-empty-description {
       color: var(--colorBlack);
     }
+  }
+
+  .ant-select .ant-select-clear {
+    background-color: transparent;
+    color: var(--colorBlack);
   }
 
   .ant-select-dropdown {

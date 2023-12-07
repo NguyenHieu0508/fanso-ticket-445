@@ -96,15 +96,12 @@ function PerformerPostListing() {
   ];
   return (
     <>
-      <div style={{ marginBottom: 25 }}>
-        <SearchFilter
-          onSubmit={handleFilter}
-          type={type}
-          searchWithKeyword
-          dateRange
-        />
-      </div>
-      <div style={{ marginBottom: 15 }} />
+      <SearchFilter
+        onSubmit={handleFilter}
+        type={type}
+        searchWithKeyword
+        dateRange
+      />
       <FeedList
         feeds={items}
         total={pagination.total}
