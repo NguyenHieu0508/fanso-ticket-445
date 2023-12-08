@@ -3,7 +3,7 @@ import {
   Button, Divider, Form, Input
 } from 'antd';
 import Link from 'next/link';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 
 import style from './login-form.module.scss';
 
@@ -27,7 +27,6 @@ function LoginForm({
   siteName,
   handleLogin
 }: PropsFromRedux) {
-  const theme = useSelector((state: any) => state.ui.theme);
   return (
     <div className={style['login-form']}>
       <Form

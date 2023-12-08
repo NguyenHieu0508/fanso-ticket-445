@@ -101,7 +101,7 @@ function ModelRegisterForm({
         </p>
         <SocialLoginGroup />
         <Form
-          name="member_register"
+          name="creator_register"
           initialValues={{
             gender: 'female',
             country: 'US',
@@ -341,7 +341,6 @@ function ModelRegisterForm({
               disabled={loading}
               loading={loading}
               className={style['form-button']}
-              style={{ maxWidth: 300 }}
             >
               CREATE YOUR ACCOUNT
             </Button>

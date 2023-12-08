@@ -115,12 +115,13 @@ export class FileService {
     }
     const thumbnails = [];
 
+    // create thumb
     if (multerData.mimetype.includes('image') && options.uploadImmediately && options.generateThumbnail) {
       const thumbBuffer = await this.imageService.createThumbnail(
         multerData.path,
         options.thumbnailSize || { width: 500, height: 500 }
       ) as Buffer;
-      const thumbName = `${StringHelper.randomString(5)}_thumb${StringHelper.getExt(multerData.path)}`;
+      const thumbName = `${new Date().getTime()}_thumb`;
       if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
         const [uploadThumb] = await Promise.all([
           this.s3StorageService.upload(
@@ -146,7 +147,7 @@ export class FileService {
         });
       }
     }
-    // other file not image
+    // upload file
     if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
       const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
       const upload = await this.s3StorageService.upload(
@@ -176,8 +177,8 @@ export class FileService {
       description: '',
       mimeType: multerData.mimetype,
       server,
-      path: path || multerData.location,
-      absolutePath: absolutePath || multerData.key || multerData.path,
+      path,
+      absolutePath,
       acl: multerData.acl || options.acl,
       thumbnails,
       metadata,
@@ -291,30 +292,31 @@ export class FileService {
     });
     await this.fileModel.deleteMany({ _id: files.map((f) => f._id) });
     // remove files
-    await Promise.all([
-      files.map((file) => {
-        const filePaths = [
-          {
-            absolutePath: file.absolutePath,
-            path: file.path
-          }
-        ].concat(file.thumbnails || []);
-        if (file.server === Storage.S3) {
-          const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
-          return this.s3StorageService.deleteObjects({ Objects: del });
+    await files.reduce(async (cb, file) => {
+      await cb;
+      const filePaths = [
+        {
+          absolutePath: file.absolutePath,
+          path: file.path
         }
-        return filePaths.map((fp) => {
-          if (existsSync(fp.absolutePath)) {
-            unlinkSync(fp.absolutePath);
-          } else {
-            const { publicDir } = getConfig('file');
-            const filePublic = join(publicDir, fp.path);
-            existsSync(filePublic) && unlinkSync(filePublic);
-          }
-          return fp;
-        });
-      })
-    ]);
+      ].concat(file.thumbnails || []);
+      if (file.server === Storage.S3) {
+        const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
+        await this.s3StorageService.deleteObjects({ Objects: del });
+        return Promise.resolve();
+      }
+      filePaths.map((fp) => {
+        if (existsSync(fp.absolutePath)) {
+          unlinkSync(fp.absolutePath);
+        } else {
+          const { publicDir } = getConfig('file');
+          const filePublic = join(publicDir, fp.path);
+          existsSync(filePublic) && unlinkSync(filePublic);
+        }
+        return fp;
+      });
+      return Promise.resolve();
+    }, Promise.resolve());
   }
 
   public async removeIfNotHaveRef(fileId: string | Types.ObjectId) {
@@ -448,7 +450,7 @@ export class FileService {
                 name,
                 S3ObjectCannelACL.PublicRead,
                 file,
-                'image/png'
+                'image/jpg'
               );
               thumbnails.push({
                 path: thumb.Location,
@@ -717,9 +719,7 @@ export class FileService {
       ) as Buffer;
 
       // create a thumbnail
-      const thumbName = `${StringHelper.randomString(
-        5
-      )}_thumb${StringHelper.getExt(fileData.name)}`;
+      const thumbName = `thumb-${new Date().getTime()}.jpg`;
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
       // upload thumb to s3

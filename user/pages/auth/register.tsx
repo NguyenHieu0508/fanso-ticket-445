@@ -82,7 +82,7 @@ function Register({
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
                   <Link href="/auth/creator-register">
-                    <Button className="primary">CREATOR SIGN UP</Button>
+                    <Button type="primary">CREATOR SIGN UP</Button>
                   </Link>
                 </>
               ) : (

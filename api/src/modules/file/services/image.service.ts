@@ -15,11 +15,13 @@ export class ImageService {
     if (options.toPath) {
       return sharp(filePath)
         .resize(options.width, options.height, { fit: 'inside' })
+        .rotate()
         .toFile(options.toPath);
     }
 
     return sharp(filePath)
       .resize(options.width, options.height, { fit: 'inside' })
+      .rotate()
       .toBuffer();
   }
 

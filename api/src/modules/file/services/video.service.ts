@@ -20,7 +20,7 @@ export class VideoFileService {
     options = {} as IConvertOptions
   ): Promise<IConvertResponse> {
     try {
-      const fileName = `${StringHelper.randomString(5)}_${StringHelper.getFileName(filePath, true)}.mp4`;
+      const fileName = `video-${new Date().getTime()}.mp4`;
       const toPath = options.toPath || join(StringHelper.getFilePath(filePath), fileName);
 
       return new Promise((resolve, reject) => {
@@ -86,7 +86,7 @@ export class VideoFileService {
       .on('error', reject)
       .screenshot({
         folder: options.toFolder,
-        filename: `${StringHelper.randomString(5)}-%s.jpg`,
+        filename: `${new Date().getTime()}-screenshot-%s.jpg`,
         count: options.count || 3,
         size: options.size || '500x500'
       }));

@@ -10,7 +10,7 @@ export class AudioFileService {
     options = {} as IConvertOptions
   ): Promise<IConvertResponse> {
     try {
-      const fileName = `${StringHelper.randomString(5)}_${StringHelper.getFileName(filePath, true)}.mp3`;
+      const fileName = `audio-${new Date().getTime()}.mp3`;
       const toPath = options.toPath || join(StringHelper.getFilePath(filePath), fileName);
 
       return new Promise((resolve, reject) => {

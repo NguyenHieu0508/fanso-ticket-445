@@ -38,49 +38,48 @@
     }
 
     .title {
-        margin-top: 30px;
-        font-size: 28px;
-        font-weight: 700;
-        text-align: center; 
+      margin-top: 30px;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
     }
 
     .register-form {
       max-width: 400px;
       margin: auto;
-    
-      :global .ant-input {
-        height: 50px;
-        border-radius: 5px;
-        padding: 0 20px;
-        width: 100%;
-      }
-    
+
       .form-button {
         width: 100%;
         background-image: linear-gradient(0deg, var(--colorPrimary), var(--colorPrimaryLight));
         border-color: var(--colorPrimaryLight);
-        color: var(--colorWhite);
+        color: #fff;
         height: 48px;
         border-radius: 25px;
         font-size: 16px;
         margin-bottom: 20px;
+        font-weight: 600;
       }
-    
-      :global .ant-form-item {
-        input {
-          border-radius: 5px;
-          padding: 0 20px;
-        }
-    
-        .ant-input-password {
-          border-radius: 5px;
-          padding: 0 20px;
-    
-          input {
-            border-radius: 0;
-            padding: 0;
-            border: none !important;
-            box-shadow: none !important;
+
+      :global {
+        .ant-form-item {
+          .ant-input {
+            height: 50px;
+            border-radius: 5px;
+            padding: 0 20px;
+            width: 100%;
+            border-radius: 25px;
+          }
+
+          .ant-input-password {
+            border-radius: 25px;
+            padding: 0 20px;
+
+            input {
+              border-radius: 25px;
+              padding: 0;
+              border: none;
+              box-shadow: none;
+            }
           }
         }
       }
@@ -98,17 +97,6 @@
       &.sub-text {
         font-size: 10px;
       }
-    }
-
-    .ant-checkbox-wrapper .ant-checkbox-inner,
-    .ant-checkbox .ant-checkbox-inner {
-      border: 1.5px solid var(--colorWhite);
-      background-color: var(--colorPrimaryLight);
-    }
-
-    .ant-checkbox-wrapper:hover .ant-checkbox-inner,
-    .ant-checkbox:hover .ant-checkbox-inner {
-      border: 1.5px solid var(--colorWhite);
     }
 
     @media (max-width: 550px) {
