@@ -391,7 +391,7 @@ export function FeedForm({
         {['scheduled-streaming'].includes(type) && (
           <Form.Item
             label="Scheduled for streaming"
-            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}
+            extra={<div className="error-color">{`UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('LLL') : ''}`}</div>}
           >
             <DatePicker
               showTime={{ format: 'HH:mm' }}

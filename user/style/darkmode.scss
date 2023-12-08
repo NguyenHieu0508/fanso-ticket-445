@@ -22,6 +22,7 @@
     background-color: var(--colorLightBlue);
     color: var(--colorGray);
     opacity: 0.5;
+    border-color: var(--colorLightGrey);
   }
 
   .ant-descriptions {
@@ -211,6 +212,11 @@
       td {
         color: var(--colorBlack);
       }
+
+      .ant-picker-cell-disabled {
+        color: var(--colorLightGrey);
+        opacity: 0.9;
+      }
     }
 
     .ant-picker-cell-in-view.ant-picker-cell-in-range {
@@ -225,6 +231,22 @@
     .ant-picker-cell-in-view.ant-picker-cell-range-end:not(.ant-picker-cell-range-end-single) {
       &::before {
         background-color: var(--colorPrimary);
+      }
+    }
+
+    .ant-picker-header {
+      color: var(--colorBlack);
+    }
+
+    .ant-picker-time-panel-column >li.ant-picker-time-panel-cell {
+      .ant-picker-time-panel-cell-inner {
+        color: var(--colorBlack);
+      }
+      &.ant-picker-time-panel-cell-selected {
+        .ant-picker-time-panel-cell-inner {
+          background-color: var(--colorPrimary);
+          color: #fff;
+        }
       }
     }
   }
