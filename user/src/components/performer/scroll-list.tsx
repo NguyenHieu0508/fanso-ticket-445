@@ -68,7 +68,7 @@ function ScrollListPerformers({
       {items.length > 0 && (
         <Row>
           {items.map((p: any) => (
-            <Col xs={12} sm={12} md={6} lg={6} key={p._id}>
+            <Col xs={24} sm={12} md={6} key={p._id}>
               <PerformerCard performer={isBookmark ? p?.objectInfo : p} />
             </Col>
           ))}

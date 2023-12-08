@@ -1,11 +1,10 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PageableData, QueueEventService, QueueEvent } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import {
   VideoService, GalleryService, ProductService, VideoSearchService
 } from 'src/modules/performer-assets/services';
-import { Types } from 'mongoose';
 import { FeedService } from 'src/modules/feed/services';
 import { uniq } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
@@ -14,6 +13,7 @@ import {
   ProductDto
 } from 'src/modules/performer-assets/dtos';
 import { FileService } from 'src/modules/file/services';
+import { FollowService } from 'src/modules/follow/services/follow.service';
 import { ReactionModel } from '../models/reaction.model';
 import { REACT_MODEL_PROVIDER } from '../providers/reaction.provider';
 import {
@@ -28,6 +28,8 @@ import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from '../constants';
 @Injectable()
 export class ReactionService {
   constructor(
+    @Inject(forwardRef(() => FollowService))
+    private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => GalleryService))
@@ -292,12 +294,20 @@ export class ReactionService {
     ]);
 
     const performerIds = uniq(items.map((i) => i.objectId));
-    const performers = await this.performerService.findByIds(performerIds);
+    const [performers, follows] = await Promise.all([
+      this.performerService.findByIds(performerIds),
+      this.followService.find({
+        followingId: { $in: performerIds },
+        followerId: user._id
+      })
+    ]);
     const reactions = items.map((v) => new ReactionDto(v));
     reactions.forEach((item) => {
       const performer = performers.find((p) => `${p._id}` === `${item.objectId}`);
+      const followed = follows.find((f) => `${f.followingId}` === `${item.objectId}`);
+      performer.isFollowed = !!followed;
       // eslint-disable-next-line no-param-reassign
-      item.objectInfo = performer ? new PerformerDto(performer).toSearchResponse() : null;
+      item.objectInfo = performer ? performer.toSearchResponse() : null;
     });
 
     return {

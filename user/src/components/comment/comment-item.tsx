@@ -81,9 +81,9 @@ function CommentItem({
             <LikeButton
               objectId={item._id}
               objectType="comment"
-              performerId={item.creator._id}
+              performerId={item?.creator?._id}
               totalLike={item.totalLike || 0}
-              liked={item.isLiked}
+              liked={!!item?.isLiked}
             />
             {canReply && (
             <Button

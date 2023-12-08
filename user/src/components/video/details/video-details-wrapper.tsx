@@ -9,7 +9,6 @@ import { IVideo } from '@interfaces/video';
 import { formatDate } from '@lib/date';
 import { videoDuration } from '@lib/duration';
 import { shortenLargeNumber } from '@lib/number';
-import { Tabs } from 'antd';
 import { useState } from 'react';
 
 import classNames from 'classnames';
@@ -20,8 +19,6 @@ import style from './video-details-wrapper.module.scss';
 const VideoDetailPlayer = dynamic(() => import('./video-player'));
 const VideoTabs = dynamic(() => import('./video-tabs'), { ssr: false, loading: skeletonLoading });
 const RelatedVideos = dynamic(() => import('./related-videos'), { ssr: false, loading: skeletonLoading });
-
-const { TabPane } = Tabs;
 
 type Props = {
   video: IVideo
