@@ -31,7 +31,7 @@ export function PerformerInfoButton({
           centered
           onCancel={() => setOpen(false)}
         >
-          <AboutPerformer performer={performer} />
+          <AboutPerformer performer={performer} defaultActiveKey={['1']} />
         </Modal>
       )}
     </>

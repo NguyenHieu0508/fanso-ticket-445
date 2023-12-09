@@ -8,10 +8,11 @@ import style from './about-profile.module.scss';
 
 type IProps = {
   performer: IPerformer;
+  defaultActiveKey?: any;
 }
 
 export function AboutPerformer({
-  performer
+  performer, defaultActiveKey
 }: IProps) {
   const country = performer?.country && COUNTRIES.find((c) => c.code === performer.country);
 
@@ -58,7 +59,7 @@ export function AboutPerformer({
       style['about-block']
     )}
     >
-      <Collapse bordered={false} accordion>
+      <Collapse defaultActiveKey={defaultActiveKey} bordered={false} accordion>
         <Collapse.Panel
           header={renderCountry()}
           key="1"
@@ -91,5 +92,9 @@ export function AboutPerformer({
     </div>
   );
 }
+
+AboutPerformer.defaultProps = {
+  defaultActiveKey: null
+};
 
 export default AboutPerformer;
