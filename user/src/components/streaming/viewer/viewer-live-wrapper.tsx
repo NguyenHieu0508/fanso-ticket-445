@@ -20,14 +20,9 @@ import {
   CloseOutlined,
   EyeOutlined
 } from '@ant-design/icons';
-import {
-  InfoIcon
-} from 'src/icons';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import { STREAM_EVENT } from '../constants';
 import style from '../streaming.module.scss';
-import { AboutPerformer } from '../../performer/profile/about-profile';
 import { MuteButton } from './mute-button';
 
 type Props = {
@@ -41,6 +36,7 @@ const PurchaseStreamModal = dynamic(() => import('../purchase-stream-modal'), { 
 const ChatBox = dynamic(() => import('@components/stream-chat/chat-box'), { ssr: false, loading: skeletonLoading });
 const Subscriber = dynamic(() => import('@components/streaming/agora/subscriber'), { ssr: false });
 const StreamViewerStats = dynamic(() => import('./stream-viewer-stats'), { ssr: false });
+const PerformerInfoButton = dynamic(() => import('./performer-info-btn'), { ssr: false });
 
 const ForwardedSubscriber = forwardRef((props: {
   localUId: string;
@@ -72,8 +68,6 @@ function ViewerLiveWrapper({
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
   const [total, setTotal] = useState(0);
-  const [openInfoModal, setOpenInfoModal] = useState(false);
-  const theme = useSelector((state: any) => state.ui.theme);
 
   const onChangeMembers = ({ total: _total, conversationId: cId }) => {
     if (conversationId === cId) {
@@ -175,8 +169,7 @@ function ViewerLiveWrapper({
         config={{ codec: 'h264', mode: 'live', role: 'audience' }}
       >
         <div className={classNames(
-          style['page-streaming'],
-          { [style.darkmode]: checkDarkmode(theme) }
+          style['page-streaming']
         )}
         >
           <div className="page-streaming-left">
@@ -197,7 +190,7 @@ function ViewerLiveWrapper({
                 <Button className="close-streaming" onClick={leaveChat}><CloseOutlined /></Button>
               </div>
               <div className="buttons-stream">
-                <div onClick={() => setOpenInfoModal(true)} aria-hidden><InfoIcon /></div>
+                <PerformerInfoButton performer={performer} />
                 {performer.live && (
                   <MuteButton
                     onMute={(v) => {
@@ -206,7 +199,13 @@ function ViewerLiveWrapper({
                     type="subscribe"
                   />
                 )}
-                <div className="btntip-mobile"><TipBtn performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} /></div>
+                <div className="btntip-mobile">
+                  <TipBtn
+                    performer={performer}
+                    sessionId={stream.sessionId}
+                    activeConversation={activeConversation.data}
+                  />
+                </div>
                 <div>
                   <EyeOutlined />
                   <span className="number-badge">{total}</span>
@@ -228,7 +227,12 @@ function ViewerLiveWrapper({
               >
                 Leave Chat
               </Button>
-              <TipBtn classes="tip-btn" performer={performer} sessionId={stream.sessionId} activeConversation={activeConversation.data} />
+              <TipBtn
+                classes="tip-btn"
+                performer={performer}
+                sessionId={stream.sessionId}
+                activeConversation={activeConversation.data}
+              />
             </div>
             <div className="page-streaming-bottom">
               <h3>{stream?.title || `${performer?.name || performer?.username} Live`}</h3>
@@ -250,19 +254,6 @@ function ViewerLiveWrapper({
           onCancel={onCancelPurchase}
         />
       </AgoraProvider>
-      {openInfoModal && (
-        <Modal
-          title="Bio"
-          open={openInfoModal}
-          className="modal-bottom"
-          footer={null}
-          destroyOnClose
-          centered
-          onCancel={() => setOpenInfoModal(false)}
-        >
-          <AboutPerformer performer={performer} />
-        </Modal>
-      )}
     </>
   );
 }

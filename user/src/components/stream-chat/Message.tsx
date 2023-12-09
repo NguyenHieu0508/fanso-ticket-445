@@ -2,9 +2,8 @@ import { EllipsisOutlined } from '@ant-design/icons';
 import { Divider, Dropdown } from 'antd';
 import moment from 'moment';
 import { ImageWithFallback } from '@components/common';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { deleteMessage } from '@redux/stream-chat/actions';
-import { checkDarkmode } from '@lib/string';
 import { MenuProps } from 'antd/lib';
 import style from './Message.module.scss';
 
@@ -27,7 +26,6 @@ export default function Message({
 }: IProps) {
   const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
-  const { theme } = useSelector((state: any) => state.ui);
   const onDelete = () => {
     dispatch(deleteMessage({ messageId: data._id }));
   };
@@ -46,8 +44,7 @@ export default function Message({
       className={[
         style.message,
         `${startsSequence ? 'start' : ''}`,
-        `${endsSequence ? 'end' : ''}`,
-        `${checkDarkmode(theme) ? style.darkmode : ''}`
+        `${endsSequence ? 'end' : ''}`
       ].join(' ')}
     >
       {showTimestamp && (

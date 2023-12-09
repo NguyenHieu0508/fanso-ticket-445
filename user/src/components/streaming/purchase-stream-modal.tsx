@@ -57,6 +57,7 @@ export function PurchaseStreamModal({
   };
 
   return (
+    // eslint-disable-next-line react/jsx-no-useless-fragment
     <>
       {openPurchaseModal && (
         <Modal

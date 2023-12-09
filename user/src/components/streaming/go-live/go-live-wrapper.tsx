@@ -17,7 +17,6 @@ import { useRouter } from 'next/router';
 import { LiveIcon, WalletIcon } from 'src/icons';
 import { IStream } from '@interfaces/stream';
 import classNames from 'classnames';
-import { checkDarkmode } from '@lib/string';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
 import CallTime from '../call-time';

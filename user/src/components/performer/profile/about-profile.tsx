@@ -66,7 +66,7 @@ export function AboutPerformer({
           <div
             className={style.bio}
             // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: replaceURLs(performer?.bio) }}
+            dangerouslySetInnerHTML={{ __html: replaceURLs(performer?.bio || 'No bio yet...') }}
           />
           <Descriptions className={style['performer-info']}>
             {performer?.gender && (
