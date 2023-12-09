@@ -40,7 +40,7 @@ function getBase64(img, callback) {
 }
 
 interface IProps {
-  type?: string;
+  type: string;
   discard?: Function;
   feed?: IFeed
 }
@@ -192,19 +192,29 @@ export function FeedForm({
 
   const onSubmit = async (payload: any) => {
     if (!text.trim()) {
-      message.error('Please add a description!');
+      message.error('Please add a description.');
       return;
     }
 
     if (text.length > 500) {
-      message.error('Description must be at lower 500 characters length');
+      message.error('Description must be at lower 500 characters length.');
+      return;
+    }
+
+    if (type === 'scheduled-streaming' && !streamingScheduled) {
+      message.error('Please provide the date for Live streaming');
+      return;
+    }
+    if (type === 'scheduled-streaming' && moment().isAfter(streamingScheduled)) {
+      message.error('Please provide the date for Live streaming in the future');
       return;
     }
 
     if ((fileIds.length + fileList.length) > 12) {
-      message.error('You can upload maximum 12 files!');
+      message.error('You can upload maximum 12 files.');
       return;
     }
+
     const formValues = {
       ...payload,
       text
@@ -271,8 +281,8 @@ export function FeedForm({
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
     formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
-    if (['video', 'photo', 'audio'].includes(feed?.type || type) && !_fileIds.length) {
-      message.error(`Please add ${feed?.type || type} file`);
+    if (['video', 'photo', 'audio'].includes(type) && !_fileIds.length) {
+      message.error(`Please add ${type} file`);
       return;
     }
     if (['text', 'scheduled-streaming'].includes(type)) {

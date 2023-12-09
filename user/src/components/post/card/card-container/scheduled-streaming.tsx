@@ -66,7 +66,7 @@ export default function ScheduledStreamingContent({ feed }: P) {
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) && <>The model will stream in  </>}
         {feed?.streamingScheduled && moment(feed?.streamingScheduled).isAfter(moment()) ? (
           <>
-            {`${moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 ? `${moment(feed?.streamingScheduled).diff(moment(), 'days')}D ` : ''}`}
+            {`${moment(feed?.streamingScheduled).diff(moment(), 'days') > 0 ? `${moment(feed?.streamingScheduled).diff(moment(), 'days')} ${moment(feed?.streamingScheduled).diff(moment(), 'days') > 1 ? 'days' : 'day'}` : ''}`}
             <br />
             <ReactMomentCountDown toDate={moment(feed?.streamingScheduled)} />
           </>
