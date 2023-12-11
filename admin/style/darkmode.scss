@@ -15,6 +15,11 @@
     }
   }
 
+  .ant-btn-default {
+    background-color: var(--colorGrey);
+    color: var(--colorBlack);
+  }
+
   .ant-btn-default:disabled,
   .ant-btn-default.ant-btn-disabled,
   .ant-btn-primary:disabled,
