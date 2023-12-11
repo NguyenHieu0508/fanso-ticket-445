@@ -29,7 +29,7 @@ export function RequestPayoutTable(props: IProps) {
       render(data, record: IPayoutRequest) {
         return (
           <span>
-            <Avatar src={record?.sourceInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={record?.sourceInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {record?.sourceInfo?.name || record?.sourceInfo?.username || 'N/A'}
           </span>

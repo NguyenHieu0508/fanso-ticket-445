@@ -20,7 +20,7 @@ export function TableListEarning(props: IProps) {
       render(performerInfo) {
         return (
           <div>
-            <Avatar src={performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {performerInfo?.name || performerInfo?.username || 'N/A'}
           </div>
@@ -34,7 +34,7 @@ export function TableListEarning(props: IProps) {
       render(userInfo) {
         return (
           <div>
-            <Avatar src={userInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {userInfo?.name || userInfo?.username || 'N/A'}
           </div>

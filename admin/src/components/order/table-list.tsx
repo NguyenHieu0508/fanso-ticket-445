@@ -38,7 +38,7 @@ function OrderTableList({
       render(userInfo) {
         return (
           <>
-            <Avatar src={userInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${userInfo?.name || userInfo?.username || 'N/A'}`}
           </>
@@ -52,7 +52,7 @@ function OrderTableList({
       render(performerInfo) {
         return (
           <>
-            <Avatar src={performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${performerInfo?.name || performerInfo?.username || 'N/A'}`}
           </>

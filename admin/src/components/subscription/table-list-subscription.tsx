@@ -35,7 +35,7 @@ export function TableListSubscription({
       render(data, records) {
         return (
           <span>
-            <Avatar src={records?.userInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={records?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${records?.userInfo?.name || records?.userInfo?.username || 'N/A'}`}
           </span>
@@ -48,7 +48,7 @@ export function TableListSubscription({
       render(data, records) {
         return (
           <span>
-            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}`}
           </span>

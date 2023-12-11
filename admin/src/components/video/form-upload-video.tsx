@@ -260,7 +260,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
               && performers.length > 0
               && performers.map((p) => (
                 <Select.Option key={p._id} value={p._id}>
-                  <Avatar src={p?.avatar || '/no-avatar.png'} />
+                  <Avatar src={p?.avatar || '/no-avatar.jpg'} />
                   {' '}
                   {p?.name || p?.username || 'N/A'}
                 </Select.Option>

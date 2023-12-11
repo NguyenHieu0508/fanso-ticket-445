@@ -42,7 +42,7 @@ export function TableListPhoto({
               width={40}
               height={40}
               sizes="30vw"
-              src={performer?.avatar || '/no-avatar.png'}
+              src={performer?.avatar || '/no-avatar.jpg'}
               alt="avatar"
               style={{ borderRadius: '50%' }}
             />

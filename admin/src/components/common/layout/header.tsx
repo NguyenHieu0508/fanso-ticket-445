@@ -32,7 +32,7 @@ function Header(props: IProps) {
     )}
     >
       <a className="ant-dropdown-link">
-        <Avatar style={{ margin: '0 15px' }} src={currentUser?.avatar || '/no-avatar.png'} />
+        <Avatar style={{ margin: '0 15px' }} src={currentUser?.avatar || '/no-avatar.jpg'} />
       </a>
     </Dropdown>
   );

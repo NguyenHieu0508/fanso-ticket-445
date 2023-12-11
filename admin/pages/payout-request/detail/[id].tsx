@@ -112,7 +112,7 @@ function PayoutDetailPage({
               Creator:
               {' '}
               <strong>
-                <Avatar src={request?.sourceInfo?.avatar || '/no-avatar.png'} />
+                <Avatar src={request?.sourceInfo?.avatar || '/no-avatar.jpg'} />
                 {' '}
                 {request?.sourceInfo?.name || request?.sourceInfo?.username || 'N/A'}
               </strong>

@@ -63,7 +63,7 @@ function PaymentTableList({
       render(sourceInfo) {
         return (
           <span>
-            <Avatar src={sourceInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={sourceInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {sourceInfo?.name || sourceInfo?.username || 'N/A'}
           </span>
@@ -77,7 +77,7 @@ function PaymentTableList({
       render(data, record) {
         return (
           <span>
-            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {record?.performerInfo?.name || record?.performerInfo?.username || 'N/A'}
           </span>

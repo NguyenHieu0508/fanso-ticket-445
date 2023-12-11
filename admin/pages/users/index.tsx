@@ -98,7 +98,7 @@ function Users({ status, verifiedEmail }: IProps) {
     {
       title: 'Avatar',
       dataIndex: 'avatar',
-      render: (avatar) => <Avatar src={avatar || '/no-avatar.png'} />
+      render: (avatar) => <Avatar src={avatar || '/no-avatar.jpg'} />
     },
     {
       title: 'Display Name',
