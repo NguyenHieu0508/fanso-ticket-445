@@ -91,11 +91,11 @@ export function TableListPost(props: IProps) {
                 </Link>
               </Menu.Item>
               <Menu.Item key="delete" onClick={() => deletePost && deletePost(id)}>
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               </Menu.Item>
             </Menu>
             )}

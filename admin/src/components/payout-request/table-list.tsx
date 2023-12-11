@@ -105,8 +105,18 @@ export function RequestPayoutTable(props: IProps) {
       dataIndex: '_id',
       render(id: string, record) {
         return [
-          <Link key="view" href={{ pathname: '/payout-request/detail/[id]', query: { id } }} as={`/payout-request/detail/${id}`}><Button><EyeOutlined /></Button></Link>,
-          <Button style={{ margin: '0 5px' }} disabled={['done', 'rejected'].includes(record.status)} key="delete" onClick={() => onDelete(record)}><DeleteOutlined /></Button>
+          <Link key="view" href={{ pathname: '/payout-request/detail/[id]', query: { id } }} as={`/payout-request/detail/${id}`}>
+            <Button className="secondary"><EyeOutlined /></Button>
+          </Link>,
+          <Button
+            className="primary"
+            style={{ margin: '0 5px' }}
+            disabled={['done', 'rejected'].includes(record.status)}
+            key="delete"
+            onClick={() => onDelete(record)}
+          >
+            <DeleteOutlined />
+          </Button>
         ];
       }
     }

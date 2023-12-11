@@ -1,9 +1,7 @@
-@use "../../../style/vars.module.scss" as var;
-
 .feed-form {
   .feed-input {
     &:focus {
-      background-color: var.$colorLightBlue;
+      background-color: var(--colorLightBlue);
     }
   }
 
@@ -23,7 +21,7 @@
     overflow: hidden;
     padding: 5px;
     margin: 5px;
-    background-color: var.$colorLightBlue;
+    background-color: var(--colorLightBlue);
     position: relative;
 
     .f-remove {
@@ -47,7 +45,7 @@
         background: "#fff";
 
        :global .anticon {
-          color: var.$colorPrimary;
+          color: var(--colorPrimary);
           font-size: 22px;
         }
       }
@@ -71,7 +69,7 @@
     align-self: center;
     justify-content: center;
     padding: 10px;
-    background-color: var.$colorLightGrey;
+    background-color: var(--colorLightGrey);
     border-radius: 5px;
 
     &:hover {
@@ -96,7 +94,7 @@
   max-width: 320px;
   padding: 5px;
   border-radius: 5px;
-  background-color: var.$colorLightBlue;
+  background-color: var(--colorLightBlue);
   margin: 10px 0;
   .poll-top {
     padding: 5px 0;
@@ -108,7 +106,7 @@
       cursor: pointer;
 
       &:hover {
-        color: var.$colorPrimary;
+        color: var(--colorPrimary);
       }
     }
 
@@ -116,7 +114,7 @@
       color: "#fff";
       padding: 1px 7px;
       border-radius: 50%;
-      background-color: var.$colorPrimaryBg;
+      background-color: var(--colorPrimary);
     }
   }
 

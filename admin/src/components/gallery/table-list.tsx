@@ -24,15 +24,17 @@ export function TableListGallery({
     {
       title: 'Thumbnail',
       render(data, record) {
-        return <Link
-          href={{
-            pathname: '/gallery/update/[id]',
-            query: { id: record._id }
-          }}
-          as={`/gallery/update/${record._id}`}
-        >
-          <CoverGallery gallery={record} />
-        </Link>;
+        return (
+          <Link
+            href={{
+              pathname: '/gallery/update/[id]',
+              query: { id: record._id }
+            }}
+            as={`/gallery/update/${record._id}`}
+          >
+            <CoverGallery gallery={record} />
+          </Link>
+        );
       }
     },
     {
@@ -150,11 +152,11 @@ export function TableListGallery({
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               ),
               onClick: () => deleteGallery && deleteGallery(record._id)
             }

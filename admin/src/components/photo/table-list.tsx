@@ -101,11 +101,11 @@ export function TableListPhoto({
               key: 'delete',
               name: 'Delete',
               children: (
-                <>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </>
+                </a>
               ),
               onClick: () => deletePhoto && deletePhoto(id)
             }
@@ -120,7 +120,7 @@ export function TableListPhoto({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{...pagination, simple: isMobile }}
+      pagination={{ ...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

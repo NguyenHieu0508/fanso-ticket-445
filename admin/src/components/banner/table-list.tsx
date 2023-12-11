@@ -18,7 +18,7 @@ export function TableListBanner(props: IProps) {
   const { deleteBanner } = props;
   const columns = [
     {
-      title: '',
+      title: 'Image',
       dataIndex: 'thumbnail',
       render(data, record) {
         return <Image src={record?.photo?.url || './banner-image.jpg'} alt="thumb" width="100px" />;
@@ -80,11 +80,11 @@ export function TableListBanner(props: IProps) {
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               ),
               onClick: () => deleteBanner && deleteBanner(id)
             }

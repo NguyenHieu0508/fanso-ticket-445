@@ -56,8 +56,8 @@ function Dashboard() {
       <Head>
         <title>Dashboard</title>
       </Head>
-      <div>
-        <Row className="dashboard-stats">
+      <div className="dashboard-stats">
+        <Row>
           <Col md={8} xs={12}>
             <Link href={{ pathname: '/users', query: { status: 'active' } }}>
               <Card loading={fetching}>

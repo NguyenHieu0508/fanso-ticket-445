@@ -1,7 +1,5 @@
-@use "../../style/vars.module.scss" as var;
-
 .earning-stats {
-  @media (max-width: var.$screenMobile) {
+  @media (max-width: 550px) {
     text-align: center;
     :global .ant-space {
       flex-direction: column;

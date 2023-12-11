@@ -81,7 +81,7 @@ export class SearchFilter extends PureComponent<IProps> {
               }}
               style={{ width: '100%' }}
               placeholder="Select status"
-              defaultValue={defaultStatus}
+              defaultValue={defaultStatus || ''}
             >
               {statuses.map((s) => (
                 <Select.Option key={s.key} value={s.key}>

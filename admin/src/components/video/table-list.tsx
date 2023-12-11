@@ -26,15 +26,17 @@ export class TableListVideo extends PureComponent<IProps> {
         title: 'Thumbnail',
         dataIndex: 'thumbnail',
         render(data, record) {
-          return <Link
-            href={{
-              pathname: '/video/update/[id]',
-              query: { id: record._id }
-            }}
-            as={`/video/update/${record._id}`}
-          >
-            <ThumbnailVideo video={record} />
-          </Link>;
+          return (
+            <Link
+              href={{
+                pathname: '/video/update/[id]',
+                query: { id: record._id }
+              }}
+              as={`/video/update/${record._id}`}
+            >
+              <ThumbnailVideo video={record} />
+            </Link>
+          );
         }
       },
       {
@@ -134,11 +136,11 @@ export class TableListVideo extends PureComponent<IProps> {
                 key: 'delete',
                 name: 'Delete',
                 children: (
-                  <span>
+                  <a>
                     <DeleteOutlined />
                     {' '}
                     Delete
-                  </span>
+                  </a>
                 ),
                 onClick: () => deleteVideo && deleteVideo(id)
               }

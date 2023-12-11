@@ -1,5 +1,3 @@
-@use "../../../style/vars.module.scss" as var;
-
 @keyframes quiet {
   25% {
     transform: scaleY(0.6);
@@ -74,7 +72,7 @@
         font-size: 55px;
         line-height: 55px;
         padding: 0;
-        color: var.$themeColor;
+        color: var(--colorPrimary);
         border: none;
         box-shadow: none;
         opacity: 1;
@@ -83,7 +81,7 @@
     .mic-txt {
       text-align: center;
       font-size: 11px;
-      color: var.$colorLightGrey;
+      color: var(--colorLightGrey);
     }
     .btn-grps {
       display: flex;
@@ -91,7 +89,7 @@
       .ant-btn {
         border: none;
         font-size: 14px;
-        color: #3f8cff;
+        color: var(--colorPrimary);
         display: inline-flex;
         align-items: center;
         svg {

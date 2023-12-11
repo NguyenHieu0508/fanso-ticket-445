@@ -118,11 +118,11 @@ export function TableListProduct({
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               ),
               onClick: () => deleteProduct && deleteProduct(id)
             }

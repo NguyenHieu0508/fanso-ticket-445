@@ -79,11 +79,11 @@ export function TableListMenu({
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               ),
               onClick: () => deleteMenu && deleteMenu(record._id)
             }
@@ -98,7 +98,7 @@ export function TableListMenu({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{...pagination, simple: isMobile }}
+      pagination={{ ...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

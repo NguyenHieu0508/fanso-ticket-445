@@ -357,11 +357,11 @@ class Settings extends PureComponent {
                   ref={this.formRef}
                 >
                   {list.map((setting) => this.renderFormItem(setting))}
-                  <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
-                    <Button type="primary" htmlType="submit" disabled={updating} loading={updating}>
+                  <div style={{ margin: 30, height: 40 }} className="text-center">
+                    <Button type="primary" style={{ width: 200 }} htmlType="submit" disabled={updating} loading={updating}>
                       Submit
                     </Button>
-                  </Form.Item>
+                  </div>
                 </Form>
               )}
             </>

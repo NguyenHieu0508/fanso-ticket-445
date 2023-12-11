@@ -113,11 +113,11 @@ export function TableListCoupon(props: IProps) {
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               ),
               onClick: () => deleteCoupon && deleteCoupon(record._id)
             }

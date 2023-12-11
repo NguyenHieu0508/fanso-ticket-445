@@ -21,6 +21,7 @@ interface DefaultProps extends IUIConfig {
   ui: IUIConfig;
   updateUIValue: Function;
   loadUIValue: Function;
+  theme: string;
 }
 
 function PrimaryLayout({
@@ -30,10 +31,6 @@ function PrimaryLayout({
 
   const onCollapseChange = (collapsed) => {
     handleUpdateUI({ collapsed });
-  };
-
-  const onThemeChange = (theme: string) => {
-    handleUpdateUI({ theme });
   };
 
   useEffect(() => {
@@ -47,11 +44,10 @@ function PrimaryLayout({
   }, []);
 
   const {
-    collapsed, logo, siteName, theme
+    collapsed, logo, siteName
   } = ui;
   const headerProps = {
     collapsed,
-    theme,
     onCollapseChange
   };
 
@@ -406,10 +402,8 @@ function PrimaryLayout({
     isMobile,
     logo,
     siteName,
-    theme,
     menus: sliderMenus,
-    onCollapseChange,
-    onThemeChange
+    onCollapseChange
   };
 
   return (

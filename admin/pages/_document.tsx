@@ -1,18 +1,22 @@
-import Document, {
-  Html, Head, Main, NextScript, DocumentContext
-} from 'next/document';
 import { settingService } from '@services/setting.service';
+import Document, {
+  DocumentContext,
+  Head, Html, Main, NextScript
+} from 'next/document';
 import { StyleProvider, createCache, extractStyle } from '@ant-design/cssinjs';
+import { ConfigProvider } from 'antd';
 
-interface IProps{
+interface P {
   favicon: string;
 }
 
-function CustomDocument({ favicon }: IProps) {
+function CustomDocument({ favicon }: P) {
   return (
     <Html>
       <Head>
-        <link rel="icon" href={favicon || '/favicon.ico'} sizes="64x64" />
+        <link rel="icon" type="image/x-icon" href={favicon || '/favicon.ico'} sizes="64x64" />
+        <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <meta charSet="utf-8" />
       </Head>
       <body>
         <Main />
@@ -28,12 +32,22 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
   ctx.renderPage = () => originalRenderPage({
     enhanceApp: (App) => (props) => (
       <StyleProvider cache={cache}>
-        <App {...props} />
+        <ConfigProvider theme={{
+          token: {
+            colorPrimary: '#42b1e8',
+            colorInfo: '#42b1e8',
+            colorLink: '#42b1e8',
+            colorSuccess: '#4ec52a'
+          }
+        }}
+        >
+          <App {...props} />
+        </ConfigProvider>
       </StyleProvider>
     )
   });
 
-  const [initialProps, settings] = await Promise.all([
+  const [initialProps, meta] = await Promise.all([
     Document.getInitialProps(ctx),
     settingService.valueByKeys([
       'favicon'
@@ -43,13 +57,13 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
   const style = extractStyle(cache, true);
   return {
     ...initialProps,
-    favicon: settings?.favicon,
+    favicon: meta.favicon,
     styles: (
       <>
+        {/* 1.2 inject css */}
         {/* eslint-disable-next-line react/no-danger */}
         <style dangerouslySetInnerHTML={{ __html: style }} />
         {initialProps.styles}
-        {/* 1.2 inject css */}
       </>
     )
   };

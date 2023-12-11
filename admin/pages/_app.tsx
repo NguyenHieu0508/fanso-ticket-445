@@ -19,7 +19,8 @@ import nextCookie from 'next-cookies';
 import React from 'react';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
-import withTheme from 'src/theme/with-theme';
+import { ConfigProvider } from 'antd';
+import { ThemeProvider } from 'next-themes';
 
 async function auth(ctx: NextPageContext, store) {
   try {
@@ -55,6 +56,7 @@ async function updateSettingsStore(store, settings) {
   store.dispatch(
     updateUIValue({
       logo: settings.logoUrl,
+      darkmodeLogo: settings.darkmodeLogoUrl || settings.logoUrl || '',
       siteName: settings.siteName
     })
   );
@@ -66,15 +68,27 @@ function Application({
 }) {
   const { layout } = Component;
   const { store, props } = wrapper.useWrappedStore(rest);
-  return withTheme(
-    <Provider store={store}>
-      <BaseLayout layout={layout}>
-        <Head>
-          <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-        </Head>
-        <Component {...props.pageProps} />
-      </BaseLayout>
-    </Provider>
+  return (
+    <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
+      <Provider store={store}>
+        <ConfigProvider theme={{
+          token: {
+            colorPrimary: '#42b1e8',
+            colorInfo: '#42b1e8',
+            colorLink: '#42b1e8',
+            colorSuccess: '#4ec52a'
+          }
+        }}
+        >
+          <BaseLayout layout={layout}>
+            <Head>
+              <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+            </Head>
+            <Component {...props.pageProps} />
+          </BaseLayout>
+        </ConfigProvider>
+      </Provider>
+    </ThemeProvider>
   );
 }
 

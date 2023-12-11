@@ -38,7 +38,7 @@ function Header(props: IProps) {
   );
 
   return (
-    <Layout.Header className={style.header} id="layoutHeader">
+    <Layout.Header className={`${style.header} ${style['ant-header']}`} id="layoutHeader">
       <div
         aria-hidden
         className={style.button}

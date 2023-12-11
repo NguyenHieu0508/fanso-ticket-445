@@ -2,28 +2,32 @@ import React from 'react';
 import { Layout, Switch } from 'antd';
 import Link from 'next/link';
 import getConfig from 'next/config';
+import { useTheme } from 'next-themes';
+import dynamic from 'next/dynamic';
 import { SiderMenu } from './menu';
 import style from './sider.module.scss';
 
+const Logo = dynamic(() => import('../base/logo'), { ssr: false });
+
 interface ISiderProps {
-  collapsed?: boolean;
-  theme?: string;
-  isMobile?: boolean;
-  logo?: string;
-  siteName?: string;
-  onThemeChange?: Function
-  menus?: any;
+  collapsed: boolean;
+  isMobile: boolean;
+  siteName: string;
+  menus: any;
 }
 
 function Sider(props: ISiderProps) {
   const {
-    collapsed, theme, isMobile, logo, siteName, onThemeChange, menus
+    collapsed, isMobile, siteName, menus
   } = props;
+
   const { publicRuntimeConfig: config } = getConfig();
+  const { theme, setTheme } = useTheme();
+
   return (
     <Layout.Sider
       width={256}
-      // theme={theme}
+      theme={theme as any}
       breakpoint="lg"
       trigger={null}
       collapsible
@@ -32,11 +36,7 @@ function Sider(props: ISiderProps) {
       className={collapsed ? `${style.sider} ${style.collapsed}` : style.sider}
     >
       <div className={style.brand}>
-        <Link href="/">
-          <div className={style.logo}>
-            {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
-          </div>
-        </Link>
+        <Logo />
       </div>
 
       <div className={style.menuContainer}>
@@ -44,6 +44,7 @@ function Sider(props: ISiderProps) {
           menus={menus}
           theme={theme}
           isMobile={isMobile}
+          collapsed={collapsed}
         />
       </div>
       {!collapsed && (
@@ -53,11 +54,8 @@ function Sider(props: ISiderProps) {
             {config.BUILD_VERSION}
           </span>
           <Switch
-            onChange={onThemeChange && onThemeChange.bind(
-              this,
-              theme === 'dark' ? 'light' : 'dark'
-            )}
-            defaultChecked={theme === 'dark'}
+            onChange={() => (setTheme(theme === 'dark' ? 'light' : 'dark'))}
+            checked={theme === 'dark'}
             checkedChildren="Dark"
             unCheckedChildren="Light"
           />

@@ -1,7 +1,9 @@
 import {
   Table, Tag
 } from 'antd';
-import { EditOutlined, DeleteOutlined, FileImageOutlined, VideoCameraOutlined, AudioOutlined } from '@ant-design/icons';
+import {
+  EditOutlined, DeleteOutlined, FileImageOutlined, VideoCameraOutlined, AudioOutlined
+} from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
@@ -141,11 +143,11 @@ export function TableListFeed(props: IProps) {
               key: 'delete',
               name: 'Delete',
               children: (
-                <span>
+                <a>
                   <DeleteOutlined />
                   {' '}
                   Delete
-                </span>
+                </a>
               ),
               onClick: () => deleteFeed(id)
             }
@@ -163,7 +165,7 @@ export function TableListFeed(props: IProps) {
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{...pagination, simple: isMobile }}
+      pagination={{ ...pagination, simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

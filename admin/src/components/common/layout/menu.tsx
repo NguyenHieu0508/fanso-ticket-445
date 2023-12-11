@@ -5,10 +5,10 @@ import Link from 'next/link';
 import Router from 'next/router';
 
 interface IProps {
-  theme?: string;
-  isMobile?: boolean;
-  menus?: any;
-  collapsed?: boolean;
+  theme: string;
+  isMobile: boolean;
+  menus: any;
+  collapsed: boolean;
 }
 
 export class SiderMenu extends PureComponent<IProps> {
