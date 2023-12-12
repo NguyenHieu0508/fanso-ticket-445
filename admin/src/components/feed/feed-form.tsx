@@ -241,7 +241,15 @@ function FormFeed({ feed, onDelete }: IProps) {
         message.error('Please add a description');
         return;
       }
-      if (formValues.price < 0) {
+      if (type === 'scheduled-streaming' && !streamingScheduled) {
+        message.error('Please provide the date for Live streaming');
+        return;
+      }
+      if (type === 'scheduled-streaming' && dayjs().isAfter(streamingScheduled)) {
+        message.error('Please provide the date for Live streaming in the future');
+        return;
+      }
+      if (intendedFor !== 'subscriber' && formValues.price < 0) {
         message.error('Price must be greater than 0');
         return;
       }

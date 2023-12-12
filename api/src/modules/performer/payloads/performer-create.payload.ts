@@ -5,7 +5,6 @@ import {
   IsEmail,
   IsNotEmpty,
   IsIn,
-  MinLength,
   IsNumber,
   Min,
   IsBoolean
@@ -40,7 +39,6 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @MinLength(6)
     password: string;
 
   @ApiProperty()
