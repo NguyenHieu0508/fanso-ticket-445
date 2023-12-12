@@ -5,7 +5,6 @@ import {
   IsEmail,
   IsIn,
   IsArray,
-  MinLength,
   Min,
   IsNumber,
   IsBoolean,
@@ -44,7 +43,6 @@ export class SelfUpdatePayload {
 
   @ApiProperty()
   @IsString()
-  @MinLength(6)
   @IsOptional()
     password: string;
 
@@ -94,11 +92,6 @@ export class SelfUpdatePayload {
   @IsString({ each: true })
   @IsOptional()
     languages: string[];
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    studioId: string;
 
   @ApiProperty()
   @IsString({ each: true })

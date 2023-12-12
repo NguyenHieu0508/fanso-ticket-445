@@ -62,7 +62,7 @@
   .ant-pagination {
     .ant-pagination-item {
       a {
-        color: var(--colorGray)
+        color: var(--colorBlack)
       }
 
       &.ant-pagination-item-active {
@@ -74,20 +74,20 @@
     .ant-pagination-next,
     .ant-pagination-prev {
       button {
-        color: var(--colorGray)
+        color: var(--colorBlack)
       }
     }
 
     .ant-pagination-disabled,
     .ant-pagination-disabled:hover {
       .ant-pagination-item-link {
-        color: var(--colorGray);
+        color: var(--colorBlack);
         opacity: 0.7;
       }
     }
 
     .ant-pagination-simple-pager {
-      color: var(--colorGray);
+      color: var(--colorBlack);
 
       input {
         color: var(--colorWhite);
@@ -334,7 +334,8 @@
 
   .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder:hover>th,
   .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder:hover>td,
-  .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder {
+  .ant-table-wrapper .ant-table-tbody>tr.ant-table-placeholder,
+  .ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover {
     background-color: var(--colorLightGrey);
   }
 

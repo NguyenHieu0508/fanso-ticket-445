@@ -1,11 +1,10 @@
 import {
-  IsString, IsOptional, IsNotEmpty, MinLength
+  IsString, IsOptional, IsNotEmpty
 } from 'class-validator';
 
 export class CommentCreatePayload {
   @IsString()
   @IsNotEmpty()
-  @MinLength(2)
     content: string;
 
   @IsString()
@@ -19,7 +18,6 @@ export class CommentCreatePayload {
 
 export class CommentEditPayload {
   @IsString()
-  @MinLength(2)
   @IsNotEmpty()
     content: string;
 

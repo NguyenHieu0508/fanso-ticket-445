@@ -191,6 +191,10 @@ export function FeedForm({
   };
 
   const onSubmit = async (payload: any) => {
+    const formValues = {
+      ...payload,
+      text
+    };
     if (!text.trim()) {
       message.error('Please add a description.');
       return;
@@ -201,11 +205,16 @@ export function FeedForm({
       return;
     }
 
+    if (intendedFor !== 'subscriber' && formValues.price < 0) {
+      message.error('Price must be greater than 0');
+      return;
+    }
+
     if (type === 'scheduled-streaming' && !streamingScheduled) {
       message.error('Please provide the date for Live streaming');
       return;
     }
-    if (type === 'scheduled-streaming' && moment().isAfter(streamingScheduled)) {
+    if (type === 'scheduled-streaming' && dayjs().isAfter(streamingScheduled)) {
       message.error('Please provide the date for Live streaming in the future');
       return;
     }
@@ -214,11 +223,6 @@ export function FeedForm({
       message.error('You can upload maximum 12 files.');
       return;
     }
-
-    const formValues = {
-      ...payload,
-      text
-    };
 
     // setUploading(true);
     // create polls
@@ -570,7 +574,6 @@ export function FeedForm({
 }
 
 FeedForm.defaultProps = {
-  type: 'text',
   feed: null,
   discard: () => { }
 };

@@ -9,63 +9,63 @@ export class UserUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsOptional()
   @IsEmail()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @IsIn(GENDERS)
   @IsOptional()
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  password: string;
+    password: string;
 }
 
 export class AdminUpdatePayload extends UserUpdatePayload {
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-  roles: string[];
+    roles: string[];
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail: boolean;
+    verifiedEmail: boolean;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  balance: number;
+    balance: number;
 }

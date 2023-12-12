@@ -6,8 +6,7 @@ import {
   IsIn,
   IsNotEmpty,
   IsBoolean,
-  IsNumber,
-  MinLength
+  IsNumber
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Username } from '../validators/username.validator';
@@ -38,7 +37,6 @@ export class UserRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @MinLength(6)
     password: string;
 
   @ApiProperty()
