@@ -8,7 +8,10 @@ import Link from 'next/link';
 import { authService } from '@services/auth.service';
 import Router from 'next/router';
 import getConfig from 'next/config';
+import dynamic from 'next/dynamic';
 import style from './auth.module.scss';
+
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 const FormItem = Form.Item;
 
@@ -43,7 +46,7 @@ function ForgotPassword({ ui }: IProps) {
       <div className={style['form-body']}>
         <div className={style.form}>
           <div className={style.logo}>
-            {ui.logo ? <div><img alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
+            <Logo />
             <h2>Forgot Password</h2>
           </div>
           <Form
