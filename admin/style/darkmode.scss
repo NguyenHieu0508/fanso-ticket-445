@@ -456,9 +456,8 @@
   .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
   }
-  .ant-layout-sider-dark .ant-menu-light .ant-menu-item-selected,
-  .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active,
-  .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-submenu-title:active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-submenu-title:active {
+  .ant-menu-light .ant-menu-item-selected,
+  .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active {
     background-color: var(--colorPrimary);
   }
 }
