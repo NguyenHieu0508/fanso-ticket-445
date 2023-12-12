@@ -545,9 +545,10 @@ function FormFeed({ feed, onDelete }: IProps) {
             extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}
           >
             <DatePicker
+              showNow={false}
               showTime={{ format: 'HH:mm' }}
               onChange={(v) => setStreamingScheduled(v)}
-              disabledDate={(current) => current && current < dayjs().endOf('d')}
+              disabledDate={(current) => current && current < dayjs().add(1, 'day').startOf('day')}
               value={streamingScheduled}
             />
           </Form.Item>
