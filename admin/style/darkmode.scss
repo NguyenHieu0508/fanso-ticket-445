@@ -456,8 +456,9 @@
   .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
   }
-  .ant-menu-light .ant-menu-item-selected,
-  .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active {
+  .ant-layout-sider .ant-menu-light .ant-menu-item-selected,
+  .ant-layout-sider .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-submenu-title:active,
+  .ant-layout-sider .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active, .ant-layout-sider .ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active {
     background-color: var(--colorPrimary);
   }
   .ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover, .ant-table-wrapper .ant-table-thead th.ant-table-column-sort {
@@ -466,4 +467,16 @@
   .ant-table-wrapper .ant-table-column-sorter {
     color:var(--colorDarkGrey) !important;
   }
+  .sun-editor .se-controller {
+    background-color: var(--colorLightGrey);
+  }
+  .sun-editor .se-arrow.se-arrow-up:after{
+    border-bottom-color:  var(--colorLightGrey);
+  }
+  .sun-editor .se-controller .se-btn-group button:hover:enabled, 
+  .sun-editor .se-controller .se-btn-group button:enabled.active,
+  .sun-editor .se-btn-list:active, .sun-editor .se-btn-list:focus, .sun-editor .se-btn-list:hover {
+    background-color: var(--colorGray);
+    border-color: var(--colorGray);
+}
 }
