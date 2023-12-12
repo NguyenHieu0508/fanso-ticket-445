@@ -148,6 +148,7 @@
       }
       .ant-picker-datetime-panel {
         max-width: calc(90vw);
+        overflow: auto;
       }
     }
   }
