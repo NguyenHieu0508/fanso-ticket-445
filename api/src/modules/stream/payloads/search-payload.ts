@@ -9,25 +9,25 @@ export class SearchStreamPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  fromDate: string;
+    fromDate: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  toDate: string;
+    toDate: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  type: string;
+    type: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  isFree: string;
+    isFree: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 }

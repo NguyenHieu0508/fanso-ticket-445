@@ -192,13 +192,9 @@ export class SubscriptionService {
     user: UserDto
   ): Promise<PageableData<SubscriptionDto>> {
     const query = {
-      status: { $ne: SUBSCRIPTION_STATUS.CREATED }
+      status: { $ne: SUBSCRIPTION_STATUS.CREATED },
+      performerId: user._id
     } as any;
-    if (req.performerId) {
-      query.performerId = req.performerId;
-    } else {
-      query.performerId = user._id;
-    }
     if (req.userId) {
       query.userId = req.userId;
     }

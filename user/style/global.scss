@@ -146,6 +146,9 @@
       .ant-picker-panels {
         flex-direction: column;
       }
+      .ant-picker-datetime-panel {
+        max-width: calc(90vw);
+      }
     }
   }
 
@@ -841,6 +844,9 @@
 
   .ant-modal {
     .ant-modal-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
       text-align: center;
       border: 0;
       margin-top: 20px;

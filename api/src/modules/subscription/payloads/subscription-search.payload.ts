@@ -1,28 +1,58 @@
-import { SearchRequest } from 'src/kernel/common';
-import { Types } from 'mongoose';
+import {
+  IsOptional,
+  IsString
+} from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { SearchRequest } from 'src/kernel';
 
 export class SubscriptionSearchRequestPayload extends SearchRequest {
-  userIds?: string[] | Types.ObjectId[];
+  @ApiProperty()
+  @IsString({ each: true })
+  @IsOptional()
+    userIds: string[];
 
-  userId?: string | Types.ObjectId;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    userId: string;
 
-  performerId?: string | Types.ObjectId;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    performerId: string;
 
-  transactionId?: string | Types.ObjectId;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    transactionId: string;
 
-  subscriptionId?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    subscriptionId: string;
 
-  subscriptionType?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    subscriptionType: string;
 
-  paymentGateway?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    paymentGateway: string;
 
-  status?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    status: string;
 
-  fromDate?: string;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    fromDate: string;
 
-  toDate?: string;
-
-  createdAt?: Date;
-
-  expiredAt?: Date;
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    toDate: string;
 }

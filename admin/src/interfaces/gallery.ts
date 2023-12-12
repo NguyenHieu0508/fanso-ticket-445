@@ -1,3 +1,5 @@
+import { IPerformer } from './performer';
+
 export interface IGallery {
   _id: string;
   title: string;
@@ -8,4 +10,5 @@ export interface IGallery {
   performerId: string;
   coverPhoto: { thumbnails: string[]; url: string };
   slug: string;
+  performer: IPerformer;
 }

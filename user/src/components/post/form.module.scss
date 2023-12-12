@@ -1,4 +1,3 @@
-
 .feed-form {
   background-color: var(--colorLightBlue);
   padding: 10px;
@@ -17,26 +16,28 @@
       top: unset;
       right: 5px;
       cursor: pointer;
+
       :global .anticon {
         font-size: 22px;
         color: var(--colorPrimaryLight);
       }
     }
+
     :global .ant-row .ant-col {
       padding: 15px;
     }
   }
 
   .audio-wrapper {
-    margin: 10px 0;
+    margin: 40px 0 10px;
+    position: relative;
 
-    .audio-file {
-      display: flex;
-      align-items: center;
+    .audio-file {}
 
-      .audio-remove {
-        margin: 0 10px;
-      }
+    .audio-remove {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 5px);
     }
   }
 

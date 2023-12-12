@@ -9,7 +9,6 @@ import Link from 'next/link';
 import getConfig from 'next/config';
 import { IUIConfig } from 'src/interfaces';
 import { showError } from '@lib/message';
-import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import style from './auth.module.scss';
 
@@ -24,8 +23,6 @@ interface IProps {
 }
 
 function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
-  const { theme } = useTheme();
-
   useEffect(() => {
     const { error } = loginAuth;
     if (error) {
@@ -78,15 +75,17 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
                 placeholder="Password"
               />
             </FormItem>
-            <Button
-              block
-              type="primary"
-              loading={requesting}
-              disabled={requesting}
-              htmlType="submit"
-            >
-              LOG IN
-            </Button>
+            <FormItem>
+              <Button
+                block
+                type="primary"
+                loading={requesting}
+                disabled={requesting}
+                htmlType="submit"
+              >
+                LOG IN
+              </Button>
+            </FormItem>
           </Form>
           <p>
             <Link href="/auth/forgot">
