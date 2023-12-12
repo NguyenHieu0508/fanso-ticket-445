@@ -11,23 +11,23 @@ export class SubscriptionCreatePayload {
     SUBSCRIPTION_TYPE.YEARLY,
     SUBSCRIPTION_TYPE.FREE
   ])
-  subscriptionType = SUBSCRIPTION_TYPE.MONTHLY;
+    subscriptionType = SUBSCRIPTION_TYPE.MONTHLY;
 
   @IsString()
   @IsNotEmpty()
-  performerId: string;
+    performerId: string;
 
   @IsString()
   @IsNotEmpty()
-  userId: string;
+    userId: string;
 
   @IsString()
   @IsNotEmpty()
-  expiredAt: string;
+    expiredAt: string;
 
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 }
 
 export class SubscriptionUpdatePayload {
@@ -38,13 +38,13 @@ export class SubscriptionUpdatePayload {
     SUBSCRIPTION_TYPE.YEARLY,
     SUBSCRIPTION_TYPE.FREE
   ])
-  subscriptionType = SUBSCRIPTION_TYPE.MONTHLY;
+    subscriptionType = SUBSCRIPTION_TYPE.MONTHLY;
 
   @IsString()
   @IsNotEmpty()
-  expiredAt: string;
+    expiredAt: string;
 
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 }

@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { CoverGallery } from '@components/gallery/cover-gallery';
 import { DropdownAction } from '@components/common/dropdown-action';
 import { isMobile } from 'react-device-detect';
+import { IGallery } from 'src/interfaces';
+import Avatar from 'antd/es/avatar/avatar';
 
 interface IProps {
   dataSource: any;
@@ -40,8 +42,14 @@ export function TableListGallery({
     {
       title: 'Creator',
       dataIndex: 'performer',
-      render(data, record) {
-        return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;
+      render(data, record: IGallery) {
+        return (
+          <>
+            <Avatar src={record?.performer?.avatar || '/no-avatar.jpg'} />
+            &nbsp;
+            {record?.performer?.name || record?.performer?.username || 'N/A'}
+          </>
+        );
       }
     },
     {
@@ -51,11 +59,11 @@ export function TableListGallery({
     {
       title: 'Price',
       dataIndex: 'price',
-      render(token: number) {
+      render(price: number) {
         return (
           <span>
             $
-            {token.toFixed(2)}
+            {price.toFixed(2)}
           </span>
         );
       }

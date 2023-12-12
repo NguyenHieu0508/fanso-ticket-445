@@ -19,7 +19,7 @@ import { convertBlobUrlToFile } from '@lib/file';
 import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
 import classNames from 'classnames';
-import { showError } from '@lib/utils';
+import { getImageBase64, showError } from '@lib/utils';
 import style from './form.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -32,12 +32,6 @@ const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
 };
-
-function getBase64(img, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
-}
 
 interface IProps {
   type: string;
@@ -141,7 +135,7 @@ export function FeedForm({
           setAudioUrl('');
           setFileList([]);
         }
-        getBase64(file, (url) => {
+        getImageBase64(file, (url) => {
           setAudioUrl(url);
         });
         setFileList([file]);
@@ -364,14 +358,14 @@ export function FeedForm({
               <div className={style['audio-wrapper']}>
                 <div className={style['audio-file']}>
                   <PreviewAudioPlayer source={audioUrl} />
-                  <Button
-                    className={style['audio-remove']}
-                    type="primary"
-                    onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
-                  >
-                    <DeleteOutlined />
-                  </Button>
                 </div>
+                <Button
+                  className={style['audio-remove']}
+                  type="primary"
+                  onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
+                >
+                  <DeleteOutlined />
+                </Button>
               </div>
             )}
             <div className={style['audio-actions']}>
@@ -412,6 +406,7 @@ export function FeedForm({
               onChange={(v) => setStreamingScheduled(v)}
               disabledDate={(current) => current && current < dayjs().endOf('d')}
               defaultValue={streamingScheduled}
+              style={{ width: '100%' }}
             />
           </Form.Item>
         )}

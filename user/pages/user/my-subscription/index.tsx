@@ -21,8 +21,12 @@ interface IProps {
 
 function SubscriptionPage(props: IProps) {
   const limit = 10;
-  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
-  const { query, setFieldsValue } = useSearch(limit);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    pageSize: 10,
+    current: 1
+  });
+  const [filter, setFilter] = useState({});
   const [loading, setLoading] = useState(false);
   const [list, setList] = useState([]);
   const [sortBy, setSortBy] = useState('createdAt');
@@ -32,7 +36,7 @@ function SubscriptionPage(props: IProps) {
     try {
       setLoading(true);
       const resp = await subscriptionService.userSearch({
-        ...query,
+        ...filter,
         sort,
         sortBy,
         limit: pagination.pageSize,
@@ -63,12 +67,12 @@ function SubscriptionPage(props: IProps) {
   };
 
   const handleFilter = async (values) => {
-    setFieldsValue(values);
+    setFilter((f) => ({ ...f, ...values }));
   };
 
   useEffect(() => {
     getData();
-  }, [JSON.stringify(query), JSON.stringify(pagination), sort, sortBy]);
+  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const cancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel this subscription!')) return;

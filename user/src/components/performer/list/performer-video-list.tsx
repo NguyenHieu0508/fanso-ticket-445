@@ -94,7 +94,7 @@ function PerformerVideosList() {
     <>
       <div>
         <Row style={{ margin: '0 0 10px 0' }}>
-          <Col lg={16} xs={24} style={{ padding: '0' }}>
+          <Col md={16} xs={24} style={{ padding: '0' }}>
             <SearchFilter
               searchWithKeyword
               statuses={statuses}
@@ -102,7 +102,7 @@ function PerformerVideosList() {
             />
           </Col>
           <Col
-            lg={8}
+            md={8}
             xs={24}
             style={{
               display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'

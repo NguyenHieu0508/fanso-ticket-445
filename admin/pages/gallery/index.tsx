@@ -136,6 +136,7 @@ class Galleries extends PureComponent<IProps> {
         <BreadcrumbComponent breadcrumbs={[{ title: 'Galleries' }]} />
         <Page>
           <SearchFilter
+            keyword
             searchWithPerformer
             statuses={statuses}
             onSubmit={this.handleFilter.bind(this)}

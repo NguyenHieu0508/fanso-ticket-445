@@ -295,7 +295,7 @@ export class GalleryService {
       );
       query.$or = [
         {
-          name: { $regex: regexp }
+          title: { $regex: regexp }
         }
       ];
     }
