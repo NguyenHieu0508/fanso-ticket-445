@@ -1,4 +1,4 @@
-import { Table, Tag } from 'antd';
+import { Table, Tag, Avatar } from 'antd';
 import {
   DeleteOutlined, EditOutlined, PlusOutlined, EyeOutlined
 } from '@ant-design/icons';
@@ -8,7 +8,6 @@ import { CoverGallery } from '@components/gallery/cover-gallery';
 import { DropdownAction } from '@components/common/dropdown-action';
 import { isMobile } from 'react-device-detect';
 import { IGallery } from 'src/interfaces';
-import Avatar from 'antd/es/avatar/avatar';
 
 interface IProps {
   dataSource: any;
