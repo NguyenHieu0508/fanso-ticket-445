@@ -1,8 +1,11 @@
 .form-body {
-  min-height: calc(100vh - 72px);
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+[data-theme='dark'] .form-body .form {
+  background-color: #242424;
 }
 
 .form {

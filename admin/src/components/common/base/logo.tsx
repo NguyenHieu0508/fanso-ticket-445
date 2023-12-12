@@ -7,6 +7,7 @@ import { IUIConfig } from 'src/interfaces';
 function Logo() {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
+
   return (
     <Link href="/">
       {logo ? (

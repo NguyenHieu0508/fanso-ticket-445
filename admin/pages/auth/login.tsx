@@ -9,8 +9,11 @@ import Link from 'next/link';
 import getConfig from 'next/config';
 import { IUIConfig } from 'src/interfaces';
 import { showError } from '@lib/message';
-import Image from 'next/image';
+import { useTheme } from 'next-themes';
+import dynamic from 'next/dynamic';
 import style from './auth.module.scss';
+
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 const FormItem = Form.Item;
 
@@ -21,6 +24,8 @@ interface IProps {
 }
 
 function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
+  const { theme } = useTheme();
+
   useEffect(() => {
     const { error } = loginAuth;
     if (error) {
@@ -40,7 +45,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
       <div className={style['form-body']}>
         <div className={style.form}>
           <div className={style.logo}>
-            {ui.logo ? <div><Image width={100} height={60} quality={50} sizes="30vw" alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
+            <Logo />
             <h2>Admin Panel</h2>
           </div>
           <Form

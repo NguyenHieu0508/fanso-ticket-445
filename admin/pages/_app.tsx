@@ -69,7 +69,7 @@ function Application({
   const { layout } = Component;
   const { store, props } = wrapper.useWrappedStore(rest);
   return (
-    <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
+    <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="dark">
       <Provider store={store}>
         <ConfigProvider theme={{
           token: {

@@ -1,5 +1,4 @@
 [data-theme='dark'] body {
-
   .ant-divider,
   .ant-divider-horizontal {
     color: var(--colorBlack);
@@ -168,6 +167,7 @@
 
   .ant-form .ant-form-item .ant-input-password {
     border-color: var(--colorLightGrey);
+    background-color: var(--colorWhite);
   }
 
   .ant-input-affix-wrapper .anticon.ant-input-password-icon {
@@ -175,7 +175,7 @@
   }
 
   .ant-input-affix-wrapper {
-    background-color: transparent;
+    background-color: var(--colorWhite);
 
     .ant-input-clear-icon {
       color: var(--colorBlack);
@@ -460,5 +460,11 @@
   .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active,
   .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-submenu-title:active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-submenu-title:active {
     background-color: var(--colorPrimary);
+  }
+  .ant-table-wrapper .ant-table-thead th.ant-table-column-has-sorters:hover, .ant-table-wrapper .ant-table-thead th.ant-table-column-sort {
+    background-color: var(--colorLightGrey);
+  }
+  .ant-table-wrapper .ant-table-column-sorter {
+    color:var(--colorDarkGrey) !important;
   }
 }
