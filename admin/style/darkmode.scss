@@ -449,11 +449,15 @@
   .ant-statistic .ant-statistic-title, .ant-radio-wrapper, .ant-checkbox-wrapper,
   .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item,
   .ant-form-item, 
-  .ant-statistic .ant-statistic-content  {
+  .ant-statistic .ant-statistic-content, .ant-menu-light  {
     color: var(--colorBlack);
   }
 
   .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
+  }
+  .ant-menu-light .ant-menu-item-selected,
+  .ant-menu-light:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active, :where(.css-dev-only-do-not-override-1jnnhdg).ant-menu-light>.ant-menu:not(.ant-menu-horizontal) .ant-menu-item:not(.ant-menu-item-selected):active {
+    background-color: var(--colorPrimary);
   }
 }
