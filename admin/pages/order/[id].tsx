@@ -60,108 +60,127 @@ function OrderDetailPage({ order }: IProps) {
           />
           <Page>
 
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Order number</strong>
-              : #
-              {order.orderNumber}
+              <div>
+                : #
+                {order.orderNumber}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Product name</strong>
-              :
-              {' '}
-              {order?.productInfo?.name || 'N/A'}
+              <div>
+                :
+                {' '}
+                {order?.productInfo?.name || 'N/A'}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Product description</strong>
-              :
-              {' '}
-              {order?.productInfo?.description || 'N/A'}
+              <div>
+                :
+                {' '}
+                {order?.productInfo?.description || 'N/A'}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Product type:</strong>
-              {' '}
-              <Tag color="pink">{order?.productInfo?.type || 'N/A'}</Tag>
+              <div>
+                {' '}
+                <Tag color="pink">{order?.productInfo?.type || 'N/A'}</Tag>
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Buyer</strong>
-              :
-              {' '}
-              {`${order.userInfo?.name || 'N/A'}  - @${order.userInfo?.username || 'n/a'}`}
+              <div>
+                :
+                {' '}
+                {`${order.userInfo?.name || 'N/A'}  - @${order.userInfo?.username || 'n/a'}`}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Seller</strong>
-              :
-              {' '}
-              {`${order.performerInfo?.name || 'N/A'}  - @${order.performerInfo?.username || 'n/a'}`}
+              <div>
+                :
+                {' '}
+                {`${order.performerInfo?.name || 'N/A'}  - @${order.performerInfo?.username || 'n/a'}`}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Unit price</strong>
-              :
-              {' '}
-              $
-              {(order.unitPrice || 0).toFixed(2)}
+              <div>
+                :
+                {' '}
+                $
+                {(order.unitPrice || 0).toFixed(2)}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Quantity</strong>
-              :
-              {' '}
-              {order.quantity}
+              <div>
+                :
+                {' '}
+                {order.quantity}
+              </div>
             </div>
-            <div style={{ marginBottom: '10px' }}>
+            <div className="item-list">
               <strong>Total price</strong>
-              :
-              {' '}
-              $
-              {(order.totalPrice || 0).toFixed(2)}
+              <div>
+                :
+                {' '}
+                $
+                {(order.totalPrice || 0).toFixed(2)}
+              </div>
             </div>
             {order?.productInfo?.type === 'physical' ? (
               <div className="main-container">
-                <div style={{ marginBottom: '10px' }}>
+                <div className="item-list">
                   <strong>Delivery Address</strong>
-                  :
-                  {' '}
-                  {order?.deliveryAddress || 'N/A'}
+                  <div>
+                    :
+                    {' '}
+                    {order?.deliveryAddress || 'N/A'}
+                  </div>
                 </div>
-                <div style={{ marginBottom: '10px' }}>
+                <div className="item-list">
                   <strong>Shipping Code</strong>
-                  :
-                  {' '}
-                  <Input
-                    placeholder="Enter shipping code here"
-                    defaultValue={order?.shippingCode}
-                    onChange={(e) => setShippingCode(e.target.value)}
-                  />
+                  <div>
+                    <Input
+                      placeholder="Enter shipping code here"
+                      defaultValue={order?.shippingCode}
+                      onChange={(e) => setShippingCode(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <strong>Delivery Status:</strong>
-                  {' '}
-                  <Select
-                    onChange={(e) => setDeliveryStatus(e)}
-                    defaultValue={order.deliveryStatus}
-                    disabled={submiting || order.deliveryStatus === 'refunded'}
-                  >
-                    <Select.Option key="processing" value="processing" disabled>
-                      Processing
-                    </Select.Option>
-                    <Select.Option key="shipping" value="shipping">
-                      Shipped
-                    </Select.Option>
-                    <Select.Option key="delivered" value="delivered">
-                      Delivered
-                    </Select.Option>
-                    <Select.Option key="refunded" value="refunded">
-                      Refunded
-                    </Select.Option>
-                  </Select>
+                <div className="item-list">
+                  <strong>Delivery Status</strong>
+                  <div>
+                    <Select
+                      onChange={(e) => setDeliveryStatus(e)}
+                      defaultValue={order.deliveryStatus}
+                      disabled={submiting || order.deliveryStatus === 'refunded'}
+                    >
+                      <Select.Option key="processing" value="processing" disabled>
+                        Processing
+                      </Select.Option>
+                      <Select.Option key="shipping" value="shipping">
+                        Shipped
+                      </Select.Option>
+                      <Select.Option key="delivered" value="delivered">
+                        Delivered
+                      </Select.Option>
+                      <Select.Option key="refunded" value="refunded">
+                        Refunded
+                      </Select.Option>
+                    </Select>
+                  </div>
                 </div>
-                <div style={{ marginBottom: '10px' }}>
+                <div className="item-list-button">
                   <Button type="primary" onClick={onUpdate}>Update</Button>
+                  <Button danger onClick={() => Router.push('/order')} style={{ margin: '0 0 0 10px' }}>Back</Button>
                 </div>
               </div>
-            ) : <div style={{ marginBottom: '10px' }}><Tag color="success">{order.deliveryStatus}</Tag></div>}
-            <div style={{ marginBottom: '10px' }}>
-              <Button danger onClick={() => Router.push('/order')}>Back</Button>
-            </div>
+            ) : <div className="item-list"><Tag color="success">{order.deliveryStatus}</Tag></div>}
           </Page>
         </div>
       </Content>

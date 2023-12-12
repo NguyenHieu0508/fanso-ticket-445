@@ -85,7 +85,7 @@ function PayoutDetailPage({
             ]}
           />
           <Page>
-            <h1>Payout Request Details</h1>
+            <h1 style={{ marginTop: '0' }}>Payout Request Details</h1>
             <div style={{ margin: '20px 0', textAlign: 'center', width: '100%' }} className={style['payout-stats']}>
               <Space size="large">
                 <Statistic
@@ -108,44 +108,60 @@ function PayoutDetailPage({
                 />
               </Space>
             </div>
-            <p>
-              Creator:
-              {' '}
-              <strong>
+            <Divider />
+            <div className="item-list">
+              <strong>Creator</strong>
+              <div>
+                :
+                {' '}
                 <Avatar src={request?.sourceInfo?.avatar || '/no-avatar.jpg'} />
                 {' '}
                 {request?.sourceInfo?.name || request?.sourceInfo?.username || 'N/A'}
-              </strong>
-            </p>
-            <p>
-              Requested amount:
-              {' '}
-              $
-              {(request.requestTokens || 0).toFixed(2)}
-            </p>
-            <p>
-              Requested on:
-              {' '}
-              {formatDate(request.createdAt)}
-            </p>
-            <p className={style['creator-note']}>
-              Note from the creator:
-              {' '}
-              {request.requestNote}
-            </p>
-            <Divider />
+              </div>
+            </div>
+            <div className="item-list">
+              <strong>Requested amount</strong>
+              <div>
+                :
+                {' '}
+                $
+                {(request.requestTokens || 0).toFixed(2)}
+              </div>
+            </div>
+            <div className="item-list">
+              <strong>Requested on</strong>
+              <div>
+                :
+                {' '}
+                {formatDate(request.createdAt)}
+              </div>
+            </div>
+            <div className="item-list">
+              <strong>Note from the creator</strong>
+              <div>
+                :
+                {' '}
+                {request.requestNote}
+              </div>
+            </div>
             {request.paymentAccountType === 'paypal' && (
               <div>
                 <h2>Paypal Transfer</h2>
-                <p>
-                  Paypal Account:
-                  {' '}
-                  {paymentAccountInfo?.value?.email || 'N/A'}
-                </p>
-                <p>
-                  Amount: $
-                  {(request.requestTokens || 0).toFixed(2)}
-                </p>
+                <div className="item-list">
+                  <strong>Paypal Account</strong>
+                  <div>
+                    :
+                    {' '}
+                    {paymentAccountInfo?.value?.email || 'N/A'}
+                  </div>
+                </div>
+                <div className="item-list">
+                  <strong>Amount</strong>
+                  <div>
+                    : $
+                    {(request.requestTokens || 0).toFixed(2)}
+                  </div>
+                </div>
                 {/* <form action={config.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
                   <input type="hidden" name="cmd" value="_xclick" />
                   <input type="hidden" name="return" value={window.location.href} />
@@ -164,45 +180,62 @@ function PayoutDetailPage({
               <h2>
                 Bank Transfer
               </h2>
-              <p>
-                Bank name:
-                {' '}
-                {paymentAccountInfo?.bankName || 'N/A'}
-              </p>
-              <p>
-                Bank account number:
-                {' '}
-                {paymentAccountInfo?.bankAccount || 'N/A'}
-              </p>
-              <p>
-                Bank account:
-                {' '}
-                {`${paymentAccountInfo?.firstName} ${paymentAccountInfo?.lastName}`}
-              </p>
-              <p>
-                Bank routing:
-                {' '}
-                {paymentAccountInfo?.bankRouting || 'N/A'}
-              </p>
-              <p>
-                Bank swift code:
-                {' '}
-                {paymentAccountInfo?.bankSwiftCode || 'N/A'}
-              </p>
-              <p>
-                Country:
-                {' '}
-                {paymentAccountInfo?.country ? (
-                  <span>
-                    <img src={country?.flag} alt="flag" width="20px" />
-                    {' '}
-                    {country?.name}
-                  </span>
-                ) : 'N/A' }
-              </p>
+              <div className="item-list">
+                <strong>Bank name</strong>
+                <div>
+                  :
+                  {' '}
+                  {paymentAccountInfo?.bankName || 'N/A'}
+                </div>
+              </div>
+              <div className="item-list">
+                <strong>Bank account number</strong>
+                <div>
+                  :
+                  {' '}
+                  {paymentAccountInfo?.bankAccount || 'N/A'}
+                </div>
+              </div>
+              <div className="item-list">
+                <strong>Bank account</strong>
+                <div>
+                  :
+                  {' '}
+                  {`${paymentAccountInfo?.firstName} ${paymentAccountInfo?.lastName}`}
+                </div>
+              </div>
+              <div className="item-list">
+                <strong>Bank routing</strong>
+                <div>
+                  :
+                  {' '}
+                  {paymentAccountInfo?.bankRouting || 'N/A'}
+                </div>
+              </div>
+              <div className="item-list">
+                <strong>Bank swift code</strong>
+                <div>
+                  :
+                  {' '}
+                  {paymentAccountInfo?.bankSwiftCode || 'N/A'}
+                </div>
+              </div>
+              <div className="item-list">
+                <strong>Country</strong>
+                <div>
+                  :
+                  {' '}
+                  {paymentAccountInfo?.country ? (
+                    <span>
+                      <img src={country?.flag} alt="flag" width="20px" style={{ verticalAlign: 'middle' }} />
+                      {' '}
+                      {country?.name}
+                    </span>
+                  ) : 'N/A' }
+                </div>
+              </div>
             </div>
             )}
-            <Divider />
             <div style={{ marginBottom: '10px' }}>
               <p style={{ color: 'red' }}>
                 Please update the below status manually after the transaction is processed
@@ -237,7 +270,7 @@ function PayoutDetailPage({
                 autoSize={{ minRows: 3 }}
               />
             </div>
-            <div style={{ marginBottom: '10px', display: 'flex' }}>
+            <div className="item-list-button">
               <Button
                 disabled={submiting}
                 loading={submiting}

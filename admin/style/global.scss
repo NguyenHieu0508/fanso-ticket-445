@@ -1035,3 +1035,29 @@ body {
 
   }
 }
+.item-list {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--colorLightGrey);
+  > strong {
+    width: 150px;
+  }
+  > div {
+    width: calc(100% - 150px);
+  }
+  .ant-input {
+    width: auto;
+  }
+}
+.item-list-button {
+  text-align: center;
+  padding: 10px 0;
+}
+.ant-menu-light {
+  background: none !important;
+  border-bottom: 1px solid var(--colorLightGrey) !important;
+}
+.ant-breadcrumb {
+  padding: 15px !important;
+}

@@ -12,13 +12,21 @@
     &::before,
     &::after {
       background: var(--colorBlack);
+      border-color: var(--colorLightGrey);
     }
   }
 
   .ant-btn-default {
-    background-color: var(--colorGrey);
+    background-color: var(--colorLightGrey);
     color: var(--colorBlack);
+    border-color: var(--colorLightGrey);
   }
+  .ant-switch {
+    background-color: var(--colorLightGrey);
+  }
+  .ant-switch.ant-switch-checked {
+    background: var(--colorPrimary);
+}
 
   .ant-btn-default:disabled,
   .ant-btn-default.ant-btn-disabled,
@@ -50,11 +58,20 @@
   .ant-table table {
     border-color: var(--colorLightGrey);
   }
+  .ant-table-wrapper .ant-table-thead >tr>td {
 
+    &:first-child {
+      border-start-start-radius:0 !important;
+    }
+   &::before {
+    display: none;
+   }
+  }
   .ant-table-thead>tr>th,
   .ant-table-tbody>tr>td,
   .ant-table tfoot>tr>th,
-  .ant-table tfoot>tr>td {
+  .ant-table tfoot>tr>td,
+  .ant-table-wrapper .ant-table-thead >tr>td {
     background-color: var(--colorLightBlue);
     color: var(--colorBlack);
     border-color: var(--colorLightGrey);
@@ -123,7 +140,7 @@
   .ant-input-number {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
-
+    border-color: var(--colorLightGrey);
     .ant-input-number-handler-wrap * {
       background-color: var(--colorLightBlue);
       color: var(--colorBlack);
@@ -429,7 +446,10 @@
   .ant-upload-wrapper .ant-upload-drag p.ant-upload-text,
   .ant-form,
   .ant-upload-wrapper .ant-upload,
-  .ant-statistic .ant-statistic-title {
+  .ant-statistic .ant-statistic-title, .ant-radio-wrapper, .ant-checkbox-wrapper,
+  .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item,
+  .ant-form-item, 
+  .ant-statistic .ant-statistic-content  {
     color: var(--colorBlack);
   }
 

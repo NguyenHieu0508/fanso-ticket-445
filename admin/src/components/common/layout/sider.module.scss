@@ -65,6 +65,9 @@
 
     .ant-menu {
       background: var(--colorLightBlue);
+      ul.ant-menu-sub {
+        background: var(--colorLightGrey);
+      }
     }
   }
 

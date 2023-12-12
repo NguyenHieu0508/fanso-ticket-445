@@ -219,12 +219,10 @@ export function AccountForm({
           </Form.Item>
         </Col>
       </Row>
-      <div style={{ margin: 50 }}>
-        <Form.Item>
-          <Button block type="primary" htmlType="submit" loading={updating}>
-            Submit
-          </Button>
-        </Form.Item>
+      <div style={{ margin: 50, textAlign: 'center' }}>
+        <Button type="primary" htmlType="submit" loading={updating}>
+          Submit
+        </Button>
       </div>
     </Form>
   );
