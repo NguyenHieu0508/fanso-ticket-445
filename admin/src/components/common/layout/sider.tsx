@@ -22,7 +22,7 @@ function Sider(props: ISiderProps) {
   } = props;
 
   const { publicRuntimeConfig: config } = getConfig();
-  const { theme, setTheme } = useTheme();
+  const { theme = 'light', setTheme } = useTheme();
 
   return (
     <Layout.Sider

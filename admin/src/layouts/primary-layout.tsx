@@ -21,7 +21,6 @@ interface DefaultProps extends IUIConfig {
   ui: IUIConfig;
   updateUIValue: Function;
   loadUIValue: Function;
-  theme: string;
 }
 
 function PrimaryLayout({

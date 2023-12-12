@@ -9,8 +9,10 @@ import Link from 'next/link';
 import getConfig from 'next/config';
 import { IUIConfig } from 'src/interfaces';
 import { showError } from '@lib/message';
-import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import style from './auth.module.scss';
+
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 const FormItem = Form.Item;
 
@@ -40,7 +42,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
       <div className={style['form-body']}>
         <div className={style.form}>
           <div className={style.logo}>
-            {ui.logo ? <div><Image width={100} height={60} quality={50} sizes="30vw" alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
+            <Logo />
             <h2>Admin Panel</h2>
           </div>
           <Form
@@ -73,15 +75,17 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
                 placeholder="Password"
               />
             </FormItem>
-            <Button
-              block
-              type="primary"
-              loading={requesting}
-              disabled={requesting}
-              htmlType="submit"
-            >
-              LOG IN
-            </Button>
+            <FormItem>
+              <Button
+                block
+                type="primary"
+                loading={requesting}
+                disabled={requesting}
+                htmlType="submit"
+              >
+                LOG IN
+              </Button>
+            </FormItem>
           </Form>
           <p>
             <Link href="/auth/forgot">
