@@ -204,7 +204,9 @@ export class SubscriptionService {
     if (req.subscriptionType) {
       query.subscriptionType = req.subscriptionType;
     }
-
+    if (req.status) {
+      query.status = req.status;
+    }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
         $gte: moment(req.fromDate).startOf('day').toDate(),
@@ -263,6 +265,9 @@ export class SubscriptionService {
       userId: user._id,
       status: { $ne: SUBSCRIPTION_STATUS.CREATED }
     } as any;
+    if (req.status) {
+      query.status = req.status;
+    }
     if (req.performerId) {
       query.performerId = req.performerId;
     }
