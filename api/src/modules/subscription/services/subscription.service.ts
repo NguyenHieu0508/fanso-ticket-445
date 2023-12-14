@@ -145,6 +145,20 @@ export class SubscriptionService {
         $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
+    if (req.status) {
+      query.status = req.status;
+      if (req.status === 'suspended') {
+        query.status = 'active';
+        query.expiredAt = {
+          $lt: new Date()
+        };
+      } else if (req.status === 'active') {
+        query.status = 'active';
+        query.expiredAt = {
+          $gt: new Date()
+        };
+      }
+    }
     let sort = {
       updatedAt: -1
     } as any;
@@ -206,6 +220,17 @@ export class SubscriptionService {
     }
     if (req.status) {
       query.status = req.status;
+      if (req.status === 'suspended') {
+        query.status = 'active';
+        query.expiredAt = {
+          $lt: new Date()
+        };
+      } else if (req.status === 'active') {
+        query.status = 'active';
+        query.expiredAt = {
+          $gt: new Date()
+        };
+      }
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
@@ -267,6 +292,17 @@ export class SubscriptionService {
     } as any;
     if (req.status) {
       query.status = req.status;
+      if (req.status === 'suspended') {
+        query.status = 'active';
+        query.expiredAt = {
+          $lt: new Date()
+        };
+      } else if (req.status === 'active') {
+        query.status = 'active';
+        query.expiredAt = {
+          $gt: new Date()
+        };
+      }
     }
     if (req.performerId) {
       query.performerId = req.performerId;

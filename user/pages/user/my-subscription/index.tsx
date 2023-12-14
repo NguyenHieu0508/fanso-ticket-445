@@ -103,6 +103,10 @@ function SubscriptionPage(props: IProps) {
     {
       key: 'deactivated',
       text: 'Inactive'
+    },
+    {
+      key: 'suspended',
+      text: 'Suspended'
     }
   ];
   const types = [
