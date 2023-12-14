@@ -220,6 +220,14 @@ export class AuthService {
     return null;
   }
 
+  public async getForgot(token: string): Promise<ForgotModel> {
+    return this.forgotModel.findOne({ token });
+  }
+
+  public async removeForgot(id: string) {
+    await this.forgotModel.deleteOne({ _id: id });
+  }
+
   public async forgot(
     auth: AuthModel,
     source: {
@@ -464,7 +472,7 @@ export class AuthService {
     }
     if (verifications.length) {
       const ids = verifications.map((v) => v._id);
-      await this.verificationModel.updateMany({ _id: { $in: ids } }, { $set: { token } });
+      await this.verificationModel.updateMany({ _id: { $in: ids } }, { $set: { token, updatedAt: new Date() } });
     }
     const verificationLink = new URL(`auth/email-verification?token=${token}`, getConfig('app').baseUrl).href;
     const siteName = SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
@@ -491,6 +499,8 @@ export class AuthService {
       verifications.map(async (verification) => {
         // eslint-disable-next-line no-param-reassign
         verification.verified = true;
+        // eslint-disable-next-line no-param-reassign
+        verification.updatedAt = new Date();
         await verification.save();
         if (verification.sourceType === 'user') {
           await this.userService.updateVerificationStatus(verification.sourceId);
