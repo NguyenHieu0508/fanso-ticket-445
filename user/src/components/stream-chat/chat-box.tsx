@@ -10,7 +10,7 @@ import dynamic from 'next/dynamic';
 import { IPerformer } from '@interfaces/performer';
 import { IConversation } from '@interfaces/message';
 import { useDispatch } from 'react-redux';
-import { resetStreamMessage } from '@redux/stream-chat/actions';
+import { resetAllStreamMessage } from '@redux/stream-chat/actions';
 import style from './chat-box.module.scss';
 
 const StreamMessenger = dynamic(() => import('@components/stream-chat/Messenger'), { ssr: false });
@@ -21,7 +21,7 @@ interface IProps {
 }
 
 const checkPermission = (user, conversation) => {
-  if (user?._id === conversation?.data?.performerId || user?.roles?.includes('admin')) {
+  if (user?._id === conversation?.performerId || user?.roles?.includes('admin')) {
     return true;
   }
   return false;
@@ -54,7 +54,7 @@ function ChatBox({
         activeConversation._id
       );
 
-      dispatch(resetStreamMessage());
+      dispatch(resetAllStreamMessage({ conversationId: activeConversation._id }));
     } catch (e) {
       showError(e);
     } finally {
@@ -91,9 +91,10 @@ function ChatBox({
         </div>
       </div>
       {canReset && (
-      <div style={{ margin: '10px' }}>
+      <div style={{ margin: '14px' }}>
         <Button
-          type="primary"
+          className="secondary"
+          block
           loading={removing}
           onClick={() => removeAllMessage()}
         >
