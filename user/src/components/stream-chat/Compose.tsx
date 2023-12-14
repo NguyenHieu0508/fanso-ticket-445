@@ -70,7 +70,7 @@ function StreamChatCompose({ conversation }: IProps) {
   };
 
   return (
-    <div className={`${style.compose} stream`}>
+    <div className={`${style.compose}`}>
       <TextArea
         value={text}
         className={style['compose-input']}
