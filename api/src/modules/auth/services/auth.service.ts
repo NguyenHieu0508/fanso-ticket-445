@@ -103,36 +103,6 @@ export class AuthService {
     return auth.save();
   }
 
-  public async create(data: AuthCreateDto): Promise<AuthModel> {
-    const salt = this.generateSalt();
-    let newVal = data.value;
-    if (['email', 'username'].includes(data.type) && newVal) {
-      newVal = this.encryptPassword(newVal, salt);
-    }
-
-    // avoid admin update
-    // TODO - should listen via user event?
-    let auth = await this.authModel.findOne({
-      type: data.type,
-      source: data.source,
-      sourceId: data.sourceId
-    });
-    if (!auth) {
-      // eslint-disable-next-line new-cap
-      auth = new this.authModel({
-        type: data.type,
-        source: data.source,
-        sourceId: data.sourceId
-      });
-    }
-
-    auth.salt = salt;
-    auth.value = newVal;
-    auth.key = data.key;
-
-    return auth.save();
-  }
-
   public async updateAuthPassword(data: AuthCreateDto) {
     const user = data.source === 'user'
       ? await this.userService.findById(data.sourceId)
@@ -179,33 +149,6 @@ export class AuthService {
     const encryptPassword = this.encryptPassword(pw, auth.salt);
     return encryptPassword === auth.value;
   }
-
-  // public generateJWT(auth: any, options: any = {}): string {
-  //   const newOptions = {
-  //     // 30d, in miliseconds
-  //     expiresIn: 60 * 60 * 24 * 7,
-  //     ...(options || {})
-  //   };
-  //   return jwt.sign(
-  //     {
-  //       authId: auth._id,
-  //       source: auth.source,
-  //       sourceId: auth.sourceId
-  //     },
-  //     process.env.TOKEN_SECRET,
-  //     {
-  //       expiresIn: newOptions.expiresIn
-  //     }
-  //   );
-  // }
-
-  // public verifyJWT(token: string) {
-  //   try {
-  //     return jwt.verify(token, process.env.TOKEN_SECRET);
-  //   } catch (e) {
-  //     return false;
-  //   }
-  // }
 
   public async getSourceFromAuthSession(auth: { source: string, sourceId: Types.ObjectId }): Promise<any> {
     if (auth.source === 'user') {

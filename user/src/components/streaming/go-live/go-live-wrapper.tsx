@@ -109,10 +109,6 @@ function GoLiveWrapper() {
     }
   };
 
-  const resetAllMessages = () => {
-    dispatch(resetAllStreamMessage());
-  };
-
   useEffect(() => {
     if (activeStream) {
       dispatch(getStreamConversation({
@@ -187,7 +183,6 @@ function GoLiveWrapper() {
           <ChatBox
             user={user}
             activeConversation={activeConversation.data}
-            resetAllStreamMessage={resetAllMessages}
           />
         </div>
       </div>

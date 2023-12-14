@@ -9,11 +9,6 @@ export class PasswordChangePayload {
   @IsOptional()
     source = 'user';
 
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
-    type = 'email';
-
   @IsString()
   @MinLength(6)
   @IsNotEmpty()
@@ -21,11 +16,6 @@ export class PasswordChangePayload {
 }
 
 export class PasswordUserChangePayload {
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
-    type = 'email';
-
   @ApiProperty()
   @IsOptional()
   @IsString()

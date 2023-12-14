@@ -44,19 +44,6 @@ export class UserFeedController {
     return DataResponse.ok(data);
   }
 
-  @Get('/home-feeds')
-  @UseGuards(LoadUser)
-  @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async getSubscribedPerformerFeeds(
-    @Query() query: FeedSearchRequest,
-    @CurrentUser() user: UserDto,
-    @Request() req: any
-  ): Promise<DataResponse<any>> {
-    const data = await this.feedService.searchSubscribedPerformerFeeds(query, user, req.jwToken);
-    return DataResponse.ok(data);
-  }
-
   @Get('/:id')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)

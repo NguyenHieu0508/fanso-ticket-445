@@ -111,7 +111,7 @@ export class PerformerController {
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
 
     if (payload.password) {
-      await this.authService.create({
+      await this.authService.createAuthPassword({
         source: 'performer',
         sourceId: performer._id,
         type: 'password',
