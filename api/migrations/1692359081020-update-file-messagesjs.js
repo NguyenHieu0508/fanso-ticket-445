@@ -6,13 +6,10 @@ module.exports.up = async function (next) {
   if (!messages.length) return;
   await messages.reduce(async (lastPromise, message) => {
     await lastPromise;
-    const detail = await DB.collection(COLLECTION.MESSAGES).findOne({ _id: message._id });
-
-    if (!detail) return Promise.resolve();
 
     if (message?.type === 'media' || !message?.fileId || message?.fileIds?.length > 0) return Promise.resolve();
     await DB.collection(COLLECTION.MESSAGES).updateOne(
-      { _id: detail._id },
+      { _id: message._id },
       {
         $set: {
           type: 'media'
