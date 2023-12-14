@@ -103,7 +103,7 @@ export function PerformerTableListSubscription({
       title: 'Status',
       dataIndex: 'status',
       render(status: string, record: ISubscription) {
-        if (!nowIsBefore(record.expiredAt)) {
+        if (record.status === 'active' && !nowIsBefore(record.expiredAt)) {
           return <Tag color="red">Suspended</Tag>;
         }
         switch (status) {
