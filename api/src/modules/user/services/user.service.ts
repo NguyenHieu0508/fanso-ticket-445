@@ -332,7 +332,7 @@ export class UserService {
       {
         _id: userId
       },
-      { status: STATUS.ACTIVE, verifiedEmail: true }
+      { status: STATUS.ACTIVE, verifiedEmail: true, updatedAt: new Date() }
     );
   }
 
