@@ -116,12 +116,6 @@ export class FeedService extends APIRequest {
     );
   }
 
-  userHomeFeeds(query?: { [key: string]: any }) {
-    return this.get(
-      this.buildUrl('/user/feeds/home-feeds', query)
-    );
-  }
-
   findOne(id: string, headers?: { [key: string]: string }) {
     return this.get(`/user/feeds/${id}`, headers);
   }

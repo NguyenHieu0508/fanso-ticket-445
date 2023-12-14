@@ -76,7 +76,7 @@ function ModelRegisterForm({
           <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} creator!`}</h4>
           <p>
             {respData?.message
-              || 'Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
+              || 'Your application will be processed within 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
           </p>
         </div>,
         15

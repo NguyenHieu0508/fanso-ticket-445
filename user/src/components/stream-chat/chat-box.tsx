@@ -9,12 +9,13 @@ import {
 import dynamic from 'next/dynamic';
 import { IPerformer } from '@interfaces/performer';
 import { IConversation } from '@interfaces/message';
+import { useDispatch } from 'react-redux';
+import { resetStreamMessage } from '@redux/stream-chat/actions';
 import style from './chat-box.module.scss';
 
 const StreamMessenger = dynamic(() => import('@components/stream-chat/Messenger'), { ssr: false });
 
 interface IProps {
-  resetAllStreamMessage?: Function;
   user: IPerformer;
   activeConversation: IConversation;
 }
@@ -27,13 +28,13 @@ const checkPermission = (user, conversation) => {
 };
 
 function ChatBox({
-  resetAllStreamMessage,
   user,
   activeConversation
 }: IProps) {
   const [removing, setRemoving] = useState(false);
   const [canReset, setCanReset] = useState(false);
   const [showChat, setShowChat] = useState(true);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     setCanReset(checkPermission(user, activeConversation));
@@ -52,7 +53,8 @@ function ChatBox({
       await messageService.deleteAllMessageInConversation(
         activeConversation._id
       );
-      resetAllStreamMessage({ conversationId: activeConversation._id });
+
+      dispatch(resetStreamMessage());
     } catch (e) {
       showError(e);
     } finally {
@@ -102,9 +104,5 @@ function ChatBox({
     </>
   );
 }
-
-ChatBox.defaultProps = {
-  resetAllStreamMessage: () => {}
-};
 
 export default ChatBox;

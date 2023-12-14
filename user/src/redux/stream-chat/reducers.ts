@@ -156,29 +156,9 @@ const streamMessageReducer = [
   },
   {
     on: resetStreamMessage,
-    reducer(state: any) {
-      const nextState = { ...state };
+    reducer() {
       return {
-        ...nextState,
-        activeConversation: {},
-        sendMessage: {
-          sending: false
-        },
-        receiveMessage: {},
-        conversationMap: {}
-      };
-    }
-  },
-  {
-    on: resetAllStreamMessage,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      const { conversationId } = data.payload;
-      nextState.conversationMap[conversationId] = {
-        items: []
-      };
-      return {
-        ...nextState
+        ...initialMessageState
       };
     }
   },

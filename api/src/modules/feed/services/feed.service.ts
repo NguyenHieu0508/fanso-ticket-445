@@ -409,6 +409,21 @@ export class FeedService {
       query.fromSourceId = { $nin: performerIds };
     }
 
+    if (req.isHome === 'true') {
+      const [subscriptions, follows] = await Promise.all([
+        user ? this.subscriptionService.findSubscriptionList({
+          userId: user._id,
+          expiredAt: { $gt: new Date() }
+        }) : [],
+        user ? this.followService.find({ followerId: user._id }) : []
+      ]);
+      const subPerIds = subscriptions.map((s) => `${s.performerId}`);
+      const folPerIds = follows.map((s) => `${s.followingId}`);
+      const performerIds = uniq(subPerIds.concat(folPerIds));
+      query.fromSourceId = { $in: performerIds };
+      if ((user && user.isPerformer)) delete query.fromSourceId;
+    }
+
     if (req.performerId) {
       query.fromSourceId = toObjectId(req.performerId);
     }
@@ -440,57 +455,6 @@ export class FeedService {
       this.feedModel
         .find(query)
         .lean()
-        .sort(sort)
-        .limit(req.limit)
-        .skip(req.offset),
-      this.feedModel.countDocuments(query)
-    ]);
-    // populate video, photo, etc...
-    return {
-      data: await this.populateFeedData(data, user, jwToken),
-      total
-    };
-  }
-
-  public async searchSubscribedPerformerFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
-    const query = {
-      status: STATUS.ACTIVE
-    } as any;
-
-    const [subscriptions, follows] = await Promise.all([
-      user ? this.subscriptionService.findSubscriptionList({
-        userId: user._id,
-        expiredAt: { $gt: new Date() }
-      }) : [],
-      user ? this.followService.find({ followerId: user._id }) : []
-    ]);
-    const subPerIds = subscriptions.map((s) => s.performerId);
-    const folPerIds = follows.map((s) => s.followingId);
-    const performerIds = uniq(subPerIds.concat(folPerIds));
-    query.fromSourceId = { $in: performerIds };
-    if ((user && user.isPerformer)) delete query.fromSourceId;
-    if (req.q) {
-      query.$or = [
-        {
-          text: { $regex: new RegExp(req.q, 'i') }
-        }
-      ];
-    }
-    if (req.type) {
-      query.type = req.type;
-    }
-    if (req.fromDate && req.toDate) {
-      query.createdAt = {
-        $gte: moment(req.fromDate).startOf('day').toDate(),
-        $lte: moment(req.toDate).endOf('day').toDate()
-      };
-    }
-    const sort = {
-      updatedAt: -1
-    } as any;
-    const [data, total] = await Promise.all([
-      this.feedModel
-        .find(query)
         .sort(sort)
         .limit(req.limit)
         .skip(req.offset),

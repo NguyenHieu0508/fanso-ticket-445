@@ -19,6 +19,11 @@ export class FeedSearchRequest extends SearchRequest {
     type: string;
 
   @ApiProperty()
+  @IsString()
+  @IsOptional()
+    isHome: string;
+
+  @ApiProperty()
   @IsOptional()
   @IsString()
     fromDate: string;
