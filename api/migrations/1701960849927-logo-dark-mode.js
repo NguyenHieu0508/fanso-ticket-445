@@ -14,6 +14,7 @@ const settings = [
     public: true,
     group: 'general',
     editable: true,
+    autoload: true,
     meta: {
       upload: true,
       image: true
