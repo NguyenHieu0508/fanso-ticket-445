@@ -4,8 +4,7 @@ export const MESSAGE_TYPE = {
   VIDEO: 'video',
   AUDIO: 'audio',
   NOTIFY: 'notify',
-  TIP: 'tip',
-  MEDIA: 'media'
+  TIP: 'tip'
 };
 
 export const CONVERSATION_TYPE = {
