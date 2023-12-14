@@ -69,6 +69,10 @@ function PerformerSubscriberList() {
     {
       key: 'deactivated',
       text: 'Inactive'
+    },
+    {
+      key: 'suspended',
+      text: 'Suspended'
     }
   ];
   const types = [

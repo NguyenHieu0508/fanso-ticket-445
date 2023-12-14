@@ -3,7 +3,6 @@ import { SearchFilter } from '@components/common';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { UserTableListSubscription } from '@components/subscription/user-table-list-subscription';
-import { usePagination, useSearch } from '@lib/request';
 import { showError } from '@lib/utils';
 import { setSubscription } from '@redux/subscription/actions';
 import { subscriptionService } from '@services/index';
@@ -92,6 +91,42 @@ function SubscriptionPage(props: IProps) {
     if (user.isPerformer || !performer) return;
     updateSubscription({ showModal: true, performer, subscriptionType: subscription.subscriptionType });
   };
+  const statuses = [
+    {
+      key: '',
+      text: 'All Statuses'
+    },
+    {
+      key: 'active',
+      text: 'Active'
+    },
+    {
+      key: 'deactivated',
+      text: 'Inactive'
+    },
+    {
+      key: 'suspended',
+      text: 'Suspended'
+    }
+  ];
+  const types = [
+    {
+      key: '',
+      text: 'All Types'
+    },
+    {
+      key: 'free',
+      text: 'Free Subscription'
+    },
+    {
+      key: 'monthly',
+      text: 'Monthly Subscription'
+    },
+    {
+      key: 'yearly',
+      text: 'Yearly Subscription'
+    }
+  ];
 
   return (
     <>
@@ -99,6 +134,8 @@ function SubscriptionPage(props: IProps) {
       <div className="main-container">
         <PageHeading title="My Subscriptions" icon={<HeartOutlined />} />
         <SearchFilter
+          statuses={statuses}
+          subscriptionTypes={types}
           searchWithPerformer
           onSubmit={handleFilter}
         />

@@ -402,9 +402,10 @@ export function FeedForm({
             extra={<div className="error-color">{`UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('LLL') : ''}`}</div>}
           >
             <DatePicker
+              showNow={false}
               showTime={{ format: 'HH:mm' }}
               onChange={(v) => setStreamingScheduled(v)}
-              disabledDate={(current) => current && current < dayjs().endOf('d')}
+              disabledDate={(current) => current && current < dayjs().add(1, 'day').startOf('day')}
               defaultValue={streamingScheduled}
               style={{ width: '100%' }}
             />
