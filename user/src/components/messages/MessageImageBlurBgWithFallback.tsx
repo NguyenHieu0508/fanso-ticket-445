@@ -7,14 +7,13 @@ interface IProps {
   options: any;
   src: string;
   fallbackSrc?: string;
-  key?: string;
   handleViewPopup?: Function;
 }
 
 function MessageImageBlurBgWithFallback(props: IProps) {
   const {
     src, fallbackSrc = '/no-image.jpg', options,
-    key, handleViewPopup
+    handleViewPopup
   } = props;
   const [imgSrc, setImgSrc] = useState(src);
   return (
@@ -25,7 +24,6 @@ function MessageImageBlurBgWithFallback(props: IProps) {
     >
       <div className={style['main-content']} style={options.style}>
         <Image
-          key={key}
           width={256}
           height={256}
           {...options}
@@ -59,7 +57,6 @@ function MessageImageBlurBgWithFallback(props: IProps) {
 
 MessageImageBlurBgWithFallback.defaultProps = {
   fallbackSrc: '/no-image.jpg',
-  key: '',
   handleViewPopup: () => { }
 };
 

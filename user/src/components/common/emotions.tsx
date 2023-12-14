@@ -1,4 +1,4 @@
-import { useSelector } from 'react-redux';
+import { useTheme } from 'next-themes';
 import Picker from '@emoji-mart/react';
 
 interface IProps {
@@ -6,7 +6,7 @@ interface IProps {
 }
 
 function Emotions({ onEmojiClick }: IProps) {
-  const { theme } = useSelector((state: any) => state.ui);
+  const { theme } = useTheme();
   return (
     <div className="emoji-picker">
       <Picker
