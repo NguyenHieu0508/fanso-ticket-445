@@ -143,6 +143,14 @@ function FullScreenSvg() {
   );
 }
 
+function TwitterSvg() {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 28 28" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M21.1682 3H24.9003L16.7468 11.8954L26.3388 24H18.8283L12.9458 16.6586L6.21497 24H2.48062L11.2016 14.4854L2 3H9.70113L15.0184 9.71031L21.1682 3ZM19.8584 21.8677H21.9264L8.57744 5.02031H6.35826L19.8584 21.8677Z" />
+    </svg>
+  );
+}
+
 export function ModelIcon({
   style, rotate, spin, className
 }: IIcons) {
@@ -224,4 +232,9 @@ export function FullScreenIcon({
   style, rotate, spin, className
 }: IIcons) {
   return <Icon component={FullScreenSvg} className={className ? `${className} anticon-custom` : 'anticon-custom'} {...{ style, rotate, spin }} />;
+}
+export function TwitterIcon({
+  style, rotate, spin, className
+}: IIcons) {
+  return <Icon component={TwitterSvg} className={className ? `${className} anticon-custom` : 'anticon-custom'} {...{ style, rotate, spin }} />;
 }
