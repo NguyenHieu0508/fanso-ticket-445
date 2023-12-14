@@ -29,6 +29,7 @@
     color: var(--colorBlack);
     outline: thin;
     padding: 5px 10px;
+    resize: none;
 
     @media screen and (max-width: 550px) {
       font-size: 12px;
