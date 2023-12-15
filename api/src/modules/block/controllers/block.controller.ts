@@ -25,15 +25,13 @@ export class BlockController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async blockCountry(@Request() req: any): Promise<DataResponse<any>> {
-    let ipClient = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
-
-    if (ipClient.substr(0, 7) === '::ffff:') {
-      ipClient = ipClient.substr(7);
-    }
+    let ipAddress = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    // eslint-disable-next-line prefer-destructuring
+    ipAddress = ipAddress.split(',')[0];
     const whiteListIps = ['127.0.0.1', '0.0.0.1'];
-    if (whiteListIps.indexOf(ipClient) === -1) {
+    if (whiteListIps.indexOf(ipAddress) === -1) {
       try {
-        const userCountry = await this.countryService.findCountryByIP(ipClient) as any;
+        const userCountry = await this.countryService.findCountryByIP(ipAddress) as any;
         if (userCountry && userCountry.status === 'success' && userCountry.countryCode) {
           const check = await this.blockService.checkCountryBlock(userCountry.countryCode);
           return DataResponse.ok(check);

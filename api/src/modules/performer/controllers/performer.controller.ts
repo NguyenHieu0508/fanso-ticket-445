@@ -131,17 +131,15 @@ export class PerformerController {
     @Request() req: any,
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<Partial<PerformerDto>>> {
-    let ipClient = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
-
-    if (ipClient.substr(0, 7) === '::ffff:') {
-      ipClient = ipClient.substr(7);
-    }
+    let ipAddress = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    // eslint-disable-next-line prefer-destructuring
+    ipAddress = ipAddress.split(',')[0];
     // const ipClient = '115.75.211.252';
     const whiteListIps = ['127.0.0.1', '0.0.0.1'];
     let userCountry = null;
     let countryCode = null;
-    if (whiteListIps.indexOf(ipClient) === -1) {
-      userCountry = await this.countryService.findCountryByIP(ipClient);
+    if (whiteListIps.indexOf(ipAddress) === -1) {
+      userCountry = await this.countryService.findCountryByIP(ipAddress);
       if (userCountry && userCountry.status === 'success' && userCountry.countryCode) {
         countryCode = userCountry.countryCode;
       }
