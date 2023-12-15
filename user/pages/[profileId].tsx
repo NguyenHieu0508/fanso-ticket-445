@@ -20,21 +20,23 @@ type IProps = {
 function Profile({
   performer, previousRoute, error
 }: IProps) {
-  if (error) {
-    return <Result status={error?.statusCode as any || 404} title={error?.message || 'Not found'} />;
-  }
   const router = useRouter();
   const [live, setLive] = useState(performer?.live);
   const timeout = useRef() as any;
+  const [err, setError] = useState(error);
 
   const fetchPerformer = async () => {
-    const resp = (await performerService.findOne(performer._id, {
-      Authorization: ''
-    })).data;
-    if (resp?.live > 0) {
-      setLive(resp?.live);
+    try {
+      const resp = (await performerService.findOne(performer._id, {
+        Authorization: ''
+      })).data;
+      if (resp?.live > 0) {
+        setLive(resp?.live);
+      }
+      timeout.current = setTimeout(() => fetchPerformer(), 15000);
+    } catch (e) {
+      setError(await e);
     }
-    timeout.current = setTimeout(() => fetchPerformer(), 15000);
   };
 
   useEffect(() => {
@@ -48,6 +50,10 @@ function Profile({
   useEffect(() => {
     if (router.query.msg) message.info(router.query.msg);
   }, [router.query]);
+
+  if (err) {
+    return <Result status={err?.statusCode as any || 404} title={err?.message || 'Not found'} />;
+  }
 
   return (
     <>
