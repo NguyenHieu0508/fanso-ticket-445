@@ -41,16 +41,13 @@ export class ConversationController {
     @Query() query: ConversationSearchPayload,
     @Request() req: any
   ): Promise<DataResponse<ConversationDto[]>> {
-    let ipClient = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
-
-    if (ipClient.substr(0, 7) === '::ffff:') {
-      ipClient = ipClient.substr(7);
-    }
-    // const ipClient = '115.75.211.252';
+    let ipAddress = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    // eslint-disable-next-line prefer-destructuring
+    ipAddress = ipAddress.split(',')[0];
     const whiteListIps = ['127.0.0.1', '0.0.0.1'];
     let countryCode = null;
-    if (whiteListIps.indexOf(ipClient) === -1) {
-      const userCountry = await this.countryService.findCountryByIP(ipClient) as any;
+    if (whiteListIps.indexOf(ipAddress) === -1) {
+      const userCountry = await this.countryService.findCountryByIP(ipAddress) as any;
       if (userCountry?.status === 'success' && userCountry?.countryCode) {
         countryCode = userCountry.countryCode;
       }
