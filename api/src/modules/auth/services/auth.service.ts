@@ -200,7 +200,7 @@ export class AuthService {
     return true;
   }
 
-  public async loginTwitter({ callbackUrl = null }) {
+  public async loginTwitter(callbackUrl = '') {
     const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
     const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
     const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;

@@ -5,8 +5,6 @@ import {
   Body,
   Controller,
   HttpException,
-  Get,
-  Query,
   forwardRef,
   Inject,
   UsePipes,
@@ -20,8 +18,7 @@ import {
 } from 'src/modules/user/constants';
 import { PerformerService } from 'src/modules/performer/services';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { randomString } from 'src/kernel/helpers/string.helper';
-import { AuthGooglePayload, LoginByUsernamePayload } from '../payloads';
+import { AuthGooglePayload, AuthTwitterPayload, LoginByUsernamePayload } from '../payloads';
 import { AuthService } from '../services';
 import {
   PasswordIncorrectException,
@@ -95,11 +92,9 @@ export class LoginController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async twitterLogin(
-    @Body('callbackUrl') callbackUrl: string
+    @Body() payload: AuthTwitterPayload
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.loginTwitter({
-      callbackUrl
-    });
+    const resp = await this.authService.loginTwitter(payload.callbackUrl);
     return DataResponse.ok(resp);
   }
 
