@@ -416,31 +416,36 @@ export class PerformerService {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
     // check duplicated email
-    data.email = (data.email || '').toLowerCase();
-    if (data.email && data.email !== performer.email) {
-      const [emailCheck, countUserEmail] = await Promise.all([
-        this.performerModel.countDocuments({
-          email: data.email.toLowerCase(),
-          _id: { $ne: performer._id }
-        }),
-        this.userService.checkExistedEmailorUsername({ email: data.email })
-      ]);
-      if (emailCheck || countUserEmail) {
-        throw new EmailExistedException();
+    if (data.email) {
+      data.email = data.email.toLowerCase();
+      if (data.email !== performer.email) {
+        const [emailCheck, countUserEmail] = await Promise.all([
+          this.performerModel.countDocuments({
+            email: data.email,
+            _id: { $ne: performer._id }
+          }),
+          this.userService.checkExistedEmailorUsername({ email: data.email })
+        ]);
+        if (emailCheck || countUserEmail) {
+          throw new EmailExistedException();
+        }
       }
     }
     // check duplicated username
-    data.username = (data.username || '').trim().toLowerCase();
-    if (data.username && data.username !== performer.username) {
-      const [usernameCheck, countUserUsername] = await Promise.all([
-        this.performerModel.countDocuments({
-          username: data.username,
-          _id: { $ne: performer._id }
-        }),
-        this.userService.checkExistedEmailorUsername({ username: data.username })
-      ]);
-      if (usernameCheck || countUserUsername) {
-        throw new UsernameExistedException();
+
+    if (data.username) {
+      data.username = data.username.trim().toLowerCase();
+      if (data.username !== performer.username) {
+        const [usernameCheck, countUserUsername] = await Promise.all([
+          this.performerModel.countDocuments({
+            username: data.username,
+            _id: { $ne: performer._id }
+          }),
+          this.userService.checkExistedEmailorUsername({ username: data.username })
+        ]);
+        if (usernameCheck || countUserUsername) {
+          throw new UsernameExistedException();
+        }
       }
     }
     if (data.dateOfBirth) {
@@ -488,31 +493,37 @@ export class PerformerService {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
     // check duplicated email
-    data.email = (data.email || '').toLowerCase();
-    if (data.email && data.email !== performer.email) {
-      const [emailCheck, countUserEmail] = await Promise.all([
-        this.performerModel.countDocuments({
-          email: data.email.toLowerCase(),
-          _id: { $ne: performer._id }
-        }),
-        this.userService.checkExistedEmailorUsername({ email: data.email })
-      ]);
-      if (emailCheck || countUserEmail) {
-        throw new EmailExistedException();
+
+    if (data.email) {
+      data.email = data.email.toLowerCase();
+      if (data.email !== performer.email) {
+        const [emailCheck, countUserEmail] = await Promise.all([
+          this.performerModel.countDocuments({
+            email: data.email,
+            _id: { $ne: performer._id }
+          }),
+          this.userService.checkExistedEmailorUsername({ email: data.email })
+        ]);
+        if (emailCheck || countUserEmail) {
+          throw new EmailExistedException();
+        }
       }
     }
     // check duplicated username
-    data.username = (data.username || '').trim().toLowerCase();
-    if (data.username && data.username !== performer.username) {
-      const [usernameCheck, countUserUsername] = await Promise.all([
-        this.performerModel.countDocuments({
-          username: data.username,
-          _id: { $ne: performer._id }
-        }),
-        this.userService.checkExistedEmailorUsername({ username: data.username })
-      ]);
-      if (usernameCheck || countUserUsername) {
-        throw new UsernameExistedException();
+
+    if (data.username) {
+      data.username = data.username.trim().toLowerCase();
+      if (data.username !== performer.username) {
+        const [usernameCheck, countUserUsername] = await Promise.all([
+          this.performerModel.countDocuments({
+            username: data.username,
+            _id: { $ne: performer._id }
+          }),
+          this.userService.checkExistedEmailorUsername({ username: data.username })
+        ]);
+        if (usernameCheck || countUserUsername) {
+          throw new UsernameExistedException();
+        }
       }
     }
     if (data.dateOfBirth) {
@@ -560,7 +571,7 @@ export class PerformerService {
         this.userService.checkExistedEmailorUsername({ email: payload.email })
       ]);
       if (countPerformerEmail || countUserEmail) {
-        data.email = '';
+        data.email = null;
         data.verifiedEmail = false;
       }
     }
