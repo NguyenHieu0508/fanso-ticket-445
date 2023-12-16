@@ -289,13 +289,15 @@ function FormFeed({ feed, onDelete }: IProps) {
               let resp: any = {};
               if (fileItem.type.indexOf('image') > -1) {
                 resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
+                _fileIds = [..._fileIds, ...[resp.data._id]];
               } else if (fileItem.type.indexOf('video') > -1) {
                 resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
+                _fileIds = [resp.data._id];
               } else if (fileItem.type.indexOf('audio') > -1) {
                 resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
+                _fileIds = [resp.data._id];
               }
               result._id = resp.data._id;
-              _fileIds = [..._fileIds, ...[resp.data._id]];
             } catch (e) {
               message.error(`File ${fileItem.name} error!`);
             }

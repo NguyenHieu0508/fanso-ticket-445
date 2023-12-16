@@ -150,14 +150,13 @@ export function FeedForm({
 
   const beforeUploadRecord = async (blob) => {
     // delete if there are files
-    if (fileList[0]) {
+    if (fileList.length) {
       setAudioUrl('');
       setFileList([]);
     }
     const file = blob && await convertBlobUrlToFile(blob, `record_audio_${new Date().getTime()}`);
     setFileList([file]);
     setAudioUrl(blob);
-    return true;
   };
 
   const onStartStopRecord = (value) => {
@@ -217,8 +216,7 @@ export function FeedForm({
       message.error('You can upload maximum 12 files.');
       return;
     }
-
-    // setUploading(true);
+    setUploading(true);
     // create polls
     let pollIds = feed?.pollIds || [];
     // update feed can't edit poll
@@ -241,15 +239,17 @@ export function FeedForm({
             const result = fileItem;
             result.status = 'uploading';
             let resp: any = {};
-            if (fileItem.type.indexOf('image') > -1) {
+            if (fileItem.type.includes('image')) {
               resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
-            } else if (fileItem.type.indexOf('video') > -1) {
+              _fileIds = [..._fileIds, ...[resp.data._id]];
+            } else if (fileItem.type.includes('video')) {
               resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
-            } else if (fileItem.type.indexOf('audio') > -1) {
+              _fileIds = [resp.data._id];
+            } else if (fileItem.type.includes('audio')) {
               resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
+              _fileIds = [resp.data._id];
             }
             result._id = resp.data._id;
-            _fileIds = [..._fileIds, ...[resp.data._id]];
           } catch (e) {
             message.error(`File ${fileItem.name} error!`);
           }
