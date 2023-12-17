@@ -152,7 +152,7 @@ export class PerformerService {
     if (countryCode && `${user?._id}` !== `${model._id}`) {
       isBlocked = await this.performerBlockService.checkBlockedCountryByIp(model._id, countryCode);
       if (isBlocked) {
-        throw new HttpException('Your country has been blocked by this model', 403);
+        throw new HttpException('Your country has been blocked by this creator', 403);
       }
     }
     const dto = new PerformerDto(model);
@@ -165,7 +165,7 @@ export class PerformerService {
         model._id,
         user._id
       );
-      if (isBlockedByPerformer) throw new HttpException('You has been blocked by this model', 403);
+      if (isBlockedByPerformer) throw new HttpException('You has been blocked by this creator', 403);
       isBookMarked = await this.reactionService.findOneQuery({
         objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOKMARK
       });

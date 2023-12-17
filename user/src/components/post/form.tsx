@@ -257,6 +257,11 @@ export function FeedForm({
         return Promise.resolve();
       }, Promise.resolve());
     }
+    if (['video', 'photo', 'audio'].includes(type) && !_fileIds.length) {
+      message.error(`Please add ${type} file`);
+      setUploading(false);
+      return;
+    }
 
     // upload teaser
     let _teaserId = teaserId;
@@ -279,10 +284,7 @@ export function FeedForm({
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
     formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
-    if (['video', 'photo', 'audio'].includes(type) && !_fileIds.length) {
-      message.error(`Please add ${type} file`);
-      return;
-    }
+
     if (['text', 'scheduled-streaming'].includes(type)) {
       formValues.fileIds = [];
       formValues.teaserId = null;

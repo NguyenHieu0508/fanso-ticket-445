@@ -15,7 +15,7 @@ const PerformerAdvancedFilter = dynamic(() => import('@components/performer/comm
 function Performers() {
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(16);
-  const [filter, setFilter] = useState({ sortBy: 'popular' });
+  const [filter, setFilter] = useState({ sortBy: 'live' });
   const [performers, setPerformers] = useState([]);
   const [total, setTotal] = useState(0);
   const [fetching, setFetching] = useState(true);
@@ -80,7 +80,6 @@ function Performers() {
           />
           )}
         </div>
-
       </div>
     </>
   );
