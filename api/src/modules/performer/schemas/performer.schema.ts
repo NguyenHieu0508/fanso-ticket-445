@@ -75,7 +75,8 @@ const performerSchema = new mongoose.Schema({
   },
   verifiedDocument: {
     type: Boolean,
-    default: false
+    default: false,
+    index: true
   },
   gender: {
     type: String
@@ -96,7 +97,8 @@ const performerSchema = new mongoose.Schema({
   categoryIds: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      _id: false
+      _id: false,
+      index: true
     }
   ],
   height: {
@@ -123,7 +125,8 @@ const performerSchema = new mongoose.Schema({
   },
   isFreeSubscription: {
     type: Boolean,
-    default: true
+    default: true,
+    index: true
   },
   durationFreeSubscriptionDays: {
     type: Number,
@@ -233,7 +236,8 @@ const performerSchema = new mongoose.Schema({
   },
   isFeatured: {
     type: Boolean,
-    default: false
+    default: false,
+    index: true
   }
 });
 
