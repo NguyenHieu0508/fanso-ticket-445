@@ -23,11 +23,10 @@ export function PerformerSubscriptionForm({
   const dispatch = useDispatch();
   const { updating } = useSelector((state: any) => state.user);
   const [isFreeSubscription, setIsFreeSubscription] = useState(!!user?.isFreeSubscription);
+  const [freeSubscriptionDuration, setDuration] = useState(user.durationFreeSubscriptionDays);
   const {
     minimumSubscriptionPrice,
-    maximumSubscriptionPrice,
-    freeSubscriptionEnabled,
-    freeSubscriptionDuration
+    maximumSubscriptionPrice
   } = useSelector((state: any) => state.settings) as ISettings;
 
   const submit = (data: any) => {
@@ -50,21 +49,31 @@ export function PerformerSubscriptionForm({
     >
       <Row>
         <Col xl={12} md={12} xs={24}>
+
           <Form.Item name="isFreeSubscription" valuePropName="checked">
-            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subcription" onChange={(val) => setIsFreeSubscription(val)} disabled={!freeSubscriptionEnabled} />
+            <Switch unCheckedChildren="Paid Subscription" checkedChildren="Unpaid Subscription" onChange={(val) => setIsFreeSubscription(val)} />
           </Form.Item>
           {isFreeSubscription && (
-            <p className="black-color">
-              User can try
-              <b>
-                {' '}
-                {freeSubscriptionDuration}
-                {' '}
-                days
-                {' '}
-              </b>
-              of free subscription before subscribe to a subscription.
-            </p>
+            <Form.Item
+              name="durationFreeSubscriptionDays"
+              label="Duration (days)"
+              extra={(
+                <p className="black-color">
+                  User can try
+                  <b>
+                    {' '}
+                    {freeSubscriptionDuration}
+                    {' '}
+                    days
+                    {' '}
+                  </b>
+                  of free subscription before subscribe to a subscription.
+                </p>
+              )}
+              rules={[{ required: true }]}
+            >
+              <InputNumber onChange={(v) => setDuration(v)} min={1} max={30} />
+            </Form.Item>
           )}
           <Divider>*</Divider>
           <Form.Item
