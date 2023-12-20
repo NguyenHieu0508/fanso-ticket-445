@@ -839,6 +839,14 @@ export class PerformerService {
     await this.performerModel.updateOne({ _id: performerId }, { $inc: { balance: tokens } });
   }
 
+  public async updatePerformerCategory(categoryId: Types.ObjectId) {
+    await this.performerModel.updateMany({
+      categoryIds: { $in: categoryId }
+    }, {
+      $pull: { categoryIds: categoryId }
+    });
+  }
+
   public async checkAuthDocument(req: any, user: UserDto) {
     const { query } = req;
     if (user.roles && user.roles.indexOf('admin') > -1) {

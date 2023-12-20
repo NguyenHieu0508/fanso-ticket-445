@@ -128,4 +128,6 @@ export class PerformerModel extends Document {
   commissionPercentage: number;
 
   isFeatured: boolean;
+
+  categoryIds: Types.ObjectId[];
 }
