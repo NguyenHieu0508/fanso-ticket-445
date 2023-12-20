@@ -59,7 +59,9 @@ function CardsPage({ ui, settings }: IProps) {
     }
   };
 
-  useEffect(() => { getCards(); }, []);
+  useEffect(() => {
+    getCards();
+  }, []);
 
   return (
     <>
@@ -67,7 +69,7 @@ function CardsPage({ ui, settings }: IProps) {
         <title>
           {ui && ui.siteName}
           {' '}
-          | My Payment Card
+          | My Payment Cards
         </title>
       </Head>
       <div className="main-container">
@@ -81,7 +83,7 @@ function CardsPage({ ui, settings }: IProps) {
         {!fetching && cards.length < 10 && (
           <>
             <div className={style['card-form']}>
-              {settings.paymentGateway === 'stripe' && (
+              {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
                 <StripeCardForm submit={handleAddCard} submiting={submiting} />
               )}
             </div>

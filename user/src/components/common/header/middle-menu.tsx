@@ -54,7 +54,7 @@ export function MiddleMenu({
     return () => {
       router.events.off('routeChangeStart', handleChangeRoute);
     };
-  });
+  }, []);
 
   useEffect(() => {
     currentUser?._id && handleCountNotificationMessage();
