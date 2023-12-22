@@ -149,7 +149,7 @@ export class PerformerService {
     const model = await this.performerModel.findOne(query).lean();
     if (!model) throw new EntityNotFoundException();
     let isBlocked = false;
-    if (countryCode && `${user?._id}` !== `${model._id}`) {
+    if (countryCode && `${user?._id}` !== `${model._id}` && !user?.isPerformer) {
       isBlocked = await this.performerBlockService.checkBlockedCountryByIp(model._id, countryCode);
       if (isBlocked) {
         throw new HttpException('Your country has been blocked by this creator', 403);
@@ -161,7 +161,7 @@ export class PerformerService {
     let isSubscribed = null;
     let isFollowed = null;
     if (user) {
-      isBlockedByPerformer = `${user?._id}` !== `${model._id}` && await this.performerBlockService.checkBlockedByPerformer(
+      isBlockedByPerformer = `${user?._id}` !== `${model._id}` && !user?.isPerformer && await this.performerBlockService.checkBlockedByPerformer(
         model._id,
         user._id
       );
