@@ -8,6 +8,7 @@ import {
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/common/search-filter';
 import { formatDate } from '@lib/date';
+import { showError } from '@lib/message';
 import { performerCategoryService } from '@services/perfomer-category.service';
 import {
   Breadcrumb,
@@ -69,17 +70,15 @@ function Categories() {
 
   const deleteCategory = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this category?')) {
-      return false;
+      return;
     }
     try {
       await performerCategoryService.delete(id);
       message.success('Deleted successfully');
       await search(pagination.current);
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
-    return undefined;
   };
 
   useEffect(() => {
@@ -95,12 +94,12 @@ function Categories() {
         return (
           <Link
             href={{
-              pathname: '/creator/category/update/[id]',
+              pathname: '/creator-category/update/[id]',
               query: {
                 id: record._id
               }
             }}
-            as={`/creator/category/update/${record._id}`}
+            as={`/creator-category/update/${record._id}`}
           >
             {record.name}
           </Link>
@@ -133,12 +132,12 @@ function Categories() {
               <Menu.Item key="edit">
                 <Link
                   href={{
-                    pathname: '/creator/category/update/[id]',
+                    pathname: '/creator-category/update/[id]',
                     query: {
                       id
                     }
                   }}
-                  as={`/creator/category/update/${id}`}
+                  as={`/creator-category/update/${id}`}
                 >
                   <EditOutlined />
                   {' '}

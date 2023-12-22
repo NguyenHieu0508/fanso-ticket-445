@@ -6,7 +6,6 @@ import {
   Row, Select
 } from 'antd';
 import moment from 'moment';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
@@ -16,8 +15,6 @@ import { COUNTRIES } from 'src/constants/countries';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import classNames from 'classnames';
 import style from './model-register-form.module.scss';
-
-const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 
 const { Option } = Select;
 
@@ -99,7 +96,6 @@ function ModelRegisterForm({
         <p className="text-center">
           <small>Sign up to make money and interact with your fans!</small>
         </p>
-        <SocialLoginGroup />
         <Form
           name="creator_register"
           initialValues={{

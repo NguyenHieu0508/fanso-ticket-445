@@ -137,7 +137,7 @@ export class PerformerController {
     // const ipClient = '115.75.211.252';
     let userCountry = null;
     let countryCode = req.headers['cf-ipcountry'] || null;
-    if (!ipAddress.includes('127.0.0.1') && !countryCode && `${user?.username}` !== performerUsername) {
+    if (!ipAddress.includes('127.0.0.1') && !countryCode && !user?.isPerformer) {
       userCountry = await this.countryService.findCountryByIP(ipAddress);
       if (userCountry && userCountry.status === 'success' && userCountry.countryCode) {
         countryCode = userCountry.countryCode;

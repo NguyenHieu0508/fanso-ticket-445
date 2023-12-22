@@ -13,6 +13,7 @@ import { useState } from 'react';
 // import { performerCategoryService } from '@services/perfomer-category.service';
 import Router from 'next/router';
 import { performerCategoryService } from '@services/perfomer-category.service';
+import { showError } from '@lib/message';
 
 interface IFormValue {
   name: string;
@@ -30,17 +31,9 @@ function CategoryCreate() {
       await performerCategoryService.create(data);
       message.success('Created successfully');
       // TODO - redirect
-      Router.push(
-        {
-          pathname: '/creator/category'
-        },
-        '/creator/category'
-      );
+      Router.push('/creator-category');
     } catch (e) {
-      // TODO - check and show error here
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
-      setSubmiting(false);
+      showError(e);
     } finally {
       setSubmiting(false);
     }
@@ -49,7 +42,7 @@ function CategoryCreate() {
   return (
     <>
       <Head>
-        <title>Create new category</title>
+        <title>New category</title>
       </Head>
       <div style={{ marginBottom: '16px' }}>
         <Breadcrumb>
@@ -57,11 +50,11 @@ function CategoryCreate() {
             <HomeOutlined />
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link href="/creator/category">
+            <Link href="/creator-category">
               Categories
             </Link>
           </Breadcrumb.Item>
-          <Breadcrumb.Item>Create new category</Breadcrumb.Item>
+          <Breadcrumb.Item>New category</Breadcrumb.Item>
         </Breadcrumb>
       </div>
 
@@ -76,15 +69,15 @@ function CategoryCreate() {
                 description: ''
               } as IFormValue
             }
-          labelCol={{ span: 4 }}
-          wrapperCol={{ span: 20 }}
+          labelCol={{ span: 24 }}
+          wrapperCol={{ span: 24 }}
         >
           <Form.Item name="name" rules={[{ required: true, message: 'Please input name!' }]} label="Name">
             <Input placeholder="Enter category name" />
           </Form.Item>
 
-          <Form.Item name="slug" label="Slug">
-            <Input placeholder="Custom friendly slug" />
+          <Form.Item name="slug" label="Friendly Slug">
+            <Input />
           </Form.Item>
 
           <Form.Item name="ordering" label="Ordering">
@@ -94,10 +87,11 @@ function CategoryCreate() {
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={3} />
           </Form.Item>
-
-          <Button type="primary" htmlType="submit" style={{ marginBottom: '30px' }} loading={submiting}>
-            Submit
-          </Button>
+          <div className="text-center">
+            <Button type="primary" htmlType="submit" style={{ marginBottom: '30px' }} loading={submiting}>
+              Submit
+            </Button>
+          </div>
         </Form>
       </Page>
     </>

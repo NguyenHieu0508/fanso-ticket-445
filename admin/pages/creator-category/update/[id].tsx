@@ -65,7 +65,7 @@ function CategoryUpdate({ id }) {
             <HomeOutlined />
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link href="/creator/category">
+            <Link href="/creator-category">
               Categories
             </Link>
             {/* <span>Categories</span> */}

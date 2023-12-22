@@ -1,17 +1,22 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
-import { StringHelper, EntityNotFoundException } from 'src/kernel';
+import {
+  StringHelper, EntityNotFoundException, QueueEventService, QueueEvent
+} from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
+import { EVENT } from 'src/kernel/constants';
 import { CategoryModel } from '../models';
 import { PERFORMER_CATEGORY_MODEL_PROVIDER } from '../providers';
 import { CategoryCreatePayload, CategoryUpdatePayload } from '../payloads';
 import { PerformerCategoryDto } from '../dtos';
+import { DELETE_CATEGORY_CHANNEL } from '../constants';
 
 @Injectable()
 export class CategoryService {
   constructor(
     @Inject(PERFORMER_CATEGORY_MODEL_PROVIDER)
-    private readonly categoryModel: Model<CategoryModel>
+    private readonly categoryModel: Model<CategoryModel>,
+    private readonly queueEventService: QueueEventService
   ) {}
 
   public async find(params: any): Promise<CategoryModel[]> {
@@ -90,9 +95,11 @@ export class CategoryService {
       throw new EntityNotFoundException();
     }
     await this.categoryModel.deleteOne({ _id: id });
-    // TODO - fire event for category, then related data will be deleted?
-    // remove sub categories
-
+    await this.queueEventService.publish(new QueueEvent({
+      channel: DELETE_CATEGORY_CHANNEL,
+      eventName: EVENT.DELETED,
+      data: new PerformerCategoryDto(category)
+    }));
     // TODO - log user activity
   }
 }
