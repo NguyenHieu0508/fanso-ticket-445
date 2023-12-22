@@ -9,6 +9,7 @@ import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/performer/search-filter';
 import { formatDate } from '@lib/date';
+import { showError } from '@lib/message';
 import { performerService } from '@services/performer.service';
 import {
   Avatar,
@@ -47,11 +48,10 @@ export default function Performers() {
       setList(resp.data.data);
       setPagination({
         ...pagination,
-        total: resp.data.total,
-        responsive: Boolean
+        total: resp.data.total
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
+      showError(e);
     } finally {
       setSearching(false);
     }
@@ -88,18 +88,37 @@ export default function Performers() {
   }, [JSON.stringify(router.query)]);
 
   const onDelete = handleDelete;
-  // const openChangeTokenLog = this.handleOpenChangeTokenLog.bind(this);
   const columns = [
     {
       title: 'Avatar',
       dataIndex: 'avatar',
-      render: (avatar) => <Avatar src={avatar || '/no-avatar.jpg'} />
+      render: (avatar: string, record: IPerformer) => (
+        <Link
+          href={{
+            pathname: '/creator/update/[id]',
+            query: { id: record._id }
+          }}
+          as={`/creator/update/${record._id}`}
+        >
+          <Avatar src={avatar || '/no-avatar.jpg'} />
+        </Link>
+      )
     },
     {
       title: 'Display Name',
       dataIndex: 'name',
-      render(name: string) {
-        return <span>{name}</span>;
+      render(name: string, record: IPerformer) {
+        return (
+          <Link
+            href={{
+              pathname: '/creator/update/[id]',
+              query: { id: record._id }
+            }}
+            as={`/creator/update/${record._id}`}
+          >
+            {name}
+          </Link>
+        );
       }
     },
     {

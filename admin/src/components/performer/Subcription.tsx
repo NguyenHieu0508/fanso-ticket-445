@@ -20,11 +20,8 @@ interface IProps {
 }
 
 export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
-  const [isFreeSubscription, setIsFreeSubscription] = useState(false);
-
-  useEffect(() => {
-    setIsFreeSubscription(!!performer?.isFreeSubscription);
-  }, []);
+  const [isFreeSubscription, setIsFreeSubscription] = useState(!!performer?.isFreeSubscription);
+  const [freeSubscriptionDuration, setDuration] = useState(performer.durationFreeSubscriptionDays);
 
   return (
     <Form
@@ -51,11 +48,22 @@ export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
             <Form.Item
               name="durationFreeSubscriptionDays"
               label="Duration (days)"
-              help="Free subscription for xx days (CCbill)"
-              extra="Free subscription for xx days then $xx per month (Stripe)"
+              extra={(
+                <p className="black-color">
+                  User can try
+                  <b>
+                    {' '}
+                    {freeSubscriptionDuration}
+                    {' '}
+                    days
+                    {' '}
+                  </b>
+                  of free subscription before subscribe to a subscription.
+                </p>
+              )}
               rules={[{ required: true }]}
             >
-              <InputNumber min={1} />
+              <InputNumber onChange={(v) => setDuration(v)} min={1} max={30} />
             </Form.Item>
           )}
           <Form.Item

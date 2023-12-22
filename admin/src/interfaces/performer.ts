@@ -26,6 +26,7 @@ export interface IPerformer {
   eyes: string;
   sexualOrientation: string;
   isFreeSubscription: boolean;
+  durationFreeSubscriptionDays: number;
   monthlyPrice: number;
   yearlyPrice: number;
   stats: {

@@ -179,18 +179,18 @@ function PrimaryLayout({
     },
     {
       id: 'category',
-      name: 'Category',
+      name: 'Creator Categories',
       icon: <AreaChartOutlined />,
       children: [
         {
           id: 'Category-list',
-          name: 'All category',
-          route: '/creator/category'
+          name: 'All categories',
+          route: '/creator-category'
         },
         {
           id: 'Category-create',
           name: 'Create New',
-          route: '/creator/category/create'
+          route: '/creator-category/create'
         }
       ]
     },
