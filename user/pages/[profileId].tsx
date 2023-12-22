@@ -27,9 +27,7 @@ function Profile({
 
   const fetchPerformer = async () => {
     try {
-      const resp = (await performerService.findOne(performer._id, {
-        Authorization: ''
-      })).data;
+      const resp = (await performerService.findOne(performer._id)).data;
       if (resp?.live > 0) {
         setLive(resp?.live);
       }
