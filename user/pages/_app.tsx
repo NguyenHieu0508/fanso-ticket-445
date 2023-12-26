@@ -127,6 +127,7 @@ function Application({
   const { store, props } = wrapper.useWrappedStore(rest);
   const state = store.getState();
   const ga = state?.settings?.gaCode || '';
+  const maintenanceMode = !!props?.maintenanceMode;
   return (
     <>
       <Head>
@@ -148,7 +149,7 @@ function Application({
       <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
         <Provider store={store}>
           <Socket>
-            <BaseLayout layout={layout} maintenance={false}>
+            <BaseLayout layout={layout} maintenance={maintenanceMode}>
               <main className={myFont.className}>
                 <Component {...props.pageProps} />
               </main>
@@ -171,18 +172,17 @@ function Application({
 
 Application.getInitialProps = wrapper.getInitialAppProps((store) => async (context) => {
   const { Component, ctx } = context;
-
+  let maintenanceMode = false;
   // NOTE - do not move this line to condition above, will theor error
   if (typeof window === 'undefined') {
     const { serverRuntimeConfig } = getConfig();
     APIRequest.API_ENDPOINT = serverRuntimeConfig.API_ENDPOINT;
 
     // server side to load settings, once time only
-    const [setting] = await Promise.all([
-      settingService.all()
-    ]);
+    const settings = await settingService.all()
+    maintenanceMode = settings.maintenanceMode;
     await updateSettingsStore(store, {
-      ...setting
+      ...settings
     });
   }
   // won't check auth for un-authenticated page such as login, register
@@ -207,7 +207,8 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
   }
 
   return {
-    pageProps
+    pageProps,
+    maintenanceMode
   };
 });
 
