@@ -83,6 +83,7 @@ export default function FeedSlider({ feed }: IProps) {
             />
           ) : (
             <VideoStatusPlayer
+              onReady={() => setCount((s) => s + 1)}
               target="feedId"
               fileId={file._id}
               targetId={feed._id}
