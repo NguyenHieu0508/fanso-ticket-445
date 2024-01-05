@@ -93,7 +93,7 @@ export function VideoStatusPlayer({
         ...options,
         sources: [
           {
-            src: videoUrl,
+            src: videoUrl || '/video-sample.mp4',
             type: 'video/mp4'
           }
         ],
@@ -115,18 +115,19 @@ export function VideoStatusPlayer({
     } else {
       const player = playerRef.current;
 
-      player.autoplay(options.autoplay);
-      player.src(options.sources);
+      options.autoplay && player.autoplay(options.autoplay);
+      options.sources && player.src(options.sources);
     }
   }, [options, videoRef]);
 
   useEffect(() => {
     if (!playerRef.current || !videoUrl) return;
     if (videoUrl) {
-      playerRef.current.src({
+      playerRef.current.src([{
         src: videoUrl,
         type: 'video/mp4'
-      });
+      }]);
+      playerRef.current.play()
     }
   }, [playerRef.current, videoUrl]);
 
