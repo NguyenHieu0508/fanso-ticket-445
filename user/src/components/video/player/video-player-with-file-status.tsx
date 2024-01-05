@@ -15,6 +15,7 @@ interface ITranscodePlayer {
   options?: any;
   thumbUrl: string;
   fileId: string;
+  onReady?: Function;
 }
 
 export function VideoStatusPlayer({
@@ -22,7 +23,8 @@ export function VideoStatusPlayer({
   targetId,
   options = {},
   thumbUrl,
-  fileId
+  fileId,
+  onReady
 }: ITranscodePlayer) {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
@@ -37,7 +39,7 @@ export function VideoStatusPlayer({
     if (!current) return;
     const volume = current.volume();
     const isMuted = current.muted();
-    sessionStorage.setItem('defaultVolume', `${isMuted ? 0 : volume}`);
+    sessionStorage?.setItem('defaultVolume', `${isMuted ? 0 : volume}`);
     ([...players]).forEach((_player) => {
       if (_player.id_ === `${current.id_}`) return;
       // eslint-disable-next-line no-param-reassign
@@ -105,7 +107,7 @@ export function VideoStatusPlayer({
         playerRef.current.muted(!defaultVol);
         playerRef.current.on('volumechange', onChangeVolume);
         // videojs.log('player is ready');
-        // onReady && onReady(_player);
+        onReady && onReady(playerRef.current);
       });
 
       // You could update an existing player in the `else` block here
@@ -169,7 +171,8 @@ VideoStatusPlayer.defaultProps = {
     controls: true,
     playsinline: true,
     fluid: true
-  }
+  },
+  onReady: () => {}
 };
 
 export default VideoStatusPlayer;
