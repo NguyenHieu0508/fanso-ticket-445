@@ -55,6 +55,8 @@ import {
   PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER
 } from '../providers';
 
+const defaultUserName = `creator-${randomString(8, '0123456789')}`;
+
 @Injectable()
 export class PerformerService {
   constructor(
@@ -316,7 +318,7 @@ export class PerformerService {
       throw new EmailExistedException();
     }
 
-    data.username = data.username ? data.username.trim().toLowerCase() : `user${randomString(8, '0123456789')}`;
+    data.username = data.username ? data.username.trim().toLowerCase() : defaultUserName;
     data.email = data.email.toLowerCase();
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
@@ -365,10 +367,10 @@ export class PerformerService {
     //     data.avatarPath = avatar.path;
     //   }
     // }
-    data.username = data.username ? data.username.trim().toLowerCase() : `model${randomString(8, '0123456789')}`;
+    data.username = data.username ? data.username.trim().toLowerCase() : defaultUserName;
     data.email = data.email.toLowerCase();
     if (!data.name) {
-      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : 'No_display_name';
+      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
@@ -417,7 +419,7 @@ export class PerformerService {
 
     const data = { ...payload } as any;
     if (!data.name) {
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
+      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
     // check duplicated email
     if (data.email) {
@@ -494,7 +496,7 @@ export class PerformerService {
 
     const data = omit(payload, ['balance', 'commissionPercentage']) as any;
     if (!data.name) {
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
+      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
     // check duplicated email
 
