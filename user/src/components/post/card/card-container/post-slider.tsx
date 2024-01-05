@@ -21,7 +21,6 @@ export default function FeedSlider({ feed }: IProps) {
   const [current, setCurrent] = useState(0);
   const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 720;
   const { showPopup } = useViewPopup();
-
   return (
     <div className={classNames(style['feed-slider'])}>
       <Carousel
@@ -29,7 +28,7 @@ export default function FeedSlider({ feed }: IProps) {
         draggable
         swipe
         swipeToSlide
-        adaptiveHeight
+        adaptiveHeight={feed.type !== 'video'}
         arrows={false}
         dots
         infinite={false}
@@ -105,16 +104,6 @@ export default function FeedSlider({ feed }: IProps) {
               }}
             />
           );
-          // ) : (
-          //   <div key={file._id} className={classNames(style.proccessing, 'skeleton-loading')}>
-          //     {file.status === 'processing' && <Spin />}
-          //     <p>
-          //       Your file is
-          //       {' '}
-          //       {file.status === 'processing' ? 'currently processing' : 'error'}
-          //     </p>
-          //   </div>
-          // );
         })}
       </Carousel>
     </div>
