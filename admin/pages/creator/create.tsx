@@ -43,10 +43,10 @@ function PerformerCreate({
       const resp = await performerService.create({
         ...data
       });
-      if (_avatar) {
+      if (_avatar.current) {
         await performerService.uploadAvatar(_avatar.current, resp.data._id);
       }
-      if (_cover) {
+      if (_cover.current) {
         await performerService.uploadCover(_cover.current, resp.data._id);
       }
       message.success('Created successfully');

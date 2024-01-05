@@ -50,7 +50,6 @@ const layout = {
 
 interface IProps {
   onFinish: Function;
-  onUploaded?: Function;
   onBeforeUpload?: Function;
   performer?: IPerformer;
   submiting: boolean;
@@ -121,7 +120,6 @@ export class AccountForm extends PureComponent<IProps> {
       onFinish,
       submiting,
       categories,
-      onUploaded,
       onBeforeUpload
     } = this.props;
     const {
@@ -185,7 +183,6 @@ export class AccountForm extends PureComponent<IProps> {
                 <AvatarUpload
                   headers={uploadHeaders}
                   uploadUrl={performer ? performerService.getAvatarUploadUrl(performer?._id) : ''}
-                  onUploaded={() => onUploaded && onUploaded('avatar')}
                   onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'avatar')}
                   image={performer?.avatar || ''}
                 />
@@ -199,7 +196,6 @@ export class AccountForm extends PureComponent<IProps> {
                   onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'cover')}
                   onUploaded={({ base64 }) => {
                     this.setState({ coverUrl: base64 });
-                    onUploaded && onUploaded('cover');
                   }}
                 />
               </div>
