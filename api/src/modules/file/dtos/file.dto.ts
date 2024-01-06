@@ -148,7 +148,7 @@ export class FileDto {
   }
 
   public isAudio() {
-    return (this.mimeType || '').toLowerCase().includes('audio');
+    return (this.mimeType || '').toLowerCase().includes('audio') || (this.mimeType || '').toLowerCase().includes('video');
   }
 
   public toResponse() {
