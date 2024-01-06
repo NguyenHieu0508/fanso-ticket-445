@@ -287,13 +287,13 @@ function FormFeed({ feed, onDelete }: IProps) {
               const result = fileItem;
               result.status = 'uploading';
               let resp: any = {};
-              if (fileItem.type.indexOf('image') > -1) {
+              if (type === 'photo') {
                 resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
                 _fileIds = [..._fileIds, ...[resp.data._id]];
-              } else if (fileItem.type.indexOf('video') > -1) {
+              } else if (type === 'video') {
                 resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
                 _fileIds = [resp.data._id];
-              } else if (fileItem.type.indexOf('audio') > -1) {
+              } else if (type === 'audio') {
                 resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
                 _fileIds = [resp.data._id];
               }
