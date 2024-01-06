@@ -239,13 +239,13 @@ export function FeedForm({
             const result = fileItem;
             result.status = 'uploading';
             let resp: any = {};
-            if (fileItem.type.includes('image')) {
+            if (type === 'photo') {
               resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
               _fileIds = [..._fileIds, ...[resp.data._id]];
-            } else if (fileItem.type.includes('video')) {
+            } else if (type === 'video') {
               resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
               _fileIds = [resp.data._id];
-            } else if (fileItem.type.includes('audio')) {
+            } else if (type === 'audio') {
               resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
               _fileIds = [resp.data._id];
             }
