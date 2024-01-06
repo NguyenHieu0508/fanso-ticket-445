@@ -69,6 +69,7 @@ export default function FeedSlider({ feed }: IProps) {
                 controls: true,
                 playsinline: true,
                 fluid: true,
+                audioOnlyMode: file.type === 'feed-audio',
                 audioPosterMode: file.type === 'feed-audio',
                 isActive: current === index,
                 poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
@@ -93,6 +94,7 @@ export default function FeedSlider({ feed }: IProps) {
                 controls: true,
                 playsinline: true,
                 fluid: false,
+                audioOnlyMode: file.type === 'feed-audio',
                 audioPosterMode: file.type === 'feed-audio',
                 poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
                 sources: [
