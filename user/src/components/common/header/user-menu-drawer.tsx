@@ -27,6 +27,7 @@ import { ISettings } from '@interfaces/setting';
 import dynamic from 'next/dynamic';
 import style from './user-menu-drawer.module.scss';
 import ImageWithFallback from '../base/image-fallback';
+import useSettings from 'src/hooks/use-settings';
 
 const DarkmodeSwitch = dynamic(() => import('@components/common/base/darkmode-switch'), { ssr: false });
 
@@ -57,6 +58,7 @@ function UserMenuDrawer({
   settings
 }: IProps & PropsFromRedux) {
   if (!currentUser?._id) return null;
+  const { loading, data: streamSettings } =  useSettings(['agoraEnable', 'agoraAppId']);
   const router = useRouter();
   const { getSocket } = useContext(SocketContext);
 
@@ -142,7 +144,7 @@ function UserMenuDrawer({
     >
       {currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
-          {settings.agoraEnable && settings.agoraAppId && (
+          {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
               <Link href="/creator/live">
                 <div className={classNames(style['menu-item'], {

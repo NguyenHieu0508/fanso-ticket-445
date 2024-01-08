@@ -93,10 +93,7 @@ async function updateSettingsStore(store: Store, settings) {
   store.dispatch(
     updateSettings(
       pick(settings, [
-        SETTING_KEYS.AGORA_APPID,
-        SETTING_KEYS.AGORA_ENABLE,
         SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION,
-        SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.STRIPE_PUBLISHABLE_KEY,
         SETTING_KEYS.PAYMENT_GATEWAY,
         SETTING_KEYS.GOOGLE_ANALYTICS_CODE,
