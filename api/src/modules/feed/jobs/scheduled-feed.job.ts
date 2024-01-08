@@ -39,7 +39,8 @@ export class ScheduledFeedAgendaJob {
   }
 
   private async scheduleFeed(job: any, done: any) {
-    job.remove();
+    job.schedule('5 minutes', { skipImmediate: true });
+    await job.save();
     try {
       const feeds = await this.feedModel.find({
         isSchedule: true,
@@ -71,8 +72,10 @@ export class ScheduledFeedAgendaJob {
           })
         );
       }, Promise.resolve());
+    } catch {
+      job.schedule('10 seconds', { skipImmediate: true });
+      await job.save();
     } finally {
-      this.agenda.schedule('1 hour from now', SCHEDULE_FEED_AGENDA, {});
       typeof done === 'function' && done();
     }
   }

@@ -53,7 +53,8 @@ export class ScheduledStreamNofificationAgendaJob {
   }
 
   private async handleMailer(job: any, done: any) {
-    job.remove();
+    job.schedule('5 minutes', { skipImmediate: true });
+    await job.save();
     try {
       const notifications = await this.scheduledStreamNotificationModel.find({
         notified: false,
@@ -112,7 +113,6 @@ export class ScheduledStreamNofificationAgendaJob {
         return Promise.resolve();
       }, Promise.resolve());
     } finally {
-      this.agenda.schedule('1 minute from now', SCHEDULED_STREAM_NOTIFICATION_AGENDA, {});
       typeof done === 'function' && done();
     }
   }
