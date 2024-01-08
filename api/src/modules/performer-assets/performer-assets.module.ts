@@ -30,6 +30,7 @@ import { UserGalleryController } from './controllers/user-gallery.controller';
 import { ReactionAssetsListener, CommentAssetsListener, StockProductListener } from './listeners';
 import { UserModule } from '../user/user.module';
 import { CommentModule } from '../comment/comment.module';
+import { ScheduleVideosAgendaJob } from './jobs';
 
 @Module({
   imports: [
@@ -57,7 +58,8 @@ import { CommentModule } from '../comment/comment.module';
     ProductSearchService,
     ReactionAssetsListener,
     CommentAssetsListener,
-    StockProductListener
+    StockProductListener,
+    ScheduleVideosAgendaJob
   ],
   controllers: [
     AdminPerformerVideosController,

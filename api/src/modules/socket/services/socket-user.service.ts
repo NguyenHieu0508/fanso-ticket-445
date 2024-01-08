@@ -40,6 +40,8 @@ export class SocketUserService {
   }
 
   private async scheduleOfflineSockets(job: any, done: any): Promise<void> {
+    job.schedule('30 seconds', { skipImmediate: true });
+    await job.save();
     try {
       // get all onine users in the redis and check if socket is exist
       const redisClient = this.redisService.getClient();
@@ -94,8 +96,6 @@ export class SocketUserService {
         return Promise.resolve();
       }, Promise.resolve());
     } finally {
-      job.remove();
-      this.agenda.schedule('1 minute from now', SCHEDULE_OFFLINE_SOCKETS, {});
       typeof done === 'function' && done();
     }
   }

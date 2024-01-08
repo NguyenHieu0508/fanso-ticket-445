@@ -5,7 +5,6 @@ import { Model, Types } from 'mongoose';
 import {
   QueueEventService,
   QueueEvent,
-  AgendaService,
   EntityNotFoundException,
   ForbiddenException,
   StringHelper
@@ -39,8 +38,6 @@ export const CONVERT_TEASER_CHANNEL = 'CONVERT_TEASER_CHANNEL';
 export const PERFORMER_COUNT_VIDEO_CHANNEL = 'PERFORMER_COUNT_VIDEO_CHANNEL';
 const FILE_PROCESSED_TOPIC = 'FILE_PROCESSED';
 const TEASER_PROCESSED_TOPIC = 'TEASER_PROCESSED_TOPIC';
-const SCHEDULE_VIDEO_AGENDA = 'SCHEDULE_VIDEO_AGENDA';
-
 @Injectable()
 export class VideoService {
   constructor(
@@ -55,8 +52,7 @@ export class VideoService {
     @Inject(PERFORMER_VIDEO_MODEL_PROVIDER)
     private readonly PerformerVideoModel: Model<VideoModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly fileService: FileService,
-    private readonly agenda: AgendaService
+    private readonly fileService: FileService
   ) {
     this.queueEventService.subscribe(
       CONVERT_TEASER_CHANNEL,
@@ -68,59 +64,6 @@ export class VideoService {
       FILE_PROCESSED_TOPIC,
       this.handleFileProcessed.bind(this)
     );
-    this.defineJobs();
-  }
-
-  private async defineJobs() {
-    const collection = (this.agenda as any)._collection;
-    await collection.deleteMany({
-      name: {
-        $in: [
-          SCHEDULE_VIDEO_AGENDA
-        ]
-      }
-    });
-
-    this.agenda.define(SCHEDULE_VIDEO_AGENDA, {}, this.scheduleVideo.bind(this));
-    this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
-  }
-
-  private async scheduleVideo(job: any, done: any): Promise<void> {
-    job.remove();
-    try {
-      const videos = await this.PerformerVideoModel.find({
-        isSchedule: true,
-        scheduledAt: { $lte: new Date() }
-      }).lean();
-      await videos.reduce(async (lp, video) => {
-        await lp;
-        const v = new VideoDto(video);
-        await this.PerformerVideoModel.updateOne(
-          {
-            _id: v._id
-          },
-          {
-            isSchedule: false,
-            status: VIDEO_STATUS.ACTIVE,
-            updatedAt: new Date()
-          }
-        );
-        const oldStatus = video.status;
-        await this.queueEventService.publish(
-          new QueueEvent({
-            channel: PERFORMER_COUNT_VIDEO_CHANNEL,
-            eventName: EVENT.UPDATED,
-            data: {
-              ...v,
-              oldStatus
-            }
-          })
-        );
-      }, Promise.resolve());
-    } finally {
-      this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
-      typeof done === 'function' && done();
-    }
   }
 
   public async find(query) {
