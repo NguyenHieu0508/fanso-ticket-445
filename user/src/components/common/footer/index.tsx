@@ -7,6 +7,7 @@ import {
 } from 'react-redux';
 import classNames from 'classnames';
 import { Skeleton } from 'antd';
+import useSettings from 'src/hooks/use-settings';
 import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
@@ -29,7 +30,7 @@ function Footer({
   currentUser = null,
   menus = []
 }: IProps) {
-  const [content, setContent] = useState('');
+  const { data } = useSettings(['footerContent']);
   const router = useRouter();
 
   const footerMenus = menus?.filter((m) => m.section === 'footer').map((m) => {
@@ -37,11 +38,6 @@ function Footer({
     obj._id = Math.random();
     return obj;
   });
-
-  const loadContent = async () => {
-    const resp = await settingService.valueByKeys(['footerContent']);
-    setContent(resp.footerContent);
-  };
 
   const renderMenus = () => {
     if (!currentUser._id) {
@@ -96,10 +92,6 @@ function Footer({
     );
   };
 
-  useEffect(() => {
-    loadContent();
-  }, []);
-
   return (
     <div
       className={classNames(
@@ -110,7 +102,7 @@ function Footer({
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}
-        {content ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: content }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
+        {data.footerContent ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: data.footerContent }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
     </div>
   );
