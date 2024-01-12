@@ -2,7 +2,7 @@ import { HttpStatus } from '@nestjs/common';
 import { RuntimeException } from 'src/kernel';
 
 export class AlreadyVotedException extends RuntimeException {
-  constructor(msg: string | object = 'You have already voted it', error = 'ALREADY_VOTED') {
+  constructor(msg: string | object = "You've already voted'", error = 'ALREADY_VOTED') {
     super(msg, error, HttpStatus.UNPROCESSABLE_ENTITY);
   }
 }

@@ -34,7 +34,6 @@ export default function Polls({ feed }: IProps) {
       message.error('The poll is now closed');
       return;
     }
-    if (!window.confirm('Vote it?')) return;
     try {
       await feedService.votePoll(poll._id);
       const index = polls.findIndex((p) => p._id === poll._id);
