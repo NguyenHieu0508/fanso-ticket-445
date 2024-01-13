@@ -459,7 +459,6 @@ export class PerformerService {
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(performer._id);
-    const oldStatus = performer.status;
     const oldVerifiedDocument = performer.verifiedDocument;
     // fire event that updated performer status
     if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
@@ -469,7 +468,7 @@ export class PerformerService {
           eventName: EVENT.UPDATED,
           data: {
             ...new PerformerDto(newPerformer),
-            oldStatus
+            oldVerifiedDocument
           }
         })
       );
