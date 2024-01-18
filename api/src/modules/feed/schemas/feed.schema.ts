@@ -62,3 +62,11 @@ export const FeedSchema = new Schema({
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
+
+FeedSchema.index({
+  status: 1, fromSourceId: 1
+});
+FeedSchema.index({
+  isSchedule: 1,
+  scheduleAt: 1
+});
