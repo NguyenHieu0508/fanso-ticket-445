@@ -28,3 +28,11 @@ export const ReactSchema = new mongoose.Schema({
     default: Date.now
   }
 });
+
+ReactSchema.index({
+  objectType: 1, objectId: 1, createdBy: 1
+});
+
+ReactSchema.index({
+  objectType: 1, objectId: 1, createdBy: 1, action: 1
+});

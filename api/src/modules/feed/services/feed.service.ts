@@ -12,7 +12,7 @@ import { FileService } from 'src/modules/file/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { EVENT, STATUS } from 'src/kernel/constants';
-import { REACTION } from 'src/modules/reaction/constants';
+import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { TokenTransactionSearchService, TokenTransactionService } from 'src/modules/token-transaction/services';
@@ -105,7 +105,11 @@ export class FeedService {
     const [performers, files, actions, subscriptions, transactions, polls, follows] = await Promise.all([
       performerIds.length ? this.performerService.findByIds(performerIds) : [],
       fileIds.length ? this.fileService.findByIds(fileIds) : [],
-      user && user._id ? this.reactionService.findByQuery({ objectId: { $in: feedIds }, createdBy: user._id }) : [],
+      user && user._id ? this.reactionService.findByQuery({
+        objectType: REACTION_TYPE.FEED,
+        objectId: { $in: feedIds },
+        createdBy: user._id
+      }) : [],
       user && user._id ? this.subscriptionService.findSubscriptionList({
         userId: user._id,
         performerId: { $in: performerIds }
@@ -448,7 +452,7 @@ export class FeedService {
       };
     }
     const sort = {
-      updatedAt: -1
+      createdAt: -1
     } as any;
 
     const [data, total] = await Promise.all([

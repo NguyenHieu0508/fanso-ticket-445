@@ -24,3 +24,9 @@ export const VoteSchema = new Schema({
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
+
+VoteSchema.index({
+  targetSource: 1,
+  refId: 1,
+  fromSourceId: 1
+});
