@@ -26,6 +26,7 @@ function Profile({
   const [err, setError] = useState(error);
 
   const fetchPerformer = async () => {
+    if (!performer?._id) return;
     try {
       const resp = (await performerService.findOne(performer._id)).data;
       if (resp?.live > 0) {
