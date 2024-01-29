@@ -1,16 +1,16 @@
 import { showError } from '@lib/utils';
 import { settingService } from '@services/setting.service';
 import {
-  Button, Col, Form, Input, message,
-  Row, Skeleton
+  Button, Form, Input, message,
+  Skeleton
 } from 'antd';
-import classNames from 'classnames';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 import useCountdown from 'src/hooks/use-countdown';
 import useSettings from 'src/hooks/use-settings';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import Logo from '@components/common/base/logo';
 import style from './contact.module.scss';
 
 const { TextArea } = Input;
@@ -35,99 +35,103 @@ function ContactForm() {
     }
   };
 
-  if (loading) return <Skeleton.Node />;
-
   return (
-    <div className={classNames(
-      style['contact-box']
-    )}
-    >
-      <Row>
-        <Col
-          xs={24}
-          sm={24}
-          md={12}
-          lg={12}
-        >
-          <div className={`${style['content-left']}`}>
+    <div className="main-container">
+      <div className={style['contact-box']}>
+        <div className={`${style['content-left']}`}>
+          {loading ? <Skeleton.Image /> : (
             <Image
-              fill
               alt="welcome-placeholder"
+              fill
+              priority
+              quality={70}
+              sizes="(max-width: 768px) 100vw, (max-width: 2100px) 40vw"
               src={settings.loginPlaceholderImage || '/auth-img.png'}
             />
-          </div>
-        </Col>
-        <Col
-          xs={24}
-          sm={24}
-          md={12}
-          lg={12}
-          className="content-right"
-        >
-          <p className="text-center">
-            <span className="title">Contact Us</span>
-          </p>
-          <h5
-            className="text-center"
-            style={{ fontSize: 13, color: '#888' }}
-          >
-            Please fill out the form below and we will get back to you as soon as possible
-          </h5>
-          <Form
-            layout="vertical"
-            name="contact-from"
-            onFinish={onFinish}
-            scrollToFirstError
-          >
-            <Form.Item
-              name="name"
-              rules={[{ required: true, message: 'Tell us your full name' }]}
-            >
-              <Input placeholder="Full name" />
-            </Form.Item>
-            <Form.Item
-              name="email"
-              rules={[
-                {
-                  required: true,
-                  message: 'Tell us your email address.'
-                },
-                { type: 'email', message: 'Invalid email format' }
-              ]}
-            >
-              <Input placeholder="Email address" />
-            </Form.Item>
-            <Form.Item
-              name="message"
-              rules={[
-                { required: true, message: 'What can we help you?' },
-                {
-                  min: 20,
-                  message: 'Please input at least 20 characters.'
-                }
-              ]}
-            >
-              <TextArea rows={3} placeholder="Message" />
-            </Form.Item>
-            {/* <GoogleReCaptcha ui={ui} handleVerify={this.handleVerifyCapcha.bind(this)} /> */}
-            <div className="text-center">
-              <Button
-                size="large"
-                className="primary"
-                type="primary"
-                htmlType="submit"
-                loading={submiting || countTime > 0}
-                disabled={submiting || countTime > 0}
-                style={{ fontWeight: 600, width: '100%' }}
-              >
-                {countTime > 0 ? 'RESEND IN' : 'SEND'}
-                {' '}
-                {countTime > 0 && `${countTime}s`}
-              </Button>
+          )}
+        </div>
+        <div className={`${style['content-right']}`}>
+          <div className={style['contact-form']}>
+            <div className={style.logo}>
+              <Logo />
             </div>
-          </Form>
-        </Col>
-      </Row>
+            <h1 className={style.title}>
+              Contact Us
+            </h1>
+            <p className="text-center">
+              Please fill out the form below and we will get back to you as soon as possible
+            </p>
+            <Form
+              layout="vertical"
+              name="contact-from"
+              onFinish={onFinish}
+              scrollToFirstError
+            >
+              <Form.Item
+                name="name"
+                rules={[{ required: true, message: 'Tell us your full name' }]}
+              >
+                <Input placeholder="Full name" />
+              </Form.Item>
+              <Form.Item
+                name="email"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Tell us your email address.'
+                  },
+                  { type: 'email', message: 'Invalid email format' }
+                ]}
+              >
+                <Input placeholder="Email address" />
+              </Form.Item>
+              <Form.Item
+                name="message"
+                rules={[
+                  { required: true, message: 'What can we help you?' },
+                  {
+                    min: 20,
+                    message: 'Please input at least 20 characters.'
+                  }
+                ]}
+              >
+                <TextArea rows={6} placeholder="Message" />
+              </Form.Item>
+              <div className="text-center">
+                <Button
+                  size="large"
+                  className={style['form-button']}
+                  type="primary"
+                  htmlType="submit"
+                  loading={submiting || countTime > 0}
+                  disabled={submiting || countTime > 0}
+                  style={{ fontWeight: 600, width: '100%' }}
+                >
+                  {countTime > 0 ? 'RESEND IN' : 'SEND'}
+                  {' '}
+                  {countTime > 0 && `${countTime}s`}
+                </Button>
+              </div>
+            </Form>
+            <div className="text-center">
+              <p>
+                Have an account already?
+                &nbsp;
+                <Link href="/auth/login">
+                  Log in here.
+                </Link>
+              </p>
+              <p>
+                Are you a creator?
+                &nbsp;
+                <Link href="/auth/creator-register">
+                  Sign up here.
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

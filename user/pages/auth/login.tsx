@@ -71,9 +71,7 @@ function Login({
           </div>
           <div className={`${style['content-right']}`}>
             <div className={style.logo}>
-              <Link href="/auth/login">
-                <Logo />
-              </Link>
+              <Logo />
             </div>
             <p className="text-center">
               <small>Sign up to make money and interact with your fans!</small>
