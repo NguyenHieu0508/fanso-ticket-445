@@ -13,6 +13,7 @@ const BlankLayout = dynamic(() => import('./blank-layout'));
 const GEOLayout = dynamic(() => import('./geoBlocked-layout'));
 const MaintenaceLayout = dynamic(() => import('./maintenance-layout'));
 const PrimaryLayout = dynamic(() => import('./primary-layout'));
+const HomeLayout = dynamic(() => import('./home-layout'));
 
 declare global {
   interface Window {
@@ -30,7 +31,8 @@ const LayoutMap = {
   maintenance: MaintenaceLayout,
   primary: PrimaryLayout,
   public: PublicLayout,
-  blank: BlankLayout
+  blank: BlankLayout,
+  home: HomeLayout
 };
 
 export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
