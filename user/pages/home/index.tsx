@@ -9,8 +9,8 @@ import classNames from 'classnames';
 import { debounce } from 'lodash';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { connect, useSelector } from 'react-redux';
+import { useState } from 'react';
+import { connect } from 'react-redux';
 import {
   IBanner, ISettings, IUser
 } from 'src/interfaces';
@@ -20,8 +20,8 @@ import { skeletonLoading } from '@lib/loading';
 import style from './home.module.scss';
 
 const Banners = dynamic(() => import('@components/common/banner'));
-const HomePerformers = dynamic(() => import('@components/performer/home-listing'), { ssr: false, loading: skeletonLoading });
-const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'), { ssr: false, loading: skeletonLoading });
+const HomePerformers = dynamic(() => import('@components/performer/home-listing'));
+const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'));
 const ScrollListFeed = dynamic(() => import('@components/post/scroll-list'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
@@ -30,36 +30,13 @@ interface IProps {
   user: IUser;
 }
 
-function isInViewport(el) {
-  const rect = el?.getBoundingClientRect();
-  const bodyHeight = window.innerHeight || document.documentElement.clientHeight;
-  return rect?.bottom <= bodyHeight + 250;
-}
-
 function HomePage({
   user, settings, banners
 }: IProps) {
   const [keyword, setKeyword] = useState('');
   const [openSearch, setOpenSearch] = useState(false);
-  const [showFooter, setShowFooter] = useState(true);
   const [totalFeeds, setTotalFeeds] = useState(0);
   const [feedType, setFeedType] = useState('');
-
-  const handleScroll = () => {
-    const footer = document.getElementById('main-footer');
-    if (isInViewport(footer)) {
-      setShowFooter(false);
-    } else {
-      setShowFooter(true);
-    }
-  };
-
-  useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
 
   const onSearchFeed = debounce(async (e) => {
     setKeyword(e);
@@ -133,7 +110,7 @@ function HomePage({
               />
             </div>
             <div className={style['right-container']} id="home-right-container">
-              <HomePerformers showFooter={showFooter} />
+              <HomePerformers />
             </div>
           </div>
         </div>
@@ -144,6 +121,7 @@ function HomePage({
 
 HomePage.authenticate = true;
 HomePage.noredirect = true;
+HomePage.layout = 'home';
 
 export const getServerSideProps = async () => {
   const [banners] = await Promise.all([

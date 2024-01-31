@@ -18,11 +18,7 @@ import style from './home-listing.module.scss';
 
 const HomeFooter = dynamic(() => (import('@components/common/footer')), { ssr: false });
 
-interface IProps {
-  showFooter: boolean;
-}
-
-export function HomePerformers({ showFooter }: IProps) {
+export function HomePerformers() {
   const [performers, setPerformers] = useState<IPerformer[]>([]);
   const [fetching, setFetching] = useState(true);
   const [isFreeSubscription, setIsFree] = useState('') as any;
@@ -93,7 +89,7 @@ export function HomePerformers({ showFooter }: IProps) {
       </div>
       {!fetching && !performers?.length && <p className="text-center">No profile was found</p>}
       <div className={classNames(style['home-footer'], {
-        [style.active]: showFooter
+        [style.active]: true
       })}
       >
         <HomeFooter customId="home-footer" />
