@@ -81,11 +81,12 @@ export class VideoService {
   }
 
   public getVideoForView(file: FileDto, video: VideoDto, canView: boolean, jwToken: string) {
-    let fileUrl = canView ? file.getUrl(canView) : null;
+    let fileUrl = file.getUrl(canView);
     if (file.server !== Storage.S3) {
-      fileUrl = canView ? `${fileUrl}?videoId=${video._id}&token=${jwToken}` : null;
+      fileUrl = `${fileUrl}?videoId=${video._id}&token=${jwToken}`;
     }
     return {
+      _id: file._id,
       name: file.name,
       url: fileUrl,
       duration: file.duration,

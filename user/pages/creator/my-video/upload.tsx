@@ -61,15 +61,15 @@ function UploadVideo(props: IProps) {
     }
     const submitData = { ...data };
     if ((data.isSale && !data.price) || (data.isSale && data.price < 1)) {
-      message.error('Invalid amount of tokens');
+      message.error('Invalid price');
       return;
     }
     if (data.isSchedule && !data.scheduledAt) {
-      message.error('Invalid schedule date');
+      message.error('Invalid scheduled date');
       return;
     }
-    submitData.tags = [...[], ...data.tags];
-    submitData.participantIds = [...[], ...data.participantIds];
+    submitData.tags = data.tags;
+    submitData.participantIds = data.participantIds;
     const files = Object.keys(_files).reduce((f, key) => {
       if (_files[key]) {
         f.push({
@@ -83,11 +83,11 @@ function UploadVideo(props: IProps) {
     setUploading(true);
 
     try {
-      (await videoService.uploadVideo(
+      await videoService.uploadVideo(
         files,
         data,
         onUploading
-      )) as IResponse;
+      );
       message.success('Your video has been uploaded');
       Router.replace('/creator/my-video');
     } catch (e) {

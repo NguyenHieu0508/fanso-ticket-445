@@ -47,6 +47,8 @@ function PurchaseFeedForm(props: IProps) {
     }
   };
 
+  if (!open) return null;
+
   return (
     <Modal
       key="purchase_feed"

@@ -81,13 +81,16 @@ function CardsPage({ ui, settings }: IProps) {
           </span>
         </h2>
         {!fetching && cards.length < 10 && (
+          // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
-            <div className={style['card-form']}>
-              {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
-                <StripeCardForm submit={handleAddCard} submiting={submiting} />
-              )}
-            </div>
-            <p className="text-center">You can add up to 10 cards.</p>
+            {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
+              <>
+                <div className={style['card-form']}>
+                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                </div>
+                <p className="text-center">You can add up to 10 cards.</p>
+              </>
+            )}
           </>
         )}
         <div className={style['card-list']}>

@@ -16,11 +16,11 @@ interface IProps {
 }
 
 export default function FeedSlider({ feed }: IProps) {
-  if (!feed?.files || !feed.files.length) return null;
   const [_, setCount] = useState(1);
   const [current, setCurrent] = useState(0);
   const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 720;
   const { showPopup } = useViewPopup();
+  if (!feed?.files || !feed.files.length) return null;
   return (
     <div className={classNames(style['feed-slider'])}>
       <Carousel
@@ -92,7 +92,7 @@ export default function FeedSlider({ feed }: IProps) {
                 autoplay: false,
                 controls: true,
                 playsinline: true,
-                fluid: false,
+                fluid: true,
                 audioPosterMode: file.type === 'feed-audio',
                 poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
                 sources: [

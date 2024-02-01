@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { formatDate } from '@lib/date';
 import { TickIcon } from 'src/icons';
 import { useSelector } from 'react-redux';
-import { useContext, useEffect, useState } from 'react';
+import {
+  useContext, useEffect, useRef, useState
+} from 'react';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
@@ -38,21 +40,26 @@ function FeedCard({
   const { performer } = feed;
   const { socket } = useContext(SocketContext);
   const [isBought, setIsBought] = useState(feed.isBought);
+  const init = useRef(false);
 
   const onPaymentSuccess = ({ item }) => {
+    // TODO refetch url video if S3
     if (!item || item._id !== feed._id || isBought) return;
     setIsBought(true);
   };
 
   useEffect(() => {
-    socket && socket.on('token_transaction_success', onPaymentSuccess);
+    if (!init.current && socket) {
+      socket.on('token_transaction_success', onPaymentSuccess);
+      init.current = true;
+    }
     return () => {
       socket && socket.off('token_transaction_success', onPaymentSuccess);
     };
   }, [socket]);
 
   let canView = (!feed.isSale && feed.isSubscribed)
-    || isBought
+    || (feed.isSale && feed.price && isBought)
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price);
 
