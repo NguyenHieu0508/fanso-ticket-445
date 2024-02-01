@@ -25,9 +25,9 @@ import { SocketContext } from 'src/socket';
 import classNames from 'classnames';
 import { ISettings } from '@interfaces/setting';
 import dynamic from 'next/dynamic';
+import useSettings from 'src/hooks/use-settings';
 import style from './user-menu-drawer.module.scss';
 import ImageWithFallback from '../base/image-fallback';
-import useSettings from 'src/hooks/use-settings';
 
 const DarkmodeSwitch = dynamic(() => import('@components/common/base/darkmode-switch'), { ssr: false });
 
@@ -58,7 +58,7 @@ function UserMenuDrawer({
   settings
 }: IProps & PropsFromRedux) {
   if (!currentUser?._id) return null;
-  const { loading, data: streamSettings } =  useSettings(['agoraEnable', 'agoraAppId']);
+  const { loading, data: streamSettings } = useSettings(['agoraEnable', 'agoraAppId']);
   const router = useRouter();
   const { getSocket } = useContext(SocketContext);
 
@@ -314,7 +314,7 @@ function UserMenuDrawer({
               Edit Profile
             </div>
           </Link>
-          {['stripe'].includes(settings.paymentGateway) && (
+          {['stripe'].includes(settings.paymentGateway) && settings.stripePublishableKey && (
             <Link href="/user/cards">
               <div
                 className={classNames(style['menu-item'], {

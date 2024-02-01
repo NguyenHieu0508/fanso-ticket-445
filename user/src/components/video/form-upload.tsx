@@ -26,11 +26,11 @@ import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { IPerformer, IVideo } from 'src/interfaces/index';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { validateMessages } from '@lib/message';
+import { showError } from '@lib/utils';
 import style from './form-upload.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -39,9 +39,9 @@ interface IProps {
   user: IPerformer;
   video?: IVideo;
   submit: Function;
-  beforeUpload?: Function;
-  uploading?: boolean;
-  uploadPercentage?: number;
+  beforeUpload: Function;
+  uploading: boolean;
+  uploadPercentage: number;
 }
 
 const layout = {
@@ -74,14 +74,12 @@ export function FormUploadVideo(props: IProps) {
         await performerService.search({
           q,
           performerIds: performerIds || '',
-          limit: 500
+          limit: 99
         })
-      ).data;
-      const performersData = resp.data || [];
-      setPerformers(performersData);
+      );
+      setPerformers(resp.data.data);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred');
+      showError(e);
     }
   }, 500);
 
@@ -106,51 +104,8 @@ export function FormUploadVideo(props: IProps) {
       type === 'teaser' && setRemovedTeaser(true);
       type === 'thumbnail' && setRemovedThumbnail(true);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
+      showError(e);
     }
-  };
-
-  // eslint-disable-next-line arrow-body-style
-  const previewModal = () => {
-    return (
-      <Modal
-        width={767}
-        footer={null}
-        onOk={() => setIsShowPreview(false)}
-        onCancel={() => setIsShowPreview(false)}
-        open={isShowPreview}
-        destroyOnClose
-      >
-        {['teaser', 'video'].includes(previewType) && (
-          <VideoPlayer
-            options={{
-              autoplay: true,
-              controls: true,
-              playsinline: true,
-              fluid: true,
-              sources: [
-                {
-                  src: previewUrl,
-                  type: 'video/mp4'
-                }
-              ]
-            }}
-          />
-        )}
-        {previewType === 'thumbnail' && (
-          <ImageWithFallback
-            options={{
-              width: 200,
-              height: 200,
-              style: { borderRadius: 5, width: '100%', objectFit: 'cover' }
-            }}
-            src={previewUrl}
-            alt="thumbnail"
-          />
-        )}
-      </Modal>
-    );
   };
 
   const beforeUpload = (file: File, field: string) => {
@@ -202,7 +157,6 @@ export function FormUploadVideo(props: IProps) {
           }
           submit(data);
         }}
-        onFinishFailed={() => message.error('Please complete the required fields')}
         name="form-upload"
         validateMessages={validateMessages}
         initialValues={
@@ -218,7 +172,6 @@ export function FormUploadVideo(props: IProps) {
         }
       }
         scrollToFirstError
-        className="account-form"
       >
         <Row>
           <Col md={24} xs={24}>
@@ -456,8 +409,49 @@ export function FormUploadVideo(props: IProps) {
             Back
           </Button>
         </Form.Item>
-        {previewModal()}
       </Form>
+      {isShowPreview && (
+      <Modal
+        width={767}
+        footer={null}
+        onOk={() => setIsShowPreview(false)}
+        onCancel={() => setIsShowPreview(false)}
+        open={isShowPreview}
+        destroyOnClose
+      >
+        {['teaser', 'video'].includes(previewType) && (
+        <VideoPlayer
+          options={{
+            autoplay: true,
+            controls: true,
+            playsinline: true,
+            fluid: true,
+            sources: [
+              {
+                src: previewUrl,
+                type: 'video/mp4'
+              }
+            ]
+          }}
+        />
+        )}
+        {previewType === 'thumbnail' && (
+        <ImageWithFallback
+          options={{
+            width: 200,
+            height: 200,
+            style: { borderRadius: 5, width: '100%', objectFit: 'cover' }
+          }}
+          src={previewUrl}
+          alt="thumbnail"
+        />
+        )}
+      </Modal>
+      )}
     </div>
   );
 }
+
+FormUploadVideo.defaultProps = {
+  video: null
+};

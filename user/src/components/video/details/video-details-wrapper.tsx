@@ -55,7 +55,6 @@ function VideoDetailsWrapper({
       )}
       >
         <div className="main-container">
-
           <div className="vid-split">
             <PerformerAvatar performer={video.performer} />
             <ReactionButtons

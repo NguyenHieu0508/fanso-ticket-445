@@ -36,10 +36,10 @@ function VideoTab({
         </h4>
         <SearchPostBar tab="video" onFilter={handleFilterSearch} />
       </div>
-        <ScrollListVideo
-          query={filter}
-          getTotal={(t) => setTotal(t)}
-        />
+      <ScrollListVideo
+        query={filter}
+        getTotal={(t) => setTotal(t)}
+      />
     </>
   );
 }

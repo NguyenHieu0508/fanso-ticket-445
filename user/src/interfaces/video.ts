@@ -23,6 +23,7 @@ export interface IVideo {
   participantIds: string[];
   participants: any[];
   video: {
+    _id: string;
     url: string;
     thumbnails: string[];
     duration: number;

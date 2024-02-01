@@ -5,7 +5,7 @@ import {
 import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import {
-  StringHelper, QueueEventService, QueueEvent, getConfig, EntityNotFoundException
+  QueueEventService, QueueEvent, getConfig, EntityNotFoundException
 } from 'src/kernel';
 import {
   writeFileSync, unlinkSync, existsSync, createReadStream, readFileSync

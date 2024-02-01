@@ -8,10 +8,13 @@ import {
 } from 'antd';
 import getConfig from 'next/config';
 import Router from 'next/router';
-import { createRef, PureComponent } from 'react';
+import {
+  PureComponent, useEffect, useReducer, useState
+} from 'react';
 import { connect } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
-import style from './form-upload.module.scss';
+import { showError } from '@lib/utils';
+import style from './bulk-upload.module.scss';
 
 interface IProps {
   user: IPerformer;
@@ -27,153 +30,137 @@ const layout = {
 };
 const { Dragger } = Upload;
 
-class BulkUploadVideo extends PureComponent<IProps> {
-  static authenticate = true;
+function BulkUploadVideo({ user, settings }: IProps) {
+  const [uploading, setUploading] = useState(false);
+  const [fileList, setFileList] = useState([]);
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
-  static onlyPerformer = true;
-
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
-
-  state = {
-    uploading: false,
-    fileList: []
-  };
-
-  formRef = createRef() as any;
-
-  componentDidMount() {
-    const { user } = this.props;
+  useEffect(() => {
     if (!user || !user.verifiedDocument) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }
-  }
+  }, []);
 
-  onUploading(file, resp: any) {
+  const onUploading = (file, resp: any) => {
     // eslint-disable-next-line no-param-reassign
     file.percent = resp.percentage;
-    this.forceUpdate();
-  }
+    forceUpdate();
+  };
 
-  beforeUpload(file, listFile) {
+  const beforeUpload = (file, listFile) => {
     const { publicRuntimeConfig: config } = getConfig();
 
     if (file.size / 1024 / 1024 > (config.MAX_SIZE_VIDEO || 2000)) {
       message.error(`${file.name} is over ${config.MAX_SIZE_VIDEO || 2000}MB`);
       return false;
     }
-    const { fileList } = this.state;
-    this.setState({
-      fileList: [...fileList, ...listFile.filter((f) => f.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000))]
-    });
+
+    setFileList([...fileList, ...listFile.filter((f) => f.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000))]);
     return true;
-  }
+  };
 
-  remove(file) {
-    const { fileList } = this.state;
-    this.setState({ fileList: fileList.filter((f) => f.uid !== file.uid) });
-  }
+  const remove = (file) => {
+    setFileList(fileList.filter((f) => f.uid !== file.uid));
+  };
 
-  async submit() {
-    const { fileList } = this.state;
-    const { user } = this.props;
+  const submit = async () => {
     const uploadFiles = fileList.filter((f) => !['uploading', 'done'].includes(f.status));
     if (!uploadFiles.length) {
       message.error('Please select videos');
       return;
     }
-
-    await this.setState({ uploading: true });
-    // eslint-disable-next-line no-restricted-syntax
-    for (const file of uploadFiles) {
-      try {
-        // eslint-disable-next-line no-continue
-        if (['uploading', 'done'].includes(file.status)) continue;
-        file.status = 'uploading';
-        // eslint-disable-next-line no-await-in-loop
-        await videoService.uploadVideo(
-          [
+    try {
+      setUploading(true);
+      await uploadFiles.reduce(async (cb, file) => {
+        await cb;
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          await videoService.uploadVideo(
+            [
+              {
+                fieldname: 'video',
+                file
+              }
+            ],
             {
-              fieldname: 'video',
-              file
-            }
-          ],
-          {
-            title: file.name,
-            price: 0,
-            description: '',
-            tags: [],
-            participantIds: [user._id],
-            isSale: false,
-            isSchedule: false,
-            status: 'inactive'
-          },
-          this.onUploading.bind(this, file)
-        );
-        file.status = 'done';
-      } catch (e) {
-        file.status = 'error';
-        message.error(`File ${file.name} error!`);
-      }
-    }
-    message.success('Videos have been uploaded!');
-    Router.push('/creator/my-video');
-  }
+              title: file.name,
+              price: 0,
+              description: '',
+              tags: [],
+              participantIds: [user._id],
+              isSale: false,
+              isSchedule: false,
+              status: 'inactive'
+            },
+            (r) => onUploading(file, r)
+          );
+        } catch (e) {
+          message.error(`File ${file.name} error!`);
+        }
+        return Promise.resolve();
+      }, Promise.resolve());
 
-  render() {
-    const { uploading, fileList } = this.state;
-    return (
-      <>
-        <SeoMetaHead pageTitle="Upload Videos" />
-        <div className="main-container">
-          <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
-          <div className={style['video-form']}>
-            <Form
-              {...layout}
-              onFinish={this.submit.bind(this)}
-              validateMessages={validateMessages}
-              ref={this.formRef}
-            >
-              <Form.Item>
-                <Dragger
-                  accept="video/*"
-                  beforeUpload={this.beforeUpload.bind(this)}
-                  multiple
-                  showUploadList={false}
-                  disabled={uploading}
-                  listType="picture"
-                >
-                  <p className="ant-upload-drag-icon">
-                    <UploadOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click here or drag & drop your VIDEO files to this area to upload
-                  </p>
-                </Dragger>
-              </Form.Item>
-              <VideoUploadList
-                files={fileList}
-                remove={this.remove.bind(this)}
-              />
-              <Form.Item>
-                <Button
-                  className="secondary"
-                  htmlType="submit"
-                  loading={uploading}
-                  disabled={uploading || !fileList.length}
-                >
-                  UPLOAD ALL
-                </Button>
-              </Form.Item>
-            </Form>
-          </div>
+      message.success('Videos have been uploaded!');
+      Router.push('/creator/my-video');
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  return (
+    <>
+      <SeoMetaHead pageTitle="Upload Videos" />
+      <div className="main-container">
+        <PageHeading title="Upload Videos" icon={<UploadOutlined />} />
+        <div className={style['video-form']}>
+          <Form
+            {...layout}
+            onFinish={submit}
+            validateMessages={validateMessages}
+            scrollToFirstError
+          >
+            <Form.Item>
+              <Dragger
+                accept="video/*"
+                beforeUpload={beforeUpload}
+                multiple
+                showUploadList={false}
+                disabled={uploading}
+                listType="picture"
+              >
+                <p className="ant-upload-drag-icon">
+                  <UploadOutlined />
+                </p>
+                <p className="ant-upload-text">
+                  Click here or drag & drop your VIDEO files to this area to upload
+                </p>
+              </Dragger>
+            </Form.Item>
+            <VideoUploadList
+              files={fileList}
+              remove={remove}
+            />
+            <Form.Item>
+              <Button
+                className="secondary"
+                htmlType="submit"
+                loading={uploading}
+                disabled={uploading || !fileList.length}
+              >
+                UPLOAD ALL
+              </Button>
+            </Form.Item>
+          </Form>
         </div>
-      </>
-    );
-  }
+      </div>
+    </>
+  );
 }
+
+BulkUploadVideo.authenticate = true;
+BulkUploadVideo.onlyPerformer = true;
+
 const mapStates = (state: any) => ({
   user: state.user.current,
   settings: state.settings

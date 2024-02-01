@@ -2,16 +2,20 @@ import { IVideo } from '@interfaces/video';
 import { Button, Spin, message } from 'antd';
 import { formatDate } from '@lib/date';
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import {
+  useContext, useEffect, useRef, useState
+} from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { showError } from '@lib/utils';
 import { ImageWithFallback } from '@components/common';
 import { updateBalance } from '@redux/user/actions';
+import { SocketContext } from 'src/socket';
 import style from './video-player.module.scss';
 
-const VideoSubscribeButtons = dynamic(() => import('@components/video/details/subscribe-button'), { ssr: false });
-const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
+const VideoSubscribeButtons = dynamic(() => import('@components/video/details/subscribe-button'));
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')));
+const VideoStatusPlayer = dynamic(() => import('@components/video/player/video-player-with-file-status'));
 
 type Props = {
   video: IVideo
@@ -23,25 +27,13 @@ function VideoDetailPlayer({
   const [isBought, setIsBought] = useState(video.isBought);
   const [requesting, setRequesting] = useState(false);
   const user = useSelector((state: any) => state.user.current);
-  const thumbUrl = video.thumbnail?.url || (video.teaser?.thumbnails && video.teaser?.thumbnails[0]) || (video.video.thumbnails && video.video.thumbnails[0]) || '/no-image.jpg';
+  const thumbUrl = video.thumbnail?.url || (video.teaser?.thumbnails && video.teaser?.thumbnails[0]) || (video.video.thumbnails && video.video.thumbnails[0]) || '/leaf.jpg';
   const { isSubscribed } = video;
   const dispatch = useDispatch();
+  const { socket } = useContext(SocketContext);
+  const init = useRef(false);
 
   const viewable = (!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule);
-
-  const videoJsOptions = {
-    key: video._id,
-    autoplay: true,
-    controls: true,
-    playsinline: true,
-    poster: thumbUrl,
-    sources: [
-      {
-        src: video.video.url,
-        type: 'video/mp4'
-      }
-    ]
-  };
 
   const purchaseVideo = async () => {
     try {
@@ -71,19 +63,6 @@ function VideoDetailPlayer({
   };
 
   const renderTeaser = () => {
-    const teaserOptions = {
-      key: `${video._id}_teaser`,
-      autoplay: true,
-      controls: true,
-      playsinline: true,
-      sources: [
-        {
-          src: video.teaser?.url,
-          type: 'video/mp4'
-        }
-      ]
-    };
-
     if (!video.teaser) {
       return (
         <div className="video-thumbs">
@@ -112,18 +91,71 @@ function VideoDetailPlayer({
       );
     }
 
+    const teaserOptions = {
+      key: `${video._id}_teaser`,
+      autoplay: true,
+      controls: true,
+      playsinline: true,
+      sources: [
+        {
+          src: video.teaser?.url,
+          type: 'video/mp4'
+        }
+      ]
+    };
+
     return <VideoPlayer options={teaserOptions} />;
   };
 
+  const onPaymentSuccess = ({ item }) => {
+    // TODO refetch url video if S3
+    if (!item || item._id !== video._id || isBought) return;
+    setIsBought(true);
+  };
+
+  useEffect(() => {
+    if (!init.current && socket) {
+      socket.on('token_transaction_success', onPaymentSuccess);
+      init.current = true;
+    }
+    return () => {
+      socket && socket.off('token_transaction_success', onPaymentSuccess);
+    };
+  }, [socket]);
+
   if (viewable) {
+    const videoJsOptions = {
+      key: video._id,
+      autoplay: true,
+      controls: true,
+      playsinline: true,
+      poster: thumbUrl,
+      sources: [
+        {
+          src: video.video.url,
+          type: 'video/mp4'
+        }
+      ]
+    };
     return video.processing ? (
-      <div className={style['vid-processing']}>
-        <div className="text-center">
-          <Spin />
-          <br />
-          Video file is currently on processing
-        </div>
-      </div>
+      <VideoStatusPlayer
+        target="videoId"
+        fileId={video.video._id}
+        targetId={video._id}
+        thumbUrl={thumbUrl || '/leaf.jpg'}
+        options={{
+          autoplay: true,
+          controls: true,
+          playsinline: true,
+          fluid: true,
+          sources: [
+            {
+              src: video.video.url,
+              type: 'video/mp4'
+            }
+          ]
+        }}
+      />
     ) : <VideoPlayer options={videoJsOptions} />;
   }
 
