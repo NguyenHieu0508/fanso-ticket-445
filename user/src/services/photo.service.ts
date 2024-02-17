@@ -42,12 +42,8 @@ export class PhotoService extends APIRequest {
     );
   }
 
-  searchPhotosInGallery(payload) {
-    return this.get(this.buildUrl('/performer/performer-assets/photos/search', payload));
-  }
-
-  userSearch(payload) {
-    return this.get(this.buildUrl('/performer-assets/photos', payload));
+  userSearch(payload: any, headers?: any) {
+    return this.get(this.buildUrl('/performer-assets/photos', payload), headers);
   }
 }
 
