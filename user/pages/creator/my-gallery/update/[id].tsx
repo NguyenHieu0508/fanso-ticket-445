@@ -76,7 +76,7 @@ function GalleryUpdatePage({ gallery }: IProps) {
   };
 
   const getPhotosInGallery = async () => {
-    const photos = await (await photoService.searchPhotosInGallery({
+    const photos = await (await photoService.userSearch({
       galleryId: gallery._id,
       limit: 100
     })).data;
