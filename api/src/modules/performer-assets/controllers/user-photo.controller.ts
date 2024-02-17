@@ -31,8 +31,8 @@ export class UserPhotosController {
   ) {}
 
   @Get('/')
-  @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UseGuards(LoadUser)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() query: PhotoSearchRequest,

@@ -41,11 +41,11 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
       photoService.userSearch({
         galleryId: gallery.data._id,
         limit: 200
-      }),
+      }, { Authorization: token || '' }),
       galleryService.userSearch({
         excludedId: gallery.data._id,
         limit: 24
-      })
+      }, { Authorization: token || '' })
     ]);
     return {
       props: {

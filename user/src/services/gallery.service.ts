@@ -9,8 +9,8 @@ class GalleryService extends APIRequest {
     return this.get(this.buildUrl('/performer/performer-assets/galleries/search', param));
   }
 
-  userSearch(param?: any) {
-    return this.get(this.buildUrl('/performer-assets/galleries/search', param));
+  userSearch(param: any, headers?: any) {
+    return this.get(this.buildUrl('/performer-assets/galleries/search', param), headers);
   }
 
   update(id: string, payload) {
