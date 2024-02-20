@@ -2,8 +2,8 @@ import { IPerformer } from '@interfaces/performer';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false });
-const SearchPostBar = dynamic(() => (import('@components/post/search-bar')), { ssr: false });
+const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')));
+const SearchPostBar = dynamic(() => (import('@components/post/search-bar')));
 
 type Props = {
   performer: IPerformer
@@ -36,10 +36,10 @@ function GalleryTab({
         </h4>
         <SearchPostBar tab="photo" onFilter={handleFilterSearch} />
       </div>
-        <ScrollListGallery
-          query={filter}
-          getTotal={(t) => setTotal(t)}
-        />
+      <ScrollListGallery
+        query={filter}
+        getTotal={(t) => setTotal(t)}
+      />
     </>
   );
 }

@@ -9,28 +9,25 @@ import {
 import getConfig from 'next/config';
 import Router from 'next/router';
 import {
-  PureComponent, useEffect, useReducer, useState
+  useEffect, useReducer, useState
 } from 'react';
 import { connect } from 'react-redux';
-import { IPerformer, ISettings } from 'src/interfaces';
+import { IPerformer } from 'src/interfaces';
 import { showError } from '@lib/utils';
+import { validateMessages } from '@lib/message';
 import style from './bulk-upload.module.scss';
 
 interface IProps {
   user: IPerformer;
-  settings: ISettings;
 }
 
-const validateMessages = {
-  required: 'This field is required!'
-};
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
 };
 const { Dragger } = Upload;
 
-function BulkUploadVideo({ user, settings }: IProps) {
+function BulkUploadVideo({ user }: IProps) {
   const [uploading, setUploading] = useState(false);
   const [fileList, setFileList] = useState([]);
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
@@ -162,7 +159,6 @@ BulkUploadVideo.authenticate = true;
 BulkUploadVideo.onlyPerformer = true;
 
 const mapStates = (state: any) => ({
-  user: state.user.current,
-  settings: state.settings
+  user: state.user.current
 });
 export default connect(mapStates)(BulkUploadVideo);

@@ -2,7 +2,7 @@ import {
   Col, DatePicker,
   Row, Select
 } from 'antd';
-import { PureComponent } from 'react';
+import { useRef } from 'react';
 import style from './search-filter.module.scss';
 
 const { RangePicker } = DatePicker;
@@ -30,45 +30,50 @@ interface IProps {
   onSubmit: Function;
 }
 
-export class OrderSearchFilter extends PureComponent<IProps> {
-  state = {
+export function OrderSearchFilter({ onSubmit }: IProps) {
+  const state = useRef({
     deliveryStatus: '',
     status: '',
     fromDate: '',
     toDate: ''
+  });
+
+  const handleSubmit = (key: string, value: any) => {
+    state.current[key] = value;
+    onSubmit(state.current);
   };
 
-  render() {
-    const { onSubmit } = this.props;
-    return (
-      <Row className={style['search-filter']}>
-        <Col lg={6} md={8} xs={12}>
-          <Select
-            onChange={(val) => this.setState({ deliveryStatus: val }, () => onSubmit(this.state))}
-            style={{ width: '100%' }}
-            placeholder="Select delivery status"
-            defaultValue=""
-          >
-            <Select.Option key="all" value="">
-              All delivery statuses
+  return (
+    <Row className={style['search-filter']}>
+      <Col lg={6} md={8} xs={12}>
+        <Select
+          onChange={(val) => handleSubmit('deliveryStatus', val)}
+          style={{ width: '100%' }}
+          placeholder="Select delivery status"
+          defaultValue=""
+        >
+          <Select.Option key="all" value="">
+            All delivery statuses
+          </Select.Option>
+          {deliveryStatuses.map((s) => (
+            <Select.Option key={s.key} value={s.key}>
+              {s.text || s.key}
             </Select.Option>
-            {deliveryStatuses.map((s) => (
-              <Select.Option key={s.key} value={s.key}>
-                {s.text || s.key}
-              </Select.Option>
-            ))}
-          </Select>
-        </Col>
-        <Col lg={10} md={10} xs={12}>
-          <RangePicker
-            style={{ width: '100%' }}
-            onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({
-              fromDate: dateStrings[0],
-              toDate: dateStrings[1]
-            }, () => onSubmit(this.state))}
-          />
-        </Col>
-      </Row>
-    );
-  }
+          ))}
+        </Select>
+      </Col>
+      <Col lg={10} md={10} xs={12}>
+        <RangePicker
+          style={{ width: '100%' }}
+          onChange={(dates: [any, any], dateStrings: [string, string]) => {
+            // eslint-disable-next-line prefer-destructuring
+            state.current.fromDate = dateStrings[0];
+            // eslint-disable-next-line prefer-destructuring
+            state.current.toDate = dateStrings[1];
+            onSubmit(state.current);
+          }}
+        />
+      </Col>
+    </Row>
+  );
 }
