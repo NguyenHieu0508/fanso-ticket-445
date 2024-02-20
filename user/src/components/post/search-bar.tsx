@@ -8,7 +8,7 @@ import {
   DatePicker, Input, Button, Popover
 } from 'antd';
 import { debounce } from 'lodash';
-import { PureComponent } from 'react';
+import { useState } from 'react';
 
 import classNames from 'classnames';
 import {
@@ -25,25 +25,23 @@ interface IProps {
   tab: string;
 }
 
-export default class SearchFeedBar extends PureComponent<IProps> {
-  state = {
-    type: '',
-    isGrid: false
-  };
+export default function SearchFeedBar({
+  onFilter, handleViewGrid, tab
+}: IProps) {
+  const [isGrid, setIsGrid] = useState(false);
+  const [type, setType] = useState('');
 
-  onSearch = debounce(async (e) => {
-    const { onFilter: handleFilter } = this.props;
+  const onSearch = debounce(async (e) => {
     const value = (e.target && e.target.value) || '';
-    handleFilter({ q: value });
+    onFilter({ q: value });
   }, 500);
 
-  onViewGrid = (isGrid: boolean) => {
-    const { handleViewGrid: viewGrid } = this.props;
-    this.setState({ isGrid });
-    viewGrid(isGrid);
+  const onViewGrid = (val: boolean) => {
+    setIsGrid(val);
+    handleViewGrid && handleViewGrid(val);
   };
 
-  searchDateRange = (dates: [any, any], dateStrings: [string, string]) => {
+  const searchDateRange = (dates: [any, any], dateStrings: [string, string]) => {
     if (!dateStrings.length) return;
     const { onFilter: handleFilter } = this.props;
     handleFilter({
@@ -52,48 +50,43 @@ export default class SearchFeedBar extends PureComponent<IProps> {
     });
   };
 
-  onFilter = () => {
-    const { onFilter: handleFilter } = this.props;
-    const { type } = this.state;
-    this.setState({ type: type === '' ? 'scheduled-streaming' : '' });
-    handleFilter({ type: type === '' ? 'scheduled-streaming' : '' });
+  const onFilterLive = () => {
+    setType(type === '' ? 'scheduled-streaming' : '');
+    onFilter({ type: type === '' ? 'scheduled-streaming' : '' });
   };
 
-  render() {
-    const {
-      isGrid, type
-    } = this.state;
-    const { tab } = this.props;
-
-    return (
-      <div className={style['search-post-bar']}>
-        <div className={style['grid-btns']}>
-          {tab === 'post' && (
-          <Button className={classNames({ active: type === 'scheduled-streaming' })} onClick={() => this.onFilter()}>
+  return (
+    <div className={style['search-post-bar']}>
+      <div className={style['grid-btns']}>
+        {tab === 'post' && (
+          <Button className={classNames({ active: type === 'scheduled-streaming' })} onClick={() => onFilterLive()}>
             <LiveIcon />
           </Button>
-          )}
-          <Popover
-            trigger={['click']}
-            content={(
-              <Search
-                placeholder="Enter keyword here..."
-                onChange={(e) => {
-                  e.persist();
-                  this.onSearch(e);
-                }}
-                allowClear
-                enterButton
-              />
+        )}
+        <Popover
+          trigger={['click']}
+          content={(
+            <Search
+              placeholder="Enter keyword here..."
+              onChange={(e) => {
+                e.persist();
+                onSearch(e);
+              }}
+              allowClear
+              enterButton
+            />
             )}
-          >
-            <Button><SearchOutlined /></Button>
-          </Popover>
-          <Popover trigger={['click']} content={<RangePicker onChange={this.searchDateRange} />}><Button><CalendarOutlined /></Button></Popover>
-          {tab === 'post' && <Button aria-hidden className={classNames({ active: isGrid })} onClick={() => this.onViewGrid(true)}><AppstoreOutlined /></Button>}
-          {tab === 'post' && <Button aria-hidden className={classNames({ active: !isGrid })} onClick={() => this.onViewGrid(false)}><MenuOutlined /></Button>}
-        </div>
+        >
+          <Button><SearchOutlined /></Button>
+        </Popover>
+        <Popover trigger={['click']} content={<RangePicker onChange={searchDateRange} />}><Button><CalendarOutlined /></Button></Popover>
+        {tab === 'post' && <Button aria-hidden className={classNames({ active: isGrid })} onClick={() => onViewGrid(true)}><AppstoreOutlined /></Button>}
+        {tab === 'post' && <Button aria-hidden className={classNames({ active: !isGrid })} onClick={() => onViewGrid(false)}><MenuOutlined /></Button>}
       </div>
-    );
-  }
+    </div>
+  );
 }
+
+SearchFeedBar.defaultProps = {
+  handleViewGrid: null
+};

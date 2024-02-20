@@ -1,7 +1,9 @@
-import ScrollListFeed from '@components/post/scroll-list';
-import SearchPostBar from '@components/post/search-bar';
 import { IPerformer } from '@interfaces/performer';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
+
+const ScrollListFeed = dynamic(() => (import('@components/post/scroll-list')));
+const SearchPostBar = dynamic(() => (import('@components/post/search-bar')));
 
 type Props = {
   performer: IPerformer

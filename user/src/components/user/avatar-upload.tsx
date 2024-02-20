@@ -3,7 +3,7 @@ import { authService } from '@services/auth.service';
 import { message, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
-import { PureComponent, useEffect, useState } from 'react';
+import { useState } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
