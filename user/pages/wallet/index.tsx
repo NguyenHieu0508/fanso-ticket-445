@@ -21,7 +21,6 @@ import style from './wallet.module.scss';
 
 interface IProps {
   user: IUser;
-  settings: ISettings
 }
 
 const layout = {
@@ -29,7 +28,7 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-function TokenPackages({ user, settings }: IProps) {
+function TokenPackages({ user }: IProps) {
   const {
     paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice
   } = useSelector((state: any) => state.settings) as ISettings;
@@ -45,7 +44,7 @@ function TokenPackages({ user, settings }: IProps) {
       message.error(`Minimum amount must be $${minimumWalletPrice} and maximum amount must be $${maximumWalletPrice}`);
       return;
     }
-    if (['stripe'].includes(settings.paymentGateway) && !cardId) {
+    if (['stripe'].includes(paymentGateway) && !cardId) {
       message.error('Please add a payment card');
       Router.push('/user/cards');
       return;
@@ -53,16 +52,16 @@ function TokenPackages({ user, settings }: IProps) {
     try {
       setsubmiting(true);
       const resp = await paymentService.addFunds({
-        paymentGateway: settings.paymentGateway,
+        paymentGateway,
         amount: value,
-        cardId,
+        cardId: cardId || '',
         couponCode: coupon ? couponCode : ''
       });
       // to confirm 3D secure
-      if (settings.paymentGateway === 'stripe') {
+      if (paymentGateway === 'stripe') {
         stripe && resp?.data?.stripeClientSecret && stripe.confirmCardPayment(resp?.data?.stripeClientSecret);
       }
-      if (settings.paymentGateway === 'ccbill') {
+      if (paymentGateway === 'ccbill') {
         window.location.href = resp?.data?.paymentUrl;
       }
     } catch (e) {
@@ -146,6 +145,7 @@ function TokenPackages({ user, settings }: IProps) {
                 max={maximumWalletPrice}
               />
             </Form.Item>
+            {paymentGateway === 'stripe' && stripePublishableKey && (
             <Form.Item
               name="cardId"
               label="Payment card"
@@ -154,6 +154,7 @@ function TokenPackages({ user, settings }: IProps) {
             >
               <CardSelector onSelect={setCardId} />
             </Form.Item>
+            )}
             <Form.Item help={coupon && (
               <small style={{ color: 'red' }}>
                 Discount
@@ -202,8 +203,7 @@ function TokenPackages({ user, settings }: IProps) {
 TokenPackages.authenticate = true;
 
 const mapStates = (state) => ({
-  user: { ...state.user.current },
-  settings: { ...state.settings }
+  user: { ...state.user.current }
 });
 
 export default connect(mapStates)(TokenPackages);
