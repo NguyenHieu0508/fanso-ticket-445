@@ -56,7 +56,8 @@ const nextConfig = {
     MAX_SIZE_IMAGE: process.env.MAX_SIZE_IMAGE || 5,
     MAX_SIZE_FILE: process.env.MAX_SIZE_FILE || 100,
     MAX_SIZE_TEASER: process.env.MAX_SIZE_TEASER || 200,
-    MAX_SIZE_VIDEO: process.env.MAX_SIZE_VIDEO || 2000
+    MAX_SIZE_VIDEO: process.env.MAX_SIZE_VIDEO || 2000,
+    HASH_PW_CLIENT: process.env.HASH_PW_CLIENT || true
   }
 };
 

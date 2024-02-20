@@ -3,6 +3,8 @@ import getConfig from 'next/config';
 import md5 from 'md5';
 import { APIRequest, IResponse } from './api-request';
 
+const { publicRuntimeConfig } = getConfig();
+
 export class UserService extends APIRequest {
   me(headers?: { [key: string]: string }): Promise<IResponse<IUser>> {
     return this.get('/users/me', headers);
@@ -11,7 +13,7 @@ export class UserService extends APIRequest {
   updateMe(payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign
-      payload.password = md5(payload.password);
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
     }
     return this.put('/users', payload);
   }
@@ -19,7 +21,7 @@ export class UserService extends APIRequest {
   create(payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign
-      payload.password = md5(payload.password);
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
     }
     return this.post('/admin/users', payload);
   }
@@ -27,17 +29,16 @@ export class UserService extends APIRequest {
   update(id: string, payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign
-      payload.password = md5(payload.password);
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
     }
     return this.put(`/admin/users/${id}`, payload);
   }
 
   getAvatarUploadUrl(userId?: string) {
-    const { publicRuntimeConfig: config } = getConfig();
     if (userId) {
-      return `${config.API_ENDPOINT}/admin/users/${userId}/avatar/upload`;
+      return `${publicRuntimeConfig.API_ENDPOINT}/admin/users/${userId}/avatar/upload`;
     }
-    return `${config.API_ENDPOINT}/users/avatar/upload`;
+    return `${publicRuntimeConfig.API_ENDPOINT}/users/avatar/upload`;
   }
 
   uploadAvatarUser(file: File, userId?: string) {

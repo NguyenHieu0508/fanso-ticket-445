@@ -3,13 +3,16 @@ import md5 from 'md5';
 import {
   IFanRegister, IForgot, ILogin, IVerifyEmail
 } from 'src/interfaces';
-
+import getConfig from 'next/config';
 import { APIRequest, TOKEN } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
     // hashm5 password
-    const password = md5(data.password);
+    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
+
     return this.post('/auth/login', {
       ...data,
       password
@@ -70,7 +73,7 @@ export class AuthService extends APIRequest {
   }
 
   updatePassword(pw: string, source?: string) {
-    const password = md5(pw);
+    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(pw) : pw;
     return this.put('/auth/users/me/password', { password, source });
   }
 
@@ -79,16 +82,18 @@ export class AuthService extends APIRequest {
   }
 
   register(data: IFanRegister) {
-    return this.post('/auth/users/register', { ...data, password: md5(data.password) });
+    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
+    return this.post('/auth/users/register', { ...data, password });
   }
 
   registerPerformer(documents: {
     file: File;
     fieldname: string;
   }[], data: any, onProgress?: Function) {
+    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
     return this.upload('/auth/performers/register', documents, {
       onProgress,
-      customData: { ...data, password: md5(data.password) }
+      customData: { ...data, password }
     });
   }
 }

@@ -47,7 +47,8 @@ const nextConfig = {
     MAX_SIZE_TEASER: 200,
     MAX_SIZE_VIDEO: 2000,
     BUILD_VERSION: process.env.BUILD_VERSION,
-    PAYPAY_PAYOUT_URL: process.env.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'
+    PAYPAY_PAYOUT_URL: process.env.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr',
+    HASH_PW_CLIENT: process.env.HASH_PW_CLIENT || true
   }
 };
 

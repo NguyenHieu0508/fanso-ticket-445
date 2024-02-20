@@ -1,6 +1,9 @@
 import { IPerformer } from 'src/interfaces';
 import md5 from 'md5';
+import getConfig from 'next/config';
 import { APIRequest, IResponse } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class PerformerService extends APIRequest {
   search(query?: { [key: string]: any }) {
@@ -40,7 +43,10 @@ export class PerformerService extends APIRequest {
   }
 
   updateMe(id: string, payload: any) {
-    const password = payload.password ? md5(payload.password) : '';
+    let password: '';
+    if (payload.password) {
+      password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
+    }
     return this.put(`/performers/${id}`, { ...payload, password });
   }
 
