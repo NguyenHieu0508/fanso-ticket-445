@@ -1,17 +1,17 @@
 import { settingService } from '@services/setting.service';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const useSettings = (keys = []) => {
-  const loading = useRef(true);
+  const [loading, setLoading] = useState(true);
   const state = useRef({}) as any;
 
   const loadSettings = async () => {
     try {
       const res = await settingService.valueByKeys(keys);
-      loading.current = false;
+      setLoading(false);
       state.current = res;
     } catch {
-      loading.current = false;
+      setLoading(false);
       state.current = {};
     }
   };
@@ -21,7 +21,7 @@ const useSettings = (keys = []) => {
   }, []);
 
   return {
-    loading: loading.current,
+    loading,
     data: state.current
   };
 };
