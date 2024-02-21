@@ -66,7 +66,7 @@ export function SearchFilter({
         />
       </Col>
       )}
-      {statuses && statuses.length && (
+      {statuses && statuses.length > 0 && (
         <Col lg={8} md={8} xs={12}>
           <Select
             onChange={(val) => handleSubmit('status', val)}
@@ -82,7 +82,7 @@ export function SearchFilter({
           </Select>
         </Col>
       )}
-      {type && type.length && (
+      {type && type.length > 0 && (
         <Col lg={8} md={8} xs={12}>
           <Select
             onChange={(val) => handleSubmit('type', val)}
@@ -98,7 +98,7 @@ export function SearchFilter({
           </Select>
         </Col>
       )}
-      {subscriptionTypes && subscriptionTypes.length && (
+      {subscriptionTypes && subscriptionTypes.length > 0 && (
         <Col lg={8} md={8} xs={12}>
           <Select
             onChange={(val) => handleSubmit('subscriptionType', val)}
