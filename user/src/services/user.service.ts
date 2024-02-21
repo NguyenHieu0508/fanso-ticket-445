@@ -1,5 +1,8 @@
 import md5 from 'md5';
+import getConfig from 'next/config';
 import { APIRequest } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class UserService extends APIRequest {
   me(headers?: { [key: string]: string }): Promise<any> {
@@ -7,7 +10,10 @@ export class UserService extends APIRequest {
   }
 
   updateMe(payload: any) {
-    const password = payload.password ? md5(payload.password) : '';
+    let password: '';
+    if (payload.password) {
+      password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
+    }
     return this.put('/users', { ...payload, password });
   }
 

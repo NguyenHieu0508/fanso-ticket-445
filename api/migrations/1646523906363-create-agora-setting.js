@@ -17,7 +17,7 @@ const settings = [
     type: 'boolean',
     editable: true,
     visible: true,
-    autoload: false
+    autoload: true
   },
   {
     key: SETTING_KEYS.AGORA_APPID,
@@ -29,7 +29,7 @@ const settings = [
     group: 'agora',
     editable: true,
     visible: true,
-    autoload: false
+    autoload: true
   },
   {
     key: SETTING_KEYS.AGORA_CERTIFICATE,
