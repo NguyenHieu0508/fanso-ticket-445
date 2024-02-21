@@ -120,7 +120,7 @@ export class PasswordController {
     if (!forgot) {
       return res.render('404.html');
     }
-    const pw = md5(password);
+    const pw = process.env.HASH_PW_CLIENT ? md5(password) : password;
     await this.authService.updateAuthPassword({
       source: forgot.source,
       sourceId: forgot.sourceId,
