@@ -24,7 +24,7 @@ export function ImageWithFallback({
     width: 100,
     height: 100,
     quality: 80,
-    sizes: '(max-width: 767px) 100vw, (min-width: 768px) 50vw',
+    sizes: '(max-width: 767px) 90vw, (min-width: 768px) 50vw',
     ...options
   };
 
@@ -39,6 +39,7 @@ export function ImageWithFallback({
         setImgSrc(fallbackSrc);
       }}
       {...opts}
+      style={{ maxWidth: '116%', position: 'relative', top: '2px' }}
     />
   );
 }

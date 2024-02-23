@@ -11,6 +11,7 @@ import {
 import { payoutRequestService } from 'src/services';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { NextPageContext } from 'next/types';
+import { showError } from '@lib/utils';
 
 interface IProps {
   payout: PayoutRequestInterface;
@@ -58,8 +59,7 @@ function PayoutRequestUpdatePage({ payout }: IProps) {
       message.success('Changes saved!');
       Router.push('/creator/payout-request');
     } catch (e) {
-      const error = await Promise.resolve(e);
-      message.error(error?.message || 'Error occurred, please try again later');
+      showError(e);
       setsubmiting(false);
     }
   };

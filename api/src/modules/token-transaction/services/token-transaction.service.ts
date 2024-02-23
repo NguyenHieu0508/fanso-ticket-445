@@ -349,7 +349,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  async sendTips(user: UserDto, performerId: string, payload: SendTipsPayload) {
+  public async sendTips(user: UserDto, performerId: string, payload: SendTipsPayload) {
     const {
       price, conversationId, streamType, sessionId
     } = payload;

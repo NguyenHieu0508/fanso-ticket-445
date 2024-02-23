@@ -145,7 +145,7 @@ function PaymentTableList({
           case 'stream_tip':
             return <Tag color="red">Streaming Tip</Tag>;
           case 'public_chat':
-            return <Tag color="pink">Paid Streaming</Tag>;
+            return <Tag color="pink">Streaming</Tag>;
           default: return <Tag color="default">{type}</Tag>;
         }
       }

@@ -14,17 +14,18 @@ import { isMobile } from 'react-device-detect';
 import style from './performer-earning-list.module.scss';
 
 function PerformerEarningList() {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [earning, setEarning] = useState<IEarning[]>();
   const [pagination, setPagination] = useState({ total: 0, current: 1, pageSize: 10 });
   const [stats, setStats] = useState<IPerformerStats>();
-  const [sortBy, setSortBy] = useState('createdAt');
+  const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
   const [type, setType] = useState('');
   const [dateRange, setDateRange] = useState(null);
 
   const getData = async () => {
     try {
+      setLoading(true);
       const { current, pageSize } = pagination;
       const resp = await earningService.performerSearch({
         limit: pageSize,

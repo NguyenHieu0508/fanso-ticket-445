@@ -751,6 +751,13 @@
   .ant-table-wrapper .ant-table-thead>tr>th,
   .ant-table-wrapper .ant-table-thead>tr>td {
     font-weight: normal;
+    &.ant-table-column-sort {
+      background: var(--colorLightGrey)
+    }
+  }
+
+  .ant-table-wrapper .ant-table-column-sorter {
+    color: var(--colorBlack)
   }
 
   .ant-btn {

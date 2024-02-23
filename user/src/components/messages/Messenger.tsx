@@ -5,11 +5,10 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { SocketContext } from 'src/socket';
 import { IMessage } from '@interfaces/message';
-import { skeletonLoading } from '@lib/loading';
 import style from './Messenger.module.scss';
 
-const MessageList = dynamic(() => (import('./MessageList')), { ssr: false, loading: skeletonLoading });
-const ConversationList = dynamic(() => (import('./ConversationList')), { ssr: false, loading: skeletonLoading });
+const MessageList = dynamic(() => (import('./MessageList')));
+const ConversationList = dynamic(() => (import('./ConversationList')));
 
 interface IProps {
   toSource?: string;

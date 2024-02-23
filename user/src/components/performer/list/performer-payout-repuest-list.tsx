@@ -42,9 +42,9 @@ function PerformerPayoutRequestList() {
     const pager = { ...pagination };
     pager.current = pag.current;
     setPagination(pager);
-    setSortBy(sorter.field || '');
+    setSortBy(sorter.field || 'updatedAt');
     // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : '');
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
   };
 
   return (

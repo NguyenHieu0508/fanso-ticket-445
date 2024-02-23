@@ -227,9 +227,9 @@ export class PayoutRequestService {
     if (!payout) {
       throw new EntityNotFoundException();
     }
-    if (payout.status !== 'processing') {
-      throw new ForbiddenException();
-    }
+    // if (payout.status !== 'processing') {
+    //   throw new ForbiddenException();
+    // }
     if (performer._id.toString() !== payout.sourceId.toString()) {
       throw new ForbiddenException();
     }
@@ -267,6 +267,16 @@ export class PayoutRequestService {
     //   template: 'admin-payout-request'
     // });
     return new PayoutRequestDto(payout);
+  }
+
+  public async checkPending(user: UserDto) {
+    const count = await this.payoutRequestModel.countDocuments({
+      sourceId: user._id,
+      status: 'pending'
+    });
+    return {
+      valid: count < 1
+    };
   }
 
   public async details(id: string, user: UserDto) {

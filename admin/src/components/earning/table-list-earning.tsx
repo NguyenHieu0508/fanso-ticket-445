@@ -119,7 +119,7 @@ export function TableListEarning(props: IProps) {
           case 'stream_tip':
             return <Tag color="violet">Streaming Tip</Tag>;
           case 'public_chat':
-            return <Tag color="pink">Paid Streaming</Tag>;
+            return <Tag color="pink">Streaming</Tag>;
           case 'monthly_subscription':
             return <Tag color="red">Monthly Sub</Tag>;
           case 'yearly_subscription':

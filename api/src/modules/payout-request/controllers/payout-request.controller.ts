@@ -80,6 +80,18 @@ export class PayoutRequestController {
     return DataResponse.ok(data);
   }
 
+  @Get('/check/pending-review')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async check(
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.payoutRequestService.checkPending(user);
+    return DataResponse.ok(data);
+  }
+
   @Get('/search')
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
