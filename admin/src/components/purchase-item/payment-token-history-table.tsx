@@ -129,7 +129,7 @@ function PaymentTableList({
           case 'message':
             return <Tag color="#46b545">Message</Tag>;
           case 'public_chat':
-            return <Tag color="#46c5ae">Paid Streaming</Tag>;
+            return <Tag color="#46c5ae">Streaming</Tag>;
           case 'group_chat':
             return <Tag color="#3f9c8b">Group Chat</Tag>;
           case 'private_chat':

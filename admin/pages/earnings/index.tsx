@@ -100,7 +100,7 @@ function Earning() {
     { key: 'gallery', text: 'Gallery' },
     { key: 'product', text: 'Product' },
     { key: 'stream_tip', text: 'Streaming tip' },
-    { key: 'public_chat', text: 'Paid steaming' },
+    { key: 'public_chat', text: 'Streaming' },
     {
       key: 'monthly_subscription',
       text: 'Monthly Subscription'

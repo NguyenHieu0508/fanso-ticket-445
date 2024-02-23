@@ -169,7 +169,7 @@ export function FormProduct(props: IProps) {
               <Input.TextArea rows={3} />
             </Form.Item>
           </Col>
-          <Col md={!isDigitalProduct ? 24 : 12} xs={!isDigitalProduct ? 24 : 12}>
+          <Col md={24} xs={24}>
             <Form.Item
               name="status"
               label="Status"
@@ -187,32 +187,37 @@ export function FormProduct(props: IProps) {
           </Col>
           <Col md={12} xs={12}>
             <Form.Item label="Image">
-              <Upload
-                accept="image/*"
-                listType="picture-card"
-                multiple={false}
-                showUploadList={false}
-                disabled={uploading}
-                beforeUpload={(file) => beforeUploadThumb(file)}
-                customRequest={() => false}
-              >
-                {previewImageProduct && (
-                <ImageWithFallback
-                  options={{
-                    style: { width: '100%' }
-                  }}
-                  src={previewImageProduct}
-                  alt="file"
-                />
-                )}
-                <CameraOutlined />
-              </Upload>
+              <div className="upload">
+                <Upload
+                  accept="image/*"
+                  listType="picture-card"
+                  multiple={false}
+                  showUploadList={false}
+                  disabled={uploading}
+                  beforeUpload={(file) => beforeUploadThumb(file)}
+                  customRequest={() => false}
+                >
+                  <div className="img-upload">
+                    {previewImageProduct ? (
+                      <ImageWithFallback
+                        options={{
+                          style: { width: '100%' }
+                        }}
+                        src={previewImageProduct}
+                        alt="file"
+                      />
+                    )
+                      : <CameraOutlined />}
+                  </div>
+                </Upload>
+              </div>
             </Form.Item>
           </Col>
           {isDigitalProduct && (
           <Col md={12} xs={12}>
             <Form.Item label="Digital file">
               <Upload
+                className="img-upload"
                 listType="picture-card"
                 multiple={false}
                 showUploadList={false}
@@ -220,10 +225,23 @@ export function FormProduct(props: IProps) {
                 beforeUpload={(file) => beforeUploadDigitalFile(file)}
                 customRequest={() => false}
               >
-                {digitalFileAdded && <img src="/file-checked.jpg" alt="check" />}
-                <FileAddOutlined />
+                {digitalFileAdded ? (
+                  <img
+                    src="/file-checked.jpg"
+                    alt="check"
+                    style={{ maxWidth: '100%' }}
+                  />
+                )
+                  : <FileAddOutlined />}
               </Upload>
-              {product?.digitalFileUrl && <div className="ant-form-item-explain" style={{ textAlign: 'left' }}><a download target="_blank" href={product?.digitalFileUrl} rel="noreferrer">Click to download</a></div>}
+              {product?.digitalFileUrl && (
+              <div
+                className="ant-form-item-explain"
+                style={{ textAlign: 'left' }}
+              >
+                <a download target="_blank" href={product?.digitalFileUrl} rel="noreferrer">Click to download</a>
+              </div>
+              )}
             </Form.Item>
           </Col>
           )}

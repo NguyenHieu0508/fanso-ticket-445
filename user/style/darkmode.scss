@@ -160,6 +160,11 @@
     }
   }
 
+  :where(.css-dev-only-do-not-override-8w2gwp).ant-switch .ant-switch-inner .ant-switch-inner-unchecked {
+    background: gray;
+    border-radius: 100px;
+  }
+
   .ant-picker {
     background-color: var(--colorWhite);
     color: var(--colorBlack);

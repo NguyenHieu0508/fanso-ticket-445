@@ -92,7 +92,7 @@ function PurchasedItemHistoryPage() {
     },
     {
       key: 'public_chat',
-      text: 'Paid Streaming'
+      text: 'Streaming'
     }
   ];
   return (

@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class PayoutRequestModel extends Document {
   source: string;
@@ -10,7 +9,7 @@ export class PayoutRequestModel extends Document {
 
   requestNote?: string;
 
-  adminNote?: string
+  adminNote?: string;
 
   status?: string;
 

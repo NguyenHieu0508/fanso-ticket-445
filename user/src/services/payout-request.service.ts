@@ -25,6 +25,14 @@ class PayoutRequestService extends APIRequest {
   ): Promise<any> {
     return this.get(`/payout-requests/${id}/view`, headers);
   }
+
+  checkPending(
+    headers: {
+      [key: string]: string;
+    }
+  ): Promise<any> {
+    return this.get('/payout-requests/check/pending-review', headers);
+  }
 }
 
 export const payoutRequestService = new PayoutRequestService();

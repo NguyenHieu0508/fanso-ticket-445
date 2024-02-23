@@ -3,12 +3,17 @@ import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import PayoutRequestForm from '@components/payout-request/form';
 import { showError } from '@lib/utils';
-import { message } from 'antd';
+import { Spin, message } from 'antd';
 import Router from 'next/router';
+import { NextPageContext } from 'next/types';
 import { useEffect, useState } from 'react';
 import { payoutRequestService } from 'src/services';
+import nextCookie from 'next-cookies';
 
-function PayoutRequestCreatePage() {
+interface IProps {
+  valid: boolean
+}
+function PayoutRequestCreatePage({ valid }: IProps) {
   const [submiting, setsubmiting] = useState(false);
   const [statsPayout, setStatsPayout] = useState({
     totalEarnedTokens: 0,
@@ -22,7 +27,12 @@ function PayoutRequestCreatePage() {
   };
 
   useEffect(() => {
-    calculateStatsPayout();
+    if (!valid) {
+      message.error('Your previous request is pending. Please wait before requesting new payout', 5);
+      Router.back();
+    } else {
+      calculateStatsPayout();
+    }
   }, []);
 
   const submit = async (data) => {
@@ -37,6 +47,8 @@ function PayoutRequestCreatePage() {
       setsubmiting(false);
     }
   };
+
+  if (!valid) return <div style={{ margin: 50 }} className="text-center"><Spin /></div>;
 
   return (
     <>
@@ -61,5 +73,19 @@ function PayoutRequestCreatePage() {
 PayoutRequestCreatePage.authenticate = true;
 
 PayoutRequestCreatePage.onlyPerformer = true;
+
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  try {
+    const { token } = nextCookie(ctx);
+    const resp = await payoutRequestService.checkPending({
+      Authorization: token || ''
+    });
+    return {
+      props: { valid: resp.data }
+    };
+  } catch {
+    return { notFound: true };
+  }
+};
 
 export default PayoutRequestCreatePage;

@@ -47,7 +47,7 @@ function OrderDetailPage({ order }: IProps) {
   const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
 
   const onUpdate = async () => {
-    if (!shippingCode) {
+    if ((!shippingCode && !(deliveryStatus === 'refunded'))) {
       message.error('Missing shipping code!');
       return;
     }

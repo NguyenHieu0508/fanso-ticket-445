@@ -120,9 +120,6 @@ export class EarningService {
     if (req.isPaid) {
       query.isPaid = req.isPaid;
     }
-    const sort = {
-      createdAt: -1
-    } as any;
 
     if (req.fromDate && req.toDate) {
       query.createdAt = {
@@ -130,6 +127,10 @@ export class EarningService {
         $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
+
+    const sort = {
+      [req.sortBy || 'updatedAt']: req.sort || -1
+    } as any;
 
     const [data, total] = await Promise.all([
       this.earningModel

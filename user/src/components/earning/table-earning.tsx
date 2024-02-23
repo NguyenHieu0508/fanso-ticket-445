@@ -42,7 +42,7 @@ export function TableListEarning(props: IProps) {
           case 'yearly_subscription':
             return <Tag color="red">Yearly subs</Tag>;
           case 'public_chat':
-            return <Tag color="violet">Paid Streaming</Tag>;
+            return <Tag color="violet">Streaming</Tag>;
           case 'feed':
             return <Tag color="green">Post</Tag>;
           case 'tip':
@@ -99,8 +99,8 @@ export function TableListEarning(props: IProps) {
       title: 'Date',
       dataIndex: 'createdAt',
       sorter: true,
-      render(date: Date) {
-        return <span style={{ whiteSpace: 'nowrap' }}>{formatDate(date)}</span>;
+      render(createdAt: Date) {
+        return <span>{formatDate(createdAt)}</span>;
       }
     }
   ];

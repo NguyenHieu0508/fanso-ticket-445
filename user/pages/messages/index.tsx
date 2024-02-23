@@ -13,7 +13,7 @@ function Messages() {
 
   useEffect(() => () => {
     distpatch(resetMessageState());
-  },[]);
+  }, []);
 
   return (
     <div className="main-container">

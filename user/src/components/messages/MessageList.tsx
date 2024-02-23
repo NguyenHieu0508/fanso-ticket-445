@@ -14,8 +14,8 @@ import dynamic from 'next/dynamic';
 import style from './MessageList.module.scss';
 
 const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
-const Message = dynamic(() => import('./Message'), { ssr: false });
-const Compose = dynamic(() => import('./Compose'), { ssr: false });
+const Message = dynamic(() => import('./Message'));
+const Compose = dynamic(() => import('./Compose'));
 
 interface IProps {
   deactiveConversation: Function;
@@ -34,8 +34,6 @@ export function MessageList({
 }: IProps) {
   const messagesRef = useRef<HTMLDivElement>();
   const offset = useRef(0);
-
-  let onScrolling = false;
 
   const { fetching, items, total } = messageState;
 
@@ -126,9 +124,7 @@ export function MessageList({
     // if (onScrolling || fetching) return;
     const ele = messagesRef.current as HTMLDivElement;
     if (ele && ele.scrollTop === ele.scrollHeight) return;
-    onScrolling = true;
     window.setTimeout(() => {
-      onScrolling = false;
       ele && ele.scrollTo({ top: ele.scrollHeight, behavior: 'smooth' });
     }, 400);
   };
