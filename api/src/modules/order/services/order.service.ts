@@ -155,9 +155,9 @@ export class OrderService {
       throw new EntityNotFoundException();
     }
     await this.orderModel.updateOne({ _id: id }, data);
-    const [user] = await Promise.all([
-      this.userService.findById(order.userId)
-      // this.performerService.findById(order.performerId)
+    const [user, product] = await Promise.all([
+      this.userService.findById(order.userId),
+      this.productService.findById(order.productId)
     ]);
     if (data.deliveryStatus !== ORDER_STATUS.PROCESSING) {
       user?.email && await this.mailService.send({
@@ -165,7 +165,8 @@ export class OrderService {
         to: user.email,
         data: {
           user,
-          order,
+          order: { ...new OrderDto(order), shippingCode: data.shippingCode, name: product.name },
+          oldDeliveryStatus: order.deliveryStatus,
           deliveryStatus: data.deliveryStatus
         },
         template: 'update-order-status'

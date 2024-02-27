@@ -109,7 +109,7 @@ export class OrderListener {
         data: {
           performerName: performer?.name || performer?.username,
           userName: user?.name || user?.username,
-          order,
+          order: { ...order, name: product.name, description: product.description },
           digitalLink
         },
         template: 'send-user-digital-product'
@@ -125,8 +125,7 @@ export class OrderListener {
       data: {
         performerName: performer?.name || performer?.username,
         userName: user?.name || user?.username,
-        product,
-        order
+        order: { ...order, name: product.name, description: product.description }
       },
       template: 'performer-physical-product'
     });
