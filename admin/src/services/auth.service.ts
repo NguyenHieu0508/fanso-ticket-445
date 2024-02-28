@@ -21,7 +21,6 @@ export class AuthService extends APIRequest {
     // https://github.com/js-cookie/js-cookie
     // since Safari does not support, need a better solution
     cookie.set(TOKEN, token);
-    this.setAuthHeaderToken(token);
   }
 
   getToken(): string {
