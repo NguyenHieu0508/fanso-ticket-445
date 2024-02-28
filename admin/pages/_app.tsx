@@ -9,7 +9,7 @@ import { updateUIValue } from '@redux/ui/actions';
 import { updateCurrentUser } from '@redux/user/actions';
 import { APIRequest } from '@services/api-request';
 import {
-  authService, settingService, userService
+  settingService, userService
 } from '@services/index';
 import { NextPageContext } from 'next';
 import App from 'next/app';
@@ -36,7 +36,6 @@ async function auth(ctx: NextPageContext, store) {
       redirectLogin(ctx);
       return;
     }
-    authService.setAuthHeaderToken(token);
     const user = await userService.me({
       Authorization: token
     });

@@ -1,8 +1,8 @@
-import fetch from 'isomorphic-unfetch';
-import Router from 'next/router';
-import cookie from 'js-cookie';
 import { isUrl } from '@lib/string';
+import fetch from 'isomorphic-unfetch';
+import cookie from 'js-cookie';
 import getConfig from 'next/config';
+import Router from 'next/router';
 
 export interface IResponse<T> {
   status: number;
@@ -12,13 +12,7 @@ export interface IResponse<T> {
 export const TOKEN = 'token';
 
 export abstract class APIRequest {
-  static token: string = '';
-
   static API_ENDPOINT: string = null;
-
-  setAuthHeaderToken(token: string) {
-    APIRequest.token = token;
-  }
 
   /**
    * Parses the JSON returned by a network request
@@ -48,10 +42,10 @@ export abstract class APIRequest {
 
     if (response.status === 401) {
       if (typeof window !== 'undefined') {
-        Router.push('/login');
+        Router.push('/auth/login');
       }
 
-      throw new Error('Forbidden in the action!');
+      throw new Error('Please login!');
     }
 
     // const error = new Error(response.statusText) as any;
@@ -78,11 +72,11 @@ export abstract class APIRequest {
     const updatedHeader = {
       'Content-Type': 'application/json',
       // TODO - check me
-      Authorization: APIRequest.token || cookie.get(TOKEN) || null,
-      ...headers || {}
+      Authorization: cookie.get(TOKEN) || null,
+      ...(headers || {})
     };
-    const { publicRuntimeConfig: config } = getConfig();
-    return fetch(isUrl(url) ? url : `${config.API_ENDPOINT || config.API_ENDPOINT}${url}`, {
+    const baseApiEndpoint = this.getBaseApiEndpoint();
+    return fetch(isUrl(url) ? url : `${baseApiEndpoint}${url}`, {
       method: verb,
       headers: updatedHeader,
       body: body ? JSON.stringify(body) : null
@@ -105,7 +99,7 @@ export abstract class APIRequest {
         return `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`;
       })
       .join('&');
-    return `${baseUrl}?${queryString}`;
+    return `${baseUrl}?${encodeURI(queryString)}`;
   }
 
   get(url: string, headers?: { [key: string]: string }) {
@@ -139,8 +133,8 @@ export abstract class APIRequest {
       method: 'POST'
     }
   ) {
-    const { publicRuntimeConfig: config } = getConfig();
-    const uploadUrl = isUrl(url) ? url : new URL(url, config.API_ENDPOINT).href;
+    const baseApiEndpoint = this.getBaseApiEndpoint();
+    const uploadUrl = isUrl(url) ? url : `${baseApiEndpoint}${url}`;
     return new Promise((resolve, reject) => {
       const req = new XMLHttpRequest();
 
@@ -184,7 +178,7 @@ export abstract class APIRequest {
       req.responseType = 'json';
       req.open(options.method || 'POST', uploadUrl);
 
-      const token: any = APIRequest.token || cookie.get(TOKEN);
+      const token: any = cookie.get(TOKEN);
       req.setRequestHeader('Authorization', token || '');
       req.send(formData);
     });
