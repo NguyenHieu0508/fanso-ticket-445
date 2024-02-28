@@ -346,7 +346,7 @@ function ModelRegisterForm({
           <p>
             By signing up you agree to our
             {' '}
-            <Link href="/page/term-of-service" target="_blank">
+            <Link href="/page/terms-of-service" target="_blank">
               Terms of Service
             </Link>
             {' '}
