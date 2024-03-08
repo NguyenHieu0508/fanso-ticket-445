@@ -25,7 +25,6 @@
   }
 
   &-img {
-    padding-top: 130%;
 
     @media screen and (max-width: 550px) {
       padding-top: 0;
@@ -195,6 +194,7 @@
     padding: 5px;
     font-size: 11px;
     background-image: linear-gradient(to bottom, #9a9a9a00 0%, #292929 100%);
+    color: #fff;
 
     @media screen and (max-width: 550px) {
       position: relative;
@@ -202,7 +202,6 @@
       left: auto;
       background-image: none;
       justify-content: inherit;
-      color: var(--colorDarkGrey);
       font-size: 13px;
       padding: 0;
 
