@@ -39,6 +39,7 @@ export function ImageWithFallback({
         setImgSrc(fallbackSrc);
       }}
       {...opts}
+      style={{ maxWidth: '116%', position: 'relative', top: '2px' }}
     />
   );
 }

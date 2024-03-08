@@ -59,6 +59,7 @@ function PerformerGridCard({ performer, user }: IProps) {
       </div>
       <div className={style['grid-card-txt']}>
         <div className={classNames(style['model-name'])}>
+
           <h3>{performer?.name || performer?.username || 'N/A'}</h3>
           {country && (
             <ImageWithFallback
@@ -86,9 +87,12 @@ function PerformerGridCard({ performer, user }: IProps) {
           )}
         </div>
       </div>
+      <div>
+        {/* {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>} */}
         {!user?.isPerformer && (
           <FollowButton performer={performer} classes={style['follow-btn']} />
         )}
+      </div>
     </div>
   );
 }
