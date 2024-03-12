@@ -14,7 +14,7 @@ const deliveryStatuses = [
   },
   {
     key: 'shipping',
-    text: 'Shipped'
+    text: 'Shipping'
   },
   {
     key: 'delivered',
