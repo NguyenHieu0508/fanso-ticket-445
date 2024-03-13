@@ -11,6 +11,7 @@ import { PasswordController } from './controllers/password.controller';
 import { AdminPasswordController } from './controllers/admin-password.controller';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
+import { DeleteUserListener } from './listeners'
 
 @Module({
   imports: [
@@ -25,7 +26,8 @@ import { PerformerModule } from '../performer/performer.module';
     AuthService,
     AuthGuard,
     RoleGuard,
-    LoadUser
+    LoadUser,
+    DeleteUserListener
   ],
   controllers: [
     RegisterController,
