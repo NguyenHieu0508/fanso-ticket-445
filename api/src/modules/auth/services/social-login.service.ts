@@ -12,9 +12,10 @@ import {
   STATUS_ACTIVE, GENDER_MALE
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { TwitterApi } from 'twitter-api-v2';
 import { AuthErrorException } from '../exceptions';
 import {
-   OAUTH_LOGIN_MODEL_PROVIDER
+  OAUTH_LOGIN_MODEL_PROVIDER
 } from '../providers/auth.provider';
 import {
   OAuthLoginModel
@@ -24,7 +25,6 @@ import { AuthGooglePayload } from '../payloads';
 import { AuthService } from './auth.service';
 
 const { OAuth2Client } = require('google-auth-library');
-import { TwitterApi } from 'twitter-api-v2';
 
 @Injectable()
 export class SocialLoginService {
@@ -35,7 +35,7 @@ export class SocialLoginService {
     private readonly userService: UserService,
     @Inject(OAUTH_LOGIN_MODEL_PROVIDER)
     private readonly oAuthLoginModel: Model<OAuthLoginModel>,
-    private readonly authService: AuthService,
+    private readonly authService: AuthService
   ) {
   }
 
@@ -47,7 +47,7 @@ export class SocialLoginService {
       const authLink = await client.generateAuthLink(CALLBACK_URL, { linkMode: 'authorize' });
       return authLink;
     } catch (e) {
-      throw new HttpException('Invalid url!', 403)
+      throw new HttpException('Invalid url!', 403);
     }
   }
 
@@ -65,13 +65,13 @@ export class SocialLoginService {
       appKey: CONSUMER_KEY,
       appSecret: CONSUMER_SECRET,
       accessToken: oauthToken,
-      accessSecret: oauthTokenSecret,
+      accessSecret: oauthTokenSecret
     });
     try {
       const {
         client
-      } = await clientTwitter.login(oauth_verifier)
-      const profile = await client.v1.verifyCredentials({include_email: true,include_entities: true});
+      } = await clientTwitter.login(oauth_verifier);
+      const profile = await client.v1.verifyCredentials({ include_email: true, include_entities: true });
       const oauthModel = await this.oAuthLoginModel.findOne({
         provider: 'twitter',
         'value.user_id': profile.id_str
@@ -115,7 +115,7 @@ export class SocialLoginService {
           value: {
             user_id: profile.id_str,
             screen_name: profile.screen_name,
-            email: profile.email,
+            email: profile.email
             // todo - save accesstoken & secret
           },
           createdAt: new Date(),
@@ -123,11 +123,10 @@ export class SocialLoginService {
         })
       ]);
       const token = await this.authService.updateAuthSession(role, newUser._id);
-      return { token }
+      return { token };
     } catch (e) {
-      throw new HttpException('Invalid verifier or access tokens!', 403)
+      throw new HttpException('Invalid verifier or access tokens!', 403);
     }
-
   }
 
   public async verifyLoginGoogle(payload: AuthGooglePayload) {
@@ -187,10 +186,9 @@ export class SocialLoginService {
         createdAt: new Date(),
         updatedAt: new Date()
       })
-    ])
+    ]);
 
     const token = await this.authService.updateAuthSession(role, newUser._id);
     return { token };
   }
-
 }
