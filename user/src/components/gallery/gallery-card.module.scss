@@ -8,7 +8,7 @@
   .gallery-thumb {
     height: 320px;
     position: relative;
-    display: inline-flex;
+    // display: inline-flex;
     width: 100%;
     align-items: center;
     justify-content: center;
@@ -21,11 +21,9 @@
     }
 
     .lock-middle {
-      position: relative;
+      position: absolute;
       width: 100%;
-      display: inline-flex;
-      justify-content: center;
-      flex-direction: column;
+      top: 50%;
 
       [class~='anticon'] {
         font-size: 32px;

@@ -114,7 +114,7 @@ function TokenPackages({ user }: IProps) {
             name="form-upload"
             scrollToFirstError
             initialValues={{
-              amount: maximumWalletPrice
+              amount: minimumWalletPrice
             }}
             {...layout}
           >
