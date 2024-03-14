@@ -6,19 +6,25 @@ import { NextPageContext } from 'next/types';
 import { IPerformer } from '@interfaces/performer';
 import { IStream } from '@interfaces/stream';
 import SeoMetaHead from '@components/common/seo-meta-head';
+import { IConversation } from '@interfaces/message';
 
 const ViewerLiveWrapper = dynamic(() => import('@components/streaming/viewer/viewer-live-wrapper'), { ssr: false });
 
 interface P {
   performer: IPerformer;
   stream: IStream;
+  conversation: IConversation;
 }
 
-function UserStreaming({ performer, stream }: P) {
+function UserStreaming({ performer, stream, conversation }: P) {
   return (
     <>
       <SeoMetaHead pageTitle={`Live streaming of ${performer?.username}`} />
-      <ViewerLiveWrapper performer={performer} stream={stream} conversationId={stream.conversationId} />
+      <ViewerLiveWrapper
+        performer={performer}
+        stream={stream}
+        conversation={conversation}
+      />
     </>
   );
 }
@@ -46,11 +52,12 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     }
 
     try {
-      const stream = await streamService.joinPublicChat(performer._id, headers);
+      const response = await streamService.joinPublicChat(performer._id, headers);
       return {
         props: {
           performer,
-          stream: stream.data
+          stream: response.data.stream,
+          conversation: response.data.conversation
         }
       };
     } catch (e) {

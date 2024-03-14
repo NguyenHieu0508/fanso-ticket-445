@@ -209,10 +209,12 @@
     div {
       display: flex;
       flex-direction: column;
+
       span {
         color: var(--colorPrimary);
       }
     }
+
     :global .anticon {
       font-size: 40px;
       color: var(--colorPrimary);
@@ -222,24 +224,5 @@
     &:hover {
       opacity: 0.8;
     }
-
-    // @media screen and (max-width: @mobile-screen) {
-    //   margin-bottom: 10px;
-    //   height: 170px;
-    //   width: 30%;
-    // }
-  }
-
-  &.darkmode {
-    backdrop-filter: blur(50px);
-    background-color: rgba(50, 50, 50, 0.3);
-    // color: var(--darkmodeColorBlack);
-    // border-bottom: 1px solid var(--darkmodeColorBlack);
-
-    // .list-files {
-    //   .f-upload-item { 
-    //     background-color: var(--darkmodeColorLightBlue);
-    //   }
-    // }
   }
 }

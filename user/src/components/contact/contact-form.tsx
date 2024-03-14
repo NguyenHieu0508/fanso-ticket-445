@@ -11,12 +11,15 @@ import useSettings from 'src/hooks/use-settings';
 import Image from 'next/image';
 import Link from 'next/link';
 import Logo from '@components/common/base/logo';
+import { IUser } from '@interfaces/user';
+import { useSelector } from 'react-redux';
 import style from './contact.module.scss';
 
 const { TextArea } = Input;
 
 function ContactForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
+  const user: IUser = useSelector((state: any) => state.user.current);
   const [submiting, setsubmiting] = useState(false);
 
   const numCountdown = 60;
@@ -114,6 +117,7 @@ function ContactForm() {
               </div>
             </Form>
             <div className="text-center">
+              {!user?._id && (
               <p>
                 Have an account already?
                 &nbsp;
@@ -121,6 +125,7 @@ function ContactForm() {
                   Log in here.
                 </Link>
               </p>
+              )}
               <p>
                 Are you a creator?
                 &nbsp;

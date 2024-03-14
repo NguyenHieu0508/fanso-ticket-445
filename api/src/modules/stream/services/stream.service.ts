@@ -17,6 +17,7 @@ import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { TokenTransactionService } from 'src/modules/token-transaction/services';
 import { PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
+import { ConversationDto } from 'src/modules/message/dtos';
 import { SocketUserService } from '../../socket/services/socket-user.service';
 import { PUBLIC_CHAT } from '../constant';
 import { StreamModel } from '../models';
@@ -45,7 +46,7 @@ export class StreamService {
     private readonly socketUserService: SocketUserService,
     @Inject(forwardRef(() => TokenTransactionService))
     private readonly tokenTransactionService: TokenTransactionService
-  ) {}
+  ) { }
 
   public async findOne(query): Promise<StreamModel> {
     const stream = await this.streamModel.findOne(query);
@@ -239,7 +240,7 @@ export class StreamService {
     stream.title = title;
     stream.description = description;
     stream.stats = { members: 0, likes: 0 };
-    await stream.save();
+
     const dto = new StreamDto(stream);
     let conversation = await this.conversationService.findOne({
       type: `stream_${PUBLIC_CHAT}`,
@@ -249,9 +250,10 @@ export class StreamService {
     if (!conversation) {
       conversation = await this.conversationService.createStreamConversation(dto);
     }
-
     dto.conversationId = conversation._id;
-    return dto;
+    stream.conversationId = conversation._id;
+    await stream.save();
+    return { stream: dto, conversation: new ConversationDto(conversation) };
   }
 
   public async editLive(id, payload: UpdateStreamPayload) {
@@ -263,28 +265,22 @@ export class StreamService {
   }
 
   public async joinPublicChat(performerId: string, user: UserDto) {
-    const stream = await this.streamModel
-      .findOne({
+    const [stream, conversation] = await Promise.all([
+      this.streamModel.findOne({
         performerId,
         type: PUBLIC_CHAT
+      }),
+      this.conversationService.findOne({
+        type: `stream_${PUBLIC_CHAT}`,
+        performerId
       })
-      .lean();
+    ]);
 
-    if (!stream) {
+    if (!stream || !conversation) {
       throw new EntityNotFoundException();
     }
     if (!stream.isStreaming) {
       throw new StreamOfflineException();
-    }
-
-    const conversation = await this.conversationService.findOne({
-      type: `stream_${PUBLIC_CHAT}`,
-      performerId: stream.performerId,
-      streamId: stream._id
-    });
-
-    if (!conversation) {
-      throw new EntityNotFoundException();
     }
 
     const [hasSubscribed, hasPurchased] = await Promise.all([
@@ -302,7 +298,7 @@ export class StreamService {
     const dto = new StreamDto(stream).toResponse();
     dto.hasPurchased = !!hasPurchased;
     dto.conversationId = conversation._id;
-    return dto;
+    return { stream: dto, conversation: new ConversationDto(conversation) };
   }
 
   public getRoomName(id: string | Types.ObjectId, roomType: string) {

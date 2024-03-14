@@ -69,7 +69,7 @@ function ModelRegisterForm({
       const { data: respData } = resp as any;
 
       message.success(
-        <div>
+        <div className="text-center">
           <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} creator!`}</h4>
           <p>
             {respData?.message

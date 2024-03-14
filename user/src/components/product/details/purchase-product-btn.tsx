@@ -78,26 +78,30 @@ function PurchaseProductBtn({
         Get it now!
       </Button>
       {openModal && (
-      <Modal
-        key="purchase-product"
-        width={660}
-        title={null}
-        open={openModal}
-        onOk={() => setOpenModal(false)}
-        footer={null}
-        onCancel={() => setOpenModal(false)}
-        destroyOnClose
-        centered
-      >
-        <PurchaseProductForm
-          product={product}
-          submiting={requesting}
-          onFinish={purchaseProduct}
-        />
-      </Modal>
+        <Modal
+          key="purchase-product"
+          width={660}
+          title={null}
+          open={openModal}
+          onOk={() => setOpenModal(false)}
+          footer={null}
+          onCancel={() => setOpenModal(false)}
+          destroyOnClose
+          centered
+        >
+          <PurchaseProductForm
+            product={product}
+            submiting={requesting}
+            onFinish={purchaseProduct}
+          />
+        </Modal>
       )}
     </>
   );
+}
+
+PurchaseProductBtn.defaultProps = {
+  onSuccess: () => { }
 }
 
 export default PurchaseProductBtn;

@@ -5,7 +5,6 @@ import { IReduxAction } from 'src/interfaces';
 import {
   deleteMessageSuccess,
   fetchingStreamMessage,
-  getStreamConversation,
   getStreamConversationSuccess,
   loadMoreStreamMessagesSuccess,
   loadStreamMessagesSuccess,
@@ -27,15 +26,6 @@ const initialMessageState = {
 };
 
 const streamMessageReducer = [
-  {
-    on: getStreamConversation,
-    reducer(state: any) {
-      return {
-        ...state,
-        activeConversation: { ...state.activeConversation, fetching: true }
-      };
-    }
-  },
   {
     on: getStreamConversationSuccess,
     reducer(state: any, data: IReduxAction<any>) {

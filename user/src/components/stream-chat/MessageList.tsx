@@ -1,7 +1,8 @@
 import {
   deleteMessageSuccess,
   loadMoreStreamMessages,
-  receiveStreamMessageSuccess
+  receiveStreamMessageSuccess,
+  resetAllStreamMessage
 } from '@redux/stream-chat/actions';
 import { Spin } from 'antd';
 import moment from 'moment';
@@ -122,6 +123,11 @@ function StreamMessageList({
     type === 'deleted' && dispatch(deleteMessageSuccess(message));
   };
 
+  const onClearAllMessage = ({ conversationId }) => {
+    if (conversationId !== conversation?._id) return;
+    dispatch(resetAllStreamMessage({ conversationId }))
+  }
+
   const scrollToBottom = () => {
     if (fetching) return;
     const ele = messagesRef.current as HTMLDivElement;
@@ -135,19 +141,21 @@ function StreamMessageList({
     <>
       <Event event={`message_created_conversation_${conversation._id}`} handler={(data) => onMessage('created', data)} />
       <Event event={`message_deleted_conversation_${conversation._id}`} handler={(data) => onMessage('deleted', data)} />
+      <Event event={`clear_all_messages_${conversation._id}`} handler={onClearAllMessage} />
+
       <div
         className={classNames(style['message-list'], 'message-list-custom')}
         onScroll={handleScroll}
       >
         {conversation && conversation._id && (
-        <>
-          <div className={style['message-list-container']} ref={messagesRef}>
-            {fetching && <div className="text-center" style={{ marginTop: '50px' }}><Spin /></div>}
-            {renderMessages()}
-            {!fetching && !items.length && <p className="text-center">Let&apos;s start talking something</p>}
-          </div>
-          <StreamChatCompose conversation={conversation} />
-        </>
+          <>
+            <div className={style['message-list-container']} ref={messagesRef}>
+              {fetching && <div className="text-center" style={{ marginTop: '50px' }}><Spin /></div>}
+              {renderMessages()}
+              {!fetching && !items.length && <p className="text-center">Let&apos;s start talking something</p>}
+            </div>
+            <StreamChatCompose conversation={conversation} />
+          </>
         )}
       </div>
     </>

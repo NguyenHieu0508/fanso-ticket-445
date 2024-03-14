@@ -11,7 +11,9 @@ import {
 import { useSelector, useDispatch } from 'react-redux';
 import { streamService } from '@services/stream.service';
 import { showError } from '@lib/utils';
-import { getStreamConversation, resetAllStreamMessage, resetStreamMessage } from '@redux/stream-chat/actions';
+import {
+  getStreamConversationSuccess, loadStreamMessages, resetStreamMessage
+} from '@redux/stream-chat/actions';
 import Price from '@components/common/price';
 import { useRouter } from 'next/router';
 import { LiveIcon, WalletIcon } from 'src/icons';
@@ -44,7 +46,6 @@ const ForwardedPublisher = forwardRef((props: {
 
 function GoLiveWrapper() {
   const user = useSelector((state: any) => state.user.current);
-  const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
   const { connected, socket } = useContext(SocketContext);
   const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -54,6 +55,7 @@ function GoLiveWrapper() {
   const setDurationStreamTimeOut = useRef(null);
   const dispatch = useDispatch();
   const router = useRouter();
+  const conversation = useRef(null);
 
   const updateStreamDuration = async () => {
     setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
@@ -71,7 +73,8 @@ function GoLiveWrapper() {
     try {
       setLoading(true);
       const resp = await streamService.goLive(payload);
-      setActiveStream(resp.data);
+      setActiveStream(resp.data.stream);
+      conversation.current = resp.data.conversation;
     } catch (e) {
       showError(e, 'Stream server error, please try again later');
     } finally {
@@ -110,9 +113,12 @@ function GoLiveWrapper() {
   };
 
   useEffect(() => {
-    if (activeStream) {
-      dispatch(getStreamConversation({
-        streamId: activeStream._id
+    if (activeStream && conversation.current) {
+      dispatch(getStreamConversationSuccess(conversation.current));
+      dispatch(loadStreamMessages({
+        conversationId: conversation.current._id,
+        offset: 0,
+        limit: 25
       }));
       socket && socket.emit(STREAM_EVENT.JOIN_ROOM, {
         conversationId: activeStream.conversationId
@@ -156,10 +162,10 @@ function GoLiveWrapper() {
               </div>
             </div>
             {initialized && (
-            <div className="buttons-stream">
-              <MuteButton type="publish" />
-              <Watching conversationId={activeStream?.conversationId || ''} />
-            </div>
+              <div className="buttons-stream">
+                <MuteButton type="publish" />
+                <Watching conversationId={activeStream?.conversationId || ''} />
+              </div>
             )}
             <ForwardedPublisher
               uid={user._id}
@@ -169,7 +175,10 @@ function GoLiveWrapper() {
               sessionId={activeStream?.sessionId}
             />
           </div>
-          <div className={!initialized ? 'show-streaming-button' : 'show-streaming-button stop-streaming'}>
+          <div className={classNames('show-streaming-button', {
+            'stop-streaming': initialized
+          })}
+          >
             <StartBtn
               initialized={initialized}
               loading={loading}
@@ -181,8 +190,8 @@ function GoLiveWrapper() {
         </div>
         <div className="page-streaming-right">
           <ChatBox
-            user={user}
-            activeConversation={activeConversation.data}
+            canReset={user?._id === activeStream?.performerId}
+            conversationId={activeStream?.conversationId}
           />
         </div>
       </div>

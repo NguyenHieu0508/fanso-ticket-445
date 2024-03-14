@@ -47,7 +47,7 @@ function OrderDetailPage({ order }: IProps) {
   const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
 
   const onUpdate = async () => {
-    if ((!shippingCode && !(deliveryStatus === 'refunded'))) {
+    if (!shippingCode && deliveryStatus !== 'refunded') {
       message.error('Missing shipping code!');
       return;
     }
@@ -95,56 +95,56 @@ function OrderDetailPage({ order }: IProps) {
           {order?.productInfo?.type === 'physical'
             ? (
               <>
-                <div style={{ marginBottom: '10px' }}>
-                  Phone Number:
-                  {' '}
-                  {order.phoneNumber || 'N/A'}
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  Delivery Address:
-                  {' '}
-                  {order.deliveryAddress || 'N/A'}
-                </div>
+                <Descriptions>
+                  <Item key="name" label="Delivery Address">
+                    {order.deliveryAddress || 'N/A'}
+                  </Item>
+                </Descriptions>
+                <Descriptions>
+                  <Item key="name" label="Phone Number">
+                    {order.phoneNumber || 'N/A'}
+                  </Item>
+                </Descriptions>
                 <Alert type="warning" message="Update shipping code & delivery status below!" />
-                <div style={{ marginBottom: '10px' }}>
-                  Shipping Code:
-                  <Input
-                    placeholder="Enter shipping code here"
-                    defaultValue={order.shippingCode}
-                    onChange={(e) => setShippingCode(e.target.value)}
-                  />
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  Delivery Status:
-                  {' '}
-                  <Select
-                    onChange={(e) => setDeliveryStatus(e)}
-                    defaultValue={order.deliveryStatus}
-                    disabled={submiting || order.deliveryStatus === 'refunded'}
-                    style={{ minWidth: '120px' }}
-                  >
-                    <Select.Option key="processing" value="processing">
-                      Processing
-                    </Select.Option>
-                    <Select.Option key="shipping" value="shipping">
-                      Shipping
-                    </Select.Option>
-                    <Select.Option key="delivered" value="delivered">
-                      Delivered
-                    </Select.Option>
-                    <Select.Option key="refunded" value="refunded">
-                      Refunded
-                    </Select.Option>
-                  </Select>
-                </div>
-                <div style={{ marginBottom: '10px' }}>
-                  <Button className="primary" onClick={() => onUpdate()} loading={submiting} disabled={submiting}>
+                <Descriptions>
+                  <Item key="name" label="Shipping Code">
+
+                    <Input
+                      placeholder="Enter shipping code here"
+                      defaultValue={order.shippingCode}
+                      onChange={(e) => setShippingCode(e.target.value)}
+                      style={{ width: '250px' }}
+                    />
+                  </Item>
+                </Descriptions>
+                <Descriptions>
+                  <Item key="name" label="Delivery Status">
+                    <Select
+                      onChange={(e) => setDeliveryStatus(e)}
+                      defaultValue={order.deliveryStatus}
+                      disabled={submiting || order.deliveryStatus === 'refunded'}
+                      style={{ minWidth: '250px' }}
+                    >
+                      <Select.Option key="processing" value="processing">
+                        Processing
+                      </Select.Option>
+                      <Select.Option key="shipping" value="shipping">
+                        Shipping
+                      </Select.Option>
+                      <Select.Option key="delivered" value="delivered">
+                        Delivered
+                      </Select.Option>
+                      <Select.Option key="refunded" value="refunded">
+                        Refunded
+                      </Select.Option>
+                    </Select>
+                  </Item>
+                </Descriptions>
+                {deliveryStatus !== 'refunded' && <div style={{ marginBottom: '10px' }}>
+                  <Button className="primary" onClick={() => onUpdate()} loading={submiting} disabled={submiting} style={{ marginRight: '5px' }}>
                     Update
                   </Button>
-                  <Button className="secondary" onClick={() => Router.back()} disabled={submiting}>
-                    Back
-                  </Button>
-                </div>
+                </div>}
               </>
             ) : (
               <div className={style['my-order-tags']}>

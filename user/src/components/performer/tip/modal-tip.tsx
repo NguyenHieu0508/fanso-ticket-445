@@ -2,7 +2,6 @@ import { IPerformer } from '@interfaces/performer';
 import { showError } from '@lib/utils';
 import { updateBalance } from '@redux/user/actions';
 import { tokenTransctionService } from '@services/token-transaction.service';
-import { userService } from '@services/user.service';
 import { message, Modal } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
@@ -28,8 +27,8 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 type Props = {
   performer: IPerformer;
   open?: boolean;
-  sessionId: string;
-  activeConversation: IConversation;
+  sessionId?: string;
+  conversationId?: string;
   onClose?: Function;
 } & PropsFromRedux;
 
@@ -38,7 +37,7 @@ export function ModalTip({
   loggedIn,
   hdUpdateBalance,
   sessionId,
-  activeConversation,
+  conversationId,
   open = true,
   onClose = () => {}
 }: Props) {
@@ -64,7 +63,7 @@ export function ModalTip({
       }
       await tokenTransctionService.sendTip(performer._id, {
         price,
-        conversationId: activeConversation?._id,
+        conversationId: conversationId,
         sessionId,
         streamType: 'stream_public'
       });
@@ -105,6 +104,8 @@ export function ModalTip({
 
 ModalTip.defaultProps = {
   open: false,
+  sessionId: '',
+  conversationId: '',
   onClose: () => {}
 };
 

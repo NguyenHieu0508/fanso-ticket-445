@@ -4,6 +4,7 @@
   height: 85vh;
   position: relative;
   margin: 20px 0;
+
   .sidebar {
     width: 30%;
     border: 1px solid var(--colorGray);
@@ -37,16 +38,6 @@
       height: 100%;
       z-index: 999;
       background-color: var(--colorWhite);
-    }
-  }
-
-  &.darkmode {
-    .sidebar {
-      border-color: var(--colorDarkGrey);
-    }
-
-    .chat-content {
-      border-color: var(--colorDarkGrey);
     }
   }
 }

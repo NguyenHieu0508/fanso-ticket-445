@@ -114,6 +114,7 @@ async function updateSettingsStore(store: Store, settings) {
 type IApplication = {
   Component: any;
   pageProps: any;
+  maintenanceMode: boolean;
 };
 
 function Application({
@@ -176,7 +177,7 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
     APIRequest.API_ENDPOINT = serverRuntimeConfig.API_ENDPOINT;
 
     // server side to load settings, once time only
-    const settings = await settingService.all()
+    const settings = await settingService.all();
     maintenanceMode = settings.maintenanceMode;
     await updateSettingsStore(store, {
       ...settings

@@ -1,10 +1,6 @@
 import { createAction, createAsyncAction } from '@lib/redux';
 
-export const {
-  getStreamConversation,
-  getStreamConversationSuccess,
-  getStreamConversationFail
-} = createAsyncAction('getStreamConversation', 'GET_STREAM_CONVERSATION');
+export const getStreamConversationSuccess = createAction('getStreamConversationSuccess');
 
 export const {
   sendStreamMessage,

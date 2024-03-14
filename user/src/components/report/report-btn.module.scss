@@ -11,10 +11,6 @@
     font-size: 20px;
   }
 
-  &.darkmode {
-    color: var(--colorGrey);
-  }
-
   &:hover,
   &.active {
     color: var(--colorPrimaryLight);

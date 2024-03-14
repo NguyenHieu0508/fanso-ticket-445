@@ -1,5 +1,5 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { QueueEventService, QueueEvent } from 'src/kernel';
 import { TOKEN_TRANSACTION_SUCCESS_CHANNEL, PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
 import { EVENT } from 'src/kernel/constants';
@@ -78,7 +78,7 @@ export class TransactionEarningListener {
     await newEarning.save();
     // update balance
     await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);
-    await this.notifyPerformerBalance(newEarning, netPrice);
+    await this.notifyPerformerBalance(newEarning.performerId, netPrice);
   }
 
   public async handleListenEarningMoney(
@@ -119,10 +119,10 @@ export class TransactionEarningListener {
     await newEarning.save();
     // update balance
     await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);
-    await this.notifyPerformerBalance(newEarning, netPrice);
+    await this.notifyPerformerBalance(newEarning.performerId, netPrice);
   }
 
-  private async updateBalance(userTokens, performerTokens, earning) {
+  private async updateBalance(userTokens: number, performerTokens: number, earning: EarningModel) {
     await Promise.all([
       this.performerService.updatePerformerBalance(earning.performerId, performerTokens),
       earning.isToken && this.userService.updateBalance(
@@ -132,9 +132,9 @@ export class TransactionEarningListener {
     ]);
   }
 
-  private async notifyPerformerBalance(earning, performerTokens) {
-    await this.socketUserService.emitToUsers(earning.performerId.toString(), 'update_balance', {
-      token: performerTokens
+  private async notifyPerformerBalance(performerId: Types.ObjectId, token: number) {
+    await this.socketUserService.emitToUsers(performerId, 'update_balance', {
+      token
     });
   }
 }

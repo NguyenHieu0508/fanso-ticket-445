@@ -11,8 +11,6 @@ import {
   deleteMessageFail,
   deleteMessageSuccess,
   fetchingStreamMessage,
-  getStreamConversation,
-  getStreamConversationSuccess,
   loadMoreStreamMessages,
   loadMoreStreamMessagesSuccess,
   loadStreamMessages,
@@ -22,28 +20,6 @@ import {
 } from './actions';
 
 const streamMessageSagas = [
-  {
-    on: getStreamConversation,
-    * worker(data: IReduxAction<Record<string, any>>) {
-      try {
-        const { streamId } = data.payload;
-        const resp = yield messageService.getConversationByStreamId(streamId);
-        if (resp && resp.data) {
-          yield put(getStreamConversationSuccess({ data: resp.data }));
-          yield put(
-            loadStreamMessages({
-              conversationId: resp.data._id,
-              limit: 25,
-              offset: 0
-            })
-          );
-        }
-      } catch (e) {
-        // load error
-        console.log('err-get-conversation', e);
-      }
-    }
-  },
   {
     on: loadStreamMessages,
     * worker(data: IReduxAction<Record<string, any>>) {
