@@ -31,10 +31,7 @@ const streamMessageReducer = [
     reducer(state: any, data: IReduxAction<any>) {
       return {
         ...state,
-        activeConversation: {
-          fetching: false,
-          data: data.payload.data
-        }
+        activeConversation: data.payload
       };
     }
   },

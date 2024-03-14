@@ -9,13 +9,12 @@ import {
 import dynamic from 'next/dynamic';
 import style from './chat-box.module.scss';
 
-const StreamMessenger = dynamic(() => import('@components/stream-chat/Messenger'), { ssr: false });
+const StreamMessageList = dynamic(() => import('@components/stream-chat/MessageList'), { ssr: false });
 
 interface IProps {
   canReset: boolean;
   conversationId: string;
 }
-
 
 function ChatBox({
   conversationId,
@@ -67,7 +66,7 @@ function ChatBox({
         )}
         <div className={style['stream-chat']}>
           <div className={style['chat-ttl']}>CHAT</div>
-          <StreamMessenger />
+          <StreamMessageList />
         </div>
       </div>
       {canReset && (

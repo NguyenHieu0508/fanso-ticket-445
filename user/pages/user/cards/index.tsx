@@ -5,8 +5,6 @@ import { paymentService } from '@services/index';
 import {
   message, Spin
 } from 'antd';
-import Head from 'next/head';
-import Router from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import {
@@ -14,7 +12,8 @@ import {
   ISettings,
   IUIConfig
 } from 'src/interfaces';
-
+import PageHeading from '@components/common/page-heading';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import style from './style.module.scss';
 
 interface IProps {
@@ -65,21 +64,9 @@ function CardsPage({ ui, settings }: IProps) {
 
   return (
     <>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | My Payment Cards
-        </title>
-      </Head>
+      <SeoMetaHead pageTitle="My Payment Cards" />
       <div className="main-container">
-        <h2 className="page-heading">
-          <span aria-hidden onClick={() => Router.back()}>
-            <CreditCardOutlined />
-            {' '}
-            My Payment Cards
-          </span>
-        </h2>
+        <PageHeading title="My Payment Cards" icon={<CreditCardOutlined />} />
         {!fetching && cards.length < 10 && (
           // eslint-disable-next-line react/jsx-no-useless-fragment
           <>

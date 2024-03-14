@@ -1,6 +1,6 @@
 .page-streaming {
   display: flex;
-  flex-wrap: wrap;
+  gap: 2px;
   width: 1080px;
   max-width: 100%;
   margin: 30px auto;
@@ -271,6 +271,7 @@
           right: 5px;
           transform: none;
           bottom: auto;
+
           .ant-btn {
             color: #fff;
             width: 35px;
@@ -282,7 +283,7 @@
             display: block;
             border-radius: 50%;
             padding: 0;
-            border: 0;    
+            border: 0;
             padding: 0 8px;
             min-height: unset;
 
@@ -306,6 +307,7 @@
       margin-left: 7px;
       color: #fff !important;
       background-color: rgba(0, 0, 0, 0.4);
+
       @media screen and (max-width: 550px) {
         display: inline-block !important;
       }
@@ -448,7 +450,7 @@
   :global {
     .show-streaming {
       &-center {
-        .streaming-content { 
+        .streaming-content {
           color: var(--colorBlack);
         }
       }

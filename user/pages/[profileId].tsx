@@ -53,13 +53,21 @@ function Profile({
   }, [router.query]);
 
   if (err) {
-    return <Result status={err?.statusCode as any || 404} title={err?.message || 'Not found'} />;
+    return (
+      <Result
+        status={err?.statusCode as any || 404}
+        title={err?.message || 'Not found'}
+      />
+    );
   }
 
   return (
     <>
       <SeoMetaHead item={performer} />
-      <ProfileContainer performer={{ ...performer, live }} previousRoute={previousRoute} />
+      <ProfileContainer
+        performer={{ ...performer, live }}
+        previousRoute={previousRoute}
+      />
     </>
   );
 }
@@ -71,7 +79,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     const performer = await performerService.findOne(`${query.profileId}`, {
       Authorization: token || ''
     });
-    const previousRoute = ctx.req.headers?.referer || null;
+    const previousRoute = ctx?.req?.headers?.referer || null;
     return {
       props: {
         performer: performer?.data,

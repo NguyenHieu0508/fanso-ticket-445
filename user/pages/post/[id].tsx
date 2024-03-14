@@ -7,6 +7,7 @@ import { feedService } from '@services/index';
 import Router from 'next/router';
 import nextCookie from 'next-cookies';
 import FeedCard from '@components/post/card/feed-card';
+import PageHeading from '@components/common/page-heading';
 
 interface IProps {
   feed: IFeed;
@@ -19,13 +20,7 @@ function PostDetails({
     <>
       <SeoMetaHead pageTitle={`${feed?.slug || ''}`} />
       <div className="main-container">
-        <div className="page-heading">
-          <a aria-hidden onClick={() => Router.back()}>
-            <ArrowLeftOutlined />
-            {' '}
-            Back
-          </a>
-        </div>
+        <PageHeading title="Back" icon={<ArrowLeftOutlined />} />
         <div className="main-container custom">
           <FeedCard feed={feed} />
         </div>

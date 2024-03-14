@@ -1,4 +1,5 @@
 :root {
+
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -15,38 +16,38 @@
   }
 
   .theme-color {
-    color: var(--colorPrimaryLight) !important;
+    color: var(--colorPrimaryLight);
   }
 
   .error-color {
-    color: var(--colorError) !important;
+    color: var(--colorError);
   }
 
   .primary-color {
-    color: var(--colorPrimary) !important;
+    color: var(--colorPrimary);
   }
 
   .secondary-color {
-    color: var(--colorSecondary) !important;
+    color: var(--colorSecondary);
   }
 
   .success-color {
-    color: var(--colorSuccess) !important;
+    color: var(--colorSuccess);
   }
 
   .white-color {
-    color: var(--colorWhite) !important;
+    color: var(--colorWhite);
   }
 
   .black-color {
-    color: var(--colorBlack) !important;
+    color: var(--colorBlack);
   }
 
   .ant-layout.main-layout {
     background: var(--colorWhite);
   }
 
-  .ant-layout-content.content {
+  .ant-layout-content {
     min-height: 80vh;
     padding: 51px 0 0;
   }
@@ -146,54 +147,11 @@
       .ant-picker-panels {
         flex-direction: column;
       }
+
       .ant-picker-datetime-panel {
         max-width: calc(90vw);
         overflow: auto;
       }
-    }
-  }
-
-  .infinite-scroll-component {
-    overflow: unset !important;
-  }
-
-  .page-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--colorGrey);
-    margin: 20px 0 10px;
-
-    span {
-      margin-right: 7px;
-      cursor: pointer;
-      text-transform: capitalize;
-    }
-
-    .svg-icon {
-      svg {
-        height: 30px;
-        width: auto;
-      }
-    }
-
-    .anticon {
-      font-size: 22px;
-
-      &.anticon-custom {
-        font-size: 28px;
-      }
-    }
-
-    button.ant-btn {
-      font-size: 15px;
-    }
-
-    @media screen and (max-width: 550px) {
-      margin: 10px 0;
-      font-size: 16px;
     }
   }
 
@@ -234,7 +192,7 @@
 
   .ant-table-tbody>tr>td,
   .ant-table-thead>tr>th {
-    padding: 10px 5px !important;
+    padding: 10px 5px;
     border: 1px solid #dee2e6;
 
     &::before {
@@ -335,7 +293,7 @@
 
   .ant-btn.primary {
     background-image: linear-gradient(0deg, var(--colorPrimaryLight), var(--colorPrimary));
-    color: #fff !important;
+    color: #fff;
     -webkit-box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
     box-shadow: 0 5px 10px rgba(50, 50, 50, 0.2);
     padding: 0.7em 2em;
@@ -348,7 +306,7 @@
 
     a,
     &:hover {
-      color: #fff !important;
+      color: #fff;
     }
   }
 
@@ -365,7 +323,7 @@
     height: auto;
 
     &:hover {
-      color: var(--colorWhite) !important;
+      color: var(--colorWhite);
     }
   }
 
@@ -382,7 +340,7 @@
     height: auto;
 
     &:hover {
-      color: #fff !important;
+      color: #fff;
     }
   }
 
@@ -396,10 +354,10 @@
     border-radius: 0.5em;
     min-height: 40px;
     height: auto;
-    color: #fff !important;
+    color: #fff;
 
     a {
-      color: #fff !important;
+      color: #fff;
     }
 
   }
@@ -414,7 +372,7 @@
     margin-right: 5px;
 
     a {
-      color: #fff !important;
+      color: #fff;
     }
   }
 
@@ -428,7 +386,7 @@
     margin-right: 5px;
 
     a {
-      color: #fff !important;
+      color: #fff;
     }
   }
 
@@ -468,9 +426,9 @@
     text-align: center;
 
     .ant-upload-select {
-      border: 2px dashed var(--colorPrimary) !important;
+      border: 2px dashed var(--colorPrimary);
       padding: 2px;
-      border-radius: 50% !important;
+      border-radius: 50%;
       margin: auto;
       background-image: url('/placeholder-image.jpg');
       background-image: url('/placeholder-image.jpg');
@@ -592,7 +550,7 @@
     .ant-btn {
       width: 100%;
       margin: 5px 0;
-      border: 0 !important;
+      border: 0;
     }
   }
 
@@ -632,7 +590,7 @@
 
       .lock-icon {
         height: 60px;
-        width: auto !important;
+        width: auto;
       }
     }
 
@@ -751,6 +709,7 @@
   .ant-table-wrapper .ant-table-thead>tr>th,
   .ant-table-wrapper .ant-table-thead>tr>td {
     font-weight: normal;
+
     &.ant-table-column-sort {
       background: var(--colorLightGrey)
     }
@@ -773,7 +732,7 @@
   }
 
   .show-mobile {
-    display: none !important;
+    display: none;
   }
 
   #home-footer {
@@ -790,7 +749,7 @@
 
   .modal-bottom {
     .ant-collapse-header {
-      display: none !important;
+      display: none;
     }
 
     .ant-descriptions-row {
@@ -802,9 +761,9 @@
     }
 
     @media screen and (max-width: 550px) {
-      bottom: 0 !important;
-      top: auto !important;
-      transform: none !important;
+      bottom: 0;
+      top: auto;
+      transform: none;
       position: absolute;
       left: 0;
       margin: 0;
@@ -866,11 +825,11 @@
   }
 
   .ant-table-container table>thead>tr:first-child>*:first-child {
-    border-start-start-radius: 0 !important;
+    border-start-start-radius: 0;
   }
 
   .ant-table-container table>thead>tr:first-child>*:last-child {
-    border-start-end-radius: 0 !important;
+    border-start-end-radius: 0;
   }
 
   .ant-select .ant-select-clear {
@@ -897,5 +856,9 @@
   .ant-input-textarea-show-count .ant-input-data-count {
     color: var(--colorBlack);
     font-size: 11px;
+  }
+
+  .ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
+    background: var(--colorSecondary);
   }
 }

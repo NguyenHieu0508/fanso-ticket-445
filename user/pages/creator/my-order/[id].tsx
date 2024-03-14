@@ -140,11 +140,13 @@ function OrderDetailPage({ order }: IProps) {
                     </Select>
                   </Item>
                 </Descriptions>
-                {deliveryStatus !== 'refunded' && <div style={{ marginBottom: '10px' }}>
+                {deliveryStatus !== 'refunded' && (
+                <div style={{ marginBottom: '10px' }}>
                   <Button className="primary" onClick={() => onUpdate()} loading={submiting} disabled={submiting} style={{ marginRight: '5px' }}>
                     Update
                   </Button>
-                </div>}
+                </div>
+                )}
               </>
             ) : (
               <div className={style['my-order-tags']}>
