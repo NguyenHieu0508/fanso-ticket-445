@@ -33,7 +33,8 @@ function SocialSharePerformer({ performer, siteName }: IProps) {
         <FacebookIcon size={40} round />
       </FacebookShareButton>
       <TwitterShareButton url={shareUrl} title={performer?.bio || ''} hashtags={[siteName, performer?.username, performer?.name]}>
-        {theme === 'dark' ? <Image priority src="/twitter-icon-white.webp" alt="twitter-icon" width={40} height={40} /> : <Image priority src="/twitter.svg" alt="twitter-icon" width={40} height={40} />}
+        {theme === 'dark' ? <Image priority src="/twitter-icon-white.webp" alt="twitter-icon" width={40} height={40} />
+          : <Image priority src="/twitter.svg" alt="twitter-icon" width={40} height={40} />}
       </TwitterShareButton>
     </div>
   );
