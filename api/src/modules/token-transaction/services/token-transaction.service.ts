@@ -476,56 +476,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  // public async purchaseMessage(messageId: string | Types.ObjectId, user: PerformerDto) {
-  //   const message = await this.messageService.findById(messageId);
-  //   if (!message || !message.isSale) {
-  //     throw new EntityNotFoundException();
-  //   }
-  //   if (user.balance < message.price) throw new NotEnoughMoneyException();
-  //   const transaction = await this.createPaymentTokenMessage(
-  //     message,
-  //     user
-  //   );
-  //   // TODO - earning listener, order listener
-  //   await this.queueEventService.publish(
-  //     new QueueEvent({
-  //       channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-  //       eventName: EVENT.CREATED,
-  //       data: new PaymentDto(transaction)
-  //     })
-  //   );
-  //   return transaction;
-  // }
-
-  // public async createPaymentTokenMessage(
-  //   message,
-  //   user
-  // ) {
-  //   const paymentTransaction = new this.TokenPaymentModel();
-  //   paymentTransaction.originalPrice = message.price;
-  //   paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
-  //   paymentTransaction.sourceId = user._id;
-  //   paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.MESSAGE;
-  //   paymentTransaction.targetId = message._id;
-  //   paymentTransaction.performerId = message.senderId;
-  //   paymentTransaction.type = PURCHASE_ITEM_TYPE.MESSAGE;
-  //   paymentTransaction.totalPrice = message.price;
-  //   paymentTransaction.products = [
-  //     {
-  //       name: 'Unlock message',
-  //       description: message.text,
-  //       price: message.price,
-  //       productId: message._id,
-  //       productType: PURCHASE_ITEM_TARTGET_TYPE.MESSAGE,
-  //       performerId: message.senderId,
-  //       quantity: 1
-  //     }
-  //   ];
-  //   paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
-  //   return paymentTransaction.save();
-  // }
-
-  findOne(filter) {
+  public findOne(filter) {
     return this.TokenPaymentModel.findOne(filter);
   }
 }

@@ -69,37 +69,4 @@
       margin: 20px auto 0;
     }
   }
-
-  &.darkmode {
-
-    // background-color: var(--darkModeColorBgSecondary);
-    ul {
-      li {
-        a {
-          color: var(--colorGrey);
-        }
-      }
-    }
-
-    .copyright-text {
-
-      span,
-      a {
-        color: var(--colorGrey);
-      }
-    }
-
-    .footer-content {
-      color: var(--colorGrey);
-      background: transparent;
-      text-align: center;
-      border-top: 1px solid var(--colorDarkGrey);
-      padding-top: 1em;
-
-      p,
-      span {
-        color: var(--colorGrey);
-      }
-    }
-  }
 }

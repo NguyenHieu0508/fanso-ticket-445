@@ -141,7 +141,7 @@ function TokenPackages({ user }: IProps) {
                 onChange={(val) => setAmount(val)}
                 step={1}
                 style={{ width: '100%' }}
-                min={minimumWalletPrice}
+                min={0}
                 max={maximumWalletPrice}
               />
             </Form.Item>

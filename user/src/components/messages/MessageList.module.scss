@@ -2,6 +2,7 @@
   height: 100%;
   width: 100%;
   position: relative;
+
   .mess-recipient {
     width: 100%;
     display: flex;
@@ -36,6 +37,7 @@
       border: none;
       font-size: 18px;
       display: none;
+
       @media all and (max-width: 550px) {
         display: block;
         line-height: 10px;
@@ -59,14 +61,6 @@
       @media all and (max-width: 550px) {
         font-size: 14px;
       }
-    }
-  }
-
-  &.darkmode {
-    background-color: var(--darkModeColorBg);
-    color: var(--colorGrey);
-    .mess-recipient {
-      border-color: var(--colorDarkGrey);
     }
   }
 }

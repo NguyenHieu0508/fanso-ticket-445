@@ -35,13 +35,6 @@
   &.active {
     display: flex;
   }
-
-  // &.darkmode {
-  //   background: var(--darkModeColorBg);
-  //   span {
-  //     color: var(--darkmodeColorBlack);
-  //   }
-  // }
 }
 
 @keyframes loading {

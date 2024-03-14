@@ -2,34 +2,23 @@ import { updateBalance } from '@redux/user/actions';
 import {
   Layout
 } from 'antd';
-import { connect, ConnectedProps } from 'react-redux';
 import { Event } from 'src/socket';
 
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
+import { useSelector, useDispatch } from 'react-redux';
+import { IUser } from '@interfaces/user';
 import style from './header.module.scss';
 
 const MiddleMenu = dynamic(() => import('./middle-menu'));
 
-const mapStates = (state: any) => ({
-  user: state.user.current
-});
+function Header() {
+  const user: IUser = useSelector((state: any) => state.user.current);
+  const dispatch = useDispatch();
 
-const mapActions = {
-  hdUpdateBalance: updateBalance
-};
-
-const connector = connect(mapStates, mapActions);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-function Header({
-  hdUpdateBalance,
-  user
-}: PropsFromRedux) {
   const handleUpdateBalance = (event) => {
     if (user.isPerformer) {
-      hdUpdateBalance({ token: event.token });
+      dispatch(updateBalance({ token: event.token }));
     }
   };
 

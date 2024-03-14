@@ -51,17 +51,19 @@
       }
 
       &.logo-nav {
-        padding:15px 0 0 0;
+        padding: 15px 0 0 0;
         width: 81%;
+
         &:hover {
           border: 0 !important;
         }
+
         img {
           height: 35px;
           width: auto;
         }
       }
-      
+
       &.menu-profile {
         img {
           height: 32px;
@@ -80,6 +82,7 @@
       }
 
     }
+
     .header-right-nologin {
       display: flex;
       white-space: nowrap;
@@ -92,24 +95,5 @@
         padding: 0;
       }
     }
-  }
-
-  &.darkmode {
-    // .nav-icons {
-    //   li {
-    //     &:hover,
-    //   &.active {
-    //     color: var(--darkmodeColorPrimary);
-    //     a {
-    //       color: var(--darkmodeColorPrimary);
-    //     }
-    //   }
-    //     .bagde {
-    //       :global .ant-badge-count {
-    //         background-color: var(--darkmodeColorPrimary);
-    //       }
-    //     }
-    //   }
-    // }
   }
 }
