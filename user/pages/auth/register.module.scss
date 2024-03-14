@@ -35,13 +35,7 @@
     padding: 20px;
     border-radius: 10px;
     background-color: var(--colorLightGrey);
-
-    button {
-      border-radius: 30px;
-      height: 48px;
-      width: 100%;
-      background-color: var(--colorPrimary);
-    }
+    color: var(--colorBlack);
 
     h3 {
       font-size: 25px;
@@ -75,17 +69,20 @@
       border: none;
       outline: none;
       box-shadow: none;
-      background-color: transparent;
+      background: transparent;
       color: var(--colorBlack);
       height: auto;
+
       &.ant-btn-primary {
         color: var(--colorPrimary) !important;
         background-color: transparent;
         border-bottom: 2px solid var(--colorPrimary);
         background-color: unset !important;
       }
+
       &:hover {
         color: var(--colorPrimary) !important;
+        background: none;
       }
     }
   }

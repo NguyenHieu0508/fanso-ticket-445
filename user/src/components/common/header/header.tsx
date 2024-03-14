@@ -53,4 +53,4 @@ function Header() {
   );
 }
 
-export default connector(Header);
+export default Header;
