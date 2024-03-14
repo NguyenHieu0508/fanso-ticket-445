@@ -28,9 +28,6 @@ import {
 import { AuthCreateDto } from '../dtos';
 import { AuthGooglePayload } from '../payloads';
 
-const { OAuth2Client } = require('google-auth-library');
-const oauth = require('oauth');
-
 @Injectable()
 export class AuthService {
   constructor(
@@ -200,200 +197,7 @@ export class AuthService {
     return true;
   }
 
-  public async loginTwitter(callbackUrl = '') {
-    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
-    const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
-    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
-    const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
-    const _twitterCallbackUrl = callbackUrl || process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
-    const consumer = new oauth.OAuth(
-      'https://twitter.com/oauth/request_token',
-      'https://twitter.com/oauth/access_token',
-      _twitterConsumerKey,
-      _twitterConsumerSecret,
-      '1.0A',
-      _twitterCallbackUrl,
-      'HMAC-SHA1'
-    );
-    return new Promise((resolver, reject) => {
-      try {
-        consumer.getOAuthRequestToken((error, oauthToken, oauthTokenSecret) => {
-          if (error) {
-            return reject(new AuthErrorException());
-          }
-          return resolver({
-            url: `https://api.twitter.com/oauth/authenticate?oauth_token=${oauthToken}`,
-            oauthToken,
-            oauthTokenSecret
-          });
-        });
-      } catch (e) {
-        reject(new AuthErrorException());
-      }
-    });
-  }
-
-  public async twitterLoginCallback(payload: Record<string, any>) {
-    const {
-      oauthToken,
-      oauthTokenSecret,
-      // eslint-disable-next-line camelcase
-      oauth_verifier,
-      role,
-      callbackUrl = null
-    } = payload;
-    const twitterClientId = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
-    const twitterLoginClientSecret = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
-    const _twitterConsumerKey = twitterClientId || process.env.TWITTER_LOGIN_CLIENT_ID;
-    const _twitterConsumerSecret = twitterLoginClientSecret || process.env.TWITTER_LOGIN_CLIENT_SECRET;
-    const _twitterCallbackUrl = callbackUrl || process.env.SOCIAL_LOGIN_CALLBACK_URL || process.env.USER_URL;
-    const consumer = new oauth.OAuth(
-      'https://twitter.com/oauth/request_token',
-      'https://twitter.com/oauth/access_token',
-      _twitterConsumerKey,
-      _twitterConsumerSecret,
-      '1.0A',
-      _twitterCallbackUrl,
-      'HMAC-SHA1'
-    );
-    const _this = this;
-    return new Promise((resolver, reject) => {
-      try {
-        consumer.getOAuthAccessToken(
-          oauthToken,
-          oauthTokenSecret,
-          oauth_verifier,
-          async (error, _oauthAccessToken, _oauthAccessTokenSecret, profile) => {
-            if (error) {
-              return reject(new HttpException(error?.message || 'Twitter Authentication Error', 403));
-            }
-            if (!profile || !profile.user_id) {
-              return reject(new EntityNotFoundException());
-            }
-            const oauthModel = await _this.oAuthLoginModel.findOne({
-              provider: 'twitter',
-              'value.user_id': profile.user_id
-            });
-            if (oauthModel) {
-              const authUser = await this.findBySource({
-                source: role,
-                sourceId: oauthModel.sourceId
-              });
-              if (!authUser) throw new AuthErrorException();
-              const token = await this.updateAuthSession(role, oauthModel.sourceId);
-              return { token };
-            }
-            const data = {
-              username: profile.screen_name,
-              name: profile.screen_name,
-              status: STATUS_ACTIVE,
-              gender: GENDER_MALE,
-              twitterConnected: true,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            };
-            const newUser = role === 'performer' ? await _this.performerService.socialCreate(data as any)
-              : await _this.userService.socialCreate(data as any);
-            await _this.createAuthPassword(
-              new AuthCreateDto({
-                source: role || 'user',
-                sourceId: newUser._id,
-                type: 'password',
-                key: profile.screen_name
-              })
-            );
-            await _this.oAuthLoginModel.create({
-              source: role || 'user',
-              sourceId: newUser._id,
-              provider: 'twitter',
-              value: profile,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            });
-            const token = await this.updateAuthSession(role || 'user', newUser._id);
-            return resolver({ token });
-          }
-        );
-      } catch (e) {
-        reject(new EntityNotFoundException());
-      }
-    });
-  }
-
-  public async verifyLoginGoogle(payload: AuthGooglePayload) {
-    const { tokenId, role } = payload;
-    const googleLoginClientId = await SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID);
-    const _googleLoginClientId = googleLoginClientId || process.env.GOOGLE_LOGIN_CLIENT_ID;
-    const client = new OAuth2Client(_googleLoginClientId);
-    const ticket = await client.verifyIdToken({
-      idToken: tokenId,
-      audience: _googleLoginClientId
-    });
-    const profile = ticket.payload;
-    if (!profile.email || !profile.email_verified) {
-      throw new AuthErrorException();
-    }
-    const oauthModel = await this.oAuthLoginModel.findOne({
-      provider: 'google',
-      'value.email': profile.email
-    });
-    if (oauthModel) {
-      const authUser = await this.findBySource({
-        source: role,
-        sourceId: oauthModel.sourceId
-      });
-      if (!authUser) throw new AuthErrorException();
-      const token = await this.updateAuthSession(role, oauthModel.sourceId);
-      return { token };
-    }
-    const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
-    const data = {
-      email: profile.email.toLowerCase(),
-      firstName: profile?.given_name || '',
-      lastName: profile.family_name,
-      username: randomUsername,
-      name: profile.name,
-      avatarPath: profile.picture || null,
-      verifiedEmail: true,
-      status: STATUS_ACTIVE,
-      gender: GENDER_MALE,
-      googleConnected: true
-    };
-    const newUser = role === 'user' ? await this.userService.socialCreate(data as any) : await this.performerService.socialCreate(data as any);
-    let newAuth = await this.authModel.findOne({
-      type: 'password',
-      sourceId: newUser._id
-    }) as any;
-    if (!newAuth) {
-      newAuth = await this.createAuthPassword(
-        new AuthCreateDto({
-          source: role || 'user',
-          sourceId: newUser._id,
-          type: 'password',
-          key: profile.email
-        })
-      );
-    }
-    const authData = await this.oAuthLoginModel.findOne({
-      sourceId: newUser._id,
-      provider: 'google',
-      'value.email': profile.email
-    });
-    if (!authData) {
-      await this.oAuthLoginModel.create({
-        source: role || 'user',
-        sourceId: newUser._id,
-        provider: 'google',
-        value: profile,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-    }
-    const token = await this.updateAuthSession(role || 'user', newUser._id);
-    return { token };
-  }
-
-  async sendVerificationEmail(source: any): Promise<void> {
+  public async sendVerificationEmail(source: any): Promise<void> {
     const verifications = await this.verificationModel.find({
       sourceId: source._id,
       value: source.email.toLowerCase()
@@ -431,7 +235,7 @@ export class AuthService {
     });
   }
 
-  async verifyEmail(token: string): Promise<void> {
+  public async verifyEmail(token: string): Promise<void> {
     const verifications = await this.verificationModel.find({
       token
     });

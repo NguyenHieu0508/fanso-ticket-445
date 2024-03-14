@@ -11,7 +11,7 @@ import Image from 'next/image';
 import style from './twitter-login-button.module.scss';
 
 function TwitterLoginButton() {
-  const { loading, data: settings } = useSettings(['twitterLoginEnabled', 'twitterLoginClientId']);
+  const { loading, data: settings } = useSettings(['twitterLoginEnabled']);
   const dispatch = useDispatch();
   const router = useRouter();
 
@@ -22,7 +22,7 @@ function TwitterLoginButton() {
     }
     try {
       const auth = await authService.callbackLoginTwitter({
-        oauth_verifier: router?.query?.oauth_verifier,
+        oauth_verifier: typeof(router.query.oauth_verifier) === 'string' ? router.query.oauth_verifier : router.query.oauth_verifier[router.query.oauth_verifier.length - 1],
         oauthToken: twitterInfo.oauthToken,
         oauthTokenSecret: twitterInfo.oauthTokenSecret,
         callbackUrl: twitterInfo.callbackUrl,
@@ -39,19 +39,18 @@ function TwitterLoginButton() {
   const loginTwitter = async () => {
     try {
       // TODO - check and remove splash at the end?
-      const callbackUrl = window.location.href;
+      const callbackUrl = window.location.href.replace(/\/+$/, "");;
 
       const resp = await (await authService.loginTwitter({
         callbackUrl
       })).data;
-      if (resp && resp.url) {
-        authService.setTwitterToken({
-          oauthToken: resp.oauthToken,
-          oauthTokenSecret: resp.oauthTokenSecret,
-          callbackUrl
-        }, 'user');
-        window.location.href = resp.url;
-      }
+      authService.setTwitterToken({
+        oauthToken: resp.oauth_token,
+        oauthTokenSecret: resp.oauth_token_secret,
+        callbackUrl
+      }, 'user');
+      window.location.href = resp.url;
+
     } catch (e) {
       showError(e, 'Twitter authentication login fail');
     }
@@ -61,7 +60,7 @@ function TwitterLoginButton() {
     callbackTwitter();
   }, []);
 
-  if (loading || !settings.twitterLoginClientId || !settings.twitterLoginEnabled) return null;
+  if (loading || !settings.twitterLoginEnabled) return null;
 
   return (
     <Button

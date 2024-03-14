@@ -19,7 +19,7 @@ import {
 import { PerformerService } from 'src/modules/performer/services';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { AuthGooglePayload, AuthTwitterPayload, LoginByUsernamePayload } from '../payloads';
-import { AuthService } from '../services';
+import { AuthService, SocialLoginService } from '../services';
 import {
   PasswordIncorrectException,
   EmailNotVerifiedException,
@@ -33,7 +33,8 @@ export class LoginController {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    private readonly socialLoginService: SocialLoginService,
   ) { }
 
   @Post('login')
@@ -94,7 +95,7 @@ export class LoginController {
   public async twitterLogin(
     @Body() payload: AuthTwitterPayload
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.loginTwitter(payload.callbackUrl);
+    const resp = await this.socialLoginService.loginTwitter();
     return DataResponse.ok(resp);
   }
 
@@ -104,7 +105,7 @@ export class LoginController {
   public async googleLogin(
     @Body() payload: AuthGooglePayload
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.verifyLoginGoogle(payload);
+    const resp = await this.socialLoginService.verifyLoginGoogle(payload);
     return DataResponse.ok(resp);
   }
 
@@ -114,7 +115,7 @@ export class LoginController {
   public async twitterCallback(
     @Body() payload: any
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.twitterLoginCallback(payload);
+    const resp = await this.socialLoginService.twitterLoginCallback(payload);
     return DataResponse.ok(resp);
   }
 }

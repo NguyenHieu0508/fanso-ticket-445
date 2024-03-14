@@ -2,7 +2,7 @@ import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
 import { authProviders } from './providers/auth.provider';
 import { UserModule } from '../user/user.module';
-import { AuthService } from './services';
+import { AuthService, SocialLoginService } from './services';
 import { MailerModule } from '../mailer/mailer.module';
 import { AuthGuard, RoleGuard, LoadUser } from './guards';
 import { RegisterController } from './controllers/register.controller';
@@ -24,10 +24,11 @@ import { DeleteUserListener } from './listeners'
   providers: [
     ...authProviders,
     AuthService,
+    SocialLoginService,
+    DeleteUserListener,
     AuthGuard,
     RoleGuard,
-    LoadUser,
-    DeleteUserListener
+    LoadUser
   ],
   controllers: [
     RegisterController,

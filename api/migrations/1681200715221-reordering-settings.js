@@ -61,8 +61,9 @@ module.exports.up = async function up(next) {
   ]);
 
   // socials
-  await DB.collection(COLLECTION.SETTING).insertOne({
+  await DB.collection(COLLECTION.SETTING).updateOne({
     key: 'googleHr',
+  }, {
     value: null,
     name: 'Google Login',
     description: 'Provide login info for Google',
@@ -71,9 +72,12 @@ module.exports.up = async function up(next) {
     editable: true,
     type: 'hr',
     autoload: false
+  }, {
+    upsert: true
   });
-  await DB.collection(COLLECTION.SETTING).insertOne({
+  await DB.collection(COLLECTION.SETTING).updateOne({
     key: 'twitterHr',
+  }, {
     value: null,
     name: 'Twitter Login',
     description: 'Provide login info for Twitter',
@@ -82,6 +86,8 @@ module.exports.up = async function up(next) {
     editable: true,
     type: 'hr',
     autoload: false
+  }, {
+    upsert: true
   });
   await reorderSettings('socials', [
     'googleHr',
