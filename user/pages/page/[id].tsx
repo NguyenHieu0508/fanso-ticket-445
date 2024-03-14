@@ -4,34 +4,15 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { IPostResponse } from '@interfaces/post';
 import { postService } from '@services/post.service';
 import { NextPageContext } from 'next';
-import { connect } from 'react-redux';
 import style from './style.module.scss';
 
 interface IProps {
-  ui: any;
   post: IPostResponse;
 }
 
 function PostDetail({
-  ui, post
+  post
 }: IProps) {
-  // useEffect(() => {
-  //   if (window.iframely) {
-  //     document.querySelectorAll('oembed[url]').forEach((element: any) => {
-  //       window.iframely.load(element, element.attributes.url.value);
-  //     });
-  //     document.querySelectorAll('div[data-oembed-url]').forEach((element: any) => {
-  //       // Discard the static media preview from the database (empty the <div data-oembed-url="...">).
-  //       while (element.firstChild) {
-  //         element.removeChild(element.firstChild);
-  //       }
-
-  //       // Generate the media preview using Iframely.
-  //       window.iframely.load(element, element.dataset.oembedUrl);
-  //     });
-  //   }
-  // }, []);
-
   return (
     <>
       <SeoMetaHead pageTitle={post?.title || ''} />
@@ -61,8 +42,4 @@ PostDetail.getInitialProps = async (ctx: NextPageContext) => {
   }
 };
 
-const mapProps = (state: any) => ({
-  ui: state.ui
-});
-
-export default connect(mapProps)(PostDetail);
+export default PostDetail;

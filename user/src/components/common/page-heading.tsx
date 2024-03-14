@@ -2,6 +2,7 @@ import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
 import Router from 'next/router';
+import style from './page-heading.module.scss';
 
 interface IProps {
   title: string;
@@ -11,7 +12,7 @@ interface IProps {
 
 function PageHeading({ title, icon, action }: IProps) {
   return (
-    <h1 className="page-heading">
+    <h1 className={style['page-heading']}>
       <span aria-hidden onClick={() => action()}>
         {icon || <ArrowLeftOutlined />}
         {' '}

@@ -113,7 +113,7 @@ function GoLiveWrapper() {
   };
 
   useEffect(() => {
-    if (activeStream && conversation.current) {
+    if (activeStream) {
       dispatch(getStreamConversationSuccess(conversation.current));
       dispatch(loadStreamMessages({
         conversationId: conversation.current._id,

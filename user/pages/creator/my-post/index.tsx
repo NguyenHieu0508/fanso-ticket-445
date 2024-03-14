@@ -11,7 +11,7 @@ function PostListing() {
     <>
       <SeoMetaHead pageTitle="My Posts" />
       <div className="main-container">
-        <div className="page-heading" style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <PageHeading title="My Posts" icon={<FireOutlined />} />
           <Link href="/creator/my-post/create">
             <PlusCircleOutlined />

@@ -85,6 +85,5 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
         <Loader active={routerChange} />
       </Container>
     </ConfigProvider>
-
   );
 }

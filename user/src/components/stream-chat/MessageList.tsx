@@ -125,8 +125,8 @@ function StreamMessageList({
 
   const onClearAllMessage = ({ conversationId }) => {
     if (conversationId !== conversation?._id) return;
-    dispatch(resetAllStreamMessage({ conversationId }))
-  }
+    dispatch(resetAllStreamMessage({ conversationId }));
+  };
 
   const scrollToBottom = () => {
     if (fetching) return;
@@ -139,23 +139,26 @@ function StreamMessageList({
 
   return (
     <>
-      <Event event={`message_created_conversation_${conversation._id}`} handler={(data) => onMessage('created', data)} />
-      <Event event={`message_deleted_conversation_${conversation._id}`} handler={(data) => onMessage('deleted', data)} />
-      <Event event={`clear_all_messages_${conversation._id}`} handler={onClearAllMessage} />
-
+      {conversation?._id && (
+      <>
+        <Event event={`message_created_conversation_${conversation?._id}`} handler={(data) => onMessage('created', data)} />
+        <Event event={`message_deleted_conversation_${conversation?._id}`} handler={(data) => onMessage('deleted', data)} />
+        <Event event={`clear_all_messages_${conversation?._id}`} handler={onClearAllMessage} />
+      </>
+      )}
       <div
         className={classNames(style['message-list'], 'message-list-custom')}
         onScroll={handleScroll}
       >
-        {conversation && conversation._id && (
-          <>
-            <div className={style['message-list-container']} ref={messagesRef}>
-              {fetching && <div className="text-center" style={{ marginTop: '50px' }}><Spin /></div>}
-              {renderMessages()}
-              {!fetching && !items.length && <p className="text-center">Let&apos;s start talking something</p>}
-            </div>
-            <StreamChatCompose conversation={conversation} />
-          </>
+        {conversation?._id && (
+        <>
+          <div className={style['message-list-container']} ref={messagesRef}>
+            {fetching && <div className="text-center" style={{ marginTop: '50px' }}><Spin /></div>}
+            {renderMessages()}
+            {!fetching && !items.length && <p className="text-center">Let&apos;s start talking something</p>}
+          </div>
+          <StreamChatCompose conversation={conversation} />
+        </>
         )}
       </div>
     </>
@@ -165,14 +168,14 @@ function StreamMessageList({
 
 const mapStates = (state: any) => {
   const { conversationMap, activeConversation } = state.streamMessage;
-  const messages = activeConversation.data && conversationMap[activeConversation.data._id]
-    ? conversationMap[activeConversation.data._id].items || []
+  const messages = activeConversation && conversationMap[activeConversation._id]
+    ? conversationMap[activeConversation._id].items || []
     : [];
-  const totalMessages = activeConversation.data && conversationMap[activeConversation.data._id]
-    ? conversationMap[activeConversation.data._id].total || 0
+  const totalMessages = activeConversation && conversationMap[activeConversation._id]
+    ? conversationMap[activeConversation._id].total || 0
     : 0;
-  const fetching = activeConversation.data && conversationMap[activeConversation.data._id]
-    ? conversationMap[activeConversation.data._id].fetching || false
+  const fetching = activeConversation && conversationMap[activeConversation._id]
+    ? conversationMap[activeConversation._id].fetching || false
     : false;
   return {
     messageState: {
@@ -180,7 +183,7 @@ const mapStates = (state: any) => {
       total: totalMessages,
       fetching
     },
-    conversation: activeConversation.data,
+    conversation: activeConversation,
     user: state.user.current
   };
 };

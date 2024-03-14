@@ -60,7 +60,7 @@ TipPerformerButton.defaultProps = {
   hideText: false,
   classes: '',
   sessionId: '',
-  activeConversation: null
+  conversationId: ''
 };
 
 export default TipPerformerButton;

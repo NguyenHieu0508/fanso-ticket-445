@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { connect, useSelector } from 'react-redux';
 import { WalletIcon } from 'src/icons';
 import { showError } from '@lib/utils';
+import PageHeading from '@components/common/page-heading';
 import style from './wallet.module.scss';
 
 interface IProps {
@@ -88,13 +89,7 @@ function TokenPackages({ user }: IProps) {
     <>
       <SeoMetaHead pageTitle="Wallet" />
       <div className="main-container">
-        <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
-          <span aria-hidden onClick={() => Router.back()}>
-            <ArrowLeftOutlined />
-            {' '}
-            Wallet
-          </span>
-        </div>
+        <PageHeading title="Wallet" icon={<ArrowLeftOutlined />} />
         <div className={style['purchase-form']}>
           <div className="current-balance">
             <WalletIcon />
