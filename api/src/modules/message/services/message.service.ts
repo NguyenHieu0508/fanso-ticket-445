@@ -25,6 +25,8 @@ import {
 import { MessageDto } from '../dtos';
 import { ConversationService } from './conversation.service';
 import { MessageListRequest } from '../payloads/message-list.payload';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
+import { STREAM_EVENT } from 'src/modules/stream/gateways';
 
 @Injectable()
 export class MessageService {
@@ -38,7 +40,8 @@ export class MessageService {
     @Inject(MESSAGE_MODEL_PROVIDER)
     private readonly messageModel: Model<MessageModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly fileService: FileService
+    private readonly fileService: FileService,
+    private readonly socketService: SocketUserService
   ) { }
 
   public async validatePhotoFile(
@@ -299,6 +302,11 @@ export class MessageService {
     }
 
     await this.messageModel.deleteMany({ conversationId: conversation._id });
+
+    const roomName = `conversation-${conversation.type}-${conversation._id}`;
+    await this.socketService.emitToRoom(roomName, `clear_all_messages_${conversation._id}`, {
+      conversationId: conversation._id
+    });
     return { success: true };
   }
 }

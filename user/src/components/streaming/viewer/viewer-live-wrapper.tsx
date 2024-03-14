@@ -2,8 +2,7 @@ import { IPerformer } from '@interfaces/performer';
 import { showError } from '@lib/utils';
 import { streamService } from '@services/stream.service';
 import {
-  Avatar,
-  Button, Modal, Skeleton, message
+  Avatar, Button, Skeleton, message
 } from 'antd';
 import { useRouter } from 'next/router';
 import {
@@ -13,7 +12,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Event, SocketContext } from 'src/socket';
 import { IStream } from '@interfaces/stream';
 import dynamic from 'next/dynamic';
-import { getStreamConversation, resetStreamMessage } from '@redux/stream-chat/actions';
+import { getStreamConversationSuccess, loadStreamMessages, resetStreamMessage } from '@redux/stream-chat/actions';
 import { AgoraProvider } from 'src/agora/AgoraProvider';
 import { skeletonLoading } from '@lib/loading';
 import {
@@ -21,6 +20,7 @@ import {
   EyeOutlined
 } from '@ant-design/icons';
 import classNames from 'classnames';
+import { IConversation } from '@interfaces/message';
 import { STREAM_EVENT } from '../constants';
 import style from '../streaming.module.scss';
 import { MuteButton } from './mute-button';
@@ -28,7 +28,7 @@ import { MuteButton } from './mute-button';
 type Props = {
   performer: IPerformer;
   stream: IStream;
-  conversationId: string;
+  conversation: IConversation;
 };
 
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false, loading: () => <Skeleton.Button /> });
@@ -57,20 +57,19 @@ const ForwardedStats = forwardRef((props: {
 function ViewerLiveWrapper({
   performer,
   stream,
-  conversationId
+  conversation
 }: Props) {
   const [initialized, setInitialized] = useState(false);
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
   const user = useSelector((state: any) => state.user.current);
-  const activeConversation = useSelector((state: any) => state.streamMessage.activeConversation);
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
   const [total, setTotal] = useState(0);
 
   const onChangeMembers = ({ total: _total, conversationId: cId }) => {
-    if (conversationId === cId) {
+    if (conversation._id === cId) {
       setTotal(_total);
     }
   };
@@ -78,7 +77,7 @@ function ViewerLiveWrapper({
   const subscribeStream = async ({ performerId }) => {
     try {
       const resp = await streamService.joinPublicChat(performerId);
-      const { streamingTime } = resp.data;
+      const { streamingTime } = resp.data.stream;
       viewerStatRef.current.startDuration(streamingTime || 0);
 
       !initialized && retryJoin(3);
@@ -91,9 +90,9 @@ function ViewerLiveWrapper({
     if (performerId !== performer._id) return;
     viewerStatRef.current && viewerStatRef.current.stopDuration();
     dispatch(resetStreamMessage());
-    if (socket && activeConversation?.data?._id) {
+    if (socket && conversation._id) {
       socket.emit(STREAM_EVENT.LEAVE_ROOM, {
-        conversationId: activeConversation.data._id
+        conversationId: conversation._id
       });
     }
     message.info('Streaming session has ended!');
@@ -110,7 +109,12 @@ function ViewerLiveWrapper({
 
   const joinConversation = async () => {
     try {
-      dispatch(getStreamConversation({ streamId: stream._id }));
+      dispatch(getStreamConversationSuccess(conversation));
+      dispatch(loadStreamMessages({
+        conversationId: conversation._id,
+        offset: 0,
+        limit: 25
+      }));
       socket.emit(STREAM_EVENT.JOIN_ROOM, {
         conversationId: stream.conversationId
       });
@@ -182,7 +186,7 @@ function ViewerLiveWrapper({
                 </div>
                 <ForwardedStats
                   initialDuration={stream?.streamingTime || 0}
-                  conversationId={stream.conversationId}
+                  conversationId={conversation._id}
                   ref={viewerStatRef}
                 />
               </div>
@@ -203,7 +207,7 @@ function ViewerLiveWrapper({
                   <TipBtn
                     performer={performer}
                     sessionId={stream.sessionId}
-                    activeConversation={activeConversation.data}
+                    conversationId={conversation._id}
                   />
                 </div>
                 <div>
@@ -231,7 +235,7 @@ function ViewerLiveWrapper({
                 classes="tip-btn"
                 performer={performer}
                 sessionId={stream.sessionId}
-                activeConversation={activeConversation.data}
+                conversationId={conversation._id}
               />
             </div>
             <div className="page-streaming-bottom">
@@ -242,17 +246,19 @@ function ViewerLiveWrapper({
           </div>
           <div className="page-streaming-right">
             <ChatBox
-              user={user}
-              activeConversation={activeConversation.data}
+              canReset={(user._id === stream.performerId)}
+              conversationId={conversation._id}
             />
           </div>
         </div>
+        {stream && (
         <PurchaseStreamModal
           performer={performer}
           stream={stream}
           onFinish={onPurchasedStreamSuccess}
           onCancel={onCancelPurchase}
         />
+        )}
       </AgoraProvider>
     </>
   );

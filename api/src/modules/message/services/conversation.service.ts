@@ -49,7 +49,8 @@ export class ConversationService {
   ) {}
 
   public async findOne(params): Promise<ConversationModel> {
-    return this.conversationModel.findOne(params);
+    const data = await this.conversationModel.findOne(params);
+    return data;
   }
 
   public async deleteOne(id: string | Types.ObjectId): Promise<any> {

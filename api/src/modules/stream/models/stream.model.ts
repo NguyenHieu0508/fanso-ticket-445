@@ -30,4 +30,6 @@ export class StreamModel extends Document {
   createdAt: Date;
 
   updatedAt: Date;
+
+  conversationId: Types.ObjectId;
 }

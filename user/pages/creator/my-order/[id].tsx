@@ -47,7 +47,7 @@ function OrderDetailPage({ order }: IProps) {
   const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
 
   const onUpdate = async () => {
-    if ((!shippingCode && !(deliveryStatus === 'refunded'))) {
+    if (!shippingCode && deliveryStatus !== 'refunded') {
       message.error('Missing shipping code!');
       return;
     }
@@ -140,12 +140,11 @@ function OrderDetailPage({ order }: IProps) {
                     </Select>
                   </Item>
                 </Descriptions>
-
-                <div style={{ marginBottom: '10px' }}>
+                {deliveryStatus !== 'refunded' && <div style={{ marginBottom: '10px' }}>
                   <Button className="primary" onClick={() => onUpdate()} loading={submiting} disabled={submiting} style={{ marginRight: '5px' }}>
                     Update
                   </Button>
-                </div>
+                </div>}
               </>
             ) : (
               <div className={style['my-order-tags']}>

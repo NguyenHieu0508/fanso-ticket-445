@@ -609,7 +609,7 @@ export class AccountForm extends PureComponent<IProps> {
                     </a>
                   )) || (
                     <a>
-                      Intro video is $
+                      Intro video is 
                       {config.MAX_SIZE_TEASER || 200}
                       MB or below
                     </a>
