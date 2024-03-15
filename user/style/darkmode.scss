@@ -243,10 +243,11 @@
       color: var(--colorBlack);
     }
 
-    .ant-picker-time-panel-column >li.ant-picker-time-panel-cell {
+    .ant-picker-time-panel-column>li.ant-picker-time-panel-cell {
       .ant-picker-time-panel-cell-inner {
         color: var(--colorBlack);
       }
+
       &.ant-picker-time-panel-cell-selected {
         .ant-picker-time-panel-cell-inner {
           background-color: var(--colorPrimary);
@@ -436,5 +437,9 @@
 
   .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
+  }
+
+  .ant-list .ant-list-item {
+    color: var(--colorBlack);
   }
 }

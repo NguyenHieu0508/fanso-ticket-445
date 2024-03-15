@@ -33,15 +33,15 @@ export function PaymentCard({ onRemove, card }: P) {
       <Button className={style['remove-btn']} type="link" disabled={submiting} onClick={() => handleRemoveCard(card._id)}>
         <DeleteOutlined />
       </Button>
+      <div className={style['card-holder-name']}>
+        {card.holderName || 'Unknown'}
+        <span className={style['card-brand']}>{renderCardIcon(card.brand || '')}</span>
+      </div>
       <div className={style['card-info']}>
         <span className={style['card-last-number']}>
           {`**** **** **** ${card.last4Digits || ''}`}
         </span>
         <small>{`${card.month}/${card.year}`}</small>
-        <span className={style['card-brand']}>{renderCardIcon(card.brand || '')}</span>
-      </div>
-      <div className={style['card-holder-name']}>
-        {card.holderName || 'Unknown'}
       </div>
     </div>
   );

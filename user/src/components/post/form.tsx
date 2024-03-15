@@ -6,7 +6,7 @@ import { feedService } from '@services/index';
 import {
   Button, Col, DatePicker,
   Form, Image, Input, InputNumber, message, Modal, Popover, Progress, Radio,
-  Row, Select, Tooltip, Upload
+  Row, Select, Upload
 } from 'antd';
 import moment from 'moment';
 import getConfig from 'next/config';
@@ -413,12 +413,10 @@ export function FeedForm({
             />
           </Form.Item>
         )}
+        <PollForm feed={feed} onChange={onChangePolls} />
         <Row>
-          <Col md={12} xs={24}>
-            <PollForm feed={feed} onChange={onChangePolls} />
-          </Col>
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
-            <Col md={8} xs={12}>
+            <Col md={12} xs={12}>
               <Form.Item label="Thumbnail" className="text-center">
                 <div style={{ display: 'inline-block', position: 'relative' }}>
                   <Button
@@ -436,32 +434,28 @@ export function FeedForm({
             </Col>
           )}
           {teaser && (
-            <Col md={8} xs={12}>
+            <Col md={12} xs={12}>
               <Form.Item label="Teaser">
-                <div className={style['f-upload-list']}>
-                  <div className={style['f-upload-item']}>
-                    <div
-                      className={style['f-upload-thumb']}
-                      aria-hidden
-                      onClick={() => setIsShowPreviewTeaser(!!teaser)}
-                    >
-                      <span className="f-thumb-vid">
-                        <PlayCircleOutlined />
-                      </span>
-                    </div>
-                    <div className={style['f-upload-name']}>
-                      <Tooltip title={teaser?.name}>{teaser?.name}</Tooltip>
-                    </div>
-                    <div className={style['f-upload-size']}>
-                      {(teaser.size / (1024 * 1024)).toFixed(2)}
-                      {' '}
-                      MB
-                    </div>
-                    <Button className={style['f-remove']} type="primary" onClick={() => handleDeleteFile('teaser')}>
-                      <DeleteOutlined />
-                    </Button>
-                    {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
+                <div className={style['f-upload-item']}>
+                  <div
+                    className={style['f-upload-thumb']}
+                    aria-hidden
+                    onClick={() => setIsShowPreviewTeaser(!!teaser)}
+                  >
+                    <PlayCircleOutlined />
                   </div>
+                  <div className={style['f-upload-name']}>
+                    {teaser?.name}
+                  </div>
+                  <div className={style['f-upload-size']}>
+                    {(teaser.size / (1024 * 1024)).toFixed(2)}
+                    {' '}
+                    MB
+                  </div>
+                  <Button className={style['f-remove']} type="primary" onClick={() => handleDeleteFile('teaser')}>
+                    <DeleteOutlined />
+                  </Button>
+                  {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
                 </div>
               </Form.Item>
             </Col>

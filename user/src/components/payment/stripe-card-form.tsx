@@ -7,6 +7,7 @@ import {
   Button,
   message
 } from 'antd';
+import { useTheme } from 'next-themes';
 
 interface IProps {
   submit: Function;
@@ -18,6 +19,7 @@ export function StripeCardForm({
 }: IProps) {
   const stripe = useStripe();
   const elements = useElements();
+  const { theme } = useTheme();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -63,7 +65,7 @@ export function StripeCardForm({
             style: {
               base: {
                 fontSize: '16px',
-                color: '#424770',
+                color: theme === 'dark' ? '#fff' : '#424770',
                 '::placeholder': {
                   color: '#aab7c4'
                 }

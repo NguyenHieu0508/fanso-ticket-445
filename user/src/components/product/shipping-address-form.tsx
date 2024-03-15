@@ -114,7 +114,7 @@ export function ShippingAddressForm({
               showSearch
               optionFilterProp="label"
               onChange={(s: string) => handleGetCities(s, formRef.current.getFieldValue('country'))}
-              placeholder="State/country/province"
+              placeholder="State/county/province"
             >
               <Select.Option value="n/a" key="N/A">
                 N/A
@@ -140,7 +140,6 @@ export function ShippingAddressForm({
             <Select
               showSearch
               optionFilterProp="label"
-              placeholder="City"
             >
               <Select.Option value="n/a" key="N/A">
                 N/A
@@ -163,7 +162,7 @@ export function ShippingAddressForm({
               }
             ]}
           >
-            <Input placeholder="District" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -176,7 +175,7 @@ export function ShippingAddressForm({
               }
             ]}
           >
-            <Input placeholder="Ward" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -189,7 +188,7 @@ export function ShippingAddressForm({
               }
             ]}
           >
-            <Input placeholder="Street Address" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -202,7 +201,7 @@ export function ShippingAddressForm({
               }
             ]}
           >
-            <Input placeholder="Street Number" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -216,7 +215,7 @@ export function ShippingAddressForm({
               }
             ]}
           >
-            <Input placeholder="Zip code" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
@@ -224,7 +223,7 @@ export function ShippingAddressForm({
             name="description"
             label="Description"
           >
-            <Input.TextArea placeholder="Description" />
+            <Input.TextArea />
           </Form.Item>
         </Col>
       </Row>

@@ -36,8 +36,9 @@ function PerformerGridCard({ performer, user }: IProps) {
           <ImageWithFallback
             options={{
               width: 260,
-              height: 300,
-              quality: 60,
+              height: 360,
+              quality: 50,
+              sizes: '20vw',
               className: style.avatar
             }}
             alt="avatar"

@@ -1,29 +1,37 @@
 .card-item {
-  width: 30%;
-  max-width: 320px;
-  border-radius: 5px;
-  border: 2px solid var(--colorPrimary);
-  padding: 5px;
+  width: 350px;
+  height: 180px;
+  max-width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--colorDarkGrey);
+  padding: 20px;
   background-color: var(--colorWhite);
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-image: url('/card-bg.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
 
   @media screen and (max-width: 550px) {
     width: calc(100% - 20px);
-    max-width: 100%;
   }
 
   .card-info {
-    padding: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: var(--colorBlack);
+    color: #fff
   }
 
   .card-holder-name {
-    padding: 5px;
     text-transform: uppercase;
-    color: var(--colorBlack);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-weight: 600;
   }
 
@@ -34,14 +42,13 @@
     right: -25px;
     color: var(--colorBlack);
     height: 45px;
-    border: 2px solid var(--colorPrimary);
+    border: 2px solid var(--colorDarkGrey);
     border-radius: 50%;
   }
 
   &:hover {
     .remove-btn {
       display: block;
-      background-color: var(--colorWhite) !important;
     }
   }
 }
