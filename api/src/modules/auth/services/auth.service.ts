@@ -1,5 +1,5 @@
 import {
-  Injectable, Inject, forwardRef, HttpException
+  Injectable, Inject, forwardRef
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { Model, Types } from 'mongoose';
@@ -12,13 +12,9 @@ import {
   StringHelper, EntityNotFoundException, getConfig
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
-import {
-  STATUS_ACTIVE, GENDER_MALE
-} from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { randomString } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
-import { AuthErrorException } from '../exceptions';
 import {
   AUTH_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER, AUTH_SESSION_MODEL_PROVIDER
 } from '../providers/auth.provider';
@@ -26,7 +22,6 @@ import {
   AuthModel, ForgotModel, VerificationModel, OAuthLoginModel, AuthSessionModel
 } from '../models';
 import { AuthCreateDto } from '../dtos';
-import { AuthGooglePayload } from '../payloads';
 
 @Injectable()
 export class AuthService {

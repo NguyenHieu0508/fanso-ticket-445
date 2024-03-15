@@ -149,6 +149,7 @@ export function FormUploadBanner({ banner = null }: IProps) {
               accept="image/*"
               listType="picture-card"
               showUploadList
+              multiple={false}
               onChange={handleChange}
               onPreview={onPreview}
               disabled={uploading}

@@ -41,7 +41,6 @@ function Profile({
   };
 
   useEffect(() => {
-    timeout.current && clearTimeout(timeout.current);
     fetchPerformer();
     return () => {
       timeout.current && clearTimeout(timeout.current);
@@ -49,7 +48,7 @@ function Profile({
   }, []);
 
   useEffect(() => {
-    if (router.query.msg) message.info(router.query.msg);
+    if (router.query.msg) message.info(router?.query?.msg);
   }, [router.query]);
 
   if (err) {
