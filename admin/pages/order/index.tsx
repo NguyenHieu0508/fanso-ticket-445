@@ -23,7 +23,7 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
 
   const search = async (page = 1) => {
     try {
-      await setSearching(true);
+      setSearching(true);
       const resp = await orderService.search({
         ...filter,
         limit,
@@ -31,17 +31,17 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
         sort,
         sortBy
       });
-      await setList(resp.data.data);
-      await setPagination({
+      setList(resp.data.data);
+      setPagination({
         ...pagination,
         total: resp.data.total,
         pageSize: limit,
         responsive: Boolean
       });
-      await setSearching(false);
+      setSearching(false);
     } catch (e) {
       message.error('An error occurred, please try again!');
-      await setSearching(false);
+      setSearching(false);
     }
   };
 
@@ -52,31 +52,25 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
   const handleTableChange = async (page, filters, sorter) => {
     const pager = { ...page };
     pager.current = page.current;
-    await setPagination(page);
-    await setSortBy(sorter.field || 'updatedAt');
-    await setSort(
+    setPagination(page);
+    setSortBy(sorter.field || 'updatedAt');
+    setSort(
       sorter.order
         ? sorter.order === 'descend'
           ? 'desc'
           : 'asc'
         : 'desc'
     );
-    search(pager.current);
   };
 
   const handleFilter = async (values) => {
-    await setFilter({ ...filter, ...values });
-    search();
+    setFilter({ ...filter, ...values });
   };
 
   useEffect(() => {
-    async function fetchOrders() {
-      if (deliveryStatus) {
-        await setFilter({ deliveryStatus });
-      }
-      search();
+    if (deliveryStatus) {
+      setFilter({ deliveryStatus });
     }
-    fetchOrders();
   }, [deliveryStatus]);
 
   return (
