@@ -269,7 +269,9 @@ body {
   }
 
   .ant-collapse {
-    .ant-collapse-header, .ant-collapse-content-box {
+
+    .ant-collapse-header,
+    .ant-collapse-content-box {
       color: var(--colorBlack);
     }
   }
@@ -336,7 +338,7 @@ body {
       font-size: 16px;
     }
   }
-  
+
 
   .text-center {
     text-align: center;
@@ -1035,29 +1037,37 @@ body {
 
   }
 }
+
 .item-list {
   display: flex;
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid var(--colorLightGrey);
-  > strong {
+  color: var(--colorBlack);
+
+  >strong {
     width: 150px;
   }
-  > div {
+
+  >div {
     width: calc(100% - 150px);
   }
+
   .ant-input {
     width: auto;
   }
 }
+
 .item-list-button {
   text-align: center;
   padding: 10px 0;
 }
+
 .ant-menu-light {
   background: none !important;
   border-bottom: 1px solid var(--colorLightGrey) !important;
 }
+
 .ant-breadcrumb {
   padding: 15px !important;
 }

@@ -14,6 +14,8 @@ import { useState } from 'react';
 import { IOrder } from 'src/interfaces';
 import { orderService } from 'src/services';
 import Router from 'next/router';
+import { NextPageContext } from 'next/types';
+import nextCookie from 'next-cookies';
 
 const { Content } = Layout;
 
@@ -27,7 +29,7 @@ function OrderDetailPage({ order }: IProps) {
   const [deliveryStatus, setDeliveryStatus] = useState(order.deliveryStatus);
 
   const onUpdate = async () => {
-    if (!shippingCode) {
+    if (!shippingCode && deliveryStatus !== 'refunded') {
       message.error('Missing shipping code');
       return;
     }
@@ -146,6 +148,7 @@ function OrderDetailPage({ order }: IProps) {
                   <strong>Shipping Code</strong>
                   <div>
                     <Input
+                      disabled={!['shipping', 'processing'].includes(deliveryStatus)}
                       placeholder="Enter shipping code here"
                       defaultValue={order?.shippingCode}
                       onChange={(e) => setShippingCode(e.target.value)}
@@ -164,7 +167,7 @@ function OrderDetailPage({ order }: IProps) {
                         Processing
                       </Select.Option>
                       <Select.Option key="shipping" value="shipping">
-                        Shipped
+                        Shipping
                       </Select.Option>
                       <Select.Option key="delivered" value="delivered">
                         Delivered
@@ -188,16 +191,19 @@ function OrderDetailPage({ order }: IProps) {
   );
 }
 
-export const getServerSideProps = async (ctx) => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   const { id } = ctx.query;
+  const { token } = nextCookie(ctx);
   try {
-    const resp = await orderService.findById(id);
+    const resp = await orderService.findById(`${id}`, {
+      Authorization: token || ''
+    });
     return {
       props: {
         order: resp.data
       }
     };
-  } catch {
+  } catch (e) {
     return { notFound: true };
   }
 };
