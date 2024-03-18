@@ -11,7 +11,7 @@ const { publicRuntimeConfig } = getConfig();
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
     // hashm5 password
-    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
 
     return this.post('/auth/login', {
       ...data,
@@ -73,7 +73,7 @@ export class AuthService extends APIRequest {
   }
 
   updatePassword(pw: string, source?: string) {
-    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(pw) : pw;
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(pw) : pw;
     return this.put('/auth/users/me/password', { password, source });
   }
 
@@ -82,7 +82,7 @@ export class AuthService extends APIRequest {
   }
 
   register(data: IFanRegister) {
-    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
     return this.post('/auth/users/register', { ...data, password });
   }
 
@@ -90,7 +90,7 @@ export class AuthService extends APIRequest {
     file: File;
     fieldname: string;
   }[], data: any, onProgress?: Function) {
-    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
     return this.upload('/auth/performers/register', documents, {
       onProgress,
       customData: { ...data, password }

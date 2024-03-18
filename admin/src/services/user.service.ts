@@ -13,7 +13,7 @@ export class UserService extends APIRequest {
   updateMe(payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign
-      payload.password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
     }
     return this.put('/users', payload);
   }
@@ -21,7 +21,7 @@ export class UserService extends APIRequest {
   create(payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign
-      payload.password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
     }
     return this.post('/admin/users', payload);
   }
@@ -29,7 +29,7 @@ export class UserService extends APIRequest {
   update(id: string, payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign
-      payload.password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
     }
     return this.put(`/admin/users/${id}`, payload);
   }

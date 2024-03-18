@@ -34,7 +34,7 @@ export class LoginController {
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     private readonly authService: AuthService,
-    private readonly socialLoginService: SocialLoginService,
+    private readonly socialLoginService: SocialLoginService
   ) { }
 
   @Post('login')

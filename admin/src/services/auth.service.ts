@@ -9,7 +9,7 @@ const { publicRuntimeConfig } = getConfig();
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
     // hashm5 password
-    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(data.password) : data.password;
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
 
     return this.post('/auth/login', {
       ...data,
@@ -34,7 +34,7 @@ export class AuthService extends APIRequest {
 
   updatePassword(pw: string, userId?: string, source = 'user') {
     // hashm5 password
-    const password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(pw) : pw;
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(pw) : pw;
     const url = userId ? '/admin/auth/users/password' : '/auth/users/me/password';
     return this.put(url, { userId, password, source });
   }

@@ -45,7 +45,7 @@ export class PerformerService extends APIRequest {
   updateMe(id: string, payload: any) {
     let password: '';
     if (payload.password) {
-      password = publicRuntimeConfig.HASH_PW_CLIENT ? md5(payload.password) : payload.password;
+      password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
     }
     return this.put(`/performers/${id}`, { ...payload, password });
   }
