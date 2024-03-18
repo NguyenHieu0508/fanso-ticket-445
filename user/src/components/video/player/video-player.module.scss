@@ -64,6 +64,15 @@
       background-repeat: no-repeat;
       border: 1px solid var(--colorPrimary);
       border-radius: 5px;
+
+      img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        object-position: center;
+        max-height: unset;
+      }
+
     }
 
     .vjs-control-bar {

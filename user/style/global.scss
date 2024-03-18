@@ -864,6 +864,6 @@
   }
 
   .ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
-    background: var(--colorSecondary);
+    background: unset;
   }
 }
