@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
 import { showError } from '@lib/utils';
+import { StyleProvider } from '@ant-design/cssinjs';
 
 const PerformerAdvancedFilter = dynamic(() => import('@components/performer/common/performer-advanced-filter'));
 
@@ -72,12 +73,14 @@ function Performers() {
         )}
         <div className="text-center" style={{ margin: '20px 0' }}>
           {total > 0 && total > limit && (
-          <Pagination
-            current={offset + 1}
-            total={total}
-            pageSize={limit}
-            onChange={pageChanged}
-          />
+            <StyleProvider hashPriority="high">
+              <Pagination
+                current={offset + 1}
+                total={total}
+                pageSize={limit}
+                onChange={pageChanged}
+              />
+            </StyleProvider>
           )}
         </div>
       </div>

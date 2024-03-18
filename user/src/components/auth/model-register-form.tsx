@@ -300,7 +300,7 @@ function ModelRegisterForm({
                       })
                     ]}
                   >
-                    <Input type="password" placeholder="Confirm password" />
+                    <Input.Password placeholder="Confirm password" />
                   </Form.Item>
                 </Col>
               </Row>

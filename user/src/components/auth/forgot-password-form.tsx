@@ -1,4 +1,3 @@
-import { ImageWithFallback } from '@components/common';
 import { showError } from '@lib/utils';
 import { authService } from '@services/index';
 import {
@@ -6,7 +5,6 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 import useCountdown from 'src/hooks/use-countdown';
 import { IForgot } from 'src/interfaces';
 import Image from 'next/image';

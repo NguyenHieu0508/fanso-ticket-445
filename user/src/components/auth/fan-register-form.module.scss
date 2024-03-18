@@ -68,6 +68,12 @@
             padding: 0 20px;
             width: 100%;
             border-radius: 25px;
+            color: var(--colorBlack);
+            background-color: transparent;
+
+            &::placeholder {
+              color: var(--colorBlack);
+            }
           }
 
           .ant-input-password {
