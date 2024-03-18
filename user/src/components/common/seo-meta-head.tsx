@@ -1,6 +1,7 @@
 import { IUIConfig } from '@interfaces/ui-config';
 import { truncate } from 'lodash';
 import Head from 'next/head';
+import { memo } from 'react';
 import { useSelector } from 'react-redux';
 
 export interface ISeoMetaHeadProps {
@@ -55,4 +56,4 @@ SeoMetaHead.defaultProps = {
   metaTitle: ''
 };
 
-export default SeoMetaHead;
+export default memo(SeoMetaHead);

@@ -15,7 +15,6 @@ import { pick } from 'lodash';
 import { NextPageContext } from 'next';
 import App from 'next/app';
 import getConfig from 'next/config';
-import localFont from 'next/font/local';
 import Head from 'next/head';
 import nextCookie from 'next-cookies';
 import { Provider } from 'react-redux';
@@ -25,8 +24,10 @@ import { Socket } from 'src/socket';
 import Script from 'next/script';
 import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
+// eslint-disable-next-line camelcase
+import { Merriweather_Sans } from 'next/font/google';
 
-const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
+const myFont = Merriweather_Sans({ subsets: ['latin'] });
 
 async function auth(
   ctx: NextPageContext,
@@ -144,25 +145,25 @@ function Application({
       />
       )}
       <Script src="/lib/cubiq.min.js" />
-      <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
-        <Provider store={store}>
-          <Socket>
-            <BaseLayout layout={layout} maintenance={maintenanceMode}>
-              <main className={myFont.className}>
+      <main className={myFont.className}>
+        <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
+          <Provider store={store}>
+            <Socket>
+              <BaseLayout layout={layout} maintenance={maintenanceMode}>
                 <Component {...props.pageProps} />
-              </main>
-            </BaseLayout>
-          </Socket>
-          {ga && (
-          <noscript
+              </BaseLayout>
+            </Socket>
+            {ga && (
+            <noscript
           // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{
-              __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
-            }}
-          />
-          )}
-        </Provider>
-      </ThemeProvider>
+              dangerouslySetInnerHTML={{
+                __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
+              }}
+            />
+            )}
+          </Provider>
+        </ThemeProvider>
+      </main>
     </>
 
   );
