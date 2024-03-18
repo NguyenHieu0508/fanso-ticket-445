@@ -278,6 +278,10 @@
       .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper:hover {
         box-shadow: none;
       }
+
+      .ant-input-outlined.ant-input-status-error:not(.ant-input-disabled) {
+        background: transparent;
+      }
     }
   }
 
