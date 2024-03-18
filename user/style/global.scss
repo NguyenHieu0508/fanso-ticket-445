@@ -309,8 +309,7 @@
     height: auto;
     border: 0;
 
-    a,
-    &:hover {
+    a {
       color: #fff;
     }
   }
@@ -327,7 +326,7 @@
     min-height: 40px;
     height: auto;
 
-    &:hover {
+    a {
       color: var(--colorWhite);
     }
   }
@@ -344,7 +343,7 @@
     min-height: 40px;
     height: auto;
 
-    &:hover {
+    a {
       color: #fff;
     }
   }

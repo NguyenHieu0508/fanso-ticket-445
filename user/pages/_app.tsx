@@ -145,25 +145,25 @@ function Application({
       />
       )}
       <Script src="/lib/cubiq.min.js" />
-      <main className={myFont.className}>
-        <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
-          <Provider store={store}>
+      <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
+        <Provider store={store}>
+          <main className={myFont.className}>
             <Socket>
               <BaseLayout layout={layout} maintenance={maintenanceMode}>
                 <Component {...props.pageProps} />
               </BaseLayout>
             </Socket>
             {ga && (
-            <noscript
+              <noscript
           // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{
-                __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
-              }}
-            />
+                dangerouslySetInnerHTML={{
+                  __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
+                }}
+              />
             )}
-          </Provider>
-        </ThemeProvider>
-      </main>
+          </main>
+        </Provider>
+      </ThemeProvider>
     </>
 
   );
