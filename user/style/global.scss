@@ -66,25 +66,6 @@
     }
   }
 
-  .ant-select-dropdown {
-    .rc-virtual-list {
-      .rc-virtual-list-holder {
-        .rc-virtual-list-holder-inner {
-          .ant-select-item {
-            .ant-select-item-option-content {
-              display: flex;
-              align-items: center;
-
-              img {
-                margin-right: 5px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
   .ant-drawer {
     .ant-drawer-close {
       z-index: 1;
@@ -163,19 +144,6 @@
   .ant-picker.ant-picker-range {
     height: 32px;
     padding: 0 10px;
-  }
-
-  .ant-picker-dropdown {
-    @media (max-width: 550px) {
-      .ant-picker-panels {
-        flex-direction: column;
-      }
-
-      .ant-picker-datetime-panel {
-        max-width: calc(90vw);
-        overflow: auto;
-      }
-    }
   }
 
   .text-center {
@@ -803,6 +771,27 @@
     }
   }
 
+  .ant-modal {
+    color: var(--colorBlack);
+
+    .ant-modal-content {
+      background-color: var(--colorLightGrey);
+    }
+
+    .ant-modal-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      border: 0;
+      margin-top: 20px;
+    }
+
+    .ant-modal-title {
+      font-size: 18px;
+    }
+  }
+
   .modal-bottom {
     .ant-collapse-header {
       display: none;
@@ -862,27 +851,6 @@
           border-color: #666;
         }
       }
-    }
-  }
-
-  .ant-modal {
-    color: var(--colorBlack);
-
-    .ant-modal-content {
-      background-color: var(--colorLightGrey);
-    }
-
-    .ant-modal-footer {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      text-align: center;
-      border: 0;
-      margin-top: 20px;
-    }
-
-    .ant-modal-title {
-      font-size: 18px;
     }
   }
 
