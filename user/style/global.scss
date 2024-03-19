@@ -314,7 +314,9 @@
       }
 
       .ant-input-outlined {
-        &:hover {
+
+        &:hover,
+        &:focus {
           background-color: transparent;
         }
       }
