@@ -226,9 +226,16 @@
 
     .ant-picker-cell-in-view.ant-picker-cell-in-range {
       &::before {
-        background-color: var(--colorDarkGrey);
+        background-color: var(--colorGray);
       }
+    }
 
+    .ant-picker-cell-in-view.ant-picker-cell-in-range:not(.ant-picker-cell-disabled),
+    .ant-picker-cell-in-view.ant-picker-cell-range-start:not(.ant-picker-cell-disabled),
+    .ant-picker-cell-in-view.ant-picker-cell-range-end:not(.ant-picker-cell-disabled) {
+      &::before {
+        background-color: var(--colorPrimary);
+      }
     }
 
     .ant-picker-cell-range-start.ant-picker-cell-selected,
