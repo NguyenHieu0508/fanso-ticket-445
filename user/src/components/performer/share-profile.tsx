@@ -1,5 +1,5 @@
 import { IPerformer } from '@interfaces/index';
-import { connect, ConnectedProps } from 'react-redux';
+import { useSelector } from 'react-redux';
 import {
   FacebookIcon,
   FacebookShareButton,
@@ -9,30 +9,39 @@ import { ShareIcon } from 'src/icons';
 import { Popover, Button } from 'antd';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
+import getConfig from 'next/config';
+import { removeXMLInvalidChars } from '@lib/string';
+import { truncate } from 'lodash';
 import style from './share-profile.module.scss';
 
-const mapStates = (state: any) => ({
-  siteName: state.ui.siteName
-});
-
-const connector = connect(mapStates);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
+const { publicRuntimeConfig } = getConfig();
 
 type IProps = {
   performer: IPerformer;
-} & PropsFromRedux
+}
 
-function SocialSharePerformer({ performer, siteName }: IProps) {
-  const shareUrl = `${window?.location?.origin}/${performer?.username || performer?._id}`;
+function SocialSharePerformer({ performer }: IProps) {
+  const { siteName } = useSelector((state: any) => state.ui);
+  const metaDescription = removeXMLInvalidChars(truncate(performer?.bio || performer?.name || performer?.username, {
+    length: 160
+  }));
+  const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/${performer?.username || performer?._id}`;
   const { theme } = useTheme();
 
   const shareContent = (
     <div className={style['social-share-btns']}>
-      <FacebookShareButton url={shareUrl} quote={performer?.bio || ''} hashtag={`#${performer?.username} #${performer?.name}`}>
+      <FacebookShareButton
+        url={shareUrl}
+        quote={metaDescription}
+        hashtag={`#${performer?.username} #${performer?.name}`}
+      >
         <FacebookIcon size={40} round />
       </FacebookShareButton>
-      <TwitterShareButton url={shareUrl} title={performer?.bio || ''} hashtags={[siteName, performer?.username, performer?.name]}>
+      <TwitterShareButton
+        url={shareUrl}
+        title={metaDescription}
+        hashtags={[siteName, performer?.username, performer?.name]}
+      >
         {theme === 'dark' ? <Image priority src="/twitter-icon-white.webp" alt="twitter-icon" width={40} height={40} />
           : <Image priority src="/twitter.svg" alt="twitter-icon" width={40} height={40} />}
       </TwitterShareButton>
@@ -49,4 +58,4 @@ function SocialSharePerformer({ performer, siteName }: IProps) {
   );
 }
 
-export default connector(SocialSharePerformer);
+export default SocialSharePerformer;

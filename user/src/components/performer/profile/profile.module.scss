@@ -3,16 +3,16 @@
     height: 230px;
     position: relative;
 
-    .cover-image {
-      cursor: pointer;
-      object-fit: cover;
-      object-position: center;
-      height: 230px;
+    :global .ant-image {
+      height: 100%;
       width: 100%;
 
-      @media screen and (max-width: 550px) {
-        border-radius: 0;
-        height: 140px;
+      img {
+        cursor: pointer;
+        object-fit: cover;
+        object-position: center;
+        height: 100%;
+        width: 100%;
       }
     }
 
@@ -102,6 +102,23 @@
         .left-col-photo {
           position: relative;
 
+          :global .ant-image {
+            width: 100px;
+            height: 100px;
+
+            img {
+              object-fit: cover;
+              padding: 2px;
+              border: 2px solid var(--colorPrimary);
+              border-radius: 50%;
+              z-index: 1;
+
+              &.live {
+                border-color: var(--colorSecondary);
+              }
+            }
+          }
+
           @media screen and (max-width: 550px) {
             display: inline-block;
           }
@@ -175,20 +192,6 @@
               animation-fill-mode: none;
               animation-play-state: running;
             }
-          }
-        }
-
-        .avatar {
-          width: 100px;
-          height: 100px;
-          object-fit: cover;
-          padding: 2px;
-          border: 2px solid var(--colorPrimary);
-          border-radius: 50%;
-          z-index: 1;
-
-          &.live {
-            border-color: var(--colorSecondary);
           }
         }
 
@@ -270,28 +273,39 @@
     padding-bottom: 30px;
 
     :global .ant-tabs {
-      .ant-tabs-tab.ant-tabs-tab-active {
-        border-right: 1px solid var(--colorLightGrey);
-        border-left: 1px solid var(--colorLightGrey);
-        border-bottom: none !important;
-      }
-
       .ant-tabs-nav {
         &:before {
           border-bottom: none;
         }
+      }
 
-        .ant-tabs-tab {
-          width: 25%;
-          border-bottom: 1px solid var(--colorLightGrey);
+      .ant-tabs-tab {
+        width: 25%;
+        border-bottom: 1px solid var(--colorLightGrey);
+        justify-content: center;
+        margin: 0;
+        padding: 8px;
+        color: var(--colorGray);
+
+        &:hover {
+          color: var(--colorBlack);
+        }
+
+        .ant-tabs-tab-btn {
           font-size: 25px;
           font-weight: 600;
           color: var(--colorGray);
-          justify-content: center;
-          margin: 0;
-          padding: 8px;
+        }
 
-          &:hover {
+        &.ant-tabs-tab-active {
+          border-right: 1px solid var(--colorLightGrey);
+          border-left: 1px solid var(--colorLightGrey);
+          border-bottom: none !important;
+          color: var(--colorBlack);
+
+          .ant-tabs-tab-btn {
+            font-size: 25px;
+            font-weight: 600;
             color: var(--colorBlack);
           }
         }
@@ -338,19 +352,6 @@
 
       }
 
-      .ant-tabs-content-holder {
-        .ant-tabs-tabpane.ant-tabs-tabpane-active {
-          overflow: none;
-          max-height: none;
-        }
-      }
-    }
-
-    @media screen and (max-width: 550px) {
-
-      .ant-tabs-tab .anticon {
-        margin: 0;
-      }
     }
   }
 }

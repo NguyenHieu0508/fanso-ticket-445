@@ -58,5 +58,7 @@ api/*.lock
 package-lock.json
 obfuscator
 
-admin/style/antd.min.css
-user/style/antd.min.css
+
+# Allow
+!public/robots.txt
+!public/flags

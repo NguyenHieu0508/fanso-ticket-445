@@ -1,7 +1,6 @@
 /* eslint-disable default-case */
 import { formatDate } from '@lib/date';
-import { Table, Tag } from 'antd';
-import Avatar from 'antd/es/avatar/avatar';
+import { Table, Tag, Avatar } from 'antd';
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
 import { IEarning } from 'src/interfaces';

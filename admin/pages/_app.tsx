@@ -40,7 +40,7 @@ async function auth(ctx: NextPageContext, store) {
       Authorization: token
     });
     // TODO - check permission
-    if (user.data && !user.data.roles.includes('admin')) {
+    if (user.data?.isPerformer || (user.data.roles && !user.data.roles.includes('admin'))) {
       redirectLogin(ctx);
       return;
     }

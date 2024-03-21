@@ -11,7 +11,8 @@ export interface IUser {
   balance: string;
   country: string;
   roles: string[];
-  verifiedEmail?: boolean;
+  verifiedEmail: boolean;
+  isPerformer: boolean;
 }
 
 export interface IUserSearch extends ISearch {
