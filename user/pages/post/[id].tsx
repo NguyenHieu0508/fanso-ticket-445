@@ -29,6 +29,9 @@ function PostDetails({
   );
 }
 
+PostDetails.authenticate = true;
+PostDetails.noredirect = true;
+
 export const getServerSideProps = async (ctx) => {
   try {
     const { token } = nextCookie(ctx);

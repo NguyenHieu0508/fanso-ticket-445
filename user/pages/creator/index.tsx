@@ -89,7 +89,6 @@ function Performers() {
 }
 
 Performers.authenticate = true;
-
 Performers.noredirect = true;
 
 export default Performers;
