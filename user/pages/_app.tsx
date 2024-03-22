@@ -132,15 +132,15 @@ function Application({
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       </Head>
+      {ga && <Script async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
       {ga && (
       <Script
           // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
-          __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer', '${ga}');`
+          __html: `window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', '${ga}');`
         }}
       />
       )}
@@ -153,14 +153,6 @@ function Application({
                 <Component {...props.pageProps} />
               </BaseLayout>
             </Socket>
-            {ga && (
-              <noscript
-          // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{
-                  __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
-                }}
-              />
-            )}
           </main>
         </Provider>
       </ThemeProvider>
