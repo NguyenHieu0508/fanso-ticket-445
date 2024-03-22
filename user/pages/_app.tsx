@@ -131,6 +131,9 @@ function Application({
     <>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <meta name="robots" content="index,follow" />
+        {ga && <link rel="dns-prefetch" href="https://www.googletagmanager.com" />}
+        {ga && <link rel="preconnect" href="https://www.google-analytics.com" />}
       </Head>
       {ga && <Script async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
       {ga && (

@@ -1,9 +1,9 @@
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, Skeleton
+  Button
 } from 'antd';
 import { useRouter } from 'next/router';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 import { MessageIcon } from 'src/icons';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
@@ -12,7 +12,7 @@ import style from './user-actions-group.module.scss';
 const FollowButton = dynamic(() => import('../follow/follow-button'));
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'));
 const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
-const ShareButtons = dynamic(() => import('../share-profile'));
+const ShareButtons = dynamic(() => import('../share-profile'), { ssr: false });
 
 const mapStates = (state: any) => ({
   user: state.user.current

@@ -1,8 +1,7 @@
-import { spawn } from 'child_process';
+import { exec } from 'child_process';
 import * as ffmpeg from 'fluent-ffmpeg';
 import { join } from 'path';
 import { StringHelper } from 'src/kernel';
-import { ConvertMp4ErrorException } from '../exceptions';
 
 export interface IConvertOptions {
   toPath?: string;
@@ -19,46 +18,31 @@ export class VideoFileService {
     filePath: string,
     options = {} as IConvertOptions
   ): Promise<IConvertResponse> {
-    try {
-      const fileName = `video-${new Date().getTime()}.mp4`;
-      const toPath = options.toPath || join(StringHelper.getFilePath(filePath), fileName);
+    const fileName = `${new Date().getTime()}_${StringHelper.getFileName(filePath, true)}.mp4`;
+    const toPath = options.toPath || join(StringHelper.getFilePath(filePath), fileName);
 
-      return new Promise((resolve, reject) => {
-        let outputOptions = '-vcodec libx264 -pix_fmt yuv420p -profile:v baseline -level 3.1 -movflags +faststart -strict experimental -preset fast -threads 0 -crf 23 -hide_banner';
+    return new Promise((resolve, reject) => {
+      let outputOptions = '-vcodec libx264 -pix_fmt yuv420p -profile:v baseline -level 3.1 -movflags +faststart -strict experimental -preset fast -threads 0 -crf 23 -hide_banner';
+      if (options.size) {
+        const sizes = options.size.split('x');
+        const width = sizes[0];
+        // retain aspect ratio just give height as -1 and it will automatically resize based on the width
+        const height = sizes.length > 1 ? sizes[1] : '-1  ';
+        outputOptions += ` -vf scale="${width}:${height}"`;
+      }
 
-        if (options.size) {
-          const sizes = options.size.split('x');
-          const width = sizes[0];
-          // retain aspect ratio just give height as -1 and it will automatically resize based on the width
-          const height = sizes.length > 1 ? sizes[1] : '-1  ';
-          outputOptions += ` -vf scale="${width}:${height}"`;
+      const command = `ffmpeg -i ${filePath} ${outputOptions} ${toPath}`;
+      // use spawn, avoid exception buffer when it is more than 200KB
+      exec(command, (err) => {
+        if (err) {
+          return reject(err);
         }
-
-        const q = `ffmpeg -i ${filePath} ${outputOptions} ${toPath}`;
-        // use spawn, avoid exception buffer when it is more than 200KB
-        const command = spawn(q, [], {
-          shell: true,
-          // stdin, stdout, stderr
-          stdio: ['ignore', 'ignore', 'pipe']
-        });
-        let e = '';
-        command.stderr.on('data', (data) => {
-          e += data;
-        });
-        command.on('exit', (code) => {
-          if (!code) {
-            resolve({
-              fileName,
-              toPath
-            });
-            return;
-          }
-          reject(new Error(e));
+        return resolve({
+          fileName,
+          toPath
         });
       });
-    } catch (e) {
-      throw new ConvertMp4ErrorException(e);
-    }
+    });
   }
 
   public async getMetaData(filePath: string): Promise<any> {

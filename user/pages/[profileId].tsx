@@ -8,6 +8,9 @@ import { useEffect } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
+import getConfig from 'next/config';
+
+const { publicRuntimeConfig } = getConfig();
 
 const ProfileContainer = dynamic(() => import('@components/performer/profile/profile-container'));
 
@@ -37,7 +40,11 @@ function Profile({
 
   return (
     <>
-      <SeoMetaHead item={performer} imageUrl={performer?.avatar} />
+      <SeoMetaHead
+        canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
+        item={performer}
+        imageUrl={performer?.avatar}
+      />
       <ProfileContainer
         performer={performer}
         previousRoute={previousRoute}

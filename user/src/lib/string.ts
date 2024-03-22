@@ -50,7 +50,6 @@ function toUtf8(text) {
   return result;
 };
 
-
 /**
 * Removes invalid XML characters from a string
 * @param {string} str - a string containing potentially invalid XML characters (non-UTF8 characters, STX, EOX etc)
@@ -83,3 +82,30 @@ export function removeXMLInvalidChars(str: string, removeDiscouragedChars = true
 
   return result;
 }
+
+export function removeStripTags(str) {
+  if ((str === null) || (str === ''))
+      return false;
+  else
+      str = str.toString();
+
+  // Regular expression to identify HTML tags in
+  // the input string. Replacing the identified
+  // HTML tag with a null string.
+  return str.replace(/(<([^>]+)>)/ig, '');
+}
+
+export const stripTags = (input: string, allowed?: string) => {
+  if (!input || typeof input !== 'string') {
+    return '';
+  }
+
+  const allowedTmp = (
+    `${allowed || ''}`.toLowerCase().match(/<[a-z][a-z0-9]*>/g) || []
+  ).join(''); // making sure the allowed arg is a string containing only tags in lowercase (<a><b><c>)
+  const tags = /<\/?([a-z][a-z0-9]*)\b[^>]*>/gi;
+  const commentsAndPhpTags = /<!--[\s\S]*?-->|<\?(?:php)?[\s\S]*?\?>/gi;
+  return input
+    .replace(commentsAndPhpTags, '')
+    .replace(tags, ($0, $1) => (allowedTmp.indexOf(`<${$1.toLowerCase()}>`) > -1 ? $0 : ''));
+};

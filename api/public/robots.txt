@@ -1,6 +1,8 @@
 User-agent: *
+Allow: /
 
-Disallow: *
+User-agent: Googlebot
+Allow: /
 
-Allow: /avatars
-Allow: /covers
+User-agent: Twitterbot
+Allow: /

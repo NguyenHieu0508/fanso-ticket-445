@@ -10,8 +10,7 @@ import { Popover, Button } from 'antd';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import getConfig from 'next/config';
-import { removeXMLInvalidChars } from '@lib/string';
-import { truncate } from 'lodash';
+import { stripTags } from '@lib/string';
 import style from './share-profile.module.scss';
 
 const { publicRuntimeConfig } = getConfig();
@@ -22,9 +21,7 @@ type IProps = {
 
 function SocialSharePerformer({ performer }: IProps) {
   const { siteName } = useSelector((state: any) => state.ui);
-  const metaDescription = removeXMLInvalidChars(truncate(performer?.bio || performer?.name || performer?.username, {
-    length: 160
-  }));
+  const title = stripTags(performer?.bio || performer?.name || performer?.username);
   const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/${performer?.username || performer?._id}`;
   const { theme } = useTheme();
 
@@ -32,14 +29,14 @@ function SocialSharePerformer({ performer }: IProps) {
     <div className={style['social-share-btns']}>
       <FacebookShareButton
         url={shareUrl}
-        quote={metaDescription}
+        quote={title}
         hashtag={`#${performer?.username} #${performer?.name}`}
       >
         <FacebookIcon size={40} round />
       </FacebookShareButton>
       <TwitterShareButton
         url={shareUrl}
-        title={metaDescription}
+        title={title}
         hashtags={[siteName, performer?.username, performer?.name]}
       >
         {theme === 'dark' ? <Image priority src="/twitter-icon-white.webp" alt="twitter-icon" width={40} height={40} />

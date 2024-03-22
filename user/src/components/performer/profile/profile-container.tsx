@@ -15,6 +15,8 @@ import { TickIcon } from 'src/icons';
 import classNames from 'classnames';
 import { skeletonLoading } from '@lib/loading';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
+import { useEffect, useRef, useState } from 'react';
+import { performerService } from '@services/performer.service';
 import style from './profile.module.scss';
 
 const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
@@ -45,6 +47,28 @@ function ProfileContainer({
   performer, user, previousRoute
 }: IProps) {
   const router = useRouter();
+  const [live, setLive] = useState(performer.live);
+  const [online, setOnline] = useState(performer.isOnline);
+  const timeout = useRef() as any;
+
+  const fetchPerformer = async () => {
+    if (!performer?._id) return;
+    const resp = (await performerService.findOne(performer._id, {
+      Authorization: ''
+    })).data;
+    setLive(resp.live);
+    setOnline(resp.isOnline);
+    timeout.current = setTimeout(() => fetchPerformer(), 15000);
+  };
+
+  useEffect(() => {
+    setTimeout(() => {
+      fetchPerformer();
+    }, 15000);
+    return () => {
+      timeout.current && clearTimeout(timeout.current);
+    };
+  }, []);
 
   // TODO - move to other component
   const handleJoinStream = () => {
@@ -88,6 +112,7 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
+
   return (
     <div className={
       classNames({
@@ -125,12 +150,12 @@ function ProfileContainer({
                   src={performer.avatar || '/no-avatar.jpg'}
                   alt="creator-avatar"
                   className={classNames(
-                    { live: performer.live > 0 }
+                    { live: live > 0 }
                   )}
                   sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
                 />
-                {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
-                {performer.live > 0 && (
+                {user?._id !== performer._id && <span className={online > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+                {live > 0 && (
                 <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
                   <i />
                   {' '}

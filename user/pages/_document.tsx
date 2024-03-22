@@ -17,6 +17,7 @@ function CustomDocument({ favicon }: P) {
         <link rel="icon" type="image/x-icon" href={favicon || '/favicon.ico'} sizes="64x64" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
         <meta charSet="utf-8" />
+        <meta content="text/html; charset=UTF-8" name="Content-Type" />
       </Head>
       <body>
         <Main />
