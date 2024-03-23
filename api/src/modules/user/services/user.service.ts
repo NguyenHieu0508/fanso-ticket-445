@@ -48,7 +48,7 @@ export class UserService {
     return this.userModel.findOne(params);
   }
 
-  public async updateOne(query: any, params: any, options: any): Promise<any> {
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
     return this.userModel.updateOne(query, params, options);
   }
 

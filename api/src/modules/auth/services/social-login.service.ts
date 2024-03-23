@@ -82,11 +82,16 @@ export class SocialLoginService {
           sourceId: oauthModel.sourceId
         });
         if (!authUser) throw new AuthErrorException();
+        const user = authUser.source === 'user' ? await this.userService.findById(authUser.sourceId) : await this.performerService.findById(authUser.sourceId);
+        if (!user) throw new AuthErrorException();
+        if (!user.email) {
+          authUser.source === 'user' ? await this.userService.updateOne({ _id: user._id }, { email: profile.email }) : await this.performerService.updateOne({ _id: user._id }, { email: profile.email });
+        }
         const token = await this.authService.updateAuthSession(role, oauthModel.sourceId);
         return { token };
       }
       const data = {
-        email: profile.email || null,
+        email: profile.email,
         avatarPath: profile.profile_image_url_https,
         username: profile.screen_name,
         name: profile.name,
