@@ -28,7 +28,6 @@ import {
   performerService
 } from '@services/index';
 import Router from 'next/router';
-import moment from 'moment';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
@@ -37,6 +36,7 @@ import {
   BODY_TYPES, BUTTS, COUNTRIES, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
 } from 'src/constants';
 import Image from 'next/image';
+import dayjs from 'dayjs';
 import style from './AccountForm.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -150,7 +150,7 @@ export class AccountForm extends PureComponent<IProps> {
           performer
             ? {
               ...performer,
-              dateOfBirth: moment(performer?.dateOfBirth) || ''
+              dateOfBirth: dayjs(performer?.dateOfBirth || '')
             }
             : {
               country: 'US',
@@ -306,8 +306,7 @@ export class AccountForm extends PureComponent<IProps> {
                 style={{ width: '100%' }}
                 placeholder="DD/MM/YYYY"
                 format="DD/MM/YYYY"
-                disabledDate={(currentDate) => currentDate
-                  && currentDate > moment().subtract(18, 'year').endOf('day')}
+                disabledDate={(currentDate) => currentDate && currentDate > dayjs().subtract(18, 'year').startOf('day')}
               />
             </Form.Item>
           </Col>
@@ -609,7 +608,7 @@ export class AccountForm extends PureComponent<IProps> {
                     </a>
                   )) || (
                     <a>
-                      Intro video is 
+                      Intro video is
                       {config.MAX_SIZE_TEASER || 200}
                       MB or below
                     </a>
