@@ -12,11 +12,12 @@
     margin: auto;
   }
 
-  :global .current-balance {
+  .current-balance {
     align-items: center;
     display: flex;
     justify-content: center;
     padding-bottom: 25px;
+    gap: 10px;
 
     svg {
       height: 60px;
@@ -37,21 +38,25 @@
 
 .coupon-dc {
   width: 100%;
+
   [class~='ant-input'] {
     border-radius: 5px 0 0 5px;
   }
+
   [class~='ant-btn'] {
     min-height: 40px;
     background-color: var(--colorPrimary);
     border-color: var(--colorPrimary);
-    color:#fff !important;
+    color: #fff !important;
   }
 }
+
 .total-price {
   color: var(--colorBlack);
-  [class~='amount'] {
+
+  .amount {
     padding-left: 5px;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 600;
   }
 }

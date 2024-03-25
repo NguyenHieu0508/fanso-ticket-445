@@ -110,6 +110,7 @@ function OrderDetailPage({ order }: IProps) {
                   <Item key="name" label="Shipping Code">
 
                     <Input
+                      disabled={deliveryStatus.includes('delivered')}
                       placeholder="Enter shipping code here"
                       defaultValue={order.shippingCode}
                       onChange={(e) => setShippingCode(e.target.value)}

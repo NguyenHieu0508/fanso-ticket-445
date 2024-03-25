@@ -46,8 +46,8 @@ function OrderDetailPage({ order }: IProps) {
     try {
       const resp = await orderService.getDownloadLinkDigital(order.productId);
       window.open(resp?.data?.downloadLink, '_blank');
-    } catch {
-      message.error('Error occurred, please try again later');
+    } catch (e) {
+      showError(e);
     }
   };
 
@@ -187,7 +187,14 @@ function OrderDetailPage({ order }: IProps) {
                 </Item>
                 <Item key="seller" label="Shipping Code">
                   <Tag style={{
-                    display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', width: '205px', whiteSpace: 'normal', border: 'none', color: '#1ea2f1', verticalAlign: 'middle'
+                    display: 'inline-block',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    width: '205px',
+                    whiteSpace: 'normal',
+                    border: 'none',
+                    color: '#1ea2f1',
+                    verticalAlign: 'middle'
                   }}
                   >
                     {order?.shippingCode || 'N/A'}
