@@ -1,4 +1,4 @@
-import { Badge } from 'antd';
+import { Avatar, Badge } from 'antd';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { connect, ConnectedProps } from 'react-redux';
@@ -131,16 +131,9 @@ export function MiddleMenu({
               onClick={() => setOpenProfile(true)}
               className={style['menu-profile']}
             >
-              <ImageWithFallback
-                options={{
-                  width: 100,
-                  height: 100,
-                  quality: 30,
-                  sizes: '10vw'
-                }}
-                alt="avatar"
+              <Avatar
                 src={currentUser?.avatar || '/no-avatar.jpg'}
-                fallbackSrc="/no-avatar.jpg"
+                srcSet={currentUser?.avatar || '/no-avatar.jpg'}
               />
             </li>
           )}

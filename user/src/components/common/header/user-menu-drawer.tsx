@@ -7,6 +7,7 @@ import {
 import { shortenLargeNumber } from '@lib/number';
 import { logout } from '@redux/auth/actions';
 import {
+  Avatar,
   Divider, Drawer
 } from 'antd';
 import Link from 'next/link';
@@ -86,16 +87,11 @@ function UserMenuDrawer({
       title={(
         <>
           <div className={style['profile-user']}>
-            <ImageWithFallback
-              options={{
-                className: 'avatar',
-                width: 50,
-                height: 50,
-                sizes: '10vw'
-              }}
+            <Avatar
+              className="avatar"
+              size={50}
               src={currentUser?.avatar || '/no-avatar.jpg'}
-              fallbackSrc="/no-avatar.jpg"
-              alt="avatar"
+              srcSet={currentUser?.avatar || '/no-avatar.jpg'}
             />
             <span className="profile-name">
               <span>
