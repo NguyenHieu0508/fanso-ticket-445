@@ -74,13 +74,11 @@ function Footer({
             Creator
           </Link>
         </li>
-        {!user?.isPerformer && (
         <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>
           <Link href="/contact">
             Contact
           </Link>
         </li>
-        )}
         {footerMenus.map((item) => (
           <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
             <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>

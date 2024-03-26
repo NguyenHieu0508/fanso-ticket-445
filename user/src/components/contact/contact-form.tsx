@@ -126,6 +126,7 @@ function ContactForm() {
                 </Link>
               </p>
               )}
+              {(!user?._id || !user?.isPerformer) && (
               <p>
                 Are you a creator?
                 &nbsp;
@@ -133,6 +134,7 @@ function ContactForm() {
                   Sign up here.
                 </Link>
               </p>
+              )}
             </div>
           </div>
         </div>

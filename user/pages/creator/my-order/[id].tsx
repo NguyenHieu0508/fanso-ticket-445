@@ -108,9 +108,8 @@ function OrderDetailPage({ order }: IProps) {
                 <Alert type="warning" message="Update shipping code & delivery status below!" />
                 <Descriptions>
                   <Item key="name" label="Shipping Code">
-
                     <Input
-                      disabled={deliveryStatus.includes('delivered')}
+                      disabled={['delivered', 'refunded'].includes(deliveryStatus)}
                       placeholder="Enter shipping code here"
                       defaultValue={order.shippingCode}
                       onChange={(e) => setShippingCode(e.target.value)}
