@@ -50,17 +50,18 @@ function SeoMetaHead({
       {mTitle && <meta property="og:title" itemProp="headline" content={mTitle} key="title" />}
       {imageUrl && <meta property="og:image" itemProp="thumbnailUrl" content={imageUrl} />}
       {imageUrl && <meta property="og:image:secure_url" content={imageUrl} />}
-      <meta property="og:image:alt" content={`${item?.name || item?.username || siteName} avatar`} />
+      <meta property="og:image:alt" content={`${item?.username || siteName} thumb`} />
       <meta property="og:image:width" content="800" />
       <meta property="og:image:height" content="354" />
       <meta property="og:image:type" content="image/jpeg" />
       {/* twitter */}
       <meta name="twitter:domain" content={publicRuntimeConfig.DOMAIN} />
-      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:card" content="card" />
       {canonicalUrl && <meta name="twitter:url" content={canonicalUrl} />}
       {mTitle && <meta name="twitter:title" content={truncate(mTitle, { length: 70 })} />}
       {metaDescription && <meta name="twitter:description" content={metaDescription} />}
       {imageUrl && <meta property="twitter:image" content={imageUrl || favicon || logo || '/favicon.ico'} />}
+      {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
       {item?.username && <meta name="twitter:creator" content={`@${item.username}`} />}
     </Head>
