@@ -22,7 +22,7 @@ function TwitterLoginButton() {
     }
     try {
       const auth = await authService.callbackLoginTwitter({
-        oauth_verifier: typeof(router.query.oauth_verifier) === 'string' ? router.query.oauth_verifier : router.query.oauth_verifier[router.query.oauth_verifier.length - 1],
+        oauth_verifier: typeof (router.query.oauth_verifier) === 'string' ? router.query.oauth_verifier : router.query.oauth_verifier[router.query.oauth_verifier.length - 1],
         oauthToken: twitterInfo.oauthToken,
         oauthTokenSecret: twitterInfo.oauthTokenSecret,
         callbackUrl: twitterInfo.callbackUrl,
@@ -39,7 +39,7 @@ function TwitterLoginButton() {
   const loginTwitter = async () => {
     try {
       // TODO - check and remove splash at the end?
-      const callbackUrl = window.location.href.replace(/\/+$/, "");;
+      const callbackUrl = window.location.href.replace(/\/+$/, '');
 
       const resp = await (await authService.loginTwitter({
         callbackUrl
@@ -50,7 +50,6 @@ function TwitterLoginButton() {
         callbackUrl
       }, 'user');
       window.location.href = resp.url;
-
     } catch (e) {
       showError(e, 'Twitter authentication login fail');
     }

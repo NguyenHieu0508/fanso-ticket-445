@@ -28,7 +28,6 @@ import { ISettings } from '@interfaces/setting';
 import dynamic from 'next/dynamic';
 import useSettings from 'src/hooks/use-settings';
 import style from './user-menu-drawer.module.scss';
-import ImageWithFallback from '../base/image-fallback';
 
 const DarkmodeSwitch = dynamic(() => import('@components/common/base/darkmode-switch'), { ssr: false });
 
@@ -40,7 +39,7 @@ type IProps = {
 }
 
 const mapState = (state: any) => ({
-  currentUser: state.user.current,
+  currentUser: { ...state.user.current },
   settings: state.settings
 });
 const mapDispatch = {
@@ -59,7 +58,7 @@ function UserMenuDrawer({
   settings
 }: IProps & PropsFromRedux) {
   if (!currentUser?._id) return null;
-  const { loading, data: streamSettings } = useSettings(['agoraEnable', 'agoraAppId']);
+  const { data: streamSettings } = useSettings(['agoraEnable', 'agoraAppId']);
   const router = useRouter();
   const { getSocket } = useContext(SocketContext);
 
@@ -90,18 +89,18 @@ function UserMenuDrawer({
             <Avatar
               className="avatar"
               size={50}
-              src={currentUser?.avatar || '/no-avatar.jpg'}
-              srcSet={currentUser?.avatar || '/no-avatar.jpg'}
+              src={currentUser.avatar || '/no-avatar.jpg'}
+              srcSet={currentUser.avatar || '/no-avatar.jpg'}
             />
             <span className="profile-name">
               <span>
-                {currentUser?.name || 'N/A'}
+                {currentUser.name || 'N/A'}
                 &nbsp;
                 <TickIcon />
               </span>
               <span className="sub-name">
                 @
-                {currentUser?.username || 'n/a'}
+                {currentUser.username || 'n/a'}
               </span>
             </span>
           </div>
@@ -109,13 +108,13 @@ function UserMenuDrawer({
             <a
               aria-hidden
               className={style['user-balance']}
-              onClick={() => (!currentUser?.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}
+              onClick={() => (!currentUser.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}
             >
               <WalletIcon />
               &nbsp;
               $
-              {(currentUser?.balance || 0).toFixed(2)}
-              {!currentUser?.isPerformer && <PlusCircleOutlined />}
+              {(currentUser.balance || 0).toFixed(2)}
+              {!currentUser.isPerformer && <PlusCircleOutlined />}
             </a>
             {currentUser.isPerformer ? (
               <Link href="/creator/my-subscriber" className={style['user-balance']}>
@@ -123,7 +122,7 @@ function UserMenuDrawer({
                 &nbsp;
                 Subscribers
                 &nbsp;
-                {shortenLargeNumber(currentUser?.stats?.subscribers || 0)}
+                {shortenLargeNumber(currentUser.stats?.subscribers || 0)}
               </Link>
             ) : (
               <Link href="/user/my-subscription" className={style['user-balance']}>
@@ -131,7 +130,7 @@ function UserMenuDrawer({
                 &nbsp;
                 Subscription
                 &nbsp;
-                {shortenLargeNumber(currentUser?.stats?.totalSubscriptions || 0)}
+                {shortenLargeNumber(currentUser.stats?.totalSubscriptions || 0)}
               </Link>
             )}
           </div>

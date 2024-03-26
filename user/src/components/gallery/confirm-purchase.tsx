@@ -46,3 +46,5 @@ export function PurchaseGalleryForm({ gallery, onFinish, submiting }: IProps) {
     </div>
   );
 }
+
+export default PurchaseGalleryForm;

@@ -16,7 +16,7 @@ function StreamViewerStats({
 }: Props) {
   const [sessionDuration, setSessionDuration] = useState(initialDuration);
 
-  const user = useSelector((state: any) => state.user.current);
+  const user = useSelector((state: any) => ({ ...state.user.current }));
   const durationTimeout = useRef(null);
   const startDuration = (val = null) => {
     if (durationTimeout.current) durationTimeout.current = clearTimeout(durationTimeout.current);

@@ -1,7 +1,7 @@
 import { Avatar, Badge } from 'antd';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { connect, ConnectedProps } from 'react-redux';
+import { connect, ConnectedProps, useSelector } from 'react-redux';
 import {
   HomeIcon, MessageIcon, ModelIcon, PlusIcon
 } from 'src/icons';
@@ -12,24 +12,14 @@ import { Event } from 'src/socket';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
-import ImageWithFallback from '../base/image-fallback';
 import style from './middle-menu.module.scss';
 
 const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
-const mapState = (state: any) => ({
-  currentUser: state.user.current
-});
-
-const connector = connect(mapState);
-
 const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-export function MiddleMenu({
-  currentUser
-}: PropsFromRedux) {
+export function MiddleMenu() {
+  const currentUser = useSelector((state: any) => ({ ...state.user.current }));
   const router = useRouter();
   const [totalNotReadMessage, setTotalNotReadMessage] = useState(0);
   const [openProfile, setOpenProfile] = useState(false);
@@ -145,4 +135,4 @@ export function MiddleMenu({
   );
 }
 
-export default connector(MiddleMenu);
+export default MiddleMenu;
