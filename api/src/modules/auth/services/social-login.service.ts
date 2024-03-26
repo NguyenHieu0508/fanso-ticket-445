@@ -122,8 +122,7 @@ export class SocialLoginService {
       if (existsUser || existsPerformer) {
         throw new EmailHasBeenTakenException();
       }
-      const newUser = role === 'performer' ? await this.performerService.socialCreate(data)
-        : await this.userService.socialCreate(data);
+      const newUser = role === 'user' ? await this.userService.socialCreate(data) : await this.performerService.socialCreate(data);
 
       await Promise.all([
         this.authService.createAuthPassword(
@@ -179,6 +178,13 @@ export class SocialLoginService {
       if (!authUser) throw new AuthErrorException();
       const token = await this.authService.updateAuthSession(role, oauthModel.sourceId);
       return { token };
+    }
+    const [existsUser, existsPerformer] = await Promise.all([
+      this.userService.checkExistedEmailorUsername({ email: profile.email }),
+      this.performerService.checkExistedEmailorUsername({ email: profile.email })
+    ]);
+    if (existsUser || existsPerformer) {
+      throw new EmailHasBeenTakenException();
     }
     const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
     const data = {
