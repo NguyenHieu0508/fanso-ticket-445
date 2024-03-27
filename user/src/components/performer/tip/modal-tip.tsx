@@ -43,7 +43,7 @@ export function ModalTip({
 }: Props) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const user = useSelector((state: any) => state.user.current) as IUser;
+  const user = useSelector((state: any) => ({ ...state.user.current })) as IUser;
 
   const sendTip = async (price: number) => {
     try {
@@ -63,7 +63,7 @@ export function ModalTip({
       }
       await tokenTransctionService.sendTip(performer._id, {
         price,
-        conversationId: conversationId,
+        conversationId,
         sessionId,
         streamType: 'stream_public'
       });

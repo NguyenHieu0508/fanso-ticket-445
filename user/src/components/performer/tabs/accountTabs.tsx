@@ -12,11 +12,12 @@ import {
 import Router from 'next/router';
 import dynamic from 'next/dynamic';
 import { IPerformerCategory } from '@interfaces/performer-category';
+import { skeletonLoading } from '@lib/loading';
 import style from './tabs.module.scss';
 
 const PerformerAccountForm = dynamic(() => import('@components/performer/management/accountForm'));
-const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management/subscriptionForm'));
-const PerformerVerificationForm = dynamic(() => import('@components/performer/management/verificationForm'));
+const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management/subscriptionForm'), { ssr: false, loading: skeletonLoading });
+const PerformerVerificationForm = dynamic(() => import('@components/performer/management/verificationForm'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   currentUser: IPerformer;

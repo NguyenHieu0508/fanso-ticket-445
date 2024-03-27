@@ -4,10 +4,13 @@ import { performerService } from '@services/performer.service';
 import { Result, message } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
+import getConfig from 'next/config';
+
+const { publicRuntimeConfig } = getConfig();
 
 const ProfileContainer = dynamic(() => import('@components/performer/profile/profile-container'));
 
@@ -21,55 +24,37 @@ function Profile({
   performer, previousRoute, error
 }: IProps) {
   const router = useRouter();
-  const [live, setLive] = useState(performer?.live);
-  const timeout = useRef() as any;
-  const [err, setError] = useState(error);
-
-  const fetchPerformer = async () => {
-    if (!performer?._id) return;
-    try {
-      const resp = (await performerService.findOne(performer._id, {
-        Authorization: ''
-      })).data;
-      if (resp?.live > 0) {
-        setLive(resp?.live);
-      }
-      timeout.current = setTimeout(() => fetchPerformer(), 15000);
-    } catch (e) {
-      setError(await e);
-    }
-  };
-
-  useEffect(() => {
-    fetchPerformer();
-    return () => {
-      timeout.current && clearTimeout(timeout.current);
-    };
-  }, []);
 
   useEffect(() => {
     if (router.query.msg) message.info(router?.query?.msg);
   }, [router.query]);
 
-  if (err) {
+  if (error) {
     return (
       <Result
-        status={err?.statusCode as any || 404}
-        title={err?.message || 'Not found'}
+        status={error?.statusCode as any || 404}
+        title={error?.message || 'Not found'}
       />
     );
   }
 
   return (
     <>
-      <SeoMetaHead item={performer} />
+      <SeoMetaHead
+        canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
+        item={performer}
+        imageUrl={performer?.avatar}
+      />
       <ProfileContainer
-        performer={{ ...performer, live }}
+        performer={performer}
         previousRoute={previousRoute}
       />
     </>
   );
 }
+
+Profile.authenticate = true;
+Profile.noredirect = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {

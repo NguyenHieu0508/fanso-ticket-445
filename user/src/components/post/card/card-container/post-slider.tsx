@@ -69,9 +69,10 @@ export default function FeedSlider({ feed }: IProps) {
                 controls: true,
                 playsinline: true,
                 fluid: true,
+                loop: true,
                 audioPosterMode: file.type === 'feed-audio',
                 isActive: current === index,
-                poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
+                poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : (isMobile && file.thumbnails && file.thumbnails[0]) || null,
                 sources: [
                   {
                     src: file.url,
@@ -93,8 +94,9 @@ export default function FeedSlider({ feed }: IProps) {
                 controls: true,
                 playsinline: true,
                 fluid: true,
+                loop: true,
                 audioPosterMode: file.type === 'feed-audio',
-                poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : null,
+                poster: file.type === 'feed-audio' ? '/audio-paused.jpg' : (isMobile && file.thumbnails && file.thumbnails[0]) || null,
                 sources: [
                   {
                     src: file.url,

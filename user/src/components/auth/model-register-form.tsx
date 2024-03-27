@@ -5,12 +5,12 @@ import {
   Button, Col, DatePicker, Form, Input, message,
   Row, Select
 } from 'antd';
-import moment from 'moment';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
+import dayjs from 'dayjs';
 
 import { IPerformerCategory } from '@interfaces/performer-category';
 import classNames from 'classnames';
@@ -210,7 +210,7 @@ function ModelRegisterForm({
                     <DatePicker
                       placeholder="Date of Birth (DD/MM/YYYY)"
                       format="DD/MM/YYYY"
-                      disabledDate={(currentDate) => currentDate && currentDate > moment().subtract(18, 'year').endOf('day')}
+                      disabledDate={(currentDate) => currentDate && currentDate > dayjs().subtract(18, 'year').startOf('day')}
                     />
                   </Form.Item>
                 </Col>
@@ -300,7 +300,7 @@ function ModelRegisterForm({
                       })
                     ]}
                   >
-                    <Input type="password" placeholder="Confirm password" />
+                    <Input.Password placeholder="Confirm password" />
                   </Form.Item>
                 </Col>
               </Row>

@@ -40,9 +40,7 @@ export function TipPerformerForm({
       </div>
       <div className="right-col">
         <h2>
-          TIP
-          {' '}
-          <span className="username">{`@${performer?.username}` || 'the creator'}</span>
+          THANK YOU FOR THE TIP
         </h2>
         <h3>
           <span className="price">{(price || 0).toFixed(2)}</span>

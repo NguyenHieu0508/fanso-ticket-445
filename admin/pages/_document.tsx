@@ -31,14 +31,15 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
   const originalRenderPage = ctx.renderPage;
   ctx.renderPage = () => originalRenderPage({
     enhanceApp: (App) => (props) => (
-      <StyleProvider cache={cache}>
+      <StyleProvider cache={cache} hashPriority="high">
         <ConfigProvider theme={{
           token: {
             colorPrimary: '#42b1e8',
             colorInfo: '#42b1e8',
             colorLink: '#42b1e8',
             colorSuccess: '#4ec52a'
-          }
+          },
+          hashed: false
         }}
         >
           <App {...props} />

@@ -9,10 +9,10 @@ import {
   Form, Input, message, Modal,
   Popover, Progress, Row, Select, Upload
 } from 'antd';
-import moment from 'moment';
 import getConfig from 'next/config';
 import { useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
+import dayjs from 'dayjs';
 
 import useBobyInfo from 'src/hooks/use-body-info';
 import { COUNTRIES } from 'src/constants/countries';
@@ -130,7 +130,7 @@ export function PerformerAccountForm({
       validateMessages={validateMessages}
       initialValues={{
         ...user,
-        dateOfBirth: (user.dateOfBirth && moment(user.dateOfBirth)) || ''
+        dateOfBirth: (user.dateOfBirth && dayjs(user.dateOfBirth)) || ''
       }}
       scrollToFirstError
       className="account-form"
@@ -355,7 +355,7 @@ export function PerformerAccountForm({
               style={{ width: '100%' }}
               placeholder="DD/MM/YYYY"
               format="DD/MM/YYYY"
-              disabledDate={(currentDate) => currentDate && currentDate > moment().subtract(18, 'year').endOf('day')}
+              disabledDate={(current) => current && current < dayjs().subtract(18, 'years').startOf('day')}
             />
           </Form.Item>
         </Col>

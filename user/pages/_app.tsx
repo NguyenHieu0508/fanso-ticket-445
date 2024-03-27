@@ -15,7 +15,6 @@ import { pick } from 'lodash';
 import { NextPageContext } from 'next';
 import App from 'next/app';
 import getConfig from 'next/config';
-import localFont from 'next/font/local';
 import Head from 'next/head';
 import nextCookie from 'next-cookies';
 import { Provider } from 'react-redux';
@@ -25,8 +24,10 @@ import { Socket } from 'src/socket';
 import Script from 'next/script';
 import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
+// eslint-disable-next-line camelcase
+import { Merriweather_Sans } from 'next/font/google';
 
-const myFont = localFont({ src: '../style/fonts/Merriweather-Sans/MerriweatherSans-VariableFont-wght.ttf' });
+const myFont = Merriweather_Sans({ subsets: ['latin'] });
 
 async function auth(
   ctx: NextPageContext,
@@ -130,37 +131,32 @@ function Application({
     <>
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <meta name="robots" content="index,follow" />
+        {ga && <link rel="dns-prefetch" href="https://www.googletagmanager.com" />}
+        {ga && <link rel="preconnect" href="https://www.google-analytics.com" />}
       </Head>
+      {ga && <Script async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
       {ga && (
       <Script
           // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
-          __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer', ${ga});`
+          __html: `window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', '${ga}');`
         }}
       />
       )}
       <Script src="/lib/cubiq.min.js" />
       <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
         <Provider store={store}>
-          <Socket>
-            <BaseLayout layout={layout} maintenance={maintenanceMode}>
-              <main className={myFont.className}>
+          <main className={myFont.className}>
+            <Socket>
+              <BaseLayout layout={layout} maintenance={maintenanceMode}>
                 <Component {...props.pageProps} />
-              </main>
-            </BaseLayout>
-          </Socket>
-          {ga && (
-          <noscript
-          // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{
-              __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=${ga}" height="0" width="0" style="display: none; visibility: hidden;" />`
-            }}
-          />
-          )}
+              </BaseLayout>
+            </Socket>
+          </main>
         </Provider>
       </ThemeProvider>
     </>

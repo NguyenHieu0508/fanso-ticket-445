@@ -2,13 +2,6 @@
   max-width: 400px;
   margin: auto;
 
-  .login-input {
-    border-radius: 5px;
-    padding: 0 20px;
-    width: 100%;
-    height: 50px;
-  }
-
   .form-button {
     width: 100%;
     background-image: linear-gradient(0deg, var(--colorPrimary), var(--colorPrimaryLight));
@@ -22,13 +15,21 @@
 
   :global .ant-form-item {
 
-    .ant-form-item-control  {
+    .ant-form-item-control {
       padding: 7px 0;
     }
 
     input {
       border-radius: 50px;
       padding: 0 20px;
+      width: 100%;
+      height: 50px;
+      background-color: transparent;
+      color: var(--colorBlack);
+
+      &::placeholder {
+        color: var(--colorBlack);
+      }
     }
 
     .ant-input-password {

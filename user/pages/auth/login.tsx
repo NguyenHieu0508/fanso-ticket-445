@@ -1,10 +1,8 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { settingService } from '@services/setting.service';
 import dynamic from 'next/dynamic';
-import { connect, ConnectedProps } from 'react-redux';
 import { NextPageContext } from 'next/types';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect } from 'react';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';

@@ -6,6 +6,7 @@ import { showError } from '@lib/utils';
 import { videoService } from '@services/video.service';
 import { reactionService } from '@services/reaction.service';
 import PerformerListVideo from './performer-list';
+import { LoadingGridItems } from './loading-grid-items';
 
 interface IProps {
   query?: any;
@@ -62,8 +63,8 @@ function ScrollListVideo({ query, getTotal, isBookmark }: IProps) {
       scrollThreshold={0.9}
     >
       <PerformerListVideo videos={isBookmark ? items.map((i: any) => ({ ...i?.objectInfo })) : items} />
+      {fetching && <LoadingGridItems active={fetching} limit={12} />}
       {!items.length && !fetching && <div className="text-center">No video was found</div>}
-      {fetching && <div className="text-center"><Spin /></div>}
     </InfiniteScroll>
   );
 }

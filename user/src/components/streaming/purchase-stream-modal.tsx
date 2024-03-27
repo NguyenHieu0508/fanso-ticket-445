@@ -28,7 +28,7 @@ export function PurchaseStreamModal({
 }: IProps) {
   const [openPurchaseModal, setOpenPurchaseModal] = useState(!stream.isFree && !stream.hasPurchased);
   const [submiting, setsubmiting] = useState(false);
-  const user = useSelector((state: any) => state.user.current);
+  const user = useSelector((state: any) => ({ ...state.user.current }));
   const router = useRouter();
 
   const purchaseStream = async () => {

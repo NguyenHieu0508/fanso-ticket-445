@@ -1,7 +1,7 @@
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
 import { message, Upload } from 'antd';
 import getConfig from 'next/config';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -28,8 +28,8 @@ export function ImageUploadModel({ onFileReaded }: IProps) {
       message.error(`Image is too large please provide an image ${config.MAX_SIZE_IMAGE || 20}MB or below`);
       return false;
     }
-    getBase64(file, (imageUrl) => {
-      setImageUrl(imageUrl);
+    getBase64(file, (url) => {
+      setImageUrl(url);
     });
     onFileReaded && onFileReaded(file);
     return true;

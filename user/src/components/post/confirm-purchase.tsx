@@ -26,7 +26,7 @@ function PurchaseFeedForm(props: IProps) {
   } = props;
   if (!open) return null;
   const [submiting, setSubmiting] = useState(false);
-  const user = useSelector((state: any) => state.user.current) as IUser;
+  const user = useSelector((state: any) => ({ ...state.user.current })) as IUser;
   const dispatch = useDispatch();
 
   const onPurchase = async () => {

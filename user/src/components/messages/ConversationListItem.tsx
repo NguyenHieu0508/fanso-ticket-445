@@ -1,6 +1,6 @@
 import { IConversation } from '@interfaces/message';
 import { formatDateFromnow } from '@lib/index';
-import { Badge } from 'antd';
+import { Avatar, Badge } from 'antd';
 import { TickIcon } from 'src/icons';
 
 import { useSelector } from 'react-redux';
@@ -28,16 +28,10 @@ export default function ConversationListItem(props: IProps) {
   return (
     <div aria-hidden className={className} onClick={() => setActive(_id)}>
       <div className={style['conversation-left-corner']}>
-        <ImageWithFallback
-          options={{
-            width: 60,
-            height: 60,
-            quality: 40,
-            className: style['conversation-photo']
-          }}
+        <Avatar
+          className={style['conversation-photo']}
           src={recipientInfo?.avatar || '/no-avatar.jpg'}
-          alt="avatar"
-          fallbackSrc="/no-avatar.jpg"
+          srcSet={recipientInfo?.avatar || '/no-avatar.jpg'}
         />
         <span className={recipientInfo?.isOnline > 0 ? `${style['online-status']} ${style.active}` : style['online-status']} />
       </div>

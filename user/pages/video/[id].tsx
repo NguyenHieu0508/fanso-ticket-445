@@ -21,6 +21,7 @@ function VideoDetail({
 }
 
 VideoDetail.authenticate = true;
+VideoDetail.noredirect = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {

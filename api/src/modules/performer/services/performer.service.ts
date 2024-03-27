@@ -136,7 +136,7 @@ export class PerformerService {
     return data;
   }
 
-  public async updateOne(query: any, params: any, options: any): Promise<any> {
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
     return this.performerModel.updateOne(query, params, options);
   }
 
@@ -553,32 +553,17 @@ export class PerformerService {
       updatedAt: new Date(),
       createdAt: new Date()
     }, ['balance', 'commissionPercentage']) as any;
-    if (!data.name) {
-      // eslint-disable-next-line no-param-reassign
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
-    }
-    if (payload.username) {
+    if (data.username) {
       const [countPerformerUsername, countUserUsername] = await Promise.all([
-        this.performerModel.countDocuments({
-          username: payload.username
-        }),
-        this.userService.checkExistedEmailorUsername({ username: payload.username })
+        this.checkExistedEmailorUsername({ username: data.username }),
+        this.userService.checkExistedEmailorUsername({ username: data.username })
       ]);
       if (countPerformerUsername || countUserUsername) {
-        data.username = `model${StringHelper.randomString(8, '0123456789')}`;
+        data.username = `creator-${new Date().getTime()}`;
       }
     }
-    if (payload.email) {
-      const [countPerformerEmail, countUserEmail] = await Promise.all([
-        this.performerModel.countDocuments({
-          email: payload.email
-        }),
-        this.userService.checkExistedEmailorUsername({ email: payload.email })
-      ]);
-      if (countPerformerEmail || countUserEmail) {
-        data.email = null;
-        data.verifiedEmail = false;
-      }
+    if (!data.name) {
+      data.name = data.username;
     }
     return this.performerModel.create(data);
   }

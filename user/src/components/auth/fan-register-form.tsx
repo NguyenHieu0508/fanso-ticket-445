@@ -108,7 +108,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   { min: 3, message: 'Username must containt at least 3 characters' }
                 ]}
               >
-                <Input placeholder="jonh123, smith,..." />
+                <Input placeholder="User name: jonh123, smith,..." />
               </Form.Item>
               <Form.Item
                 name="email"

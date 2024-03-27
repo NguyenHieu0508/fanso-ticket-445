@@ -13,6 +13,7 @@ import {
 } from 'src/modules/user/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { TwitterApi } from 'twitter-api-v2';
+import { EmailHasBeenTakenException } from 'src/modules/user/exceptions';
 import { AuthErrorException } from '../exceptions';
 import {
   OAUTH_LOGIN_MODEL_PROVIDER
@@ -82,11 +83,29 @@ export class SocialLoginService {
           sourceId: oauthModel.sourceId
         });
         if (!authUser) throw new AuthErrorException();
+        const user = authUser.source === 'user' ? await this.userService.findById(authUser.sourceId) : await this.performerService.findById(authUser.sourceId);
+        if (!user) throw new AuthErrorException();
+        if (!user.email) {
+          const [existsUser, existsPerformer] = await Promise.all([
+            this.userService.checkExistedEmailorUsername({ email: profile.email }),
+            this.performerService.checkExistedEmailorUsername({ email: profile.email })
+          ]);
+          if (!existsUser && !existsPerformer) {
+            authUser.source === 'user' ? await this.userService.updateOne({ _id: user._id }, {
+              email: profile.email,
+              verifiedEmail: true
+            }) : await this.performerService.updateOne({ _id: user._id }, {
+              email: profile.email,
+              verifiedEmail: true
+            });
+          }
+        }
         const token = await this.authService.updateAuthSession(role, oauthModel.sourceId);
         return { token };
       }
       const data = {
-        email: profile.email || null,
+        email: profile.email,
+        verifiedEmail: !!profile.email,
         avatarPath: profile.profile_image_url_https,
         username: profile.screen_name,
         name: profile.name,
@@ -96,8 +115,14 @@ export class SocialLoginService {
         createdAt: new Date(),
         updatedAt: new Date()
       } as any;
-      const newUser = role === 'performer' ? await this.performerService.socialCreate(data)
-        : await this.userService.socialCreate(data);
+      const [existsUser, existsPerformer] = await Promise.all([
+        this.userService.checkExistedEmailorUsername({ email: profile.email }),
+        this.performerService.checkExistedEmailorUsername({ email: profile.email })
+      ]);
+      if (existsUser || existsPerformer) {
+        throw new EmailHasBeenTakenException();
+      }
+      const newUser = role === 'user' ? await this.userService.socialCreate(data) : await this.performerService.socialCreate(data);
 
       await Promise.all([
         this.authService.createAuthPassword(
@@ -125,7 +150,7 @@ export class SocialLoginService {
       const token = await this.authService.updateAuthSession(role, newUser._id);
       return { token };
     } catch (e) {
-      throw new HttpException('Invalid verifier or access tokens!', 403);
+      throw new HttpException(e, 403);
     }
   }
 
@@ -153,6 +178,13 @@ export class SocialLoginService {
       if (!authUser) throw new AuthErrorException();
       const token = await this.authService.updateAuthSession(role, oauthModel.sourceId);
       return { token };
+    }
+    const [existsUser, existsPerformer] = await Promise.all([
+      this.userService.checkExistedEmailorUsername({ email: profile.email }),
+      this.performerService.checkExistedEmailorUsername({ email: profile.email })
+    ]);
+    if (existsUser || existsPerformer) {
+      throw new EmailHasBeenTakenException();
     }
     const randomUsername = `user${StringHelper.randomString(8, '0123456789')}`;
     const data = {

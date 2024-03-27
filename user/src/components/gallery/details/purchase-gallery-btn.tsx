@@ -5,7 +5,9 @@ import { Button, Modal, message } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { PurchaseGalleryForm } from '../confirm-purchase';
+import dynamic from 'next/dynamic';
+
+const PurchaseGalleryForm = dynamic(() => import('../confirm-purchase'));
 
 type Props = {
   gallery: IGallery;
@@ -18,7 +20,6 @@ function PurchaseGalleryBtn({
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const loggedIn = useSelector((state: any) => state.auth.loggedIn);
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
 
@@ -45,9 +46,10 @@ function PurchaseGalleryBtn({
 
   return (
     <>
-      <Button disabled={!loggedIn || requesting} className="primary" onClick={() => setOpenModal(true)}>
+      <Button disabled={!user?._id || requesting} className="primary" onClick={() => setOpenModal(true)}>
         {`PAY ${(gallery.price || 0).toFixed(2)} TO UNLOCK`}
       </Button>
+      {openModal && (
       <Modal
         centered
         key="purchase_gallery"
@@ -58,8 +60,13 @@ function PurchaseGalleryBtn({
       >
         <PurchaseGalleryForm gallery={gallery} submiting={requesting} onFinish={purchaseGallery} />
       </Modal>
+      )}
     </>
   );
 }
+
+PurchaseGalleryBtn.defaultProps = {
+  onSuccess: () => {}
+};
 
 export default PurchaseGalleryBtn;

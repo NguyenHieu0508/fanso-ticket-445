@@ -226,9 +226,16 @@
 
     .ant-picker-cell-in-view.ant-picker-cell-in-range {
       &::before {
-        background-color: var(--colorDarkGrey);
+        background-color: var(--colorGray);
       }
+    }
 
+    .ant-picker-cell-in-view.ant-picker-cell-in-range:not(.ant-picker-cell-disabled),
+    .ant-picker-cell-in-view.ant-picker-cell-range-start:not(.ant-picker-cell-disabled),
+    .ant-picker-cell-in-view.ant-picker-cell-range-end:not(.ant-picker-cell-disabled) {
+      &::before {
+        background-color: var(--colorPrimary);
+      }
     }
 
     .ant-picker-cell-range-start.ant-picker-cell-selected,
@@ -243,10 +250,11 @@
       color: var(--colorBlack);
     }
 
-    .ant-picker-time-panel-column >li.ant-picker-time-panel-cell {
+    .ant-picker-time-panel-column>li.ant-picker-time-panel-cell {
       .ant-picker-time-panel-cell-inner {
         color: var(--colorBlack);
       }
+
       &.ant-picker-time-panel-cell-selected {
         .ant-picker-time-panel-cell-inner {
           background-color: var(--colorPrimary);
@@ -436,5 +444,13 @@
 
   .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
+  }
+
+  .ant-switch-inner {
+    border: 1px solid #fff;
+  }
+
+  .ant-list .ant-list-item {
+    color: var(--colorBlack);
   }
 }

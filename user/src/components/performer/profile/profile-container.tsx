@@ -5,7 +5,7 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, message, Tabs
+  Button, Image, message, Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -14,14 +14,15 @@ import { TickIcon } from 'src/icons';
 
 import classNames from 'classnames';
 import { skeletonLoading } from '@lib/loading';
+import { LoadingGridItems } from '@components/video/loading-grid-items';
+import { useEffect, useRef, useState } from 'react';
+import { performerService } from '@services/performer.service';
 import style from './profile.module.scss';
 
-const ImageWithPreview = dynamic(() => import('@components/common/base/image-with-preview'));
-const PhotoLightBox = dynamic(() => import('@components/common/base/image-lightbox-provider'));
-const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading: skeletonLoading });
-const PostTab = dynamic(() => import('./post-tab'), { ssr: false, loading: skeletonLoading });
-const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading: skeletonLoading });
-const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading: skeletonLoading });
+const GalleryTab = dynamic(() => import('./gallery-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+const PostTab = dynamic(() => import('./post-tab'));
+const ProductTab = dynamic(() => import('./product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+const VideoTab = dynamic(() => import('./video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const SubscribeButtons = dynamic(() => import('./subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 
@@ -46,6 +47,28 @@ function ProfileContainer({
   performer, user, previousRoute
 }: IProps) {
   const router = useRouter();
+  const [live, setLive] = useState(performer.live);
+  const [online, setOnline] = useState(performer.isOnline);
+  const timeout = useRef() as any;
+
+  const fetchPerformer = async () => {
+    if (!performer?._id) return;
+    const resp = (await performerService.findOne(performer._id, {
+      Authorization: ''
+    })).data;
+    setLive(resp.live);
+    setOnline(resp.isOnline);
+    timeout.current = setTimeout(() => fetchPerformer(), 15000);
+  };
+
+  useEffect(() => {
+    setTimeout(() => {
+      fetchPerformer();
+    }, 15000);
+    return () => {
+      timeout.current && clearTimeout(timeout.current);
+    };
+  }, []);
 
   // TODO - move to other component
   const handleJoinStream = () => {
@@ -89,6 +112,7 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
+
   return (
     <div className={
       classNames({
@@ -98,24 +122,17 @@ function ProfileContainer({
     >
       <div className="main-container">
         <div className={style['top-profile']}>
-          <PhotoLightBox>
-            <ImageWithPreview
-              options={{
-                quality: 80,
-                width: 1440,
-                height: 200,
-                alt: 'creator-cover',
-                className: style['cover-image'],
-                sizes: '(max-width: 768px) 100vw, (max-width: 2100px) 50vw'
-              }}
-              fallbackSrc="/default-banner.jpeg"
-              src={performer?.cover || '/default-banner.jpeg'}
-            />
-          </PhotoLightBox>
+          <Image
+            loading="lazy"
+            fallback="/default-banner.jpeg"
+            src={performer?.cover || '/default-banner.jpeg'}
+            alt="creator-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+          />
           <div className={style['bg-2nd']} />
           <div className={style['top-right-profile']}>
             {previousRoute && (
-              <Button aria-hidden className={style['arrow-back']} onClick={() => router.back()}>
+              <Button className={style['arrow-back']} onClick={() => router.back()}>
                 <ArrowLeftOutlined />
                 BACK
               </Button>
@@ -123,30 +140,22 @@ function ProfileContainer({
             <StatsRow performer={performer} />
           </div>
         </div>
-
         <div className={style['main-profile']}>
           <div className={style['img-name-grp']}>
             <div className={style['left-col']}>
               <div className={style['left-col-photo']}>
-                <PhotoLightBox>
-                  <ImageWithPreview
-                    options={{
-                      quality: 80,
-                      width: 200,
-                      height: 200,
-                      alt: 'creator-avatar',
-                      className: classNames(
-                        style.avatar,
-                        { [style.live]: performer.live > 0 }
-                      ),
-                      sizes: '(max-width: 768px) 20vw, (max-width: 2100px) 15vw'
-                    }}
-                    fallbackSrc="/no-avatar.jpg"
-                    src={performer.avatar || '/no-avatar.jpg'}
-                  />
-                </PhotoLightBox>
-                {user?._id !== performer._id && <span className={performer.isOnline > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
-                {performer.live > 0 && (
+                <Image
+                  fallback="/no-avatar.jpg"
+                  loading="lazy"
+                  src={performer.avatar || '/no-avatar.jpg'}
+                  alt="creator-avatar"
+                  className={classNames(
+                    { live: live > 0 }
+                  )}
+                  sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+                />
+                {user?._id !== performer._id && <span className={online > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
+                {live > 0 && (
                 <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
                   <i />
                   {' '}

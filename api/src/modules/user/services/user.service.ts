@@ -48,7 +48,7 @@ export class UserService {
     return this.userModel.findOne(params);
   }
 
-  public async updateOne(query: any, params: any, options: any): Promise<any> {
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
     return this.userModel.updateOne(query, params, options);
   }
 
@@ -177,32 +177,14 @@ export class UserService {
       updatedAt: new Date(),
       createdAt: new Date()
     }, ['balance', 'roles']) as any;
-    if (!data.name) {
-      // eslint-disable-next-line no-param-reassign
-      data.name = data.firstName && data.lastName ? [data.firstName || '', data.lastName || ''].join(' ') : 'Unknown';
-    }
-    // check exited email in user & performer
-    if (data.email) {
-      data.email = data.email.toLowerCase();
-      const [countUserEmail, countPerformerEmail] = await Promise.all([
-        data.email && this.userModel.countDocuments({
-          email: data.email
-        }),
-        data.email && this.performerService.checkExistedEmailorUsername({ email: data.email })
-      ]);
-      if (countUserEmail || countPerformerEmail) {
-        data.email = null;
-      }
-    }
 
     // check exited username in user & performer
-    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
     const [countUserUsername, countPerformerUsername] = await Promise.all([
       this.findByUsername(data.username),
       this.performerService.checkExistedEmailorUsername({ username: data.username })
     ]);
     if (countUserUsername || countPerformerUsername) {
-      data.username = `user${StringHelper.randomString(12, '0123456789')}`;
+      data.username = `user${new Date().getTime()}`;
     }
     data.roles = [ROLE_USER];
     data.balance = 0;

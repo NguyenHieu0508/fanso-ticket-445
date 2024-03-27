@@ -1,7 +1,5 @@
-import { settingService } from '@services/setting.service';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
 import {
   connect, ConnectedProps
 } from 'react-redux';
@@ -12,7 +10,7 @@ import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,
-  currentUser: state.user.current,
+  user: state.user.current,
   menus: state.ui.menus
 });
 
@@ -27,7 +25,7 @@ type IProps = {
 function Footer({
   customId = '',
   siteName,
-  currentUser = null,
+  user = null,
   menus = []
 }: IProps) {
   const { data } = useSettings(['footerContent']);
@@ -40,7 +38,7 @@ function Footer({
   });
 
   const renderMenus = () => {
-    if (!currentUser._id) {
+    if (!user._id) {
       return (
         <ul>
           <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>

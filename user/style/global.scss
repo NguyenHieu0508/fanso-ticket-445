@@ -50,6 +50,7 @@
   .ant-layout-content {
     min-height: 80vh;
     padding: 51px 0 0;
+    color: var(--colorBlack);
   }
 
   .ant-collapse-header-text,
@@ -62,25 +63,6 @@
     img {
       margin-right: 5px;
       vertical-align: middle;
-    }
-  }
-
-  .ant-select-dropdown {
-    .rc-virtual-list {
-      .rc-virtual-list-holder {
-        .rc-virtual-list-holder-inner {
-          .ant-select-item {
-            .ant-select-item-option-content {
-              display: flex;
-              align-items: center;
-
-              img {
-                margin-right: 5px;
-              }
-            }
-          }
-        }
-      }
     }
   }
 
@@ -120,7 +102,29 @@
   }
 
   .ant-pagination {
-    margin: 5px;
+    margin: 10px 0;
+
+    .ant-pagination-disabled .ant-pagination-item-link,
+    .ant-pagination-disabled:hover .ant-pagination-item-link {
+      color: var(--colorBlack);
+    }
+
+    .ant-pagination-item {
+      color: var(--colorBlack);
+
+      &.ant-pagination-item-active {
+        background-color: transparent;
+      }
+
+      a {
+        color: var(--colorBlack);
+      }
+    }
+
+    .ant-pagination-prev .ant-pagination-item-link,
+    .ant-pagination-next .ant-pagination-item-link {
+      color: var(--colorBlack);
+    }
   }
 
   .ant-menu {
@@ -140,19 +144,6 @@
   .ant-picker.ant-picker-range {
     height: 32px;
     padding: 0 10px;
-  }
-
-  .ant-picker-dropdown {
-    @media (max-width: 550px) {
-      .ant-picker-panels {
-        flex-direction: column;
-      }
-
-      .ant-picker-datetime-panel {
-        max-width: calc(90vw);
-        overflow: auto;
-      }
-    }
   }
 
   .text-center {
@@ -229,8 +220,8 @@
   }
 
   .ant-form {
-
     .ant-form-item {
+      color: var(--colorBlack);
       margin-bottom: 5px;
 
       textarea.ant-input {
@@ -248,6 +239,8 @@
 
       .ant-input-password {
         padding: 0 11px;
+        background-color: transparent;
+        color: var(--colorBlack);
       }
 
       .ant-input,
@@ -256,6 +249,12 @@
       .ant-picker,
       .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
         min-height: 40px;
+        background: transparent;
+        color: var(--colorBlack);
+
+        &::placeholder {
+          color: var(--colorBlack);
+        }
 
         .ant-select-selection-item {
           line-height: 3;
@@ -276,6 +275,18 @@
       .ant-form-item-has-error :not(.ant-input-disabled).ant-input:hover,
       .ant-form-item-has-error :not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper:hover {
         box-shadow: none;
+      }
+
+      .ant-input-outlined.ant-input-status-error:not(.ant-input-disabled) {
+        background: transparent;
+      }
+
+      .ant-input-outlined {
+
+        &:hover,
+        &:focus {
+          background-color: transparent;
+        }
       }
     }
   }
@@ -304,8 +315,7 @@
     height: auto;
     border: 0;
 
-    a,
-    &:hover {
+    a {
       color: #fff;
     }
   }
@@ -322,7 +332,7 @@
     min-height: 40px;
     height: auto;
 
-    &:hover {
+    a {
       color: var(--colorWhite);
     }
   }
@@ -339,7 +349,7 @@
     min-height: 40px;
     height: auto;
 
-    &:hover {
+    a {
       color: #fff;
     }
   }
@@ -428,9 +438,8 @@
     .ant-upload-select {
       border: 2px dashed var(--colorPrimary);
       padding: 2px;
-      border-radius: 50%;
+      border-radius: 50% !important;
       margin: auto;
-      background-image: url('/placeholder-image.jpg');
       background-image: url('/placeholder-image.jpg');
       background-position: center;
       background-size: cover;
@@ -655,6 +664,10 @@
           margin: 2px;
           color: var(--colorBlack);
           background-color: var(--colorWhite);
+          min-width: 102px;
+          height: 40px;
+          border-radius: 20px;
+          font-weight: 600;
 
           &.ant-btn-primary {
             color: var(--colorWhite);
@@ -674,6 +687,11 @@
         .ant-input-number {
           width: 100%;
           height: 40px;
+          border-radius: 20px;
+
+          input {
+            height: 40px;
+          }
         }
       }
     }
@@ -725,9 +743,24 @@
   }
 
 
-  .ant-select-dropdown .rc-virtual-list .rc-virtual-list-holder .rc-virtual-list-holder-inner .ant-select-item .ant-select-item-option-content img {
-    @media screen and (max-width: 550px) {
-      display: none;
+  .ant-select-dropdown {
+    background-color: var(--colorWhite);
+    color: var(--colorBlack);
+
+    .ant-select-item {
+      color: var(--colorBlack);
+
+      &.ant-select-item-option-selected,
+      &.ant-select-item-option:hover {
+        background-color: var(--colorLightGrey);
+        color: var(--colorBlack);
+      }
+    }
+
+    .ant-select-item-option-content img {
+      @media screen and (max-width: 550px) {
+        display: none;
+      }
     }
   }
 
@@ -744,6 +777,27 @@
 
     .ant-row {
       margin: 0 -5px;
+    }
+  }
+
+  .ant-modal {
+    color: var(--colorBlack);
+
+    .ant-modal-content {
+      background-color: var(--colorLightGrey);
+    }
+
+    .ant-modal-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      border: 0;
+      margin-top: 20px;
+    }
+
+    .ant-modal-title {
+      font-size: 18px;
     }
   }
 
@@ -809,21 +863,6 @@
     }
   }
 
-  .ant-modal {
-    .ant-modal-footer {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      text-align: center;
-      border: 0;
-      margin-top: 20px;
-    }
-
-    .ant-modal-title {
-      font-size: 18px;
-    }
-  }
-
   .ant-table-container table>thead>tr:first-child>*:first-child {
     border-start-start-radius: 0;
   }
@@ -836,7 +875,11 @@
     background-color: transparent;
   }
 
-  .ant-input-affix-wrapper,
+  .ant-input-affix-wrapper {
+    background-color: transparent;
+    color: var(--colorBlack);
+  }
+
   .ant-tabs-top>.ant-tabs-nav::before {
     border-color: var(--colorLightGrey);
   }
@@ -859,6 +902,6 @@
   }
 
   .ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
-    background: var(--colorSecondary);
+    background: unset;
   }
 }

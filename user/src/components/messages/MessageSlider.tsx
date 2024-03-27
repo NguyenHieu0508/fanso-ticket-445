@@ -1,4 +1,3 @@
-import 'react-photo-view/dist/react-photo-view.css';
 import dynamic from 'next/dynamic';
 import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
 import MessageImageBlurBgWithFallback from './MessageImageBlurBgWithFallback';

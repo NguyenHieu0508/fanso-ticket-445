@@ -36,7 +36,7 @@ function TokenPackages({ user }: IProps) {
   const [submiting, setsubmiting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
-  const [amount, setAmount] = useState(10);
+  const [amount, setAmount] = useState(minimumWalletPrice);
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const [form] = Form.useForm();
 
@@ -91,11 +91,11 @@ function TokenPackages({ user }: IProps) {
       <div className="main-container">
         <PageHeading title="Wallet" icon={<ArrowLeftOutlined />} />
         <div className={style['purchase-form']}>
-          <div className="current-balance">
+          <div className={style['current-balance']}>
             <WalletIcon />
-            <div className="balance">
+            <div className={style.balance}>
               <b>Current Balance</b>
-              <span className="amount">
+              <span className={style.amount}>
                 $
                 {(user.balance || 0).toFixed(2)}
               </span>
@@ -177,7 +177,7 @@ function TokenPackages({ user }: IProps) {
             </Form.Item>
             <Form.Item className={style['total-price']}>
               Total:
-              <span className="amount">
+              <span className={style.amount}>
                 $
                 {(amount - (amount * (coupon?.value || 0))).toFixed(2)}
               </span>

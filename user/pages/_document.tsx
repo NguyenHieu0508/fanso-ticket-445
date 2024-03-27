@@ -17,6 +17,7 @@ function CustomDocument({ favicon }: P) {
         <link rel="icon" type="image/x-icon" href={favicon || '/favicon.ico'} sizes="64x64" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
         <meta charSet="utf-8" />
+        <meta content="text/html; charset=UTF-8" name="Content-Type" />
       </Head>
       <body>
         <Main />
@@ -31,14 +32,15 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
   const originalRenderPage = ctx.renderPage;
   ctx.renderPage = () => originalRenderPage({
     enhanceApp: (App) => (props) => (
-      <StyleProvider cache={cache}>
+      <StyleProvider cache={cache} hashPriority="high">
         <ConfigProvider theme={{
           token: {
             colorPrimary: '#42b1e8',
             colorInfo: '#42b1e8',
             colorLink: '#42b1e8',
             colorSuccess: '#4ec52a'
-          }
+          },
+          hashed: false
         }}
         >
           <App {...props} />
@@ -60,10 +62,10 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
     favicon: meta.favicon,
     styles: (
       <>
+        {initialProps.styles}
         {/* 1.2 inject css */}
         {/* eslint-disable-next-line react/no-danger */}
         <style dangerouslySetInnerHTML={{ __html: style }} />
-        {initialProps.styles}
       </>
     )
   };

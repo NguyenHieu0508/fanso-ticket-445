@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { galleryService } from '@services/gallery.service';
 import { showError } from '@lib/utils';
 import { reactionService } from '@services/reaction.service';
+import { LoadingGridItems } from '@components/video/loading-grid-items';
 import GalleryCard from './gallery-card';
 
 interface IProps {
@@ -79,12 +80,12 @@ function ScrollListGallery({ query, getTotal, isBookmark }: IProps) {
               </Col>
             ))}
       </Row>
+      {fetching && <LoadingGridItems active={fetching} limit={12} />}
       {!fetching && !items.length && (
         <div className="text-center">
           No gallery was found
         </div>
       )}
-      {fetching && <div className="text-center"><Spin /></div>}
     </InfiniteScroll>
   );
 }

@@ -3,6 +3,7 @@ import { PaymentCard, StripeCardForm } from '@components/payment';
 import { showError } from '@lib/utils';
 import { paymentService } from '@services/index';
 import {
+  Divider,
   message, Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
@@ -75,7 +76,7 @@ function CardsPage({ ui, settings }: IProps) {
                 <div className={style['card-form']}>
                   <StripeCardForm submit={handleAddCard} submiting={submiting} />
                 </div>
-                <p className="text-center">You can add up to 10 cards.</p>
+                <Divider>You can add up to 10 cards.</Divider>
               </>
             )}
           </>
