@@ -160,11 +160,6 @@
     }
   }
 
-  .ant-switch .ant-switch-inner .ant-switch-inner-unchecked {
-    background: gray;
-    border-radius: 100px;
-  }
-
   .ant-picker {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
@@ -327,7 +322,6 @@
 
   .ant-select-single .ant-select-selector,
   .ant-select:not(.ant-select-customize-input) .ant-select-selector {
-    background-color: var(--colorWhite);
     color: var(--colorBlack);
     border-color: var(--colorLightGrey);
   }
@@ -440,10 +434,6 @@
   .ant-upload-wrapper .ant-upload,
   .ant-statistic .ant-statistic-title {
     color: var(--colorBlack);
-  }
-
-  .ant-tabs-top>.ant-tabs-nav::before {
-    border-color: var(--colorLightGrey);
   }
 
   .ant-switch-inner {

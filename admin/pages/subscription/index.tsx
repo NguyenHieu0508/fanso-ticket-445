@@ -19,7 +19,6 @@ interface IStates {
     pageSize: number;
     current: number;
     total: number;
-    responsive: BooleanConstructor
   };
   sort: string;
   sortBy: string;
@@ -35,8 +34,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
       pagination: {
         pageSize: 10,
         current: 1,
-        total: 0,
-        responsive: Boolean
+        total: 0
       },
       sort: 'desc',
       sortBy: 'updatedAt',
@@ -48,19 +46,29 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
     this.getData();
   }
 
-  async handleTabChange(data) {
-    const { pagination } = this.state;
-    await this.setState({ pagination: { ...pagination, current: data.current } });
-    this.getData();
-  }
-
-  async handleFilter(values) {
+  handleFilter = async (values) => {
     const { filter } = this.state;
     await this.setState({ filter: { ...filter, ...values } });
     this.getData();
-  }
+  };
 
-  async onCancelSubscription(subscription: ISubscription) {
+  handleTableChange = async (pagination, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagination.current;
+    await this.setState({
+      pagination: pager,
+      sortBy: sorter.field || 'createdAt',
+      // eslint-disable-next-line no-nested-ternary
+      sort: sorter.order
+        ? sorter.order === 'descend'
+          ? 'desc'
+          : 'asc'
+        : 'desc'
+    });
+    this.getData();
+  };
+
+  onCancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel the subscription?')) {
       return;
     }
@@ -72,9 +80,9 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
       const err = await Promise.resolve(error);
       message.error(getResponseError(err));
     }
-  }
+  };
 
-  async onRenewSubscription(subscription: ISubscription) {
+  onRenewSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to reactivate this subscription?')) {
       return;
     }
@@ -102,9 +110,9 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
       const err = await Promise.resolve(error);
       message.error(getResponseError(err));
     }
-  }
+  };
 
-  async getData() {
+  getData = async () => {
     const {
       filter, sort, sortBy, pagination
     } = this.state;
@@ -127,7 +135,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
     } finally {
       this.setState({ loading: false });
     }
-  }
+  };
 
   render() {
     const { subscriptionList, pagination, loading } = this.state;
@@ -147,7 +155,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
                 ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
               }}
               loading={loading}
-              onChange={this.handleTabChange.bind(this)}
+              onChange={this.handleTableChange.bind(this)}
               rowKey="_id"
               onCancelSubscription={this.onCancelSubscription.bind(this)}
               onRenewSubscription={this.onRenewSubscription.bind(this)}
