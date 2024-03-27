@@ -51,7 +51,7 @@ export function SelectPerformerDropdown({
       value: d._id,
       label: performerEl(d)
     }))];
-    (defaultValue || showAll) && setDefaultOptions(data);
+    (defaultValue || !showAll) && setDefaultOptions(data);
     return data;
   };
 

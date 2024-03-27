@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Table, Tag
 } from 'antd';
 import {
@@ -24,7 +25,13 @@ export function TableListFeed(props: IProps) {
       title: 'Creator',
       dataIndex: 'name',
       render(data, record) {
-        return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;
+        return (
+          <>
+            <Avatar src={record?.performer?.avatar || '/no-avatar.jpg'} />
+            &nbsp;
+            {record?.performer?.name || record?.performer?.username || 'N/A'}
+          </>
+        );
       }
     },
     {

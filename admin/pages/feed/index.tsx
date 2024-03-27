@@ -71,8 +71,7 @@ function Feeds() {
       message.success('Post deleted successfully');
       search();
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
   };
 
@@ -115,7 +114,10 @@ function Feeds() {
             rowKey="_id"
             loading={searching}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              ...pagination,
+              position: ['bottomCenter'],
+              showSizeChanger: false,
+              simple: isMobile
             }}
             onChange={handleTableChange}
             deleteFeed={deleteFeed}
