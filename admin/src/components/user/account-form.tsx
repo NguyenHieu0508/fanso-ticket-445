@@ -113,7 +113,6 @@ export function AccountForm({
                 message: 'Display name must containt at least 3 characters'
               }
             ]}
-            hasFeedback
           >
             <Input placeholder="Display name" />
           </Form.Item>

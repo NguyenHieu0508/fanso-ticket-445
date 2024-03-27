@@ -66,8 +66,8 @@ export default function Performers() {
 
   const handleFilter = (values) => {
     setFilter({ ...filter, ...values });
-    search();
   };
+
   useEffect(() => {
     search();
   }, [filter, sortBy, sort, pagination.current]);

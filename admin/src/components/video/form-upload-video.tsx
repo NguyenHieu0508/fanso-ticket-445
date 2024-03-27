@@ -215,7 +215,6 @@ export class FormUploadVideo extends PureComponent<IProps> {
       >
         <Form.Item name="performerId" label="Creator">
           <SelectPerformerDropdown
-            showAll={false}
             defaultValue={video?.performerId || ''}
             onSelect={(val) => this.setFormVal('performerId', val)}
           />
@@ -246,26 +245,26 @@ export class FormUploadVideo extends PureComponent<IProps> {
           name="participantIds"
         >
           {firstLoadPerformer && (
-          <Select
-            defaultValue={video?.participantIds || []}
-            mode="multiple"
-            style={{ width: '100%' }}
-            showSearch
-            placeholder="Search performers here"
-            optionFilterProp="children"
-            onSearch={this.getPerformers.bind(this)}
-            loading={uploading}
-          >
-            {performers
-              && performers.length > 0
-              && performers.map((p) => (
-                <Select.Option key={p._id} value={p._id}>
-                  <Avatar src={p?.avatar || '/no-avatar.jpg'} />
-                  {' '}
-                  {p?.name || p?.username || 'N/A'}
-                </Select.Option>
-              ))}
-          </Select>
+            <Select
+              defaultValue={video?.participantIds || []}
+              mode="multiple"
+              style={{ width: '100%' }}
+              showSearch
+              placeholder="Search performers here"
+              optionFilterProp="children"
+              onSearch={this.getPerformers.bind(this)}
+              loading={uploading}
+            >
+              {performers
+                && performers.length > 0
+                && performers.map((p) => (
+                  <Select.Option key={p._id} value={p._id}>
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                    {' '}
+                    {p?.name || p?.username || 'N/A'}
+                  </Select.Option>
+                ))}
+            </Select>
           )}
         </Form.Item>
         <Form.Item name="description" label="Description">
@@ -298,14 +297,14 @@ export class FormUploadVideo extends PureComponent<IProps> {
               label="Video"
               help={
                 (previewVideo && (
-                <a
-                  aria-hidden
-                  onClick={() => this.setState({
-                    isShowPreview: true, previewUrl: previewVideo?.url, previewType: 'video'
-                  })}
-                >
-                  {previewVideo?.name || 'Click here to preview'}
-                </a>
+                  <a
+                    aria-hidden
+                    onClick={() => this.setState({
+                      isShowPreview: true, previewUrl: previewVideo?.url, previewType: 'video'
+                    })}
+                  >
+                    {previewVideo?.name || 'Click here to preview'}
+                  </a>
                 ))
                 || (selectedVideo && <a>{selectedVideo?.name}</a>)
                 || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
@@ -339,9 +338,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewTeaserVideo?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedTeaser && <a>{selectedTeaser?.name}</a>)
-                  || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
-                }
+                || (selectedTeaser && <a>{selectedTeaser?.name}</a>)
+                || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -372,9 +371,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewThumbnail?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedThumbnail && <a>{selectedThumbnail?.name}</a>)
-                  || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
-                }
+                || (selectedThumbnail && <a>{selectedThumbnail?.name}</a>)
+                || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}

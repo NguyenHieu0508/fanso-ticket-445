@@ -15,9 +15,6 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { skeletonLoading } from '@lib/loading';
 import style from './video-details-wrapper.module.scss';
-import { Tabs } from 'antd';
-import { IPerformer } from '@interfaces/performer';
-import CommentWrapper from '@components/comment/comment-wrapper';
 
 const VideoDetailPlayer = dynamic(() => import('./video-player'));
 const VideoTabs = dynamic(() => import('./video-tabs'), { ssr: false, loading: skeletonLoading });
@@ -88,30 +85,11 @@ function VideoDetailsWrapper({
             ))}
           </div>
         )}
-        <Tabs
-          defaultActiveKey="description"
-          className="custom"
+        <VideoTabs
+          video={video}
           activeKey={activeTab}
-          onChange={(tab) => onChangeTab(tab)}
-        >
-          <Tabs.TabPane tab="Description" key="description">
-            <p>{video.description || 'No description...'}</p>
-          </Tabs.TabPane>
-          <Tabs.TabPane tab="Participants" key="participants">
-            {video.participants?.length > 0 ? (
-              video.participants.map((per: IPerformer) => <PerformerAvatar performer={per} />)
-            ) : (
-              <p>No profile was found.</p>
-            )}
-          </Tabs.TabPane>
-          <Tabs.TabPane
-            tab="Comments"
-            key="comment"
-          >
-            <CommentWrapper objectId={video._id} objectType="video" />
-          </Tabs.TabPane>
-        </Tabs>
-        {/* <VideoTabs video={video} activeKey={activeTab} /> */}
+          onTabChange={(tab) => onChangeTab(tab)}
+        />
         <div className="related-items">
           <h4 className="ttl-1">You may also like</h4>
           <RelatedVideos videoId={video._id} />

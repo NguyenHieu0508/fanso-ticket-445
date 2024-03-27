@@ -6,7 +6,7 @@ import {
   Alert, Button, Descriptions, Input, message, Select, Tag
 } from 'antd';
 import Router from 'next/router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IOrder } from 'src/interfaces';
 import { orderService } from 'src/services';
 import nextCookie from 'next-cookies';
@@ -43,8 +43,8 @@ function getTagColor(deliveryStatus) {
 }
 function OrderDetailPage({ order }: IProps) {
   const [submiting, setsubmiting] = useState(false);
-  const [shippingCode, setShippingCode] = useState(order?.shippingCode || '');
-  const [deliveryStatus, setDeliveryStatus] = useState(order?.deliveryStatus || 'pending');
+  const [shippingCode, setShippingCode] = useState(order.shippingCode);
+  const [deliveryStatus, setDeliveryStatus] = useState(order.deliveryStatus);
 
   const onUpdate = async () => {
     if (!shippingCode && deliveryStatus !== 'refunded') {
@@ -53,7 +53,7 @@ function OrderDetailPage({ order }: IProps) {
     }
     try {
       setsubmiting(true);
-      await orderService.update(order?._id, { deliveryStatus, shippingCode });
+      await orderService.update(order._id, { deliveryStatus, shippingCode });
       message.success('Changes saved.');
       Router.back();
     } catch (e) {
@@ -61,11 +61,17 @@ function OrderDetailPage({ order }: IProps) {
       setsubmiting(false);
     }
   };
+
+  useEffect(() => {
+    setShippingCode(order.shippingCode);
+    setDeliveryStatus(order.deliveryStatus)
+  }, [order])
+
   return (
     <>
-      <SeoMetaHead pageTitle={`Order #${order?.orderNumber || ''}`} />
+      <SeoMetaHead pageTitle={`Order #${order.orderNumber || ''}`} />
       <div className="main-container">
-        <PageHeading title={`#${order?.orderNumber || ''}`} icon={<ShoppingCartOutlined />} />
+        <PageHeading title={`#${order.orderNumber || ''}`} icon={<ShoppingCartOutlined />} />
         <div className={classNames(
           style['my-order-detail']
         )}
@@ -82,14 +88,14 @@ function OrderDetailPage({ order }: IProps) {
             </Item>
             <Item key="unitPrice" label="Unit price">
               $
-              {order?.unitPrice}
+              {order.unitPrice}
             </Item>
             <Item key="quantiy" label="Quantity">
-              {order?.quantity || '0'}
+              {order.quantity || '0'}
             </Item>
             <Item key="originalPrice" label="Total Price">
               $
-              {order?.totalPrice}
+              {order.totalPrice}
             </Item>
           </Descriptions>
           {order?.productInfo?.type === 'physical'
@@ -140,23 +146,25 @@ function OrderDetailPage({ order }: IProps) {
                     </Select>
                   </Item>
                 </Descriptions>
-                {deliveryStatus !== 'refunded' && (
                 <div style={{ marginBottom: '10px' }}>
-                  <Button className="primary" onClick={() => onUpdate()} loading={submiting} disabled={submiting} style={{ marginRight: '5px' }}>
+                  <Button className="primary"
+                    onClick={() => onUpdate()}
+                    loading={submiting}
+                    disabled={submiting}
+                    style={{ marginRight: '5px' }}>
                     Update
                   </Button>
                 </div>
-                )}
               </>
             ) : (
               <div className={style['my-order-tags']}>
                 Delivery Status:
                 {' '}
                 <Tag color={
-                   getTagColor(order?.deliveryStatus)
+                  getTagColor(order.deliveryStatus)
                 }
                 >
-                  {order?.deliveryStatus}
+                  {order.deliveryStatus}
                 </Tag>
               </div>
             )}

@@ -61,7 +61,6 @@
 
   .ant-select-selection-item {
     img {
-      margin-right: 5px;
       vertical-align: middle;
     }
   }
@@ -225,7 +224,7 @@
       margin-bottom: 5px;
 
       textarea.ant-input {
-        min-height: 65px;
+        min-height: 40px;
       }
 
       .ant-form-item-label {
@@ -291,16 +290,25 @@
     }
   }
 
-  .ant-tabs-tab {
-    font-weight: 600;
-    font-size: 16px;
-    color: var(--colorBlack);
-    padding: 5px 15px;
+  .ant-tabs {
+    .ant-tabs-tab {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--colorBlack);
+      padding: 5px 15px;
+    }
+
+    .ant-tabs-tab-active {
+      .ant-tabs-tab-btn {
+        color: var(--colorPrimary);
+      }
+    }
+
+    .ant-tabs-ink-bar {
+      background: var(--colorPrimary);
+    }
   }
 
-  .ant-tabs-tab-active {
-    color: var(--colorPrimary);
-  }
 
   .ant-btn.primary {
     background-image: linear-gradient(0deg, var(--colorPrimaryLight), var(--colorPrimary));
@@ -737,12 +745,6 @@
     color: var(--colorBlack)
   }
 
-  .ant-btn {
-    border-radius: 3px;
-    line-height: 15px;
-  }
-
-
   .ant-select-dropdown {
     background-color: var(--colorWhite);
     color: var(--colorBlack);
@@ -762,6 +764,13 @@
         display: none;
       }
     }
+  }
+
+  .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item,
+  .ant-dropdown-menu-submenu .ant-dropdown-menu .ant-dropdown-menu-item,
+  .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-title,
+  .ant-dropdown-menu-submenu .ant-dropdown-menu .ant-dropdown-menu-submenu-title {
+    color: var(--colorBlack);
   }
 
   .show-mobile {
@@ -903,5 +912,15 @@
 
   .ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
     background: unset;
+  }
+
+  .ant-progress {
+    .ant-progress-inner {
+      background-color: var(--colorLightGrey);
+    }
+
+    .ant-progress-text {
+      color: var(--colorBlack);
+    }
   }
 }

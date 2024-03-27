@@ -91,7 +91,6 @@ export function FormProduct(props: IProps) {
     >
       <Form.Item name="performerId" label="Creator" rules={[{ required: true }]}>
         <SelectPerformerDropdown
-          showAll={false}
           placeholder="Select a creator"
           disabled={haveProduct}
           defaultValue={product && product.performerId}

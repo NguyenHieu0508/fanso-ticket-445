@@ -1,6 +1,6 @@
 import { DebounceSelect } from '@components/common/base/debouce-select';
 import { performerService } from '@services/performer.service';
-import Image from 'next/image';
+import { Avatar } from 'antd';
 import { useEffect, useState } from 'react';
 
 interface IProps {
@@ -17,17 +17,10 @@ const performerEl = (performer: any) => (
     display: 'flex', alignItems: 'center', gap: 7, margin: 0, textTransform: 'capitalize'
   }}
   >
-    <Image
-      height={60}
-      width={60}
-      alt="avatar"
-      style={{
-        borderRadius: '50%', height: 20, width: 20, objectFit: 'cover'
-      }}
+    <Avatar
       src={performer?.avatar || '/no-avatar.jpg'}
-      sizes="10vw"
-      priority
     />
+    &nbsp;
     {`${performer?.name || performer?.username || 'Unknow'}`}
   </div>
 );
@@ -44,14 +37,14 @@ export function SelectPerformerDropdown({
       limit: 100, status: 'active', q
     });
     const data = [...[{
-      disabled: showAll,
+      disabled: !showAll,
       label: showAll ? 'All creators' : 'Select a creator',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({
       value: d._id,
       label: performerEl(d)
     }))];
-    (defaultValue || showAll) && setDefaultOptions(data);
+    setDefaultOptions(data);
     return data;
   };
 
@@ -80,7 +73,7 @@ SelectPerformerDropdown.defaultProps = {
   style: null,
   defaultValue: '',
   disabled: false,
-  showAll: true
+  showAll: false
 };
 
 export default SelectPerformerDropdown;

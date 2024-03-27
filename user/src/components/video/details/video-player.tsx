@@ -168,7 +168,13 @@ function VideoDetailPlayer({
           <h3>{(video.isSale && !isBought && !video.isSchedule) ? 'UNLOCK TO VIEW FULL CONTENT' : (!video.isSale && !isSubscribed && !video.isSchedule) ? 'SUBSCRIBE TO VIEW FULL CONTENT' : 'VIDEO IS UPCOMING'}</h3>
           <div className="text-center">
             {video.isSale && !isBought && (
-              <Button block className="primary" loading={requesting} disabled={requesting} onClick={purchaseVideo}>
+              <Button block
+                className="primary"
+                loading={requesting}
+                disabled={requesting}
+                onClick={purchaseVideo}
+                style={{ borderRadius: 20 }}
+              >
                 PAY $
                 {video.price.toFixed(2)}
                 {' '}

@@ -3,6 +3,8 @@
 
   :global .vid-group {
     position: relative;
+    border-radius: 12px;
+    overflow: hidden;
 
     .video-thumbs {
       overflow: hidden;
@@ -39,7 +41,7 @@
 
       h3 {
         font-size: 25px;
-        color: var(--colorWhite);
+        color: #fff;
         margin: 0 0 20px 0;
       }
 

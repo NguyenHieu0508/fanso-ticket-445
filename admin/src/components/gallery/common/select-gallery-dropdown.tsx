@@ -42,7 +42,7 @@ export function SelectGalleryDropdown({
       value: d._id,
       label: galleryEl(d)
     }))];
-    (defaultValue || showAll) && setDefaultOptions(data);
+    (defaultValue || !showAll) && setDefaultOptions(data);
     return data;
   };
 
