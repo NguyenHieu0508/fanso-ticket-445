@@ -308,11 +308,6 @@ body {
     .ant-col {
       padding: 7px;
     }
-
-    &.ant-form-item {
-      margin-left: unset;
-      margin-right: unset;
-    }
   }
 
   .ant-table {
@@ -431,6 +426,11 @@ body {
         &:focus {
           background-color: transparent;
         }
+      }
+
+      .ant-form-item-explain,
+      .ant-form-item-extra {
+        color: var(--colorBlack);
       }
     }
   }
@@ -872,10 +872,6 @@ body {
     justify-content: space-between;
   }
 
-  .ant-form-item .ant-form-item-control .ant-form-item-control-input button {
-    margin-bottom: 30px;
-  }
-
   .ant-picker-dropdown .ant-picker-time-panel {
     display: none;
   }
@@ -913,7 +909,6 @@ body {
   .ant-breadcrumb {
     padding: 15px !important;
   }
-
 
   .ant-divider-horizontal {
 

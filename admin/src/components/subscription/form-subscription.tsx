@@ -54,7 +54,6 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
       <Form.Item
         name="userId"
         label="User"
-        extra="Type to search a user"
         rules={[{ required: true, message: 'Please select a user!' }]}
       >
         <SelectUserDropdown onSelect={(val) => setFormVal('userId', val)} />
@@ -62,7 +61,6 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
       <Form.Item
         name="performerId"
         label="Creator"
-        extra="Type to search a creator"
         rules={[{ required: true, message: 'Please select a creator!' }]}
       >
         <SelectPerformerDropdown onSelect={(val) => setFormVal('performerId', val)} />

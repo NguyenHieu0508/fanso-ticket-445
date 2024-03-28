@@ -1,6 +1,6 @@
 import { DebounceSelect } from '@components/common/base/debouce-select';
 import { userService } from '@services/user.service';
-import Image from 'next/image';
+import { Avatar } from 'antd';
 import { useEffect, useState } from 'react';
 
 interface IProps {
@@ -17,17 +17,11 @@ const userEl = (user: any) => (
     display: 'flex', alignItems: 'center', gap: 7, margin: 0, textTransform: 'capitalize'
   }}
   >
-    <Image
-      height={60}
-      width={60}
+    <Avatar
       alt="avatar"
-      style={{
-        borderRadius: '50%', height: 20, width: 20, objectFit: 'cover'
-      }}
       src={user?.avatar || '/no-avatar.jpg'}
-      sizes="10vw"
-      priority
     />
+    &nbsp;
     {`${user?.name || user?.username || 'Unknow'}`}
   </div>
 );
@@ -44,7 +38,7 @@ export function SelectUserDropdown({
       limit: 100, status: 'active', q
     });
     const data = [...[{
-      disabled: showAll,
+      disabled: !showAll,
       label: showAll ? 'All users' : 'Select a user',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({
@@ -80,7 +74,7 @@ SelectUserDropdown.defaultProps = {
   style: null,
   defaultValue: '',
   disabled: false,
-  showAll: true
+  showAll: false
 };
 
 export default SelectUserDropdown;
