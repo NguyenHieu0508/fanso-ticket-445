@@ -104,8 +104,7 @@ export class AccountForm extends PureComponent<IProps> {
       < (config.MAX_SIZE_TEASER || 200);
     if (!isValid) {
       message.error(
-        `File is too large please provide an file ${
-          config.MAX_SIZE_TEASER || 200
+        `File is too large please provide an file ${config.MAX_SIZE_TEASER || 200
         }MB or below`
       );
       return false;
@@ -251,7 +250,6 @@ export class AccountForm extends PureComponent<IProps> {
                   message: 'Display name must containt at least 3 characters'
                 }
               ]}
-              hasFeedback
             >
               <Input placeholder="Display name" />
             </Form.Item>
@@ -396,7 +394,7 @@ export class AccountForm extends PureComponent<IProps> {
                   <Select.Option key={country.code} value={country.code} style={{ display: 'flex', alignItems: 'center' }}>
 
                     <Image height={20} width={20} src={country.flag} alt="flag" />
-                      &nbsp;&nbsp;
+                    &nbsp;&nbsp;
                     {country.name}
                   </Select.Option>
                 ))}
@@ -607,12 +605,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                    <a>
-                      Intro video is
-                      {config.MAX_SIZE_TEASER || 200}
-                      MB or below
-                    </a>
-                  )}
+                      <a>
+                        Intro video is
+                        {config.MAX_SIZE_TEASER || 200}
+                        MB or below
+                      </a>
+                    )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />
@@ -634,36 +632,36 @@ export class AccountForm extends PureComponent<IProps> {
           >
             Submit
           </Button>
-              &nbsp;
+          &nbsp;
           <Button block onClick={() => Router.back()} disabled={submiting}>
             Back
           </Button>
         </div>
         {isShowPreview && (
-        <Modal
-          width={767}
-          footer={null}
-          onOk={() => this.setState({ isShowPreview: false })}
-          onCancel={() => this.setState({ isShowPreview: false })}
-          visible={isShowPreview}
-          destroyOnClose
-          centered
-        >
-          <VideoPlayer
-            {...{
-              autoplay: true,
-              controls: true,
-              playsinline: true,
-              fluid: true,
-              sources: [
-                {
-                  src: previewVideoUrl,
-                  type: 'video/mp4'
-                }
-              ]
-            }}
-          />
-        </Modal>
+          <Modal
+            width={767}
+            footer={null}
+            onOk={() => this.setState({ isShowPreview: false })}
+            onCancel={() => this.setState({ isShowPreview: false })}
+            visible={isShowPreview}
+            destroyOnClose
+            centered
+          >
+            <VideoPlayer
+              {...{
+                autoplay: true,
+                controls: true,
+                playsinline: true,
+                fluid: true,
+                sources: [
+                  {
+                    src: previewVideoUrl,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          </Modal>
         )}
       </Form>
     );

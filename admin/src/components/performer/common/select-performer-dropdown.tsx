@@ -37,14 +37,14 @@ export function SelectPerformerDropdown({
       limit: 100, status: 'active', q
     });
     const data = [...[{
-      disabled: showAll,
+      disabled: !showAll,
       label: showAll ? 'All creators' : 'Select a creator',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({
       value: d._id,
       label: performerEl(d)
     }))];
-    (defaultValue || !showAll) && setDefaultOptions(data);
+    setDefaultOptions(data);
     return data;
   };
 

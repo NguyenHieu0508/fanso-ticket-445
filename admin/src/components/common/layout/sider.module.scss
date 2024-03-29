@@ -107,21 +107,8 @@
 
   :global {
     .anticon {
-      min-width: 14px;
-      margin-right: 4px;
+      margin-right: 5px;
       font-size: 14px;
     }
-  }
-}
-
-@keyframes fadeLeftIn {
-  0% {
-    transform: translateX(5px);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translateX(0);
-    opacity: 1;
   }
 }

@@ -48,13 +48,12 @@ dump.rdb
 *.flv
 *.mov
 *.wmv
+*.lock
 
 .env
 .next
 api/public
-api/*.lock
 
-*.lock
 package-lock.json
 obfuscator
 

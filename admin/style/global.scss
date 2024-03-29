@@ -118,27 +118,6 @@ body {
     table-layout: auto;
   }
 
-  .ant-upload-wrapper.ant-upload-picture-card-wrapper {
-    .ant-upload.ant-upload-select {
-      position: relative;
-
-      .ant-upload {
-        overflow: hidden;
-      }
-
-      .anticon {
-        position: absolute;
-        bottom: 10px;
-        right: -15px;
-        font-size: 22px;
-        background-color: var(--colorPrimary);
-        color: #fff;
-        padding: 5px;
-        border-radius: 50%;
-      }
-    }
-  }
-
   .ant-picker-dropdown {
     @media (max-width: 768px) {
       .ant-picker-panels {
@@ -273,7 +252,7 @@ body {
   .ant-menu-light>.ant-menu .ant-menu-item,
   .ant-menu-light .ant-menu-submenu-title,
   .ant-menu-light>.ant-menu .ant-menu-submenu-title {
-    color: var(--colorBlack);
+    color: var(--colorBlack) !important;
   }
 
   .ant-menu-submenu-popup>.ant-menu {
@@ -553,6 +532,23 @@ body {
     }
   }
 
+  .ant-upload-wrapper.ant-upload-picture-card-wrapper {
+    .ant-upload.ant-upload-select {
+      position: relative;
+
+      .anticon {
+        position: absolute;
+        bottom: 10px;
+        right: -15px;
+        font-size: 22px;
+        background-color: var(--colorPrimary);
+        color: #fff;
+        padding: 5px;
+        border-radius: 50%;
+      }
+    }
+  }
+
   .cover-upload {
     float: right;
     margin-top: 5px;
@@ -585,8 +581,6 @@ body {
   }
 
   .avatar-uploader.ant-upload-wrapper {
-    display: block;
-    text-align: center;
 
     .ant-upload-select {
       border: 2px dashed var(--colorPrimary);
@@ -869,7 +863,7 @@ body {
   }
 
   .ant-table-wrapper .ant-table-pagination-right {
-    justify-content: space-between;
+    justify-content: center;
   }
 
   .ant-picker-dropdown .ant-picker-time-panel {
@@ -936,4 +930,7 @@ body {
 
   }
 
+  .ant-checkbox-wrapper {
+    color: var(--colorBlack);
+  }
 }
