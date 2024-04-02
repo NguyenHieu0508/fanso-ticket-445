@@ -6,40 +6,30 @@ export class UserSearchRequestPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    exactMatch: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  q: string;
+    role: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  exactMatch: boolean;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  role: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  gender: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  country: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  verifiedEmail: string;
+    verifiedEmail: string;
 }
