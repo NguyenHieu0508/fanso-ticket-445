@@ -24,7 +24,7 @@ export class UserSearchService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
@@ -33,9 +33,6 @@ export class UserSearchService {
         },
         {
           username: { $regex: regexp }
-        },
-        {
-          email: { $regex: regexp }
         }
       ];
     }
@@ -77,28 +74,17 @@ export class UserSearchService {
     } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
-      if (req.exactMatch) {
-        query.$or = [
-          {
-            name: req.q
-          },
-          {
-            username: req.q
-          }
-        ];
-      } else {
-        query.$or = [
-          {
-            name: { $regex: regexp }
-          },
-          {
-            username: { $regex: regexp }
-          }
-        ];
-      }
+      query.$or = [
+        {
+          name: { $regex: regexp }
+        },
+        {
+          username: { $regex: regexp }
+        }
+      ];
     }
     let sort = {};
     if (req.sort && req.sortBy) {
@@ -128,15 +114,12 @@ export class UserSearchService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          email: { $regex: regexp }
         },
         {
           username: { $regex: regexp }

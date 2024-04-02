@@ -2,7 +2,6 @@ import 'video.js/dist/video-js.css';
 import { useEffect, useRef, useState } from 'react';
 import { useInView, defaultFallbackInView } from 'react-intersection-observer';
 import classNames from 'classnames';
-import { useSelector } from 'react-redux';
 import videojs from 'video.js';
 import { isMobile } from 'react-device-detect';
 import style from './video-player.module.scss';

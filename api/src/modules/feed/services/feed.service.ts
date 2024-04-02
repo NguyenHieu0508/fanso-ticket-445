@@ -371,13 +371,10 @@ export class FeedService {
 
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
-      const searchValue = { $regex: regexp };
-      query.$or = [
-        { text: searchValue }
-      ];
+      query.text = { $regex: regexp };
     }
 
     const sort = {
@@ -435,15 +432,13 @@ export class FeedService {
     if (req.type) {
       query.type = req.type;
     }
+
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
-      const searchValue = { $regex: regexp };
-      query.$or = [
-        { text: searchValue }
-      ];
+      query.text = { $regex: regexp };
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
