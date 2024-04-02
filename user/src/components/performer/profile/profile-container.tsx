@@ -62,9 +62,7 @@ function ProfileContainer({
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      fetchPerformer();
-    }, 15000);
+    fetchPerformer();
     return () => {
       timeout.current && clearTimeout(timeout.current);
     };
@@ -156,11 +154,11 @@ function ProfileContainer({
                 />
                 {user?._id !== performer._id && <span className={online > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />}
                 {live > 0 && (
-                <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
-                  <i />
-                  {' '}
-                  Live
-                </Button>
+                  <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
+                    <i />
+                    {' '}
+                    Live
+                  </Button>
                 )}
               </div>
               <div className={style['m-user-name']}>

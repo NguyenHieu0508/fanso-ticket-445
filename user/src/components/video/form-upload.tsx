@@ -362,7 +362,11 @@ export function FormUploadVideo(props: IProps) {
                 (previewThumbnail && !removedThumbnail && (
                   <a
                     aria-hidden
-                    onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('thumbnail'); }}
+                    onClick={() => {
+                      setIsShowPreview(true);
+                      setPreviewUrl(previewThumbnail?.url);
+                      setPreviewType('thumbnail');
+                    }}
                   >
                     {previewThumbnail?.name || 'Click here to preview'}
                   </a>
