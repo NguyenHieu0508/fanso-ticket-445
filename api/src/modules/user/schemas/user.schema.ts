@@ -3,7 +3,7 @@ import { Types } from 'mongoose';
 import { STATUS_ACTIVE, ROLE_USER } from '../constants';
 
 export const userSchema = new mongoose.Schema({
-  name: String,
+  name: { type: String, index: true },
   firstName: String,
   lastName: String,
   username: {

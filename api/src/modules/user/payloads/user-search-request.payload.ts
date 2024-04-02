@@ -6,11 +6,6 @@ export class UserSearchRequestPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    exactMatch: boolean;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
     role: string;
 
   @ApiProperty()
