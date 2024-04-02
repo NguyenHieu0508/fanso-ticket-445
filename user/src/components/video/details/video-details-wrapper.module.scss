@@ -17,9 +17,9 @@
 }
 
 .vid-act {
+  margin-top: 2px;
 
-  // border-radius: 25px;
-  :global .vid-split {
+  .vid-split {
     display: flex;
     justify-content: space-between;
     align-items: center;

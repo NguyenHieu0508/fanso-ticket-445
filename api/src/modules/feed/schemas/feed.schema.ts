@@ -23,7 +23,7 @@ export const FeedSchema = new Schema({
     trim: true,
     sparse: true
   },
-  text: String,
+  text: { type: String, index: true },
   pollDescription: String,
   fileIds: [{
     type: Schema.Types.ObjectId,
@@ -61,6 +61,10 @@ export const FeedSchema = new Schema({
   scheduleAt: { type: Date, default: Date.now },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
+});
+
+FeedSchema.index({
+  text: 1
 });
 
 FeedSchema.index({

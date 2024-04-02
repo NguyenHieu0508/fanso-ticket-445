@@ -90,7 +90,7 @@ export class FeedService {
     }
   }
 
-  public async populateFeedData(feeds: any, user: UserDto, jwToken?: string) {
+  private async populateFeedData(feeds: any, user: UserDto, jwToken?: string) {
     const performerIds = uniq(
       feeds.map((f) => f.fromSourceId.toString())
     );
@@ -435,15 +435,13 @@ export class FeedService {
     if (req.type) {
       query.type = req.type;
     }
+
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
         'i'
       );
-      const searchValue = { $regex: regexp };
-      query.$or = [
-        { text: searchValue }
-      ];
+      query.text = { $regex: regexp };
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {

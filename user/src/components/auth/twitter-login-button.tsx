@@ -33,6 +33,7 @@ function TwitterLoginButton() {
       authService.clearTwitterToken();
     } catch (e) {
       showError(e, 'Twitter authentication login fail');
+      authService.clearTwitterToken();
     }
   };
 
@@ -57,6 +58,9 @@ function TwitterLoginButton() {
 
   useEffect(() => {
     callbackTwitter();
+    return () => {
+      authService.clearTwitterToken();
+    };
   }, []);
 
   if (loading || !settings.twitterLoginEnabled) return null;
