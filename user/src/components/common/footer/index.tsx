@@ -10,7 +10,7 @@ import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
   siteName: state.ui.siteName,
-  user: state.user.current,
+  user: { ...state.user.current },
   menus: state.ui.menus
 });
 
