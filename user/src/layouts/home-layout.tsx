@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import style from './primary-layout.module.scss';
 
 const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
+const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/confirm-subscription'), { ssr: false });
 
 interface DefaultProps {
   children: any;
@@ -27,6 +28,7 @@ function HomeLayout({
       >
         {children}
       </Layout.Content>
+      <ConfirmSubscriptionPerformerForm />
       <FloatButton.BackTop className={style.backTop} />
     </div>
   );
