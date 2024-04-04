@@ -362,7 +362,6 @@ function FormFeed({ feed, onDelete }: IProps) {
             { required: true, message: 'Please select a creator!' }]}
         >
           <SelectPerformerDropdown
-            showAll={false}
             defaultValue={(feed?.fromSourceId || '')}
             onSelect={(val) => setFormVal('fromSourceId', val)}
           />
@@ -631,29 +630,29 @@ function FormFeed({ feed, onDelete }: IProps) {
       </Form>
 
       {isShowPreviewTeaser && (
-      <Modal
-        width={767}
-        footer={null}
-        onOk={() => setIsShowPreviewTeaser(false)}
-        onCancel={() => setIsShowPreviewTeaser(false)}
-        open={isShowPreviewTeaser}
-        destroyOnClose
-      >
-        <VideoPlayer
-          {...{
-            autoplay: true,
-            controls: true,
-            playsinline: true,
-            fluid: true,
-            sources: [
-              {
-                src: teaser?.url,
-                type: 'video/mp4'
-              }
-            ]
-          }}
-        />
-      </Modal>
+        <Modal
+          width={767}
+          footer={null}
+          onOk={() => setIsShowPreviewTeaser(false)}
+          onCancel={() => setIsShowPreviewTeaser(false)}
+          open={isShowPreviewTeaser}
+          destroyOnClose
+        >
+          <VideoPlayer
+            {...{
+              autoplay: true,
+              controls: true,
+              playsinline: true,
+              fluid: true,
+              sources: [
+                {
+                  src: teaser?.url,
+                  type: 'video/mp4'
+                }
+              ]
+            }}
+          />
+        </Modal>
       )}
     </div>
   );

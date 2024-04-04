@@ -19,10 +19,10 @@ const FeedSlider = dynamic(() => import('./card-container/post-slider'));
 const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
 const LockContentMiddle = dynamic(() => import('./card-container/lock-content-middle'));
 const FeedPolls = dynamic(() => import('./card-container/post-polls-list'), { ssr: false, loading: skeletonLoading });
-const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'), { ssr: false, loading: skeletonLoadingBtn });
-const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'), { ssr: false, loading: skeletonLoadingBtn });
-const LikeButton = dynamic(() => import('@components/action-buttons/like-button'), { ssr: false, loading: skeletonLoadingBtn });
-const ReportBtn = dynamic(() => import('@components/report/report-btn'), { ssr: false, loading: skeletonLoadingBtn });
+const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'));
+const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
+const LikeButton = dynamic(() => import('@components/action-buttons/like-button'));
+const ReportBtn = dynamic(() => import('@components/report/report-btn'));
 const CommentButton = dynamic(() => import('@components/action-buttons/comment-button'), { ssr: false, loading: skeletonLoadingBtn });
 const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false, loading: skeletonLoadingBtn });
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
@@ -119,11 +119,11 @@ function FeedCard({
         {feed.polls.length > 0 && <FeedPolls feed={feed} />}
         {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
         {!['text', 'scheduled-streaming'].includes(feed.type) && (
-        // eslint-disable-next-line react/jsx-no-useless-fragment
-        <>
-          {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
-          ) : <LockContentMiddle feed={feed} />}
-        </>
+          // eslint-disable-next-line react/jsx-no-useless-fragment
+          <>
+            {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
+            ) : <LockContentMiddle feed={feed} />}
+          </>
         )}
       </div>
       <div className="feed-bottom">

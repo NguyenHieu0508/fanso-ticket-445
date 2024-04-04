@@ -9,10 +9,17 @@
   }
 }
 
-.vid-act {
+.vid-tags {
+  margin: 20px 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
-  // border-radius: 25px;
-  :global .vid-split {
+.vid-act {
+  margin-top: 2px;
+
+  .vid-split {
     display: flex;
     justify-content: space-between;
     align-items: center;

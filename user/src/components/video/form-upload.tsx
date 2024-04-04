@@ -30,7 +30,7 @@ import { IPerformer, IVideo } from 'src/interfaces/index';
 import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { validateMessages } from '@lib/message';
-import { showError } from '@lib/utils';
+import { getImageBase64, showError } from '@lib/utils';
 import style from './form-upload.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -118,6 +118,7 @@ export function FormUploadVideo(props: IProps) {
         return isValid;
       }
       setSelectedThumbnail(file);
+      getImageBase64(file, (url) => setPreviewThumbnail(url));
     }
     if (field === 'teaser') {
       const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
@@ -160,17 +161,17 @@ export function FormUploadVideo(props: IProps) {
         name="form-upload"
         validateMessages={validateMessages}
         initialValues={
-        video || {
-          title: '',
-          price: 9.99,
-          description: '',
-          tags: [],
-          isSale: false,
-          participantIds: [user._id],
-          isSchedule: false,
-          status: 'active'
+          video || {
+            title: '',
+            price: 9.99,
+            description: '',
+            tags: [],
+            isSale: false,
+            participantIds: [user._id],
+            isSchedule: false,
+            status: 'active'
+          }
         }
-      }
         scrollToFirstError
       >
         <Row>
@@ -198,14 +199,14 @@ export function FormUploadVideo(props: IProps) {
                 defaultValue={video?.participantIds || []}
               >
                 {performers
-                && performers.length > 0
-                && performers.map((p) => (
-                  <Option key={p._id} value={p._id}>
-                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
-                    {' '}
-                    {p?.name || p?.username || 'N/A'}
-                  </Option>
-                ))}
+                  && performers.length > 0
+                  && performers.map((p) => (
+                    <Option key={p._id} value={p._id}>
+                      <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                      {' '}
+                      {p?.name || p?.username || 'N/A'}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
           </Col>
@@ -246,9 +247,9 @@ export function FormUploadVideo(props: IProps) {
               />
             </Form.Item>
             {isSale && (
-            <Form.Item name="price" label="Price">
-              <InputNumber style={{ width: '100%' }} min={1} />
-            </Form.Item>
+              <Form.Item name="price" label="Price">
+                <InputNumber style={{ width: '100%' }} min={1} />
+              </Form.Item>
             )}
           </Col>
           <Col md={12} xs={24}>
@@ -261,14 +262,14 @@ export function FormUploadVideo(props: IProps) {
               />
             </Form.Item>
             {isSchedule && (
-            <Form.Item label="Scheduled for">
-              <DatePicker
-                style={{ width: '100%' }}
-                disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
-                defaultValue={scheduledAt}
-                onChange={(val) => setScheduledAt(dayjs(val))}
-              />
-            </Form.Item>
+              <Form.Item label="Scheduled for">
+                <DatePicker
+                  style={{ width: '100%' }}
+                  disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
+                  defaultValue={scheduledAt}
+                  onChange={(val) => setScheduledAt(dayjs(val))}
+                />
+              </Form.Item>
             )}
           </Col>
           <Col span={24}>
@@ -283,17 +284,17 @@ export function FormUploadVideo(props: IProps) {
                 style['upload-bl']
               )}
               help={
-              (previewVideo && (
-                <a
-                  aria-hidden
-                  onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('video'); }}
-                >
-                  {previewVideo?.name || 'Click here to preview'}
-                </a>
-              ))
-              || (selectedVideo && <a>{selectedVideo.name}</a>)
-              || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
-            }
+                (previewVideo && (
+                  <a
+                    aria-hidden
+                    onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('video'); }}
+                  >
+                    {previewVideo?.name || 'Click here to preview'}
+                  </a>
+                ))
+                || (selectedVideo && <a>{selectedVideo.name}</a>)
+                || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -320,17 +321,17 @@ export function FormUploadVideo(props: IProps) {
                 style['upload-bl']
               )}
               help={
-              (previewTeaser && !removedTeaser && (
-                <a
-                  aria-hidden
-                  onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('teaser'); }}
-                >
-                  {previewTeaser?.name || 'Click here to preview'}
-                </a>
-              ))
-              || (selectedTeaser && <a>{selectedTeaser.name}</a>)
-              || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
-            }
+                (previewTeaser && !removedTeaser && (
+                  <a
+                    aria-hidden
+                    onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('teaser'); }}
+                  >
+                    {previewTeaser?.name || 'Click here to preview'}
+                  </a>
+                ))
+                || (selectedTeaser && <a>{selectedTeaser.name}</a>)
+                || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -358,17 +359,21 @@ export function FormUploadVideo(props: IProps) {
               )}
               label="Thumbnail"
               help={
-              (previewThumbnail && !removedThumbnail && (
-                <a
-                  aria-hidden
-                  onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('thumbnail'); }}
-                >
-                  {previewThumbnail?.name || 'Click here to preview'}
-                </a>
-              ))
-              || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
-              || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
-            }
+                (previewThumbnail && !removedThumbnail && (
+                  <a
+                    aria-hidden
+                    onClick={() => {
+                      setIsShowPreview(true);
+                      setPreviewUrl(previewThumbnail?.url);
+                      setPreviewType('thumbnail');
+                    }}
+                  >
+                    {previewThumbnail?.name || 'Click here to preview'}
+                  </a>
+                ))
+                || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
+                || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
+              }
             >
               <Upload
                 listType="picture-card"
@@ -411,42 +416,42 @@ export function FormUploadVideo(props: IProps) {
         </Form.Item>
       </Form>
       {isShowPreview && (
-      <Modal
-        width={767}
-        footer={null}
-        onOk={() => setIsShowPreview(false)}
-        onCancel={() => setIsShowPreview(false)}
-        open={isShowPreview}
-        destroyOnClose
-      >
-        {['teaser', 'video'].includes(previewType) && (
-        <VideoPlayer
-          options={{
-            autoplay: true,
-            controls: true,
-            playsinline: true,
-            fluid: true,
-            sources: [
-              {
-                src: previewUrl,
-                type: 'video/mp4'
-              }
-            ]
-          }}
-        />
-        )}
-        {previewType === 'thumbnail' && (
-        <ImageWithFallback
-          options={{
-            width: 200,
-            height: 200,
-            style: { borderRadius: 5, width: '100%', objectFit: 'cover' }
-          }}
-          src={previewUrl}
-          alt="thumbnail"
-        />
-        )}
-      </Modal>
+        <Modal
+          width={767}
+          footer={null}
+          onOk={() => setIsShowPreview(false)}
+          onCancel={() => setIsShowPreview(false)}
+          open={isShowPreview}
+          destroyOnClose
+        >
+          {['teaser', 'video'].includes(previewType) && (
+            <VideoPlayer
+              options={{
+                autoplay: true,
+                controls: true,
+                playsinline: true,
+                fluid: true,
+                sources: [
+                  {
+                    src: previewUrl,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          )}
+          {previewType === 'thumbnail' && (
+            <ImageWithFallback
+              options={{
+                width: 200,
+                height: 200,
+                style: { borderRadius: 5, width: '100%', objectFit: 'cover' }
+              }}
+              src={previewUrl}
+              alt="thumbnail"
+            />
+          )}
+        </Modal>
       )}
     </div>
   );

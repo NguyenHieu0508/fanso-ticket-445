@@ -9,7 +9,6 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { useSelector } from 'react-redux';
 import useSettings from 'src/hooks/use-settings';
 import Player from 'video.js/dist/types/player';
 

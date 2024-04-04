@@ -6,13 +6,17 @@ import { Tabs } from 'antd';
 
 interface IProps {
   video: IVideo;
+  activeKey: string;
+  onTabChange: Function;
 }
 
-export function VideoTabs({ video }: IProps) {
+export function VideoTabs({ video, activeKey, onTabChange }: IProps) {
   return (
     <Tabs
       defaultActiveKey="description"
       className="custom"
+      activeKey={activeKey || 'description'}
+      onChange={(t) => onTabChange(t)}
     >
       <Tabs.TabPane tab="Description" key="description">
         <p>{video.description || 'No description...'}</p>

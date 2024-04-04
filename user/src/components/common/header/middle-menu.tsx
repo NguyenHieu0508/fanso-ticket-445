@@ -12,6 +12,7 @@ import { Event } from 'src/socket';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import classNames from 'classnames';
+import { IUser } from '@interfaces/user';
 import style from './middle-menu.module.scss';
 
 const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
@@ -19,7 +20,7 @@ const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false 
 const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 
 export function MiddleMenu() {
-  const currentUser = useSelector((state: any) => ({ ...state.user.current }));
+  const currentUser: IUser = useSelector((state: any) => ({ ...state.user.current }));
   const router = useRouter();
   const [totalNotReadMessage, setTotalNotReadMessage] = useState(0);
   const [openProfile, setOpenProfile] = useState(false);
@@ -59,42 +60,36 @@ export function MiddleMenu() {
       <div className={classNames(style['nav-bar'])}>
         <ul className={style['nav-icons']}>
           {currentUser._id && (
-            <li className={classNames({ [style.active]: router.pathname === '/home' })}>
-              <Link href="/home">
-                <HomeIcon />
-              </Link>
-            </li>
-          )}
-          {currentUser._id && (
-            // eslint-disable-next-line react/jsx-no-useless-fragment
             <>
-              {currentUser?.isPerformer && (
+              <li className={classNames({ [style.active]: router.pathname === '/home' })}>
+                <Link href="/home">
+                  <HomeIcon />
+                </Link>
+              </li>
+              {currentUser?.isPerformer ? (
                 <li className={classNames({ [style.active]: router.pathname === '/creator/my-post/create' })}>
                   <Link href="/creator/my-post/create">
                     <PlusIcon />
                   </Link>
                 </li>
+              ) : (
+                <li key="model" className={classNames({ [style.active]: router.pathname === '/creator' })}>
+                  <Link href="/creator">
+                    <ModelIcon />
+                  </Link>
+                </li>
               )}
+              <li key="messenger" className={classNames({ [style.active]: router.pathname === '/messages' })}>
+                <Link href="/messages">
+                  <MessageIcon />
+                  <Badge
+                    className={style.bagde}
+                    count={totalNotReadMessage}
+                    showZero
+                  />
+                </Link>
+              </li>
             </>
-          )}
-          {currentUser._id && !currentUser.isPerformer && (
-            <li key="model" className={classNames({ [style.active]: router.pathname === '/creator' })}>
-              <Link href="/creator">
-                <ModelIcon />
-              </Link>
-            </li>
-          )}
-          {currentUser._id && (
-            <li key="messenger" className={classNames({ [style.active]: router.pathname === '/messages' })}>
-              <Link href="/messages">
-                <MessageIcon />
-                <Badge
-                  className={style.bagde}
-                  count={totalNotReadMessage}
-                  showZero
-                />
-              </Link>
-            </li>
           )}
           {!currentUser._id ? (
             <>
@@ -127,7 +122,7 @@ export function MiddleMenu() {
               />
             </li>
           )}
-          <UserMenuDrawer openProfile={openProfile} onCloseProfile={() => setOpenProfile(false)} />
+          {openProfile && <UserMenuDrawer openProfile={openProfile} onCloseProfile={() => setOpenProfile(false)} />}
         </ul>
       </div>
     </>

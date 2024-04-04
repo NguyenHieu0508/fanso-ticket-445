@@ -6,11 +6,6 @@ export class FeedSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    q: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
     performerId: string;
 
   @ApiProperty()

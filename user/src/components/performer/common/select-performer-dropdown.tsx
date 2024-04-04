@@ -81,7 +81,7 @@ SelectPerformerDropdown.defaultProps = {
   style: null,
   defaultValue: '',
   disabled: false,
-  showAll: true
+  showAll: false
 };
 
 export default SelectPerformerDropdown;

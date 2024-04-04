@@ -6,6 +6,7 @@ import { FormSubscription } from '@components/subscription/form-subscription';
 import { BreadcrumbComponent } from '@components/common';
 import Router from 'next/router';
 import { subscriptionService } from '@services/subscription.service';
+import { showError } from '@lib/message';
 
 class SubscriptionCreate extends PureComponent {
   state = {
@@ -17,24 +18,14 @@ class SubscriptionCreate extends PureComponent {
       this.setState({ submiting: true });
       await subscriptionService.create(data);
       message.success('Created successfully');
-      // TODO - redirect
-      this.setState(
+      Router.push(
         {
-          submiting: false
-        },
-        () => window.setTimeout(() => {
-          Router.push(
-            {
-              pathname: '/subscription'
-            },
-            '/subscription'
-          );
-        }, 1000)
+          pathname: '/subscription'
+        }
       );
     } catch (e) {
       // TODO - check and show error here
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'Something went wrong, please try again!');
+      showError(e);
       this.setState({ submiting: false });
     }
   }

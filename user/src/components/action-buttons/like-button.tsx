@@ -77,7 +77,7 @@ function LikeButton({
         }
       )}
       onClick={onReaction}
-      disabled={loading}
+      disabled={loading || !user?._id}
     >
       {total > 0 && shortenLargeNumber(total)}
       &nbsp;

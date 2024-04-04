@@ -9,7 +9,11 @@ export class SearchRequest {
   @ApiProperty()
   @IsOptional()
   @IsString()
-  q = '';
+  @Transform(({ value }) => {
+    if (!value) return '';
+    return decodeURIComponent(value);
+  })
+    q = '';
 
   @ApiProperty()
   @IsOptional()
@@ -20,7 +24,7 @@ export class SearchRequest {
     if (value > 200) return 200;
     return value;
   })
-  limit: number = 10;
+    limit: number = 10;
 
   @ApiProperty()
   @IsOptional()
@@ -30,12 +34,12 @@ export class SearchRequest {
     if (!value || value < 0) return 0;
     return value;
   })
-  offset: number = 0;
+    offset: number = 0;
 
   @ApiProperty()
   @Optional()
   @IsString()
-  sortBy = 'updatedAt';
+    sortBy = 'updatedAt';
 
   @ApiProperty()
   @Optional()
@@ -44,5 +48,5 @@ export class SearchRequest {
     if (value !== 'asc') return 'desc';
     return 'asc';
   })
-  sort = 'desc';
+    sort = 'desc';
 }
