@@ -23,7 +23,7 @@ function PurchaseProductBtn({
   const [openModal, setOpenModal] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const loggedIn = useSelector((state: any) => state.auth.loggedIn);
-  const user = useSelector((state: any) => ({ ...state.user.current }));
+  const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
   const dispatch = useDispatch();
 

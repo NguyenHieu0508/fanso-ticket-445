@@ -98,5 +98,8 @@ function PerformerGridCard({ performer, user }: IProps) {
   );
 }
 
-const mapStateToProps = (state) => ({ user: { ...state.user.current } });
+const mapStateToProps = (state) => ({
+  user: { ...state.user.current }
+});
+
 export default connect(mapStateToProps)(PerformerGridCard);
