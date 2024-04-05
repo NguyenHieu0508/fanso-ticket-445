@@ -49,6 +49,7 @@ function LockContentMiddle({
             onMouseLeave={() => setHover(false)}
             disabled={user.isPerformer}
             className="secondary"
+            type="primary"
             onClick={() => setShowModal(true)}
           >
             Subscribe to unlock
@@ -60,6 +61,7 @@ function LockContentMiddle({
             onMouseLeave={() => setHover(false)}
             disabled={user.isPerformer}
             className="secondary"
+            type="primary"
             onClick={() => setShowModal(true)}
           >
             Pay
@@ -73,6 +75,7 @@ function LockContentMiddle({
             onMouseLeave={() => setHover(false)}
             disabled={user.isPerformer}
             className="secondary"
+            type="primary"
             onClick={() => {
               router.push({
                 pathname: '/[profileId]',
