@@ -45,7 +45,7 @@ const ForwardedPublisher = forwardRef((props: {
 }, ref) => <Publisher {...props} forwardedRef={ref} />);
 
 function GoLiveWrapper() {
-  const user = useSelector((state: any) => ({ ...state.user.current }));
+  const user = useSelector((state: any) => state.user.current);
   const { connected, socket } = useContext(SocketContext);
   const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(false);

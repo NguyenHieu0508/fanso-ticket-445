@@ -1,7 +1,7 @@
 import { Avatar, Badge } from 'antd';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { connect, ConnectedProps, useSelector } from 'react-redux';
+import { connect, ConnectedProps } from 'react-redux';
 import {
   HomeIcon, MessageIcon, ModelIcon, PlusIcon
 } from 'src/icons';
@@ -19,8 +19,21 @@ const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false 
 
 const UserMenuDrawer = dynamic(() => import('./user-menu-drawer'));
 
-export function MiddleMenu() {
-  const currentUser: IUser = useSelector((state: any) => ({ ...state.user.current }));
+const mapState = (state: any) => ({
+  currentUser: { ...state.user.current }
+});
+
+type IProps = {
+  currentUser: IUser;
+}
+
+const mapDispatch = {};
+
+const connector = connect(mapState, mapDispatch);
+
+type PropsFromRedux = ConnectedProps<typeof connector>;
+
+export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
   const router = useRouter();
   const [totalNotReadMessage, setTotalNotReadMessage] = useState(0);
   const [openProfile, setOpenProfile] = useState(false);
@@ -48,8 +61,8 @@ export function MiddleMenu() {
   }, []);
 
   useEffect(() => {
-    currentUser?._id && handleCountNotificationMessage();
-  }, [currentUser]);
+    currentUser._id && handleCountNotificationMessage();
+  }, [currentUser._id]);
 
   return (
     <>
@@ -126,8 +139,7 @@ export function MiddleMenu() {
         </ul>
       </div>
     </>
-
   );
 }
 
-export default MiddleMenu;
+export default connector(MiddleMenu);

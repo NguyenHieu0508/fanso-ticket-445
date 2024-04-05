@@ -39,11 +39,11 @@ export function ModalTip({
   sessionId,
   conversationId,
   open = true,
-  onClose = () => {}
+  onClose = () => { }
 }: Props) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const user = useSelector((state: any) => ({ ...state.user.current })) as IUser;
+  const user = useSelector((state: any) => state.user.current) as IUser;
 
   const sendTip = async (price: number) => {
     try {
@@ -106,7 +106,7 @@ ModalTip.defaultProps = {
   open: false,
   sessionId: '',
   conversationId: '',
-  onClose: () => {}
+  onClose: () => { }
 };
 
 export default connector(ModalTip);
