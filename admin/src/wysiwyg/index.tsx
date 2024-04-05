@@ -48,7 +48,8 @@ function WYSISWYG({ placeholder, onChange, content }: IProps) {
             'list',
             'link',
             'table',
-            // "image",
+            'image',
+            'video',
             'fullScreen',
             'preview'
           ]
