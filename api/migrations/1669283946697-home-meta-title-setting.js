@@ -1,4 +1,7 @@
-const { DB, COLLECTION } = require('./lib');
+const {
+  DB,
+  COLLECTION
+} = require('./lib');
 
 module.exports.up = async function up(next) {
   const meta = await DB.collection(COLLECTION.SETTING).findOne({
@@ -8,7 +11,7 @@ module.exports.up = async function up(next) {
   if (!meta) {
     await DB.collection(COLLECTION.SETTING).insertOne({
       key: 'homeTitle',
-      value: 'Fanso',
+      value: '',
       name: 'Home title',
       description: 'Custom title for home page (landing page)',
       public: true,
@@ -22,7 +25,9 @@ module.exports.up = async function up(next) {
     });
   }
 
-  await DB.collection(COLLECTION.SETTING).updateOne({ key: 'metaKeywords' }, {
+  await DB.collection(COLLECTION.SETTING).updateOne({
+    key: 'metaKeywords'
+  }, {
     $set: {
       key: 'homeMetaKeywords',
       description: 'Custom meta keywords for home page (landing page).',
@@ -31,7 +36,9 @@ module.exports.up = async function up(next) {
     }
   });
 
-  await DB.collection(COLLECTION.SETTING).updateOne({ key: 'metaDescription' }, {
+  await DB.collection(COLLECTION.SETTING).updateOne({
+    key: 'metaDescription'
+  }, {
     $set: {
       key: 'homeMetaDescription',
       description: 'Custom meta description for home page (landing page). Description should be max 160 characters.',
