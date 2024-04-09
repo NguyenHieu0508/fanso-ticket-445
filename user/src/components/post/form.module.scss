@@ -50,39 +50,44 @@
     }
   }
 
-  .f-upload-item {
-    border-radius: 5px;
-    overflow: hidden;
-    padding: 5px;
-    margin: 5px;
-    background-color: var(--colorLightBlue);
-    color: var(--colorBlack);
+  .thumb-previews {
     position: relative;
 
-    .f-upload-thumb {
-      height: 150px;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-color: var(--colorLightGrey);
-      cursor: pointer;
-      border-radius: 5px;
+    :global {
+      .ant-btn {
+        position: 'absolute';
+        top: 2;
+        left: 2;
+      }
 
-      :global .anticon {
-        color: var(--colorPrimaryLight);
-        font-size: 24px;
+      .ant-image {
+        height: 185px;
+        width: 100%;
+
+        img {
+          object-fit: cover;
+          width: 100%;
+          height: 100%;
+        }
       }
     }
+  }
 
-    .f-upload-name {
-      text-overflow: ellipsis;
-      overflow: hidden;
-      white-space: nowrap;
-    }
+  .teaser-previews {
+    position: relative;
+    height: 185px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--colorLightGrey);
+    background-image: url();
+    cursor: pointer;
+    border-radius: 12px;
 
-    .f-upload-size {
-      font-size: 8px;
+    :global .anticon {
+      color: var(--colorPrimaryLight);
+      font-size: 32px;
     }
 
     .f-remove {
@@ -90,7 +95,9 @@
       right: 5px;
       top: 5px;
     }
+
   }
+
 
   .submit-btns {
     display: flex;

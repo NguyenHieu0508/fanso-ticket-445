@@ -17,12 +17,12 @@ export function TableListEarning(props: IProps) {
       title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performer',
-      render(performerInfo) {
+      render({ avatar, name, username }: any) {
         return (
           <div>
-            <Avatar src={performerInfo?.avatar || '/no-avatar.jpg'} />
+            <Avatar src={avatar || '/no-avatar.jpg'} />
             {' '}
-            {performerInfo?.name || performerInfo?.username || 'N/A'}
+            {name || username || 'N/A'}
           </div>
         );
       }
@@ -31,12 +31,12 @@ export function TableListEarning(props: IProps) {
       title: 'User',
       dataIndex: 'userInfo',
       key: 'user',
-      render(userInfo) {
+      render({ avatar, name, username }: any) {
         return (
           <div>
-            <Avatar src={userInfo?.avatar || '/no-avatar.jpg'} />
+            <Avatar src={avatar || '/no-avatar.jpg'} />
             {' '}
-            {userInfo?.name || userInfo?.username || 'N/A'}
+            {name || username || 'N/A'}
           </div>
         );
       }
@@ -44,16 +44,11 @@ export function TableListEarning(props: IProps) {
     {
       title: 'GROSS',
       dataIndex: 'grossPrice',
-      render(grossPrice) {
+      render(grossPrice: number) {
         return (
-          <span>
-            <Statistic
-              prefix="$"
-              value={grossPrice || 0}
-              valueStyle={{ fontSize: 13 }}
-              precision={2}
-            />
-          </span>
+          <>
+            {`$${(grossPrice || 0).toFixed(2)} `}
+          </>
         );
       }
     },
@@ -72,32 +67,22 @@ export function TableListEarning(props: IProps) {
     {
       title: 'Platform Earning',
       dataIndex: 'siteEarning',
-      render(siteEarning) {
+      render(siteEarning: number) {
         return (
-          <span>
-            <Statistic
-              prefix="$"
-              value={siteEarning || 0}
-              valueStyle={{ fontSize: 13 }}
-              precision={2}
-            />
-          </span>
+          <>
+            {`$${(siteEarning || 0).toFixed(2)} `}
+          </>
         );
       }
     },
     {
       title: 'Creator Earnings',
       dataIndex: 'netPrice',
-      render(netPrice) {
+      render(netPrice: number) {
         return (
-          <span>
-            <Statistic
-              prefix="$"
-              value={netPrice || 0}
-              valueStyle={{ fontSize: 13 }}
-              precision={2}
-            />
-          </span>
+          <>
+            {`$${(netPrice || 0).toFixed(2)} `}
+          </>
         );
       }
     },

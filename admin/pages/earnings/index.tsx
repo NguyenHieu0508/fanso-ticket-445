@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import {
-  message, Statistic, Row, Col, Space
+  message, Statistic, Space
 } from 'antd';
 import Page from '@components/common/layout/page';
 import { earningService } from '@services/earning.service';

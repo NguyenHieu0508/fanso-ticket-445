@@ -418,17 +418,14 @@ export function FeedForm({
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={12} xs={12}>
               <Form.Item label="Thumbnail" className="text-center">
-                <div style={{ display: 'inline-block', position: 'relative' }}>
+                <div className={style['thumb-previews']}>
                   <Button
                     type="primary"
                     onClick={() => handleDeleteFile('thumbnail')}
-                    style={{
-                      position: 'absolute', top: 2, left: 2, zIndex: 1
-                    }}
                   >
                     <DeleteOutlined />
                   </Button>
-                  <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} width="150px" />
+                  <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} />
                 </div>
               </Form.Item>
             </Col>
@@ -436,27 +433,17 @@ export function FeedForm({
           {teaser && (
             <Col md={12} xs={12}>
               <Form.Item label="Teaser">
-                <div className={style['f-upload-item']}>
-                  <div
-                    className={style['f-upload-thumb']}
-                    aria-hidden
-                    onClick={() => setIsShowPreviewTeaser(!!teaser)}
-                  >
-                    <PlayCircleOutlined />
-                  </div>
-                  <div className={style['f-upload-name']}>
-                    {teaser?.name}
-                  </div>
-                  <div className={style['f-upload-size']}>
-                    {(teaser.size / (1024 * 1024)).toFixed(2)}
-                    {' '}
-                    MB
-                  </div>
+                <div
+                  className={style['teaser-previews']}
+                  aria-hidden
+                  onClick={() => setIsShowPreviewTeaser(!!teaser?._id)}
+                >
+                  <PlayCircleOutlined />
                   <Button className={style['f-remove']} type="primary" onClick={() => handleDeleteFile('teaser')}>
                     <DeleteOutlined />
                   </Button>
-                  {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
                 </div>
+                {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
               </Form.Item>
             </Col>
           )}
