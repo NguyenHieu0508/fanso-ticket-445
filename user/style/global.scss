@@ -768,10 +768,6 @@
   .ant-modal {
     color: var(--colorBlack);
 
-    .ant-modal-content {
-      background-color: var(--colorLightGrey);
-    }
-
     .ant-modal-footer {
       display: flex;
       justify-content: center;
@@ -898,5 +894,9 @@
     .ant-progress-text {
       color: var(--colorBlack);
     }
+  }
+
+  .ant-statistic .ant-statistic-content {
+    color: var(--colorBlack);
   }
 }
