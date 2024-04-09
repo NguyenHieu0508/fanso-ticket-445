@@ -52,12 +52,14 @@
 
   .thumb-previews {
     position: relative;
+    border-radius: 12px;
+    overflow: hidden;
 
     :global {
       .ant-btn {
-        position: 'absolute';
-        top: 2;
-        left: 2;
+        position: absolute;
+        top: 5px;
+        right: 5px;
       }
 
       .ant-image {
@@ -81,12 +83,11 @@
     justify-content: center;
     align-items: center;
     background-color: var(--colorLightGrey);
-    background-image: url();
     cursor: pointer;
     border-radius: 12px;
 
-    :global .anticon {
-      color: var(--colorPrimaryLight);
+    :global .anticon-play-circle {
+      color: var(--colorPrimary);
       font-size: 32px;
     }
 
