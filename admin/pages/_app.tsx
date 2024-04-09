@@ -21,6 +21,10 @@ import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { ConfigProvider } from 'antd';
 import { ThemeProvider } from 'next-themes';
+// eslint-disable-next-line camelcase
+import { Merriweather_Sans } from 'next/font/google';
+
+const myFont = Merriweather_Sans({ subsets: ['latin'] });
 
 async function auth(ctx: NextPageContext, store) {
   try {
@@ -68,26 +72,30 @@ function Application({
   const { layout } = Component;
   const { store, props } = wrapper.useWrappedStore(rest);
   return (
-    <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="dark">
-      <Provider store={store}>
-        <ConfigProvider theme={{
-          token: {
-            colorPrimary: '#42b1e8',
-            colorInfo: '#42b1e8',
-            colorLink: '#42b1e8',
-            colorSuccess: '#4ec52a'
-          }
-        }}
-        >
-          <BaseLayout layout={layout}>
-            <Head>
-              <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-            </Head>
-            <Component {...props.pageProps} />
-          </BaseLayout>
-        </ConfigProvider>
-      </Provider>
-    </ThemeProvider>
+    <>
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+      </Head>
+      <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="dark">
+        <Provider store={store}>
+          <ConfigProvider theme={{
+            token: {
+              colorPrimary: '#42b1e8',
+              colorInfo: '#42b1e8',
+              colorLink: '#42b1e8',
+              colorSuccess: '#4ec52a'
+            }
+          }}
+          >
+            <BaseLayout layout={layout}>
+              <main className={myFont.className}>
+                <Component {...props.pageProps} />
+              </main>
+            </BaseLayout>
+          </ConfigProvider>
+        </Provider>
+      </ThemeProvider>
+    </>
   );
 }
 
