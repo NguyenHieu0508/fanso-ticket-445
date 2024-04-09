@@ -36,7 +36,15 @@ export function UploadList({
             {(file.type.includes('feed-photo') || file.type.includes('image'))
               ? <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />
               : file.type.includes('video') ? (
-                <span className={style['f-thumb-vid']} aria-hidden onClick={() => { setIsShowPreview(true); setPreviewUrl(file?.url); }}>
+                <span
+                  className={style['f-thumb-vid']}
+                  aria-hidden
+                  onClick={() => {
+                    if (!file?.url) return;
+                    setIsShowPreview(true);
+                    setPreviewUrl(file?.url);
+                  }}
+                >
                   <PlayCircleOutlined />
                 </span>
               ) : <img alt="img" src="/no-image.jpg" width="100%" />}
@@ -50,35 +58,35 @@ export function UploadList({
             MB
           </div>
           {file.status !== 'uploading'
-              && (
-                <span className={style['f-remove']}>
-                  <Button type="primary" onClick={() => remove(file)}>
-                    <DeleteOutlined />
-                  </Button>
-                </span>
-              )}
+            && (
+              <span className={style['f-remove']}>
+                <Button type="primary" onClick={() => remove(file)}>
+                  <DeleteOutlined />
+                </Button>
+              </span>
+            )}
           {file.percent && <Progress percent={Math.round(file.percent)} />}
         </div>
       ))}
       {(type === 'photo' || (type === 'video' && !files.length)) && (
-      <div className={style['add-more']}>
-        <Upload
-          customRequest={() => false}
-          accept={type === 'video' ? 'video/*' : 'image/*'}
-          beforeUpload={onAddMore.bind(this)}
-          multiple={type === 'photo'}
-          showUploadList={false}
-          disabled={uploading}
-          listType="picture"
-        >
-          <PlusOutlined />
-          {' '}
-          Add
-          {' '}
-          {/* eslint-disable-next-line no-nested-ternary */}
-          {type === 'photo' ? 'photos' : type === 'video' ? 'video' : 'files'}
-        </Upload>
-      </div>
+        <div className={style['add-more']}>
+          <Upload
+            customRequest={() => false}
+            accept={type === 'video' ? 'video/*' : 'image/*'}
+            beforeUpload={onAddMore.bind(this)}
+            multiple={type === 'photo'}
+            showUploadList={false}
+            disabled={uploading}
+            listType="picture"
+          >
+            <PlusOutlined />
+            {' '}
+            Add
+            {' '}
+            {/* eslint-disable-next-line no-nested-ternary */}
+            {type === 'photo' ? 'photos' : type === 'video' ? 'video' : 'files'}
+          </Upload>
+        </div>
       )}
       {isShowPreview && (
         <Modal
