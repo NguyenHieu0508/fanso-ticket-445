@@ -56,7 +56,7 @@ function SeoMetaHead({
       <meta property="og:image:type" content="image/jpeg" />
       {/* twitter */}
       <meta name="twitter:domain" content={publicRuntimeConfig.DOMAIN} />
-      <meta name="twitter:card" content="card" />
+      <meta name="twitter:card" content="summary" />
       {canonicalUrl && <meta name="twitter:url" content={canonicalUrl} />}
       {mTitle && <meta name="twitter:title" content={truncate(mTitle, { length: 70 })} />}
       {metaDescription && <meta name="twitter:description" content={metaDescription} />}
