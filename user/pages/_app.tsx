@@ -137,15 +137,15 @@ function Application({
       </Head>
       {ga && <Script async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
       {ga && (
-      <Script
+        <Script
           // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{
-          __html: `window.dataLayer = window.dataLayer || [];
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', '${ga}');`
-        }}
-      />
+          }}
+        />
       )}
       <Script src="/lib/cubiq.min.js" />
       <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
