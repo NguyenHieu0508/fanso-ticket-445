@@ -285,7 +285,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Form.Item label="Scheduled for">
             <DatePicker
               style={{ width: '100%' }}
-              disabledDate={(currentDate) => currentDate && currentDate < dayjs().endOf('day')}
+              disabledDate={(currentDate) => currentDate < dayjs().endOf('day')}
               defaultValue={scheduledAt}
               onChange={(date) => this.setState({ scheduledAt: dayjs(date) })}
             />

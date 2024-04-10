@@ -2,7 +2,7 @@ import {
   Form, Input, Button, InputNumber, Select, DatePicker
 } from 'antd';
 import { ICouponUpdate } from 'src/interfaces';
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 interface IProps {
   coupon?: ICouponUpdate;
@@ -10,9 +10,6 @@ interface IProps {
   submitting: boolean;
 }
 
-function disabledDate(current) {
-  return current && current < moment().endOf('day');
-}
 
 export function FormCoupon(props: IProps) {
   const { coupon, onFinish, submitting } = props;
@@ -21,7 +18,7 @@ export function FormCoupon(props: IProps) {
       onFinish={(data) => onFinish(data)}
       initialValues={
         coupon
-          ? { ...coupon, expiredDate: moment(coupon.expiredDate, 'YYYY-MM-DD'), value: coupon.value }
+          ? { ...coupon, expiredDate: dayjs(coupon.expiredDate, 'YYYY-MM-DD'), value: coupon.value }
           : ({
             name: '',
             description: '',
@@ -85,7 +82,10 @@ export function FormCoupon(props: IProps) {
         label="Expiry Date"
         rules={[{ required: true, message: 'Please input the expiry date of coupon' }]}
       >
-        <DatePicker format="YYYY-MM-DD" disabledDate={disabledDate} />
+        <DatePicker
+          format="YYYY-MM-DD"
+          disabledDate={(current) => current < dayjs().endOf('day')}
+        />
       </Form.Item>
       <Form.Item className="text-center">
         <Button type="primary" htmlType="submit" loading={submitting}>

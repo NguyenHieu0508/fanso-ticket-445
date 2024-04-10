@@ -3,16 +3,13 @@ import {
 } from 'antd';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import { SelectUserDropdown } from '@components/user/common/select-user-dropdown';
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 interface IProps {
   onFinish: Function;
   submiting: boolean;
 }
 
-function disabledDate(current) {
-  return current && current < moment().endOf('day');
-}
 
 export function FormSubscription({ onFinish, submiting }: IProps) {
   const [formRef] = Form.useForm();
@@ -70,7 +67,7 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
         label="Expiry Date"
         rules={[{ required: true, message: 'Please input select the expiry date!' }]}
       >
-        <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" disabledDate={disabledDate} />
+        <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" disabledDate={(current) => current < dayjs().endOf('day')} />
       </Form.Item>
       <Form.Item name="status" label="Status" rules={[{ required: true, message: 'Please select a status!' }]}>
         <Select>

@@ -4,6 +4,7 @@ import {
 } from 'antd';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import { SelectGalleryDropdown } from '@components/gallery/common/select-gallery-dropdown';
+import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
 interface IProps {
@@ -152,6 +153,7 @@ export class SearchFilter extends PureComponent<IProps> {
         {dateRange && (
           <Col lg={6} md={8}>
             <RangePicker
+              disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
               showTime
               onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({ fromDate: dateStrings[0], toDate: dateStrings[1] }, () => onSubmit(this.state))}
             />
