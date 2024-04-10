@@ -75,6 +75,7 @@ export interface IPerformer {
   isPerformer: boolean;
   isFollowed: boolean;
   isFeatured: boolean;
+  usedFreeSubscription: boolean;
 }
 
 export interface IBanking {
