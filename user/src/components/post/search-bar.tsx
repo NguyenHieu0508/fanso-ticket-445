@@ -9,6 +9,7 @@ import {
 } from 'antd';
 import { debounce } from 'lodash';
 import { useState } from 'react';
+import dayjs from 'dayjs';
 
 import classNames from 'classnames';
 import {
@@ -43,8 +44,7 @@ export default function SearchFeedBar({
 
   const searchDateRange = (dates: [any, any], dateStrings: [string, string]) => {
     if (!dateStrings.length) return;
-    const { onFilter: handleFilter } = this.props;
-    handleFilter({
+    onFilter({
       fromDate: dateStrings[0],
       toDate: dateStrings[1]
     });
@@ -75,11 +75,21 @@ export default function SearchFeedBar({
               allowClear
               enterButton
             />
-            )}
+          )}
         >
           <Button><SearchOutlined /></Button>
         </Popover>
-        <Popover trigger={['click']} content={<RangePicker onChange={searchDateRange} />}><Button><CalendarOutlined /></Button></Popover>
+        <Popover
+          trigger={['click']}
+          content={(
+            <RangePicker
+              disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
+              onChange={searchDateRange}
+            />
+          )}
+        >
+          <Button><CalendarOutlined /></Button>
+        </Popover>
         {tab === 'post' && <Button aria-hidden className={classNames({ active: isGrid })} onClick={() => onViewGrid(true)}><AppstoreOutlined /></Button>}
         {tab === 'post' && <Button aria-hidden className={classNames({ active: !isGrid })} onClick={() => onViewGrid(false)}><MenuOutlined /></Button>}
       </div>

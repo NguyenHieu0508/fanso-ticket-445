@@ -13,7 +13,6 @@ import getConfig from 'next/config';
 import { useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 import dayjs from 'dayjs';
-
 import useBobyInfo from 'src/hooks/use-body-info';
 import { COUNTRIES } from 'src/constants/countries';
 import { performerService } from '@services/performer.service';
@@ -355,7 +354,7 @@ export function PerformerAccountForm({
               style={{ width: '100%' }}
               placeholder="DD/MM/YYYY"
               format="DD/MM/YYYY"
-              disabledDate={(current) => current && current < dayjs().subtract(18, 'years').startOf('day')}
+              disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
             />
           </Form.Item>
         </Col>
@@ -567,30 +566,30 @@ export function PerformerAccountForm({
         </Button>
       </Form.Item>
       {isShowPreview && (
-      <Modal
-        width={767}
-        footer={null}
-        onOk={() => setIsShowPreview(false)}
-        onCancel={() => setIsShowPreview(false)}
-        open={isShowPreview}
-        destroyOnClose
-        centered
-      >
-        <VideoPlayer
-          options={{
-            autoplay: true,
-            controls: true,
-            playsinline: true,
-            fluid: true,
-            sources: [
-              {
-                src: previewVideoUrl,
-                type: 'video/mp4'
-              }
-            ]
-          }}
-        />
-      </Modal>
+        <Modal
+          width={767}
+          footer={null}
+          onOk={() => setIsShowPreview(false)}
+          onCancel={() => setIsShowPreview(false)}
+          open={isShowPreview}
+          destroyOnClose
+          centered
+        >
+          <VideoPlayer
+            options={{
+              autoplay: true,
+              controls: true,
+              playsinline: true,
+              fluid: true,
+              sources: [
+                {
+                  src: previewVideoUrl,
+                  type: 'video/mp4'
+                }
+              ]
+            }}
+          />
+        </Modal>
       )}
     </Form>
   );

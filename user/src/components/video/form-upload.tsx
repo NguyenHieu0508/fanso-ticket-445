@@ -22,7 +22,6 @@ import {
 import classNames from 'classnames';
 import dayjs from 'dayjs';
 import { debounce } from 'lodash';
-import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useEffect, useState } from 'react';
@@ -265,7 +264,7 @@ export function FormUploadVideo(props: IProps) {
               <Form.Item label="Scheduled for">
                 <DatePicker
                   style={{ width: '100%' }}
-                  disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
+                  disabledDate={(currentDate) => currentDate && currentDate < dayjs().endOf('day')}
                   defaultValue={scheduledAt}
                   onChange={(val) => setScheduledAt(dayjs(val))}
                 />
