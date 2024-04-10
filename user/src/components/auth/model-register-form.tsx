@@ -210,7 +210,7 @@ function ModelRegisterForm({
                     <DatePicker
                       placeholder="Date of Birth (DD/MM/YYYY)"
                       format="DD/MM/YYYY"
-                      disabledDate={(currentDate) => currentDate && currentDate > dayjs().subtract(18, 'year').startOf('day')}
+                      disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
                     />
                   </Form.Item>
                 </Col>
@@ -247,21 +247,21 @@ function ModelRegisterForm({
                   </Form.Item>
                 </Col>
                 {categories.length > 0 && (
-                <Col span={24}>
-                  <Form.Item
-                    name="categoryIds"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true, message: 'Please select your categories' }]}
-                  >
-                    <Select showSearch mode="multiple" placeholder="Select your categories">
-                      {categories.map((s) => (
-                        <Select.Option key={s._id} value={s._id}>
-                          {s.name}
-                        </Select.Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-                </Col>
+                  <Col span={24}>
+                    <Form.Item
+                      name="categoryIds"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[{ required: true, message: 'Please select your categories' }]}
+                    >
+                      <Select showSearch mode="multiple" placeholder="Select your categories">
+                        {categories.map((s) => (
+                          <Select.Option key={s._id} value={s._id}>
+                            {s.name}
+                          </Select.Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  </Col>
                 )}
                 <Col span={12}>
                   <Form.Item

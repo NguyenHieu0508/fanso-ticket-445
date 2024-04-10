@@ -4,6 +4,7 @@ import {
   Input, Row, Select
 } from 'antd';
 import { useRef } from 'react';
+import dayjs from 'dayjs';
 import style from './search-filter.module.scss';
 
 const { RangePicker } = DatePicker;
@@ -56,15 +57,15 @@ export function SearchFilter({
   return (
     <Row className={style['search-filter']}>
       {searchWithKeyword && (
-      <Col lg={8} md={8} xs={12}>
-        <Input
-          placeholder="Enter keyword"
-          onChange={(evt) => {
-            state.current = { ...state.current, q: evt.target.value };
-          }}
-          onPressEnter={() => handleSubmit('q', state.current.q)}
-        />
-      </Col>
+        <Col lg={8} md={8} xs={12}>
+          <Input
+            placeholder="Enter keyword"
+            onChange={(evt) => {
+              state.current = { ...state.current, q: evt.target.value };
+            }}
+            onPressEnter={() => handleSubmit('q', state.current.q)}
+          />
+        </Col>
       )}
       {statuses && statuses.length > 0 && (
         <Col lg={8} md={8} xs={12}>
@@ -115,48 +116,49 @@ export function SearchFilter({
         </Col>
       )}
       {searchWithPerformer && (
-      <Col lg={8} md={8} xs={12}>
-        <SelectPerformerDropdown
-          showAll
-          placeholder="Search creator here"
-          style={{ width: '100%' }}
-          onSelect={(val) => handleSubmit('performerId', val)}
-        />
-      </Col>
+        <Col lg={8} md={8} xs={12}>
+          <SelectPerformerDropdown
+            showAll
+            placeholder="Search creator here"
+            style={{ width: '100%' }}
+            onSelect={(val) => handleSubmit('performerId', val)}
+          />
+        </Col>
       )}
       {dateRange && (
-      <Col lg={8} md={8} xs={12}>
-        <RangePicker
-          style={{ width: '100%' }}
-          onChange={(dates: [any, any], dateStrings: [string, string]) => {
-            // eslint-disable-next-line prefer-destructuring
-            state.current.fromDate = dateStrings[0];
-            // eslint-disable-next-line prefer-destructuring
-            state.current.toDate = dateStrings[1];
-            onSubmit(state.current);
-          }}
-        />
-      </Col>
+        <Col lg={8} md={8} xs={12}>
+          <RangePicker
+            disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
+            style={{ width: '100%' }}
+            onChange={(dates: [any, any], dateStrings: [string, string]) => {
+              // eslint-disable-next-line prefer-destructuring
+              state.current.fromDate = dateStrings[0];
+              // eslint-disable-next-line prefer-destructuring
+              state.current.toDate = dateStrings[1];
+              onSubmit(state.current);
+            }}
+          />
+        </Col>
       )}
       {isFree && (
-      <Col lg={8} md={8} xs={12}>
-        <Select
-          onChange={(val) => handleSubmit('isFree', val)}
-          style={{ width: '100%' }}
-          placeholder="Select type"
-          defaultValue=""
-        >
-          <Select.Option key="" value="">
-            All Type
-          </Select.Option>
-          <Select.Option key="free" value="true">
-            Free
-          </Select.Option>
-          <Select.Option key="paid" value="false">
-            Paid
-          </Select.Option>
-        </Select>
-      </Col>
+        <Col lg={8} md={8} xs={12}>
+          <Select
+            onChange={(val) => handleSubmit('isFree', val)}
+            style={{ width: '100%' }}
+            placeholder="Select type"
+            defaultValue=""
+          >
+            <Select.Option key="" value="">
+              All Type
+            </Select.Option>
+            <Select.Option key="free" value="true">
+              Free
+            </Select.Option>
+            <Select.Option key="paid" value="false">
+              Paid
+            </Select.Option>
+          </Select>
+        </Col>
       )}
     </Row>
   );

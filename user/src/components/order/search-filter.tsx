@@ -3,6 +3,7 @@ import {
   Row, Select
 } from 'antd';
 import { useRef } from 'react';
+import dayjs from 'dayjs';
 import style from './search-filter.module.scss';
 
 const { RangePicker } = DatePicker;
@@ -64,6 +65,7 @@ export function OrderSearchFilter({ onSubmit }: IProps) {
       </Col>
       <Col lg={10} md={10} xs={12}>
         <RangePicker
+          disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
           style={{ width: '100%' }}
           onChange={(dates: [any, any], dateStrings: [string, string]) => {
             // eslint-disable-next-line prefer-destructuring
