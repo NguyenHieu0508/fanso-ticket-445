@@ -1,10 +1,11 @@
 import { IPerformer } from '@interfaces/performer';
 import {
-  connect, ConnectedProps, useDispatch, useSelector
+  connect, ConnectedProps, useDispatch
 } from 'react-redux';
 import classNames from 'classnames';
 import { setSubscription } from '@redux/subscription/actions';
-import { Button } from 'antd';
+import { Button, message } from 'antd';
+import Router from 'next/router';
 import style from './subscribe-buttons.module.scss';
 
 const mapStates = (state: any) => ({
@@ -30,6 +31,15 @@ function SubscribeButtons({
   const dispatch = useDispatch();
 
   const handleSubscribe = (subscriptionType: string) => {
+    if (!user._id) {
+      message.error('Please log in or register!');
+      dispatch(setSubscription({ showModal: false, performerId: '' }));
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
+      return;
+    }
     dispatch(setSubscription({ showModal: true, performer, subscriptionType }));
   };
 
@@ -73,7 +83,7 @@ function SubscribeButtons({
           </Button>
         </div>
       )}
-      {performer.isFreeSubscription && !performer?.isSubscribed && (
+      {performer.isFreeSubscription && !performer?.isSubscribed && !performer?.usedFreeSubscription && (
         <div className={classNames(
           style['subscription-bl']
         )}
