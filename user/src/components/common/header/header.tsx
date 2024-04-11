@@ -1,11 +1,6 @@
 import { updateBalance } from '@redux/user/actions';
-import {
-  Layout
-} from 'antd';
 import { Event } from 'src/socket';
-
 import dynamic from 'next/dynamic';
-import classNames from 'classnames';
 import { useSelector, useDispatch } from 'react-redux';
 import { IUser } from '@interfaces/user';
 import style from './header.module.scss';
@@ -38,17 +33,14 @@ function Header() {
         event="payment_status_callback"
         handler={handlePaymentStatusCallback}
       />
-      <Layout.Header
-        className={classNames(
-          style.header,
-          style['main-header']
-        )}
+      <div
+        className={style['main-header']}
         id="layoutHeader"
       >
         <div className="main-container">
           <MiddleMenu />
         </div>
-      </Layout.Header>
+      </div>
     </>
   );
 }

@@ -3,7 +3,7 @@ import {
   Elements
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { Layout, FloatButton } from 'antd';
+import { FloatButton } from 'antd';
 import dynamic from 'next/dynamic';
 import { useSelector } from 'react-redux';
 import style from './primary-layout.module.scss';
@@ -23,11 +23,9 @@ function HomeLayout({
   const MainLayout = (
     <div id="primaryLayout" className="main-layout">
       <Header />
-      <Layout.Content
-        className="content"
-      >
+      <div className="main-content">
         {children}
-      </Layout.Content>
+      </div>
       <ConfirmSubscriptionPerformerForm />
       <FloatButton.BackTop className={style.backTop} />
     </div>

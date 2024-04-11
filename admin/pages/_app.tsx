@@ -19,7 +19,6 @@ import nextCookie from 'next-cookies';
 import React from 'react';
 import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
-import { ConfigProvider } from 'antd';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
 import { Merriweather_Sans } from 'next/font/google';
@@ -78,21 +77,11 @@ function Application({
       </Head>
       <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="dark">
         <Provider store={store}>
-          <ConfigProvider theme={{
-            token: {
-              colorPrimary: '#42b1e8',
-              colorInfo: '#42b1e8',
-              colorLink: '#42b1e8',
-              colorSuccess: '#4ec52a'
-            }
-          }}
-          >
+          <main className={myFont.className}>
             <BaseLayout layout={layout}>
-              <main className={myFont.className}>
-                <Component {...props.pageProps} />
-              </main>
+              <Component {...props.pageProps} />
             </BaseLayout>
-          </ConfigProvider>
+          </main>
         </Provider>
       </ThemeProvider>
     </>

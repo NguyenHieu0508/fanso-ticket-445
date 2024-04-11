@@ -62,7 +62,7 @@ function PerformerCreate({
     }
   };
   return (
-    <Layout>
+    <>
       <Head>
         <title>New Creator</title>
       </Head>
@@ -77,7 +77,7 @@ function PerformerCreate({
           onBeforeUpload={onBeforeUpload}
         />
       </Page>
-    </Layout>
+    </>
   );
 }
 

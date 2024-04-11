@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import {
-  Layout, message, Select, Button,
+  message, Select, Button,
   Input, Space, Statistic, Divider, Avatar
 } from 'antd';
 import Head from 'next/head';
@@ -14,8 +14,6 @@ import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
 import nextCookie from 'next-cookies';
 import style from './detail.module.scss';
-
-const { Content } = Layout;
 
 interface IProps {
   request: IPayoutRequest;
@@ -70,99 +68,98 @@ function PayoutDetailPage({
   const { paymentAccountInfo } = request;
   const country = countries && countries.find((c) => c.code === paymentAccountInfo?.country);
   return (
-    <Layout>
+    <>
       <Head>
         <title>Payout Request Details</title>
       </Head>
-      <Content>
-        <div className="main-container">
-          <BreadcrumbComponent
-            breadcrumbs={[
-              { title: 'Payout Requests', href: '/payout-request' },
-              {
-                title: 'Payout Request Details'
-              }
-            ]}
-          />
-          <Page>
-            <h1 style={{ marginTop: '0' }}>Payout Request Details</h1>
-            <div style={{ margin: '20px 0', textAlign: 'center', width: '100%' }} className={style['payout-stats']}>
-              <Space size="large">
-                <Statistic
-                  prefix="$"
-                  title="Total Price"
-                  value={statsPayout?.totalEarnedTokens || 0}
-                  precision={2}
-                />
-                <Statistic
-                  prefix="$"
-                  title="Paid Out Price"
-                  value={statsPayout?.previousPaidOutTokens || 0}
-                  precision={2}
-                />
-                <Statistic
-                  prefix="$"
-                  title="Remaining Price"
-                  value={statsPayout?.remainingUnpaidTokens || 0}
-                  precision={2}
-                />
-              </Space>
+      <div className="main-container">
+        <BreadcrumbComponent
+          breadcrumbs={[
+            { title: 'Payout Requests', href: '/payout-request' },
+            {
+              title: 'Payout Request Details'
+            }
+          ]}
+        />
+        <Page>
+          <h1 style={{ marginTop: '0' }}>Payout Request Details</h1>
+          <div style={{ margin: '20px 0', textAlign: 'center', width: '100%' }} className={style['payout-stats']}>
+            <Space size="large">
+              <Statistic
+                prefix="$"
+                title="Total Price"
+                value={statsPayout?.totalEarnedTokens || 0}
+                precision={2}
+              />
+              <Statistic
+                prefix="$"
+                title="Paid Out Price"
+                value={statsPayout?.previousPaidOutTokens || 0}
+                precision={2}
+              />
+              <Statistic
+                prefix="$"
+                title="Remaining Price"
+                value={statsPayout?.remainingUnpaidTokens || 0}
+                precision={2}
+              />
+            </Space>
+          </div>
+          <Divider />
+          <div className="item-list">
+            <strong>Creator</strong>
+            <div>
+              :
+              {' '}
+              <Avatar src={request?.sourceInfo?.avatar || '/no-avatar.jpg'} />
+              {' '}
+              {request?.sourceInfo?.name || request?.sourceInfo?.username || 'N/A'}
             </div>
-            <Divider />
-            <div className="item-list">
-              <strong>Creator</strong>
-              <div>
-                :
-                {' '}
-                <Avatar src={request?.sourceInfo?.avatar || '/no-avatar.jpg'} />
-                {' '}
-                {request?.sourceInfo?.name || request?.sourceInfo?.username || 'N/A'}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Requested amount</strong>
+            <div>
+              :
+              {' '}
+              $
+              {(request.requestTokens || 0).toFixed(2)}
             </div>
-            <div className="item-list">
-              <strong>Requested amount</strong>
-              <div>
-                :
-                {' '}
-                $
-                {(request.requestTokens || 0).toFixed(2)}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Requested on</strong>
+            <div>
+              :
+              {' '}
+              {formatDate(request.createdAt)}
             </div>
-            <div className="item-list">
-              <strong>Requested on</strong>
-              <div>
-                :
-                {' '}
-                {formatDate(request.createdAt)}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Note from the creator</strong>
+            <div>
+              :
+              {' '}
+              {request.requestNote}
             </div>
-            <div className="item-list">
-              <strong>Note from the creator</strong>
-              <div>
-                :
-                {' '}
-                {request.requestNote}
-              </div>
-            </div>
-            {request.paymentAccountType === 'paypal' && (
-              <div>
-                <h2>Paypal Transfer</h2>
-                <div className="item-list">
-                  <strong>Paypal Account</strong>
-                  <div>
-                    :
-                    {' '}
-                    {paymentAccountInfo?.value?.email || 'N/A'}
-                  </div>
+          </div>
+          {request.paymentAccountType === 'paypal' && (
+            <div>
+              <h2>Paypal Transfer</h2>
+              <div className="item-list">
+                <strong>Paypal Account</strong>
+                <div>
+                  :
+                  {' '}
+                  {paymentAccountInfo?.value?.email || 'N/A'}
                 </div>
-                <div className="item-list">
-                  <strong>Amount</strong>
-                  <div>
-                    : $
-                    {(request.requestTokens || 0).toFixed(2)}
-                  </div>
+              </div>
+              <div className="item-list">
+                <strong>Amount</strong>
+                <div>
+                  : $
+                  {(request.requestTokens || 0).toFixed(2)}
                 </div>
-                {/* <form action={config.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
+              </div>
+              {/* <form action={config.PAYPAY_PAYOUT_URL || 'https://www.paypal.com/cgi-bin/webscr'} method="post" className={style['paypal-payout']}>
                   <input type="hidden" name="cmd" value="_xclick" />
                   <input type="hidden" name="return" value={window.location.href} />
                   <input type="hidden" name="cancel_return" value={window.location.href} />
@@ -173,9 +170,9 @@ function PayoutDetailPage({
                   <input type="hidden" name="amount" value={(request.requestTokens || 0) * (request.tokenConversionRate || 1)} />
                   <input disabled={request?.status !== 'pending'} type="image" src="/paypal-pay-btn.png" name="submit" alt="PayPal" style={{ width: 180 }} />
                 </form> */}
-              </div>
-            )}
-            {request.paymentAccountType === 'banking' && (
+            </div>
+          )}
+          {request.paymentAccountType === 'banking' && (
             <div>
               <h2>
                 Bank Transfer
@@ -231,66 +228,66 @@ function PayoutDetailPage({
                       {' '}
                       {country?.name}
                     </span>
-                  ) : 'N/A' }
+                  ) : 'N/A'}
                 </div>
               </div>
             </div>
-            )}
-            <div style={{ marginBottom: '10px' }}>
-              <p style={{ color: 'red' }}>
-                Please update the below status manually after the transaction is processed
-              </p>
-              <Select
-                disabled={['done', 'rejected'].includes(request?.status)}
-                style={{ width: '100%' }}
-                onChange={(e) => setStatus(e)}
-                value={status}
-              >
-                {/* <Select.Option key="approved" value="approved">
+          )}
+          <div style={{ marginBottom: '10px' }}>
+            <p style={{ color: 'red' }}>
+              Please update the below status manually after the transaction is processed
+            </p>
+            <Select
+              disabled={['done', 'rejected'].includes(request?.status)}
+              style={{ width: '100%' }}
+              onChange={(e) => setStatus(e)}
+              value={status}
+            >
+              {/* <Select.Option key="approved" value="approved">
                           Approved
                         </Select.Option> */}
-                <Select.Option key="pending" value="pending">
-                  Pending
-                </Select.Option>
-                <Select.Option key="rejected" value="rejected">
-                  Rejected
-                </Select.Option>
-                <Select.Option key="done" value="done">
-                  Done
-                </Select.Option>
-              </Select>
-            </div>
-            <div style={{ marginBottom: '10px' }}>
-              <p>Note to the creator: </p>
-              <Input.TextArea
-                defaultValue={adminNote}
-                style={{ width: '100%' }}
-                onChange={(v) => setNote(v.target.value)}
-                placeholder="Write your message here"
-                autoSize={{ minRows: 3 }}
-              />
-            </div>
-            <div className="item-list-button">
-              <Button
-                disabled={submiting}
-                loading={submiting}
-                type="primary"
-                onClick={onUpdate}
-              >
-                Update
-              </Button>
-                  &nbsp;
-              <Button
-                type="default"
-                onClick={() => Router.back()}
-              >
-                Back
-              </Button>
-            </div>
-          </Page>
-        </div>
-      </Content>
-    </Layout>
+              <Select.Option key="pending" value="pending">
+                Pending
+              </Select.Option>
+              <Select.Option key="rejected" value="rejected">
+                Rejected
+              </Select.Option>
+              <Select.Option key="done" value="done">
+                Done
+              </Select.Option>
+            </Select>
+          </div>
+          <div style={{ marginBottom: '10px' }}>
+            <p>Note to the creator: </p>
+            <Input.TextArea
+              defaultValue={adminNote}
+              style={{ width: '100%' }}
+              onChange={(v) => setNote(v.target.value)}
+              placeholder="Write your message here"
+              autoSize={{ minRows: 3 }}
+            />
+          </div>
+          <div className="item-list-button">
+            <Button
+              disabled={submiting}
+              loading={submiting}
+              type="primary"
+              onClick={onUpdate}
+            >
+              Update
+            </Button>
+            &nbsp;
+            <Button
+              type="default"
+              onClick={() => Router.back()}
+            >
+              Back
+            </Button>
+          </div>
+        </Page>
+      </div>
+
+    </>
   );
 }
 

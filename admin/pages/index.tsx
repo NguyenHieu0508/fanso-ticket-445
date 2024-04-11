@@ -52,7 +52,7 @@ function Dashboard() {
   }, []);
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>Dashboard</title>
       </Head>
@@ -277,7 +277,7 @@ function Dashboard() {
           </Col>
         </Row>
       </div>
-    </Layout>
+    </>
   );
 }
 

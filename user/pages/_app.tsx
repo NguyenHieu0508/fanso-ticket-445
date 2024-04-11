@@ -150,13 +150,13 @@ function Application({
       <Script src="/lib/cubiq.min.js" />
       <ThemeProvider enableSystem={false} themes={['light', 'dark']}>
         <Provider store={store}>
-          <main className={myFont.className}>
-            <Socket>
+          <Socket>
+            <main className={myFont.className}>
               <BaseLayout layout={layout} maintenance={maintenanceMode}>
                 <Component {...props.pageProps} />
               </BaseLayout>
-            </Socket>
-          </main>
+            </main>
+          </Socket>
         </Provider>
       </ThemeProvider>
     </>

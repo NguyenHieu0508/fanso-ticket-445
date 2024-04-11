@@ -38,7 +38,7 @@ function Header(props: IProps) {
   );
 
   return (
-    <Layout.Header className={`${style.header} ${style['ant-header']}`} id="layoutHeader">
+    <div className={style['main-header']} id="layoutHeader">
       <div
         aria-hidden
         className={style.button}
@@ -47,7 +47,7 @@ function Header(props: IProps) {
         {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
       </div>
       <div className={style.rightContainer}>{rightContent}</div>
-    </Layout.Header>
+    </div>
   );
 }
 

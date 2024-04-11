@@ -4,7 +4,6 @@ import { showError } from '@lib/message';
 import {
   Button,
   Input,
-  Layout,
   Select,
   Tag,
   message
@@ -16,8 +15,6 @@ import { orderService } from 'src/services';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 import nextCookie from 'next-cookies';
-
-const { Content } = Layout;
 
 interface IProps {
   order: IOrder;
@@ -46,148 +43,146 @@ function OrderDetailPage({ order }: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>Order Details</title>
       </Head>
-      <Content>
-        <div className="main-container">
-          <BreadcrumbComponent
-            breadcrumbs={[
-              { title: 'Orders', href: '/order' },
-              {
-                title: order && order.orderNumber ? `#${order.orderNumber}` : 'Order Details'
-              }
-            ]}
-          />
-          <Page>
+      <div className="main-container">
+        <BreadcrumbComponent
+          breadcrumbs={[
+            { title: 'Orders', href: '/order' },
+            {
+              title: order && order.orderNumber ? `#${order.orderNumber}` : 'Order Details'
+            }
+          ]}
+        />
+        <Page>
 
-            <div className="item-list">
-              <strong>Order number</strong>
-              <div>
-                : #
-                {order.orderNumber}
-              </div>
+          <div className="item-list">
+            <strong>Order number</strong>
+            <div>
+              : #
+              {order.orderNumber}
             </div>
-            <div className="item-list">
-              <strong>Product name</strong>
-              <div>
-                :
-                {' '}
-                {order?.productInfo?.name || 'N/A'}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Product name</strong>
+            <div>
+              :
+              {' '}
+              {order?.productInfo?.name || 'N/A'}
             </div>
-            <div className="item-list">
-              <strong>Product description</strong>
-              <div>
-                :
-                {' '}
-                {order?.productInfo?.description || 'N/A'}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Product description</strong>
+            <div>
+              :
+              {' '}
+              {order?.productInfo?.description || 'N/A'}
             </div>
-            <div className="item-list">
-              <strong>Product type:</strong>
-              <div>
-                {' '}
-                <Tag color="pink">{order?.productInfo?.type || 'N/A'}</Tag>
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Product type:</strong>
+            <div>
+              {' '}
+              <Tag color="pink">{order?.productInfo?.type || 'N/A'}</Tag>
             </div>
-            <div className="item-list">
-              <strong>Buyer</strong>
-              <div>
-                :
-                {' '}
-                {`${order.userInfo?.name || 'N/A'}  - @${order.userInfo?.username || 'n/a'}`}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Buyer</strong>
+            <div>
+              :
+              {' '}
+              {`${order.userInfo?.name || 'N/A'}  - @${order.userInfo?.username || 'n/a'}`}
             </div>
-            <div className="item-list">
-              <strong>Seller</strong>
-              <div>
-                :
-                {' '}
-                {`${order.performerInfo?.name || 'N/A'}  - @${order.performerInfo?.username || 'n/a'}`}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Seller</strong>
+            <div>
+              :
+              {' '}
+              {`${order.performerInfo?.name || 'N/A'}  - @${order.performerInfo?.username || 'n/a'}`}
             </div>
-            <div className="item-list">
-              <strong>Unit price</strong>
-              <div>
-                :
-                {' '}
-                $
-                {(order.unitPrice || 0).toFixed(2)}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Unit price</strong>
+            <div>
+              :
+              {' '}
+              $
+              {(order.unitPrice || 0).toFixed(2)}
             </div>
-            <div className="item-list">
-              <strong>Quantity</strong>
-              <div>
-                :
-                {' '}
-                {order.quantity}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Quantity</strong>
+            <div>
+              :
+              {' '}
+              {order.quantity}
             </div>
-            <div className="item-list">
-              <strong>Total price</strong>
-              <div>
-                :
-                {' '}
-                $
-                {(order.totalPrice || 0).toFixed(2)}
-              </div>
+          </div>
+          <div className="item-list">
+            <strong>Total price</strong>
+            <div>
+              :
+              {' '}
+              $
+              {(order.totalPrice || 0).toFixed(2)}
             </div>
-            {order?.productInfo?.type === 'physical' ? (
-              <div className="main-container">
-                <div className="item-list">
-                  <strong>Delivery Address</strong>
-                  <div>
-                    :
-                    {' '}
-                    {order?.deliveryAddress || 'N/A'}
-                  </div>
-                </div>
-                <div className="item-list">
-                  <strong>Shipping Code</strong>
-                  <div>
-                    <Input
-                      disabled={!['shipping', 'processing'].includes(deliveryStatus)}
-                      placeholder="Enter shipping code here"
-                      defaultValue={order?.shippingCode}
-                      onChange={(e) => setShippingCode(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="item-list">
-                  <strong>Delivery Status</strong>
-                  <div>
-                    <Select
-                      onChange={(e) => setDeliveryStatus(e)}
-                      defaultValue={order.deliveryStatus}
-                      disabled={submiting || order.deliveryStatus === 'refunded'}
-                    >
-                      <Select.Option key="processing" value="processing" disabled>
-                        Processing
-                      </Select.Option>
-                      <Select.Option key="shipping" value="shipping">
-                        Shipping
-                      </Select.Option>
-                      <Select.Option key="delivered" value="delivered">
-                        Delivered
-                      </Select.Option>
-                      <Select.Option key="refunded" value="refunded">
-                        Refunded
-                      </Select.Option>
-                    </Select>
-                  </div>
-                </div>
-                <div className="item-list-button">
-                  <Button type="primary" onClick={onUpdate}>Update</Button>
-                  <Button danger onClick={() => Router.push('/order')} style={{ margin: '0 0 0 10px' }}>Back</Button>
+          </div>
+          {order?.productInfo?.type === 'physical' ? (
+            <div className="main-container">
+              <div className="item-list">
+                <strong>Delivery Address</strong>
+                <div>
+                  :
+                  {' '}
+                  {order?.deliveryAddress || 'N/A'}
                 </div>
               </div>
-            ) : <div className="item-list"><Tag color="success">{order.deliveryStatus}</Tag></div>}
-          </Page>
-        </div>
-      </Content>
-    </Layout>
+              <div className="item-list">
+                <strong>Shipping Code</strong>
+                <div>
+                  <Input
+                    disabled={!['shipping', 'processing'].includes(deliveryStatus)}
+                    placeholder="Enter shipping code here"
+                    defaultValue={order?.shippingCode}
+                    onChange={(e) => setShippingCode(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="item-list">
+                <strong>Delivery Status</strong>
+                <div>
+                  <Select
+                    onChange={(e) => setDeliveryStatus(e)}
+                    defaultValue={order.deliveryStatus}
+                    disabled={submiting || order.deliveryStatus === 'refunded'}
+                  >
+                    <Select.Option key="processing" value="processing" disabled>
+                      Processing
+                    </Select.Option>
+                    <Select.Option key="shipping" value="shipping">
+                      Shipping
+                    </Select.Option>
+                    <Select.Option key="delivered" value="delivered">
+                      Delivered
+                    </Select.Option>
+                    <Select.Option key="refunded" value="refunded">
+                      Refunded
+                    </Select.Option>
+                  </Select>
+                </div>
+              </div>
+              <div className="item-list-button">
+                <Button type="primary" onClick={onUpdate}>Update</Button>
+                <Button danger onClick={() => Router.push('/order')} style={{ margin: '0 0 0 10px' }}>Back</Button>
+              </div>
+            </div>
+          ) : <div className="item-list"><Tag color="success">{order.deliveryStatus}</Tag></div>}
+        </Page>
+      </div>
+    </>
   );
 }
 

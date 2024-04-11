@@ -16,10 +16,10 @@ interface ISiderProps {
   menus: any;
 }
 
-function Sider(props: ISiderProps) {
-  const {
-    collapsed, isMobile, siteName, menus
-  } = props;
+function Sider({ collapsed, isMobile, siteName, menus }: ISiderProps) {
+
+
+  console.log(collapsed)
 
   const { publicRuntimeConfig: config } = getConfig();
   const { theme = 'light', setTheme } = useTheme();
@@ -38,7 +38,6 @@ function Sider(props: ISiderProps) {
       <div className={style.brand}>
         <Logo />
       </div>
-
       <div className={style.menuContainer}>
         <SiderMenu
           menus={menus}

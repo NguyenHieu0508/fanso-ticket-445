@@ -101,7 +101,7 @@ function BlockCountries() {
   ];
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>Block Countries</title>
       </Head>
@@ -121,7 +121,7 @@ function BlockCountries() {
           )}
         </div>
       </Page>
-    </Layout>
+    </>
   );
 }
 

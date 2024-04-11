@@ -43,14 +43,9 @@
     color: var(--colorBlack);
   }
 
-  .ant-layout.main-layout {
-    background: var(--colorWhite);
-  }
-
-  .ant-layout-content {
+  .main-content {
     min-height: 80vh;
-    padding: 51px 0 0;
-    color: var(--colorBlack);
+    padding: 54px 0 0;
   }
 
   .ant-collapse-header-text,
