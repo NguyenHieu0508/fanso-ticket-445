@@ -35,7 +35,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
   const { publicRuntimeConfig: config } = getConfig();
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>Log in</title>
       </Head>
@@ -97,7 +97,7 @@ function Login({ login: handlerLogin, loginAuth, ui }: IProps) {
       <div className={style.footer}>
         {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
       </div>
-    </Layout>
+    </>
   );
 }
 

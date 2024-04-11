@@ -1,4 +1,4 @@
-import { Layout, FloatButton } from 'antd';
+import { FloatButton } from 'antd';
 import { connect } from 'react-redux';
 import { updateUIValue, loadUIValue } from 'src/redux/ui/actions';
 import Sider from '@components/common/layout/sider';
@@ -406,20 +406,18 @@ function PrimaryLayout({
   };
 
   return (
-    <Layout>
-      <div className={style['main-container']}>
-        <Sider {...siderProps} />
-        <div className={style['right-container']}>
-          <Header {...headerProps} />
-          <div className={style['main-content']}>
-            {routerChange && <Loader />}
-            {children}
-          </div>
+    <div className={style['main-container']}>
+      <Sider {...siderProps} />
+      <div className={style['right-container']}>
+        <Header {...headerProps} />
+        <div className={style['main-content']}>
+          {routerChange && <Loader />}
+          {children}
         </div>
-        <FloatButton.BackTop className={style.backTop} />
-        {!collapsed && <div aria-hidden onClick={() => onCollapseChange(!collapsed)} className={style['mask-layout']} />}
       </div>
-    </Layout>
+      <FloatButton.BackTop className={style.backTop} />
+      {!collapsed && <div aria-hidden onClick={() => onCollapseChange(!collapsed)} className={style['mask-layout']} />}
+    </div>
   );
 }
 

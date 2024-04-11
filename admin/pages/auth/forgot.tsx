@@ -1,5 +1,5 @@
 import {
-  Layout, Form, Input, Button, Row, message
+  Form, Input, Button, Row, message
 } from 'antd';
 import { useState } from 'react';
 import { connect } from 'react-redux';
@@ -39,7 +39,7 @@ function ForgotPassword({ ui }: IProps) {
   };
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>Forgot password</title>
       </Head>
@@ -85,7 +85,7 @@ function ForgotPassword({ ui }: IProps) {
       <div className={style.footer}>
         {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
       </div>
-    </Layout>
+    </>
   );
 }
 

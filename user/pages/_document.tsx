@@ -35,10 +35,6 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
       <StyleProvider cache={cache} hashPriority="high">
         <ConfigProvider theme={{
           token: {
-            fontFamily: 'inherit',
-            colorLinkActive: '#42b1e8',
-            colorPrimaryActive: '#42b1e8',
-            colorPrimaryBg: '#42b1e8',
             colorPrimary: '#42b1e8',
             colorInfo: '#42b1e8',
             colorLink: '#42b1e8',

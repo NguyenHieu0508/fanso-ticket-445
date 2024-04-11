@@ -1,6 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { message, Layout } from 'antd';
+import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { videoService } from '@services/video.service';
 import { SearchFilter } from '@components/common/search-filter';
@@ -110,7 +110,7 @@ function Videos({ performerId }: IProps) {
   }, []);
 
   return (
-    <Layout>
+    <>
       <Head>
         <title>Videos</title>
       </Head>
@@ -135,7 +135,7 @@ function Videos({ performerId }: IProps) {
           />
         </div>
       </Page>
-    </Layout>
+    </>
   );
 }
 

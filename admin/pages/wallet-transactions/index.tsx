@@ -3,7 +3,7 @@ import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/common/search-filter';
 import PaymentTableList from '@components/purchase-item/payment-token-history-table';
 import { getResponseError } from '@lib/utils';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { tokenTransactionService } from 'src/services';
@@ -101,7 +101,7 @@ function PurchasedItemHistoryPage() {
     setLoading(false);
   }, [loading]);
   return (
-    <Layout>
+    <>
       <Head>
         <title>Wallet Transactions</title>
       </Head>
@@ -122,7 +122,7 @@ function PurchasedItemHistoryPage() {
           />
         </div>
       </Page>
-    </Layout>
+    </>
   );
 }
 
