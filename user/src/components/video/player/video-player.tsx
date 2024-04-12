@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useInView, defaultFallbackInView } from 'react-intersection-observer';
 import classNames from 'classnames';
 import videojs from 'video.js';
-import { isMobile } from 'react-device-detect';
 import style from './video-player.module.scss';
 
 type IProps = {
@@ -20,7 +19,7 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
 
   const [preInview, setPreInview] = useState(false);
   const { ref, inView } = useInView({
-    threshold: isMobile ? 0.7 : 0.99
+    threshold: 0.7
   });
 
   const onChangeVolume = () => {
@@ -62,14 +61,6 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
         // videojs.log('player is ready');
         onReady && onReady(player);
       });
-
-      // You could update an existing player in the `else` block here
-      // on prop change, for example:
-    } else {
-      const player = playerRef.current;
-
-      player.autoplay(options.autoplay);
-      player.src(options.sources);
     }
   }, [options, videoRef]);
 
@@ -94,7 +85,7 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
     if (inView) {
       setTimeout(() => {
         setPreInview(true);
-      }, 1000);
+      }, 500);
     } else {
       setPreInview(false);
     }
