@@ -1,9 +1,12 @@
 const {
-  DB, COLLECTION
+  DB,
+  COLLECTION
 } = require('./lib');
 
 async function reorderSettings(group, arrayKeys = []) {
-  const settings = await DB.collection(COLLECTION.SETTING).find({ group }).toArray();
+  const settings = await DB.collection(COLLECTION.SETTING).find({
+    group
+  }).toArray();
   let tmp = 0;
   await settings.reduce(async (lp, setting) => {
     await lp;
@@ -13,7 +16,9 @@ async function reorderSettings(group, arrayKeys = []) {
       ordering = arrayKeys.length + tmp;
       tmp += 1;
     }
-    await DB.collection(COLLECTION.SETTING).updateOne({ _id: setting._id }, {
+    await DB.collection(COLLECTION.SETTING).updateOne({
+      _id: setting._id
+    }, {
       $set: {
         ordering
       }
@@ -62,30 +67,34 @@ module.exports.up = async function up(next) {
 
   // socials
   await DB.collection(COLLECTION.SETTING).updateOne({
-    key: 'googleHr',
+    key: 'googleHr'
   }, {
-    value: null,
-    name: 'Google Login',
-    description: 'Provide login info for Google',
-    public: false,
-    group: 'socials',
-    editable: true,
-    type: 'hr',
-    autoload: false
+    $set: {
+      value: null,
+      name: 'Google Login',
+      description: 'Provide login info for Google',
+      public: false,
+      group: 'socials',
+      editable: true,
+      type: 'hr',
+      autoload: false
+    }
   }, {
     upsert: true
   });
   await DB.collection(COLLECTION.SETTING).updateOne({
-    key: 'twitterHr',
+    key: 'twitterHr'
   }, {
-    value: null,
-    name: 'Twitter Login',
-    description: 'Provide login info for Twitter',
-    public: false,
-    group: 'socials',
-    editable: true,
-    type: 'hr',
-    autoload: false
+    $set: {
+      value: null,
+      name: 'Twitter Login',
+      description: 'Provide login info for Twitter',
+      public: false,
+      group: 'socials',
+      editable: true,
+      type: 'hr',
+      autoload: false
+    }
   }, {
     upsert: true
   });
