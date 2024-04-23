@@ -26,7 +26,7 @@ async function bootstrap() {
   // socket io redis - for chat
   app.useWebSocketAdapter(new RedisIoAdapter(app));
   // avoid warning for max listeners memory leak
-  process.setMaxListeners(50);
+  process.setMaxListeners(200);
 
   if (process.env.NODE_ENV === 'development') {
     // generate api docs
