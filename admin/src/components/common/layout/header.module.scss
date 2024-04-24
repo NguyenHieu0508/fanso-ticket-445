@@ -1,13 +1,16 @@
 .main-header {
-  padding: 0 !important;
-  box-shadow: 4px 4px 40px 0 rgb(0 0 0 / 5%);
-  position: relative;
+  // box-shadow: 4px 4px 40px 0 rgb(0 0 0 / 5%);
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100% - 256px);
   display: flex;
   justify-content: space-between;
-  height: 72px;
-  z-index: 9;
+  height: 60px;
+  z-index: 99;
   align-items: center;
-  background-color: var(--colorLightBlue);
+  background-color: var(--colorWhite);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 
   :global {
 
@@ -55,7 +58,7 @@
     align-items: center;
   }
 
-  .button {
+  .collapse-btn {
     width: 72px;
     height: 72px;
     line-height: 72px;
@@ -63,5 +66,10 @@
     font-size: 30px;
     cursor: pointer;
     color: var(--colorPrimary);
+  }
+
+
+  @media (max-width: 550px) {
+    width: 100% !important;
   }
 }

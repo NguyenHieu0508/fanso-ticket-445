@@ -71,6 +71,7 @@
       height: 140px;
       margin-left: -10px;
       margin-right: -10px;
+      border-radius: 0;
     }
   }
 
@@ -215,9 +216,8 @@
             display: inline-flex;
             align-items: center;
 
-            @media screen and (max-width: 768px) {
+            @media screen and (max-width: 550px) {
               margin: 0;
-              max-width: 100px;
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
