@@ -33,6 +33,7 @@ export class QueueModule {
           removeOnSuccess: true,
           removeOnFailure: true, // dont need store
           redisScanCount: 100,
+          maxListeners: 100,
           ...opts || {}
         };
         return new QueueService(config);
