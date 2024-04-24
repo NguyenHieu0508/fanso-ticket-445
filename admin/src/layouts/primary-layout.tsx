@@ -14,6 +14,8 @@ import { Router } from 'next/router';
 import Loader from '@components/common/base/loader';
 import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
+import { IUser } from 'src/interfaces';
+import classnames from 'classnames';
 import style from './primary-layout.module.scss';
 
 interface DefaultProps extends IUIConfig {
@@ -21,10 +23,11 @@ interface DefaultProps extends IUIConfig {
   ui: IUIConfig;
   updateUIValue: Function;
   loadUIValue: Function;
+  currentUser: IUser;
 }
 
 function PrimaryLayout({
-  children, ui, updateUIValue: handleUpdateUI, loadUIValue: handleLoadUI
+  children, ui, updateUIValue: handleUpdateUI, loadUIValue: handleLoadUI, currentUser
 }: DefaultProps) {
   const [routerChange, setRouterChange] = useState(false);
 
@@ -43,12 +46,8 @@ function PrimaryLayout({
   }, []);
 
   const {
-    collapsed, logo, siteName
+    collapsed, logo
   } = ui;
-  const headerProps = {
-    collapsed,
-    onCollapseChange
-  };
 
   const sliderMenus = [
     {
@@ -396,34 +395,35 @@ function PrimaryLayout({
     }
   ];
 
-  const siderProps = {
-    collapsed,
-    isMobile,
-    logo,
-    siteName,
-    menus: sliderMenus,
-    onCollapseChange
-  };
-
   return (
-    <div className={style['main-container']}>
-      <Sider {...siderProps} />
-      <div className={style['right-container']}>
-        <Header {...headerProps} />
-        <div className={style['main-content']}>
-          {routerChange && <Loader />}
-          {children}
-        </div>
+    <div className={style['main-container']} id="primaryLayout">
+      <Header
+        collapsed={collapsed}
+        onCollapseChange={onCollapseChange}
+        currentUser={currentUser}
+      />
+      <Sider
+        collapsed={collapsed}
+        isMobile={isMobile}
+        logo={logo}
+        menus={sliderMenus}
+      />
+      <div className={classnames(style['main-content'], {
+        [style.collapsed]: !collapsed
+      })}
+      >
+        {routerChange && <Loader />}
+        {children}
       </div>
-      <FloatButton.BackTop className={style.backTop} />
-      {!collapsed && <div aria-hidden onClick={() => onCollapseChange(!collapsed)} className={style['mask-layout']} />}
+      <FloatButton.BackTop className={style.backTop} target={() => document.querySelector('#primaryLayout') as any} />
     </div>
   );
 }
 
 const mapStateToProps = (state: any) => ({
   ui: state.ui,
-  auth: state.auth
+  auth: state.auth,
+  currentUser: { ...state.user.current }
 });
 const mapDispatchToProps = { updateUIValue, loadUIValue };
 

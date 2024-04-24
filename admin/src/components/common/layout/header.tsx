@@ -1,20 +1,22 @@
 import {
-  Layout, Menu, Avatar, Dropdown
+  Menu, Avatar, Dropdown
 } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
-import { connect } from 'react-redux';
 import Link from 'next/link';
 import { IUser } from 'src/interfaces';
+import { logout } from '@redux/auth/actions';
+import { useDispatch } from 'react-redux';
 import style from './header.module.scss';
 
 interface IProps {
-  collapsed?: boolean;
-  onCollapseChange?: Function;
-  currentUser?: IUser;
+  collapsed: boolean;
+  onCollapseChange: Function;
+  currentUser: IUser;
 }
 
-function Header(props: IProps) {
-  const { collapsed, onCollapseChange, currentUser } = props;
+function Header({ collapsed, onCollapseChange, currentUser }: IProps) {
+  const dispatch = useDispatch();
+
   const rightContent = (
     <Dropdown overlay={(
       <Menu key="user" mode="horizontal">
@@ -24,9 +26,9 @@ function Header(props: IProps) {
           </Link>
         </Menu.Item>
         <Menu.Item key="SignOut">
-          <Link href="/auth/logout">
+          <a aria-hidden onClick={() => dispatch(logout())}>
             Log out
-          </Link>
+          </a>
         </Menu.Item>
       </Menu>
     )}
@@ -38,10 +40,10 @@ function Header(props: IProps) {
   );
 
   return (
-    <div className={style['main-header']} id="layoutHeader">
+    <div className={style['main-header']} style={{ width: !collapsed ? 'calc(100% - 256px)' : 'calc(100% - 80px)' }} id="layoutHeader">
       <div
         aria-hidden
-        className={style.button}
+        className={style['collapse-btn']}
         onClick={onCollapseChange.bind(this, !collapsed)}
       >
         {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
@@ -51,5 +53,4 @@ function Header(props: IProps) {
   );
 }
 
-const mapState = (state: any) => ({ currentUser: state.user.current });
-export default connect(mapState)(Header);
+export default Header;

@@ -84,8 +84,8 @@ function EmailTemplateUpdate({ id }: IProps) {
           <Form
             onFinish={submit}
             initialValues={template}
-            labelCol={{ span: 4 }}
-            wrapperCol={{ span: 20 }}
+            labelCol={{ span: 24 }}
+            wrapperCol={{ span: 24 }}
           >
             <Form.Item
               name="subject"
@@ -109,11 +109,10 @@ function EmailTemplateUpdate({ id }: IProps) {
               </Select>
             </Form.Item>
 
-            <Form.Item wrapperCol={{ pull: 0 }}>
+            <Form.Item className="text-center">
               <Button
                 type="primary"
                 htmlType="submit"
-                style={{ float: 'right' }}
                 loading={submiting}
               >
                 Submit

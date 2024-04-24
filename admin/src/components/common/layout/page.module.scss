@@ -1,13 +1,20 @@
-.contentInner {
+.content_inner {
   background: var(--colorWhite);
-  padding: 0 24px;
-  min-height: calc(100vh - 230px);
-  position: relative;
-}
+  padding: 25px 20px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 
-@media (max-width: 767px) {
-  .contentInner {
-    padding: 12px 12px 50px;
-    min-height: calc(100vh - 160px);
+  @media screen and (max-width: 768px) {
+    padding: 20px 15px;
+    border-radius: 15px;
+    gap: 5px;
+  }
+
+  @media screen and (max-width: 550px) {
+    padding: 15px 10px;
+    border-radius: 10px;
+    gap: 5px;
   }
 }

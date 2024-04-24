@@ -4,6 +4,9 @@ import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 import { isMobile } from 'react-device-detect';
+import getConfig from 'next/config';
+
+const { publicRuntimeConfig: { SITE_URL } } = getConfig();
 
 interface IProps {
   dataSource: any;
@@ -20,30 +23,26 @@ export function TableListMenu({
   const columns = [
     {
       title: 'Title',
-      dataIndex: 'title'
+      dataIndex: 'title',
+      render(title: string, record: any) {
+        return (
+          <a href={`${SITE_URL}${record.path}`} target="_blank" rel="noreferrer">
+            {title}
+          </a>
+        );
+      }
     },
     {
       title: 'Path',
-      dataIndex: 'path'
+      dataIndex: 'path',
+      render(path: string) {
+        return (
+          <a href={`${SITE_URL}${path}`} target="_blank" rel="noreferrer">
+            {path}
+          </a>
+        );
+      }
     },
-    // {
-    //   title: 'Ordering',
-    //   dataIndex: 'ordering',
-    //   sorter: true
-    // },
-    // {
-    //   title: 'Public',
-    //   dataIndex: 'public',
-    //   sorter: true,
-    //   render(isPublic: boolean) {
-    //     switch (isPublic) {
-    //       case true:
-    //         return <Tag color="green">Yes</Tag>;
-    //       case false:
-    //         return <Tag color="red">No</Tag>;
-    //     }
-    //   }
-    // },
     {
       title: 'Updated On',
       dataIndex: 'updatedAt',

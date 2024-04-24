@@ -1,28 +1,31 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { Layout, Switch } from 'antd';
-import Link from 'next/link';
 import getConfig from 'next/config';
 import { useTheme } from 'next-themes';
-import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import Link from 'next/link';
 import { SiderMenu } from './menu';
 import style from './sider.module.scss';
 
-const Logo = dynamic(() => import('../base/logo'), { ssr: false });
+const { publicRuntimeConfig: config } = getConfig();
 
 interface ISiderProps {
   collapsed: boolean;
   isMobile: boolean;
-  siteName: string;
   menus: any;
+  logo: string;
 }
 
-function Sider({ collapsed, isMobile, siteName, menus }: ISiderProps) {
+function Sider({
+  collapsed, isMobile, menus, logo
+}: ISiderProps) {
+  const { theme, setTheme } = useTheme();
 
+  const [checked, setChecked] = useState(theme === 'dark');
 
-  console.log(collapsed)
-
-  const { publicRuntimeConfig: config } = getConfig();
-  const { theme = 'light', setTheme } = useTheme();
+  useEffect(() => {
+    setChecked(theme === 'dark');
+  }, [theme]);
 
   return (
     <Layout.Sider
@@ -32,13 +35,22 @@ function Sider({ collapsed, isMobile, siteName, menus }: ISiderProps) {
       trigger={null}
       collapsible
       collapsed={collapsed}
-      // onBreakpoint={!isMobile && onCollapseChange}
       className={collapsed ? `${style.sider} ${style.collapsed}` : style.sider}
     >
       <div className={style.brand}>
-        <Logo />
+        <Link href="/">
+          <Image
+            alt="logo"
+            width={150}
+            height={150}
+            quality={70}
+            priority
+            sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
+            src={logo}
+          />
+        </Link>
       </div>
-      <div className={style.menuContainer}>
+      <div className={style.menu_container}>
         <SiderMenu
           menus={menus}
           theme={theme}
@@ -46,20 +58,21 @@ function Sider({ collapsed, isMobile, siteName, menus }: ISiderProps) {
           collapsed={collapsed}
         />
       </div>
-      {!collapsed && (
-        <div className={style.switchTheme}>
-          <span>
-            v
-            {config.BUILD_VERSION}
-          </span>
+      <div className={style.switch_theme}>
+        <span>
+          v
+          {config.BUILD_VERSION}
+        </span>
+        {!collapsed && (
           <Switch
             onChange={() => (setTheme(theme === 'dark' ? 'light' : 'dark'))}
-            checked={theme === 'dark'}
+            checked={checked}
+            defaultChecked={false}
             checkedChildren="Dark"
             unCheckedChildren="Light"
           />
-        </div>
-      )}
+        )}
+      </div>
     </Layout.Sider>
   );
 }

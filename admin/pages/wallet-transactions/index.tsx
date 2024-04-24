@@ -6,6 +6,7 @@ import { getResponseError } from '@lib/utils';
 import { message } from 'antd';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
+import { isMobile } from 'react-device-detect';
 import { tokenTransactionService } from 'src/services';
 
 function PurchasedItemHistoryPage() {
@@ -115,7 +116,9 @@ function PurchasedItemHistoryPage() {
         <div className="table-responsive">
           <PaymentTableList
             dataSource={paymentList}
-            pagination={pagination}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
             onChange={handleTableChange}
             rowKey="_id"
             loading={searching}

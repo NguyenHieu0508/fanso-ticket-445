@@ -4,6 +4,7 @@ import {
   Button, Collapse, Table, Tag
 } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   items: any[];
@@ -98,7 +99,10 @@ const reportTableList = ({
       className="table"
       pagination={{
         total,
-        pageSize
+        pageSize,
+        position: ['bottomCenter'],
+        showSizeChanger: false,
+        simple: isMobile
       }}
       rowKey="_id"
       loading={searching}
