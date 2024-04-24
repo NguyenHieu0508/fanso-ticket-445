@@ -15,10 +15,16 @@ import { FormInstance } from 'antd/lib/form';
 import { getResponseError } from '@lib/utils';
 import dynamic from 'next/dynamic';
 import { PaymentSettingsForm } from '@components/setting/payment-settings';
+import style from './index.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
+
+const layout = {
+  labelCol: { span: 24 },
+  wrapperCol: { span: 24 }
+};
 
 class Settings extends PureComponent {
   state = {
@@ -310,10 +316,6 @@ class Settings extends PureComponent {
     const {
       updating, selectedTab, list, loading
     } = this.state;
-    const layout = {
-      labelCol: { span: 24 },
-      wrapperCol: { span: 24 }
-    };
 
     const initialValues = {} as any;
     list.forEach((item: ISetting) => {
@@ -326,21 +328,19 @@ class Settings extends PureComponent {
           <title>Site Settings</title>
         </Head>
         <Page>
-          <div style={{ marginBottom: '20px' }}>
-            <Menu onClick={this.onMenuChange.bind(this)} selectedKeys={[selectedTab]} mode="horizontal">
-              <Menu.Item key="general">General</Menu.Item>
-              <Menu.Item key="email">Email</Menu.Item>
-              <Menu.Item key="mailer">SMTP</Menu.Item>
-              <Menu.Item key="custom">SEO</Menu.Item>
-              <Menu.Item key="commission">Commission</Menu.Item>
-              <Menu.Item key="pricing">Pricing</Menu.Item>
-              {/* <Menu.Item key="s3">S3</Menu.Item> */}
-              <Menu.Item key="agora">Agora Live</Menu.Item>
-              <Menu.Item key="paymentGateways">Payment Gateways</Menu.Item>
-              <Menu.Item key="socials">Socials Login</Menu.Item>
-              <Menu.Item key="analytics">GG Analytics</Menu.Item>
-            </Menu>
-          </div>
+          <Menu className={`${style['menu-items']} ${style['menu-settings']}`} onClick={this.onMenuChange.bind(this)} selectedKeys={[selectedTab]} mode="horizontal">
+            <Menu.Item key="general">General</Menu.Item>
+            <Menu.Item key="email">Email</Menu.Item>
+            <Menu.Item key="mailer">SMTP</Menu.Item>
+            <Menu.Item key="custom">SEO</Menu.Item>
+            <Menu.Item key="commission">Commission</Menu.Item>
+            <Menu.Item key="pricing">Pricing</Menu.Item>
+            {/* <Menu.Item key="s3">S3</Menu.Item> */}
+            <Menu.Item key="agora">Agora Live</Menu.Item>
+            <Menu.Item key="paymentGateways">Payment Gateways</Menu.Item>
+            <Menu.Item key="socials">Socials Login</Menu.Item>
+            <Menu.Item key="analytics">GG Analytics</Menu.Item>
+          </Menu>
 
           {loading ? (
             <Loader />
