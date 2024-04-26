@@ -1,57 +1,49 @@
 .feed-slider {
   position: relative;
+  border-radius: 6px;
+  background-color: var(--colorBlack);
+  overflow: auto;
+  display: flex;
+  width: 100%;
+  flex-wrap: nowrap;
+  align-items: center;
 
-  :global .ant-carousel {
-
-    .slick-slide {
-      border-radius: 5px;
-      overflow: hidden;
-
-      &>div {
-        img {
-          cursor: pointer;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-      }
-    }
-
-    .slick-arrow {
-      background-color: var(--colorPrimary);
-      color: var(--colorWhite);
-      height: 36px;
-      width: 36px;
-      line-height: 40px;
-      opacity: 0.6;
-      font-size: 18px;
-      border-radius: 50%;
-      z-index: 1;
-
-      &.slick-prev {
-        inset-inline-start: 5px;
-      }
-
-      &.slick-next {
-        inset-inline-end: 5px;
-      }
-
-      &:hover {
-        opacity: 1;
-      }
-    }
+  img {
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+    object-fit: contain;
   }
 
-  .proccessing {
-    display: flex !important;
-    height: 460px;
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
+  .slide-top {
+    position: absolute;
+    top: 0;
+    padding: 8px 12px;
+    width: calc(100% - 24px);
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    border-radius: 6px;
+    cursor: pointer;
+
+    .count {
+      font-size: 13px;
+      background-color: rgba(0, 0, 0, .3);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .btn-grp {
+      border-radius: 5px;
+      background-color: rgba(0, 0, 0, .3);
+
+      :global .ant-btn {
+        background: transparent;
+        border: none;
+        outline: none;
+        box-shadow: none;
+        color: var(--colorWhite);
+      }
+    }
   }
 }
