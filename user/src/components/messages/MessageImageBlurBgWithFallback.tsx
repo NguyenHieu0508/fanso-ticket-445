@@ -16,6 +16,7 @@ function MessageImageBlurBgWithFallback(props: IProps) {
     handleViewPopup
   } = props;
   const [imgSrc, setImgSrc] = useState(src);
+
   return (
     <div
       aria-hidden
@@ -36,21 +37,6 @@ function MessageImageBlurBgWithFallback(props: IProps) {
           }}
         />
       </div>
-      {/* <div className={style['blur-content']}>
-        <Image
-          key={key}
-          width={256}
-          height={256}
-          {...options}
-          src={imgSrc}
-          sizes="20vw"
-          placeholder="blur"
-          blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
-          onError={() => {
-            setImgSrc(fallbackSrc);
-          }}
-        />
-      </div> */}
     </div>
   );
 }

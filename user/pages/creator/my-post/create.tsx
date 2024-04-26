@@ -4,7 +4,7 @@ import {
 import PageHeading from '@components/common/page-heading';
 import FeedForm from '@components/post/form';
 import { IPerformer } from '@interfaces/index';
-import { message } from 'antd';
+import { Tooltip, message } from 'antd';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import classNames from 'classnames';
 import style from './create.module.scss';
+import { LiveIcon } from 'src/icons';
 
 function CreatePost() {
   const router = useRouter();
@@ -32,35 +33,31 @@ function CreatePost() {
       <SeoMetaHead pageTitle="New Post" />
       <div className="main-container">
         <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => router.push('/creator/my-post')} />
-        <div>
-          {!chosenType ? (
+        {!chosenType ? (
+          <>
+            <h3 className={style['heading-txt']}>Select a post type below:</h3>
             <div className={classNames(
-              style['story-switch-type']
+              style['post-types']
             )}
             >
-              <div aria-hidden className={`${style['type-item']} ${style.left}`} onClick={() => { setType('photo'); setChosenType(true); }}>
-                <span><PictureOutlined /></span>
-                <p>Create a Photo post</p>
+              <div aria-hidden className={style['type-item']} onClick={() => { setType('photo'); setChosenType(true); }}>
+                <Tooltip title="Create a Photo post"><PictureOutlined /></Tooltip>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.right}`} onClick={() => { setType('video'); setChosenType(true); }}>
-                <span><VideoCameraOutlined /></span>
-                <p>Create a Video post</p>
+              <div aria-hidden className={style['type-item']} onClick={() => { setType('video'); setChosenType(true); }}>
+                <Tooltip title="Create a Video post"><VideoCameraOutlined /></Tooltip>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.right_bottom}`} onClick={() => { setType('text'); setChosenType(true); }}>
-                <span>Aa</span>
-                <p>Create a Text post</p>
+              <div aria-hidden className={style['type-item']} onClick={() => { setType('text'); setChosenType(true); }}>
+                <Tooltip title="Create a Text post">Aa</Tooltip>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.right_bottom}`} onClick={() => { setType('audio'); setChosenType(true); }}>
-                <span><AudioOutlined /></span>
-                <p>Create a Audio post</p>
+              <div aria-hidden className={style['type-item']} onClick={() => { setType('audio'); setChosenType(true); }}>
+                <Tooltip title="Create a Audio post"><AudioOutlined /></Tooltip>
               </div>
-              <div aria-hidden className={`${style['type-item']} ${style.left_bottom}`} onClick={() => { setType('scheduled-streaming'); setChosenType(true); }}>
-                <span><VideoCameraAddOutlined /></span>
-                <p>Create a Scheduled stream</p>
+              <div aria-hidden className={style['type-item']} onClick={() => { setType('scheduled-streaming'); setChosenType(true); }}>
+                <Tooltip title="Create a Scheduled stream post"><LiveIcon /></Tooltip>
               </div>
             </div>
-          ) : (<FeedForm type={type} discard={() => { setType(''); setChosenType(false); }} />)}
-        </div>
+          </>
+        ) : (<FeedForm type={type} discard={() => { setType(''); setChosenType(false); }} />)}
       </div>
     </>
   );

@@ -3,11 +3,10 @@ import {
   useEffect, useState, useReducer
 } from 'react';
 import {
-  PlusOutlined, PlayCircleOutlined, DeleteOutlined
+  PlusOutlined, PlayCircleOutlined, DeleteOutlined, DownOutlined
 } from '@ant-design/icons';
 import {
-  Progress, Button, Upload, Tooltip, message, Spin,
-  Image
+  Progress, Button, Upload, Tooltip, message, Image
 } from 'antd';
 import dynamic from 'next/dynamic';
 import getConfig from 'next/config';
@@ -24,11 +23,11 @@ const VideoPlayerViewModal = dynamic(
 
 interface IProps {
   onFilesSelected: Function;
-  disabled: boolean;
+  onClose: Function;
 }
 
 function MessageUploadMedia({
-  onFilesSelected, disabled
+  onFilesSelected, onClose
 }: IProps) {
   const [files, setFiles] = useState([]);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -89,8 +88,7 @@ function MessageUploadMedia({
     }
     if (slFiles.indexOf(file) === slFiles.length - 1) {
       if ([...files, ..._files].length > 6) {
-        message.error('You can only upload 6 photos/videos!');
-        return false;
+        message.error('You can only upload maxmimum 6 photos & videos!');
       }
       setFiles(slFiles);
       onFilesSelected(slFiles);
@@ -110,69 +108,57 @@ function MessageUploadMedia({
   }, []);
 
   return (
-    <div className={classNames(style['message-upload-list'])}>
-      {files.length > 0 && (
-        <div className={style['list-files']}>
-          {files.map((file) => (
-            <div className={style['f-upload-item']} key={file._id || file.uid}>
-              {/* upload photo */}
-              {file.type.includes('image') && <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />}
-              {/* upload video */}
-              {file.type.includes('video') && (
-                <div
-                  className={style['f-upload-preview-vid']}
-                  onClick={() => {
-                    if (!file.url) return;
-                    setPreviewUrl(file.url)
-                  }}
-                  style={file?.thumbnail ? { backgroundImage: `url(${file.thumbnail})` } : {}}
+    <>
+      <div className={classNames(style['message-upload-list'])}>
+        <Button className={style['close-btn']} onClick={() => onClose()}><DownOutlined /></Button>
+        {files.length > 0 && files.map((file) => (
+          <div className={style['f-upload-item']} key={file._id || file.uid}>
+            {/* upload photo */}
+            {file.type.includes('image') && <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />}
+            {/* upload video */}
+            {file.type.includes('video') && (
+              <div
+                className={style['f-upload-preview-vid']}
+                onClick={() => {
+                  if (!file.url) return;
+                  setPreviewUrl(file.url)
+                }}
+                style={file?.thumbnail ? { backgroundImage: `url(${file.thumbnail})` } : {}}
+              >
+                <PlayCircleOutlined />
+              </div>
+            )}
+            {file.status !== 'uploading' && (
+              <Tooltip title="Remove">
+                <Button
+                  type="primary"
+                  onClick={() => onRemoveFileMedia(file)}
+                  className={style['f-remove']}
                 >
-                  <PlayCircleOutlined />
-                </div>
-              )}
-              {/* <div className={style['desc-video-upload']}>
-                <div className={style['f-upload-name']}>
-                  <Tooltip title={file?.name}>{file?.name}</Tooltip>
-                </div>
-                <div className={style['f-upload-size']}>
-                  {((file?.size || 0) / (1024 * 1024)).toFixed(2)}
-                  {' '}
-                  MB
-                </div>
-              </div> */}
-              {file.status !== 'uploading' && !disabled && (
-                <Tooltip title="Remove">
-                  <Button
-                    type="primary"
-                    onClick={() => onRemoveFileMedia(file)}
-                    className={style['f-remove']}
-                    disabled={disabled}
-                  >
-                    <DeleteOutlined className="default-icon" />
-                  </Button>
-                </Tooltip>
-              )}
-              {file.percent && <Progress percent={Math.round(file.percent)} />}
-            </div>
-          ))}
-        </div>
-      )}
-      {!(files?.length >= 12) && (
-        <div className={style['add-more']}>
-          <Upload
-            maxCount={12}
-            customRequest={() => true}
-            accept={'video/*,image/*'}
-            beforeUpload={onBeforeUpload}
-            multiple
-            showUploadList={false}
-            listType="picture"
-            disabled={disabled}
-          >
-            <PlusOutlined />
-          </Upload>
-        </div>
-      )}
+                  <DeleteOutlined className="default-icon" />
+                </Button>
+              </Tooltip>
+            )}
+            {file.percent && <Progress percent={Math.round(file.percent)} />}
+          </div>
+        ))}
+        {!(files?.length >= 6) && (
+          <div className={style['add-more']}>
+            <Upload
+              maxCount={6}
+              customRequest={() => true}
+              accept={'video/*,image/*'}
+              beforeUpload={onBeforeUpload}
+              multiple
+              showUploadList={false}
+              listType="picture"
+            >
+              <PlusOutlined />
+            </Upload>
+          </div>
+        )}
+      </div>
+
       {!!previewUrl && (
         <VideoPlayerViewModal
           key="preview_video"
@@ -183,7 +169,8 @@ function MessageUploadMedia({
           width={600}
         />
       )}
-    </div>
+    </>
+
   );
 }
 

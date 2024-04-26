@@ -1,18 +1,16 @@
 .bg-content {
   position: relative;
   margin: 0;
-  transition: all 0.5s ease-in-out;
   overflow: hidden;
   display: inline-block;
   cursor: pointer;
-  // float: left;
+
   .main-content {
-    // height: 100%;
-    // display: flex;
     // align-items: center;
     z-index: 100;
     background-color: var(--colorLightGrey);
     margin: 1px;
+
     &.loading {
       width: 100%;
     }
@@ -23,6 +21,7 @@
       object-fit: cover;
       object-position: center;
       display: block;
+
       @media (max-width: 500px) {
         width: 130px;
         height: 130px;
@@ -50,14 +49,6 @@
       width: 100%;
       height: 100%;
       object-position: center;
-    }
-  }
-
-  .videojs-player {
-    width: 100%;
-
-    .video-js {
-      background: unset;
     }
   }
 }
