@@ -9,10 +9,10 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import style from './user-actions-group.module.scss';
 
-const FollowButton = dynamic(() => import('../follow/follow-button'));
+const FollowButton = dynamic(() => import('../buttons/follow-button'));
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'));
 const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
-const ShareButtons = dynamic(() => import('../share-profile'), { ssr: false });
+const ShareButtons = dynamic(() => import('../buttons/share-profile'), { ssr: false });
 
 const mapStates = (state: any) => ({
   user: state.user.current

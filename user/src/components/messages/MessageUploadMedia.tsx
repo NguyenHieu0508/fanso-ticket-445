@@ -6,12 +6,12 @@ import {
   PlusOutlined, PlayCircleOutlined, DeleteOutlined
 } from '@ant-design/icons';
 import {
-  Progress, Button, Upload, Tooltip, message, Spin
+  Progress, Button, Upload, Tooltip, message, Spin,
+  Image
 } from 'antd';
 import dynamic from 'next/dynamic';
 import getConfig from 'next/config';
 import classNames from 'classnames';
-import { useSelector } from 'react-redux';
 import { getImageBase64 } from '@lib/utils';
 import style from './MessageUploadMedia.module.scss';
 
@@ -30,9 +30,7 @@ interface IProps {
 function MessageUploadMedia({
   onFilesSelected, disabled
 }: IProps) {
-  const { theme } = useSelector((state: any) => state.ui);
   const [files, setFiles] = useState([]);
-  const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
@@ -41,7 +39,7 @@ function MessageUploadMedia({
       message.error('You can only upload photos  and videos!');
       return false;
     }
-    const slFiles = [...files, ..._files].slice(0, 10); // limit 10
+    const slFiles = [...files, ..._files].slice(0, 6); // limit 10
     // upload photo
     if (slFiles.indexOf(file) > -1 && file.type.includes('image')) {
       const valid = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 100);
@@ -64,15 +62,34 @@ function MessageUploadMedia({
         message.error(`Video ${file.name} must be less than ${config.MAX_SIZE_VIDEO || 5000}MB!`);
         return false;
       }
-      getImageBase64(file, (fileUrl) => {
+      const video = document.createElement('video');
+      const blobUrl = URL.createObjectURL(file);
+      video.src = blobUrl;
+      file.url = blobUrl;
+      // Load video in Safari / IE11
+      video.muted = true;
+      video.playsInline = true;
+
+      video.addEventListener('loadeddata', () => {
+        setTimeout(() => {
+          video.currentTime = 0;
+        }, 1000);
+      });
+
+      video.addEventListener('seeked', () => {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.width = 120;
+        canvas.height = 180;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
         // eslint-disable-next-line no-param-reassign
-        file.url = fileUrl;
-        forceUpdate();
+        file.thumbnail = canvas.toDataURL();
+        forceUpdate()
       });
     }
-    if ((file.type.includes('image') || file.type.includes('video')) && _files.indexOf(file) === _files.length - 1) {
-      if ([...files, ..._files].length > 10) {
-        message.error('You can only upload 10 photos and videos!');
+    if (slFiles.indexOf(file) === slFiles.length - 1) {
+      if ([...files, ..._files].length > 6) {
+        message.error('You can only upload 6 photos/videos!');
         return false;
       }
       setFiles(slFiles);
@@ -87,11 +104,6 @@ function MessageUploadMedia({
     onFilesSelected(files.filter((f) => f.uid !== file.uid));
   };
 
-  const handleOpenPreviewModal = (data) => {
-    setIsShowPreview(true);
-    setPreviewUrl(data?.url || '');
-  };
-
   useEffect(() => {
     setFiles([]);
     onFilesSelected([]);
@@ -104,41 +116,21 @@ function MessageUploadMedia({
           {files.map((file) => (
             <div className={style['f-upload-item']} key={file._id || file.uid}>
               {/* upload photo */}
-              {file.type.includes('image')
-                && (file?.url ? (
-                  <span
-                    className={style['f-upload-thumb']}
-                    style={{
-                      backgroundImage: `url(${file?.url || '/no-image.jpg'
-                      })`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center'
-                    }}
-                  />
-                ) : (
-                  <div className={style['f-loading-upload']}><Spin /></div>
-                ))}
+              {file.type.includes('image') && <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />}
               {/* upload video */}
-              {file.type.includes('video') && (file?.url ? (
-                <Button
+              {file.type.includes('video') && (
+                <div
                   className={style['f-upload-preview-vid']}
-                  onClick={() => handleOpenPreviewModal(file)}
-                  disabled={disabled}
+                  onClick={() => {
+                    if (!file.url) return;
+                    setPreviewUrl(file.url)
+                  }}
+                  style={file?.thumbnail ? { backgroundImage: `url(${file.thumbnail})` } : {}}
                 >
-                  <video>
-                    <source src={file.url} />
-                  </video>
-                  <span
-                    className={style['f-upload-thumb-preview']}
-                    aria-hidden
-                  >
-                    <PlayCircleOutlined />
-                  </span>
-                </Button>
-              ) : (
-                <div className={style['f-loading-upload']}><Spin /></div>
-              ))}
-              <div className={style['desc-video-upload']}>
+                  <PlayCircleOutlined />
+                </div>
+              )}
+              {/* <div className={style['desc-video-upload']}>
                 <div className={style['f-upload-name']}>
                   <Tooltip title={file?.name}>{file?.name}</Tooltip>
                 </div>
@@ -147,7 +139,7 @@ function MessageUploadMedia({
                   {' '}
                   MB
                 </div>
-              </div>
+              </div> */}
               {file.status !== 'uploading' && !disabled && (
                 <Tooltip title="Remove">
                   <Button
@@ -181,7 +173,7 @@ function MessageUploadMedia({
           </Upload>
         </div>
       )}
-      {isShowPreview && (
+      {!!previewUrl && (
         <VideoPlayerViewModal
           key="preview_video"
           title="Preview video"

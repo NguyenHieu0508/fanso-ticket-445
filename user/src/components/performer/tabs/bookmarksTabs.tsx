@@ -11,11 +11,11 @@ import dynamic from 'next/dynamic';
 import { skeletonLoading } from '@lib/loading';
 import style from './tabs.module.scss';
 
-const ScrollListFeeds = dynamic(() => (import('@components/post/scroll-list')));
+const ScrollListFeeds = dynamic(() => (import('@components/post/list/scroll-list')));
 const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false, loading: skeletonLoading });
 const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')), { ssr: false, loading: skeletonLoading });
 const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false, loading: skeletonLoading });
-const ScrollListPerformers = dynamic(() => (import('@components/performer/scroll-list')), { ssr: false, loading: skeletonLoading });
+const ScrollListPerformers = dynamic(() => (import('@components/performer/list/scroll-list')), { ssr: false, loading: skeletonLoading });
 
 function FavoriteVideoTabs() {
   const [totalFeeds, setTotalFeeds] = useState(0);

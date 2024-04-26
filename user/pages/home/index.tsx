@@ -20,9 +20,9 @@ import { skeletonLoading } from '@lib/loading';
 import style from './home.module.scss';
 
 const Banners = dynamic(() => import('@components/common/banner'));
-const HomePerformers = dynamic(() => import('@components/performer/home-listing'));
+const HomePerformers = dynamic(() => import('@components/performer/list/home-listing'));
 const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'));
-const ScrollListFeed = dynamic(() => import('@components/post/scroll-list'), { ssr: false, loading: skeletonLoading });
+const ScrollListFeed = dynamic(() => import('@components/post/list/scroll-list'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   banners: IBanner[];

@@ -1,7 +1,7 @@
 import {
   DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, UploadOutlined
 } from '@ant-design/icons';
-import UploadList from '@components/file/list-media';
+import UploadList from '@components/post/form/list-media';
 import { feedService } from '@services/index';
 import {
   Button, Col, DatePicker,
@@ -24,7 +24,7 @@ import style from './form.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
-const PollForm = dynamic(() => (import('./poll/poll-form')), { ssr: false });
+const PollForm = dynamic(() => (import('../poll/poll-form')), { ssr: false });
 
 const { TextArea } = Input;
 
@@ -96,8 +96,12 @@ export function FeedForm({
   const beforeUploadFiles = (file, listFile) => {
     if (listFile.indexOf(file) === (listFile.length - 1)) {
       listFile.forEach((f) => {
-        if (!f.type.includes('image')) return f;
-        f.thumbnail = URL.createObjectURL(f);
+        if (f.type.includes('image')) {
+          f.thumbnail = URL.createObjectURL(f);
+        }
+        if (f.type.includes('video')) {
+          handleLoadPreviewVideo(file)
+        }
         return f;
       });
       setFileList([...fileList, ...listFile]);
@@ -179,6 +183,7 @@ export function FeedForm({
       message.error(`File is too large please provide an video ${config.MAX_SIZE_TEASER || 200}MB or below`);
       return false;
     }
+    handleLoadPreviewVideo(file)
     setTeaser(file);
     return true;
   };
@@ -299,6 +304,33 @@ export function FeedForm({
       setUploading(false);
     }
   };
+
+  const handleLoadPreviewVideo = (file) => {
+    const video = document.createElement('video');
+    const blobUrl = URL.createObjectURL(file);
+    video.src = blobUrl;
+    file.url = blobUrl;
+    // Load video in Safari / IE11
+    video.muted = true;
+    video.playsInline = true;
+
+    video.addEventListener('loadeddata', () => {
+      setTimeout(() => {
+        video.currentTime = 0;
+      }, 1000);
+    });
+
+    video.addEventListener('seeked', () => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      canvas.width = 120;
+      canvas.height = 180;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      // eslint-disable-next-line no-param-reassign
+      file.thumbnail = canvas.toDataURL();
+      forceUpdate()
+    });
+  }
 
   return (
     <div className={classNames(style['feed-form'])}>
@@ -437,6 +469,7 @@ export function FeedForm({
                   className={style['teaser-previews']}
                   aria-hidden
                   onClick={() => setIsShowPreviewTeaser(!!teaser?._id)}
+                  style={{ backgroundImage: `url(${teaser.thumbnail})` }}
                 >
                   <PlayCircleOutlined />
                   <Button className={style['f-remove']} type="primary" onClick={() => handleDeleteFile('teaser')}>

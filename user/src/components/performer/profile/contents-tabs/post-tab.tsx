@@ -2,8 +2,8 @@ import { IPerformer } from '@interfaces/performer';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-const ScrollListFeed = dynamic(() => (import('@components/post/scroll-list')));
-const SearchPostBar = dynamic(() => (import('@components/post/search-bar')));
+const ScrollListFeed = dynamic(() => (import('@components/post/list/scroll-list')));
+const FilterContentsBar = dynamic(() => (import('./search-bar')));
 
 type Props = {
   performer: IPerformer
@@ -28,7 +28,7 @@ function PostTab({
           {' '}
           {total > 1 ? 'POSTS' : 'POST'}
         </h4>
-        <SearchPostBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
+        <FilterContentsBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
       <ScrollListFeed
         query={filters}

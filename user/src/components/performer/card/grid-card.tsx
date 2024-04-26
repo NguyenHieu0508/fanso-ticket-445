@@ -8,7 +8,7 @@ import { COUNTRIES } from 'src/constants/countries';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
 import style from './grid-card.module.scss';
-import FollowButton from '../follow/follow-button';
+import FollowButton from '../buttons/follow-button';
 
 interface IProps {
   performer: IPerformer;

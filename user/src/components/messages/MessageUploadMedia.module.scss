@@ -23,24 +23,6 @@
       overflow: hidden;
       flex-shrink: 0;
 
-      .desc-video-upload {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: center;
-        font-size: 12px;
-
-        .f-upload-name {
-          padding: 0 14px;
-          display: none;
-        }
-
-        .f-upload-size {
-          display: none;
-        }
-      }
-
       :global .ant-progress {
         position: absolute;
         left: 5px;
@@ -50,63 +32,18 @@
         margin-inline: 0;
       }
 
-      .f-remove {
-        position: absolute;
-        right: 0px;
-        top: 0px;
-        border: none;
-
-        :global .ant-btn-primary {
-          border-radius: 0;
-          background-color: #000;
-          border: none;
-          border-radius: 0 6px;
-        }
-      }
-
       :global .ant-progress-inner {
         height: 6px;
       }
 
-      .f-upload-thumb {
-        border-radius: 6px 6px 6px 6px;
-        overflow: hidden;
-        height: 180px;
-        width: 120px;
-        display: block;
-      }
-
-      .f-thumb-vid {
-        border-radius: 6px 6px 6px 6px;
-        overflow: hidden;
-        position: relative;
-        height: 100%;
+      :global .ant-image {
         width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: #f0f0f0;
-        cursor: pointer;
-
-        &:hover {
-          background-color: var(--colorLightGrey);
-        }
-
-        .play-button {
-          color: var(--colorPrimaryLight);
-          width: 32px !important;
-        }
-      }
-
-      .f-loading-upload {
         height: 100%;
-        display: flex;
-        background-color: var(--colorLightGrey);
-        cursor: no-drop;
-        border-radius: 5px;
 
-        div {
-          margin: auto
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
         }
       }
 
@@ -114,42 +51,22 @@
         height: 100%;
         width: 100%;
         padding: 0;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
 
-        &.uploading {
-          cursor: no-drop !important;
-          opacity: 0.8;
-        }
-
-        video {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .f-upload-thumb-preview {
-          position: absolute;
-          top: 0;
-          left: 0;
-          height: 100%;
-          width: 100%;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          cursor: pointer;
+        :global .anticon {
           font-size: 40px;
-          color: white;
-
-          &:hover {
-            opacity: 0.6;
-          }
+          color: #fff;
         }
 
-      }
-
-      .f-thumb-uploading-vid {
-        height: 100%;
-        cursor: no-drop;
-        object-fit: cover;
+        &:hover {
+          opacity: 0.6;
+        }
       }
 
       .f-upload-name {
@@ -163,19 +80,19 @@
         font-size: 8px;
       }
 
-      .f-uploading-item {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        justify-content: center;
-        flex-direction: column;
-      }
+      .f-remove {
+        position: absolute;
+        right: 2px;
+        top: 2px;
+        border: none;
 
-      // @media screen and (max-width: @mobile-screen) {
-      //   height: 170px;
-      //   width: 30%;
-      //   margin-right: 0;
-      // }
+        :global .ant-btn-primary {
+          border-radius: 0;
+          background-color: #000;
+          border: none;
+          border-radius: 0 6px;
+        }
+      }
     }
   }
 

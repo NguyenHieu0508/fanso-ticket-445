@@ -13,7 +13,7 @@ interface IProps {
   setCover: Function;
   files: any[];
 }
-export default function PhotoUploadList(props: IProps) {
+export function PhotoUploadList(props: IProps) {
   const { files, remove, setCover } = props;
   return (
     <div className="ant-upload-list ant-upload-list-picture">
@@ -65,3 +65,5 @@ export default function PhotoUploadList(props: IProps) {
     </div>
   );
 }
+
+export default PhotoUploadList;

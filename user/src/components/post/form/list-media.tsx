@@ -36,7 +36,8 @@ export function UploadList({
             {(file.type.includes('feed-photo') || file.type.includes('image'))
               ? <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />
               : file.type.includes('video') ? (
-                <span
+                <div
+                  style={{ backgroundImage: `url(${file?.thumbnail})` }}
                   className={style['f-thumb-vid']}
                   aria-hidden
                   onClick={() => {
@@ -46,17 +47,17 @@ export function UploadList({
                   }}
                 >
                   <PlayCircleOutlined />
-                </span>
+                </div>
               ) : <img alt="img" src="/no-image.jpg" width="100%" />}
           </div>
-          <div className={style['f-upload-name']}>
+          {/* <div className={style['f-upload-name']}>
             <Tooltip title={file.name}>{file.name}</Tooltip>
           </div>
           <div className={style['f-upload-size']}>
             {(file.size / (1024 * 1024)).toFixed(2)}
             {' '}
             MB
-          </div>
+          </div> */}
           {file.status !== 'uploading'
             && (
               <span className={style['f-remove']}>

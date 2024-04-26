@@ -13,7 +13,7 @@ import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
 import { StarFilled } from '@ant-design/icons';
 import style from './card.module.scss';
-import FollowButton from '../follow/follow-button';
+import FollowButton from '../buttons/follow-button';
 
 interface IProps {
   performer: IPerformer;
@@ -103,15 +103,15 @@ export function PerformerCard({ performer, onFollow }: IProps) {
               {performer?.name || 'N/A'}
               &nbsp;
               {country && (
-              <Image
-                width={40}
-                height={40}
-                quality={30}
-                sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
-                alt="performer-country"
-                className={style['model-country']}
-                src={country.flag}
-              />
+                <Image
+                  width={40}
+                  height={40}
+                  quality={30}
+                  sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
+                  alt="performer-country"
+                  className={style['model-country']}
+                  src={country.flag}
+                />
               )}
               &nbsp;
               {performer?.verifiedAccount && <TickIcon />}

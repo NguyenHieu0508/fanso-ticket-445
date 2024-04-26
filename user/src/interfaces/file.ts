@@ -1,6 +1,8 @@
 export interface IFile {
   _id: string;
 
+  uid: string;
+
   type: string; // video, podcast, file, etc...
 
   name: string;
@@ -10,10 +12,6 @@ export interface IFile {
   mimeType: string;
 
   server: string;
-
-  path: string; // path of key in local or server
-
-  absolutePath: string;
 
   width: number; // for video, img
 
@@ -25,13 +23,7 @@ export interface IFile {
 
   status: string;
 
-  encoding: string;
-
   thumbnails: Record<string, any>[];
-
-  refItems: any;
-
-  acl: string;
 
   metadata: any;
 
@@ -40,4 +32,6 @@ export interface IFile {
   createdAt: Date;
 
   updatedAt: Date;
+
+  percent: number;
 }

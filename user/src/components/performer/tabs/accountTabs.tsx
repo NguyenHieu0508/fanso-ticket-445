@@ -15,9 +15,9 @@ import { IPerformerCategory } from '@interfaces/performer-category';
 import { skeletonLoading } from '@lib/loading';
 import style from './tabs.module.scss';
 
-const PerformerAccountForm = dynamic(() => import('@components/performer/management/accountForm'));
-const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management/subscriptionForm'), { ssr: false, loading: skeletonLoading });
-const PerformerVerificationForm = dynamic(() => import('@components/performer/management/verificationForm'), { ssr: false, loading: skeletonLoading });
+const PerformerAccountForm = dynamic(() => import('@components/performer/management-form/accountForm'));
+const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management-form/subscriptionForm'), { ssr: false, loading: skeletonLoading });
+const PerformerVerificationForm = dynamic(() => import('@components/performer/management-form/verificationForm'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   currentUser: IPerformer;
