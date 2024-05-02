@@ -13,8 +13,8 @@ import {
   updateUserSuccess
 } from 'src/redux/user/actions';
 
-const PerformerBankingForm = dynamic(() => import('@components/performer/management/banking-form'), { ssr: false, loading: skeletonLoading });
-const PerformerPaypalForm = dynamic(() => import('@components/performer/management/paypalForm'), { ssr: false, loading: skeletonLoading });
+const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'), { ssr: false, loading: skeletonLoading });
+const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   user: IPerformer;
@@ -68,7 +68,7 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
             &nbsp;
             Bank Transfer
           </div>
-          )}
+        )}
         key="banking"
       >
         <PerformerBankingForm
@@ -88,7 +88,7 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
             priority
             style={{ height: 40, width: 'auto' }}
           />
-          )}
+        )}
         key="paypal"
       >
         <PerformerPaypalForm

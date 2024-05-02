@@ -112,11 +112,6 @@ export function VideoStatusPlayer({
 
       // You could update an existing player in the `else` block here
       // on prop change, for example:
-    } else {
-      const player = playerRef.current;
-
-      options.autoplay && player.autoplay(options.autoplay);
-      options.sources && player.src(options.sources);
     }
   }, [options, videoRef]);
 
@@ -173,7 +168,7 @@ VideoStatusPlayer.defaultProps = {
     playsinline: true,
     fluid: true
   },
-  onReady: () => {}
+  onReady: () => { }
 };
 
 export default VideoStatusPlayer;

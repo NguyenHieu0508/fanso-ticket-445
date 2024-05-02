@@ -107,7 +107,7 @@ function Compose({
       }
 
       const payload = {
-        text: text || 'Attached a file',
+        text: text || `Attached ${files.length > 1 ? 'some files' : 'a file'}`,
         fileIds,
         type: typeMessage
       };
@@ -150,7 +150,7 @@ function Compose({
       {isOpenUploadMedia && (
         <MessageUploadMedia
           onFilesSelected={(_files) => setFiles(_files)}
-          disabled={disabled}
+          onClose={() => setIsOpenUploadMedia(false)}
         />
       )}
       <div className={style['compose-chat']}>
@@ -172,11 +172,11 @@ function Compose({
           disabled={disabled || !conversation._id || submiting}
           onClick={handleOpenUploadMedia}
           className={
-                classNames(
-                  style['grp-icons'],
-                  { [style.active]: isOpenUploadMedia }
-                )
-              }
+            classNames(
+              style['grp-icons'],
+              { [style.active]: isOpenUploadMedia }
+            )
+          }
         >
           <PaperClipOutlined />
         </Button>

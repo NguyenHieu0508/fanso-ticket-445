@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
-const SubscribeButtons = dynamic(() => (import('@components/performer/profile/subscribe-buttons')), { ssr: false });
+const SubscribeButtons = dynamic(() => (import('@components/performer/buttons/subscribe-buttons')), { ssr: false });
 
 interface IProps {
   feed: IFeed;

@@ -10,7 +10,7 @@ import style from './primary-layout.module.scss';
 
 const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
 const Footer = dynamic(() => import('@components/common/footer'));
-const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/confirm-subscription'), { ssr: false });
+const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/confirm-subscription'), { ssr: false });
 
 interface DefaultProps {
   children: any;

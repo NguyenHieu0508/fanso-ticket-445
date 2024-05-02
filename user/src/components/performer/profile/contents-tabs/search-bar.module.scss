@@ -1,4 +1,4 @@
-.search-post-bar {
+.search-bar {
   display: flex;
   width: 100%;
   margin: 0 0 5px;
@@ -32,9 +32,11 @@
   @media screen and (max-width: 550px) {
     .grid-btns {
       gap: 15px;
-      :global .ant-btn { 
+
+      :global .ant-btn {
         padding: 0;
       }
+
       a {
         margin: 0;
       }

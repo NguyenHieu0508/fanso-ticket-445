@@ -1,33 +1,24 @@
 import { IPerformer } from '@interfaces/performer';
 import {
-  connect, ConnectedProps, useDispatch
+  useDispatch
 } from 'react-redux';
 import classNames from 'classnames';
 import { setSubscription } from '@redux/subscription/actions';
 import { Button, message } from 'antd';
 import Router from 'next/router';
 import style from './subscribe-buttons.module.scss';
-
-const mapStates = (state: any) => ({
-  loggedIn: state.auth.loggedIn,
-  user: state.user.current
-});
-
-const connector = connect(mapStates);
-
-type PropsFromRedux = ConnectedProps<typeof connector>;
+import { useSelector } from 'react-redux';
+import { IUser } from '@interfaces/user';
 
 type Props = {
   performer: IPerformer;
-} & PropsFromRedux;
+};
 
 function SubscribeButtons({
   performer,
-  user,
-  loggedIn
 }: Props) {
   if (!performer) return null;
-
+  const user: IUser = useSelector((state: any) => state.user.current);
   const dispatch = useDispatch();
 
   const handleSubscribe = (subscriptionType: string) => {
@@ -54,7 +45,7 @@ function SubscribeButtons({
           <Button
             className={style['sub-btn']}
             type="primary"
-            disabled={(!loggedIn || user.isPerformer)}
+            disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('monthly')}
           >
             SUBSCRIBE FOR
@@ -108,4 +99,4 @@ function SubscribeButtons({
   );
 }
 
-export default connector(SubscribeButtons);
+export default SubscribeButtons;

@@ -1,5 +1,5 @@
 import { SearchFilter } from '@components/common/search-filter';
-import FeedList from '@components/post/table-list';
+import FeedList from '@components/post/list/table-list';
 import { showError } from '@lib/utils';
 import { feedService } from '@services/index';
 import {

@@ -54,12 +54,14 @@
     position: relative;
     border-radius: 12px;
     overflow: hidden;
+    border: 1px solid var(--colorPrimaryLight);
 
     :global {
       .ant-btn {
         position: absolute;
         top: 5px;
         right: 5px;
+        z-index: 1;
       }
 
       .ant-image {
@@ -83,8 +85,12 @@
     justify-content: center;
     align-items: center;
     background-color: var(--colorLightGrey);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
     cursor: pointer;
     border-radius: 12px;
+    border: 1px solid var(--colorPrimaryLight);
 
     :global .anticon-play-circle {
       color: var(--colorPrimary);
@@ -95,6 +101,7 @@
       position: absolute;
       right: 5px;
       top: 5px;
+      z-index: 1;
     }
 
   }

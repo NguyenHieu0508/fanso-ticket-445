@@ -20,13 +20,14 @@ import style from './search-bar.module.scss';
 const { RangePicker } = DatePicker;
 
 const { Search } = Input;
+
 interface IProps {
   onFilter: Function;
   handleViewGrid?: Function;
   tab: string;
 }
 
-export default function SearchFeedBar({
+export default function FilterContentsBar({
   onFilter, handleViewGrid, tab
 }: IProps) {
   const [isGrid, setIsGrid] = useState(false);
@@ -56,7 +57,7 @@ export default function SearchFeedBar({
   };
 
   return (
-    <div className={style['search-post-bar']}>
+    <div className={style['search-bar']}>
       <div className={style['grid-btns']}>
         {tab === 'post' && (
           <Button className={classNames({ active: type === 'scheduled-streaming' })} onClick={() => onFilterLive()}>
@@ -97,6 +98,6 @@ export default function SearchFeedBar({
   );
 }
 
-SearchFeedBar.defaultProps = {
+FilterContentsBar.defaultProps = {
   handleViewGrid: null
 };

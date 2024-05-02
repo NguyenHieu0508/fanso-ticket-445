@@ -9,8 +9,8 @@ import { reactionService } from '@services/reaction.service';
 import dynamic from 'next/dynamic';
 import style from './scroll-list.module.scss';
 
-const FeedCard = dynamic(() => import('./card/feed-card'));
-const FeedGridCard = dynamic(() => import('./card/grid-card'));
+const FeedCard = dynamic(() => import('../card/feed-card'));
+const FeedGridCard = dynamic(() => import('../card/grid-card'));
 
 interface IProps {
   query: any; // todo - defind interface

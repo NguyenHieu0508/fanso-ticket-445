@@ -2,14 +2,14 @@ import { IPerformer } from '@interfaces/performer';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')));
-const SearchPostBar = dynamic(() => (import('@components/post/search-bar')));
+const ScrollListProduct = dynamic(() => (import('@components/product/scroll-list-item')), { ssr: false });
+const FilterContentsBar = dynamic(() => (import('./search-bar')), { ssr: false });
 
 type Props = {
   performer: IPerformer
 };
 
-function GalleryTab({
+function ProductTab({
   performer
 }: Props) {
   const initialFilter = {
@@ -32,11 +32,11 @@ function GalleryTab({
         <h4>
           {total > 0 && total}
           {' '}
-          {total > 1 ? 'GALLERIES' : 'GALLERY'}
+          {total > 1 ? 'PRODUCTS' : 'PRODUCTS'}
         </h4>
-        <SearchPostBar tab="photo" onFilter={handleFilterSearch} />
+        <FilterContentsBar tab="store" onFilter={handleFilterSearch} />
       </div>
-      <ScrollListGallery
+      <ScrollListProduct
         query={filter}
         getTotal={(t) => setTotal(t)}
       />
@@ -44,4 +44,4 @@ function GalleryTab({
   );
 }
 
-export default GalleryTab;
+export default ProductTab;

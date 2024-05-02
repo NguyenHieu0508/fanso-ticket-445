@@ -1,6 +1,6 @@
 /* eslint-disable react/require-default-props */
 import { InboxOutlined } from '@ant-design/icons';
-import PhotoUploadList from '@components/file/upload-list';
+import PhotoUploadList from '@components/file/photos-upload-list';
 import {
   Button, Divider,
   Form, Input, InputNumber, Select, Switch, Upload
@@ -41,10 +41,10 @@ function FormGallery({
         name="galleryForm"
         onFinish={onFinish.bind(this)}
         initialValues={
-        gallery || {
-          title: '', status: 'active', description: '', price: 4.99, isSale: false
+          gallery || {
+            title: '', status: 'active', description: '', price: 4.99, isSale: false
+          }
         }
-      }
         labelCol={{ span: 24 }}
         wrapperCol={{ span: 24 }}
         className="account-form"
@@ -70,13 +70,13 @@ function FormGallery({
           <Switch checkedChildren="Pay per view" unCheckedChildren="Subscribe to view" checked={isSale} onChange={(val) => setSale(val)} />
         </Form.Item>
         {isSale && (
-        <Form.Item
-          name="price"
-          rules={[{ required: true, message: 'Please input the price' }]}
-          label="Price"
-        >
-          <InputNumber min={1} />
-        </Form.Item>
+          <Form.Item
+            name="price"
+            rules={[{ required: true, message: 'Please input the price' }]}
+            label="Price"
+          >
+            <InputNumber min={1} />
+          </Form.Item>
         )}
         <Form.Item
           name="status"
@@ -94,28 +94,28 @@ function FormGallery({
         </Form.Item>
         {gallery && <Divider>Upload Photos</Divider>}
         {gallery && (
-        <Dragger
-          accept="image/*"
-          multiple
-          showUploadList={false}
-          listType="picture"
-          disabled={submiting}
-          beforeUpload={handleBeforeUpload && handleBeforeUpload.bind(this)}
-        >
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined />
-          </p>
-          <p className="ant-upload-text">
-            Drag and drop your photos to this area, or browse your computer to upload
-          </p>
-        </Dragger>
+          <Dragger
+            accept="image/*"
+            multiple
+            showUploadList={false}
+            listType="picture"
+            disabled={submiting}
+            beforeUpload={handleBeforeUpload && handleBeforeUpload.bind(this)}
+          >
+            <p className="ant-upload-drag-icon">
+              <InboxOutlined />
+            </p>
+            <p className="ant-upload-text">
+              Drag and drop your photos to this area, or browse your computer to upload
+            </p>
+          </Dragger>
         )}
         {filesList && filesList.length > 0 && (
-        <PhotoUploadList
-          files={filesList}
-          setCover={setCover && setCover.bind(this)}
-          remove={removePhoto && removePhoto.bind(this)}
-        />
+          <PhotoUploadList
+            files={filesList}
+            setCover={setCover && setCover.bind(this)}
+            remove={removePhoto && removePhoto.bind(this)}
+          />
         )}
         <Form.Item className={style['button-form']} style={{ padding: '0' }}>
           <Button

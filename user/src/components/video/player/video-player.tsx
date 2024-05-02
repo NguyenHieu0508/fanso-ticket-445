@@ -86,16 +86,16 @@ export function VideoPlayer({ options, onReady, onPlaying }: IProps) {
     if (inView) {
       setTimeout(() => {
         setPreInview(true);
-      }, 1000);
+      }, 400);
     } else {
       setPreInview(false);
     }
     if (player && options?.playInview && player.isReady_) {
       const video = player.el().querySelector('video');
-      video.paused && inView && preInview && !!options?.isActive && player.readyState() >= 3 && player.play();
-      (!inView || !options?.isActive) && player.pause();
+      video.paused && inView && preInview && player.readyState() >= 3 && player.play();
+      !inView && player.pause();
     }
-  }, [inView, options?.isActive, preInview]);
+  }, [inView, preInview]);
 
   return (
     <div

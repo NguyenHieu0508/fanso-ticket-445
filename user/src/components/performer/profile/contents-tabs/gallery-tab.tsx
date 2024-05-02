@@ -2,14 +2,14 @@ import { IPerformer } from '@interfaces/performer';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-item')), { ssr: false });
-const SearchPostBar = dynamic(() => (import('@components/post/search-bar')), { ssr: false });
+const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')));
+const FilterContentsBar = dynamic(() => (import('./search-bar')));
 
 type Props = {
   performer: IPerformer
 };
 
-function VideoTab({
+function GalleryTab({
   performer
 }: Props) {
   const initialFilter = {
@@ -19,7 +19,7 @@ function VideoTab({
     performerId: performer._id
   };
   const [filter, setFilter] = useState(initialFilter);
-  const [total, setTotal] = useState(performer?.stats?.totalVideos || 0);
+  const [total, setTotal] = useState(performer?.stats?.totalProducts || 0);
 
   const handleFilterSearch = (values) => {
     const newFilters = { ...filter, ...values };
@@ -32,11 +32,11 @@ function VideoTab({
         <h4>
           {total > 0 && total}
           {' '}
-          {total > 1 ? 'VIDEOS' : 'VIDEO'}
+          {total > 1 ? 'GALLERIES' : 'GALLERY'}
         </h4>
-        <SearchPostBar tab="video" onFilter={handleFilterSearch} />
+        <FilterContentsBar tab="photo" onFilter={handleFilterSearch} />
       </div>
-      <ScrollListVideo
+      <ScrollListGallery
         query={filter}
         getTotal={(t) => setTotal(t)}
       />
@@ -44,4 +44,4 @@ function VideoTab({
   );
 }
 
-export default VideoTab;
+export default GalleryTab;

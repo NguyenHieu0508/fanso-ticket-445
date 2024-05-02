@@ -1,9 +1,10 @@
 import { DeleteOutlined, FileDoneOutlined } from '@ant-design/icons';
+import { IFile } from '@interfaces/file';
 import { Progress } from 'antd';
 
 interface IProps {
   remove: Function;
-  files: any[];
+  files: IFile[];
 }
 
 export default function VideoUploadList({ remove, files }: IProps) {

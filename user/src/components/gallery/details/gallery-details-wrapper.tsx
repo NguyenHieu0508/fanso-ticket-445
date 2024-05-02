@@ -19,7 +19,7 @@ import classNames from 'classnames';
 import style from './gallery-details-wrapper.module.scss';
 
 const RelatedGalleries = dynamic(() => import('./related-galleries'), { ssr: false, loading: skeletonLoading });
-const SubscribeButtons = dynamic(() => import('@components/performer/profile/subscribe-buttons'));
+const SubscribeButtons = dynamic(() => import('@components/performer/buttons/subscribe-buttons'));
 const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const PurchaseGalleryBtn = dynamic(() => import('./purchase-gallery-btn'));
 const PhotoPreviewList = dynamic(() => import('@components/photo/photo-preview-list'), { ssr: false, loading: skeletonLoading });
@@ -55,19 +55,19 @@ function GalleryDetailsWrapper({
         </div>
         <div className={style['photo-grid']}>
           {photos && photos.length > 0 && (
-          <ViewMediaPopupContainer>
-            <PhotoPreviewList
-              isBlur={!user?._id || !viewable}
-              photos={photos.map((p) => ({ ...p, type: 'photo' }))}
-            />
-          </ViewMediaPopupContainer>
+            <ViewMediaPopupContainer>
+              <PhotoPreviewList
+                isBlur={!user?._id || !viewable}
+                photos={photos.map((p) => ({ ...p, type: 'photo' }))}
+              />
+            </ViewMediaPopupContainer>
           )}
           {!viewable && (
             <div className="text-center" style={{ margin: '20px 0' }}>
               {gallery?.isSale && !gallery?.isBought && (
                 <PurchaseGalleryBtn
                   gallery={gallery}
-                  onSuccess={() => Router.push({ }, `/gallery/${gallery?.slug || gallery?._id}`, { shallow: false, scroll: true })}
+                  onSuccess={() => Router.push({}, `/gallery/${gallery?.slug || gallery?._id}`, { shallow: false, scroll: true })}
                 />
               )}
               {!gallery?.isSale && !gallery?.isSubscribed && (

@@ -14,6 +14,7 @@ type IProps = {
 export function AboutPerformer({
   performer, defaultActiveKey
 }: IProps) {
+  if (!performer) return null;
   const country = performer?.country && COUNTRIES.find((c) => c.code === performer.country);
 
   const replaceURLs = (str: string) => {
@@ -32,24 +33,24 @@ export function AboutPerformer({
   };
 
   const renderCountry = () => {
-    if (!performer.country || !country?.flag) return 'BIOGRAPHY';
+    if (!country) return 'BIOGRAPHY';
 
     return (
       <>
         {country && (
-        <ImageWithFallback
-          options={{
-            width: 50,
-            height: 50,
-            sizes: '10vw',
-            style: { height: 20, width: 'auto' }
-          }}
-          alt="flag"
-          src={country.flag}
-        />
+          <ImageWithFallback
+            options={{
+              width: 50,
+              height: 50,
+              sizes: '10vw',
+              style: { height: 20, width: 'auto' }
+            }}
+            alt="flag"
+            src={country.flag}
+          />
         )}
-          &nbsp;
-        {country?.name || ''}
+        &nbsp;
+        {country.name || ''}
       </>
     );
   };
@@ -67,25 +68,25 @@ export function AboutPerformer({
           <div
             className={style.bio}
             // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: replaceURLs(performer?.bio || 'No bio yet...') }}
+            dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio || 'No bio yet...') }}
           />
           <Descriptions className={style['performer-info']}>
-            {performer?.gender && (
+            {performer.gender && (
               <Descriptions.Item label="Gender">
-                {performer?.gender}
+                {performer.gender}
               </Descriptions.Item>
             )}
-            {performer?.sexualOrientation && <Descriptions.Item label="Sexual orientation">{performer?.sexualOrientation}</Descriptions.Item>}
-            {performer?.dateOfBirth && <Descriptions.Item label="Date of Birth">{formatDate(performer?.dateOfBirth, 'DD/MM/YYYY')}</Descriptions.Item>}
-            {performer?.bodyType && <Descriptions.Item label="Body Type">{performer?.bodyType}</Descriptions.Item>}
-            {performer?.state && <Descriptions.Item label="State">{performer?.state}</Descriptions.Item>}
-            {performer?.city && <Descriptions.Item label="City">{performer?.city}</Descriptions.Item>}
-            {performer?.height && <Descriptions.Item label="Height">{performer?.height}</Descriptions.Item>}
-            {performer?.weight && <Descriptions.Item label="Weight">{performer?.weight}</Descriptions.Item>}
-            {performer?.eyes && <Descriptions.Item label="Eye color">{performer?.eyes}</Descriptions.Item>}
-            {performer?.ethnicity && <Descriptions.Item label="Ethnicity">{performer?.ethnicity}</Descriptions.Item>}
-            {performer?.hair && <Descriptions.Item label="Hair color">{performer?.hair}</Descriptions.Item>}
-            {performer?.butt && <Descriptions.Item label="Butt size">{performer?.butt}</Descriptions.Item>}
+            {performer.sexualOrientation && <Descriptions.Item label="Sexual orientation">{performer.sexualOrientation}</Descriptions.Item>}
+            {performer.dateOfBirth && <Descriptions.Item label="Date of Birth">{formatDate(performer.dateOfBirth, 'DD/MM/YYYY')}</Descriptions.Item>}
+            {performer.bodyType && <Descriptions.Item label="Body Type">{performer.bodyType}</Descriptions.Item>}
+            {performer.state && <Descriptions.Item label="State">{performer.state}</Descriptions.Item>}
+            {performer.city && <Descriptions.Item label="City">{performer.city}</Descriptions.Item>}
+            {performer.height && <Descriptions.Item label="Height">{performer.height}</Descriptions.Item>}
+            {performer.weight && <Descriptions.Item label="Weight">{performer.weight}</Descriptions.Item>}
+            {performer.eyes && <Descriptions.Item label="Eye color">{performer.eyes}</Descriptions.Item>}
+            {performer.ethnicity && <Descriptions.Item label="Ethnicity">{performer.ethnicity}</Descriptions.Item>}
+            {performer.hair && <Descriptions.Item label="Hair color">{performer.hair}</Descriptions.Item>}
+            {performer.butt && <Descriptions.Item label="Butt size">{performer.butt}</Descriptions.Item>}
           </Descriptions>
         </Collapse.Panel>
       </Collapse>
