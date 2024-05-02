@@ -59,8 +59,7 @@ function ProfileContainer({
   ];
 
   return (
-    <div className={style['performer-profile']}
-    >
+    <div className={style['performer-profile']}>
       <div className="main-container">
         <div className={style['top-profile']}>
           <Image

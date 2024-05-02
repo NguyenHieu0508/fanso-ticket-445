@@ -4,7 +4,7 @@ import { performerService } from '@services/performer.service';
 import { Result, message } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
@@ -24,16 +24,25 @@ function Profile({
   performer, previousRoute, error
 }: IProps) {
   const router = useRouter();
+  const [err, setErr] = useState(error)
 
   useEffect(() => {
-    if (router.query.msg) message.info(router?.query?.msg);
-  }, [router.query]);
+    if (router.query.msg) {
+      message.info(router.query.msg);
+    };
+    if (error || (router.query.message && router.query.statusCode)) {
+      setErr({
+        statusCode: error.statusCode || parseInt(`${router.query.statusCode}`),
+        message: (error.message || router.query.message) as string
+      })
+    }
+  }, [router.query, error]);
 
-  if (error) {
+  if (err) {
     return (
       <Result
-        status={error?.statusCode as any || 404}
-        title={error?.message || 'Not found'}
+        status={err.statusCode as any || 404}
+        title={err.message || 'Not found'}
       />
     );
   }
