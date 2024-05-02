@@ -32,8 +32,8 @@ function Profile({
     };
     if (error || (router.query.message && router.query.statusCode)) {
       setErr({
-        statusCode: error.statusCode || parseInt(`${router.query.statusCode}`),
-        message: (error.message || router.query.message) as string
+        statusCode: error?.statusCode || parseInt(`${router.query.statusCode || '404'}`),
+        message: (error?.message || router.query.message) as string
       })
     }
   }, [router.query, error]);
@@ -41,8 +41,8 @@ function Profile({
   if (err) {
     return (
       <Result
-        status={err.statusCode as any || 404}
-        title={err.message || 'Not found'}
+        status={err?.statusCode as any || 404}
+        title={err?.message || 'Not found'}
       />
     );
   }
