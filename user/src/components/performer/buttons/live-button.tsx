@@ -19,12 +19,22 @@ function LiveButton({ performer }: P) {
   const timeout = useRef() as any;
 
   const fetchPerformer = async () => {
-    const resp = (await performerService.findOne(performer._id, {
-      Authorization: ''
-    })).data;
-    setLive(resp.live);
-    setOnline(resp.isOnline);
-    timeout.current = setTimeout(() => fetchPerformer(), 15000);
+    try {
+      const resp = (await performerService.findOne(performer._id)).data;
+      setLive(resp.live);
+      setOnline(resp.isOnline);
+      timeout.current = setTimeout(() => fetchPerformer(), 15000);
+    } catch (e) {
+      const err = await e;
+      Router.replace({
+        pathname: '/[profileId]',
+        query: {
+          profileId: performer.username,
+          message: err?.message || 'Not Found',
+          statusCode: err?.statusCode || 404
+        }
+      }, `/${performer.username}?message=${err?.message || 'Not Found'}&statusCode=${err?.statusCode || 404}`)
+    }
   };
 
   // TODO - move to other component
