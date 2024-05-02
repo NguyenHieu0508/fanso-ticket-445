@@ -15,8 +15,7 @@ const nextConfig = {
   },
   images: {
     minimumCacheTTL: 300,
-    remotePatterns: [
-      {
+    remotePatterns: [{
         protocol: 'https',
         hostname: `**.${process.env.DOMAIN}`
       },
@@ -33,14 +32,12 @@ const nextConfig = {
   },
   rewrites() {
     return {
-      afterFiles: [
-        {
-          // default landing page is login page
-          source: '/',
-          destination: '/auth/login'
+      afterFiles: [{
+        // default landing page is login page
+        source: '/',
+        destination: '/auth/login'
 
-        }
-      ]
+      }]
     };
   },
   optimizeFonts: true,

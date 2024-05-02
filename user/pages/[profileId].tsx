@@ -61,7 +61,8 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
     const performer = await performerService.findOne(`${query.profileId}`, {
-      Authorization: token || ''
+      Authorization: token || '',
+      baseEndpoint: publicRuntimeConfig.API_ENDPOINT
     });
     const previousRoute = ctx?.req?.headers?.referer || null;
     return {
