@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { RedisService } from '@liaoliaots/nestjs-redis';
+import Redis from 'ioredis';
+import { InjectRedis } from '@nestjs-modules/ioredis';
 import { Types } from 'mongoose';
 import { uniq } from 'lodash';
 import { WebSocketServer, WebSocketGateway } from '@nestjs/websockets';
@@ -18,7 +19,7 @@ export class SocketUserService {
   constructor(
     private readonly agenda: AgendaService,
     private readonly queueEventService: QueueEventService,
-    private readonly redisService: RedisService
+    @InjectRedis() private readonly redisClient: Redis
   ) {
     this.defineJobs();
   }
@@ -44,14 +45,13 @@ export class SocketUserService {
     await job.save();
     try {
       // get all onine users in the redis and check if socket is exist
-      const redisClient = this.redisService.getClient();
-      const onlineUserIds = await redisClient.smembers(
+      const onlineUserIds = await this.redisClient.smembers(
         CONNECTED_USER_REDIS_KEY
       );
       await onlineUserIds.reduce(async (previousPromise, userId) => {
         await previousPromise;
 
-        const socketIds = await redisClient.smembers(userId);
+        const socketIds = await this.redisClient.smembers(userId);
         // handle for single node only, for multi nodes, please check here
         // https://stackoverflow.com/questions/58977848/socket-io-with-socket-io-redis-get-all-socket-object-in-a-room
         const sockets = await this.server.fetchSockets();
@@ -63,14 +63,14 @@ export class SocketUserService {
           if (connectedSockets.includes(socketId)) {
             hasOnline = true;
           } else {
-            await redisClient.srem(userId, socketId);
+            await this.redisClient.srem(userId, socketId);
           }
 
           return Promise.resolve();
         }, Promise.resolve());
 
         if (!hasOnline) {
-          await redisClient.srem(CONNECTED_USER_REDIS_KEY, userId);
+          await this.redisClient.srem(CONNECTED_USER_REDIS_KEY, userId);
 
           /**
            * emit offline, in this case we will send 2 events for both user and performer temperatyly
@@ -102,72 +102,63 @@ export class SocketUserService {
 
   async addConnection(sourceId: string | Types.ObjectId, socketId: string) {
     // TODO - pass config
-    const redisClient = this.redisService.getClient();
 
     // add to online list
-    await redisClient.sadd(CONNECTED_USER_REDIS_KEY, sourceId.toString());
+    await this.redisClient.sadd(CONNECTED_USER_REDIS_KEY, sourceId.toString());
     // add to set: source_id & sockets, to check connection lengths in future in needd?
-    await redisClient.sadd(sourceId.toString(), socketId);
+    await this.redisClient.sadd(sourceId.toString(), socketId);
 
     // join this member into member room for feature use?
     // this.server.join(sourceId.toString());
   }
 
   async userGetAllConnectedRooms(id: string) {
-    const redisClient = this.redisService.getClient();
-    const results = await redisClient.smembers(CONNECTED_ROOM_REDIS_KEY + id);
+    const results = await this.redisClient.smembers(CONNECTED_ROOM_REDIS_KEY + id);
     return results;
   }
 
   async removeConnection(sourceId: string | Types.ObjectId, socketId: string) {
-    const redisClient = this.redisService.getClient();
-    await redisClient.srem(sourceId.toString(), socketId);
+    await this.redisClient.srem(sourceId.toString(), socketId);
 
     // if hash is empty, remove conencted user
-    const len = await redisClient.scard(sourceId.toString());
+    const len = await this.redisClient.scard(sourceId.toString());
     if (!len) {
-      await redisClient.srem(CONNECTED_USER_REDIS_KEY, sourceId.toString());
+      await this.redisClient.srem(CONNECTED_USER_REDIS_KEY, sourceId.toString());
     }
     return len;
   }
 
   async addConnectionToRoom(roomId: string, id: string, value) {
-    const redisClient = this.redisService.getClient();
-    // await redisClient.hset('room-' + roomId, id , value);
-    await redisClient.hset(`room-${roomId}`, id, `${value},${new Date().getTime()}`);
-    await redisClient.sadd(CONNECTED_ROOM_REDIS_KEY + id, roomId);
+    // await this.redisClient.hset('room-' + roomId, id , value);
+    await this.redisClient.hset(`room-${roomId}`, id, `${value},${new Date().getTime()}`);
+    await this.redisClient.sadd(CONNECTED_ROOM_REDIS_KEY + id, roomId);
   }
 
   async removeConnectionFromRoom(roomId: string, userId: string) {
-    const redisClient = this.redisService.getClient();
-    await redisClient.hdel(`room-${roomId}`, userId);
-    await redisClient.srem(CONNECTED_ROOM_REDIS_KEY + userId, roomId);
+    await this.redisClient.hdel(`room-${roomId}`, userId);
+    await this.redisClient.srem(CONNECTED_ROOM_REDIS_KEY + userId, roomId);
   }
 
   async getConnectionValue(roomId: string, id: string) {
-    const redisClient = this.redisService.getClient();
-    const results = await redisClient.hmget(`room-${roomId}`, ...[id]);
+    const results = await this.redisClient.hmget(`room-${roomId}`, ...[id]);
     return results[0];
   }
 
   async getRoomUserConnections(roomId: string) {
-    const redisClient = this.redisService.getClient();
-    const results = await redisClient.hgetall(`room-${roomId}`);
+    const results = await this.redisClient.hgetall(`room-${roomId}`);
     return results;
   }
 
   async countRoomUserConnections(roomId: string) {
-    const redisClient = this.redisService.getClient();
-    const total = await redisClient.hlen(`room-${roomId}`);
+    const total = await this.redisClient.hlen(`room-${roomId}`);
     return total;
   }
 
   async emitToUsers(userIds: string | string[] | Types.ObjectId | Types.ObjectId[], eventName: string, data: any) {
     const stringIds = uniq((Array.isArray(userIds) ? userIds : [userIds])).map((i) => i.toString());
-    const redisClient = this.redisService.getClient();
     Promise.all(stringIds.map(async (userId) => {
       // TODO - check
-      const socketIds = await redisClient.smembers(userId);
+      const socketIds = await this.redisClient.smembers(userId);
       (socketIds || []).forEach((socketId) => this.server.to(socketId).emit(eventName, data));
     }));
   }
