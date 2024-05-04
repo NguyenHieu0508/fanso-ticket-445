@@ -23,7 +23,7 @@
     "migrate:create": "./node_modules/.bin/migrate create"
   },
   "dependencies": {
-    "@liaoliaots/nestjs-redis": "^9.0.5",
+    "@nestjs-modules/ioredis": "^2.0.2",
     "@nestjs/axios": "^2.0.0",
     "@nestjs/common": "^9.4.0",
     "@nestjs/config": "^2.3.1",
@@ -47,6 +47,7 @@
     "dotenv": "^16.0.3",
     "fluent-ffmpeg": "^2.1.2",
     "google-auth-library": "^8.7.0",
+    "ioredis": "^5.4.1",
     "jsonwebtoken": "^9.0.0",
     "lodash": "^4.17.21",
     "md5": "^2.3.0",
