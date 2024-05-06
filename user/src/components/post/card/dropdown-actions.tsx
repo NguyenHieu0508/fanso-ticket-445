@@ -96,7 +96,7 @@ function DropdownActions({
             Edit post
           </Link>
         )
-      },
+      }
       // {
       //   key: `delete_${feed._id}`,
       //   label: (

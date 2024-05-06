@@ -24,17 +24,17 @@ function Profile({
   performer, previousRoute, error
 }: IProps) {
   const router = useRouter();
-  const [err, setErr] = useState(error)
+  const [err, setErr] = useState(error);
 
   useEffect(() => {
     if (router.query.msg) {
       message.info(router.query.msg);
-    };
+    }
     if (error || (router.query.message && router.query.statusCode)) {
       setErr({
-        statusCode: error?.statusCode || parseInt(`${router.query.statusCode || '404'}`),
+        statusCode: error?.statusCode || parseInt(`${router.query.statusCode || '404'}`, 10),
         message: (error?.message || router.query.message) as string
-      })
+      });
     }
   }, [router.query, error]);
 
