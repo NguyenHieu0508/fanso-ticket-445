@@ -18,7 +18,7 @@ import classnames from 'classnames';
 import dynamic from 'next/dynamic';
 import style from './primary-layout.module.scss';
 
-const Sider = dynamic(() => import('@components/common/layout/sider'), { ssr: false });
+const Sider = dynamic(() => import('@components/common/layout/sider'), { ssr: false, loading: () => <div style={{ width: 256 }} className="skeleton-loading" /> });
 
 interface DefaultProps extends IUIConfig {
   children: any;
