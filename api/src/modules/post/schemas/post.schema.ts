@@ -1,8 +1,8 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const PostSchema = new Schema({
-  authorId: ObjectId,
+  authorId: Types.ObjectId,
   type: {
     type: String,
     index: true
@@ -21,14 +21,14 @@ export const PostSchema = new Schema({
   shortDescription: String,
   categoryIds: [
     {
-      type: ObjectId,
+      type: Types.ObjectId,
       default: []
     }
   ],
   // store all related categories such as parent ids int search filter
   categorySearchIds: [
     {
-      type: ObjectId,
+      type: Types.ObjectId,
       default: []
     }
   ],
@@ -39,8 +39,8 @@ export const PostSchema = new Schema({
   image: {
     type: Schema.Types.Mixed
   },
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

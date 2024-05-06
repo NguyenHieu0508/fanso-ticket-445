@@ -2,7 +2,7 @@ import { APIRequest } from './api-request';
 
 export class BlockCountryService extends APIRequest {
   search(query?: { [key: string]: any }) {
-    return this.get(this.buildUrl('/admin/block/countries/search', query));
+    return this.get(this.buildUrl('/admin/block/countries', query));
   }
 
   create(code: string) {

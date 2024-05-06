@@ -1,9 +1,11 @@
-import {
-  Table, Tag, Button, Avatar
-} from 'antd';
-import { ISubscription } from 'src/interfaces';
 import { formatDate, nowIsBefore } from '@lib/date';
+import {
+  Avatar,
+  Button, Table, Tag
+} from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
+import { ISubscription } from 'src/interfaces';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -15,7 +17,7 @@ interface IProps {
   activeSubscription: Function;
 }
 
-export const UserTableListSubscription = ({
+export function UserTableListSubscription({
   dataSource,
   pagination,
   rowKey,
@@ -23,25 +25,23 @@ export const UserTableListSubscription = ({
   loading,
   cancelSubscription,
   activeSubscription
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       render(data, records: ISubscription) {
         return (
           <Link
             href={{
-              pathname: '/model/profile',
+              pathname: '/creator/profile',
               query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
             }}
             as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
           >
-            <a>
-              <Avatar src={records?.performerInfo?.avatar || '/static/no-avatar.png'} />
-              {' '}
-              {records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}
-            </a>
+            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.jpg'} />
+            {' '}
+            {records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}
           </Link>
         );
       }
@@ -57,6 +57,8 @@ export const UserTableListSubscription = ({
             return <Tag color="red">Yearly</Tag>;
           case 'free':
             return <Tag color="orange">Free</Tag>;
+          case 'system':
+            return <Tag color="default">System</Tag>;
           default:
             return <Tag color="orange">{subscriptionType}</Tag>;
         }
@@ -75,7 +77,7 @@ export const UserTableListSubscription = ({
       dataIndex: 'expiredAt',
       sorter: true,
       render(date: Date, record: ISubscription) {
-        return <span>{record.status !== 'active' ? formatDate(date, 'll') : ''}</span>;
+        return <span>{record.status !== 'active' || !nowIsBefore(record.expiredAt) ? formatDate(date, 'll') : ''}</span>;
       }
     },
     {
@@ -112,7 +114,7 @@ export const UserTableListSubscription = ({
       title: 'Status',
       dataIndex: 'status',
       render(status: string, record: ISubscription) {
-        if (!nowIsBefore(record.expiredAt)) {
+        if (record.status === 'active' && !nowIsBefore(record.expiredAt)) {
           return <Tag color="red">Suspended</Tag>;
         }
         switch (status) {
@@ -131,12 +133,13 @@ export const UserTableListSubscription = ({
       render(_id, record: ISubscription) {
         return (
           <>
-            {record.status === 'active' && nowIsBefore(record.expiredAt) ? (
-              <Button danger onClick={() => cancelSubscription(record)}>
+            {record.status === 'active' && nowIsBefore(record.expiredAt) && (
+              <Button type="primary" danger onClick={() => cancelSubscription(record)}>
                 Cancel
               </Button>
-            ) : (
-              <Button type="primary" onClick={() => activeSubscription(record)}>
+            )}
+            {!nowIsBefore(record.expiredAt) && (
+              <Button className="primary" onClick={() => activeSubscription(record)}>
                 Activate
               </Button>
             )}
@@ -151,10 +154,12 @@ export const UserTableListSubscription = ({
         columns={columns}
         dataSource={dataSource}
         rowKey={rowKey}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         onChange={onChange}
         loading={loading}
       />
     </div>
   );
-};
+}

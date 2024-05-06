@@ -1,12 +1,12 @@
 import { SearchRequest } from 'src/kernel/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class ReactionSearchRequestPayload extends SearchRequest {
-  objectId?: string | ObjectId;
+  objectId?: string | Types.ObjectId;
 
   action?: string;
 
   objectType?: string;
 
-  createdBy?: string | ObjectId;
+  createdBy?: string | Types.ObjectId;
 }

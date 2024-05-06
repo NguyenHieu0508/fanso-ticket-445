@@ -8,26 +8,32 @@ import {
   UseGuards,
   Post,
   Body,
-  Param
+  Param,
+  Get,
+  Query
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
-import { DataResponse } from 'src/kernel';
+import { DataResponse, PageableData } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
-import { PurchaseProductsPayload, SendTipsPayload } from '../payloads';
-import { TokenTransactionService } from '../services';
+import { PaymentTokenSearchPayload, PurchaseProductsPayload, SendTipsPayload } from '../payloads';
+import { TokenTransactionSearchService, TokenTransactionService } from '../services';
+import { TokenTransactionDto } from '../dtos';
 
 @Injectable()
 @Controller('wallet/charges')
 export class PaymentTokenController {
-  constructor(private readonly tokenTransactionService: TokenTransactionService) {}
+  constructor(
+    private readonly tokenTransactionService: TokenTransactionService,
+    private readonly tokenTransactionSearchService: TokenTransactionSearchService
+  ) {}
 
   @Post('/product/:productId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseProduct(
     @CurrentUser() user: PerformerDto,
     @Param('productId') productId: string,
@@ -45,7 +51,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseVideo(
     @CurrentUser() user: PerformerDto,
     @Param('videoId') videoId: string
@@ -58,7 +64,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async buyPhoto(
     @CurrentUser() user: PerformerDto,
     @Param('id') galleryId: string
@@ -71,7 +77,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchasePostFeed(
     @CurrentUser() user: PerformerDto,
     @Param('id') id: string
@@ -84,7 +90,7 @@ export class PaymentTokenController {
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(RoleGuard)
   // @Roles('user')
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async purchaseMessage(
   //   @CurrentUser() user: PerformerDto,
   //   @Param('id') id: string
@@ -97,7 +103,7 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async tip(
     @CurrentUser() user: UserDto,
     @Param('performerId') performerId: string,
@@ -111,7 +117,7 @@ export class PaymentTokenController {
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(RoleGuard)
   // @Roles('user')
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async sendGift(
   //   @CurrentUser() user: PerformerDto,
   //   @Param('giftId') giftId: string,
@@ -125,7 +131,7 @@ export class PaymentTokenController {
   // @HttpCode(HttpStatus.OK)
   // @UseGuards(RoleGuard)
   // @Roles('user')
-  // @UsePipes(new ValidationPipe({ transform: true }))
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   // async create(
   //   @CurrentUser() user: UserDto,
   //   @Body() payload: SubscribePerformerPayload
@@ -138,12 +144,28 @@ export class PaymentTokenController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseStream(
     @CurrentUser() user: UserDto,
     @Param('streamId') streamId: string
   ): Promise<DataResponse<any>> {
     const info = await this.tokenTransactionService.purchaseStream(streamId, user);
     return DataResponse.ok(info);
+  }
+
+  @Get('/search')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('user')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async userTranasctions(
+    @Query() req: PaymentTokenSearchPayload,
+    @CurrentUser() user: PerformerDto
+  ): Promise<DataResponse<PageableData<TokenTransactionDto>>> {
+    const data = await this.tokenTransactionSearchService.getUserTransactionsToken(
+      req,
+      user
+    );
+    return DataResponse.ok(data);
   }
 }

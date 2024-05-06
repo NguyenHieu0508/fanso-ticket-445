@@ -2,8 +2,8 @@ import { PureComponent } from 'react';
 import { Upload, message } from 'antd';
 import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
-import './index.less';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
+import style from './avatar-upload.module.scss';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -27,7 +27,7 @@ interface IProps {
 export class AvatarUpload extends PureComponent<IProps, IState> {
   state = {
     loading: false,
-    imageUrl: '/no-avatar.png'
+    imageUrl: '/no-avatar.jpg'
   };
 
   componentDidMount() {
@@ -75,11 +75,11 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
   };
 
   beforeUpload(file) {
-    const config = getGlobalConfig();
+    const { publicRuntimeConfig: config } = getConfig();
     const { onBeforeUpload } = this.props;
-    const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isLt2M) {
-      message.error(`Avatar must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+      message.error(`Avatar must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
       return false;
     }
     onBeforeUpload && onBeforeUpload(file);
@@ -90,12 +90,12 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
     const { loading, imageUrl } = this.state;
     const { headers, uploadUrl } = this.props;
     return (
-      <ImgCrop rotate shape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
+      <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
         <Upload
           accept="image/*"
           name="avatar"
           listType="picture-card"
-          className="avatar-uploader"
+          className={style['avatar-uploader']}
           showUploadList={false}
           action={uploadUrl}
           beforeUpload={this.beforeUpload.bind(this)}
@@ -106,9 +106,7 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
           <img
             src={imageUrl}
             alt="avatar"
-            style={{
-              width: '100%', height: '100%', maxWidth: 130, maxHeight: 130
-            }}
+            className="avatar-upload"
           />
           {loading ? <LoadingOutlined /> : <CameraOutlined />}
         </Upload>
@@ -116,3 +114,5 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
     );
   }
 }
+
+export default AvatarUpload;

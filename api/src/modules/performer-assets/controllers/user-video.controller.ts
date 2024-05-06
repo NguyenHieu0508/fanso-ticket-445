@@ -21,7 +21,7 @@ import { VideoSearchService } from '../services/video-search.service';
 import { AuthService } from '../../auth/services';
 
 @Injectable()
-@Controller('user/performer-assets/videos')
+@Controller('performer-assets/videos')
 export class UserVideosController {
   constructor(
     private readonly videoService: VideoService,
@@ -32,6 +32,7 @@ export class UserVideosController {
   @Get('/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: VideoSearchRequest,
     @CurrentUser() user: UserDto
@@ -42,11 +43,17 @@ export class UserVideosController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {
     if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    const decodded = await this.authService.verifySession(req.query.token);
+    if (!decodded) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user) {
       throw new ForbiddenException();
     }
@@ -57,15 +64,13 @@ export class UserVideosController {
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const details = await this.videoService.userGetDetails(id, user, jwToken);
+    const details = await this.videoService.userGetDetails(id, user, req.jwToken);
     return DataResponse.ok(details);
   }
 }

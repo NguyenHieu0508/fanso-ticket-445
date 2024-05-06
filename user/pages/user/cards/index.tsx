@@ -1,33 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  message, Layout, Spin
-} from 'antd';
 import { CreditCardOutlined } from '@ant-design/icons';
-import Head from 'next/head';
+import { PaymentCard, StripeCardForm } from '@components/payment';
+import { showError } from '@lib/utils';
+import { paymentService } from '@services/index';
+import {
+  Divider,
+  message, Spin
+} from 'antd';
+import { useEffect, useState } from 'react';
+import { connect } from 'react-redux';
 import {
   IPaymentCard,
   ISettings,
-  IUIConfig,
-  IUser
+  IUIConfig
 } from 'src/interfaces';
-import { paymentService } from '@services/index';
-import { getResponseError } from '@lib/utils';
-import { connect } from 'react-redux';
-import Router from 'next/router';
-import { PaymentCard, StripeCardForm } from '@components/payment';
-import { loadStripe } from '@stripe/stripe-js';
-import { Elements } from '@stripe/react-stripe-js';
-import './index.less';
+import PageHeading from '@components/common/page-heading';
+import SeoMetaHead from '@components/common/seo-meta-head';
+import style from './style.module.scss';
 
 interface IProps {
   ui: IUIConfig;
   settings: ISettings;
 }
 
-const CardsPage = ({ ui, settings }: IProps) => {
+function CardsPage({ ui, settings }: IProps) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [fetching, setFetching] = useState(false);
-  const [submiting, setSubmiting] = useState(false);
+  const [submiting, setsubmiting] = useState(false);
 
   const getCards = async () => {
     try {
@@ -37,8 +35,8 @@ const CardsPage = ({ ui, settings }: IProps) => {
         limit: 10
       });
       setCards(resp.data.data);
-    } catch (error) {
-      message.error(getResponseError(await error) || 'An error occured. Please try again.');
+    } catch (e) {
+      showError(e);
     } finally {
       setFetching(false);
     }
@@ -50,52 +48,40 @@ const CardsPage = ({ ui, settings }: IProps) => {
       return;
     }
     try {
-      setSubmiting(true);
+      setsubmiting(true);
       await paymentService.addCard(settings.paymentGateway, payload);
       message.success('Payment card added successfully');
       getCards();
-    } catch (error) {
-      const e = await error;
-      message.error(e?.message || 'An error occured. Please try again.');
+    } catch (e) {
+      showError(e);
     } finally {
-      setSubmiting(false);
+      setsubmiting(false);
     }
   };
 
-  useEffect(() => { getCards(); }, []);
-
-  const stripePromise = useMemo(() => loadStripe(settings.stripePublishableKey), [settings.stripePublishableKey]);
+  useEffect(() => {
+    getCards();
+  }, []);
 
   return (
-    <Layout>
-      <Head>
-        <title>
-          {ui && ui.siteName}
-          {' '}
-          | My Payment Card
-        </title>
-      </Head>
+    <>
+      <SeoMetaHead pageTitle="My Payment Cards" />
       <div className="main-container">
-        <h2 className="page-heading">
-          <span aria-hidden onClick={() => Router.back()}>
-            <CreditCardOutlined />
-            {' '}
-            My Payment Cards
-          </span>
-        </h2>
+        <PageHeading title="My Payment Cards" icon={<CreditCardOutlined />} />
         {!fetching && cards.length < 10 && (
-        <>
-          <div className="card-form">
-            {settings.paymentGateway === 'stripe' && (
-            <Elements stripe={stripePromise}>
-              <StripeCardForm submit={handleAddCard} submiting={submiting} />
-            </Elements>
+          // eslint-disable-next-line react/jsx-no-useless-fragment
+          <>
+            {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
+              <>
+                <div className={style['card-form']}>
+                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                </div>
+                <Divider>You can add up to 10 cards.</Divider>
+              </>
             )}
-          </div>
-          <p className="text-center">You can add up to 10 cards.</p>
-        </>
+          </>
         )}
-        <div className="card-list">
+        <div className={style['card-list']}>
           {!fetching && cards.length > 0 && cards.map((card) => (
             <PaymentCard key={card._id} card={card} onRemove={() => getCards()} />
           ))}
@@ -107,9 +93,9 @@ const CardsPage = ({ ui, settings }: IProps) => {
           )}
         </div>
       </div>
-    </Layout>
+    </>
   );
-};
+}
 
 CardsPage.authenticate = true;
 

@@ -1,18 +1,22 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class MessageDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  conversationId: ObjectId;
+  conversationId: Types.ObjectId;
 
   type: string;
 
-  fileId: ObjectId;
+  fileId: Types.ObjectId;
+
+  fileIds: Types.ObjectId[];
+
+  files:any;
 
   text: string;
 
-  senderId: ObjectId;
+  senderId: Types.ObjectId;
 
   meta: any;
 
@@ -20,14 +24,25 @@ export class MessageDto {
 
   updatedAt: Date;
 
-  imageUrl?: string;
+  fileUrl?: string;
 
-  senderInfo?: any
+  senderInfo?: any;
 
   constructor(data?: Partial<MessageDto>) {
     Object.assign(this, pick(data, [
-      '_id', 'conversationId', 'type', 'fileId', 'imageUrl', 'senderInfo',
-      'text', 'senderId', 'meta', 'createdAt', 'updatedAt'
+      '_id',
+      'conversationId',
+      'type',
+      'fileId',
+      'fileIds',
+      'files',
+      'imageUrl',
+      'senderInfo',
+      'text',
+      'senderId',
+      'meta',
+      'createdAt',
+      'updatedAt'
     ]));
   }
 }

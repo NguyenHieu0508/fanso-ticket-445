@@ -1,5 +1,5 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { SOURCE_TYPE } from '../constants';
 
 export const payoutRequestSchema = new Schema({
@@ -11,7 +11,7 @@ export const payoutRequestSchema = new Schema({
   },
   sourceId: {
     index: true,
-    type: ObjectId
+    type: Types.ObjectId
   },
   paymentAccountType: {
     type: String,

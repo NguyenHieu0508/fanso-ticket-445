@@ -1,5 +1,8 @@
+import md5 from 'md5';
+import getConfig from 'next/config';
 import { APIRequest } from './api-request';
-import { getGlobalConfig } from './config';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class UserService extends APIRequest {
   me(headers?: { [key: string]: string }): Promise<any> {
@@ -7,15 +10,19 @@ export class UserService extends APIRequest {
   }
 
   updateMe(payload: any) {
-    return this.put('/users', payload);
+    let password: '';
+    if (payload.password) {
+      password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
+    }
+    return this.put('/users', { ...payload, password });
   }
 
   getAvatarUploadUrl(userId?: string) {
-    const config = getGlobalConfig();
+    const endpoint = this.getBaseApiEndpoint();
     if (userId) {
-      return `${config.NEXT_PUBLIC_API_ENDPOINT}/users/${userId}/avatar/upload`;
+      return new URL(`/users/${userId}/avatar/upload`, endpoint).href;
     }
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/users/avatar/upload`;
+    return new URL('/users/avatar/upload', endpoint).href;
   }
 
   search(query?: { [key: string]: any }) {

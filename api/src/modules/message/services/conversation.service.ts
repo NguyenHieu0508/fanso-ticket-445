@@ -2,8 +2,7 @@ import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
 import { EntityNotFoundException } from 'src/kernel';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { UserSearchService, UserService } from 'src/modules/user/services';
 import { PerformerService, PerformerSearchService } from 'src/modules/performer/services';
@@ -24,7 +23,7 @@ import {
 
 export interface IRecipient {
   source: string;
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 }
 
 @Injectable()
@@ -50,14 +49,15 @@ export class ConversationService {
   ) {}
 
   public async findOne(params): Promise<ConversationModel> {
-    return this.conversationModel.findOne(params);
+    const data = await this.conversationModel.findOne(params);
+    return data;
   }
 
-  public async deleteOne(id: string | ObjectId): Promise<any> {
+  public async deleteOne(id: string | Types.ObjectId): Promise<any> {
     return this.conversationModel.deleteOne({ _id: id });
   }
 
-  public async createStreamConversation(stream: StreamDto, recipients?: any) {
+  public async createStreamConversation(stream: StreamDto, recipients = []) {
     return this.conversationModel.create({
       streamId: stream._id,
       performerId: stream.performerId,
@@ -185,8 +185,8 @@ export class ConversationService {
       this.conversationModel
         .find(query)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10))
+        .limit(req.limit)
+        .skip(req.offset)
         .sort({ lastMessageCreatedAt: -1, updatedAt: -1 }),
       this.conversationModel.countDocuments(query)
     ]);
@@ -269,12 +269,12 @@ export class ConversationService {
     };
   }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     const conversation = await this.conversationModel.findById(id);
     return conversation;
   }
 
-  public async findPerformerPublicConversation(performerId: string | ObjectId) {
+  public async findPerformerPublicConversation(performerId: string | Types.ObjectId) {
     const data = await this.conversationModel
       .findOne({
         type: `stream_${CONVERSATION_TYPE.PUBLIC}`,
@@ -285,7 +285,7 @@ export class ConversationService {
     return data;
   }
 
-  public async getPrivateConversationByStreamId(streamId: string | ObjectId) {
+  public async getPrivateConversationByStreamId(streamId: string | Types.ObjectId) {
     const conversation = await this.conversationModel.findOne({ streamId });
     if (!conversation) {
       throw new EntityNotFoundException();
@@ -294,10 +294,10 @@ export class ConversationService {
   }
 
   public async addRecipient(
-    conversationId: string | ObjectId,
+    conversationId: string | Types.ObjectId,
     recipient: IRecipient
   ) {
-    return this.conversationModel.updateOne({ _id: conversationId }, { $addToSet: { recipients: recipient } });
+    await this.conversationModel.updateOne({ _id: conversationId }, { $addToSet: { recipients: recipient } });
   }
 
   public async findByStreamIds(ids) {

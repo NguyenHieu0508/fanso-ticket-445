@@ -9,3 +9,5 @@ export const SUBSCRIPTION_STATUS = {
   ACTIVE: 'active',
   DEACTIVATED: 'deactivated'
 };
+
+export const NEW_SUBSCRIPTION_CHANNEL = 'NEW_SUBSCRIPTION_CHANNEL';

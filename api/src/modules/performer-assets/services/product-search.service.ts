@@ -5,6 +5,7 @@ import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import * as moment from 'moment';
 import { PERFORMER_PRODUCT_MODEL_PROVIDER } from '../providers';
 import { ProductModel } from '../models';
 import { ProductDto } from '../dtos';
@@ -26,17 +27,20 @@ export class ProductSearchService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.status) query.status = req.status;
@@ -52,8 +56,8 @@ export class ProductSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.productModel.countDocuments(query)
     ]);
 
@@ -95,22 +99,27 @@ export class ProductSearchService {
     req: ProductSearchRequest,
     user: UserDto
   ): Promise<PageableData<ProductDto>> {
-    const query = {} as any;
+    const query = {
+      performerId: user._id
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
-    query.performerId = user._id;
+
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.status) query.status = req.status;
     let sort = {};
     if (req.sort && req.sortBy) {
@@ -123,8 +132,8 @@ export class ProductSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.productModel.countDocuments(query)
     ]);
 
@@ -166,10 +175,12 @@ export class ProductSearchService {
   public async userSearch(
     req: ProductSearchRequest
   ): Promise<PageableData<ProductDto>> {
-    const query = {} as any;
+    const query = {
+      status: 'active'
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
@@ -181,10 +192,14 @@ export class ProductSearchService {
         }
       ];
     }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.performerId) query.performerId = req.performerId;
     if (req.excludedId) query._id = { $ne: req.excludedId };
-    if (req.includedIds) query._id = { $in: req.includedIds };
-    query.status = 'active';
     let sort = {};
     if (req.sort && req.sortBy) {
       sort = {
@@ -196,8 +211,8 @@ export class ProductSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.productModel.countDocuments(query)
     ]);
 
@@ -209,23 +224,13 @@ export class ProductSearchService {
       imageIds.length ? this.fileService.findByIds(imageIds) : []
     ]);
     products.forEach((v) => {
-      // TODO - should get picture (thumbnail if have?)
-      const performer = performers.find(
-        (p) => p._id.toString() === v.performerId.toString()
-      );
-      if (performer) {
-        // eslint-disable-next-line no-param-reassign
-        v.performer = new PerformerDto(performer).toResponse();
-      }
-      // TODO - check user or performer
-      const file = images.length > 0 && v.imageId
-        ? images.find((f) => f._id.toString() === v.imageId.toString())
-        : null;
+      const performer = performers.find((f) => `${f._id}` === `${v?.performerId || ''}`);
+      // eslint-disable-next-line no-param-reassign
+      v.performer = performer ? new PerformerDto(performer).toResponse() : null;
+      const file = images.find((f) => `${f._id}` === `${v?.imageId || ''}`);
       // TODO - get default image for dto?
-      if (file) {
-        // eslint-disable-next-line no-param-reassign
-        v.image = file.getUrl();
-      }
+      // eslint-disable-next-line no-param-reassign
+      v.image = file ? file.getUrl() : '';
     });
 
     return {

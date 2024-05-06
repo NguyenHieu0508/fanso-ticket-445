@@ -1,5 +1,4 @@
 import { APIRequest } from './api-request';
-import { getGlobalConfig } from './config';
 
 export class MessageService extends APIRequest {
   getConversations(query?: Record<string, any>) {
@@ -35,8 +34,8 @@ export class MessageService extends APIRequest {
   }
 
   getMessageUploadUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/messages/private/file`;
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/messages/private/file', endpoint).href;
   }
 
   getConversationByStreamId(streamId: string) {
@@ -69,6 +68,38 @@ export class MessageService extends APIRequest {
 
   updateConversationName(conversationId, data) {
     return this.put(`/conversations/${conversationId}/update`, data);
+  }
+
+  uploadPublicPhoto(file: File, payload: any, onProgress?: Function) {
+    return this.upload(
+      '/messages/public/file/photo',
+      [
+        {
+          fieldname: 'file',
+          file
+        }
+      ],
+      {
+        onProgress,
+        customData: payload
+      }
+    );
+  }
+
+  uploadVideo(file: File, payload: any, onProgress?: Function) {
+    return this.upload(
+      '/messages/private/file/video',
+      [
+        {
+          fieldname: 'file',
+          file
+        }
+      ],
+      {
+        onProgress,
+        customData: payload
+      }
+    );
   }
 }
 

@@ -1,59 +1,25 @@
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListPaymentTransaction } from '@components/payment/table-list-payment';
 import { BreadcrumbComponent } from '@components/common';
 import { paymentService } from '@services/payment.service';
+import { isMobile } from 'react-device-detect';
 
-interface IProps {
-  sourceId: string;
-}
+function PaymentTransaction() {
+  const [pagination, setPagination] = useState({} as any);
+  const [searching, setSearching] = useState(false);
+  const [list, setList] = useState([] as any);
+  const [limit] = useState(10);
+  const [filter, setFilter] = useState({} as any);
+  const [sortBy, setSortBy] = useState('updatedAt');
+  const [sort, setSort] = useState('desc');
 
-class PaymentTransaction extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
-    return ctx.query;
-  }
-
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'updatedAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    this.search();
-  }
-
-  handleTableChange = (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'updatedAt',
-      sort: sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    const {
-      limit, filter, sort, sortBy, pagination
-    } = this.state;
+  const search = async (page = 1) => {
     try {
-      await this.setState({ searching: true });
+      setSearching(true);
       const resp = await paymentService.search({
         ...filter,
         limit,
@@ -61,76 +27,94 @@ class PaymentTransaction extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      await this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit
-        }
+      setList(resp.data.data);
+      setPagination({
+        ...pagination,
+        total: resp.data.total,
+        pageSize: limit,
+        responsive: Boolean
       });
     } catch (e) {
       message.error('An error occurred, please try again!');
-      await this.setState({ searching: false });
+    } finally {
+      setSearching(false);
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const statuses = [
-      {
-        key: '',
-        text: 'All'
-      },
-      {
-        key: 'created',
-        text: 'Created'
-      },
-      {
-        key: 'processing',
-        text: 'Processing'
-      },
-      {
-        key: 'success',
-        text: 'Success'
-      },
-      {
-        key: 'fail',
-        text: 'Fail'
-      },
-      {
-        key: 'canceled',
-        text: 'Cancelled'
-      },
-      {
-        key: 'refunded',
-        text: 'Refunded'
-      }
-    ];
+  useEffect(() => {
+    search();
+  }, [filter]);
 
-    return (
-      <>
-        <Head>
-          <title>Cash Payments</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Cash Payments' }]} />
-        <Page>
-          <SearchFilter dateRange statuses={statuses} onSubmit={this.handleFilter.bind(this)} />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListPaymentTransaction
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={pagination}
-              onChange={this.handleTableChange.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+  const handleTableChange = (pag, filters, sorter) => {
+    const pager = { ...pag };
+    pager.current = pag.current;
+    setPagination(pager);
+    setSortBy(sorter.field || 'updatedAt');
+    // eslint-disable-next-line no-nested-ternary
+    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search(pager.current);
+  };
+
+  const handleFilter = (values) => {
+    setFilter({ ...filter, ...values });
+  };
+
+  const statuses = [
+    {
+      key: '',
+      text: 'All'
+    },
+    {
+      key: 'created',
+      text: 'Created'
+    },
+    {
+      key: 'processing',
+      text: 'Processing'
+    },
+    {
+      key: 'success',
+      text: 'Success'
+    },
+    {
+      key: 'fail',
+      text: 'Fail'
+    },
+    {
+      key: 'canceled',
+      text: 'Cancelled'
+    },
+    {
+      key: 'refunded',
+      text: 'Refunded'
+    }
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Cash Payments</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Cash Payments' }]} />
+      <Page>
+        <SearchFilter dateRange statuses={statuses} onSubmit={handleFilter} />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListPaymentTransaction
+            dataSource={list}
+            rowKey="_id"
+            loading={searching}
+            pagination={{
+              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            }}
+            onChange={handleTableChange}
+          />
+        </div>
+      </Page>
+    </>
+  );
 }
+
+PaymentTransaction.getInitialProps = async (ctx) => ctx.query;
 
 export default PaymentTransaction;

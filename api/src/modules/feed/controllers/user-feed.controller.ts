@@ -23,7 +23,7 @@ import { FeedService } from '../services';
 import { FeedSearchRequest } from '../payloads';
 
 @Injectable()
-@Controller('feeds/users')
+@Controller('user/feeds')
 export class UserFeedController {
   constructor(
     private readonly feedService: FeedService,
@@ -31,58 +31,42 @@ export class UserFeedController {
     private readonly authService: AuthService
   ) {}
 
-  @Get('')
+  @Get('/')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getPerformerFeeds(
     @Query() query: FeedSearchRequest,
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.userSearchFeeds(query, user, jwToken);
-    return DataResponse.ok(data);
-  }
-
-  @Get('/home-feeds')
-  @UseGuards(LoadUser)
-  @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
-  async getSubscribedPerformerFeeds(
-    @Query() query: FeedSearchRequest,
-    @CurrentUser() user: UserDto,
-    @Request() req: any
-  ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.searchSubscribedPerformerFeeds(query, user, jwToken);
+    const data = await this.feedService.userSearchFeeds(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
   @Get('/:id')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
     @Request() req: any
   ): Promise<DataResponse<any>> {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.feedService.findOne(id, user, jwToken);
+    const data = await this.feedService.findOne(id, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true }))
   async checkAuth(
     @Request() req: any
   ) {
     if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    const auth = await this.authService.verifySession(req.query.token);
+    if (!auth) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({ source: auth.source, sourceId: auth.sourceId });
     if (!user) {
       throw new ForbiddenException();
     }
@@ -93,7 +77,7 @@ export class UserFeedController {
   @Post('/vote/:pollId')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Param('pollId') pollId: string,
     @CurrentUser() user: UserDto

@@ -1,11 +1,12 @@
 import React from 'react';
-import { Spin } from 'antd';
-import './loader.less';
+import style from './loader.module.scss';
 
-const Loader = () => (
-  <div className="loader">
-    <Spin size="large" />
-  </div>
-);
+function Loader() {
+  return (
+    <div className={style.loader_wrapper}>
+      <div className={style.loader} />
+    </div>
+  );
+}
 
 export default Loader;

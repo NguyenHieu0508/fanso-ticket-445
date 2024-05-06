@@ -34,9 +34,9 @@ const SETTING_KEYS = {
   MAINTENANCE_MODE: 'maintenanceMode',
   PERFORMER_VERIFY_NUMBER: 'performerVerifyNumber',
   TWITTER_CLIENT_ID: 'twitterClientId',
-  TWITTER_CLIENT_SECRET: 'twitterClientSecret',
-  GOOGLE_CLIENT_ID: 'googleClientId',
-  GOOGLE_CLIENT_SECRET: 'googleClientSecret',
+  TWITTER_CLIENT_SECRET: 'twitterLoginClientSecret',
+  GOOGLE_LOGIN_CLIENT_ID: 'googleClientId',
+  GOOGLE_LOGIN_CLIENT_SECRET: 'googleClientSecret',
   VIEWER_URL: 'viewerURL',
   PUBLISHER_URL: 'publisherURL',
   SUBSCRIBER_URL: 'subscriberUrl',
@@ -50,11 +50,6 @@ const SETTING_KEYS = {
   FOOTER_CONTENT: 'footerContent',
   USER_BENEFIT: 'userBenefit',
   MODEL_BENEFIT: 'modelBenefit',
-  GOOGLE_RECAPTCHA_SITE_KEY: 'googleReCaptchaSiteKey',
-  GOOGLE_RECAPTCHA_SECRET_KEY: 'googleReCaptchaSecretKey',
-  ENABLE_GOOGLE_RECAPTCHA: 'enableGoogleReCaptcha',
-  BITPAY_PRODUCTION_MODE: 'bitpayProductionMode',
-  BITPAY_API_TOKEN: 'bitpayApiToken',
   BITPAY_ENABLE: 'bitpayEnable',
   TOKEN_CONVERSION_RATE: 'tokenConversionRate',
   STRIPE_PUBLISHABLE_KEY: 'stripePublishableKey',
@@ -166,7 +161,7 @@ const settings = [
   {
     key: SETTING_KEYS.PERFORMER_VERIFY_NUMBER,
     value: 5,
-    name: 'Verification model account',
+    name: 'Creator - verified account',
     description:
       'Minimum number of subscribers required in order to get verified',
     type: 'number',
@@ -469,7 +464,7 @@ const settings = [
     type: 'text'
   },
   {
-    key: SETTING_KEYS.GOOGLE_CLIENT_ID,
+    key: SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID,
     value: '',
     name: 'Google Client ID',
     description: 'Follow document https://developers.google.com/identity/sign-in/web/sign-in',
@@ -479,7 +474,7 @@ const settings = [
     type: 'text'
   },
   {
-    key: SETTING_KEYS.GOOGLE_CLIENT_SECRET,
+    key: SETTING_KEYS.GOOGLE_LOGIN_CLIENT_SECRET,
     value: '',
     name: 'Google Client Secret',
     description: 'Follow document https://developers.google.com/identity/sign-in/web/sign-in',
@@ -615,36 +610,6 @@ const settings = [
     type: 'boolean',
     extra: 'Apply for Ant enterprise option only'
   }
-  // {
-  //   key: SETTING_KEYS.GOOGLE_RECAPTCHA_SITE_KEY,
-  //   value: '',
-  //   name: 'Google Re-captcha site key',
-  //   description: 'Google Re-captcha v2 site key',
-  //   public: true,
-  //   group: 'recaptcha',
-  //   editable: true,
-  //   type: 'text'
-  // },
-  // {
-  //   key: SETTING_KEYS.GOOGLE_RECAPTCHA_SECRET_KEY,
-  //   value: '',
-  //   name: 'Google Re-captcha secret key',
-  //   description: 'Google Re-captcha v2 secret key',
-  //   public: false,
-  //   group: 'recaptcha',
-  //   editable: true,
-  //   type: 'text'
-  // },
-  // {
-  //   key: SETTING_KEYS.ENABLE_GOOGLE_RECAPTCHA,
-  //   value: false,
-  //   name: 'Enable Re-captcha',
-  //   description: 'If active, site require re-captcha on login',
-  //   public: true,
-  //   group: 'recaptcha',
-  //   editable: true,
-  //   type: 'boolean'
-  // }
 ];
 
 module.exports.up = async function up(next) {

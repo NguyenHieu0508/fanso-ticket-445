@@ -1,18 +1,19 @@
+import { createSagas } from '@lib/redux';
+import { authService, performerService, userService } from '@services/index';
+import { message } from 'antd';
 import { flatten } from 'lodash';
 import { put } from 'redux-saga/effects';
-import { createSagas } from '@lib/redux';
-import { userService, authService, performerService } from '@services/index';
 import { IReduxAction } from 'src/interfaces';
-import { message } from 'antd';
+
 import {
-  updateUser,
-  updateUserSuccess,
-  updateUserFail,
   setUpdating,
   updatePassword,
-  updatePasswordSuccess,
   updatePasswordFail,
-  updatePerformer
+  updatePasswordSuccess,
+  updatePerformer,
+  updateUser,
+  updateUserFail,
+  updateUserSuccess
 } from './actions';
 
 const userSagas = [
@@ -28,7 +29,7 @@ const userSagas = [
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
-        message.error(error?.message || 'Error occured, please try again later');
+        message.error(error?.message || 'Error occurred, please try again later');
         yield put(updateUserFail(error));
       } finally {
         yield put(setUpdating(false));
@@ -46,7 +47,7 @@ const userSagas = [
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
-        message.error(error?.message || 'Error occured, please try again later');
+        message.error(error?.message || 'Error occurred, please try again later');
         yield put(updateUserFail(error));
       } finally {
         yield put(setUpdating(false));
@@ -64,7 +65,7 @@ const userSagas = [
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
-        message.error(error?.message || 'Error occured, please try again later');
+        message.error(error?.message || 'Error occurred, please try again later');
         yield put(updatePasswordFail(error));
       } finally {
         yield put(setUpdating(false));

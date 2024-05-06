@@ -1,10 +1,11 @@
 /* eslint-disable react/destructuring-assignment */
-import {
-  Table, Tag, Avatar, Tooltip
-} from 'antd';
-import { ITransaction } from 'src/interfaces';
 import { formatDate } from '@lib/date';
+import {
+  Avatar, Table, Tag, Tooltip
+} from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
+import { ITransaction } from 'src/interfaces';
 
 interface IProps {
   dataSource: ITransaction[];
@@ -14,35 +15,35 @@ interface IProps {
   onChange: Function;
 }
 
-const PaymentTableList = ({
+function PaymentTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
       dataIndex: '_id',
       key: 'id',
       render(data, record) {
-        let url = '/';
+        let url = '/auth/login';
         let as = '/';
         let query = {};
         switch (record.target) {
           case 'performer':
-            url = '/model/profile';
+            url = '/[profileId]';
             as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
             query = {
-              username: record?.performerInfo?.username || record?.performerInfo?._id
+              profileId: record?.performerInfo?.username || record?.performerInfo?._id
             };
             break;
           case 'stream':
-            url = '/model/profile';
+            url = '/[profileId]';
             as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
             query = {
-              username: record?.performerInfo?.username || record?.performerInfo?._id
+              profileId: record?.performerInfo?.username || record?.performerInfo?._id
             };
             break;
           case 'message':
@@ -61,8 +62,8 @@ const PaymentTableList = ({
             };
             break;
           case 'product':
-            url = '/store';
-            as = `/store/${record?.targetId}`;
+            url = '/product';
+            as = `/product/${record?.targetId}`;
             query = {
               id: record?.targetId
             };
@@ -91,21 +92,19 @@ const PaymentTableList = ({
             }}
             as={as}
           >
-            <a style={{ textTransform: 'uppercase', fontWeight: 600 }}>
-              {record._id.slice(16, 24)}
-            </a>
+            {record._id.slice(16, 24)}
           </Link>
         );
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performer',
       render(data) {
         return (
           <span style={{ whiteSpace: 'nowrap' }}>
-            <Avatar src={data?.avatar || '/static/no-avatar.png'} />
+            <Avatar src={data?.avatar || '/no-avatar.jpg'} />
             {' '}
             {data?.name || data?.username || 'N/A'}
           </span>
@@ -142,11 +141,11 @@ const PaymentTableList = ({
           case 'message':
             return <Tag color="red">Message</Tag>;
           case 'tip':
-            return <Tag color="red">Model Tip</Tag>;
+            return <Tag color="red">Creator Tip</Tag>;
           case 'stream_tip':
             return <Tag color="red">Streaming Tip</Tag>;
           case 'public_chat':
-            return <Tag color="pink">Paid Streaming</Tag>;
+            return <Tag color="pink">Streaming</Tag>;
           default: return <Tag color="default">{type}</Tag>;
         }
       }
@@ -195,12 +194,14 @@ const PaymentTableList = ({
       <Table
         dataSource={dataSource}
         columns={columns}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         rowKey={rowKey}
         loading={loading}
         onChange={onChange.bind(this)}
       />
     </div>
   );
-};
+}
 export default PaymentTableList;

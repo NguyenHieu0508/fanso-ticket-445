@@ -1,12 +1,12 @@
 import { pick } from 'lodash';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PayoutRequestDto {
   _id: any;
 
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   sourceInfo: any;
 

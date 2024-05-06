@@ -1,10 +1,11 @@
 /* eslint-disable camelcase */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
-import { ConfigService } from 'nestjs-config';
 import {
-  StringHelper, QueueEventService, QueueEvent, getConfig, EntityNotFoundException
+  Injectable, Inject, forwardRef, HttpException
+} from '@nestjs/common';
+import { Model, Types } from 'mongoose';
+import { ConfigService } from '@nestjs/config';
+import {
+  QueueEventService, QueueEvent, getConfig, EntityNotFoundException
 } from 'src/kernel';
 import {
   writeFileSync, unlinkSync, existsSync, createReadStream, readFileSync
@@ -14,6 +15,7 @@ import { S3Service, S3StorageService } from 'src/modules/storage/services';
 import { formatFileName } from 'src/kernel/helpers/multer.helper';
 import { join } from 'path';
 import * as jwt from 'jsonwebtoken';
+import { toPosixPath } from 'src/kernel/helpers/string.helper';
 import { FILE_MODEL_PROVIDER } from '../providers';
 import { FileModel } from '../models';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -65,13 +67,13 @@ export class FileService {
     );
   }
 
-  public async findById(id: string | ObjectId): Promise<FileDto> {
+  public async findById(id: string | Types.ObjectId): Promise<FileDto> {
     const model = await this.fileModel.findById(id);
     if (!model) return null;
     return new FileDto(model);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]): Promise<FileDto[]> {
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<FileDto[]> {
     const items = await this.fileModel.find({
       _id: {
         $in: ids
@@ -101,8 +103,8 @@ export class FileService {
     fileUploadOptions?: IFileUploadOptions
   ): Promise<FileDto> {
     const options = { ...fileUploadOptions } || {};
-    const publicDir = this.config.get('file.publicDir');
-    const photoDir = this.config.get('file.photoDir');
+
+    const { publicDir, photoDir } = getConfig('file');
     const checkS3Settings = await this.s3StorageService.checkSetting();
     let absolutePath = multerData.path;
     let path = multerData.path.replace(publicDir, '');
@@ -113,87 +115,61 @@ export class FileService {
     }
     const thumbnails = [];
 
-    if (multerData.mimetype.includes('image') && options.uploadImmediately) {
-      if (options.generateThumbnail) {
-        const thumbBuffer = await this.imageService.createThumbnail(
-          multerData.path,
-          options.thumbnailSize || { width: 500, height: 500 }
-        ) as Buffer;
-        const thumbName = `${StringHelper.randomString(5)}_thumb${StringHelper.getExt(multerData.path)}`;
-        if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-          const [uploadThumb] = await Promise.all([
-            this.s3StorageService.upload(
-              thumbName,
-              fileUploadOptions.acl,
-              thumbBuffer,
-              multerData.mimetype
-            )
-          ]);
-          if (uploadThumb.Key && uploadThumb.Location) {
-            thumbnails.push({
-              thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
-              path: uploadThumb.Location,
-              absolutePath: uploadThumb.Key
-            });
-          }
-        } else {
-          writeFileSync(join(photoDir, thumbName), thumbBuffer);
+    // create thumb
+    if (multerData.mimetype.includes('image') && options.uploadImmediately && options.generateThumbnail) {
+      const thumbBuffer = await this.imageService.createThumbnail(
+        multerData.path,
+        options.thumbnailSize || { width: 500, height: 500 }
+      ) as Buffer;
+      const thumbName = `${new Date().getTime()}_thumb`;
+      if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
+        const [uploadThumb] = await Promise.all([
+          this.s3StorageService.upload(
+            thumbName,
+            fileUploadOptions.acl,
+            thumbBuffer,
+            multerData.mimetype
+          )
+        ]);
+        if (uploadThumb.Key && uploadThumb.Location) {
           thumbnails.push({
             thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
-            path: join(photoDir, thumbName).replace(publicDir, ''),
-            absolutePath: join(photoDir, thumbName)
+            path: uploadThumb.Location,
+            absolutePath: uploadThumb.Key
           });
         }
-      }
-      const buffer = await this.imageService.replaceWithoutExif(multerData.path);
-      if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-        const upload = await this.s3StorageService.upload(
-          formatFileName(multerData),
-          fileUploadOptions.acl,
-          buffer,
-          multerData.mimetype
-        );
-        if (upload.Key && upload.Location) {
-          absolutePath = upload.Key;
-          path = upload.Location;
-        }
-        server = Storage.S3;
-        metadata = {
-          ...metadata,
-          bucket: upload.Bucket,
-          endpoint: S3Service.getEndpoint(upload)
-        };
-        // remove old file once upload s3 done
-        existsSync(multerData.path) && unlinkSync(multerData.path);
       } else {
-        server = Storage.DiskStorage;
-        writeFileSync(multerData.path, buffer);
+        writeFileSync(join(photoDir, thumbName), thumbBuffer);
+        thumbnails.push({
+          thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
+          path: toPosixPath(join(photoDir, thumbName).replace(publicDir, '')),
+          absolutePath: toPosixPath(join(photoDir, thumbName))
+        });
       }
     }
-    // other file not image
-    if (!multerData.mimetype.includes('image') && options.uploadImmediately) {
-      const buffer = readFileSync(multerData.path);
-      if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-        const upload = await this.s3StorageService.upload(
-          formatFileName(multerData),
-          fileUploadOptions.acl,
-          buffer,
-          multerData.mimetype
-        );
-        if (upload.Key && upload.Location) {
-          absolutePath = upload.Key;
-          path = upload.Location;
-        }
-        metadata = {
-          ...metadata,
-          bucket: upload.Bucket,
-          endpoint: S3Service.getEndpoint(upload)
-        };
-        // remove old file once upload s3 done
-        existsSync(multerData.path) && unlinkSync(multerData.path);
-      } else {
-        writeFileSync(multerData.path, buffer);
+    // upload file
+    if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
+      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
+      const upload = await this.s3StorageService.upload(
+        formatFileName(multerData),
+        fileUploadOptions.acl,
+        buffer,
+        multerData.mimetype
+      );
+      if (upload.Key && upload.Location) {
+        absolutePath = upload.Key;
+        path = upload.Location;
       }
+      metadata = {
+        ...metadata,
+        bucket: upload.Bucket,
+        endpoint: S3Service.getEndpoint()
+      };
+      // remove old file once upload s3 done
+      existsSync(multerData.path) && unlinkSync(multerData.path);
+    } else {
+      server = Storage.DiskStorage;
+      path = toPosixPath(path);
     }
     const data = {
       type,
@@ -201,8 +177,8 @@ export class FileService {
       description: '',
       mimeType: multerData.mimetype,
       server,
-      path: path || multerData.location,
-      absolutePath: absolutePath || multerData.key || multerData.path,
+      path,
+      absolutePath,
       acl: multerData.acl || options.acl,
       thumbnails,
       metadata,
@@ -220,13 +196,13 @@ export class FileService {
   }
 
   public async addRef(
-    fileId: ObjectId,
+    fileId: Types.ObjectId | string,
     ref: {
-      itemId: ObjectId;
+      itemId: Types.ObjectId;
       itemType: string;
     }
   ) {
-    return this.fileModel.updateOne(
+    await this.fileModel.updateOne(
       { _id: fileId },
       {
         $addToSet: {
@@ -236,13 +212,48 @@ export class FileService {
     );
   }
 
-  public async remove(fileId: string | ObjectId) {
+  public async removeMany(fileIds: string[] | Types.ObjectId[]) {
+    const files = await this.fileModel.find({ _id: { $in: fileIds } });
+    if (!files.length) {
+      return false;
+    }
+    // eslint-disable-next-line no-restricted-syntax
+    for (const file of files) {
+      // eslint-disable-next-line no-await-in-loop
+      await this.fileModel.deleteOne({ _id: file._id });
+      const filePaths = [
+        {
+          absolutePath: file.absolutePath,
+          path: file.path
+        }
+      ].concat(file.thumbnails || []);
+
+      if (file.server === Storage.S3) {
+        const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
+        // eslint-disable-next-line no-await-in-loop
+        await this.s3StorageService.deleteObjects({ Objects: del });
+        return true;
+      }
+
+      filePaths.forEach((fp) => {
+        if (existsSync(fp.absolutePath)) {
+          unlinkSync(fp.absolutePath);
+        } else {
+          const publicDir = this.config.get('file.publicDir');
+          const filePublic = join(publicDir, fp.path);
+          existsSync(filePublic) && unlinkSync(filePublic);
+        }
+      });
+    }
+    return true;
+  }
+
+  public async remove(fileId: string | Types.ObjectId) {
     const file = await this.fileModel.findOne({ _id: fileId });
     if (!file) {
       return false;
     }
-
-    await file.remove();
+    await this.fileModel.deleteOne({ _id: file._id });
 
     const filePaths = [
       {
@@ -261,7 +272,7 @@ export class FileService {
       if (existsSync(fp.absolutePath)) {
         unlinkSync(fp.absolutePath);
       } else {
-        const publicDir = this.config.get('file.publicDir');
+        const { publicDir } = getConfig('file');
         const filePublic = join(publicDir, fp.path);
         existsSync(filePublic) && unlinkSync(filePublic);
       }
@@ -270,7 +281,7 @@ export class FileService {
     return true;
   }
 
-  public async deleteManyByRefIds(refIds: string[] | ObjectId[]) {
+  public async deleteManyByRefIds(refIds: string[] | Types.ObjectId[]) {
     if (!refIds.length) return;
     const files = await this.fileModel.find({
       refItems: {
@@ -281,33 +292,34 @@ export class FileService {
     });
     await this.fileModel.deleteMany({ _id: files.map((f) => f._id) });
     // remove files
-    await Promise.all([
-      files.map((file) => {
-        const filePaths = [
-          {
-            absolutePath: file.absolutePath,
-            path: file.path
-          }
-        ].concat(file.thumbnails || []);
-        if (file.server === Storage.S3) {
-          const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
-          return this.s3StorageService.deleteObjects({ Objects: del });
+    await files.reduce(async (cb, file) => {
+      await cb;
+      const filePaths = [
+        {
+          absolutePath: file.absolutePath,
+          path: file.path
         }
-        return filePaths.map((fp) => {
-          if (existsSync(fp.absolutePath)) {
-            unlinkSync(fp.absolutePath);
-          } else {
-            const publicDir = this.config.get('file.publicDir');
-            const filePublic = join(publicDir, fp.path);
-            existsSync(filePublic) && unlinkSync(filePublic);
-          }
-          return fp;
-        });
-      })
-    ]);
+      ].concat(file.thumbnails || []);
+      if (file.server === Storage.S3) {
+        const del = filePaths.map((fp) => ({ Key: fp.absolutePath }));
+        await this.s3StorageService.deleteObjects({ Objects: del });
+        return Promise.resolve();
+      }
+      filePaths.map((fp) => {
+        if (existsSync(fp.absolutePath)) {
+          unlinkSync(fp.absolutePath);
+        } else {
+          const { publicDir } = getConfig('file');
+          const filePublic = join(publicDir, fp.path);
+          existsSync(filePublic) && unlinkSync(filePublic);
+        }
+        return fp;
+      });
+      return Promise.resolve();
+    }, Promise.resolve());
   }
 
-  public async removeIfNotHaveRef(fileId: string | ObjectId) {
+  public async removeIfNotHaveRef(fileId: string | Types.ObjectId) {
     const file = await this.fileModel.findOne({ _id: fileId });
     if (!file) {
       return false;
@@ -317,7 +329,7 @@ export class FileService {
       return false;
     }
 
-    await file.remove();
+    await this.fileModel.deleteOne({ _id: file._id });
 
     if (file.server === Storage.S3) {
       const del = [{ Key: file.absolutePath }];
@@ -328,7 +340,7 @@ export class FileService {
     if (existsSync(file.absolutePath)) {
       unlinkSync(file.absolutePath);
     } else {
-      const publicDir = this.config.get('file.publicDir');
+      const { publicDir } = getConfig('file');
       const filePublic = join(publicDir, file.path);
       existsSync(filePublic) && unlinkSync(filePublic);
     }
@@ -344,7 +356,7 @@ export class FileService {
    * @param options
    */
   public async queueProcessVideo(
-    fileId: string | ObjectId,
+    fileId: string | Types.ObjectId,
     options?: {
       meta?: Record<string, any>;
       publishChannel?: string;
@@ -377,11 +389,10 @@ export class FileService {
     const fileData = event.data.file as FileDto;
     const options = event.data.options || {};
     // get thumb of the file, then convert to mp4
-    const publicDir = this.config.get('file.publicDir');
-    const videoDir = this.config.get('file.videoDir');
-    let videoPath = '';
-    let newAbsolutePath = '';
-    let newPath = '';
+    const { publicDir, videoDir } = getConfig('file');
+    let videoPath = fileData.absolutePath;
+    let newAbsolutePath = fileData.absolutePath;
+    let newPath = fileData.path;
     let { metadata = {}, server } = fileData;
     if (existsSync(fileData.absolutePath)) {
       videoPath = fileData.absolutePath;
@@ -404,10 +415,10 @@ export class FileService {
       newPath = respVideo.toPath.replace(publicDir, '');
       const meta = await this.videoService.getMetaData(videoPath);
       const videoMeta = meta.streams.find((s) => s.codec_type === 'video');
-      const { width = 500, height = 500, rotation = '0' } = videoMeta || {};
+      const { width = 500, height = 500 } = videoMeta || {};
       const respThumb = await this.videoService.createThumbs(videoPath, {
         toFolder: videoDir,
-        size: options?.size || (['90', '-90', '270', '-270'].includes(rotation) ? `${height}x${width}` : `${width}x${height}`),
+        size: options?.size || null,
         count: options?.count || 1
       });
       let thumbnails: any = [];
@@ -427,7 +438,7 @@ export class FileService {
         metadata = {
           ...metadata,
           bucket: result.Bucket,
-          endpoint: S3Service.getEndpoint(result)
+          endpoint: S3Service.getEndpoint()
         };
         if (respThumb.length) {
           // eslint-disable-next-line no-restricted-syntax
@@ -439,7 +450,7 @@ export class FileService {
                 name,
                 S3ObjectCannelACL.PublicRead,
                 file,
-                'image/png'
+                'image/jpg'
               );
               thumbnails.push({
                 path: thumb.Location,
@@ -455,8 +466,9 @@ export class FileService {
         server = Storage.DiskStorage;
         thumbnails = respThumb.map((name) => ({
           absolutePath: join(videoDir, name),
-          path: join(videoDir, name).replace(publicDir, '')
+          path: toPosixPath(join(videoDir, name).replace(publicDir, ''))
         }));
+        newPath = toPosixPath(newPath);
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
@@ -477,17 +489,16 @@ export class FileService {
         }
       );
     } catch (e) {
-      existsSync(videoPath) && unlinkSync(videoPath);
-      existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
-      throw e;
+      throw new HttpException(e, 500);
     } finally {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
@@ -511,7 +522,7 @@ export class FileService {
    * @param options
    */
   public async queueProcessAudio(
-    fileId: string | ObjectId,
+    fileId: string | Types.ObjectId,
     options?: {
       meta?: Record<string, any>;
       publishChannel?: string;
@@ -540,8 +551,9 @@ export class FileService {
       return;
     }
     const fileData = event.data.file as FileDto;
+    if (fileData.mimeType.includes('mp3')) return;
     const options = event.data.options || {};
-    const publicDir = this.config.get('file.publicDir');
+    const { publicDir } = getConfig('file');
     let audioPath = '';
     let newAbsolutePath = '';
     let newPath = '';
@@ -580,11 +592,12 @@ export class FileService {
         metadata = {
           ...metadata,
           bucket: result.Bucket,
-          endpoint: S3Service.getEndpoint(result)
+          endpoint: S3Service.getEndpoint()
         };
         existsSync(respAudio.toPath) && unlinkSync(respAudio.toPath);
       } else {
         server = Storage.DiskStorage;
+        newPath = toPosixPath(newPath);
       }
       const meta = await this.videoService.getMetaData(audioPath);
       existsSync(audioPath) && unlinkSync(audioPath);
@@ -596,7 +609,7 @@ export class FileService {
             status: 'finished',
             absolutePath: newAbsolutePath,
             path: newPath,
-            duration: parseInt(meta.format.duration, 10),
+            duration: parseInt(meta?.format?.duration, 10) || null,
             mimeType: 'audio/mp3',
             name: fileData.name.replace(`.${fileData.mimeType.split('audio/')[1]}`, '.mp3'),
             metadata,
@@ -605,18 +618,18 @@ export class FileService {
         }
       );
     } catch (e) {
-      existsSync(audioPath) && unlinkSync(audioPath);
-      existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
+      // existsSync(audioPath) && unlinkSync(audioPath);
+      // existsSync(newAbsolutePath) && unlinkSync(newAbsolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
-
-      throw e;
+      throw new HttpException(e, 500);
     } finally {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
@@ -640,7 +653,7 @@ export class FileService {
    * @param options
    */
   public async queueProcessPhoto(
-    fileId: string | ObjectId,
+    fileId: string | Types.ObjectId,
     options?: {
       meta?: Record<string, any>;
       publishChannel?: string;
@@ -675,12 +688,11 @@ export class FileService {
     const fileData = event.data.file as FileDto;
     let { metadata = {}, server } = fileData;
     const options = event.data.options || {};
-    const publicDir = this.config.get('file.publicDir');
-    const photoDir = this.config.get('file.photoDir');
-    let photoPath = '';
+    const { publicDir, photoDir } = getConfig('file');
     let thumbnailAbsolutePath = '';
     let thumbnailPath = '';
-    let absolutePath = '';
+    let { absolutePath } = fileData;
+    let photoPath = join(publicDir, fileData.path);
 
     if (existsSync(fileData.absolutePath)) {
       photoPath = fileData.absolutePath;
@@ -707,9 +719,7 @@ export class FileService {
       ) as Buffer;
 
       // create a thumbnail
-      const thumbName = `${StringHelper.randomString(
-        5
-      )}_thumb${StringHelper.getExt(fileData.name)}`;
+      const thumbName = `thumb-${new Date().getTime()}.jpg`;
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
       // upload thumb to s3
@@ -723,11 +733,11 @@ export class FileService {
         thumbnailAbsolutePath = upload.Key;
         thumbnailPath = upload.Location;
       } else {
-        thumbnailPath = join(photoDir, thumbName).replace(publicDir, '');
+        thumbnailPath = toPosixPath(join(photoDir, thumbName).replace(publicDir, ''));
         thumbnailAbsolutePath = join(photoDir, thumbName);
         writeFileSync(join(photoDir, thumbName), thumbBuffer);
       }
-      const buffer = await this.imageService.replaceWithoutExif(photoPath);
+      const buffer = await this.imageService.replaceWithoutExif(photoPath, fileData.mimeType);
       // upload file to s3
       if (fileData.server === Storage.S3 && checkS3Settings) {
         const upload = await this.s3StorageService.upload(
@@ -743,13 +753,14 @@ export class FileService {
         metadata = {
           ...metadata,
           bucket: upload.Bucket,
-          endpoint: S3Service.getEndpoint(upload)
+          endpoint: S3Service.getEndpoint()
         };
         // remove old file once upload s3 done
         existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
       } else {
         writeFileSync(photoPath, buffer);
-        photoPath = photoPath.replace(publicDir, '');
+        absolutePath = photoPath;
+        photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
       await this.fileModel.updateOne(
@@ -773,17 +784,17 @@ export class FileService {
         }
       );
     } catch (e) {
-      existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
+      // existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
           $set: {
-            status: 'error'
+            status: 'error',
+            error: e?.stack || e
           }
         }
       );
-
-      throw e;
+      throw new HttpException(e, 500);
     } finally {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
@@ -804,7 +815,7 @@ export class FileService {
   /**
    * just generate key for
    */
-  private generateJwt(fileId: string | ObjectId) {
+  private generateJwt(fileId: string | Types.ObjectId) {
     // 3h
     const expiresIn = 60 * 60 * 3;
     return jwt.sign(
@@ -823,7 +834,7 @@ export class FileService {
    * @param fileId
    * @param param1
    */
-  public async generateDownloadLink(fileId: string | ObjectId) {
+  public async generateDownloadLink(fileId: string | Types.ObjectId) {
     const newUrl = new URL('files/download', getConfig('app').baseUrl);
     newUrl.searchParams.append('key', this.generateJwt(fileId));
     return newUrl.href;
@@ -835,7 +846,7 @@ export class FileService {
       const file = await this.fileModel.findById(decoded.fileId);
       if (!file) throw new EntityNotFoundException();
       let filePath;
-      const publicDir = this.config.get('file.publicDir');
+      const { publicDir } = getConfig('file');
       if (existsSync(file.absolutePath)) {
         filePath = file.absolutePath;
       } else if (existsSync(join(publicDir, file.path))) {
@@ -851,5 +862,19 @@ export class FileService {
     } catch (e) {
       throw new EntityNotFoundException();
     }
+  }
+
+  public async getFileStatus(fileId: string, query: any, jwToken: string) {
+    const file = await this.fileModel.findById(fileId);
+    const dto = new FileDto(file);
+    let fileUrl = dto.getUrl(true);
+    if (file.server !== Storage.S3) {
+      fileUrl = `${fileUrl}?${query.target}=${query.targetId}&token=${jwToken}`;
+    }
+    return {
+      ...dto.toResponse(),
+      thumbnails: dto.getThumbnails(),
+      url: fileUrl
+    };
   }
 }

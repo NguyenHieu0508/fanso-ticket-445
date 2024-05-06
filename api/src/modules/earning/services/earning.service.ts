@@ -28,7 +28,7 @@ export class EarningService {
     private readonly paymentService: PaymentService
   ) {}
 
-  public async admminSearch(
+  public async adminSearch(
     req: EarningSearchRequestPayload
   ): Promise<PageableData<EarningDto>> {
     const query = {} as any;
@@ -67,8 +67,8 @@ export class EarningService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.earningModel.countDocuments(query)
     ]);
     const earnings = data.map((d) => new EarningDto(d));
@@ -120,9 +120,6 @@ export class EarningService {
     if (req.isPaid) {
       query.isPaid = req.isPaid;
     }
-    const sort = {
-      createdAt: -1
-    } as any;
 
     if (req.fromDate && req.toDate) {
       query.createdAt = {
@@ -131,13 +128,17 @@ export class EarningService {
       };
     }
 
+    const sort = {
+      [req.sortBy || 'updatedAt']: req.sort || -1
+    } as any;
+
     const [data, total] = await Promise.all([
       this.earningModel
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.earningModel.countDocuments(query)
     ]);
     const earnings = data.map((d) => new EarningDto(d));

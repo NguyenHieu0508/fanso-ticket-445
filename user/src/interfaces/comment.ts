@@ -3,6 +3,7 @@ export interface IComment {
   objectId: string;
   content: string;
   creator: any;
+  isAuth: boolean;
   objectType: string;
   isLiked: boolean;
   createdBy: string;

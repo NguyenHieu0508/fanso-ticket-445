@@ -1,100 +1,62 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export interface PaymentProduct {
-  name?: string;
-  description?: string;
-  price?: number | string;
-  extraInfo?: any;
-  productType?: string;
-  productId?: ObjectId;
-  performerId?: ObjectId;
-  quantity?: number;
-  tokens?: number;
+  name: string;
+  description: string;
+  price: number;
+  extraInfo: any;
+  productType: string;
+  productId: Types.ObjectId;
+  performerId: Types.ObjectId;
+  quantity: number;
+  tokens: number;
 }
 
 export interface DigitalProductResponse {
-  digitalFileUrl?: any;
-  digitalFileId?: any;
-  _id?: string | ObjectId;
-}
-
-export class IPaymentTokenResponse {
-  _id: ObjectId;
-
-  sourceInfo?: any;
-
-  source?: string;
-
-  sourceId: ObjectId;
-
-  performerId?: ObjectId;
-
-  performerInfo?: any;
-
-  target?: string;
-
-  targetId?: ObjectId;
-
-  sessionId: string;
-
-  type?: string;
-
-  products?: PaymentProduct[];
-
-  totalPrice?: number;
-
-  originalPrice?: number;
-
-  status?: string;
-
-  createdAt: Date;
-
-  updatedAt: Date;
-
-  digitalProducts?: DigitalProductResponse[];
-
-  shippingInfo?: any;
+  digitalFileUrl: any;
+  digitalFileId: any;
+  _id: Types.ObjectId;
 }
 
 export class TokenTransactionDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   sourceInfo?: any;
 
-  source?: string;
+  source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId: Types.ObjectId;
 
   performerInfo?: any;
 
-  target?: string;
+  target: string;
 
-  targetId?: ObjectId;
+  targetId: Types.ObjectId;
 
-  sessionId?: string;
+  sessionId: string;
 
-  type?: string;
+  type: string;
 
-  products?: PaymentProduct[];
+  products: PaymentProduct[];
 
-  totalPrice?: number;
+  totalPrice: number;
 
-  originalPrice?: number;
+  originalPrice: number;
 
-  status?: string;
+  status: string;
 
   createdAt: Date;
 
   updatedAt: Date;
 
-  digitalProducts?: DigitalProductResponse[];
+  digitalProducts: DigitalProductResponse[];
 
-  shippingInfo?: any;
+  shippingInfo: any;
 
-  constructor(data: Partial<TokenTransactionDto>) {
+  constructor(data: any) {
     data
       && Object.assign(
         this,
@@ -121,7 +83,7 @@ export class TokenTransactionDto {
       );
   }
 
-  toResponse(includePrivateInfo = false): IPaymentTokenResponse {
+  toResponse(includePrivateInfo = false): any {
     const publicInfo = {
       _id: this._id,
       sourceId: this.sourceId,

@@ -8,14 +8,16 @@ import {
   Request,
   Body,
   Put,
-  Query
+  Query,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { CurrentUser, Roles } from 'src/modules/auth/decorators';
 import { DataResponse, PageableData } from 'src/kernel';
 import { AuthService } from 'src/modules/auth/services';
 import { UserSearchService, UserService } from '../services';
-import { UserDto, IUserResponse } from '../dtos';
+import { UserDto } from '../dtos';
 import { UserSearchRequestPayload, UserUpdatePayload } from '../payloads';
 
 @Injectable()
@@ -30,9 +32,10 @@ export class UserController {
   @Get('me')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async me(
     @Request() req: any
-  ): Promise<DataResponse<IUserResponse>> {
+  ): Promise<DataResponse<UserDto>> {
     const { authUser, jwToken } = req;
     const user = await this.userService.getMe(authUser.sourceId, jwToken);
     return DataResponse.ok(user);
@@ -40,29 +43,23 @@ export class UserController {
 
   @Put()
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateMe(
     @CurrentUser() currentUser: UserDto,
     @Body() payload: UserUpdatePayload
-  ): Promise<DataResponse<IUserResponse>> {
+  ): Promise<DataResponse<UserDto>> {
     const user = await this.userService.update(currentUser._id, payload, currentUser);
     if (payload.password) {
-      await Promise.all([
-        user.email && this.authService.create({
-          source: 'user',
-          sourceId: user._id,
-          type: 'email',
-          key: user.email,
-          value: payload.password
-        }),
-        user.username && this.authService.create({
-          source: 'user',
-          sourceId: user._id,
-          type: 'username',
-          key: user.username,
-          value: payload.password
-        })
-      ]);
+      // generate auth if have pw, otherwise will create random and send to user email?
+      await this.authService.createAuthPassword({
+        type: 'password',
+        value: payload.password,
+        source: 'user',
+        key: user.email || user.username,
+        sourceId: user._id
+      });
     }
+
     return DataResponse.ok(new UserDto(user).toResponse(true));
   }
 
@@ -70,9 +67,10 @@ export class UserController {
   @Roles('performer')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: UserSearchRequestPayload
-  ): Promise<DataResponse<PageableData<IUserResponse>>> {
+  ): Promise<DataResponse<PageableData<UserDto>>> {
     return DataResponse.ok(await this.userSearchService.performerSearch(req));
   }
 }

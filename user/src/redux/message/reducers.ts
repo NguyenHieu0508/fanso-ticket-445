@@ -1,26 +1,28 @@
-import { merge, uniq } from 'lodash';
 import { createReducers } from '@lib/redux';
-import { IReduxAction } from 'src/interfaces';
 import {
-  getConversations,
-  getConversationsSuccess,
-  getConversationsFail,
-  searchConversations,
-  searchConversationsSuccess,
-  searchConversationsFail,
-  setActiveConversationSuccess,
-  fetchingMessage,
-  loadMessagesSuccess,
-  sendMessage,
-  sendMessageSuccess,
-  sendMessageFail,
-  getConversationDetailSuccess,
-  receiveMessageSuccess,
-  readMessages,
-  sentFileSuccess,
-  loadMoreMessagesSuccess,
+  findIndex, merge, uniq, uniqBy
+} from 'lodash';
+import { IMessage, IReduxAction } from 'src/interfaces';
+
+import {
   deactiveConversation,
-  resetMessageState
+  deletePrivateMessage,
+  deletePrivateMessageFail,
+  deletePrivateMessageSuccess,
+  deleteMessageSuccess,
+  fetchingMessage,
+  getConversationDetailSuccess,
+  getConversations,
+  getConversationsFail,
+  getConversationsSuccess,
+  loadMessagesSuccess,
+  loadMoreMessagesSuccess,
+  readMessages,
+  resetMessageState,
+  sendMessage,
+  sendMessageFail,
+  sendMessageSuccess,
+  setActiveConversationSuccess
 } from './actions';
 
 const initialConversationState = {
@@ -39,6 +41,7 @@ const initialMessageState = {
   // conversationId => { fetching: boolean, items: [] }
   conversationMap: {},
   sendMessage: {},
+  deleteMessage: {},
   receiveMessage: {}
 };
 
@@ -79,9 +82,9 @@ const conversationReducer = [
     reducer(state: any, data: IReduxAction<any>) {
       const nextState = { ...state };
       const { list, mapping } = nextState;
-      const { data: items, total } = data.payload;
-      const Ids = items.map((c) => c._id);
-      list.data = uniq(list.data.concat(Ids));
+      const { data: items, total, isMore = false } = data.payload;
+      const Ids = uniq(items.map((c) => c._id));
+      list.data = isMore ? list.data.concat(Ids) : Ids;
       list.total = total;
       list.success = true;
       list.requesting = false;
@@ -96,62 +99,6 @@ const conversationReducer = [
   },
   {
     on: getConversationsFail,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      return {
-        ...nextState,
-        list: {
-          requesting: false,
-          error: data.payload,
-          data: [],
-          total: 0,
-          success: false
-        },
-        mapping: {},
-        activeConversation: {}
-      };
-    }
-  },
-  {
-    on: searchConversations,
-    reducer(state: any) {
-      const nextState = { ...state };
-      return {
-        ...nextState,
-        list: {
-          requesting: true,
-          error: null,
-          data: [],
-          total: 0,
-          success: false
-        },
-        mapping: {},
-        activeConversation: {}
-      };
-    }
-  },
-  {
-    on: searchConversationsSuccess,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      const { list, mapping } = nextState;
-      const { data: items, total } = data.payload;
-      const Ids = items.map((c) => c._id);
-      list.data = Ids;
-      list.total = total;
-      list.success = true;
-      list.requesting = false;
-      list.error = false;
-      items.forEach((c) => {
-        mapping[c._id] = c;
-      });
-      return {
-        ...nextState
-      };
-    }
-  },
-  {
-    on: searchConversationsFail,
     reducer(state: any, data: IReduxAction<any>) {
       const nextState = { ...state };
       return {
@@ -281,11 +228,13 @@ const messageReducer = [
     reducer(state: any, data: IReduxAction<any>) {
       const nextState = { ...state };
       if (!nextState.conversationMap[data.payload.conversationId] || !nextState.conversationMap[data.payload.conversationId].items) {
-        nextState.conversationMap[data.payload.conversationId].items = [];
+        nextState.conversationMap[data.payload.conversationId] = {
+          items: []
+        };
       }
-      nextState.conversationMap[data.payload.conversationId].items.push(
-        data.payload
-      );
+
+      nextState.conversationMap[data.payload.conversationId].items = uniqBy([...nextState.conversationMap[data.payload.conversationId].items, ...[data.payload]], (m) => m._id);
+
       return {
         ...nextState,
         sendMessage: {
@@ -310,37 +259,43 @@ const messageReducer = [
     }
   },
   {
-    on: receiveMessageSuccess,
-    reducer(state: any, data: IReduxAction<any>) {
-      const nextState = { ...state };
-      if (!nextState.conversationMap[data.payload.conversationId]) {
-        return { ...nextState };
-      }
-      nextState.conversationMap[data.payload.conversationId].items.push(
-        data.payload
-      );
+    on: deletePrivateMessage,
+    reducer(state: any) {
       return {
-        ...nextState,
-        receiveMessage: data.payload
+        ...state,
+        deleteMessage: {
+          deleting: true
+        }
       };
     }
   },
   {
-    on: sentFileSuccess,
-    reducer(state: any, data: IReduxAction<any>) {
+    on: deletePrivateMessageSuccess,
+    reducer(state: any, data: any) {
       const nextState = { ...state };
-      if (!nextState.conversationMap[data.payload.conversationId] || !nextState.conversationMap[data.payload.conversationId].items) {
-        nextState.conversationMap[data.payload.conversationId].items = [];
+      const conversation = nextState.conversationMap[data.payload.conversationId];
+      if (conversation && conversation.items) {
+        conversation.items.splice(conversation.items.findIndex((i) => i._id === data.payload._id), 1);
       }
-      nextState.conversationMap[data.payload.conversationId].items.push(
-        data.payload
-      );
       return {
-        ...nextState,
-        sendMessage: {
-          sending: false,
+        ...state,
+        deleteMessage: {
+          deleting: false,
           success: true,
           data: data.payload
+        }
+      };
+    }
+  },
+  {
+    on: deletePrivateMessageFail,
+    reducer(state: any, data: any) {
+      return {
+        ...state,
+        deleteMessage: {
+          deleting: false,
+          success: false,
+          error: data.payload
         }
       };
     }
@@ -356,6 +311,21 @@ const messageReducer = [
           total: 0,
           requesting: false
         };
+      }
+      return {
+        ...nextState
+      };
+    }
+  },
+  {
+    on: deleteMessageSuccess,
+    reducer(state: any, data: IReduxAction<any>) {
+      const nextState = { ...state };
+      const { conversationId, _id } = data.payload as IMessage;
+      if (nextState.conversationMap[conversationId] && nextState.conversationMap[conversationId].items) {
+        const i = findIndex(nextState.conversationMap[conversationId].items, (item: any) => item && item._id === _id);
+        nextState.conversationMap[conversationId].items[i].text = 'Message deleted!';
+        nextState.conversationMap[conversationId].items[i].isDeleted = true;
       }
       return {
         ...nextState

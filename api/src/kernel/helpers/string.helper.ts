@@ -1,6 +1,6 @@
 /* eslint: no-confusing-arrow: 0 */
 import * as mongoose from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { posix, sep } from 'path';
 
 const extTypes = {
   '3gp': 'video/3gpp',
@@ -324,6 +324,18 @@ export const updateQueryStringParameter = (uri: string, key: string, value: stri
   return `${uri + separator + key}=${value}`;
 };
 
-export const isObjectId = (id: string): boolean => /^[0-9a-fA-F]{24}$/.test(id);
+export const isObjectId = (id: string | mongoose.Types.ObjectId): boolean => /^[0-9a-fA-F]{24}$/.test(`${id}`);
 
-export const toObjectId = (id: string | ObjectId) => mongoose.Types.ObjectId(id as any);
+export const toObjectId = (id: string | mongoose.Types.ObjectId) => new mongoose.Types.ObjectId(id as any);
+
+
+/**
+ * to Linux path example /var/www/etc/
+ * @param str
+ * @returns
+ */
+export const toPosixPath = (str: string) => {
+  if (!str) return '';
+
+  return str.split(sep).join(posix.sep);
+}

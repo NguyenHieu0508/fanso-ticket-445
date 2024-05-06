@@ -1,4 +1,3 @@
-import { PureComponent } from 'react';
 import {
   Form, Button, Input, Row, Col
 } from 'antd';
@@ -20,38 +19,36 @@ const validateMessages = {
 interface IProps {
   onFinish: Function;
   user: IPerformer;
-  updating?: boolean;
+  updating: boolean;
 }
 
-export class PerformerPaypalForm extends PureComponent<IProps> {
-  render() {
-    const { onFinish, user, updating } = this.props;
-    return (
-      <Form
-        {...layout}
-        name="nest-messages"
-        onFinish={onFinish.bind(this)}
-        validateMessages={validateMessages}
-        initialValues={user?.paypalSetting?.value || {
-          email: '',
-          phoneNumber: ''
-        }}
-        labelAlign="left"
-        className="account-form"
-      >
-        <Row>
-          <Col lg={12} xs={24}>
-            <Form.Item
-              name="email"
-              label="Paypal business account email"
-              validateTrigger={['onChange', 'onBlur']}
-              rules={[{ required: true }, { type: 'email' }]}
-              help="You will need  a paypal business account to use this feature"
-            >
-              <Input />
-            </Form.Item>
-          </Col>
-          {/* <Col lg={12} xs={24}>
+export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
+  return (
+    <Form
+      {...layout}
+      name="nest-messages"
+      onFinish={(data) => onFinish(data)}
+      validateMessages={validateMessages}
+      initialValues={user?.paypalSetting?.value || {
+        email: '',
+        phoneNumber: ''
+      }}
+      labelAlign="left"
+      className="account-form"
+    >
+      <Row>
+        <Col lg={12} xs={24}>
+          <Form.Item
+            name="email"
+            label="Paypal business account email"
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[{ required: true }, { type: 'email' }]}
+            help="You will need  a paypal business account to use this feature"
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        {/* <Col lg={12} xs={24}>
             <Form.Item
               name="phoneNumber"
               label="Paypal Phone Number"
@@ -65,13 +62,12 @@ export class PerformerPaypalForm extends PureComponent<IProps> {
               <Input />
             </Form.Item>
           </Col> */}
-        </Row>
-        <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-          <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
-            Save Changes
-          </Button>
-        </Form.Item>
-      </Form>
-    );
-  }
+      </Row>
+      <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 0 }}>
+        <Button className="primary" type="primary" htmlType="submit" disabled={updating} loading={updating}>
+          Save Changes
+        </Button>
+      </Form.Item>
+    </Form>
+  );
 }

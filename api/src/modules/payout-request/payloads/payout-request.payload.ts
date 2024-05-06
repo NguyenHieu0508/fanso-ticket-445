@@ -8,7 +8,7 @@ import {
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { SearchRequest } from 'src/kernel/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { STATUSES, SOURCE_TYPE } from '../constants';
 
 export class PayoutRequestCreatePayload {
@@ -69,7 +69,7 @@ export class PayoutRequestSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsOptional()
   @IsString()
-  sourceId: string | ObjectId;
+  sourceId: string | Types.ObjectId;
 
   @ApiProperty()
   @IsOptional()

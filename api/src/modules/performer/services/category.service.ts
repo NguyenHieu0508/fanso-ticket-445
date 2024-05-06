@@ -1,33 +1,37 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
-import { StringHelper, EntityNotFoundException } from 'src/kernel';
+import { Model, Types } from 'mongoose';
+import {
+  StringHelper, EntityNotFoundException, QueueEventService, QueueEvent
+} from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
+import { EVENT } from 'src/kernel/constants';
 import { CategoryModel } from '../models';
 import { PERFORMER_CATEGORY_MODEL_PROVIDER } from '../providers';
 import { CategoryCreatePayload, CategoryUpdatePayload } from '../payloads';
 import { PerformerCategoryDto } from '../dtos';
+import { DELETE_CATEGORY_CHANNEL } from '../constants';
 
 @Injectable()
 export class CategoryService {
   constructor(
     @Inject(PERFORMER_CATEGORY_MODEL_PROVIDER)
-    private readonly categoryModel: Model<CategoryModel>
+    private readonly categoryModel: Model<CategoryModel>,
+    private readonly queueEventService: QueueEventService
   ) {}
 
   public async find(params: any): Promise<CategoryModel[]> {
     return this.categoryModel.find(params);
   }
 
-  public async findByIdOrSlug(id: string | ObjectId): Promise<CategoryModel> {
-    const query = id instanceof ObjectId || StringHelper.isObjectId(id)
+  public async findByIdOrSlug(id: string | Types.ObjectId): Promise<CategoryModel> {
+    const query = id instanceof Types.ObjectId || StringHelper.isObjectId(id)
       ? { _id: id }
       : { slug: id };
-    const data = await this.categoryModel.findOne(query);
+    const data = await this.categoryModel.findOne(query as any);
     return data;
   }
 
-  public async generateSlug(name: string, id?: string | ObjectId) {
+  public async generateSlug(name: string, id?: string | Types.ObjectId) {
     // consider if need unique slug with type
     const slug = StringHelper.createAlias(name);
     const query = { slug } as any;
@@ -64,7 +68,7 @@ export class CategoryService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: CategoryUpdatePayload,
     user?: UserDto
   ): Promise<PerformerCategoryDto> {
@@ -84,16 +88,18 @@ export class CategoryService {
     return new PerformerCategoryDto(category);
   }
 
-  public async delete(id: string | ObjectId | CategoryModel): Promise<void> {
+  public async delete(id: string | Types.ObjectId | CategoryModel): Promise<void> {
     const category = id instanceof CategoryModel ? id : await this.findByIdOrSlug(id);
     if (!category) {
       // should log?
       throw new EntityNotFoundException();
     }
     await this.categoryModel.deleteOne({ _id: id });
-    // TODO - fire event for category, then related data will be deleted?
-    // remove sub categories
-
+    await this.queueEventService.publish(new QueueEvent({
+      channel: DELETE_CATEGORY_CHANNEL,
+      eventName: EVENT.DELETED,
+      data: new PerformerCategoryDto(category)
+    }));
     // TODO - log user activity
   }
 }

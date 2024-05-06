@@ -2,11 +2,11 @@ import { APIRequest } from './api-request';
 
 export class EarningService extends APIRequest {
   performerStarts(param?: any) {
-    return this.get(this.buildUrl('/earning/performer/stats', param));
+    return this.get(this.buildUrl('/performer/earning/stats', param));
   }
 
   performerSearch(param?: any) {
-    return this.get(this.buildUrl('/earning/performer/search', param));
+    return this.get(this.buildUrl('/performer/earning/search', param));
   }
 }
 

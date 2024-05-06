@@ -21,6 +21,11 @@ export class OrderSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
+  deliveryAddressId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
   phoneNumber: string;
 
   @ApiProperty()
@@ -41,4 +46,9 @@ export class OrderUpdatePayload extends SearchRequest {
   @ApiProperty()
   @IsOptional()
   shippingCode: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  deliveryAddressId: string;
 }

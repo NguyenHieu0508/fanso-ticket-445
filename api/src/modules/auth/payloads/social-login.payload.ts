@@ -5,10 +5,16 @@ export class AuthGooglePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  tokenId: string;
+    tokenId: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  role: string;
+    role: string;
+}
+export class AuthTwitterPayload {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+    callbackUrl: string;
 }

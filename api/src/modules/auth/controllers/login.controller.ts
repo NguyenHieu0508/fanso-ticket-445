@@ -5,10 +5,10 @@ import {
   Body,
   Controller,
   HttpException,
-  Get,
-  Query,
   forwardRef,
-  Inject
+  Inject,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 import { UserService } from 'src/modules/user/services';
 import { DataResponse } from 'src/kernel';
@@ -17,11 +17,9 @@ import {
   STATUS_INACTIVE
 } from 'src/modules/user/constants';
 import { PerformerService } from 'src/modules/performer/services';
-import { PERFORMER_STATUSES } from 'src/modules/performer/constants';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { isEmail } from 'src/kernel/helpers/string.helper';
-import { AuthGooglePayload, LoginByUsernamePayload } from '../payloads';
-import { AuthService } from '../services';
+import { AuthGooglePayload, AuthTwitterPayload, LoginByUsernamePayload } from '../payloads';
+import { AuthService, SocialLoginService } from '../services';
 import {
   PasswordIncorrectException,
   EmailNotVerifiedException,
@@ -35,89 +33,89 @@ export class LoginController {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    private readonly socialLoginService: SocialLoginService
   ) { }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async login(
     @Body() req: LoginByUsernamePayload
   ): Promise<DataResponse<{ token: string }>> {
-    const query = isEmail(req.username) ? { email: req.username.toLowerCase() } : { username: req.username };
-    const [user, performer] = await Promise.all([
-      this.userService.findOne(query),
-      this.performerService.findOne(query)
-    ]);
-    if (!user && !performer) {
-      throw new HttpException('This account is not found, please sign up', 404);
+    const query = {
+      $or: [{
+        email: req.username.toLowerCase()
+      }, {
+        username: req.username.toLowerCase()
+      }]
+    };
+
+    let user = await this.userService.findOne(query);
+    let source = 'user';
+    if (!user) {
+      user = await this.performerService.findOne(query) as any;
+      source = 'performer';
     }
-    if ((user && user.status === STATUS_INACTIVE) || (performer && performer.status === PERFORMER_STATUSES.INACTIVE)) {
-      throw new AccountInactiveException();
+    if (!user) {
+      throw new HttpException('This account is not found. Please sign up', 404);
     }
-    const [authUser, authPerformer] = await Promise.all([
-      user && this.authService.findBySource({
-        source: 'user',
-        sourceId: user._id
-      }),
-      performer && this.authService.findBySource({
-        source: 'performer',
-        sourceId: performer._id
-      })
-    ]);
-    if (!authUser && !authPerformer) {
-      throw new HttpException('This account is not found, please sign up', 404);
+    const authPassword = await this.authService.findBySource({
+      sourceId: user._id
+    });
+    if (!authPassword) {
+      throw new HttpException('This account is not found. Please sign up', 404);
     }
-    if (authUser && !this.authService.verifyPassword(req.password, authUser)) {
-      throw new PasswordIncorrectException();
-    }
-    if (authPerformer && !this.authService.verifyPassword(req.password, authPerformer)) {
-      throw new PasswordIncorrectException();
-    }
-    const requireEmailVerification = SettingService.getValueByKey(
-      SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION
-    );
-    if (
-      (requireEmailVerification && user && !user.verifiedEmail && !user?.roles?.includes('admin'))
-      || (requireEmailVerification && performer && !performer.verifiedEmail)
-    ) {
+
+    const requireEmailVerification = SettingService.getValueByKey(SETTING_KEYS.REQUIRE_EMAIL_VERIFICATION);
+    if (requireEmailVerification && !user.verifiedEmail) {
       throw new EmailNotVerifiedException();
     }
-    let token = null;
-    // auth token expired in 7d
-    if (authUser) {
-      token = this.authService.generateJWT(authUser, { expiresIn: 60 * 60 * 24 * 7 });
+
+    // allow model to login
+    // if (performer && !performer.verifiedDocument) {
+    //   throw new HttpException('Please wait for admin to verify your account, or you can contact admin by send message in contact page', 403);
+    // }
+    if (user.status === STATUS_INACTIVE) {
+      throw new AccountInactiveException();
     }
-    if (!authUser && authPerformer) {
-      token = this.authService.generateJWT(authPerformer, { expiresIn: 60 * 60 * 24 * 7 });
+    if (!this.authService.verifyPassword(req.password, authPassword)) {
+      throw new PasswordIncorrectException();
     }
+
+    const expiresIn = req.remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 1;
+    const token = await this.authService.updateAuthSession(source, user._id, expiresIn);
 
     return DataResponse.ok({ token });
   }
 
-  @Get('twitter/login')
+  @Post('twitter/login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async twitterLogin(
-  // @Request() req: any
+    @Body() payload: AuthTwitterPayload
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.loginTwitter();
+    const resp = await this.socialLoginService.loginTwitter();
     return DataResponse.ok(resp);
   }
 
   @Post('google/login')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async googleLogin(
     @Body() payload: AuthGooglePayload
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.verifyLoginGoogle(payload);
+    const resp = await this.socialLoginService.verifyLoginGoogle(payload);
     return DataResponse.ok(resp);
   }
 
-  @Get('twitter/callback')
+  @Post('twitter/callback')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @HttpCode(HttpStatus.OK)
   public async twitterCallback(
-    @Query() req: any
+    @Body() payload: any
   ): Promise<DataResponse<any>> {
-    const resp = await this.authService.twitterLoginCallback(req);
+    const resp = await this.socialLoginService.twitterLoginCallback(payload);
     return DataResponse.ok(resp);
   }
 }

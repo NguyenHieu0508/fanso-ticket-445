@@ -1,70 +1,48 @@
-import { useEffect, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { Layout, BackTop } from 'antd';
-import { connect } from 'react-redux';
-import { Router } from 'next/router';
-import { loadUIValue } from '@redux/ui/actions';
+import { ISettings } from '@interfaces/setting';
 import {
   Elements
 } from '@stripe/react-stripe-js';
-import './primary-layout.less';
-import { ISettings } from '@interfaces/setting';
 import { loadStripe } from '@stripe/stripe-js';
-import ConfirmSubscriptionPerformerForm from 'src/components/performer/confirm-subscription';
+import { FloatButton } from 'antd';
+import dynamic from 'next/dynamic';
+import { useSelector } from 'react-redux';
+import style from './primary-layout.module.scss';
 
-const Header = dynamic(() => import('@components/common/layout/header'));
-const Footer = dynamic(() => import('@components/common/layout/footer'));
-const Loader = dynamic(() => import('@components/common/base/loader'));
+const Header = dynamic(() => import('@components/common/header/header'), { ssr: false });
+const Footer = dynamic(() => import('@components/common/footer'));
+const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/confirm-subscription'), { ssr: false });
 
 interface DefaultProps {
-  loadUIValue: Function;
   children: any;
-  settings: ISettings;
 }
 
 function PrimaryLayout({
-  children, loadUIValue: handleLoadUI, settings
+  children
 }: DefaultProps) {
-  const [routerChange, setRouterChange] = useState(false);
+  const { stripePublishableKey, paymentGateway }: ISettings = useSelector((state: any) => state.settings);
 
-  useEffect(() => {
-    handleLoadUI();
-    Router.events.on('routeChangeStart', () => setRouterChange(true));
-    Router.events.on('routeChangeComplete', async () => setRouterChange(false));
-    return () => {
-      Router.events.off('routeChangeStart', () => setRouterChange(true));
-      Router.events.off('routeChangeComplete', async () => setRouterChange(false));
-    };
-  }, []);
-
-  const stripe = useMemo(() => loadStripe(settings.stripePublishableKey), []);
-
-  return (
-    <Elements stripe={stripe}>
-      <Layout>
-        <div
-          className="container"
-          id="primaryLayout"
-        >
-          <Header />
-          <Layout.Content
-            className="content"
-          >
-            {routerChange && <Loader />}
-            {children}
-          </Layout.Content>
-          <BackTop className="backTop" />
-          <Footer />
-        </div>
-        <ConfirmSubscriptionPerformerForm />
-      </Layout>
-    </Elements>
+  const MainLayout = (
+    <div id="primaryLayout" className="main-layout">
+      <Header />
+      <div className="main-content">
+        {children}
+      </div>
+      <Footer />
+      <ConfirmSubscriptionPerformerForm />
+      <FloatButton.BackTop className={style.backTop} />
+    </div>
   );
+
+  if (paymentGateway === 'stripe' && stripePublishableKey) {
+    const stripe = loadStripe(stripePublishableKey);
+    return (
+      <Elements stripe={stripe}>
+        {MainLayout}
+      </Elements>
+    );
+  }
+
+  return MainLayout;
 }
 
-const mapStateToProps = (state: any) => ({
-  settings: { ...state.settings }
-});
-const mapDispatchToProps = { loadUIValue };
-
-export default connect(mapStateToProps, mapDispatchToProps)(PrimaryLayout);
+export default PrimaryLayout;

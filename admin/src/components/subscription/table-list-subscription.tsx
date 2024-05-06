@@ -9,13 +9,13 @@ interface IProps {
   dataSource: ISubscription[];
   pagination: {};
   rowKey: string;
-  onChange(): Function;
+  onChange:any;
   loading: boolean;
   onCancelSubscription: Function;
   onRenewSubscription: Function;
 }
 
-export const TableListSubscription = ({
+export function TableListSubscription({
   dataSource,
   pagination,
   rowKey,
@@ -23,7 +23,7 @@ export const TableListSubscription = ({
   loading,
   onCancelSubscription,
   onRenewSubscription
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -35,7 +35,7 @@ export const TableListSubscription = ({
       render(data, records) {
         return (
           <span>
-            <Avatar src={records?.userInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={records?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${records?.userInfo?.name || records?.userInfo?.username || 'N/A'}`}
           </span>
@@ -43,12 +43,12 @@ export const TableListSubscription = ({
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       render(data, records) {
         return (
           <span>
-            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={records?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}`}
           </span>
@@ -83,7 +83,7 @@ export const TableListSubscription = ({
       dataIndex: 'expiredAt',
       sorter: true,
       render(date: Date, record: ISubscription) {
-        return <span>{record.status !== 'active' ? formatDate(date, 'LL') : ''}</span>;
+        return <span>{record.status !== 'active' || !nowIsBefore(record.expiredAt) ? formatDate(date, 'LL') : ''}</span>;
       }
     },
     {
@@ -112,7 +112,7 @@ export const TableListSubscription = ({
       title: 'Status',
       dataIndex: 'status',
       render(status: string, record: ISubscription) {
-        if (!nowIsBefore(record.expiredAt)) {
+        if (record.status === 'active' && !nowIsBefore(record.expiredAt)) {
           return <Tag color="red">Suspended</Tag>;
         }
         switch (status) {
@@ -137,21 +137,22 @@ export const TableListSubscription = ({
       dataIndex: 'status',
       render(data, records: ISubscription) {
         return (
-          <span>
-            {records?.status === 'active' && nowIsBefore(records.expiredAt) ? (
+          <>
+            {records?.status === 'active' && nowIsBefore(records.expiredAt) && (
               <Button type="primary" onClick={() => onCancelSubscription(records)}>
                 <StopOutlined />
                 {' '}
                 Cancel
               </Button>
-            ) : (
-              <Button type="primary" onClick={() => onRenewSubscription(records)}>
-                <RightCircleOutlined />
-                {' '}
-                Activate
-              </Button>
             )}
-          </span>
+            {!nowIsBefore(records.expiredAt) && (
+            <Button type="primary" onClick={() => onRenewSubscription(records)}>
+              <RightCircleOutlined />
+              {' '}
+              Activate
+            </Button>
+            )}
+          </>
         );
       }
     }
@@ -166,4 +167,4 @@ export const TableListSubscription = ({
       loading={loading}
     />
   );
-};
+}

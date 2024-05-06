@@ -1,14 +1,14 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class PhotoDto {
-  _id?: ObjectId;
+  _id?: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 
-  galleryId?: ObjectId;
+  galleryId?: Types.ObjectId;
 
-  fileId?: ObjectId;
+  fileId?: Types.ObjectId;
 
   photo?: any;
 
@@ -30,9 +30,9 @@ export class PhotoDto {
 
   isGalleryCover?: boolean;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
-  updatedBy?: ObjectId;
+  updatedBy?: Types.ObjectId;
 
   createdAt?: Date;
 

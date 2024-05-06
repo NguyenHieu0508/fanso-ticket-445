@@ -1,9 +1,13 @@
 import {
-  CardElement, useStripe, useElements
+  CardElement,
+  useElements,
+  useStripe
 } from '@stripe/react-stripe-js';
 import {
-  message, Button
+  Button,
+  message
 } from 'antd';
+import { useTheme } from 'next-themes';
 
 interface IProps {
   submit: Function;
@@ -15,6 +19,7 @@ export function StripeCardForm({
 }: IProps) {
   const stripe = useStripe();
   const elements = useElements();
+  const { theme } = useTheme();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,7 +27,7 @@ export function StripeCardForm({
       return;
     }
 
-    if (elements == null) {
+    if (!elements) {
       return;
     }
     const cardElement = elements.getElement(CardElement);
@@ -52,15 +57,15 @@ export function StripeCardForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <img src="/static/payment-cards.png" width="100%" alt="stripe-ico" />
-      <div className="stripe-card-form">
+      <img src="/payment-cards.png" width="100%" alt="stripe-ico" />
+      <div className="stripe-card-form" style={{ padding: '25px 0' }}>
         <CardElement
           options={{
             hidePostalCode: true,
             style: {
               base: {
                 fontSize: '16px',
-                color: '#424770',
+                color: theme === 'dark' ? '#fff' : '#424770',
                 '::placeholder': {
                   color: '#aab7c4'
                 }

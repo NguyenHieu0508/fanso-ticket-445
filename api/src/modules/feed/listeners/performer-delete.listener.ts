@@ -27,24 +27,19 @@ export class DeletePerformerFeedListener {
   private async handleDeleteData(event: QueueEvent): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as PerformerDto;
-    try {
-      const count = await this.feedModel.countDocuments({
-        fromSourceId: user._id,
-        status: STATUS.ACTIVE
-      });
-      count && await this.feedModel.updateMany({
-        fromSourceId: user._id
-      }, { status: STATUS.INACTIVE });
-      count && await this.queueEventService.publish(
-        new QueueEvent({
-          channel: PERFORMER_FEED_CHANNEL,
-          eventName: EVENT.DELETED,
-          data: { fromSourceId: user._id, count: -count }
-        })
-      );
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log(e);
-    }
+    const count = await this.feedModel.countDocuments({
+      fromSourceId: user._id,
+      status: STATUS.ACTIVE
+    });
+    count && await this.feedModel.updateMany({
+      fromSourceId: user._id
+    }, { status: STATUS.INACTIVE });
+    count && await this.queueEventService.publish(
+      new QueueEvent({
+        channel: PERFORMER_FEED_CHANNEL,
+        eventName: EVENT.DELETED,
+        data: { fromSourceId: user._id, count: -count }
+      })
+    );
   }
 }

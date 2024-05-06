@@ -1,7 +1,8 @@
-import React, { PureComponent } from 'react';
-import { Select, message } from 'antd';
-import { debounce } from 'lodash';
+import { useEffect, useState } from 'react';
 import { galleryService } from '@services/gallery.service';
+
+import { DebounceSelect } from '@components/common/base/debouce-select';
+import { IGallery } from 'src/interfaces';
 
 interface IProps {
   placeholder?: string;
@@ -10,67 +11,68 @@ interface IProps {
   defaultValue?: string;
   disabled?: boolean;
   performerId?: string;
+  showAll?: boolean;
 }
 
-export class SelectGalleryDropdown extends PureComponent<IProps> {
-  state = {
-    loading: false,
-    data: [] as any
+const galleryEl = (gallery: IGallery) => (
+  <div style={{
+    display: 'flex', alignItems: 'center', gap: 7, margin: 0, textTransform: 'capitalize'
+  }}
+  >
+    {`${gallery?.title || gallery?.slug || 'Unknow'}`}
+  </div>
+);
+
+export function SelectGalleryDropdown({
+  defaultValue, style, onSelect, disabled, showAll, placeholder, performerId
+}: IProps) {
+  const [defaultOptions, setDefaultOptions] = useState([]);
+
+  const search = async (q: string) => {
+    const resp = await galleryService.search(!q ? {
+      limit: 100, status: 'active', performerId: performerId || ''
+    } : {
+      limit: 100, status: 'active', q
+    });
+    const data = [...[{
+      disabled: showAll,
+      label: showAll ? 'All galleries' : 'Select a gallery',
+      value: ''
+    }], ...(resp?.data?.data || []).map((d) => ({
+      value: d._id,
+      label: galleryEl(d)
+    }))];
+    (defaultValue || !showAll) && setDefaultOptions(data);
+    return data;
   };
 
-  loadGalleries = debounce(async (q) => {
-    const { performerId } = this.props;
-    try {
-      this.setState({ loading: true });
-      const resp = await (await galleryService.search({ q, performerId: performerId || '', limit: 99 })).data;
-      this.setState({
-        data: resp.data,
-        loading: false
-      });
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured');
-      this.setState({ loading: false });
-    }
-  }, 500);
+  useEffect(() => {
+    search('');
+  }, [defaultValue]);
 
-  componentDidMount() {
-    this.loadGalleries('');
-  }
-
-  componentDidUpdate(prevProps) {
-    const { performerId } = this.props;
-    if (prevProps.performerId !== performerId) {
-      this.loadGalleries('');
-    }
-  }
-
-  render() {
-    const {
-      style, onSelect, defaultValue, disabled
-    } = this.props;
-    const { data, loading } = this.state;
-    return (
-      <Select
-        showSearch
-        defaultValue={defaultValue || ''}
-        placeholder="Type to search gallery here"
-        style={style}
-        onSearch={this.loadGalleries.bind(this)}
-        onChange={(val) => onSelect(val)}
-        loading={loading}
-        optionFilterProp="children"
-        disabled={disabled}
-      >
-        <Select.Option value="" key="default" style={{ textTransform: 'capitalize' }} disabled>
-          Type to search gallery
-        </Select.Option>
-        {data && data.length > 0 && data.map((u) => (
-          <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
-            {`${u.title}`}
-          </Select.Option>
-        ))}
-      </Select>
-    );
-  }
+  return (
+    <DebounceSelect
+      defaultOptions={defaultOptions}
+      showSearch
+      defaultValue={defaultValue}
+      placeholder={placeholder}
+      style={style}
+      onChange={(e) => onSelect(e?.value || '')}
+      optionFilterProp="children"
+      disabled={disabled}
+      fetchOptions={search}
+      allowClear
+    />
+  );
 }
+
+SelectGalleryDropdown.defaultProps = {
+  placeholder: 'Type to search...',
+  style: null,
+  defaultValue: '',
+  disabled: false,
+  showAll: false,
+  performerId: ''
+};
+
+export default SelectGalleryDropdown;

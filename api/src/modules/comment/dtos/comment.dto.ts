@@ -1,20 +1,26 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class CommentDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  objectId?: ObjectId;
+  objectId?: Types.ObjectId;
 
   content?: string;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
   createdAt?: Date;
 
   updatedAt?: Date;
 
   creator?: any;
+
+  object?: any;
+
+  isAuth?: boolean;
+
+  recipientId?: Types.ObjectId;
 
   objectType?: string;
 
@@ -35,6 +41,9 @@ export class CommentDto {
         'createdAt',
         'updatedAt',
         'creator',
+        'object',
+        'isAuth',
+        'recipientId',
         'objectType',
         'isLiked',
         'totalReply',

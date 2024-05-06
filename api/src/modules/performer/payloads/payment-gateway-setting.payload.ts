@@ -1,19 +1,22 @@
 import {
   IsString,
-  IsNotEmpty
+  IsNotEmpty,
+  IsOptional
 } from 'class-validator';
-import { ObjectId } from 'mongodb';
 
 export class PaymentGatewaySettingPayload {
   @IsString()
-  performerId: string | ObjectId;
+  @IsOptional()
+    performerId: string;
 
   @IsString()
-  key = 'ccbill';
+  @IsNotEmpty()
+    key: string;
 
   @IsString()
-  status = 'active';
+  @IsOptional()
+    status: string;
 
   @IsNotEmpty()
-  value: any;
+    value: any;
 }

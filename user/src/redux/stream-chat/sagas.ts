@@ -1,56 +1,25 @@
 /* eslint-disable no-console */
-import { flatten } from 'lodash';
-import { put, select } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { messageService } from '@services/message.service';
-import { IReduxAction } from 'src/interfaces';
 import { message } from 'antd';
+import { flatten } from 'lodash';
+import { put, select } from 'redux-saga/effects';
+import { IReduxAction } from 'src/interfaces';
+
 import {
-  getStreamConversation,
-  getStreamConversationSuccess,
+  deleteMessage,
+  deleteMessageFail,
+  deleteMessageSuccess,
   fetchingStreamMessage,
   loadMoreStreamMessages,
   loadMoreStreamMessagesSuccess,
   loadStreamMessages,
   loadStreamMessagesSuccess,
   sendStreamMessage,
-  sendStreamMessageSuccess,
-  deleteMessage,
-  deleteMessageSuccess,
-  deleteMessageFail
+  sendStreamMessageSuccess
 } from './actions';
 
 const streamMessageSagas = [
-  {
-    on: getStreamConversation,
-    * worker(data: IReduxAction<Record<string, any>>) {
-      try {
-        const { conversation } = data.payload;
-        const { type } = conversation;
-        const resp = type === 'stream_public'
-          ? yield messageService.findPublicConversationPerformer(
-            conversation.performerId
-          )
-          : yield messageService.getConversationByStreamId(
-            conversation.streamId
-          );
-        if (resp && resp.data) {
-          yield put(getStreamConversationSuccess({ data: resp.data }));
-          yield put(
-            loadStreamMessages({
-              conversationId: resp.data._id,
-              limit: 25,
-              offset: 0,
-              type
-            })
-          );
-        }
-      } catch (e) {
-        // load error
-        console.log('err-get-conversation', e);
-      }
-    }
-  },
   {
     on: loadStreamMessages,
     * worker(data: IReduxAction<Record<string, any>>) {
@@ -104,7 +73,7 @@ const streamMessageSagas = [
         );
       } catch (e) {
         // load error
-        message.error('Error occured, please try again later');
+        message.error('Error occurred, please try again later');
         console.log('err', e);
       }
     }

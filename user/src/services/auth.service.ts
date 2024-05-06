@@ -1,18 +1,26 @@
 import cookie from 'js-cookie';
+import md5 from 'md5';
 import {
-  ILogin, IFanRegister, IForgot, IVerifyEmail
+  IFanRegister, IForgot, ILogin, IVerifyEmail
 } from 'src/interfaces';
+import getConfig from 'next/config';
 import { APIRequest, TOKEN } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
-    return this.post('/auth/login', data);
+    // hashm5 password
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
+
+    return this.post('/auth/login', {
+      ...data,
+      password
+    });
   }
 
-  public async loginTwitter() {
-    return this.get(
-      this.buildUrl('/auth/twitter/login')
-    );
+  public async loginTwitter(options) {
+    return this.post('/auth/twitter/login', options);
   }
 
   public async loginGoogle(data: any) {
@@ -20,9 +28,7 @@ export class AuthService extends APIRequest {
   }
 
   public async callbackLoginTwitter(data) {
-    return this.get(
-      this.buildUrl('/auth/twitter/callback', data)
-    );
+    return this.post('/auth/twitter/callback', data);
   }
 
   public async verifyEmail(data: IVerifyEmail) {
@@ -32,7 +38,6 @@ export class AuthService extends APIRequest {
   setToken(token: string, remember = true): void {
     const expired = { expires: !remember ? 1 : 365 };
     cookie.set(TOKEN, token, expired);
-    this.setAuthHeaderToken(token);
   }
 
   getToken(): string {
@@ -42,21 +47,33 @@ export class AuthService extends APIRequest {
   setTwitterToken(data: any, role: string) {
     cookie.set('oauthToken', data.oauthToken, { expires: 1 });
     cookie.set('oauthTokenSecret', data.oauthTokenSecret, { expires: 1 });
+    cookie.set('twCallbackUrl', data.callbackUrl, { expires: 1 });
     cookie.set('role', role, { expires: 1 });
   }
 
   getTwitterToken() {
     const oauthToken = cookie.get('oauthToken');
     const oauthTokenSecret = cookie.get('oauthTokenSecret');
+    const callbackUrl = cookie.get('twCallbackUrl');
     const role = cookie.get('role');
-    return { oauthToken, oauthTokenSecret, role };
+    return {
+      oauthToken, oauthTokenSecret, callbackUrl, role
+    };
+  }
+
+  clearTwitterToken() {
+    cookie.remove('oauthToken');
+    cookie.remove('oauthTokenSecret');
+    cookie.remove('twCallbackUrl');
+    cookie.remove('role');
   }
 
   removeToken(): void {
     cookie.remove(TOKEN);
   }
 
-  updatePassword(password: string, source?: string) {
+  updatePassword(pw: string, source?: string) {
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(pw) : pw;
     return this.put('/auth/users/me/password', { password, source });
   }
 
@@ -65,21 +82,19 @@ export class AuthService extends APIRequest {
   }
 
   register(data: IFanRegister) {
-    return this.post('/auth/users/register', data);
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
+    return this.post('/auth/users/register', { ...data, password });
   }
 
   registerPerformer(documents: {
     file: File;
     fieldname: string;
   }[], data: any, onProgress?: Function) {
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
     return this.upload('/auth/performers/register', documents, {
       onProgress,
-      customData: data
+      customData: { ...data, password }
     });
-  }
-
-  userSwitchToPerformer(userId: string) {
-    return this.post(`/auth/users/${userId}/switch-to-performer`);
   }
 }
 

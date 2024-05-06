@@ -1,9 +1,9 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export interface IRecipient {
   source: string;
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 }
 export class ConversationModel extends Document {
   type?: string;
@@ -12,7 +12,7 @@ export class ConversationModel extends Document {
 
   lastMessage?: string;
 
-  lastSenderId?: ObjectId;
+  lastSenderId?: Types.ObjectId;
 
   recipients?: IRecipient[];
 
@@ -22,7 +22,7 @@ export class ConversationModel extends Document {
 
   updatedAt?: Date;
 
-  streamId?: ObjectId;
+  streamId?: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId?: Types.ObjectId;
 }

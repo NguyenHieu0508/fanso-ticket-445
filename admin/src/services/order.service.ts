@@ -1,4 +1,3 @@
-// import { IGalleryCreate } from 'src/interfaces';
 import { APIRequest } from './api-request';
 
 export class OrderService extends APIRequest {
@@ -6,8 +5,8 @@ export class OrderService extends APIRequest {
     return this.get(this.buildUrl('/orders/search', payload));
   }
 
-  findById(id) {
-    return this.get(`/orders/${id}`);
+  findById(id: string, headers?: any) {
+    return this.get(`/orders/${id}`, headers);
   }
 
   update(id, data) {

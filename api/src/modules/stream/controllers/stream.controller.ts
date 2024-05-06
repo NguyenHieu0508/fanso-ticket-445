@@ -11,15 +11,13 @@ import {
   Get,
   Param,
   Put,
-  Query,
-  UseInterceptors
+  Query
 } from '@nestjs/common';
-import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
+import { AuthGuard, LoadUser, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, PageableData } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
-import { UserInterceptor } from 'src/modules/auth/interceptors';
 import { StreamService } from '../services/stream.service';
 import {
   StartStreamPayload, SetDurationPayload, SearchStreamPayload, UpdateStreamPayload
@@ -35,7 +33,7 @@ export class StreamController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getList(
     @Query() req: SearchStreamPayload
   ): Promise<DataResponse<PageableData<StreamDto>>> {
@@ -45,8 +43,8 @@ export class StreamController {
 
   @Get('/user/search')
   @HttpCode(HttpStatus.OK)
-  @UseInterceptors(UserInterceptor)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(LoadUser)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userList(
     @Query() req: SearchStreamPayload,
     @CurrentUser() user: UserDto
@@ -59,7 +57,7 @@ export class StreamController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async endSession(
     @Param('id') id: string
   ): Promise<DataResponse<any>> {
@@ -71,7 +69,7 @@ export class StreamController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async goLive(
     @CurrentUser() performer: PerformerDto,
     @Body() payload: StartStreamPayload
@@ -84,7 +82,7 @@ export class StreamController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async editLive(
     @Param('id') id: string,
     @Body() payload: UpdateStreamPayload
@@ -93,10 +91,10 @@ export class StreamController {
     return DataResponse.ok(data);
   }
 
-  @Post('/join/:id')
+  @Get('/join/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async join(
     @Param('id') performerId: string,
     @CurrentUser() user: UserDto
@@ -109,6 +107,7 @@ export class StreamController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async setDuration(
     @CurrentUser() user: PerformerDto,
     @Body() payload: SetDurationPayload

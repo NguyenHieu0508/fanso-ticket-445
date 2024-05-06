@@ -1,8 +1,11 @@
+const { createHash } = require('node:crypto');
+
 const {
   DB, COLLECTION, encryptPassword, generateSalt
 } = require('./lib');
 
-const defaultPassword = 'adminadmin';
+const purePassword = 'adminadmin';
+const defaultPassword = createHash('md5').update(purePassword).digest('hex');
 
 async function createAuth(newUser, userId, type = 'email') {
   const salt = generateSalt();
@@ -41,7 +44,7 @@ module.exports.up = async function up(next) {
     ]
   });
   if (source) {
-    console.log(`Email ${user.email} have been existed`);
+    console.log(`Email ${user.email} has been taken`);
     next();
     return;
   }

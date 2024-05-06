@@ -6,7 +6,7 @@ import { FollowService } from 'src/modules/follow/services/follow.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
-import { PerformerDto, IPerformerResponse } from '../dtos';
+import { PerformerDto } from '../dtos';
 import { PerformerSearchPayload } from '../payloads';
 import { PERFORMER_STATUSES } from '../constants';
 
@@ -21,11 +21,11 @@ export class PerformerSearchService {
 
   public async adminSearch(
     req: PerformerSearchPayload
-  ): Promise<PageableData<IPerformerResponse>> {
+  ): Promise<PageableData<PerformerDto>> {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       const searchValue = { $regex: regexp };
@@ -54,6 +54,9 @@ export class PerformerSearchService {
     }
     if (req.verifiedAccount) {
       query.verifiedAccount = req.verifiedAccount === 'true';
+    }
+    if (req.isFeatured) {
+      query.isFeatured = req.isFeatured === 'true';
     }
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
@@ -84,8 +87,8 @@ export class PerformerSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true));
@@ -106,7 +109,7 @@ export class PerformerSearchService {
     } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       const searchValue = { $regex: regexp };
@@ -142,6 +145,12 @@ export class PerformerSearchService {
     }
     if (req.isFreeSubscription) {
       query.isFreeSubscription = req.isFreeSubscription === 'true';
+    }
+    if (req.isFeatured) {
+      query.isFeatured = req.isFeatured === 'true';
+    }
+    if (req.categoryIds) {
+      query.categoryIds = { $in: [req.categoryIds] };
     }
     if (user?._id && req.followed === 'true') {
       const follows = await this.followService.find({
@@ -186,8 +195,8 @@ export class PerformerSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
     const items = data.map((item) => new PerformerDto(item).toSearchResponse());
@@ -210,32 +219,13 @@ export class PerformerSearchService {
     };
   }
 
-  public async searchByIds(
-    req: PerformerSearchPayload
-  ): Promise<PageableData<IPerformerResponse>> {
-    const query = {} as any;
-    if (req.ids) {
-      query._id = { $in: req.ids };
-    }
-
-    const [data, total] = await Promise.all([
-      this.performerModel
-        .find(query),
-      this.performerModel.countDocuments(query)
-    ]);
-    return {
-      data: data.map((item) => new PerformerDto(item).toSearchResponse()),
-      total
-    };
-  }
-
   public async searchByKeyword(
     req: PerformerSearchPayload
   ): Promise<any> {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
@@ -257,7 +247,7 @@ export class PerformerSearchService {
 
   public async topPerformers(
     req: PerformerSearchPayload
-  ): Promise<PageableData<IPerformerResponse>> {
+  ): Promise<PageableData<PerformerDto>> {
     const query = {} as any;
     query.status = 'active';
     if (req.gender) {
@@ -267,14 +257,14 @@ export class PerformerSearchService {
       score: -1,
       'stats.subscribers': -1,
       'stats.views': -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.performerModel
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
     return {
@@ -300,6 +290,10 @@ export class PerformerSearchService {
       } else {
         query.isFreeSubscription = req.isFreeSubscription;
       }
+    }
+
+    if (req.isFeatured) {
+      query.isFeatured = req.isFeatured === 'true';
     }
     const data = await this.performerModel.aggregate([
       { $match: query },

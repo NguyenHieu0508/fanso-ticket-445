@@ -21,6 +21,10 @@ export class SettingModel extends Document {
 
   meta: any;
 
+  autoload: boolean;
+
+  ordering: number;
+
   createdAt?: Date;
 
   updatedAt?: Date;

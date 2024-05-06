@@ -1,12 +1,15 @@
 import {
-  ILocalVideoTrack,
-  IRemoteVideoTrack,
   ILocalAudioTrack,
-  IRemoteAudioTrack
+  ILocalVideoTrack,
+  IRemoteAudioTrack,
+  IRemoteVideoTrack
 } from 'agora-rtc-sdk-ng';
-import React, { useRef, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import videojs from 'video.js';
-import './index.less';
+
+import style from './player.module.scss';
+import 'video.js/dist/video-js.css';
+import { useAgora } from './AgoraProvider';
 
 interface Props {
   tracks: Array<
@@ -16,43 +19,54 @@ interface Props {
     | IRemoteAudioTrack
     | undefined
   >;
+  type: 'publish' | 'subscribe';
 }
 
-export const Player: React.FC<Props> = ({ tracks }: Props) => {
-  const player = useRef<HTMLVideoElement>(null);
+export function Player({ tracks, type }: Props) {
+  const videoRef = useRef<any>(null);
 
-  const ref = useRef<videojs.Player>();
+  const playerRef = useRef<any>();
 
+  const { setPublishRef, setPlayRef } = useAgora();
   useEffect(() => {
-    ref.current = videojs(player.current, {
-      bigPlayButton: false,
-      controls: true,
-      muted: true,
-      controlBar: {
-        playToggle: false,
-        pictureInPictureToggle: false,
-        volumePanel: false
-      }
-    });
+    if (!playerRef.current) {
+      playerRef.current = videojs(videoRef.current, {
+        bigPlayButton: false,
+        controls: true,
+        muted: true,
+        controlBar: {
+          playToggle: false,
+          pictureInPictureToggle: false,
+          volumePanel: false
+        }
+      }, () => {
+        if (type === 'publish') {
+          setPublishRef(playerRef.current);
+        } else {
+          setPlayRef(playerRef.current);
+        }
+      });
+    }
   }, []);
 
   useEffect(() => {
-    if (ref.current) {
+    if (playerRef.current) {
       if (tracks.length) {
         const mediaStreamTracks = tracks.map((track) => track.getMediaStreamTrack());
         const mediaStream = new MediaStream(mediaStreamTracks);
-        (ref.current.tech().el() as HTMLVideoElement).srcObject = mediaStream;
+        (playerRef.current.tech().el() as HTMLVideoElement).srcObject = mediaStream;
       } else {
-        (ref.current.tech().el() as HTMLVideoElement).srcObject = null;
-        (ref.current.tech().el() as HTMLVideoElement).poster = '/static/processed.jpeg';
+        (playerRef.current.tech().el() as HTMLVideoElement).srcObject = null;
+        (playerRef.current.tech().el() as HTMLVideoElement).poster = '/processed.jpeg';
       }
     }
-  }, [ref, tracks]);
+  }, [playerRef.current, tracks]);
 
   return (
-    <div className="publisher-player">
+    <div className={style['publisher-player']}>
       <video
-        ref={player}
+        data-vjs-player
+        ref={videoRef}
         className="video-js vjs-16-9"
         controls
         autoPlay
@@ -61,7 +75,7 @@ export const Player: React.FC<Props> = ({ tracks }: Props) => {
       />
     </div>
   );
-};
+}
 
 Player.defaultProps = {};
 Player.displayName = 'AgoraPlayer';

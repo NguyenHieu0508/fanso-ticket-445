@@ -4,10 +4,12 @@ import {
 } from 'antd';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
 import { SelectGalleryDropdown } from '@components/gallery/common/select-gallery-dropdown';
+import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
 interface IProps {
   keyword?: boolean;
+  keywordPlaceholder?: string;
   onSubmit?: Function;
   keyFilter?: string;
   statuses?: {
@@ -43,7 +45,7 @@ export class SearchFilter extends PureComponent<IProps> {
     isFree: '',
     fromDate: '',
     toDate: ''
-  }
+  };
 
   render() {
     const {
@@ -56,6 +58,7 @@ export class SearchFilter extends PureComponent<IProps> {
       dateRange,
       sourceType,
       keyword,
+      keywordPlaceholder,
       type,
       defaultType,
       defaultStatus
@@ -65,7 +68,7 @@ export class SearchFilter extends PureComponent<IProps> {
         {keyword ? (
           <Col lg={6} md={8}>
             <Input
-              placeholder="Enter keyword"
+              placeholder={keywordPlaceholder || 'Enter keyword'}
               onChange={(evt) => this.setState({ q: evt.target.value })}
               onPressEnter={() => onSubmit(this.state)}
             />
@@ -79,7 +82,7 @@ export class SearchFilter extends PureComponent<IProps> {
               }}
               style={{ width: '100%' }}
               placeholder="Select status"
-              defaultValue={defaultStatus}
+              defaultValue={defaultStatus || ''}
             >
               {statuses.map((s) => (
                 <Select.Option key={s.key} value={s.key}>
@@ -132,6 +135,7 @@ export class SearchFilter extends PureComponent<IProps> {
               style={{ width: '100%' }}
               onSelect={(val) => this.setState({ performerId: val || '' }, () => onSubmit(this.state))}
               defaultValue={performerId || ''}
+              showAll
             />
           </Col>
         )}
@@ -142,12 +146,15 @@ export class SearchFilter extends PureComponent<IProps> {
               style={{ width: '100%' }}
               onSelect={(val) => this.setState({ galleryId: val || '' }, () => onSubmit(this.state))}
               defaultValue={galleryId || ''}
+              showAll
             />
           </Col>
         )}
         {dateRange && (
           <Col lg={6} md={8}>
             <RangePicker
+              disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
+              showTime
               onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({ fromDate: dateStrings[0], toDate: dateStrings[1] }, () => onSubmit(this.state))}
             />
           </Col>

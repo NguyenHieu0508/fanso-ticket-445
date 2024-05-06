@@ -7,13 +7,14 @@ import { galleryService } from '@services/gallery.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListGallery } from '@components/gallery/table-list';
 import { BreadcrumbComponent } from '@components/common';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   performerId: string;
 }
 
 class Galleries extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 
@@ -23,7 +24,7 @@ class Galleries extends PureComponent<IProps> {
     list: [] as any,
     limit: 10,
     filter: {} as any,
-    sortBy: 'createdAt',
+    sortBy: 'updatedAt',
     sort: 'desc'
   };
 
@@ -47,7 +48,7 @@ class Galleries extends PureComponent<IProps> {
     pager.current = pagi.current;
     this.setState({
       pagination: pager,
-      sortBy: sorter.field || 'createdAt',
+      sortBy: sorter.field || 'updatedAt',
       sort: sorter.order
         ? sorter.order === 'descend'
           ? 'desc'
@@ -82,7 +83,8 @@ class Galleries extends PureComponent<IProps> {
         pagination: {
           ...pagination,
           total: resp.data.total,
-          pageSize: limit
+          pageSize: limit,
+          responsive: Boolean
         }
       });
     } catch (e) {
@@ -96,7 +98,7 @@ class Galleries extends PureComponent<IProps> {
       pagination
     } = this.state;
     if (!window.confirm('Are you sure you want to delete this album?')) {
-      return false;
+      return;
     }
     try {
       await galleryService.delete(id);
@@ -106,7 +108,6 @@ class Galleries extends PureComponent<IProps> {
       const err = (await Promise.resolve(e)) || {};
       message.error(err.message || 'An error occurred, please try again!');
     }
-    return undefined;
   }
 
   render() {
@@ -135,6 +136,7 @@ class Galleries extends PureComponent<IProps> {
         <BreadcrumbComponent breadcrumbs={[{ title: 'Galleries' }]} />
         <Page>
           <SearchFilter
+            keyword
             searchWithPerformer
             statuses={statuses}
             onSubmit={this.handleFilter.bind(this)}
@@ -145,7 +147,9 @@ class Galleries extends PureComponent<IProps> {
               dataSource={list}
               rowKey="_id"
               loading={searching}
-              pagination={pagination}
+              pagination={{
+                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              }}
               onChange={this.handleTableChange.bind(this)}
               deleteGallery={this.deleteGallery.bind(this)}
             />

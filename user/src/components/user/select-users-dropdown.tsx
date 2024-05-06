@@ -1,7 +1,8 @@
-import { PureComponent } from 'react';
-import { Select, message, Avatar } from 'antd';
-import { debounce } from 'lodash';
+import { IUser } from '@interfaces/user';
 import { userService } from '@services/user.service';
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { DebounceSelect } from '@components/common/base/debouce-select';
 
 interface IProps {
   placeholder?: string;
@@ -11,56 +12,63 @@ interface IProps {
   disabled?: boolean;
 }
 
-export class SelectUserDropdown extends PureComponent<IProps> {
-  state = {
-    loading: false,
-    data: [] as any
+const userEl = (user: IUser) => (
+  <div style={{
+    display: 'flex', alignItems: 'center', gap: 7, margin: 0, textTransform: 'capitalize'
+  }}
+  >
+    <Image
+      height={60}
+      width={60}
+      alt="avatar"
+      style={{
+        borderRadius: '50%', height: 20, width: 20, objectFit: 'cover'
+      }}
+      src={user?.avatar || '/no-avatar.jpg'}
+      sizes="10vw"
+    />
+    {`${user?.name || user?.username || 'Unknow'}`}
+  </div>
+);
+
+export function SelectUserDropdown({
+  placeholder, style, onSelect, defaultValue, disabled
+}: IProps) {
+  const [defaultOptions, setDefaultOptions] = useState([]);
+
+  const loadUsers = async (q: string) => {
+    const resp = await userService.search(!q ? {
+      limit: 100, status: 'active', includedIds: defaultValue || ''
+    } : {
+      limit: 100, status: 'active', q
+    });
+    const data = [...[{
+      label: 'Select a user',
+      value: ''
+    }], ...(resp?.data?.data || []).map((d) => ({
+      value: d._id,
+      label: userEl(d)
+    }))];
+    defaultValue && setDefaultOptions(data);
+    return data;
   };
 
-  loadUsers = debounce(async (q) => {
-    try {
-      await this.setState({ loading: true });
-      const resp = await (await userService.search({ q, limit: 99 })).data;
-      this.setState({
-        data: resp.data,
-        loading: false
-      });
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured');
-      this.setState({ loading: false });
-    }
-  }, 500);
+  useEffect(() => {
+    loadUsers('');
+  }, [defaultValue]);
 
-  componentDidMount() {
-    this.loadUsers('');
-  }
-
-  render() {
-    const {
-      style, onSelect, defaultValue, disabled
-    } = this.props;
-    const { data, loading } = this.state;
-    return (
-      <Select
-        showSearch
-        defaultValue={defaultValue}
-        placeholder="Type to search user"
-        style={style}
-        onSearch={this.loadUsers.bind(this)}
-        onChange={onSelect.bind(this)}
-        loading={loading}
-        optionFilterProp="children"
-        disabled={disabled}
-      >
-        {data && data.length > 0 && data.map((u) => (
-          <Select.Option value={u._id} key={u._id} style={{ textTransform: 'capitalize' }}>
-            <Avatar src={u?.avatar || '/static/no-avatar.png'} size={28} />
-            {' '}
-            {`${u?.name || u?.username || 'N/A'}`}
-          </Select.Option>
-        ))}
-      </Select>
-    );
-  }
+  return (
+    <DebounceSelect
+      defaultOptions={defaultOptions}
+      showSearch
+      defaultValue={defaultValue}
+      placeholder={placeholder}
+      style={style}
+      onChange={(e) => onSelect(e?.value || '')}
+      optionFilterProp="children"
+      disabled={disabled}
+      fetchOptions={loadUsers}
+      allowClear
+    />
+  );
 }

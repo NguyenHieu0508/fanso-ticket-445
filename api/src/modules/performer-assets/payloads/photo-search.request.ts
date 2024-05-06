@@ -6,15 +6,15 @@ export class PhotoSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  galleryId: string;
+    galleryId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 }

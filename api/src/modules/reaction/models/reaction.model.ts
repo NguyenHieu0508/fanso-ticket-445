@@ -1,8 +1,8 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class ReactionModel extends Document {
-  objectId: ObjectId;
+  objectId: Types.ObjectId;
 
   action?: string;
 
@@ -10,7 +10,7 @@ export class ReactionModel extends Document {
 
   objectType?: string;
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
   createdAt: Date;
 

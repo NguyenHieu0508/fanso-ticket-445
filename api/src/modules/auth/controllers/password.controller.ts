@@ -6,25 +6,28 @@ import {
   Controller,
   Put,
   UseGuards,
-  Get,
-  Res,
-  Query,
   Inject,
-  forwardRef
+  forwardRef,
+  HttpException,
+  UsePipes,
+  ValidationPipe,
+  Get,
+  Query,
+  Res
 } from '@nestjs/common';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { Response } from 'express';
-import * as moment from 'moment';
 import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { DataResponse } from 'src/kernel';
+import moment = require('moment');
 import { AuthService } from '../services';
-import { AuthGuard, RoleGuard } from '../guards';
-import { CurrentUser, Roles } from '../decorators';
-import { PasswordChangePayload, PasswordUserChangePayload, ForgotPayload } from '../payloads';
-import { AuthUpdateDto } from '../dtos';
+import { AuthGuard } from '../guards';
+import { CurrentUser } from '../decorators';
+import { PasswordChangePayload, ForgotPayload } from '../payloads';
 import { AccountNotFoundxception } from '../exceptions';
+
+const md5 = require('md5');
 
 @Controller('auth')
 export class PasswordController {
@@ -38,73 +41,43 @@ export class PasswordController {
 
   @Put('users/me/password')
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async updatePassword(
     @CurrentUser() user: UserDto,
     @Body() payload: PasswordChangePayload
   ): Promise<DataResponse<boolean>> {
-    await this.authService.update(
-      new AuthUpdateDto({
-        source: payload.source || 'user',
-        sourceId: user._id,
-        value: payload.password
-      })
-    );
-    return DataResponse.ok(true);
-  }
-
-  @Put('users/password')
-  @Roles('admin')
-  @UseGuards(RoleGuard)
-  public async updateUserPassword(
-    @Body() payload: PasswordUserChangePayload
-  ): Promise<DataResponse<boolean>> {
-    await this.authService.update(
-      new AuthUpdateDto({
-        source: payload.source || 'user',
-        sourceId: payload.userId as any,
-        value: payload.password
-      })
-    );
+    await this.authService.updateAuthPassword({
+      source: payload.source || 'user',
+      sourceId: user._id as any,
+      value: payload.password
+    });
     return DataResponse.ok(true);
   }
 
   @Post('users/forgot')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async forgotPassword(
     @Body() req: ForgotPayload
   ): Promise<DataResponse<{ success: boolean }>> {
-    const [user, performer] = await Promise.all([
-      this.userService.findByEmail(req.email),
-      this.performerService.findByEmail(req.email)
-    ]);
-    if (!user && !performer) {
-      throw new AccountNotFoundxception();
+    let user = await this.userService.findByEmail(req.email.toLowerCase());
+    if (!user) {
+      user = await this.performerService.findByEmail(req.email.toLowerCase()) as any;
     }
-    const [authUser, authPerformer] = await Promise.all([
-      user && this.authService.findBySource({
-        source: 'user',
-        sourceId: user._id,
-        type: 'email'
-      }),
-      performer && this.authService.findBySource({
-        source: 'performer',
-        sourceId: performer._id,
-        type: 'email'
-      })
-    ]);
-
-    if (!authUser && !authPerformer) {
+    if (!user) {
+      throw new HttpException('Sorry, we couldn\'t find your account. Please recheck the email entered', 404);
+    }
+    const authPassword = await this.authService.findBySource({
+      sourceId: user._id
+      // type: 'password'
+    });
+    if (!authPassword) {
       throw new AccountNotFoundxception();
     }
 
-    authUser && user && user.email && await this.authService.forgot(authUser, {
+    await this.authService.forgot(authPassword, {
       _id: user._id,
       email: user.email
-    });
-
-    authPerformer && performer && performer.email && await this.authService.forgot(authPerformer, {
-      _id: performer._id,
-      email: performer.email
     });
 
     return DataResponse.ok({
@@ -126,7 +99,7 @@ export class PasswordController {
       return res.render('404.html');
     }
     if (moment(forgot.createdAt).isAfter(moment().add(1, 'day'))) {
-      await forgot.remove();
+      await this.authService.removeForgot(forgot._id);
       return res.render('404.html');
     }
 
@@ -147,15 +120,13 @@ export class PasswordController {
     if (!forgot) {
       return res.render('404.html');
     }
-    // TODO - check forgot table
-    await this.authService.update(
-      new AuthUpdateDto({
-        source: forgot.source,
-        sourceId: forgot.sourceId,
-        value: password
-      })
-    );
-    await forgot.remove();
+    const pw = process.env.HASH_PW_CLIENT === 'true' ? md5(password) : password;
+    await this.authService.updateAuthPassword({
+      source: forgot.source,
+      sourceId: forgot.sourceId,
+      value: pw
+    });
+    await this.authService.removeForgot(forgot._id);
     // TODO - should remove other forgot link?
     return res.render('password-change.html', {
       done: true

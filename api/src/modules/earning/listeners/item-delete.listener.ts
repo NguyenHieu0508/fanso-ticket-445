@@ -4,7 +4,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { EVENT } from 'src/kernel/constants';
 // import { PERFORMER_FEED_CHANNEL } from 'src/modules/feed/constants';
 // import { FeedDto } from 'src/modules/feed/dtos';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
 import { PerformerModel } from 'src/modules/performer/models';
 import {
@@ -19,9 +19,11 @@ import { ORDER_STATUS, REFUND_ORDER_CHANNEL } from 'src/modules/order/constants'
 import { OrderDto } from 'src/modules/order/dtos';
 import { ORDER_MODEL_PROVIDER } from 'src/modules/order/providers';
 import { OrderModel } from 'src/modules/order/models';
-import { ObjectId } from 'mongodb';
-import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { MailerService } from 'src/modules/mailer';
 import { EarningModel } from '../models/earning.model';
+import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 
 // const HANDLE_DELETE_FEED_TOPIC = 'HANDLE_DELETE_FEED_TOPIC';
 // const HANDLE_DELETE_MESSAGE_TOPIC = 'HANDLE_DELETE_MESSAGE_TOPIC';
@@ -41,86 +43,16 @@ export class HandleDeleteItemListener {
     @Inject(PAYMENT_TOKEN_MODEL_PROVIDER)
     private readonly tokenTransactionModel: Model<TokenTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly mailerService: MailerService
+
   ) {
-    // this.queueEventService.subscribe(
-    //   PERFORMER_FEED_CHANNEL,
-    //   HANDLE_DELETE_FEED_TOPIC,
-    //   this.handleDeleteFeed.bind(this)
-    // );
-    // this.queueEventService.subscribe(
-    //   MESSAGE_CHANNEL,
-    //   HANDLE_DELETE_MESSAGE_TOPIC,
-    //   this.handleDeleteMessage.bind(this)
-    // );
     this.queueEventService.subscribe(
       REFUND_ORDER_CHANNEL,
       HANDLE_REFUND_ORDER_EARNING_TOPIC,
       this.handleRefundOrder.bind(this)
     );
   }
-
-  // private async handleDeleteFeed(event: QueueEvent) {
-  //   if (![EVENT.DELETED].includes(event.eventName)) {
-  //     return;
-  //   }
-  //   const { _id }: FeedDto = event.data;
-  //   const total = await this.tokenTransactionModel.countDocuments({
-  //     target: PURCHASE_ITEM_TARTGET_TYPE.FEED,
-  //     targetId: _id,
-  //     status: PURCHASE_ITEM_STATUS.SUCCESS
-  //   });
-  //   for (let i = 0; i <= total / 90; i += 1) {
-  //     const transactions = await this.tokenTransactionModel.find({
-  //       target: PURCHASE_ITEM_TARTGET_TYPE.FEED,
-  //       targetId: _id,
-  //       status: PURCHASE_ITEM_STATUS.SUCCESS
-  //     }).limit(99).skip(i * 99).lean();
-  //     const transactionIds = transactions.map((t) => t._id);
-  //     const earnings = await this.earningModel.find({
-  //       transactionId: { $in: transactionIds }
-  //     });
-  //     await this.tokenTransactionModel.updateMany({ _id: { $in: transactionIds } }, { status: PURCHASE_ITEM_STATUS.REFUNDED });
-  //     await Promise.all(earnings.map((earning) => {
-  //       this.userModel.updateOne({ _id: earning.userId }, { $inc: { balance: earning.grossPrice } });
-  //       this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } });
-  //       this.notifyPerformerBalance(earning.performerId, -earning.grossPrice);
-  //       this.notifyUserBalance(earning);
-  //       return earning.remove();
-  //     }));
-  //   }
-  // }
-
-  // private async handleDeleteMessage(event: QueueEvent) {
-  //   if (![EVENT.DELETED].includes(event.eventName)) {
-  //     return;
-  //   }
-  //   const { _id }: MessageModel = event.data;
-  //   const total = await this.tokenTransactionModel.countDocuments({
-  //     target: PURCHASE_ITEM_TARTGET_TYPE.MESSAGE,
-  //     targetId: _id,
-  //     status: PURCHASE_ITEM_STATUS.SUCCESS
-  //   });
-  //   for (let i = 0; i <= total / 90; i += 1) {
-  //     const transactions = await this.tokenTransactionModel.find({
-  //       target: PURCHASE_ITEM_TARTGET_TYPE.MESSAGE,
-  //       targetId: _id,
-  //       status: PURCHASE_ITEM_STATUS.SUCCESS
-  //     }).limit(99).skip(i * 99).lean();
-  //     const transactionIds = transactions.map((t) => t._id);
-  //     const earnings = await this.earningModel.find({
-  //       transactionId: { $in: transactionIds }
-  //     });
-  //     await this.tokenTransactionModel.updateMany({ _id: { $in: transactionIds } }, { status: PURCHASE_ITEM_STATUS.REFUNDED });
-  //     await Promise.all(earnings.map(async (earning) => {
-  //       this.userModel.updateOne({ _id: earning.userId }, { $inc: { balance: earning.grossPrice } });
-  //       this.notifyPerformerBalance(earning.performerId, -earning.grossPrice);
-  //       this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } });
-  //       this.notifyUserBalance(earning);
-  //       return earning.remove();
-  //     }));
-  //   }
-  // }
 
   private async handleRefundOrder(event: QueueEvent) {
     if (![EVENT.CREATED].includes(event.eventName)) {
@@ -135,14 +67,25 @@ export class HandleDeleteItemListener {
       this.orderModel.updateOne({ transactionId }, { deliveryStatus: ORDER_STATUS.REFUNDED }),
       this.tokenTransactionModel.updateOne({ _id: transactionId }, { status: PURCHASE_ITEM_STATUS.REFUNDED }),
       this.userModel.updateOne({ _id: earning.userId }, { $inc: { balance: earning.grossPrice } }),
-      this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.grossPrice } }),
+      this.performerModel.updateOne({ _id: earning.performerId }, { $inc: { balance: -earning.netPrice } }),
       this.notifyUserBalance(earning),
-      this.notifyPerformerBalance(earning.performerId, -earning.grossPrice),
-      earning.remove()
+      this.notifyPerformerBalance(earning.performerId, -earning.netPrice),
+      this.earningModel.deleteOne({ _id: earning._id })
     ]);
+
+    const order = await this.orderModel.findOne({ transactionId });
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    order && adminEmail && await this.mailerService.send({
+      subject: 'Order Refunded',
+      to: adminEmail,
+      data: {
+        orderNumber: order.orderNumber
+      },
+      template: 'admin-refund-order'
+    });
   }
 
-  private async notifyPerformerBalance(performerId: ObjectId, token: number) {
+  private async notifyPerformerBalance(performerId: Types.ObjectId, token: number) {
     this.socketUserService.emitToUsers(performerId, 'update_balance', {
       token
     });

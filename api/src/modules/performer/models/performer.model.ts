@@ -1,10 +1,7 @@
-import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
-import { BankingModel } from './banking.model';
-import { PaymentGatewaySettingModel } from './payment-gateway-setting.model';
+import { Document, Types } from 'mongoose';
 
 export class PerformerModel extends Document {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   name: string;
 
@@ -20,17 +17,17 @@ export class PerformerModel extends Document {
 
   phoneCode: string; // international code prefix
 
-  avatarId: ObjectId;
+  avatarId: Types.ObjectId;
 
   avatarPath: string;
 
-  coverId: ObjectId;
+  coverId: Types.ObjectId;
 
   coverPath: string;
 
-  idVerificationId: ObjectId;
+  idVerificationId: Types.ObjectId;
 
-  documentVerificationId: ObjectId;
+  documentVerificationId: Types.ObjectId;
 
   verifiedEmail: boolean;
 
@@ -53,8 +50,6 @@ export class PerformerModel extends Document {
   address: string;
 
   languages: string[];
-
-  agentId: ObjectId;
 
   height: string;
 
@@ -97,14 +92,8 @@ export class PerformerModel extends Document {
     followers: number;
   };
 
-  bankingInfomation: BankingModel;
-
-  ccbillSetting: PaymentGatewaySettingModel;
-
   // score custom from other info like likes, subscribes, views....
   score: number;
-
-  createdBy: ObjectId;
 
   createdAt: Date;
 
@@ -116,7 +105,7 @@ export class PerformerModel extends Document {
 
   offlineAt: Date;
 
-  welcomeVideoId: ObjectId;
+  welcomeVideoId: Types.ObjectId;
 
   welcomeVideoPath: string;
 
@@ -137,4 +126,8 @@ export class PerformerModel extends Document {
   balance: number;
 
   commissionPercentage: number;
+
+  isFeatured: boolean;
+
+  categoryIds: Types.ObjectId[];
 }

@@ -9,20 +9,20 @@ class GalleryService extends APIRequest {
     return this.get(this.buildUrl('/performer/performer-assets/galleries/search', param));
   }
 
-  userSearch(param?: any) {
-    return this.get(this.buildUrl('/user/performer-assets/galleries/search', param));
+  userSearch(param: any, headers?: any) {
+    return this.get(this.buildUrl('/performer-assets/galleries/search', param), headers);
   }
 
   update(id: string, payload) {
     return this.put(`/performer/performer-assets/galleries/${id}`, payload);
   }
 
-  findById(id: string) {
-    return this.get(`/performer/performer-assets/galleries/${id}/view`);
+  findById(id: string, headers?: any) {
+    return this.get(`/performer/performer-assets/galleries/${id}/view`, headers);
   }
 
   userViewDetails(id: string, headers?: any) {
-    return this.get(`/user/performer-assets/galleries/${id}/view`, headers);
+    return this.get(`/performer-assets/galleries/${id}/view`, headers);
   }
 
   delete(id: string) {

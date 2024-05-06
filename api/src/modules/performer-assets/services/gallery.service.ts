@@ -2,7 +2,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
   PageableData,
@@ -12,7 +12,6 @@ import {
 } from 'src/kernel';
 import { PerformerService } from 'src/modules/performer/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
-import { ObjectId } from 'mongodb';
 import { merge } from 'lodash';
 import { FileService } from 'src/modules/file/services';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
@@ -96,7 +95,7 @@ export class GalleryService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string,
     payload: GalleryUpdatePayload,
     creator?: UserDto
   ): Promise<GalleryDto> {
@@ -112,7 +111,7 @@ export class GalleryService {
         _id: { $ne: gallery._id }
       });
       if (slugCheck) {
-        slug = `${slug}-${StringHelper.randomString(8)}`;
+        slug = `${slug}-${new Date().getTime()}`;
       }
     }
     merge(gallery, payload);
@@ -125,7 +124,11 @@ export class GalleryService {
     return GalleryDto.fromModel(gallery);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]): Promise<GalleryDto[]> {
+  public async find(query) {
+    return this.galleryModel.find(query);
+  }
+
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<GalleryDto[]> {
     const galleries = await this.galleryModel.find({
       _id: {
         $in: ids
@@ -135,7 +138,7 @@ export class GalleryService {
     return galleries.map((g) => new GalleryDto(g));
   }
 
-  public async findById(id: string | ObjectId): Promise<GalleryDto> {
+  public async findById(id: string | Types.ObjectId): Promise<GalleryDto> {
     const gallery = await this.galleryModel.findOne({ _id: id });
     if (!gallery) {
       throw new EntityNotFoundException();
@@ -175,7 +178,7 @@ export class GalleryService {
     galleries.forEach((g) => {
       const performer = performers.find((p) => p._id.toString() === g.performerId.toString());
       g.performer = performer ? new PerformerDto(performer).toPublicDetailsResponse() : null;
-      const bookmarked = reactions.find((l) => l.objectId.toString() === g._id.toString() && l.action === REACTION.BOOK_MARK);
+      const bookmarked = reactions.find((l) => l.objectId.toString() === g._id.toString() && l.action === REACTION.BOOKMARK);
       g.isBookMarked = !!bookmarked;
       if (g.coverPhotoId) {
         const coverPhoto = coverPhotos.find(
@@ -208,7 +211,7 @@ export class GalleryService {
 
   public async details(id: string, user: UserDto) {
     const query = isObjectId(id) ? { _id: id } : { slug: id };
-    const gallery = await this.galleryModel.findOne(query);
+    const gallery = await this.galleryModel.findOne(query as any);
     if (!gallery) {
       throw new EntityNotFoundException();
     }
@@ -231,7 +234,7 @@ export class GalleryService {
         } : null;
       }
     }
-    const bookmark = user && await this.reactionService.checkExisting(dto._id, user._id, REACTION.BOOK_MARK, REACTION_TYPE.GALLERY);
+    const bookmark = user && await this.reactionService.checkExisting(dto._id, user._id, REACTION.BOOKMARK, REACTION_TYPE.GALLERY);
     dto.isBookMarked = !!bookmark;
     const subscription = user && await this.subscriptionService.findOneSubscription({
       performerId: dto.performerId,
@@ -247,11 +250,13 @@ export class GalleryService {
     if (subscription && subscription.usedFreeSubscription) {
       dto.performer.isFreeSubscription = false;
     }
-    await this.galleryModel.updateOne({ _id: gallery._id }, { $inc: { 'stats.views': 1 } });
+    if (`${user?._id}` !== `${gallery?.performerId}`) {
+      await this.galleryModel.updateOne({ _id: gallery._id }, { $inc: { 'stats.views': 1 } });
+    }
     return dto;
   }
 
-  public async updatePhotoStats(id: ObjectId, num = 1) {
+  public async updatePhotoStats(id: Types.ObjectId, num = 1) {
     return this.galleryModel.findOneAndUpdate(
       { _id: id },
       {
@@ -285,17 +290,20 @@ export class GalleryService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
-          name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
+          title: { $regex: regexp }
         }
       ];
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.status) query.status = req.status;
@@ -310,8 +318,8 @@ export class GalleryService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.galleryModel.countDocuments(query)
     ]);
 
@@ -369,22 +377,26 @@ export class GalleryService {
     req: GallerySearchRequest,
     user: UserDto
   ): Promise<PageableData<GalleryDto>> {
-    const query = {} as any;
+    const query = {
+      performerId: user._id
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
-    query.performerId = user._id;
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.status) query.status = req.status;
     let sort = {};
     if (req.sort && req.sortBy) {
@@ -397,8 +409,8 @@ export class GalleryService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.galleryModel.countDocuments(query)
     ]);
 
@@ -453,17 +465,20 @@ export class GalleryService {
     } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          description: { $regex: regexp }
         }
       ];
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.excludedId) {
@@ -480,8 +495,8 @@ export class GalleryService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.galleryModel.countDocuments(query)
     ]);
     const galleries = await this.mapArrayInfo(data, user, jwToken);
@@ -492,8 +507,8 @@ export class GalleryService {
   }
 
   public async updateCover(
-    galleryId: string | ObjectId,
-    photoId: ObjectId
+    galleryId: string | Types.ObjectId,
+    photoId: Types.ObjectId
   ): Promise<boolean> {
     await this.galleryModel.updateOne(
       { _id: galleryId },
@@ -504,12 +519,12 @@ export class GalleryService {
     return true;
   }
 
-  public async delete(id: string | ObjectId) {
+  public async delete(id: string | Types.ObjectId) {
     const gallery = await this.galleryModel.findById(id);
     if (!gallery) {
       throw new EntityNotFoundException();
     }
-    await gallery.remove();
+    await this.galleryModel.deleteOne({ _id: gallery._id });
     await this.photoService.deleteByGallery(gallery._id);
     await this.queueEventService.publish(
       new QueueEvent({
@@ -521,8 +536,8 @@ export class GalleryService {
     return true;
   }
 
-  public async updateCommentStats(id: string | ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+  public async updateCommentStats(id: string | Types.ObjectId, num = 1) {
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -530,8 +545,8 @@ export class GalleryService {
     );
   }
 
-  public async updateLikeStats(id: string | ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+  public async updateLikeStats(id: string | Types.ObjectId, num = 1) {
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -539,8 +554,8 @@ export class GalleryService {
     );
   }
 
-  public async updateBookmarkStats(id: string | ObjectId, num = 1) {
-    return this.galleryModel.updateOne(
+  public async updateBookmarkStats(id: string | Types.ObjectId, num = 1) {
+    await this.galleryModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }

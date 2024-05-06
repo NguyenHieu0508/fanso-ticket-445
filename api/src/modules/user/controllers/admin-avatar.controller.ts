@@ -6,7 +6,9 @@ import {
   UseGuards,
   Post,
   UseInterceptors,
-  Param
+  Param,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig, EntityNotFoundException } from 'src/kernel';
@@ -35,6 +37,7 @@ export class AdminAvatarController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadUserAvatar(
     @Param('id') userId: string,
     @FileUploaded() file: FileDto

@@ -20,30 +20,24 @@ export interface IPerformer {
   address: string;
   languages: string[];
   categoryIds: string[];
-  timezone: string;
-  noteForUser: string;
   height: string;
   weight: string;
   bio: string;
   eyes: string;
   sexualOrientation: string;
   isFreeSubscription: boolean;
+  durationFreeSubscriptionDays: number;
   monthlyPrice: number;
   yearlyPrice: number;
   stats: {
-    likes?: number;
-    subscribers?: number;
-    views?: number;
-    totalVideos?: number;
-    totalPhotos?: number;
-    totalGalleries?: number;
-    totalProducts?: number;
-    totalBlogs?: number;
-    totalStories?: number;
-    totalStreamTime?: number;
-    totalViewTime?: number;
-    totalRating?: number;
-    avgRating?: number;
+    likes: number;
+    subscribers: number;
+    views: number;
+    totalVideos: number;
+    totalPhotos: number;
+    totalGalleries: number;
+    totalProducts: number;
+    totalStreamTime: number;
   };
   score: number;
   isPerformer: boolean;
@@ -78,16 +72,10 @@ export interface IPerformer {
   groupChatPrice: number;
   privateChatPrice: number;
   balance: number;
-  socialsLink: {
-    facebook: string;
-    google: string;
-    instagram: string;
-    twitter: string;
-    linkedIn: string;
-  }
   commissionPercentage: boolean;
   ccbillSetting: any;
   paypalSetting: any;
+  isFeatured: boolean;
 }
 
 export interface IBankingSetting {
@@ -122,7 +110,7 @@ export interface IBlockedByPerformer {
 }
 
 export interface ITrendingPerformer {
-  _id?: string;
+  _id: string;
 
   name: string;
 

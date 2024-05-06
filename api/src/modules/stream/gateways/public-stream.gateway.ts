@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import { Model } from 'mongoose';
 import { Inject, forwardRef } from '@nestjs/common';
@@ -12,16 +11,26 @@ import { PerformerService } from 'src/modules/performer/services';
 import { ConversationService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { QueueEventService } from 'src/kernel';
-import { STREAM_FEED_CHANNEL } from 'src/modules/feed/constants';
-import { EVENT } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { MailerService } from 'src/modules/mailer/services';
 import { uniq } from 'lodash';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { StreamModel } from '../models';
 import { STREAM_MODEL_PROVIDER } from '../providers/stream.provider';
+
+export const STREAM_EVENT = {
+  JOIN_BROADCASTER: 'join-broadcaster',
+  MODEL_JOINED: 'model-joined',
+  MODEL_LEFT: 'model-left',
+  ROOM_INFORMATIOM_CHANGED: 'public-room-changed',
+  LEAVE_ROOM: 'public-stream/leave',
+  JOIN_ROOM: 'public-stream/join',
+  GO_LIVE: 'public-stream/live',
+  ADMIN_END_SESSION_STREAM: 'admin-end-session-stream'
+};
 
 @WebSocketGateway()
 export class PublicStreamWsGateway {
@@ -43,29 +52,31 @@ export class PublicStreamWsGateway {
     @Inject(STREAM_MODEL_PROVIDER)
     private readonly streamModel: Model<StreamModel>,
     private readonly streamService: StreamService,
-    private readonly queueEventService: QueueEventService,
     private readonly mailService: MailerService
   ) { }
 
-  @SubscribeMessage('public-stream/live')
+  @SubscribeMessage(STREAM_EVENT.GO_LIVE)
   async goLive(client: Socket, payload: { conversationId: string }) {
     const { conversationId } = payload;
     if (!conversationId) return;
     const conversation = await this.conversationService.findById(conversationId);
     if (!conversation) return;
-    const { token } = client.handshake.query;
+    const { token } = client.handshake.query as any;
     if (!token) return;
-    const user = await this.authService.getSourceFromJWT(token);
+    const authUser = token && await this.authService.verifySession(token);
+    const user = authUser && await this.authService.getSourceFromAuthSession({
+      source: authUser.source,
+      sourceId: authUser.sourceId
+    });
     if (!user) return;
     const stream = await this.streamService.findOne({ _id: conversation.streamId });
     if (!stream) return;
     const roomName = this.streamService.getRoomName(conversation._id, conversation.type);
-    this.socketService.emitToRoom(roomName, 'join-broadcaster', {
+    this.socketService.emitToRoom(roomName, STREAM_EVENT.JOIN_BROADCASTER, {
       performerId: user._id,
       conversationId
     });
     await Promise.all([
-      // this.queueEventService.publish({ channel: STREAM_FEED_CHANNEL, eventName: EVENT.CREATED, data: { conversation, stream } }),
       this.performerService.goLive(user._id),
       this.streamModel.updateOne({ _id: conversation.streamId }, { $set: { isStreaming: 1 } })
     ]);
@@ -81,9 +92,9 @@ export class PublicStreamWsGateway {
     const fuids = follows.map((s) => s.followerId.toString());
     const users = await this.userService.find({ _id: uniq(suids.concat(fuids)) });
     const redirectLink = `${process.env.USER_URL}/streaming/${user.username}`;
-    // eslint-disable-next-line no-restricted-syntax
-    for (const u of users) {
-      u.email && this.mailService.send({
+    await users.reduce(async (cb, u) => {
+      await cb;
+      u.email && await this.mailService.send({
         subject: 'New live stream',
         to: u.email,
         data: {
@@ -92,39 +103,49 @@ export class PublicStreamWsGateway {
         },
         template: 'performer-live-notify-followers'
       });
-    }
+    }, Promise.resolve());
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    adminEmail && await this.mailService.send({
+      subject: 'New live stream',
+      to: adminEmail,
+      data: {
+        redirectLink,
+        performerName: user.name || user.username
+      },
+      template: 'performer-live-notify-admin'
+    });
   }
 
-  @SubscribeMessage('public-stream/join')
+  @SubscribeMessage(STREAM_EVENT.JOIN_ROOM)
   async handleJoinPublicRoom(
     client: Socket,
     payload: { conversationId: string }
   ): Promise<void> {
-    const { token } = client.handshake.query;
+    const { token } = client.handshake.query as any;
     const { conversationId } = payload;
     if (!conversationId) return;
     const conversation = conversationId && await this.conversationService.findById(conversationId);
     if (!conversation) return;
     const { performerId, type } = conversation;
-    const authUser = token && await this.authService.verifyJWT(token);
-    let user = await this.performerService.findById(authUser?.sourceId) as any;
+    const authUser = token && await this.authService.verifySession(token as string);
+    let user = authUser && await this.performerService.findById(authUser?.sourceId) as any;
     if (!user) {
-      user = await this.userService.findById(authUser?.sourceId);
+      user = authUser && await this.userService.findById(authUser?.sourceId);
     }
     const roomName = this.streamService.getRoomName(conversationId, type);
     await client.join(roomName);
     let role = 'guest';
     if (user) {
       role = `${user._id}` === `${performerId}` ? 'model' : 'member';
-      await this.socketService.emitToRoom(
-        roomName,
-        `user_joined_${conversationId}`,
-        {
-          user,
-          role,
-          conversationId
-        }
-      );
+      // await this.socketService.emitToRoom(
+      //   roomName,
+      //   `user_joined_${conversationId}`,
+      //   {
+      //     user,
+      //     role,
+      //     conversationId
+      //   }
+      // );
     }
 
     if (role === 'model') {
@@ -147,7 +168,7 @@ export class PublicStreamWsGateway {
     });
 
     if (memberIds.length && role === 'model') {
-      await this.socketService.emitToUsers(memberIds, 'model-joined', { conversationId });
+      await this.socketService.emitToUsers(memberIds, STREAM_EVENT.MODEL_JOINED, { conversationId });
     }
 
     const members = (memberIds.length && await this.userService.findByIds(memberIds)) || [];
@@ -156,32 +177,32 @@ export class PublicStreamWsGateway {
       total: members.length,
       members: members.map((m) => new UserDto(m).toResponse())
     };
-    this.socketService.emitToRoom(roomName, 'public-room-changed', data);
+    await this.socketService.emitToRoom(roomName, STREAM_EVENT.ROOM_INFORMATIOM_CHANGED, data);
 
     const stream = await this.streamService.findByPerformerId(performerId, {
       type: PUBLIC_CHAT
     });
     if (!stream) return;
     if (role !== 'model') {
-      this.streamModel.updateOne(
+      await this.streamModel.updateOne(
         { _id: stream._id },
         { $set: { $inc: { 'stats.members': 1 } } }
       );
     }
     if (stream.isStreaming) {
-      this.socketService.emitToRoom(roomName, 'join-broadcaster', {
+      await this.socketService.emitToRoom(roomName, STREAM_EVENT.JOIN_BROADCASTER, {
         performerId,
         conversationId
       });
     }
   }
 
-  @SubscribeMessage('public-stream/leave')
+  @SubscribeMessage(STREAM_EVENT.LEAVE_ROOM)
   async handleLeavePublicRoom(
     client: Socket,
     payload: { conversationId: string }
   ): Promise<void> {
-    const { token } = client.handshake.query;
+    const { token } = client.handshake.query as any;
     const { conversationId } = payload;
     if (!conversationId) {
       return;
@@ -192,10 +213,10 @@ export class PublicStreamWsGateway {
     }
 
     const { performerId, type } = conversation;
-    const authUser = token && await this.authService.verifyJWT(token);
-    let user = await this.performerService.findById(authUser?.sourceId) as any;
+    const authUser = token && await this.authService.verifySession(token);
+    let user = authUser && await this.performerService.findById(authUser?.sourceId) as any;
     if (!user) {
-      user = await this.userService.findById(authUser?.sourceId);
+      user = authUser && await this.userService.findById(authUser?.sourceId);
     }
     const roomName = this.streamService.getRoomName(conversationId, type);
     await client.leave(roomName);
@@ -225,11 +246,10 @@ export class PublicStreamWsGateway {
               stream && stream.isStreaming && this.streamModel.updateOne(
                 { _id: stream._id },
                 { $set: { lastStreamingTime: new Date(), isStreaming: 0, streamingTime: streamTime / 1000 } }
-              ),
-              this.queueEventService.publish({ channel: STREAM_FEED_CHANNEL, eventName: EVENT.DELETED, data: { conversation } })
+              )
             ]);
           } else if (role === 'member') {
-            this.streamModel.updateOne(
+            await this.streamModel.updateOne(
               { _id: stream._id },
               { $set: { $inc: { 'stats.members': -1 } } }
             );
@@ -261,8 +281,8 @@ export class PublicStreamWsGateway {
     };
 
     if (memberIds.length && user instanceof PerformerDto) {
-      await this.socketService.emitToUsers(memberIds, 'model-left', { conversationId, performerId });
+      await this.socketService.emitToUsers(memberIds, STREAM_EVENT.MODEL_LEFT, { conversationId, performerId });
     }
-    await this.socketService.emitToRoom(roomName, 'public-room-changed', data);
+    await this.socketService.emitToRoom(roomName, STREAM_EVENT.ROOM_INFORMATIOM_CHANGED, data);
   }
 }

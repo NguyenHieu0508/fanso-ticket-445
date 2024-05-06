@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import * as multer from 'multer';
-import { ConfigService } from 'nestjs-config';
+import { ConfigService } from '@nestjs/config';
 import { existsSync } from 'fs';
 import * as mkdirp from 'mkdirp';
 import { StringHelper } from 'src/kernel';
@@ -86,6 +86,7 @@ export function MultiFileUploadInterceptor(
       const upload = multer({
         storage
       }).fields(data.map((conf) => ({ name: conf.fieldName })));
+      // eslint-disable-next-line no-promise-executor-return
       await new Promise((resolve, reject) => upload(ctx.getRequest(), ctx.getResponse(), (err: any) => {
         if (err) {
           const error = transformException(err);

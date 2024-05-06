@@ -1,4 +1,4 @@
-import { createAsyncAction, createAction } from '@lib/redux';
+import { createAction, createAsyncAction } from '@lib/redux';
 
 export const { login, loginSuccess, loginFail } = createAsyncAction(
   'login',
@@ -13,21 +13,6 @@ export const { loginPerformer } = createAsyncAction(
 export const { loginSocial } = createAsyncAction(
   'loginSocial',
   'LOGINSOCIAL'
-);
-
-export const { registerFan, registerFanSuccess, registerFanFail } = createAsyncAction(
-  'registerFan',
-  'REGISTERFAN'
-);
-
-export const { registerPerformer, registerPerformerSuccess, registerPerformerFail } = createAsyncAction(
-  'registerPerformer',
-  'REGISTERPERFORMER'
-);
-
-export const { forgot, forgotSuccess, forgotFail } = createAsyncAction(
-  'forgot',
-  'FORGOT'
 );
 
 export const logout = createAction('logout');

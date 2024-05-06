@@ -1,90 +1,48 @@
-import {
-  cloneDeep
-} from 'lodash';
-import * as pathToRegexp from 'path-to-regexp';
+import { authService } from '@services/auth.service';
+import { message } from 'antd';
+import Router from 'next/router';
+import { NextPageContext } from 'next/types';
 
-/**
- * Convert an array to a tree-structured array.
- * @param   {array}     array     The Array need to Converted.
- * @param   {string}    id        The alias of the unique ID of the object in the array.
- * @param   {string}    parentId       The alias of the parent ID of the object in the array.
- * @param   {string}    children  The alias of children of the object in the array.
- * @return  {array}    Return a tree-structured array.
- */
-export function arrayToTree(
-  array,
-  id = 'id',
-  parentId = 'pid',
-  children = 'children'
-) {
-  const result = [];
-  const hash = {};
-  const data = cloneDeep(array);
-
-  data.forEach((item, index) => {
-    hash[data[index][id]] = data[index];
-  });
-
-  data.forEach((item) => {
-    const hashParent = hash[item[parentId]];
-    if (hashParent) {
-      !hashParent[children] && (hashParent[children] = []);
-      hashParent[children].push(item);
-    } else {
-      result.push(item);
-    }
-  });
-  return result;
-}
-
-/**
- * Whether the path matches the regexp if the language prefix is ignored, https://github.com/pillarjs/path-to-regexp.
- * @param   {string|regexp|array}     regexp     Specify a string, array of strings, or a regular expression.
- * @param   {string}                  pathname   Specify the pathname to match.
- * @return  {array|null}              Return the result of the match or null.
- */
-export function pathMatchRegexp(regexp, pathname) {
-  return pathToRegexp.pathToRegexp(regexp).exec(pathname);
-}
-
-/**
- * In an array of objects, specify an object that traverses the objects whose parent ID matches.
- * @param   {array}     array     The Array need to Converted.
- * @param   {string}    current   Specify the object that needs to be queried.
- * @param   {string}    parentId  The alias of the parent ID of the object in the array.
- * @param   {string}    id        The alias of the unique ID of the object in the array.
- * @return  {array}    Return a key array.
- */
-export function queryAncestors(array, current, parentId, id = 'id') {
-  const result = [current];
-  const hashMap = new Map();
-  array.forEach((item) => hashMap.set(item[id], item));
-
-  const getPath = (pr) => {
-    const currentParentId = hashMap.get(pr[id])[parentId];
-    if (currentParentId) {
-      result.push(hashMap.get(currentParentId));
-      getPath(hashMap.get(currentParentId));
-    }
-  };
-
-  getPath(current);
-  return result;
-}
-
-export function getResponseError(data: any) {
-  if (!data) {
-    return '';
+export function redirectLogin(ctx: NextPageContext) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    Router.replace('/auth/login');
+    return;
   }
+  // console.log(ctx);
+  // fix for production build
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
+  ctx.res.end && ctx.res.end();
+}
 
-  if (Array.isArray(data.message)) {
-    const item = data.message[0];
-    if (!item.constraints) {
-      return data.error || 'Bad request!';
-    }
-    return Object.values(item.constraints)[0];
+export function clearToken(ctx: NextPageContext) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    return;
   }
+  // console.log(ctx);
+  // fix for production build
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+}
 
-  // TODO - parse for langauge or others
-  return typeof data.message === 'string' ? data.message : 'Bad request!';
+export function getImageBase64(img, callback) {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+}
+
+export async function showError(e, text = 'Something went wrong, please try again later') {
+  const error = await e;
+  message.error(error?.message || error?.message?.message || text);
+}
+
+export function getThumbnail(item, defaultThumb = '/leaf.jpg') {
+  const images = item.files?.filter((f) => f.type === 'feed-photo') || [];
+  const videos = item.files?.filter((f) => f.type === 'feed-video') || [];
+  return (item?.thumbnail?.thumbnails && item?.thumbnail?.thumbnails[0])
+    || (images && images[0] && images[0]?.thumbnails && images[0]?.thumbnails[0])
+    || (item?.teaser && item?.teaser?.thumbnails && item?.teaser?.thumbnails[0])
+    || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0])
+    || defaultThumb;
 }

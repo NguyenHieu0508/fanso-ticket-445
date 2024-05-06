@@ -1,12 +1,13 @@
+import { streamService } from '@services/stream.service';
+import { ILocalTrack, UID } from 'agora-rtc-sdk-ng';
+import { Router } from 'next/router';
 import {
   useContext, useEffect, useRef, useState
 } from 'react';
 import { useAgora } from 'src/agora';
 import { createLocalTracks } from 'src/agora/utils';
 import { SocketContext } from 'src/socket';
-import { streamService } from '@services/stream.service';
-import { UID, ILocalTrack } from 'agora-rtc-sdk-ng';
-import { Router } from 'next/router';
+
 import { PublisherState } from './types';
 
 type Props = {
@@ -24,7 +25,7 @@ export default function usePublisher({ uid, conversationId, sessionId }: Props) 
   const [tracks, setTracks] = useState([]);
   const { client, appConfiguration, config } = useAgora();
   const { agoraAppId } = appConfiguration;
-  const socket = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
   const localTracks = useRef<LocalTracks>({
     videoTrack: null,
     audioTrack: null
@@ -57,9 +58,7 @@ export default function usePublisher({ uid, conversationId, sessionId }: Props) 
       };
     }
     setStatus('published');
-    socket
-      && conversationId
-      && socket.emit('public-stream/live', { conversationId });
+    socket && conversationId && socket.emit('public-stream/live', { conversationId });
   };
 
   const leave = async () => {

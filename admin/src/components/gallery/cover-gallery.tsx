@@ -1,16 +1,28 @@
-import { PureComponent } from 'react';
+import Image from 'next/image';
 import { IGallery } from 'src/interfaces';
 
 interface IProps {
-  gallery?: IGallery;
+  gallery: IGallery;
   style?: Record<string, string>;
 }
 
-export class CoverGallery extends PureComponent<IProps> {
-  render() {
-    const { gallery, style } = this.props;
-    const { coverPhoto } = gallery;
-    const url = coverPhoto?.thumbnails[0] || '/gallery.png';
-    return <img src={url} style={style || { width: 65 }} alt="style" />;
-  }
+export function CoverGallery({ gallery, style }: IProps) {
+  const { coverPhoto } = gallery;
+  const url = coverPhoto?.thumbnails[0] || '/no-image.jpg';
+  return (
+    <Image
+      width={60}
+      height={60}
+      sizes="20vw"
+      src={url}
+      style={style}
+      alt="style"
+    />
+  );
 }
+
+CoverGallery.defaultProps = {
+  style: {
+    with: 50, objectFit: 'cover', borderRadius: 3
+  }
+};

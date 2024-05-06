@@ -27,7 +27,6 @@ import { AuthService } from 'src/modules/auth/services';
 import { AuthCreateDto } from 'src/modules/auth/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
-import { FileService } from 'src/modules/file/services';
 import { UserDto } from 'src/modules/user/dtos';
 import {
   PerformerCreatePayload,
@@ -37,7 +36,7 @@ import {
   CommissionSettingPayload,
   BankingSettingPayload
 } from '../payloads';
-import { PerformerDto, IPerformerResponse } from '../dtos';
+import { PerformerDto } from '../dtos';
 import { PerformerService, PerformerSearchService } from '../services';
 
 @Injectable()
@@ -47,54 +46,42 @@ export class AdminPerformerController {
     private readonly performerService: PerformerService,
     private readonly performerSearchService: PerformerSearchService,
     @Inject(forwardRef(() => AuthService))
-    private readonly authService: AuthService,
-    @Inject(forwardRef(() => FileService))
-    private readonly fileService: FileService
+    private readonly authService: AuthService
   ) { }
 
   @Get('/search')
-  @Roles('admin')
   @UseGuards(RoleGuard)
+  @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: PerformerSearchPayload
-  ): Promise<DataResponse<PageableData<IPerformerResponse>>> {
+  ): Promise<DataResponse<PageableData<PerformerDto>>> {
     const data = await this.performerSearchService.adminSearch(req);
     return DataResponse.ok(data);
   }
 
   @Post()
-  @Roles('admin')
   @UseGuards(RoleGuard)
+  @Roles('admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
-    @CurrentUser() currentUser: UserDto,
     @Body() payload: PerformerCreatePayload
   ): Promise<DataResponse<PerformerDto>> {
     // password should be created in auth module only
     const { password } = payload;
     // eslint-disable-next-line no-param-reassign
     delete payload.password;
-    const performer = await this.performerService.create(payload, currentUser);
+    const performer = await this.performerService.create(payload);
 
     if (password) {
-      performer.email && await this.authService.create(
+      await this.authService.createAuthPassword(
         new AuthCreateDto({
           source: 'performer',
           sourceId: performer._id,
-          type: 'email',
+          type: 'password',
           key: performer.email,
-          value: password
-        })
-      );
-      performer.username && await this.authService.create(
-        new AuthCreateDto({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'username',
-          key: performer.username,
           value: password
         })
       );
@@ -106,6 +93,7 @@ export class AdminPerformerController {
   @Put('/:id')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
     @Body() payload: PerformerUpdatePayload,
     @Param('id') performerId: string,
@@ -120,10 +108,11 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') performerId: string,
     @Request() req: any
-  ): Promise<DataResponse<IPerformerResponse>> {
+  ): Promise<DataResponse<PerformerDto>> {
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
     // TODO - check roles or other to response info
     const data = performer.toResponse(true, true);
@@ -134,6 +123,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @Param('id') performerId: string
   ): Promise<DataResponse<any>> {
@@ -153,6 +143,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerDocument(
     @FileUploaded() file: FileDto,
     @Param('performerId') id: string,
@@ -177,6 +168,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerAvatar(
     @FileUploaded() file: FileDto,
     @Param('performerId') performerId: string
@@ -200,6 +192,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerCover(
     @FileUploaded() file: FileDto,
     @Param('performerId') performerId: string
@@ -222,6 +215,7 @@ export class AdminPerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerVideo(
     @FileUploaded() file: FileDto,
     @Param('id') performerId: string
@@ -238,6 +232,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updatePaymentGatewaySetting(
     @Body() payload: PaymentGatewaySettingPayload
   ) {
@@ -249,6 +244,7 @@ export class AdminPerformerController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateCommissionSetting(
     @Param('id') performerId: string,
     @Body() payload: CommissionSettingPayload
@@ -264,6 +260,7 @@ export class AdminPerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateBankingSetting(
     @Param('id') performerId: string,
     @Body() payload: BankingSettingPayload,

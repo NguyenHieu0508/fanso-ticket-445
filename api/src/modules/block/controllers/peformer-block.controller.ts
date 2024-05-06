@@ -31,17 +31,17 @@ import {
 import { PerformerBlockService } from '../services';
 
 @Injectable()
-@Controller('performer-blocks')
+@Controller('block')
 export class PerformerBlockController {
   constructor(
     private readonly performerBlockService: PerformerBlockService
-
   ) {}
 
   @Post('/countries')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerBlockCountries(
     @Body() payload: PerformerBlockCountriesPayload,
     @CurrentUser() user: UserDto
@@ -53,10 +53,11 @@ export class PerformerBlockController {
     return DataResponse.ok(data);
   }
 
-  @Post('/user')
+  @Post('/users')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async blockUser(
     @CurrentUser() performer: UserDto,
     @Body() payload: PerformerBlockUserPayload
@@ -65,10 +66,11 @@ export class PerformerBlockController {
     return DataResponse.ok(data);
   }
 
-  @Delete('/user/:userId')
+  @Delete('/users/:userId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async unblockUser(
     @Param('userId') userId: string,
     @CurrentUser() performer: UserDto
@@ -81,7 +83,7 @@ export class PerformerBlockController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @CurrentUser() performer: UserDto,
     @Query() payload: GetBlockListUserPayload

@@ -1,69 +1,63 @@
-/* eslint-disable no-param-reassign */
-const lessToJS = require('less-vars-to-js');
-const fs = require('fs');
 const path = require('path');
-const withLess = require('@zeit/next-less');
-const withCSS = require('@zeit/next-css');
-const withPlugins = require('next-compose-plugins');
-const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 
-// Where your antd-custom.less file lives
-const themeVariables = lessToJS(fs.readFileSync(path.resolve(__dirname, './style/default.less'), 'utf8'));
-
+/**
+ * @type { import('next').NextConfig }
+ */
 const nextConfig = {
-  distDir: '.next'
-  // target: "serverless"
+  compress: true,
+  // react 18 about strict mode https://reactjs.org/blog/2022/03/29/react-v18.html#new-strict-mode-behaviors
+  reactStrictMode: false,
+  distDir: '.next',
+  eslint: {
+    // Warning: This allows production builds to successfully complete even if
+    // your project has ESLint errors. in development we need to run yarn lint
+    ignoreDuringBuilds: true
+  },
+  images: {
+    minimumCacheTTL: 300,
+    remotePatterns: [{
+        protocol: 'https',
+        hostname: `**.${process.env.DOMAIN}`
+      },
+      {
+        protocol: 'https',
+        hostname: '**.xscripts.info'
+      },
+      {
+        protocol: 'https',
+        hostname: '**.googleusercontent.com'
+      }
+    ],
+    domains: ['localhost']
+  },
+  rewrites() {
+    return {
+      afterFiles: [{
+        // default landing page is login page
+        source: '/',
+        destination: '/auth/login'
+
+      }]
+    };
+  },
+  optimizeFonts: true,
+  poweredByHeader: false,
+  swcMinify: true,
+  serverRuntimeConfig: {
+    // Will only be available on the server side
+    API_ENDPOINT: process.env.API_SERVER_ENDPOINT || process.env.API_ENDPOINT
+  },
+  publicRuntimeConfig: {
+    // Will be available on both server and client
+    API_ENDPOINT: process.env.API_ENDPOINT,
+    MAX_SIZE_IMAGE: process.env.MAX_SIZE_IMAGE || 5,
+    MAX_SIZE_FILE: process.env.MAX_SIZE_FILE || 100,
+    MAX_SIZE_TEASER: process.env.MAX_SIZE_TEASER || 200,
+    MAX_SIZE_VIDEO: process.env.MAX_SIZE_VIDEO || 2000,
+    HASH_PW_CLIENT: process.env.HASH_PW_CLIENT || true,
+    DOMAIN: process.env.DOMAIN,
+    SITE_URL: process.env.SITE_URL || `https://${process.env.DOMAIN}`
+  }
 };
 
-const plugins = [
-  withLess({
-    // cssModules: true,
-    lessLoaderOptions: {
-      javascriptEnabled: true,
-      modifyVars: themeVariables // make your antd custom effective
-    },
-    webpack: (config, { isServer }) => {
-      // it is a trick, since we have issue if import less file
-      // add tsconfig paths here to avoid that
-      config.resolve.plugins = [new TsconfigPathsPlugin()];
-
-      if (isServer) {
-        const antStyles = /antd\/.*?\/style.*?/;
-        const origExternals = [...config.externals];
-        config.externals = [
-          (context, request, callback) => {
-            if (request.match(antStyles)) return callback();
-            if (typeof origExternals[0] === 'function') {
-              return origExternals[0](context, request, callback);
-            }
-            return callback();
-          },
-          ...(typeof origExternals[0] === 'function' ? [] : origExternals)
-        ];
-
-        config.module.rules.unshift({
-          test: antStyles,
-          use: 'null-loader'
-        });
-      }
-      return config;
-    }
-  }),
-  withCSS
-
-  // (nextConfig = {}) => {
-  //   return Object.assign({}, nextConfig, {
-  //     webpack(config, options) {
-  //       config.resolve.plugins = [new TsconfigPathsPlugin()];
-  //       // if (config.resolve.plugins) {
-  //       //   config.resolve.plugins(new TsconfigPathsPlugin());
-  //       // } else {
-  //       //   config.resolve.plugins = [new TsconfigPathsPlugin()];
-  //       // }
-
-  //       return config;
-  //     }
-  //   })
-  // }
-];
-module.exports = withPlugins(plugins, nextConfig);
+module.exports = nextConfig;

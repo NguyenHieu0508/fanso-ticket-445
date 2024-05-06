@@ -2,8 +2,7 @@ import { PureComponent } from 'react';
 import { Upload, message } from 'antd';
 import { LoadingOutlined, EditOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
-import './index.less';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -67,21 +66,21 @@ export class CoverUpload extends PureComponent<IProps, IState> {
 
   beforeUpload = (file) => {
     const { onBeforeUpload } = this.props;
-    const config = getGlobalConfig();
-    const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+    const { publicRuntimeConfig: config } = getConfig();
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
     if (!isLt2M) {
-      message.error(`Cover must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+      message.error(`Cover must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
       return false;
     }
     onBeforeUpload && onBeforeUpload(file);
     return true;
-  }
+  };
 
   render() {
     const { loading } = this.state;
     const { headers, uploadUrl, options } = this.props;
     return (
-      <ImgCrop aspect={4.5 / 1} shape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
+      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
         <Upload
           accept="image/*"
           name={options.fieldName || 'file'}

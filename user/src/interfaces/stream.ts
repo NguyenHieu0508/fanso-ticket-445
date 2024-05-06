@@ -33,17 +33,6 @@ export interface IOneTimeToken {
   roomId?: string;
 }
 
-export interface StreamSettings {
-  viewerURL: string;
-  publisherURL: string;
-  optionForBroadcast: 'hls' | 'webrtc';
-  optionForPrivate: 'hls' | 'webrtc';
-  optionForGroup: 'hls' | 'webrtc';
-  secureOption: boolean;
-  AntMediaAppname: string;
-  agoraEnable: boolean;
-}
-
 export const HLS = 'hls';
 export const WEBRTC = 'webrtc';
 

@@ -2,18 +2,16 @@ import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
 import { authProviders } from './providers/auth.provider';
 import { UserModule } from '../user/user.module';
-import { AuthService } from './services';
+import { AuthService, SocialLoginService } from './services';
 import { MailerModule } from '../mailer/mailer.module';
 import { AuthGuard, RoleGuard, LoadUser } from './guards';
 import { RegisterController } from './controllers/register.controller';
 import { LoginController } from './controllers/login.controller';
 import { PasswordController } from './controllers/password.controller';
-
-// performer
-import { PerformerRegisterController } from './controllers/performer-register.controller';
+import { AdminPasswordController } from './controllers/admin-password.controller';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
-import { SettingModule } from '../settings/setting.module';
+import { DeleteUserListener } from './listeners'
 
 @Module({
   imports: [
@@ -21,12 +19,13 @@ import { SettingModule } from '../settings/setting.module';
     forwardRef(() => PerformerModule),
     forwardRef(() => UserModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => FileModule),
-    forwardRef(() => SettingModule)
+    forwardRef(() => FileModule)
   ],
   providers: [
     ...authProviders,
     AuthService,
+    SocialLoginService,
+    DeleteUserListener,
     AuthGuard,
     RoleGuard,
     LoadUser
@@ -35,7 +34,7 @@ import { SettingModule } from '../settings/setting.module';
     RegisterController,
     LoginController,
     PasswordController,
-    PerformerRegisterController
+    AdminPasswordController
   ],
   exports: [
     ...authProviders,

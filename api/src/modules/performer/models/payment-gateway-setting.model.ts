@@ -1,8 +1,8 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PaymentGatewaySettingModel extends Document {
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   // active, etc...
   status: string;

@@ -1,54 +1,43 @@
-import { useState, useEffect } from 'react';
+import { showError } from '@lib/utils';
 import { Button, message } from 'antd';
-import Tabs from 'src/components/common/base/tabs';
-import StreamMessenger from '@components/stream-chat/Messenger';
-import { getResponseError } from '@lib/utils';
+import { useState } from 'react';
 import { messageService } from 'src/services';
-import './chat-box.less';
+import {
+  DownOutlined, UpOutlined
+} from '@ant-design/icons';
+
+import dynamic from 'next/dynamic';
+import style from './chat-box.module.scss';
+
+const StreamMessageList = dynamic(() => import('@components/stream-chat/MessageList'), { ssr: false });
 
 interface IProps {
-  resetAllStreamMessage?: Function;
-  user?: any;
-  activeConversation?: any;
+  canReset: boolean;
+  conversationId: string;
 }
 
-const checkPermission = (user, conversation) => {
-  if (user?._id === conversation?.data?.performerId || user?.roles?.includes('admin')) {
-    return true;
-  }
-  return false;
-};
-
-const ChatBox = ({
-  resetAllStreamMessage,
-  user,
-  activeConversation
-}: IProps) => {
+function ChatBox({
+  conversationId,
+  canReset
+}: IProps) {
   const [removing, setRemoving] = useState(false);
-  const [canReset, setCanReset] = useState(false);
-
-  useEffect(() => {
-    setCanReset(checkPermission(user, activeConversation));
-  }, [user, activeConversation]);
+  const [showChat, setShowChat] = useState(true);
 
   const removeAllMessage = async () => {
-    if (!canReset) {
-      message.error('You don\'t have permission!');
-      return;
-    }
-
     try {
+      if (!canReset) {
+        message.error('You don\'t have permission!');
+        return;
+      }
       setRemoving(true);
       if (!window.confirm('Are you sure you want to clear all chat history?')) {
         return;
       }
       await messageService.deleteAllMessageInConversation(
-        activeConversation.data._id
+        conversationId
       );
-      resetAllStreamMessage && resetAllStreamMessage({ conversationId: activeConversation.data._id });
     } catch (e) {
-      const error = await Promise.resolve(e);
-      message.error(getResponseError(error));
+      showError(e);
     } finally {
       setRemoving(false);
     }
@@ -56,36 +45,44 @@ const ChatBox = ({
 
   return (
     <>
-      <div className="conversation-stream">
-        <Tabs defaultActiveKey="chat_content">
-          <Tabs.TabPane tab="CHAT" key="chat_content">
-            {activeConversation
-            && activeConversation.data
-            && activeConversation.data.streamId ? (
-              <StreamMessenger streamId={activeConversation.data.streamId} />
-              ) : <p className="text-center">Let start a converstion</p>}
-          </Tabs.TabPane>
-        </Tabs>
+      <div className={`${style['conversation-stream']} ${!showChat ? 'hide-conversation' : ' '}`}>
+        {conversationId && (
+          <Button className="hide-chat" onClick={() => setShowChat(!showChat)}>
+            {showChat && (
+              <span>
+                <DownOutlined />
+                {' '}
+                Hide chat
+              </span>
+            )}
+            {!showChat && (
+              <span>
+                <UpOutlined />
+                {' '}
+                Show chat
+              </span>
+            )}
+          </Button>
+        )}
+        <div className={style['stream-chat']}>
+          <div className={style['chat-ttl']}>CHAT</div>
+          <StreamMessageList />
+        </div>
       </div>
       {canReset && (
-      <div style={{ margin: '10px' }}>
-        <Button
-          type="primary"
-          loading={removing}
-          onClick={() => removeAllMessage()}
-        >
-          Clear chat history
-        </Button>
-      </div>
+        <div style={{ margin: '14px' }}>
+          <Button
+            className="secondary"
+            block
+            loading={removing}
+            onClick={() => removeAllMessage()}
+          >
+            Clear chat history
+          </Button>
+        </div>
       )}
     </>
   );
-};
-
-ChatBox.defaultProps = {
-  activeConversation: null,
-  user: null,
-  resetAllStreamMessage: null
-};
+}
 
 export default ChatBox;

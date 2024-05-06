@@ -1,13 +1,13 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
-import { IPerformerResponse } from 'src/modules/performer/dtos';
+import { PerformerDto } from 'src/modules/performer/dtos';
 
 export class FeedDto {
-  _id: ObjectId | string;
+  _id: Types.ObjectId;
 
   type: string;
 
-  fromSourceId: ObjectId | string;
+  fromSourceId: Types.ObjectId;
 
   fromSource: string;
 
@@ -19,9 +19,9 @@ export class FeedDto {
 
   pollDescription: string;
 
-  fileIds: Array<string | ObjectId>;
+  fileIds: Array<Types.ObjectId>;
 
-  pollIds: Array<string | ObjectId>;
+  pollIds: Array<Types.ObjectId>;
 
   pollExpiredAt: Date;
 
@@ -39,7 +39,7 @@ export class FeedDto {
 
   isBought: boolean;
 
-  performer: IPerformerResponse;
+  performer: PerformerDto;
 
   files: any;
 
@@ -51,13 +51,11 @@ export class FeedDto {
 
   isBookMarked: boolean;
 
-  orientation: string;
-
-  teaserId: ObjectId;
+  teaserId: Types.ObjectId;
 
   teaser: any;
 
-  thumbnailId: ObjectId;
+  thumbnailId: Types.ObjectId;
 
   thumbnail: any;
 
@@ -71,7 +69,7 @@ export class FeedDto {
 
   scheduleAt: Date;
 
-  targetId: ObjectId;
+  streamingScheduled: Date;
 
   isFollowed: boolean;
 
@@ -81,8 +79,6 @@ export class FeedDto {
       pick(data, [
         '_id',
         'type',
-        'fromRef',
-        'refId',
         'fromSourceId',
         'fromSource',
         'title',
@@ -105,7 +101,6 @@ export class FeedDto {
         'isSubscribed',
         'isBought',
         'pollExpiredAt',
-        'orientation',
         'teaserId',
         'teaser',
         'thumbnailId',
@@ -115,7 +110,7 @@ export class FeedDto {
         'status',
         'isSchedule',
         'scheduleAt',
-        'targetId',
+        'streamingScheduled',
         'isFollowed'
       ])
     );

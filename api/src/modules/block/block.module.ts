@@ -2,12 +2,13 @@ import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule, AgendaModule } from 'src/kernel';
 import { AuthModule } from '../auth/auth.module';
 import { blockProviders } from './providers';
-import { PerformerBlockService, SiteBlockCountryService } from './services';
+import { PerformerBlockService, BlockService } from './services';
 import {
-  PerformerBlockController, SiteBlockCountryController
+  PerformerBlockController, AdminBlockController, BlockController
 } from './controllers';
 import { UserModule } from '../user/user.module';
 import { MailerModule } from '../mailer/mailer.module';
+import { UtilsModule } from '../utils/utils.module';
 
 @Module({
   imports: [
@@ -15,21 +16,23 @@ import { MailerModule } from '../mailer/mailer.module';
     AgendaModule.register(),
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
+    forwardRef(() => UtilsModule),
     forwardRef(() => MailerModule)
   ],
   providers: [
     ...blockProviders,
     PerformerBlockService,
-    SiteBlockCountryService
+    BlockService
   ],
   controllers: [
+    BlockController,
     PerformerBlockController,
-    SiteBlockCountryController
+    AdminBlockController
   ],
   exports: [
     ...blockProviders,
     PerformerBlockService,
-    SiteBlockCountryService
+    BlockService
   ]
 })
 

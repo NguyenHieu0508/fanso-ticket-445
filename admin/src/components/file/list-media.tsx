@@ -5,7 +5,7 @@ import {
   Progress, Button, Upload, Tooltip, Image, Modal
 } from 'antd';
 import { VideoPlayer } from '@components/common';
-import '../feed/index.less';
+import style from './list-media.module.scss';
 
 interface IProps {
   remove: Function;
@@ -18,7 +18,7 @@ export default class UploadList extends PureComponent<IProps> {
   state = {
     openPreviewModal: false,
     previewVideoUrl: ''
-  }
+  };
 
   beforeUpload(file, fileList) {
     const { onAddMore: handleAddMore } = this.props;
@@ -31,31 +31,31 @@ export default class UploadList extends PureComponent<IProps> {
     } = this.props;
     const { openPreviewModal, previewVideoUrl } = this.state;
     return (
-      <div className="f-upload-list">
+      <div className={style['f-upload-list']}>
         {files && files.map((file) => (
-          <div className="f-upload-item" key={file._id || file.uid}>
-            <div className="f-upload-thumb">
+          <div className={style['f-upload-item']} key={file._id || file.uid}>
+            <div className={style['f-upload-thumb']}>
               {(file.type.includes('feed-photo') || file.type.includes('image'))
                 ? <a><Image alt="img" src={file?.url || file?.thumbnail} width="100%" /></a>
                 : file.type.includes('video') ? (
                   <a aria-hidden onClick={() => this.setState({ openPreviewModal: true, previewVideoUrl: file?.url })}>
-                    <span className="f-thumb-vid">
+                    <span className={style['f-thumb-vid']}>
                       <PlayCircleOutlined />
                     </span>
                   </a>
                 ) : <a href={file.url} target="_blank" rel="noreferrer"><img alt="img" src="/placeholder-image.jpg" width="100%" /></a>}
             </div>
-            <div className="f-upload-name">
+            <div className={style['f-upload-name']}>
               <Tooltip title={file.name}>{file.name}</Tooltip>
             </div>
-            <div className="f-upload-size">
+            <div className={style['f-upload-size']}>
               {(file.size / (1024 * 1024)).toFixed(2)}
               {' '}
               MB
             </div>
             {file.status !== 'uploading'
               && (
-                <span className="f-remove">
+                <span className={style['f-remove']}>
                   <Button type="primary" onClick={handleRemove.bind(this, file)}>
                     <DeleteOutlined />
                   </Button>
@@ -65,7 +65,7 @@ export default class UploadList extends PureComponent<IProps> {
           </div>
         ))}
         {(type === 'photo' || (type === 'video' && !files.length)) && (
-          <div className="add-more">
+          <div className={style['add-more']}>
             <Upload
               customRequest={() => true}
               accept={type === 'video' ? 'video/*' : 'image/*'}

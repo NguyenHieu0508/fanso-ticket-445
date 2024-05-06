@@ -27,7 +27,7 @@ export class StripeService {
   private getCredentials() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     const stripe = new Stripe(secretKey, {
-      apiVersion: '2020-08-27'
+      apiVersion: '2022-11-15'
     });
     return stripe;
   }
@@ -84,7 +84,7 @@ export class StripeService {
         brand
       };
       let card = await this.customerCardService.findOneCard(query);
-      if (card) return card;
+      if (card) throw new HttpException('Duplicated payment card!', 422);
       const data = await stripe.customers.createSource(customer.customerId, {
         source: token
       });
@@ -97,7 +97,7 @@ export class StripeService {
       });
       return card;
     } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Authorise card on Stripe error, please try again later', 400);
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Authorise card on Stripe error, please try again later', 400);
     }
   }
 

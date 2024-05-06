@@ -1,9 +1,8 @@
-import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Document, Types } from 'mongoose';
 
 export interface IRefItem {
   itemType: string;
-  itemId: ObjectId;
+  itemId: Types.ObjectId;
 }
 
 export class FileModel extends Document {
@@ -37,9 +36,9 @@ export class FileModel extends Document {
 
   refItems: IRefItem[];
 
-  createdBy: ObjectId;
+  createdBy: Types.ObjectId;
 
-  updatedBy: ObjectId;
+  updatedBy: Types.ObjectId;
 
   createdAt: Date;
 
@@ -48,4 +47,6 @@ export class FileModel extends Document {
   acl: string;
 
   metadata: any;
+
+  error: any;
 }

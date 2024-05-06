@@ -23,12 +23,11 @@ import { DataResponse } from 'src/kernel';
 import { AuthService } from 'src/modules/auth/services';
 import {
   UserSearchRequestPayload,
-  UserAuthCreatePayload,
   UserCreatePayload,
-  UserAuthUpdatePayload
+  AdminUpdatePayload
 } from '../payloads';
 
-import { UserDto, IUserResponse } from '../dtos';
+import { UserDto } from '../dtos';
 import { UserService, UserSearchService } from '../services';
 
 @Injectable()
@@ -46,41 +45,31 @@ export class AdminUserController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: UserSearchRequestPayload
-  ): Promise<DataResponse<PageableData<IUserResponse>>> {
+  ): Promise<DataResponse<PageableData<UserDto>>> {
     return DataResponse.ok(await this.userSearchService.search(req));
   }
 
   @Post('/')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
-    @Body() payload: UserAuthCreatePayload
-  ): Promise<DataResponse<IUserResponse>> {
-    const user = await this.userService.create(new UserCreatePayload(payload), {
-      roles: payload.roles
-    });
+    @Body() payload: UserCreatePayload
+  ): Promise<DataResponse<UserDto>> {
+    const user = await this.userService.create(payload);
 
     if (payload.password) {
       // generate auth if have pw, otherwise will create random and send to user email?
-      await Promise.all([
-        payload.email && this.authService.create({
-          type: 'email',
-          value: payload.password,
-          source: 'user',
-          key: payload.email,
-          sourceId: user._id
-        }),
-        payload.username && this.authService.create({
-          type: 'username',
-          value: payload.password,
-          source: 'user',
-          key: payload.username,
-          sourceId: user._id
-        })
-      ]);
+      await this.authService.createAuthPassword({
+        type: 'password',
+        value: payload.password,
+        source: 'user',
+        key: user.email || user.username,
+        sourceId: user._id
+      });
     }
 
     return DataResponse.ok(new UserDto(user).toResponse(true));
@@ -89,8 +78,9 @@ export class AdminUserController {
   @Put('/:id')
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
-    @Body() payload: UserAuthUpdatePayload,
+    @Body() payload: AdminUpdatePayload,
     @Param('id') userId: string
   ): Promise<DataResponse<any>> {
     const data = await this.userService.adminUpdate(userId, payload);
@@ -101,9 +91,10 @@ export class AdminUserController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') id: string
-  ): Promise<DataResponse<IUserResponse>> {
+  ): Promise<DataResponse<UserDto>> {
     const user = await this.userService.findById(id);
     // TODO - check roles or other to response info
     return DataResponse.ok(new UserDto(user).toResponse(true));
@@ -113,6 +104,7 @@ export class AdminUserController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @Param('id') id: string
   ): Promise<DataResponse<any>> {

@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { FileDto } from './file.dto';
 
 export class FileResponseDto {
-  _id?: string | ObjectId;
+  _id?: string | Types.ObjectId;
 
   url?: string;
 

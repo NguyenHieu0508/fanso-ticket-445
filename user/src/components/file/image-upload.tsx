@@ -1,19 +1,13 @@
-import { Upload, message } from 'antd';
-import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
-import { PureComponent } from 'react';
-import { getGlobalConfig } from '@services/config';
-
-function getBase64(img, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
-}
+import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
+import { message, Upload } from 'antd';
+import getConfig from 'next/config';
+import { useEffect, useState } from 'react';
 
 function beforeUpload(file, uploadImmediately = true) {
-  const config = getGlobalConfig();
-  const isLt5M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+  const { publicRuntimeConfig: config } = getConfig();
+  const isLt5M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
   if (!isLt5M) {
-    message.error(`Image is too large please provide an image ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`);
+    message.error(`Image is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
   }
   return uploadImmediately;
 }
@@ -34,67 +28,60 @@ interface IProps {
   uploadImmediately?: boolean;
 }
 
-export class ImageUpload extends PureComponent<IProps, IState> {
-  state = {
-    loading: false,
-    imageUrl: ''
-  };
+export function ImageUpload({
+  options = {}, accept, headers, uploadUrl, uploadImmediately, imageUrl, onFileReaded, onUploaded
+}: IProps) {
+  const [url, setUrl] = useState(imageUrl);
+  const [loading, setLoading] = useState(false);
 
-  componentDidMount() {
-    const { imageUrl } = this.props;
-    this.setState({ imageUrl });
-  }
+  useEffect(() => {
+    imageUrl && setUrl(imageUrl);
+  }, [imageUrl]);
 
-  handleChange = (info: any) => {
-    const { onFileReaded, onUploaded } = this.props;
+  const handleChange = (info) => {
     if (info.file.status === 'uploading') {
-      this.setState({ loading: true });
+      setLoading(true);
       return;
     }
     if (info.file.status === 'done') {
       onFileReaded && onFileReaded(info.file.originFileObj);
-      // Get this url from response in real world.
-      getBase64(info.file.originFileObj, (imageUrl) => {
-        this.setState({
-          imageUrl,
-          loading: false
-        });
-        onUploaded && onUploaded({
-          response: info.file.response,
-          base64: imageUrl
-        });
+      onUploaded && onUploaded({
+        response: info.file.response
       });
+      setLoading(false);
+      setUrl(info.file.response.data ? info.file.response.data.url : 'Done!');
     }
   };
 
-  render() {
-    const {
-      options = {}, accept, headers, uploadUrl, uploadImmediately
-    } = this.props;
-    const { imageUrl, loading } = this.state;
-    const uploadButton = (
-      <div>
-        {loading ? <LoadingOutlined /> : <CameraOutlined />}
-      </div>
-    );
-    return (
-      <Upload
-        accept={accept || 'image/*'}
-        name={options.fieldName || 'file'}
-        listType="picture-card"
-        className="avatar-uploader"
-        showUploadList={false}
-        action={uploadUrl}
-        beforeUpload={(file) => beforeUpload(file, typeof uploadImmediately === 'boolean' ? uploadImmediately : true)}
-        onChange={this.handleChange}
-        headers={headers}
-      >
-        {imageUrl ? (
-          <img src={imageUrl} alt="file" style={{ width: '100%' }} />
-        ) : (
-          uploadButton
-        )}
-      </Upload>
-    );
-  }
+  return (
+    <Upload
+      accept={accept || 'image/*'}
+      name={options.fieldName || 'file'}
+      listType="picture-card"
+      className="avatar-uploader"
+      showUploadList={false}
+      action={uploadUrl}
+      beforeUpload={(file) => beforeUpload(file, typeof uploadImmediately === 'boolean' ? uploadImmediately : true)}
+      onChange={handleChange}
+      headers={headers}
+    >
+      {/* eslint-disable-next-line no-nested-ternary */}
+      {url ? (
+        <img src={imageUrl} alt="file" style={{ width: '100%' }} />
+      ) : (
+        loading ? <LoadingOutlined /> : <CameraOutlined />
+      )}
+    </Upload>
+  );
 }
+
+ImageUpload.defaultProps = {
+  accept: null,
+  options: {},
+  imageUrl: '',
+  uploadUrl: '',
+  headers: {},
+  onUploaded: () => {},
+  onFileReaded: () => {},
+  uploadImmediately: false
+};

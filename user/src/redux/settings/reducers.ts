@@ -1,16 +1,22 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
+
 import { updateSettings } from './actions';
 
 // TODO -
 const initialState = {
   requireEmailVerification: false,
-  googleReCaptchaSiteKey: '',
-  enableGoogleReCaptcha: false,
-  googleClientId: '',
-  tokenConversionRate: 1,
   stripePublishableKey: '',
-  paymentGateway: 'stripe'
+  paymentGateway: 'stripe',
+  freeSubscriptionEnabled: true,
+  freeSubscriptionDuration: 1,
+  minimumSubscriptionPrice: 2.95,
+  maximumSubscriptionPrice: 300,
+  minimumWalletPrice: 2.95,
+  maximumWalletPrice: 300,
+  minimumTipPrice: 10,
+  maximumTipPrice: 10000,
+  minimumPayoutAmount: 50
 };
 
 const settingReducers = [

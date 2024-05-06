@@ -1,7 +1,8 @@
-import { useState } from 'react';
 import {
-  Switch, Button, Form, Input, InputNumber
+  Button, Form, Input, InputNumber,
+  Switch
 } from 'antd';
+import { useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 
 const layout = {
@@ -15,9 +16,9 @@ interface IProps {
   submiting: boolean;
 }
 
-const StreamPriceForm = ({
+function StreamPriceForm({
   onFinish, submiting, performer
-}: IProps) => {
+}: IProps) {
   const [isFree, setFree] = useState(true);
   return (
     <Form
@@ -62,12 +63,12 @@ const StreamPriceForm = ({
       </Form.Item>
       )}
       <Form.Item>
-        <Button type="primary" htmlType="submit" loading={submiting} disabled={submiting}>
+        <Button block className="primary" htmlType="submit" loading={submiting} disabled={submiting}>
           Submit
         </Button>
       </Form.Item>
     </Form>
   );
-};
+}
 
 export default StreamPriceForm;

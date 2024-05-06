@@ -1,9 +1,7 @@
-import { FunctionComponent } from 'react';
-
-const MaintenaceLayout: FunctionComponent<any> = () => (
-  <main role="main">
-    <img alt="" src="/static/under-construction.jpg" width="100%" />
-  </main>
-);
+function MaintenaceLayout() {
+  return (
+    <img alt="" src="/under-construction.jpg" width="100%" />
+  );
+}
 
 export default MaintenaceLayout;

@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class SettingDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   key: string;
 
@@ -14,7 +14,7 @@ export class SettingDto {
 
   description: string;
 
-  group = 'system';
+  group: string;
 
   public = false;
 
@@ -30,9 +30,14 @@ export class SettingDto {
 
   extra: string;
 
+  autoload: boolean;
+
+  ordering: number;
+
   constructor(data?: Partial<SettingDto>) {
     data && Object.assign(this, pick(data, [
-      '_id', 'key', 'value', 'oldValue', 'name', 'description', 'type', 'visible', 'public', 'meta', 'createdAt', 'updatedAt', 'extra'
+      '_id', 'key', 'value', 'oldValue', 'name', 'description', 'type', 'visible', 'public', 'meta', 'createdAt', 'updatedAt', 'extra',
+      'autoload', 'ordering', 'group'
     ]));
   }
 

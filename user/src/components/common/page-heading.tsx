@@ -1,25 +1,30 @@
-import Router from 'next/router';
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
+import Router from 'next/router';
+import style from './page-heading.module.scss';
 
-interface Iprops {
+interface IProps {
   title: string;
-  icon?: any
+  icon?: any;
+  action?: Function
 }
 
-const PageHeading = ({ title, icon }: Iprops) => (
-  <h2 className="page-heading">
-    <span aria-hidden onClick={() => Router.back()}>
-      {icon || <ArrowLeftOutlined />}
-      {' '}
-      {title}
-    </span>
-  </h2>
-);
+function PageHeading({ title, icon, action }: IProps) {
+  return (
+    <h1 className={style['page-heading']}>
+      <span aria-hidden onClick={() => action()}>
+        {icon || <ArrowLeftOutlined />}
+        {' '}
+        {title}
+      </span>
+    </h1>
+  );
+}
 
 PageHeading.defaultProps = {
-  icon: null
+  icon: null,
+  action: () => Router.back()
 };
 
 export default PageHeading;

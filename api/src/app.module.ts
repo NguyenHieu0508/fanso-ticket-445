@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from 'nestjs-config';
+import { ConfigModule } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { AppController } from './app.controller';
@@ -24,19 +24,21 @@ import { CouponModule } from './modules/coupon/coupon.module';
 import { FeedModule } from './modules/feed/feed.module';
 import { ContactModule } from './modules/contact/contact.module';
 import { StreamModule } from './modules/stream/stream.module';
-import { SearchModule } from './modules/search/search.module';
 import { StatisticsModule } from './modules/statistics/statistic.module';
-import { TokenPackageModule } from './modules/token-package/token-package.module';
 import { PayoutRequestModule } from './modules/payout-request/payout.module';
 import { OrderModule } from './modules/order/order.module';
 import { BlockModule } from './modules/block/block.module';
 import { ReportModule } from './modules/report/report.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { FollowModule } from './modules/follow/follow.module';
+import configuration from './config';
 
 @Module({
   imports: [
-    ConfigModule.resolveRootPath(__dirname).load('config/**/!(*.d).{ts,js}'),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration]
+    }),
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public')
     }),
@@ -61,9 +63,7 @@ import { FollowModule } from './modules/follow/follow.module';
     FeedModule,
     StreamModule,
     ContactModule,
-    SearchModule,
     StatisticsModule,
-    TokenPackageModule,
     PayoutRequestModule,
     OrderModule,
     BlockModule,

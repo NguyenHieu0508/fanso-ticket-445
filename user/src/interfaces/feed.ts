@@ -34,4 +34,5 @@ export interface IFeed {
   pinnedAt: Date;
   pollDescription: string;
   isFollowed: boolean;
+  streamingScheduled: Date; // for scheduled streaming only
 }

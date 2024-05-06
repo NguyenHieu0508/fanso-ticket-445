@@ -1,14 +1,17 @@
 import {
-  Layout, Form, Input, Button, Row, message
+  Form, Input, Button, Row, message
 } from 'antd';
-import { PureComponent } from 'react';
+import { useState } from 'react';
 import { connect } from 'react-redux';
 import Head from 'next/head';
 import Link from 'next/link';
 import { authService } from '@services/auth.service';
 import Router from 'next/router';
-import './index.less';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
+import dynamic from 'next/dynamic';
+import style from './auth.module.scss';
+
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 const FormItem = Form.Item;
 
@@ -16,18 +19,13 @@ interface IProps {
   ui: any;
 }
 
-class ForgotPassword extends PureComponent<IProps> {
-  static layout: string = 'public';
+function ForgotPassword({ ui }: IProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const { publicRuntimeConfig: config } = getConfig();
 
-  static authenticate: boolean = false;
-
-  state = {
-    submiting: false
-  };
-
-  handleReset = async (data) => {
+  const handleReset = async (data) => {
     try {
-      await this.setState({ submiting: true });
+      setSubmitting(true);
       await authService.resetPassword({
         ...data
       });
@@ -35,75 +33,66 @@ class ForgotPassword extends PureComponent<IProps> {
       Router.push('/auth/login');
     } catch (e) {
       const error = await e;
-      message.error(error?.message || 'Error occured, please try again later');
-      this.setState({ submiting: false });
+      message.error(error?.message || 'Error occurred, please try again later');
+      setSubmitting(false);
     }
   };
 
-  render() {
-    const { ui } = this.props;
-    const { submiting } = this.state;
-    const config = getGlobalConfig();
-    return (
-      <Layout>
-        <Head>
-          <title>Forgot password</title>
-        </Head>
-        <div className="form-body">
-          <div className="form">
-            <div className="logo">
-              {ui.logo ? <div><img alt="logo" src={ui && ui.logo} /></div> : ui.siteName}
-              <h2>Forgot Password</h2>
-            </div>
-            <Form
-              onFinish={this.handleReset}
-            >
-              <FormItem
-                hasFeedback
-                name="email"
-                rules={[
-                  { required: true, message: 'Please input your email!' },
-                  { type: 'email' }
-                ]}
-              >
-                <Input
-                  placeholder="youremail@example.com"
-                />
-              </FormItem>
-              <Row>
-                <Button
-                  type="primary"
-                  loading={submiting}
-                  disabled={submiting}
-                  htmlType="submit"
-                >
-                  Submit
-                </Button>
-              </Row>
-            </Form>
-            <p>
-              <Link href="/auth/login">
-                <a style={{ float: 'right' }}>Login</a>
-              </Link>
-            </p>
+  return (
+    <>
+      <Head>
+        <title>Forgot password</title>
+      </Head>
+      <div className={style['form-body']}>
+        <div className={style.form}>
+          <div className={style.logo}>
+            <Logo />
+            <h2>Forgot Password</h2>
           </div>
+          <Form
+            onFinish={(data) => handleReset(data)}
+          >
+            <FormItem
+              hasFeedback
+              name="email"
+              rules={[
+                { required: true, message: 'Please input your email!' },
+                { type: 'email' }
+              ]}
+            >
+              <Input
+                placeholder="youremail@example.com"
+              />
+            </FormItem>
+            <Row>
+              <Button
+                type="primary"
+                loading={submitting}
+                disabled={submitting}
+                htmlType="submit"
+              >
+                Submit
+              </Button>
+            </Row>
+          </Form>
+          <p>
+            <Link href="/auth/login">
+              Login
+            </Link>
+          </p>
         </div>
-        <div className="footer">
-          Version
-          {' '}
-          {config.NEXT_PUBLIC_BUILD_VERSION}
-          {' '}
-          - Copy right
-          {' '}
-          {new Date().getFullYear()}
-        </div>
-      </Layout>
-    );
-  }
+      </div>
+      <div className={style.footer}>
+        {`Version ${config.BUILD_VERSION} - Copyright ${new Date().getFullYear()}`}
+      </div>
+    </>
+  );
 }
+
+ForgotPassword.layout = 'public';
+ForgotPassword.noAuthenticate = true;
 
 const mapStates = (state: any) => ({
   ui: state.ui
 });
-const mapDispatch = { };
-export default connect(mapStates, mapDispatch)(ForgotPassword);
+export default connect(mapStates)(ForgotPassword);

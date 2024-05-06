@@ -1,4 +1,3 @@
-/* eslint-disable react/destructuring-assignment */
 import { Table, Tag, Avatar } from 'antd';
 import {
   EyeOutlined
@@ -6,6 +5,7 @@ import {
 import { IOrder } from 'src/interfaces';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: IOrder[];
@@ -15,20 +15,20 @@ interface IProps {
   onChange: Function;
 }
 
-const OrderTableList = ({
+function OrderTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'Order ID',
       dataIndex: 'orderNumber',
       key: 'orderNumber',
       render(orderNumber, record) {
-        return <Link href={{ pathname: '/order/detail', query: { id: record._id } }}><a>{orderNumber}</a></Link>;
+        return <Link href={{ pathname: '/order/[id]', query: { id: record._id } }} as={`/order/${record._id}`}>{orderNumber}</Link>;
       }
     },
     {
@@ -37,25 +37,25 @@ const OrderTableList = ({
       key: 'userInfo',
       render(userInfo) {
         return (
-          <span>
-            <Avatar src={userInfo?.avatar || '/no-avatar.png'} />
+          <>
+            <Avatar src={userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${userInfo?.name || userInfo?.username || 'N/A'}`}
-          </span>
+          </>
         );
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render(performerInfo) {
         return (
-          <span>
-            <Avatar src={performerInfo?.avatar || '/no-avatar.png'} />
+          <>
+            <Avatar src={performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${performerInfo?.name || performerInfo?.username || 'N/A'}`}
-          </span>
+          </>
         );
       }
     },
@@ -64,11 +64,7 @@ const OrderTableList = ({
       dataIndex: 'productInfo',
       key: 'productInfo',
       render(productInfo) {
-        return (
-          <span>
-            {`${productInfo?.name || 'N/A'}`}
-          </span>
-        );
+        return productInfo?.name || 'N/A';
       }
     },
     {
@@ -76,11 +72,24 @@ const OrderTableList = ({
       dataIndex: 'totalPrice',
       render(totalPrice) {
         return (
-          <span>
+          <>
             $
             {(totalPrice || 0).toFixed(2)}
-          </span>
+          </>
         );
+      }
+    },
+    {
+      title: 'Product type',
+      render(order: IOrder) {
+        switch (order?.productInfo?.type) {
+          case 'physical':
+            return <Tag color="#00dcff">Physical</Tag>;
+          case 'digital':
+            return <Tag color="#FFCF00">Digital</Tag>;
+          default:
+            return <Tag color="default">Unknown</Tag>;
+        }
       }
     },
     {
@@ -114,7 +123,7 @@ const OrderTableList = ({
       title: 'Action',
       dataIndex: '_id',
       render(id: string) {
-        return <Link href={{ pathname: '/order/detail', query: { id } }}><a><EyeOutlined /></a></Link>;
+        return <Link href={{ pathname: '/order/[id]', query: { id } }} as={`/order/${id}`}><EyeOutlined /></Link>;
       }
     }
   ];
@@ -122,11 +131,13 @@ const OrderTableList = ({
     <Table
       dataSource={dataSource}
       columns={columns}
-      pagination={pagination}
+      pagination={{
+        ...pagination, showSizeChanger: false, position: ['bottomCenter'], simple: isMobile
+      }}
       rowKey={rowKey}
       loading={loading}
       onChange={onChange.bind(this)}
     />
   );
-};
+}
 export default OrderTableList;

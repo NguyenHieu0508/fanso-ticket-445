@@ -1,29 +1,34 @@
-/* eslint-disable no-nested-ternary */
-import { PureComponent } from 'react';
-import { Spin } from 'antd';
-import { connect } from 'react-redux';
-import { IUIConfig } from '@interfaces/index';
-import './loader.less';
+import classNames from 'classnames';
+import dynamic from 'next/dynamic';
+import { Skeleton } from 'antd';
+import style from './loader.module.scss';
+
+const Logo = dynamic(() => import('./logo'), { ssr: false, loading: () => <Skeleton.Button /> });
 
 interface IProps {
-  ui: IUIConfig,
+  active: boolean;
   customText?: string;
 }
 
-class Loader extends PureComponent<IProps> {
-  render() {
-    const { ui, customText } = this.props;
-    return (
-      <div className="loading-screen">
-        <div style={{ textAlign: 'center' }}>
-          {ui.logo ? <img alt="loading-ico" src={ui.logo} /> : ui.siteName ? <span>{ui.siteName}</span> : <Spin size="large" />}
-          {customText && <p>{customText}</p>}
-        </div>
+function Loader({ customText, active }: IProps) {
+  return (
+    <div className={classNames(
+      style['loading-screen'],
+      {
+        [style.active]: active
+      }
+    )}
+    >
+      <div style={{ textAlign: 'center' }}>
+        <Logo />
+        {customText && <p className="highlight-color">{customText}</p>}
       </div>
-    );
-  }
+    </div>
+  );
 }
-const mapStatesToProps = (state) => ({
-  ui: { ...state.ui }
-});
-export default connect(mapStatesToProps)(Loader);
+
+Loader.defaultProps = {
+  customText: ''
+};
+
+export default Loader;

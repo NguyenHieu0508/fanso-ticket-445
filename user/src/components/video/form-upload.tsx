@@ -1,39 +1,46 @@
-import { PureComponent } from 'react';
 import {
+  CameraOutlined, DeleteOutlined,
+  FileDoneOutlined, VideoCameraAddOutlined
+} from '@ant-design/icons';
+import { performerService, videoService } from '@services/index';
+import {
+  Avatar,
+  Button,
+  Col,
+  DatePicker,
   Form,
   Input,
   InputNumber,
-  Select,
-  Upload,
-  Button,
   message,
+  Modal,
   Progress,
-  Switch,
-  DatePicker,
   Row,
-  Col,
-  Avatar,
-  Modal
+  Select,
+  Switch,
+  Upload
 } from 'antd';
-import { IPerformer, IVideo } from 'src/interfaces/index';
-import {
-  CameraOutlined, VideoCameraAddOutlined, FileDoneOutlined, DeleteOutlined
-} from '@ant-design/icons';
-import { performerService, videoService } from '@services/index';
-import moment from 'moment';
+import classNames from 'classnames';
+import dayjs from 'dayjs';
 import { debounce } from 'lodash';
+import getConfig from 'next/config';
 import Router from 'next/router';
-import { VideoPlayer } from '@components/common';
-import { getGlobalConfig } from '@services/config';
-import './video.less';
+import { useEffect, useState } from 'react';
+import { IPerformer, IVideo } from 'src/interfaces/index';
+import dynamic from 'next/dynamic';
+import { ImageWithFallback } from '@components/common';
+import { validateMessages } from '@lib/message';
+import { getImageBase64, showError } from '@lib/utils';
+import style from './form-upload.module.scss';
+
+const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 
 interface IProps {
   user: IPerformer;
   video?: IVideo;
   submit: Function;
-  beforeUpload?: Function;
-  uploading?: boolean;
-  uploadPercentage?: number;
+  beforeUpload: Function;
+  uploading: boolean;
+  uploadPercentage: number;
 }
 
 const layout = {
@@ -43,166 +50,101 @@ const layout = {
 
 const { Option } = Select;
 
-const validateMessages = {
-  required: 'This field is required!'
-};
+export function FormUploadVideo(props: IProps) {
+  const [previewThumbnail, setPreviewThumbnail] = useState(null);
+  const [previewTeaser, setPreviewTeaser] = useState(null);
+  const [previewVideo, setPreviewVideo] = useState(null);
+  const [selectedThumbnail, setSelectedThumbnail] = useState(null);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  const [selectedTeaser, setSelectedTeaser] = useState(null);
+  const [isSale, setIsSale] = useState(false);
+  const [isSchedule, setIsSchedule] = useState(false);
+  const [scheduledAt, setScheduledAt] = useState(dayjs());
+  const [performers, setPerformers] = useState([]);
+  const [isShowPreview, setIsShowPreview] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [previewType, setPreviewType] = useState('');
+  const [removedTeaser, setRemovedTeaser] = useState(false);
+  const [removedThumbnail, setRemovedThumbnail] = useState(false);
 
-export class FormUploadVideo extends PureComponent<IProps> {
-  state = {
-    previewThumbnail: null,
-    previewTeaser: null,
-    previewVideo: null,
-    selectedThumbnail: null,
-    selectedVideo: null,
-    selectedTeaser: null,
-    isSale: false,
-    isSchedule: false,
-    scheduledAt: moment(),
-    performers: [],
-    isShowPreview: false,
-    previewUrl: '',
-    previewType: '',
-    removedTeaser: false,
-    removedThumbnail: false
-  };
-
-  componentDidMount() {
-    const { video, user } = this.props;
-    if (video) {
-      this.setState({
-        previewThumbnail: video?.thumbnail,
-        previewVideo: video?.video,
-        previewTeaser: video?.teaser,
-        isSale: video.isSale,
-        isSchedule: video.isSchedule,
-        scheduledAt: video.scheduledAt ? moment(video.scheduledAt) : moment()
-      });
-    }
-    this.getPerformers('', video?.participantIds || [user._id]);
-  }
-
-  async handleRemovefile(type: string) {
-    if (!window.confirm('Confirm to remove file!')) return;
-    const { video } = this.props;
-    try {
-      await videoService.deleteFile(video._id, type);
-      type === 'teaser' && this.setState({ removedTeaser: true });
-      type === 'thumbnail' && this.setState({ removedThumbnail: true });
-    } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
-    }
-  }
-
-  getPerformers = debounce(async (q, performerIds) => {
+  const getPerformers = debounce(async (q, performerIds) => {
     try {
       const resp = await (
         await performerService.search({
           q,
           performerIds: performerIds || '',
-          limit: 500
+          limit: 99
         })
-      ).data;
-      const performers = resp.data || [];
-      this.setState({ performers });
+      );
+      setPerformers(resp.data.data);
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured');
+      showError(e);
     }
   }, 500);
 
-  previewModal = () => {
-    const {
-      isShowPreview, previewUrl, previewType
-    } = this.state;
-    return (
-      <Modal
-        width={767}
-        footer={null}
-        onOk={() => this.setState({ isShowPreview: false })}
-        onCancel={() => this.setState({ isShowPreview: false })}
-        visible={isShowPreview}
-        destroyOnClose
-      >
-        {['teaser', 'video'].includes(previewType) && (
-          <VideoPlayer
-            {...{
-              autoplay: true,
-              controls: true,
-              playsinline: true,
-              fluid: true,
-              sources: [
-                {
-                  src: previewUrl,
-                  type: 'video/mp4'
-                }
-              ]
-            }}
-          />
-        )}
-        {previewType === 'thumbnail' && (
-          <img
-            src={previewUrl}
-            alt="thumbnail"
-            width="100%"
-            style={{ borderRadius: 5 }}
-          />
-        )}
-      </Modal>
-    );
+  useEffect(() => {
+    const { video, user } = props;
+    if (video) {
+      setPreviewThumbnail(video?.thumbnail);
+      setPreviewVideo(video?.video);
+      setPreviewTeaser(video?.teaser);
+      setIsSale(video.isSale);
+      setIsSchedule(video.isSchedule);
+      setScheduledAt(video.scheduledAt ? dayjs(video.scheduledAt) : dayjs());
+    }
+    getPerformers('', video?.participantIds || [user._id]);
+  }, []);
+
+  const handleRemoveFile = async (type: string) => {
+    if (!window.confirm('Confirm to remove file!')) return;
+    const { video } = props;
+    try {
+      await videoService.deleteFile(video._id, type);
+      type === 'teaser' && setRemovedTeaser(true);
+      type === 'thumbnail' && setRemovedThumbnail(true);
+    } catch (e) {
+      showError(e);
+    }
   };
 
-  beforeUpload(file: File, field: string) {
-    const { beforeUpload: beforeUploadHandler } = this.props;
-    const config = getGlobalConfig();
+  const beforeUpload = (file: File, field: string) => {
+    const { beforeUpload: beforeUploadHandler } = props;
+    const { publicRuntimeConfig: config } = getConfig();
     if (field === 'thumbnail') {
-      const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+      const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
       if (!isValid) {
-        message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`);
+        message.error(`File is too large please provide an file ${config.MAX_SIZE_IMAGE || 5}MB or below`);
         return isValid;
       }
-      this.setState({ selectedThumbnail: file });
+      setSelectedThumbnail(file);
+      getImageBase64(file, (url) => setPreviewThumbnail(url));
     }
     if (field === 'teaser') {
-      const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
       if (!isValid) {
-        message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`);
+        message.error(`File is too large please provide an file ${config.MAX_SIZE_TEASER || 200}MB or below`);
         return isValid;
       }
-      this.setState({ selectedTeaser: file });
+      setSelectedTeaser(file);
     }
     if (field === 'video') {
-      const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000);
+      const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000);
       if (!isValid) {
-        message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2000}MB or below`);
+        message.error(`File is too large please provide an file ${config.MAX_SIZE_VIDEO || 2000}MB or below`);
         return isValid;
       }
-      this.setState({ selectedVideo: file });
+      setSelectedVideo(file);
     }
     return beforeUploadHandler(file, field);
-  }
+  };
 
-  render() {
-    const {
-      video, submit, uploading, uploadPercentage, user
-    } = this.props;
-    const {
-      previewThumbnail,
-      previewTeaser,
-      previewVideo,
-      performers,
-      isSale,
-      isSchedule,
-      scheduledAt,
-      selectedThumbnail,
-      selectedTeaser,
-      selectedVideo,
-      removedTeaser,
-      removedThumbnail
-    } = this.state;
-    const config = getGlobalConfig();
+  const {
+    video, submit, uploading, uploadPercentage, user
+  } = props;
+  const { publicRuntimeConfig: config } = getConfig();
 
-    return (
+  return (
+    <div className={classNames(style['video-form'])}>
       <Form
         {...layout}
         onFinish={(values) => {
@@ -215,23 +157,21 @@ export class FormUploadVideo extends PureComponent<IProps> {
           }
           submit(data);
         }}
-        onFinishFailed={() => message.error('Please complete the required fields')}
         name="form-upload"
         validateMessages={validateMessages}
         initialValues={
-            video || {
-              title: '',
-              price: 9.99,
-              description: '',
-              tags: [],
-              isSale: false,
-              participantIds: [user._id],
-              isSchedule: false,
-              status: 'active'
-            }
+          video || {
+            title: '',
+            price: 9.99,
+            description: '',
+            tags: [],
+            isSale: false,
+            participantIds: [user._id],
+            isSchedule: false,
+            status: 'active'
           }
+        }
         scrollToFirstError
-        className="account-form"
       >
         <Row>
           <Col md={24} xs={24}>
@@ -253,19 +193,19 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 showSearch
                 placeholder="Search performers here"
                 optionFilterProp="children"
-                onSearch={this.getPerformers.bind(this)}
+                onSearch={(q) => getPerformers(q, user._id)}
                 loading={uploading}
                 defaultValue={video?.participantIds || []}
               >
                 {performers
-                    && performers.length > 0
-                    && performers.map((p) => (
-                      <Option key={p._id} value={p._id}>
-                        <Avatar src={p?.avatar || '/static/no-avatar.png'} />
-                        {' '}
-                        {p?.name || p?.username || 'N/A'}
-                      </Option>
-                    ))}
+                  && performers.length > 0
+                  && performers.map((p) => (
+                    <Option key={p._id} value={p._id}>
+                      <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                      {' '}
+                      {p?.name || p?.username || 'N/A'}
+                    </Option>
+                  ))}
               </Select>
             </Form.Item>
           </Col>
@@ -302,13 +242,13 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 checkedChildren="Pay per view"
                 unCheckedChildren="Subscribe to view"
                 checked={isSale}
-                onChange={(val) => this.setState({ isSale: val })}
+                onChange={(val) => setIsSale(val)}
               />
             </Form.Item>
             {isSale && (
-            <Form.Item name="price" label="Price">
-              <InputNumber style={{ width: '100%' }} min={1} />
-            </Form.Item>
+              <Form.Item name="price" label="Price">
+                <InputNumber style={{ width: '100%' }} min={1} />
+              </Form.Item>
             )}
           </Col>
           <Col md={12} xs={24}>
@@ -317,18 +257,18 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 checkedChildren="Scheduled"
                 unCheckedChildren="Not scheduled"
                 checked={isSchedule}
-                onChange={(val) => this.setState({ isSchedule: val })}
+                onChange={(val) => setIsSchedule(val)}
               />
             </Form.Item>
             {isSchedule && (
-            <Form.Item label="Scheduled for">
-              <DatePicker
-                style={{ width: '100%' }}
-                disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
-                defaultValue={scheduledAt}
-                onChange={(val) => this.setState({ scheduledAt: val })}
-              />
-            </Form.Item>
+              <Form.Item label="Scheduled for">
+                <DatePicker
+                  style={{ width: '100%' }}
+                  disabledDate={(currentDate) => currentDate && currentDate < dayjs().endOf('day')}
+                  defaultValue={scheduledAt}
+                  onChange={(val) => setScheduledAt(dayjs(val))}
+                />
+              </Form.Item>
             )}
           </Col>
           <Col span={24}>
@@ -339,21 +279,21 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Col xs={24} md={8}>
             <Form.Item
               label="Video"
-              className="upload-bl"
+              className={classNames(
+                style['upload-bl']
+              )}
               help={
-                  (previewVideo && (
+                (previewVideo && (
                   <a
                     aria-hidden
-                    onClick={() => this.setState({
-                      isShowPreview: true, previewUrl: previewVideo?.url, previewType: 'video'
-                    })}
+                    onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('video'); }}
                   >
                     {previewVideo?.name || 'Click here to preview'}
                   </a>
-                  ))
-                  || (selectedVideo && <a>{selectedVideo.name}</a>)
-                  || `Video file is ${config.NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048}MB or below`
-                }
+                ))
+                || (selectedVideo && <a>{selectedVideo.name}</a>)
+                || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -363,7 +303,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 multiple={false}
                 showUploadList={false}
                 disabled={uploading}
-                beforeUpload={(file) => this.beforeUpload(file, 'video')}
+                beforeUpload={(file) => beforeUpload(file, 'video')}
               >
                 {selectedVideo ? (
                   <FileDoneOutlined />
@@ -376,21 +316,21 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Col xs={24} md={8}>
             <Form.Item
               label="Teaser"
-              className="upload-bl"
+              className={classNames(
+                style['upload-bl']
+              )}
               help={
                 (previewTeaser && !removedTeaser && (
                   <a
                     aria-hidden
-                    onClick={() => this.setState({
-                      isShowPreview: true, previewUrl: previewTeaser?.url, previewType: 'teaser'
-                    })}
+                    onClick={() => { setIsShowPreview(true); setPreviewUrl(previewVideo?.url); setPreviewType('teaser'); }}
                   >
                     {previewTeaser?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedTeaser && <a>{selectedTeaser.name}</a>)
-                  || `Teaser is ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`
-                }
+                || (selectedTeaser && <a>{selectedTeaser.name}</a>)
+                || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -400,7 +340,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 multiple={false}
                 showUploadList={false}
                 disabled={uploading}
-                beforeUpload={(file) => this.beforeUpload(file, 'teaser')}
+                beforeUpload={(file) => beforeUpload(file, 'teaser')}
               >
                 {selectedTeaser ? (
                   <FileDoneOutlined />
@@ -408,27 +348,31 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   <VideoCameraAddOutlined />
                 )}
               </Upload>
-              {video?.teaserId && !removedTeaser && <Button className="remove-btn" type="primary" onClick={() => this.handleRemovefile('teaser')}><DeleteOutlined /></Button>}
+              {video?.teaserId && !removedTeaser && <Button className={style['remove-btn']} type="primary" onClick={() => handleRemoveFile('teaser')}><DeleteOutlined /></Button>}
             </Form.Item>
           </Col>
           <Col xs={24} md={8}>
             <Form.Item
-              className="upload-bl"
+              className={classNames(
+                style['upload-bl']
+              )}
               label="Thumbnail"
               help={
                 (previewThumbnail && !removedThumbnail && (
                   <a
                     aria-hidden
-                    onClick={() => this.setState({
-                      isShowPreview: true, previewUrl: previewThumbnail?.url, previewType: 'thumbnail'
-                    })}
+                    onClick={() => {
+                      setIsShowPreview(true);
+                      setPreviewUrl(previewThumbnail?.url);
+                      setPreviewType('thumbnail');
+                    }}
                   >
                     {previewThumbnail?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
-                  || `Thumbnail is ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`
-                }
+                || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
+                || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
+              }
             >
               <Upload
                 listType="picture-card"
@@ -437,7 +381,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
                 multiple={false}
                 showUploadList={false}
                 disabled={uploading}
-                beforeUpload={(file) => this.beforeUpload(file, 'thumbnail')}
+                beforeUpload={(file) => beforeUpload(file, 'thumbnail')}
               >
                 {selectedThumbnail ? (
                   <FileDoneOutlined />
@@ -445,14 +389,14 @@ export class FormUploadVideo extends PureComponent<IProps> {
                   <CameraOutlined />
                 )}
               </Upload>
-              {video?.thumbnailId && !removedThumbnail && <Button className="remove-btn" type="primary" onClick={() => this.handleRemovefile('thumbnail')}><DeleteOutlined /></Button>}
+              {video?.thumbnailId && !removedThumbnail && <Button className={style['remove-btn']} type="primary" onClick={() => handleRemoveFile('thumbnail')}><DeleteOutlined /></Button>}
             </Form.Item>
           </Col>
         </Row>
         {uploadPercentage ? (
           <Progress percent={Math.round(uploadPercentage)} />
         ) : null}
-        <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+        <Form.Item wrapperCol={{ ...layout.wrapperCol }} className={style['button-form']} style={{ padding: '0 5px' }}>
           <Button
             className="primary"
             htmlType="submit"
@@ -469,8 +413,49 @@ export class FormUploadVideo extends PureComponent<IProps> {
             Back
           </Button>
         </Form.Item>
-        {this.previewModal()}
       </Form>
-    );
-  }
+      {isShowPreview && (
+        <Modal
+          width={767}
+          footer={null}
+          onOk={() => setIsShowPreview(false)}
+          onCancel={() => setIsShowPreview(false)}
+          open={isShowPreview}
+          destroyOnClose
+        >
+          {['teaser', 'video'].includes(previewType) && (
+            <VideoPlayer
+              options={{
+                autoplay: true,
+                controls: true,
+                playsinline: true,
+                fluid: true,
+                sources: [
+                  {
+                    src: previewUrl,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          )}
+          {previewType === 'thumbnail' && (
+            <ImageWithFallback
+              options={{
+                width: 200,
+                height: 200,
+                style: { borderRadius: 5, width: '100%', objectFit: 'cover' }
+              }}
+              src={previewUrl}
+              alt="thumbnail"
+            />
+          )}
+        </Modal>
+      )}
+    </div>
+  );
 }
+
+FormUploadVideo.defaultProps = {
+  video: null
+};

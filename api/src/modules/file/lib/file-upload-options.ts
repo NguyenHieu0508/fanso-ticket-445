@@ -1,5 +1,5 @@
 import { UserDto } from 'src/modules/user/dtos';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { S3ObjectCannelACL } from 'src/modules/storage/contants';
 
 /**
@@ -16,7 +16,7 @@ export interface IFileUploadOptions {
     height: number;
   },
   refItem?: {
-    itemId: ObjectId;
+    itemId: Types.ObjectId;
     itemType: string;
   };
   fileName?: string;

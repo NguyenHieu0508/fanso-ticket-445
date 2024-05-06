@@ -10,6 +10,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { STATUS } from 'src/kernel/constants';
 import { uniq } from 'lodash';
 import { PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
+import * as moment from 'moment';
 import { VideoDto } from '../dtos';
 import { VideoSearchRequest } from '../payloads';
 import { VideoModel } from '../models';
@@ -33,22 +34,24 @@ export class VideoSearchService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           title: { $regex: regexp }
-        },
-        { tags: { $elemMatch: { $regex: regexp } } },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
     if (req.performerId) query.performerId = req.performerId;
     if (req.status) query.status = req.status;
-    if (req.isSale) query.isSale = req.isSale;
+    if (req.isSale) query.isSale = req.isSale === 'true';
     let sort = {};
     if (req.sort && req.sortBy) {
       sort = {
@@ -60,8 +63,8 @@ export class VideoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.videoModel.countDocuments(query)
     ]);
 
@@ -129,25 +132,29 @@ export class VideoSearchService {
     };
   }
 
-  public async performerSearch(req: VideoSearchRequest, performer?: UserDto): Promise<PageableData<VideoDto>> {
-    const query = {} as any;
+  public async performerSearch(req: VideoSearchRequest, performer: UserDto): Promise<PageableData<VideoDto>> {
+    const query = {
+      performerId: performer._id
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           title: { $regex: regexp }
-        },
-        { tags: { $elemMatch: { $regex: regexp } } },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
-    query.performerId = performer._id;
-    if (req.isSale) query.isSale = req.isSale;
+
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
+      };
+    }
+    if (req.isSale) query.isSale = req.isSale === 'true';
     if (req.status) query.status = req.status;
     let sort = {};
     if (req.sort && req.sortBy) {
@@ -160,8 +167,8 @@ export class VideoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.videoModel.countDocuments(query)
     ]);
     const fileIds = [];
@@ -225,27 +232,26 @@ export class VideoSearchService {
     } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           title: { $regex: regexp }
-        },
-        { tags: { $elemMatch: { $regex: regexp } } },
-        {
-          description: { $regex: regexp }
         }
       ];
     }
-    if (req.performerId) query.performerId = req.performerId;
-    if (req.isSale) query.isSale = req.isSale;
-    if (req.excludedId) query._id = { $ne: req.excludedId };
-    if (req.ids && Array.isArray(req.ids)) {
-      query._id = {
-        $in: req.ids
+
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gt: moment(req.fromDate).startOf('day').toDate(),
+        $lt: moment(req.toDate).endOf('day').toDate()
       };
     }
+    if (req.performerId) query.performerId = req.performerId;
+    if (req.isSale) query.isSale = req.isSale === 'true';
+    if (req.excludedId) query._id = { $ne: req.excludedId };
+
     let sort = {
       createdAt: -1
     } as any;
@@ -259,8 +265,8 @@ export class VideoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.videoModel.countDocuments(query)
     ]);
     const videos = await this.mapArrayInfo(data, user);

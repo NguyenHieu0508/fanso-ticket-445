@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import {
   QueueEventService, QueueEvent, EntityNotFoundException, ForbiddenException, getConfig
 } from 'src/kernel';
@@ -74,21 +73,15 @@ export class PhotoService {
     await photo.save();
     // add default cover photo to gallery
     if (file.status === 'error' || !photo.galleryId) return;
-    await this.galleryService.updatePhotoStats(photo.galleryId);
     // update cover field in the photo list
     const photoCover = await this.photoModel.findOne({
       galleryId: photo.galleryId,
       isGalleryCover: true
     });
     if (photoCover) return;
-    const defaultCover = await this.photoModel.findOne({
-      galleryId: photo.galleryId,
-      status: PHOTO_STATUS.ACTIVE
-    });
-    if (!defaultCover || (photoCover && photoCover._id.toString() === defaultCover.toString())) return;
-    await this.galleryService.updateCover(photo.galleryId, defaultCover._id);
+    await this.galleryService.updateCover(photo.galleryId, photo._id);
     await this.photoModel.updateOne(
-      { _id: defaultCover._id },
+      { _id: photo._id },
       {
         isGalleryCover: true
       }
@@ -129,7 +122,8 @@ export class PhotoService {
         },
         publishChannel: PHOTO_CONVERT_CHANNEL,
         thumbnailSize: getConfig('image').blurThumbnail
-      })
+      }),
+      this.galleryService.updatePhotoStats(photo.galleryId, 1)
     ]);
 
     const dto = new PhotoDto(photo);
@@ -226,15 +220,14 @@ export class PhotoService {
     return dto;
   }
 
-  public async delete(id: string | ObjectId) {
+  public async delete(id: string | Types.ObjectId) {
     const photo = await this.photoModel.findById(id);
     if (!photo) {
       throw new EntityNotFoundException();
     }
 
     const dto = new PhotoDto(photo);
-
-    await photo.remove();
+    await this.photoModel.deleteOne({ _id: photo._id });
     // TODO - should check ref and remove
     await this.fileService.remove(photo.fileId);
     photo.galleryId && await this.galleryService.updatePhotoStats(photo.galleryId, -1);
@@ -249,22 +242,22 @@ export class PhotoService {
     return true;
   }
 
-  public async deleteByGallery(galleryId: string | ObjectId) {
+  public async deleteByGallery(galleryId: string | Types.ObjectId) {
     const photos = await this.photoModel.find({ galleryId });
     if (photos && photos.length > 0) {
-      await Promise.all(
-        photos.map(async (photo) => {
-          await photo.remove();
-          await this.queueEventService.publish(
-            new QueueEvent({
-              channel: PERFORMER_PHOTO_CHANNEL,
-              eventName: EVENT.DELETED,
-              data: new PhotoDto(photo)
-            })
-          );
-          await this.fileService.remove(photo.fileId);
-        })
-      );
+      await photos.reduce(async (lp, photo) => {
+        await lp;
+        await this.photoModel.deleteOne({ _id: photo._id });
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: PERFORMER_PHOTO_CHANNEL,
+            eventName: EVENT.DELETED,
+            data: new PhotoDto(photo)
+          })
+        );
+        await this.fileService.remove(photo.fileId);
+        return Promise.resolve();
+      }, Promise.resolve());
     }
     return true;
   }

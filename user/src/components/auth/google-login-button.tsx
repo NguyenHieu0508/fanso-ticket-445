@@ -1,25 +1,46 @@
-import React, { useEffect, useState } from 'react';
 import { GoogleOutlined } from '@ant-design/icons';
-import useGoogleLogin from '@lib/hook/use-google-login';
-import { Typography } from 'antd';
-import './google-login-button.less';
+import { loginSocial } from '@redux/auth/actions';
+import { authService } from '@services/auth.service';
+import { Button, message, Typography } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import useGoogleLogin from 'src/hooks/use-google-login';
+import useSettings from 'src/hooks/use-settings';
+
+import style from './google-login-button.module.scss';
 
 const { Text } = Typography;
 
-interface IProps {
-  clientId: string;
-  onSuccess: Function;
-  onFailure: Function;
-}
-const GoogleLoginButton = ({ clientId, onSuccess, onFailure }: IProps) => {
-  const { signIn, loaded, renderButtonSignIn } = useGoogleLogin({
-    clientId,
-    onSuccess,
-    onFailure,
-    onScriptLoadFailure: onFailure
-  });
+function GoogleLoginButton() {
+  const { loading, data: settings } = useSettings(['googleLoginEnabled', 'googleLoginClientId']);
+
+  const dipatch = useDispatch();
 
   const [clickedOnGoogleLoginButton, setClicked] = useState(false);
+
+  const onGoogleLogin = async (resp: any) => {
+    if (!resp?.credential) {
+      return;
+    }
+    const payload = { tokenId: resp.credential, role: 'user' };
+    try {
+      const response = await authService.loginGoogle(payload);
+      dipatch(loginSocial({ token: response.data.token }));
+    } catch (e) {
+      const error = await e;
+      message.error(error?.message || 'Google authentication login fail');
+    }
+  };
+
+  const { signIn, loaded, renderButtonSignIn } = useGoogleLogin({
+    clientId: settings.googleLoginClientId,
+    onSuccess: onGoogleLogin,
+    onFailure: () => {
+      message.error('Google authentication login fail');
+    },
+    // eslint-disable-next-line no-console
+    onScriptLoadFailure: () => { console.log('Google login script loaded error'); }
+  });
 
   const loginWithGoogle = () => {
     setClicked(true);
@@ -32,23 +53,25 @@ const GoogleLoginButton = ({ clientId, onSuccess, onFailure }: IProps) => {
     }
   }, [clickedOnGoogleLoginButton]);
 
+  if (loading || !settings.googleLoginEnabled || !settings.googleLoginClientId) return null;
+
   return (
     <>
-      <button type="button" disabled={!clientId || !loaded} onClick={() => loginWithGoogle()} className="google-button">
+      <Button disabled={!loaded} onClick={() => loginWithGoogle()} className={`${style['google-button']} ${style['btn-login']}`}>
         <GoogleOutlined />
         {' '}
         LOG IN / SIGN UP WITH GOOGLE
-      </button>
+      </Button>
       {clickedOnGoogleLoginButton && (
-        <div className="btn-google-login-box">
+        <div className={style['btn-google-login-box']}>
           <Text type="secondary">
             If no prompt appears just click the button bellow to start the authentication flow:
           </Text>
-          <div id="btnLoginWithGoogle" className="btn-google-login" />
+          <div id="btnLoginWithGoogle" className={style['btn-google-login']} />
         </div>
       )}
     </>
   );
-};
+}
 
 export default GoogleLoginButton;

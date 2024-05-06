@@ -1,16 +1,16 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class SubscriptionModel extends Document {
   subscriptionType: string;
 
-  userId: ObjectId;
+  userId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   subscriptionId: string;
 
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
 
   paymentGateway: string;
 

@@ -1,5 +1,4 @@
-import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Schema, Types } from 'mongoose';
 import { Storage } from 'src/modules/storage/contants';
 
 export const FileSchema = new Schema({
@@ -23,7 +22,7 @@ export const FileSchema = new Schema({
   thumbnails: Schema.Types.Mixed,
   // eg avatar is attached to what user model?
   refItems: [{
-    itemId: ObjectId,
+    itemId: Types.ObjectId,
     itemType: String,
     _id: false
   }],
@@ -32,8 +31,9 @@ export const FileSchema = new Schema({
     index: true
   },
   metadata: Schema.Types.Mixed,
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  error: Schema.Types.Mixed,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

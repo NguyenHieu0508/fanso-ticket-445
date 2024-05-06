@@ -18,7 +18,7 @@ class StreamService extends APIRequest {
   }
 
   joinPublicChat(performerId: string, headers?: any) {
-    return this.post(`/streaming/join/${performerId}`, headers);
+    return this.get(`/streaming/join/${performerId}`, headers);
   }
 
   fetchAgoraAppToken(data) {

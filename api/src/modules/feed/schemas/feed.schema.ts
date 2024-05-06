@@ -23,7 +23,7 @@ export const FeedSchema = new Schema({
     trim: true,
     sparse: true
   },
-  text: String,
+  text: { type: String, index: true },
   pollDescription: String,
   fileIds: [{
     type: Schema.Types.ObjectId,
@@ -37,9 +37,8 @@ export const FeedSchema = new Schema({
     type: Date,
     default: Date.now
   },
-  orientation: {
-    type: String,
-    index: true
+  streamingScheduled: {
+    type: Date
   },
   teaserId: {
     type: Schema.Types.ObjectId
@@ -59,8 +58,19 @@ export const FeedSchema = new Schema({
   isSale: { type: Boolean, default: false },
   price: { type: Number, default: 0 },
   isSchedule: { type: Boolean, default: false },
-  targetId: { type: Schema.Types.ObjectId },
   scheduleAt: { type: Date, default: Date.now },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
+});
+
+FeedSchema.index({
+  text: 1
+});
+
+FeedSchema.index({
+  status: 1, fromSourceId: 1
+});
+FeedSchema.index({
+  isSchedule: 1,
+  scheduleAt: 1
 });

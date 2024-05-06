@@ -1,8 +1,9 @@
-import {
-  Table, Button, Tooltip, Avatar
-} from 'antd';
 import { formatDate } from '@lib/date';
-import '../../../pages/model/block-user/index.less';
+import {
+  Avatar,
+  Button, Table, Tooltip
+} from 'antd';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   items: any[];
@@ -14,7 +15,7 @@ interface IProps {
   submiting: boolean;
 }
 
-const UsersBlockList = ({
+function UsersBlockList({
   items,
   searching,
   total,
@@ -22,7 +23,7 @@ const UsersBlockList = ({
   onPaginationChange,
   unblockUser,
   submiting
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'User',
@@ -31,7 +32,7 @@ const UsersBlockList = ({
       render: (targetInfo: any) => (
         <span>
           {/* eslint-disable-next-line react/destructuring-assignment */}
-          <Avatar src={targetInfo?.avatar || '/static/no-avatar.png'} size={28} />
+          <Avatar src={targetInfo?.avatar || '/no-avatar.jpg'} size={28} />
           {' '}
           {/* eslint-disable-next-line react/destructuring-assignment */}
           {targetInfo?.name || targetInfo?.username || 'N/A'}
@@ -83,14 +84,12 @@ const UsersBlockList = ({
       columns={columns}
       className="table"
       pagination={{
-        total,
-        pageSize
+        total, pageSize, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
       }}
-      scroll={{ x: true }}
       loading={searching}
       onChange={onPaginationChange.bind(this)}
     />
   );
-};
+}
 UsersBlockList.defaultProps = {};
 export default UsersBlockList;

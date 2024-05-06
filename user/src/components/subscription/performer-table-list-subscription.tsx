@@ -1,33 +1,38 @@
-import { Table, Tag, Avatar } from 'antd';
-import { ISubscription } from 'src/interfaces';
 import { formatDate, nowIsBefore } from '@lib/date';
+import { Avatar, Table, Tag } from 'antd';
+import Link from 'next/link';
+import { ISubscription } from 'src/interfaces';
+import {
+  MessageOutlined
+} from '@ant-design/icons';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: ISubscription[];
   pagination: any;
   rowKey: string;
-  onChange: any;
+  onChange: Function;
   loading: boolean;
 }
 
-export const PerformerTableListSubscription = ({
+export function PerformerTableListSubscription({
   dataSource,
   pagination,
   rowKey,
   onChange,
   loading
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'User',
       dataIndex: 'userInfo',
-      render(data, records) {
+      render(data, record) {
         return (
-          <span>
-            <Avatar src={records?.userInfo?.avatar || '/static/no-avatar.png'} />
+          <Link href={{ pathname: '/messages', query: { toId: record?.userInfo?._id, toSource: 'user' } }}>
+            <Avatar src={record?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
-            {records?.userInfo?.name || records?.userInfo?.username || 'N/A'}
-          </span>
+            {record?.userInfo?.name || record?.userInfo?.username || 'N/A'}
+          </Link>
         );
       }
     },
@@ -43,9 +48,9 @@ export const PerformerTableListSubscription = ({
           case 'free':
             return <Tag color="orange">Free</Tag>;
           case 'system':
-            return <Tag color="green">System</Tag>;
+            return <Tag color="default">System</Tag>;
           default:
-            return <Tag color="#FFCF00">{subscriptionType}</Tag>;
+            return <Tag color="orange">{subscriptionType}</Tag>;
         }
       }
     },
@@ -60,7 +65,7 @@ export const PerformerTableListSubscription = ({
       title: 'Expiry Date',
       dataIndex: 'expiredAt',
       render(date: Date, record: ISubscription) {
-        return <span>{record.status !== 'active' ? formatDate(date, 'll') : ''}</span>;
+        return <span>{record.status !== 'active' || !nowIsBefore(record.expiredAt) ? formatDate(date, 'll') : ''}</span>;
       }
     },
     {
@@ -82,7 +87,7 @@ export const PerformerTableListSubscription = ({
           case 'ccbill':
             return <Tag color="orange">CCbill</Tag>;
           default:
-            return <Tag color="default">{paymentGateway}</Tag>;
+            return <Tag color="cyan">{paymentGateway}</Tag>;
         }
       }
     },
@@ -98,7 +103,7 @@ export const PerformerTableListSubscription = ({
       title: 'Status',
       dataIndex: 'status',
       render(status: string, record: ISubscription) {
-        if (!nowIsBefore(record.expiredAt)) {
+        if (record.status === 'active' && !nowIsBefore(record.expiredAt)) {
           return <Tag color="red">Suspended</Tag>;
         }
         switch (status) {
@@ -110,6 +115,16 @@ export const PerformerTableListSubscription = ({
             return <Tag color="pink">{status}</Tag>;
         }
       }
+    },
+    {
+      title: 'Message',
+      render(record: ISubscription) {
+        return (
+          <Link href={{ pathname: '/messages', query: { toId: record?.userInfo?._id, toSource: 'user' } }}>
+            <MessageOutlined />
+          </Link>
+        );
+      }
     }
   ];
   return (
@@ -118,10 +133,12 @@ export const PerformerTableListSubscription = ({
         columns={columns}
         dataSource={dataSource}
         rowKey={rowKey}
-        pagination={pagination}
-        onChange={onChange}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
+        onChange={onChange.bind(this)}
         loading={loading}
       />
     </div>
   );
-};
+}

@@ -1,8 +1,10 @@
+import { IsString } from 'class-validator';
 import { SearchRequest } from 'src/kernel/common';
-import { ObjectId } from 'mongodb';
 
 export class CommentSearchRequestPayload extends SearchRequest {
-  objectId?: string | ObjectId;
+  @IsString()
+    objectId: string;
 
-  objectType?: string
+  @IsString()
+    objectType: string;
 }

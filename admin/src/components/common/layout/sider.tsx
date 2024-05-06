@@ -1,82 +1,80 @@
-import React, { PureComponent } from 'react';
+import { useEffect, useState } from 'react';
 import { Layout, Switch } from 'antd';
+import getConfig from 'next/config';
+import { useTheme } from 'next-themes';
+import Image from 'next/image';
 import Link from 'next/link';
-import { getGlobalConfig } from '@services/config';
-import ScrollBar from '../base/scroll-bar';
 import { SiderMenu } from './menu';
-import './sider.less';
+import style from './sider.module.scss';
+
+const { publicRuntimeConfig: config } = getConfig();
 
 interface ISiderProps {
-  collapsed?: boolean;
-  theme?: string;
-  isMobile?: boolean;
-  logo?: string;
-  siteName?: string;
-  onThemeChange?: Function
-  menus?: any;
+  collapsed: boolean;
+  isMobile: boolean;
+  menus: any;
+  logo: string;
 }
 
-class Sider extends PureComponent<ISiderProps> {
-  render() {
-    const {
-      collapsed, theme, isMobile, logo, siteName, onThemeChange, menus
-    } = this.props;
-    return (
-      <Layout.Sider
-        width={256}
-        // theme={theme}
-        breakpoint="lg"
-        trigger={null}
-        collapsible
-        collapsed={collapsed}
-        // onBreakpoint={!isMobile && onCollapseChange}
-        className="slider"
-      >
-        <div className="brand">
-          <Link href="/">
-            <a>
-              <div className="logo">
-                {logo ? <img alt="logo" src={logo} /> : <h1>{siteName}</h1>}
-              </div>
-            </a>
-          </Link>
-        </div>
+function Sider({
+  collapsed, isMobile, menus, logo
+}: ISiderProps) {
+  const { theme, setTheme } = useTheme();
 
-        <div className="menuContainer">
-          <ScrollBar
-            options={{
-              // Disabled horizontal scrolling, https://github.com/utatti/perfect-scrollbar#options
-              suppressScrollX: true
-            }}
-          >
-            <SiderMenu
-              menus={menus}
-              theme={theme}
-              isMobile={isMobile}
-              // onCollapseChange={onCollapseChange}
-            />
-          </ScrollBar>
-        </div>
+  const [checked, setChecked] = useState(theme === 'dark');
+
+  useEffect(() => {
+    setChecked(theme === 'dark');
+  }, [theme]);
+
+  return (
+    <Layout.Sider
+      width={256}
+      theme={theme as any}
+      breakpoint="lg"
+      trigger={null}
+      collapsible
+      collapsed={collapsed}
+      className={collapsed ? `${style.sider} ${style.collapsed}` : style.sider}
+    >
+      <div className={style.brand}>
+        <Link href="/">
+          <Image
+            alt="logo"
+            width={150}
+            height={150}
+            quality={70}
+            priority
+            sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
+            src={logo}
+          />
+        </Link>
+      </div>
+      <div className={style.menu_container}>
+        <SiderMenu
+          menus={menus}
+          theme={theme}
+          isMobile={isMobile}
+          collapsed={collapsed}
+        />
+      </div>
+      <div className={style.switch_theme}>
+        <span>
+          v
+          {config.BUILD_VERSION}
+        </span>
         {!collapsed && (
-          <div className="switchTheme">
-            <span>
-              v
-              {getGlobalConfig().NEXT_PUBLIC_BUILD_VERSION}
-            </span>
-            <Switch
-              onChange={onThemeChange && onThemeChange.bind(
-                this,
-                theme === 'dark' ? 'light' : 'dark'
-              )}
-              defaultChecked={theme === 'dark'}
-              checkedChildren="Dark"
-              unCheckedChildren="Light"
-            />
-          </div>
+          <Switch
+            onChange={() => (setTheme(theme === 'dark' ? 'light' : 'dark'))}
+            checked={checked}
+            defaultChecked={false}
+            checkedChildren="Dark"
+            unCheckedChildren="Light"
+          />
         )}
-      </Layout.Sider>
-    );
-  }
+      </div>
+    </Layout.Sider>
+  );
 }
 
 export default Sider;

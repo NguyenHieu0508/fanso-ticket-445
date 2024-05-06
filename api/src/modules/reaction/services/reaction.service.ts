@@ -1,11 +1,10 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PageableData, QueueEventService, QueueEvent } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import {
   VideoService, GalleryService, ProductService, VideoSearchService
 } from 'src/modules/performer-assets/services';
-import { ObjectId } from 'mongodb';
 import { FeedService } from 'src/modules/feed/services';
 import { uniq } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
@@ -14,6 +13,7 @@ import {
   ProductDto
 } from 'src/modules/performer-assets/dtos';
 import { FileService } from 'src/modules/file/services';
+import { FollowService } from 'src/modules/follow/services/follow.service';
 import { ReactionModel } from '../models/reaction.model';
 import { REACT_MODEL_PROVIDER } from '../providers/reaction.provider';
 import {
@@ -28,6 +28,8 @@ import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from '../constants';
 @Injectable()
 export class ReactionService {
   constructor(
+    @Inject(forwardRef(() => FollowService))
+    private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => GalleryService))
@@ -96,7 +98,7 @@ export class ReactionService {
     if (!reaction) {
       return false;
     }
-    await reaction.remove();
+    await this.reactionModel.deleteOne({ _id: reaction._id });
     await this.queueEventService.publish(
       new QueueEvent({
         channel: REACTION_CHANNEL,
@@ -116,14 +118,14 @@ export class ReactionService {
     }
     const sort = {
       createdAt: -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.reactionModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
     const reactions = data.map((d) => new ReactionDto(d));
@@ -151,7 +153,7 @@ export class ReactionService {
   public async getListProduct(req: ReactionSearchRequestPayload, user: UserDto) {
     const query = {
       objectType: REACTION_TYPE.PRODUCT,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -159,14 +161,14 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -195,7 +197,7 @@ export class ReactionService {
   public async getListVideo(req: ReactionSearchRequestPayload, user: UserDto) {
     const query = {
       objectType: REACTION_TYPE.VIDEO,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -203,14 +205,14 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
     const videoIds = uniq(items.map((i) => i.objectId));
@@ -233,7 +235,7 @@ export class ReactionService {
   public async getListGallery(req: ReactionSearchRequestPayload, user: UserDto, jwToken: string) {
     const query = {
       objectType: REACTION_TYPE.GALLERY,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -241,14 +243,14 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -272,7 +274,7 @@ export class ReactionService {
   public async getListPerformer(req: ReactionSearchRequestPayload, user: UserDto) {
     const query = {
       objectType: REACTION_TYPE.PERFORMER,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -280,24 +282,32 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
     const performerIds = uniq(items.map((i) => i.objectId));
-    const performers = await this.performerService.findByIds(performerIds);
+    const [performers, follows] = await Promise.all([
+      this.performerService.findByIds(performerIds),
+      this.followService.find({
+        followingId: { $in: performerIds },
+        followerId: user._id
+      })
+    ]);
     const reactions = items.map((v) => new ReactionDto(v));
     reactions.forEach((item) => {
       const performer = performers.find((p) => `${p._id}` === `${item.objectId}`);
+      const followed = follows.find((f) => `${f.followingId}` === `${item.objectId}`);
+      performer.isFollowed = !!followed;
       // eslint-disable-next-line no-param-reassign
-      item.objectInfo = performer ? new PerformerDto(performer).toSearchResponse() : null;
+      item.objectInfo = performer ? performer.toSearchResponse() : null;
     });
 
     return {
@@ -309,7 +319,7 @@ export class ReactionService {
   public async getListFeeds(req: ReactionSearchRequestPayload, user: UserDto, jwToken: string) {
     const query = {
       objectType: REACTION_TYPE.FEED,
-      action: REACTION.BOOK_MARK,
+      action: REACTION.BOOKMARK,
       createdBy: user._id
     } as any;
     if (req.createdBy) query.createdBy = req.createdBy;
@@ -320,14 +330,14 @@ export class ReactionService {
 
     const sort = {
       [req.sortBy || 'createdAt']: req.sort === 'desc' ? -1 : 1
-    };
+    } as any;
     const [items, total] = await Promise.all([
       this.reactionModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.reactionModel.countDocuments(query)
     ]);
 
@@ -347,7 +357,7 @@ export class ReactionService {
     };
   }
 
-  public async checkExisting(objectId: string | ObjectId, userId: string | ObjectId, action: string, objectType: string) {
+  public async checkExisting(objectId: string | Types.ObjectId, userId: string | Types.ObjectId, action: string, objectType: string) {
     return this.reactionModel.countDocuments({
       objectId, createdBy: userId, action, objectType
     });

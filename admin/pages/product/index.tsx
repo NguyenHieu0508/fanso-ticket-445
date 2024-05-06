@@ -7,13 +7,15 @@ import { productService } from '@services/product.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
 import { BreadcrumbComponent } from '@components/common';
+import { isMobile } from 'react-device-detect';
+import { showError } from '@lib/message';
 
 interface IProps {
   performerId: string;
 }
 
 class Products extends PureComponent<IProps> {
-  static async getInitialProps({ ctx }) {
+  static async getInitialProps(ctx) {
     return ctx.query;
   }
 
@@ -41,10 +43,10 @@ class Products extends PureComponent<IProps> {
     this.search();
   }
 
-  handleTableChange = (pagination, filters, sorter) => {
+  handleTableChange = async (pagination, filters, sorter) => {
     const pager = { ...pagination };
     pager.current = pagination.current;
-    this.setState({
+    await this.setState({
       pagination: pager,
       sortBy: sorter.field || 'createdAt',
       sort: sorter.order
@@ -64,7 +66,7 @@ class Products extends PureComponent<IProps> {
 
   async search(page = 1) {
     try {
-      await this.setState({ searching: true });
+      this.setState({ searching: true });
       const {
         filter, limit, sort, sortBy, pagination
       } = this.state;
@@ -75,35 +77,34 @@ class Products extends PureComponent<IProps> {
         sort,
         sortBy
       });
-      await this.setState({
+      this.setState({
         searching: false,
         list: resp.data.data,
         pagination: {
           ...pagination,
           total: resp.data.total,
-          pageSize: limit
+          pageSize: limit,
+          responsive: Boolean
         }
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
-      await this.setState({ searching: false });
+      showError(e);
+      this.setState({ searching: false });
     }
   }
 
   async deleteProduct(id: string) {
     const { pagination } = this.state;
     if (!window.confirm('Are you sure you want to delete this product?')) {
-      return false;
+      return;
     }
     try {
       await productService.delete(id);
       message.success('Deleted successfully');
       await this.search(pagination.current);
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
-    return undefined;
   }
 
   render() {
@@ -143,7 +144,9 @@ class Products extends PureComponent<IProps> {
               dataSource={list}
               rowKey="_id"
               loading={searching}
-              pagination={pagination}
+              pagination={{
+                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              }}
               onChange={this.handleTableChange.bind(this)}
               deleteProduct={this.deleteProduct.bind(this)}
             />

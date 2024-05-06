@@ -1,8 +1,7 @@
-import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Schema, Types } from 'mongoose';
 
 export const StreamSchema = new Schema({
-  performerId: { type: ObjectId, index: true },
+  performerId: { type: Types.ObjectId, index: true },
   type: { type: String, index: true },
   sessionId: { type: String, index: true },
   isStreaming: { type: Number, default: 0 },
@@ -17,7 +16,8 @@ export const StreamSchema = new Schema({
   },
   isFree: {
     type: Boolean,
-    default: false
+    default: false,
+    index: true
   },
   price: {
     type: Number,
@@ -26,5 +26,12 @@ export const StreamSchema = new Schema({
   title: String,
   description: String,
   createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now }
+  updatedAt: { type: Date, default: Date.now },
+  conversationId: { type: Types.ObjectId, index: true }
 });
+
+StreamSchema.index({
+  type: 1,
+  conversationId: 1,
+  isFree: 1
+})

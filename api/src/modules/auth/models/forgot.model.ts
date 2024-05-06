@@ -1,10 +1,10 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { Document } from 'mongoose';
 
 export class ForgotModel extends Document {
-  authId: ObjectId;
+  authId: Types.ObjectId;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   source: string;
 

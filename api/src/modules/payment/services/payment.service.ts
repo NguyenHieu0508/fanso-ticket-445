@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 /* eslint-disable no-nested-ternary */
 import {
-  Injectable, Inject, forwardRef, BadRequestException, HttpException, ForbiddenException
+  Injectable, Inject, forwardRef, HttpException, ForbiddenException
 } from '@nestjs/common';
 import { CouponDto } from 'src/modules/coupon/dtos';
 import {
@@ -10,21 +10,21 @@ import {
   QueueEvent
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
+
 import { CouponService } from 'src/modules/coupon/services';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
-import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import axios from 'axios';
 import { UserDto } from 'src/modules/user/dtos';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
+import { MailerService } from 'src/modules/mailer';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import { PaymentTransactionModel } from '../models';
 import {
@@ -62,10 +62,11 @@ export class PaymentService {
     private readonly stripeService: StripeService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly mailerService: MailerService
   ) { }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     const data = await this.TransactionModel.findById(id);
     return data;
   }
@@ -86,7 +87,7 @@ export class PaymentService {
     };
   }
 
-  public async createSubscriptionPaymentTransaction(performer: PerformerDto, subscriptionType: string, user: UserDto, paymentGateway = 'stripe', couponInfo?: CouponDto) {
+  public async createSubscriptionPaymentTransaction(performer: PerformerDto, subscriptionType: string, user: UserDto, paymentGateway = 'stripe', couponInfo = null) {
     const price = () => {
       switch (subscriptionType) {
         case PAYMENT_TYPE.FREE_SUBSCRIPTION: return 0;
@@ -123,35 +124,6 @@ export class PaymentService {
     });
   }
 
-  public async createCCbillRenewalSubscriptionPaymentTransaction(subscription: SubscriptionModel, payload: any) {
-    const price = payload.billedAmount || payload.accountingAmount;
-    const { userId, performerId, subscriptionType } = subscription;
-    const performer = await this.performerService.findById(performerId);
-    return this.TransactionModel.create({
-      paymentGateway: 'ccbill',
-      source: 'user',
-      sourceId: userId,
-      target: PAYMENT_TARGET_TYPE.PERFORMER,
-      targetId: performerId,
-      performerId,
-      type: subscriptionType === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
-      originalPrice: price,
-      totalPrice: price,
-      products: [{
-        price,
-        quantity: 1,
-        name: `${subscriptionType} subscription ${performer?.name || performer?.username}`,
-        description: `recurring ${subscriptionType} subscription ${performer?.name || performer?.username}`,
-        productId: performerId,
-        productType: PAYMENT_TARGET_TYPE.PERFORMER,
-        performerId
-      }],
-      couponInfo: null,
-      status: PAYMENT_STATUS.SUCCESS,
-      paymentResponseInfo: payload
-    });
-  }
-
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto) {
     const {
       type, performerId, cardId
@@ -173,6 +145,8 @@ export class PaymentService {
     const transaction = await this.createSubscriptionPaymentTransaction(performer, subscriptionType, user, paymentGateway);
     if (paymentGateway === 'ccbill') {
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
+        await transaction.save();
         await this.queueEventService.publish(
           new QueueEvent({
             channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -185,7 +159,7 @@ export class PaymentService {
           'payment_status_callback',
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
         );
-        return transaction;
+        return new PaymentDto(transaction).toResponse();
       }
       const { flexformId, recurringSubAccountNumber, salt } = await this.getCCbillPaymentGatewaySettings();
       return this.ccbillService.subscription({
@@ -206,15 +180,10 @@ export class PaymentService {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
         transaction.invoiceId = plan.latest_invoice as any;
-        await transaction.save();
-        await this.subscriptionService.updateSubscriptionId({
-          userId: transaction.sourceId,
-          performerId: transaction.performerId,
-          transactionId: transaction._id,
-          paymentGateway: 'stripe'
-        }, plan.id);
+        await this.subscriptionService.updateSubscriptionId(new PaymentDto(transaction), plan.id);
       }
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
         await this.queueEventService.publish(
           new QueueEvent({
             channel: TRANSACTION_SUCCESS_CHANNEL,
@@ -228,6 +197,8 @@ export class PaymentService {
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
         );
       }
+
+      await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
     return new PaymentDto(transaction).toResponse();
@@ -264,6 +235,14 @@ export class PaymentService {
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const totalPrice = amount;
+    const minWalletPrice = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_WALLET_PRICE) || 10;
+    const maxWalletPrice = SettingService.getValueByKey(SETTING_KEYS.MAXIMUM_WALLET_PRICE) || 1000;
+    if (totalPrice < minWalletPrice) {
+      throw new HttpException(`Minimum top up amount is $${minWalletPrice}`, 422);
+    }
+    if (totalPrice > maxWalletPrice) {
+      throw new HttpException(`Maximum top up amount is $${maxWalletPrice}`, 422);
+    }
     const products = [{
       price: totalPrice,
       quantity: 1,
@@ -318,56 +297,6 @@ export class PaymentService {
     throw new MissingConfigPaymentException();
   }
 
-  public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
-    const transactionId = payload['X-transactionId'] || payload.transactionId;
-    if (!transactionId) {
-      throw new BadRequestException();
-    }
-    if (!isObjectId(transactionId)) {
-      return { ok: false };
-    }
-    const transaction = await this.TransactionModel.findById(
-      transactionId
-    );
-    if (!transaction) {
-      return { ok: false };
-    }
-    transaction.status = PAYMENT_STATUS.SUCCESS;
-    transaction.paymentResponseInfo = payload;
-    transaction.updatedAt = new Date();
-    await transaction.save();
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: TRANSACTION_SUCCESS_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new PaymentDto(transaction)
-      })
-    );
-    const redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
-    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
-    return { ok: true };
-  }
-
-  public async ccbillRenewalSuccessWebhook(payload: any) {
-    const subscriptionId = payload.subscriptionId || payload.subscription_id;
-    if (!subscriptionId) {
-      throw new BadRequestException();
-    }
-    const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
-    if (!subscription) {
-      return { ok: false };
-    }
-    const transaction = await this.createCCbillRenewalSubscriptionPaymentTransaction(subscription, payload);
-    await this.queueEventService.publish(
-      new QueueEvent({
-        channel: TRANSACTION_SUCCESS_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new PaymentDto(transaction)
-      })
-    );
-    return { ok: true };
-  }
-
   public async ccbillCancelSubscription(id: any, user: UserDto) {
     const subscription = await this.subscriptionService.findById(id);
     if (!subscription) {
@@ -383,6 +312,7 @@ export class PaymentService {
         this.performerService.updateSubscriptionStat(subscription.performerId, -1),
         this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
       ]);
+      await this.cancelSubscriptionMailer(subscription);
       return { success: true };
     }
     const { subscriptionId } = subscription;
@@ -458,130 +388,8 @@ export class PaymentService {
       throw new HttpException('Purchase limit reached', 400);
     }
 
+    await this.cancelSubscriptionMailer(subscription);
     throw new HttpException('Cancel subscription has been fail, please try again later', 400);
-  }
-
-  public async ccbillUserReactivation(payload: any) {
-    const { subscriptionId } = payload;
-    const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
-    if (!subscription) {
-      throw new EntityNotFoundException();
-    }
-    subscription.status = SUBSCRIPTION_STATUS.ACTIVE;
-    subscription.updatedAt = new Date();
-    await subscription.save();
-    await Promise.all([
-      this.performerService.updateSubscriptionStat(subscription.performerId, 1),
-      this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': 1 })
-    ]);
-  }
-
-  private async createRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
-    const {
-      paymentGateway, sourceId, targetId, target, type, originalPrice, products, couponInfo
-    } = transaction;
-    return this.TransactionModel.create({
-      paymentGateway,
-      source: 'user',
-      sourceId,
-      target,
-      targetId,
-      performerId: targetId,
-      type: type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : type,
-      originalPrice,
-      totalPrice,
-      products,
-      couponInfo,
-      status: PAYMENT_STATUS.SUCCESS,
-      paymentResponseInfo
-    });
-  }
-
-  public async stripeSubscriptionWebhook(payload: Record<string, any>) {
-    const { data } = payload;
-    const subscriptionId = data?.object?.id;
-    const transactionId = data?.object?.metadata?.transactionId;
-    if (!subscriptionId && !transactionId) {
-      throw new HttpException('Missing subscriptionId or transactionId', 404);
-    }
-    const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
-    if (!subscription) throw new HttpException('Subscription was not found', 404);
-    subscription.status = data?.object?.status !== 'active' ? SUBSCRIPTION_STATUS.DEACTIVATED : SUBSCRIPTION_STATUS.ACTIVE;
-    subscription.updatedAt = new Date();
-    await subscription.save();
-    const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
-    if (existedTransaction) {
-      existedTransaction.invoiceId = data?.object?.latest_invoice;
-      existedTransaction.updatedAt = new Date();
-      await existedTransaction.save();
-    }
-    return { success: true };
-  }
-
-  public async stripePaymentWebhook(payload: Record<string, any>) {
-    const { type, data } = payload;
-    if (type === 'payment_intent.created') return { ok: true };
-    const transactionId = data?.object?.metadata?.transactionId;
-    const stripeInvoiceId = data?.object?.invoice || data?.object?.id;
-    if (!stripeInvoiceId && !transactionId) {
-      throw new HttpException('Missing invoiceId or transactionId', 404);
-    }
-    let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
-    if (!transaction) {
-      transaction = stripeInvoiceId && await this.TransactionModel.findOne({ stripeInvoiceId });
-    }
-    if (!transaction) throw new HttpException('Transaction was not found', 404);
-
-    let redirectUrl = '';
-    switch (type) {
-      case 'payment_intent.processing':
-        transaction.status = PAYMENT_STATUS.PROCESSING;
-        break;
-      case 'payment_intent.canceled':
-        redirectUrl = `/payment/cancel?transactionId=${transaction._id.toString().slice(16, 24)}`;
-        transaction.status = PAYMENT_STATUS.CANCELED;
-        break;
-      case 'payment_intent.payment_failed':
-        redirectUrl = `/payment/cancel?transactionId=${transaction._id.toString().slice(16, 24)}`;
-        transaction.status = PAYMENT_STATUS.FAIL;
-        break;
-      case 'payment_intent.requires_action':
-        transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
-        // redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
-        transaction.stripeClientSecret = data?.object?.client_secret;
-        transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
-        break;
-      case 'payment_intent.succeeded':
-        // create new record for renewal
-        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          const totalP = data?.object?.amount / 100 || data?.object?.amount_received / 100 || transaction.totalPrice;
-          const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
-          await this.queueEventService.publish(
-            new QueueEvent({
-              channel: TRANSACTION_SUCCESS_CHANNEL,
-              eventName: EVENT.CREATED,
-              data: new PaymentDto(renewalTransaction)
-            })
-          );
-          return { success: true };
-        }
-        transaction.status = PAYMENT_STATUS.SUCCESS;
-        await this.queueEventService.publish(
-          new QueueEvent({
-            channel: TRANSACTION_SUCCESS_CHANNEL,
-            eventName: EVENT.CREATED,
-            data: new PaymentDto(transaction)
-          })
-        );
-        redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
-        break;
-      default: break;
-    }
-    transaction.paymentResponseInfo = payload;
-    transaction.updatedAt = new Date();
-    await transaction.save();
-    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
-    return { success: true };
   }
 
   public async stripeCancelSubscription(id: any, user: UserDto) {
@@ -599,6 +407,7 @@ export class PaymentService {
         this.performerService.updateSubscriptionStat(subscription.performerId, -1),
         this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
       ]);
+      await this.cancelSubscriptionMailer(subscription);
       return { success: true };
     }
     await this.stripeService.deleteSubscriptionPlan(subscription);
@@ -609,6 +418,53 @@ export class PaymentService {
       this.performerService.updateSubscriptionStat(subscription.performerId, -1),
       this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
     ]);
+    await this.cancelSubscriptionMailer(subscription);
     return { success: true };
+  }
+
+  public async systemCancelSubscription(id: any, user: UserDto) {
+    const subscription = await this.subscriptionService.findById(id);
+    if (!subscription) {
+      throw new EntityNotFoundException();
+    }
+    if (!user.roles.includes('admin') && `${subscription.userId}` !== `${user._id}`) {
+      throw new ForbiddenException();
+    }
+    subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
+    subscription.updatedAt = new Date();
+    await subscription.save();
+    await Promise.all([
+      this.performerService.updateSubscriptionStat(subscription.performerId, -1),
+      this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': -1 })
+    ]);
+    return { success: true };
+  }
+
+  private async cancelSubscriptionMailer(subscription: SubscriptionModel) {
+    if (subscription.status !== SUBSCRIPTION_STATUS.DEACTIVATED) return;
+    const [user, performer, adminEmail] = await Promise.all([
+      this.userService.findById(subscription.userId),
+      this.performerService.findById(subscription.performerId),
+      SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL)
+    ]);
+
+    adminEmail && await this.mailerService.send({
+      subject: 'Subscription Canceled',
+      to: adminEmail,
+      data: {
+        userName: user?.name || user?.username,
+        subscriptionId: subscription.subscriptionId || subscription._id
+      },
+      template: 'admin-cancel-subscription'
+    });
+    performer?.email && await this.mailerService.send({
+      subject: 'Subscription Canceled',
+      to: performer?.email,
+      data: {
+        userName: user?.name || user?.username,
+        subscriptionId: subscription.subscriptionId || subscription._id
+      },
+      template: 'performer-cancel-subscription'
+    });
   }
 }

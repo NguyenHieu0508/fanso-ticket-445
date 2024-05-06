@@ -1,11 +1,11 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class AuthCreateDto {
   source = 'user';
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
-  type = 'email';
+  type?= 'password';
 
   key?: string;
 
@@ -13,11 +13,9 @@ export class AuthCreateDto {
 
   constructor(data: Partial<AuthCreateDto>) {
     this.source = data.source || 'user';
-    this.type = data.type || 'email';
+    this.type = data.type || 'password';
     this.sourceId = data.sourceId;
     this.key = data.key;
     this.value = data.value;
   }
 }
-
-export class AuthUpdateDto extends AuthCreateDto {}

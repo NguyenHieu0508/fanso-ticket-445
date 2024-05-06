@@ -1,15 +1,20 @@
 import { IoAdapter } from '@nestjs/platform-socket.io';
-import { ConfigService } from 'nestjs-config';
-
-const redisIoAdapter = require('socket.io-redis');
+import { createClient } from 'redis';
+import { createAdapter } from '@socket.io/redis-adapter';
+import { getConfig } from 'src/kernel';
 
 export class RedisIoAdapter extends IoAdapter {
   createIOServer(port: number, options?: any): any {
-    // TODO - load from config
-    const redisAdapter = redisIoAdapter(ConfigService.get('redis'));
+    // TODO -
+    const pubClient = createClient(getConfig('redis'));
+    const subClient = pubClient.duplicate();
+
+    const redisAdapter = createAdapter(pubClient, subClient);
 
     const server = super.createIOServer(port, options);
     server.adapter(redisAdapter);
+
+    Promise.all([pubClient.connect(), subClient.connect()]);
     return server;
   }
 }

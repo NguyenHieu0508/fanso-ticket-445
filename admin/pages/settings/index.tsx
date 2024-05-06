@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { PureComponent, createRef } from 'react';
 import {
   Form, Menu, message, Button, Input,
-  InputNumber, Switch, Checkbox, Radio
+  InputNumber, Switch, Checkbox, Radio, Divider
 } from 'antd';
 import Page from '@components/common/layout/page';
 import { settingService } from '@services/setting.service';
@@ -15,20 +15,27 @@ import { FormInstance } from 'antd/lib/form';
 import { getResponseError } from '@lib/utils';
 import dynamic from 'next/dynamic';
 import { PaymentSettingsForm } from '@components/setting/payment-settings';
+import style from './index.module.scss';
 
-const WYSIWYG = dynamic(() => import('@components/wysiwyg'), {
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
 });
+
+const layout = {
+  labelCol: { span: 24 },
+  wrapperCol: { span: 24 }
+};
 
 class Settings extends PureComponent {
   state = {
     updating: false,
     loading: false,
     selectedTab: 'general',
-    list: []
+    list: [],
+    freeSubscriptionEnabled: true
   };
 
-  formRef: any;
+  formRef = createRef() as any;
 
   dataChange = {} as any;
 
@@ -43,7 +50,6 @@ class Settings extends PureComponent {
   } as any;
 
   componentDidMount() {
-    this.formRef = createRef();
     this.loadSettings();
   }
 
@@ -63,6 +69,9 @@ class Settings extends PureComponent {
 
   setVal(field: string, val: any) {
     this.dataChange[field] = val;
+    if (field === 'freeSubscriptionEnabled') {
+      this.setState({ freeSubscriptionEnabled: val });
+    }
   }
 
   setObject(field: string, val: any) {
@@ -85,7 +94,8 @@ class Settings extends PureComponent {
         const info = resp.data.find((data) => data.key === 'smtpTransporter');
         if (info) this.smtpInfo = info.value;
       }
-      this.setState({ list: resp.data });
+      const isFreeSubscription = resp.data.find((s) => s.key === 'freeSubscriptionEnabled');
+      this.setState({ list: resp.data, freeSubscriptionEnabled: !!isFreeSubscription?.value });
       if (selectedTab === 'general') {
         const textEditorSettings = resp.data.filter((r) => r.type === 'text-editor');
         if (textEditorSettings && textEditorSettings.length > 0) {
@@ -175,7 +185,7 @@ class Settings extends PureComponent {
   }
 
   renderFormItem(setting: ISetting) {
-    const { updating } = this.state;
+    const { updating, freeSubscriptionEnabled } = this.state;
     // eslint-disable-next-line prefer-const
     let { type } = setting;
     if (setting.meta && setting.meta.textarea) {
@@ -191,7 +201,7 @@ class Settings extends PureComponent {
         );
       case 'number':
         return (
-          <Form.Item label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
+          <Form.Item style={setting.key === 'freeSubscriptionDuration' && !freeSubscriptionEnabled ? { display: 'none' } : null} label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
             <InputNumber
               style={{ width: '100%' }}
               defaultValue={setting.value}
@@ -205,7 +215,7 @@ class Settings extends PureComponent {
       case 'text-editor':
         return (
           <Form.Item label={setting.name} key={setting._id} help={setting.description}>
-            <WYSIWYG onChange={this.handleTextEditerContentChange.bind(this, setting.key)} html={this[setting.key]} />
+            <WYSIWYG onChange={(html) => this.handleTextEditerContentChange(setting.key, html)} content={this.dataChange[setting.key] || setting?.value} />
           </Form.Item>
         );
       case 'boolean':
@@ -281,9 +291,15 @@ class Settings extends PureComponent {
             </Radio.Group>
           </Form.Item>
         );
+      case 'hr': case 'divider':
+        return (
+          <Form.Item>
+            <Divider>{setting.name}</Divider>
+          </Form.Item>
+        );
       default:
         return (
-          <Form.Item label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
+          <Form.Item key={setting._id} help={setting.description} extra={setting.extra}>
             <Input
               defaultValue={setting.value}
               ref={ref}
@@ -300,39 +316,36 @@ class Settings extends PureComponent {
     const {
       updating, selectedTab, list, loading
     } = this.state;
-    const layout = {
-      labelCol: { span: 24 },
-      wrapperCol: { span: 24 }
-    };
 
     const initialValues = {} as any;
     list.forEach((item: ISetting) => {
       initialValues[item.key] = item.value;
     });
+
     return (
       <>
         <Head>
           <title>Site Settings</title>
         </Head>
         <Page>
-          <div style={{ marginBottom: '20px' }}>
-            <Menu onClick={this.onMenuChange.bind(this)} selectedKeys={[selectedTab]} mode="horizontal">
-              <Menu.Item key="general">General</Menu.Item>
-              <Menu.Item key="email">Email</Menu.Item>
-              <Menu.Item key="mailer">SMTP</Menu.Item>
-              <Menu.Item key="custom">SEO</Menu.Item>
-              <Menu.Item key="commission">Commission</Menu.Item>
-              {/* <Menu.Item key="s3">S3</Menu.Item> */}
-              <Menu.Item key="agora">Agora Live</Menu.Item>
-              <Menu.Item key="paymentGateways">Payment Gateways</Menu.Item>
-              <Menu.Item key="socials">Socials Login</Menu.Item>
-              <Menu.Item key="analytics">GG Analytics</Menu.Item>
-            </Menu>
-          </div>
+          <Menu className={`${style['menu-items']} ${style['menu-settings']}`} onClick={this.onMenuChange.bind(this)} selectedKeys={[selectedTab]} mode="horizontal">
+            <Menu.Item key="general">General</Menu.Item>
+            <Menu.Item key="email">Email</Menu.Item>
+            <Menu.Item key="mailer">SMTP</Menu.Item>
+            <Menu.Item key="custom">SEO</Menu.Item>
+            <Menu.Item key="commission">Commission</Menu.Item>
+            <Menu.Item key="pricing">Pricing</Menu.Item>
+            {/* <Menu.Item key="s3">S3</Menu.Item> */}
+            <Menu.Item key="agora">Agora Live</Menu.Item>
+            <Menu.Item key="paymentGateways">Payment Gateways</Menu.Item>
+            <Menu.Item key="socials">Socials Login</Menu.Item>
+            <Menu.Item key="analytics">GG Analytics</Menu.Item>
+          </Menu>
 
           {loading ? (
             <Loader />
           ) : (
+            // eslint-disable-next-line react/jsx-no-useless-fragment
             <>
               {selectedTab === 'paymentGateways' ? <PaymentSettingsForm settings={list} /> : (
                 <Form
@@ -344,11 +357,11 @@ class Settings extends PureComponent {
                   ref={this.formRef}
                 >
                   {list.map((setting) => this.renderFormItem(setting))}
-                  <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-                    <Button type="primary" htmlType="submit" disabled={updating} loading={updating}>
+                  <div style={{ margin: 30, height: 40 }} className="text-center">
+                    <Button type="primary" style={{ width: 200 }} htmlType="submit" disabled={updating} loading={updating}>
                       Submit
                     </Button>
-                  </Form.Item>
+                  </div>
                 </Form>
               )}
             </>

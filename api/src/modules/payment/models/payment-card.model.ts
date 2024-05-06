@@ -1,10 +1,10 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PaymentCardModel extends Document {
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   paymentGateway: string;
 

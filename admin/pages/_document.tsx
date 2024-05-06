@@ -1,57 +1,73 @@
-import Document, {
-  Html, Head, Main, NextScript
-} from 'next/document';
 import { settingService } from '@services/setting.service';
+import Document, {
+  DocumentContext,
+  Head, Html, Main, NextScript
+} from 'next/document';
+import { StyleProvider, createCache, extractStyle } from '@ant-design/cssinjs';
+import { ConfigProvider } from 'antd';
 
-interface IProps{
-  settings: any;
+interface P {
+  favicon: string;
 }
 
-class CustomDocument extends Document<IProps> {
-  static async getInitialProps(ctx) {
-    const initialProps = await Document.getInitialProps(ctx);
-    const resp = await settingService.public('all', true);
-    const settings = resp.data;
-    return {
-      ...initialProps,
-      settings
-    };
-  }
-
-  render() {
-    const { settings } = this.props;
-    return (
-      <Html>
-        <Head>
-          <link rel="icon" href={settings?.favicon} sizes="64x64" />
-          <meta name="keywords" content={settings?.metaKeywords} />
-          <meta
-            name="description"
-            content={settings?.metaDescription}
-          />
-          {/* OG tags */}
-          <meta
-            property="og:title"
-            content={settings?.siteName}
-            key="title"
-          />
-          <meta property="og:image" content={settings?.logoUrl} />
-          <meta
-            property="og:keywords"
-            content={settings?.metaKeywords}
-          />
-          <meta
-            property="og:description"
-            content={settings?.metaDescription}
-          />
-        </Head>
-        <body>
-          <Main />
-          <NextScript />
-        </body>
-      </Html>
-    );
-  }
+function CustomDocument({ favicon }: P) {
+  return (
+    <Html>
+      <Head>
+        <link rel="icon" type="image/x-icon" href={favicon || '/favicon.ico'} sizes="64x64" />
+        <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <meta charSet="utf-8" />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
+  );
 }
+
+CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
+  const cache = createCache();
+  const originalRenderPage = ctx.renderPage;
+  ctx.renderPage = () => originalRenderPage({
+    enhanceApp: (App) => (props) => (
+      <StyleProvider cache={cache} hashPriority="high">
+        <ConfigProvider theme={{
+          token: {
+            colorPrimary: '#42b1e8',
+            colorInfo: '#42b1e8',
+            colorLink: '#42b1e8',
+            colorSuccess: '#4ec52a'
+          },
+          hashed: false
+        }}
+        >
+          <App {...props} />
+        </ConfigProvider>
+      </StyleProvider>
+    )
+  });
+
+  const [initialProps, meta] = await Promise.all([
+    Document.getInitialProps(ctx),
+    settingService.valueByKeys([
+      'favicon'
+    ])
+  ]);
+  // 1.1 extract style which had been used
+  const style = extractStyle(cache, true);
+  return {
+    ...initialProps,
+    favicon: meta.favicon,
+    styles: (
+      <>
+        {/* 1.2 inject css */}
+        {/* eslint-disable-next-line react/no-danger */}
+        <style dangerouslySetInnerHTML={{ __html: style }} />
+        {initialProps.styles}
+      </>
+    )
+  };
+};
 
 export default CustomDocument;

@@ -17,7 +17,7 @@ export class TokenTransctionService extends APIRequest {
     return this.post(`/wallet/charges/video/${id}`, payload);
   }
 
-  purchaseGallery(id, payload) {
+  purchaseGallery(id, payload = {}) {
     return this.post(`/wallet/charges/gallery/${id}`, payload);
   }
 
@@ -30,7 +30,7 @@ export class TokenTransctionService extends APIRequest {
   }
 
   userSearch(query?: { [key: string]: any }) {
-    return this.get(this.buildUrl('/wallet/charges/user/search', query));
+    return this.get(this.buildUrl('/wallet/charges/search', query));
   }
 }
 

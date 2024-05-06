@@ -10,6 +10,7 @@ import { PAYMENT_CUSTOMER_MODEL_PROVIDER, PAYMENT_CARD_MODEL_PROVIDER } from '..
 import { PaymentCustomerModel, PaymentCardModel } from '../models';
 import { StripeService } from './stripe.service';
 
+
 @Injectable()
 export class CustomerCardService {
   constructor(
@@ -37,8 +38,8 @@ export class CustomerCardService {
     return this.paymentCardModel.findOne(query);
   }
 
-  public updateOneCard(query: any, payload: any) {
-    return this.paymentCardModel.updateOne(query, payload);
+  public async updateOneCard(query: any, payload: any) {
+    await this.paymentCardModel.updateOne(query, payload);
   }
 
   public retrieveCard(query: any) {
@@ -55,7 +56,7 @@ export class CustomerCardService {
       await this.stripeService.removeCard(user, card.token);
     }
     if (!card) throw new EntityNotFoundException();
-    await card.remove();
+    await this.paymentCardModel.deleteOne({ _id: card._id });
     return { deleted: true };
   }
 
@@ -78,8 +79,8 @@ export class CustomerCardService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.paymentCardModel.countDocuments(query)
     ]);
     return {

@@ -10,6 +10,7 @@ import { PerformerModule } from '../performer/performer.module';
 import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
 import { DeletePerformerReactionListener, DeleteAssetsListener } from './listeners';
 import { FileModule } from '../file/file.module';
+import { FollowModule } from '../follow/follow.module';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { FileModule } from '../file/file.module';
     forwardRef(() => PerformerModule),
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => FeedModule),
-    forwardRef(() => FileModule)
+    forwardRef(() => FileModule),
+    forwardRef(() => FollowModule)
   ],
   providers: [...reactionProviders, ReactionService, DeletePerformerReactionListener, DeleteAssetsListener],
   controllers: [ReactionController],

@@ -1,12 +1,12 @@
+import { streamService } from '@services/stream.service';
+import { ILocalTrack, UID } from 'agora-rtc-sdk-ng';
+import { Router } from 'next/router';
 import React, {
-  useContext, useEffect, useRef, useState
+  useContext, useEffect, useImperativeHandle, useRef, useState
 } from 'react';
 import { Player, useAgora } from 'src/agora';
 import { createLocalTracks } from 'src/agora/utils';
 import { SocketContext } from 'src/socket';
-import { streamService } from '@services/stream.service';
-import { UID, ILocalTrack } from 'agora-rtc-sdk-ng';
-import { Router } from 'next/router';
 
 type Props = {
   uid: UID;
@@ -27,7 +27,7 @@ export default function Publisher({
   const [tracks, setTracks] = useState([]);
   const { client, appConfiguration } = useAgora();
   const { agoraAppId } = appConfiguration;
-  const socket = useContext(SocketContext);
+  const { socket } = useContext(SocketContext);
   const localTracks = useRef<LocalTracks>({ videoTrack: null, audioTrack: null });
   const clientRef = useRef<any>();
   const publish = async () => {
@@ -71,6 +71,11 @@ export default function Publisher({
     leave();
   };
 
+  useImperativeHandle(forwardedRef, () => ({
+    publish,
+    leave
+  }));
+
   useEffect(() => {
     clientRef.current = client;
     if (!client) return;
@@ -92,10 +97,5 @@ export default function Publisher({
     };
   }, []);
 
-  React.useImperativeHandle(forwardedRef, () => ({
-    publish,
-    leave
-  }));
-
-  return <Player tracks={tracks} />;
+  return <Player tracks={tracks} type="publish" />;
 }

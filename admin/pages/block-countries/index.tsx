@@ -1,141 +1,128 @@
-import Head from 'next/head';
-import { PureComponent } from 'react';
-import {
-  message, Switch, Table, Layout, Input, Spin
-} from 'antd';
-import Page from '@components/common/layout/page';
-import { utilsService, blockCountryService } from '@services/index';
 import { BreadcrumbComponent } from '@components/common';
+import Page from '@components/common/layout/page';
+import { blockCountryService } from '@services/index';
+import {
+  Input, Layout, Spin, Switch, Table, message
+} from 'antd';
+import Head from 'next/head';
+import { useEffect, useState } from 'react';
+import { COUNTRIES } from 'src/constants';
 
-interface IProps {}
+function BlockCountries() {
+  const [searching, setSearching] = useState(false);
+  const [submiting, setSubmiting] = useState(false);
+  const [countries, setCountries] = useState(COUNTRIES);
+  const [blockCountries, setBlockCountries] = useState([] as any);
 
-class BlockCountries extends PureComponent<IProps> {
-  countries: any;
-
-  state = {
-    searching: false,
-    submiting: false,
-    countries: [] as any,
-    blockCountries: [] as any
+  const handleFilterCountry = (q) => {
+    setCountries(COUNTRIES.filter((c) => {
+      const regex = new RegExp(q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''), 'i');
+      return regex.test(c.name);
+    }));
   };
 
-  async componentDidMount() {
-    this.searchCountry();
-  }
-
-  handleFilterCountry = async (q) => {
-    this.setState({
-      countries: this.countries.filter((c) => {
-        const regex = new RegExp(q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''), 'i');
-        return regex.test(c.name);
-      })
-    });
-  }
-
-  async handleChange(value: boolean, countryCode: string) {
+  const handleChange = (value: boolean, countryCode: string) => {
     if (value) {
       try {
-        await this.setState({ submiting: true });
-        await blockCountryService.create(countryCode);
+        setSubmiting(true);
+        blockCountryService.create(countryCode).then((resp) => {
+          if (resp?.data) {
+            const newBlock = blockCountries.concat(resp?.data);
+            setBlockCountries(newBlock);
+          }
+        });
       } catch (error) {
         message.error('error');
       } finally {
-        this.setState({ submiting: false });
+        setSubmiting(false);
       }
     }
     if (!value) {
       try {
-        await this.setState({ submiting: true });
-        await blockCountryService.delete(countryCode);
+        setSubmiting(true);
+        blockCountryService.delete(countryCode);
+        const newBlock = blockCountries.filter((item) => item.countryCode !== countryCode);
+        setBlockCountries(newBlock);
       } catch (error) {
         message.error('error');
       } finally {
-        this.setState({ submiting: false });
+        setSubmiting(false);
       }
     }
-  }
+  };
 
-  async searchCountry() {
+  const searchCountry = async () => {
     try {
-      await this.setState({ searching: true });
-      const [countries, blockCountries] = await Promise.all([
-        utilsService.countriesList(),
+      setSearching(true);
+      const [respBlockCountries] = await Promise.all([
         blockCountryService.search()
       ]);
-      await this.setState({
-        searching: false,
-        countries: countries?.data,
-        blockCountries: blockCountries?.data
-      });
-      this.countries = countries?.data;
+      setSearching(false);
+      setBlockCountries(respBlockCountries?.data);
     } catch (e) {
       message.error('An error occurred, please try again!');
-      this.setState({ searching: false });
+      setSearching(false);
     }
-  }
+  };
 
-  render() {
-    const {
-      countries, searching, blockCountries, submiting
-    } = this.state;
-    const columns = [
-      {
-        title: 'Country',
-        key: 'name',
-        render: (record) => (
-          <span>
-            <img src={record.flag} width="50px" alt="flag" />
-            &nbsp;
-            {record.name}
-          </span>
-        )
-      },
-      {
-        title: 'Country Code',
-        dataIndex: 'code',
-        key: 'code'
-      },
-      {
-        title: 'Block',
-        dataIndex: 'code',
-        key: 'check',
-        render: (code) => (
-          <Switch
-            disabled={submiting}
-            defaultChecked={!!(blockCountries.length > 0 && blockCountries.find((c) => c.countryCode === code))}
-            onChange={(val) => this.handleChange(val, code)}
-          />
-        )
-      }
-    ];
-    return (
-      <Layout>
-        <Head>
-          <title>Block Countries</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Block Countries' }]} />
-        <Page>
-          <Input.Search placeholder="Type to search country here" enterButton="Search" onSearch={this.handleFilterCountry} />
-          <div style={{ margin: '15px 0' }}>
-            {searching && <div className="text-center" style={{ margin: '20px' }}><Spin /></div>}
-            {countries && countries.length > 0 && (
-              <div className="table-responsive">
-                <Table
-                  pagination={false}
-                  dataSource={countries.map((c, index) => {
-                    const d = c;
-                    d.key = index;
-                    return d;
-                  })}
-                  columns={columns}
-                />
-              </div>
-            )}
-          </div>
-        </Page>
-      </Layout>
-    );
-  }
+  useEffect(() => {
+    searchCountry();
+  }, []);
+
+  const columns = [
+    {
+      title: 'Country',
+      key: 'name',
+      render: (record) => (
+        <span>
+          <img src={record.flag} width="50px" alt="flag" />
+          &nbsp;
+          {record.name}
+        </span>
+      )
+    },
+    {
+      title: 'Country Code',
+      dataIndex: 'code',
+      key: 'code'
+    },
+    {
+      title: 'Block',
+      dataIndex: 'code',
+      key: 'check',
+      render: (code) => (
+        <Switch
+          disabled={submiting}
+          checked={!!(blockCountries.length > 0 && blockCountries.find((c) => c.countryCode === code))}
+          onChange={(val) => handleChange(val, code)}
+        />
+      )
+    }
+  ];
+
+  return (
+    <>
+      <Head>
+        <title>Block Countries</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Block Countries' }]} />
+      <Page>
+        <Input.Search placeholder="Type to search country here" enterButton="Search" onSearch={handleFilterCountry} />
+        <div style={{ margin: '15px 0' }}>
+          {searching && <div className="text-center" style={{ margin: '20px' }}><Spin /></div>}
+          {countries && countries.length > 0 && (
+            <div className="table-responsive">
+              <Table
+                pagination={false}
+                dataSource={countries.map((c) => ({ ...c, key: c.code }))}
+                columns={columns}
+              />
+            </div>
+          )}
+        </div>
+      </Page>
+    </>
+  );
 }
 
 export default BlockCountries;

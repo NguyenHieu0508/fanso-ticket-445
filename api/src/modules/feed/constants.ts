@@ -1,12 +1,13 @@
 /* eslint-disable no-shadow */
-export const FEED_TYPES = ['text', 'video', 'photo', 'audio'];
+export const FEED_TYPES = ['text', 'video', 'photo', 'audio', 'scheduled-streaming'];
 
-export enum FEED_TYPE {
-  TEXT = 'text',
-  VIDEO = 'video',
-  PHOTO = 'photo',
-  AUDIO = 'audio'
-}
+export const FEED_TYPE = {
+  TEXT: 'text',
+  VIDEO: 'video',
+  PHOTO: 'photo',
+  AUDIO: 'audio',
+  SCHEDULED_STREAMING: 'scheduled-streaming'
+};
 
 export const FEED_SOURCE = {
   PERFORMER: 'performer'
@@ -32,4 +33,4 @@ export const FEED_AUDIO_CHANNEL = 'FEED_AUDIO_CHANNEL';
 
 export const SCHEDULE_FEED_AGENDA = 'SCHEDULE_FEED_AGENDA';
 
-export const STREAM_FEED_CHANNEL = 'STREAM_FEED_CHANNEL';
+export const SCHEDULED_STREAM_NOTIFICATION_AGENDA = 'SCHEDULED_STREAM_NOTIFICATION_AGENDA';

@@ -8,7 +8,9 @@ import {
   UseGuards,
   Query,
   Request,
-  ForbiddenException
+  ForbiddenException,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser } from 'src/modules/auth';
@@ -20,7 +22,7 @@ import { PhotoSearchRequest } from '../payloads';
 import { AuthService } from '../../auth/services';
 
 @Injectable()
-@Controller('user/performer-assets/photos')
+@Controller('performer-assets/photos')
 export class UserPhotosController {
   constructor(
     private readonly photoService: PhotoService,
@@ -29,40 +31,44 @@ export class UserPhotosController {
   ) {}
 
   @Get('/')
-  @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UseGuards(LoadUser)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() query: PhotoSearchRequest,
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const data = await this.photoSearchService.searchPhotos(query, user, jwToken);
+    const data = await this.photoSearchService.searchPhotos(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
   @Get('/:id/view')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
      @CurrentUser() user: UserDto,
      @Request() req: any
   ) {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const details = await this.photoService.details(id, jwToken, user);
+    const details = await this.photoService.details(id, req.jwToken, user);
     return DataResponse.ok(details);
   }
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {
     if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    const decodded = await this.authService.verifySession(req.query.token);
+    if (!decodded) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user) {
       throw new ForbiddenException();
     }

@@ -14,17 +14,6 @@ export class FeedFileService {
     private readonly fileService: FileService
   ) { }
 
-  public async validateThumbnail(photo: FileDto): Promise<any> {
-    if (!photo.isImage()) {
-      await this.fileService.remove(photo._id);
-      throw new InvalidFeedTypeException('Invalid photo file!');
-    }
-    await this.fileService.queueProcessPhoto(photo._id, {
-      thumbnailSize: getConfig('image').blurThumbnail
-    });
-    return true;
-  }
-
   public async validateTeaser(video: FileDto): Promise<any> {
     if (!video.isVideo()) {
       await this.fileService.remove(video._id);
@@ -53,7 +42,7 @@ export class FeedFileService {
       throw new InvalidFeedTypeException('Invalid video file!');
     }
     await this.fileService.queueProcessVideo(video._id, {
-      size: '65x65',
+      size: '500x500',
       count: 1
     });
     return true;

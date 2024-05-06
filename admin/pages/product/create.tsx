@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { PureComponent } from 'react';
-import { message, Layout } from 'antd';
+import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { productService } from '@services/product.service';
 import Router from 'next/router';
@@ -25,9 +25,9 @@ class CreateProduct extends PureComponent {
     image: File;
     digitalFile: File;
   } = {
-    image: null,
-    digitalFile: null
-  };
+      image: null,
+      digitalFile: null
+    };
 
   onUploading(resp: any) {
     this.setState({ uploadPercentage: resp.percentage });
@@ -63,7 +63,7 @@ class CreateProduct extends PureComponent {
         this.onUploading.bind(this)
       )) as IResponse;
       message.success('Product has been created');
-      Router.push(`/product/update?id=${resp.data._id}`);
+      Router.push(`/product/update/${resp.data._id}`);
     } catch (error) {
       message.error('An error occurred, please try again!');
       this.setState({
@@ -75,7 +75,7 @@ class CreateProduct extends PureComponent {
   render() {
     const { uploading, uploadPercentage } = this.state;
     return (
-      <Layout>
+      <>
         <Head>
           <title>New product</title>
         </Head>
@@ -93,7 +93,7 @@ class CreateProduct extends PureComponent {
             uploadPercentage={uploadPercentage}
           />
         </Page>
-      </Layout>
+      </>
     );
   }
 }

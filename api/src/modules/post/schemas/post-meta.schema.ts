@@ -1,9 +1,9 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const PostMetaSchema = new Schema({
   postId: {
-    type: ObjectId,
+    type: Types.ObjectId,
     index: true,
     required: true
   },

@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { Model } from 'mongoose';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserDto } from 'src/modules/user/dtos';
@@ -24,7 +24,7 @@ export class NotificationMessageService {
     return { ok: true };
   }
 
-  public async countTotalNotReadMessage(userId: ObjectId): Promise<any> {
+  public async countTotalNotReadMessage(userId: Types.ObjectId): Promise<any> {
     const totalNotReadMessage = await this.notificationMessageModel.aggregate<any>([
       {
         $match: { recipientId: userId }

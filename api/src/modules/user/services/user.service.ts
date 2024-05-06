@@ -2,8 +2,7 @@
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
 import {
   EntityNotFoundException, StringHelper, QueueEventService,
@@ -19,10 +18,12 @@ import { FileService } from 'src/modules/file/services';
 import { UserModel } from '../models';
 import { USER_MODEL_PROVIDER } from '../providers';
 import {
-  UserUpdatePayload, UserAuthUpdatePayload, UserAuthCreatePayload, UserCreatePayload
+  UserUpdatePayload, UserCreatePayload, AdminUpdatePayload, UserRegisterPayload
 } from '../payloads';
 import { UserDto } from '../dtos';
-import { DELETE_USER_CHANNEL, ROLE_USER, STATUS_ACTIVE } from '../constants';
+import {
+  DELETE_USER_CHANNEL, ROLE_USER, STATUS_ACTIVE
+} from '../constants';
 import { EmailHasBeenTakenException } from '../exceptions';
 import { UsernameExistedException } from '../exceptions/username-existed.exception';
 
@@ -47,7 +48,7 @@ export class UserService {
     return this.userModel.findOne(params);
   }
 
-  public async updateOne(query: any, params: any, options: any): Promise<any> {
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
     return this.userModel.updateOne(query, params, options);
   }
 
@@ -62,7 +63,7 @@ export class UserService {
     return this.userModel.findOne({ email: email.toLowerCase() });
   }
 
-  public async findById(id: string | ObjectId): Promise<UserModel> {
+  public async findById(id: string | Types.ObjectId): Promise<UserModel> {
     return this.userModel.findById(id);
   }
 
@@ -98,31 +99,74 @@ export class UserService {
     return data;
   }
 
-  public async create(data: UserCreatePayload | UserAuthCreatePayload, options = {} as any): Promise<UserModel> {
+  public async register(data: UserRegisterPayload): Promise<UserModel> {
     if (!data || !data.email) {
       throw new EntityNotFoundException();
     }
-    const countUserEmail = await this.userModel.countDocuments({
-      email: data.email.toLowerCase()
-    });
-    const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
+    // check exited email in user & performer
+    data.email = data.email.toLowerCase();
+    const [countUserEmail, countPerformerEmail] = await Promise.all([
+      this.userModel.countDocuments({
+        email: data.email
+      }),
+      this.performerService.checkExistedEmailorUsername({ email: data.email })
+    ]);
     if (countUserEmail || countPerformerEmail) {
       throw new EmailHasBeenTakenException();
     }
-    const countUserUsername = data.username && await this.findByUsername(data.username);
-    const countPerformerUsername = data.username && await this.performerService.checkExistedEmailorUsername({ username: data.username });
+    // check exited username in user & performer
+    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
+    const [countUserUsername, countPerformerUsername] = await Promise.all([
+      data.username && this.findByUsername(data.username),
+      data.username && this.performerService.checkExistedEmailorUsername({ username: data.username })
+    ]);
     if (countUserUsername || countPerformerUsername) {
       throw new UsernameExistedException();
     }
     const user = { ...data } as any;
-    user.email = data.email.toLowerCase();
-    user.username = data.username ? data.username.trim().toLowerCase() : `user${StringHelper.randomString(8, '0123456789')}`;
+    user.balance = 0;
     user.createdAt = new Date();
     user.updatedAt = new Date();
-    user.roles = options.roles || ['user'];
-    user.status = options.status || STATUS_ACTIVE;
+    user.status = STATUS_ACTIVE;
+    user.roles = [ROLE_USER];
     if (!user.name) {
       user.name = [user.firstName || '', user.lastName || ''].join(' ');
+    }
+    return this.userModel.create(user);
+  }
+
+  // admin create
+  public async create(data: UserCreatePayload): Promise<UserModel> {
+    if (!data || !data.email) {
+      throw new EntityNotFoundException();
+    }
+    // check exited email in user & performer
+    data.email = data.email.toLowerCase();
+    const [countUserEmail, countPerformerEmail] = await Promise.all([
+      this.userModel.countDocuments({
+        email: data.email
+      }),
+      this.performerService.checkExistedEmailorUsername({ email: data.email })
+    ]);
+    if (countUserEmail || countPerformerEmail) {
+      throw new EmailHasBeenTakenException();
+    }
+    // check exited username in user & performer
+    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
+    const [countUserUsername, countPerformerUsername] = await Promise.all([
+      data.username && this.findByUsername(data.username),
+      data.username && this.performerService.checkExistedEmailorUsername({ username: data.username })
+    ]);
+    if (countUserUsername || countPerformerUsername) {
+      throw new UsernameExistedException();
+    }
+    const user = { ...data } as any;
+    user.createdAt = new Date();
+    user.updatedAt = new Date();
+    user.status = STATUS_ACTIVE;
+
+    if (!user.name) {
+      user.name = user.firstName && user.lastName ? [user.firstName || '', user.lastName || ''].join(' ') : 'Unknown';
     }
     return this.userModel.create(user);
   }
@@ -133,87 +177,136 @@ export class UserService {
       updatedAt: new Date(),
       createdAt: new Date()
     }, ['balance', 'roles']) as any;
-    if (!data.name) {
-      // eslint-disable-next-line no-param-reassign
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
-    }
-    if (data.email) {
-      const countUserEmail = await this.userModel.countDocuments({
-        email: data.email.toLowerCase()
-      });
-      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
-      if (countUserEmail || countPerformerEmail) {
-        data.email = '';
-        data.verifiedEmail = false;
-      }
-    }
-    if (data.username) {
-      const countUserUsername = data.username && await this.findByUsername(data.username);
-      const countPerformerUsername = data.username && await this.performerService.checkExistedEmailorUsername({ username: data.username });
-      if (countUserUsername || countPerformerUsername) {
-        data.username = `user${StringHelper.randomString(8, '0123456789')}`;
-      }
+
+    // check exited username in user & performer
+    const [countUserUsername, countPerformerUsername] = await Promise.all([
+      this.findByUsername(data.username),
+      this.performerService.checkExistedEmailorUsername({ username: data.username })
+    ]);
+    if (countUserUsername || countPerformerUsername) {
+      data.username = `user${new Date().getTime()}`;
     }
     data.roles = [ROLE_USER];
+    data.balance = 0;
     return this.userModel.create(data);
   }
 
-  public async update(id: string | ObjectId, payload: UserUpdatePayload, user?: UserDto): Promise<any> {
+  // self update
+  public async update(id: string | Types.ObjectId, payload: UserUpdatePayload, user: UserDto): Promise<any> {
     const data = omit({
       ...payload,
       updatedAt: new Date()
     }, ['balance', 'roles']) as any;
-    const eUser = await this.userModel.findById(id);
-    if (!eUser) {
-      throw new EntityNotFoundException();
-    }
-    if (user && !user.roles.includes('admin') && `${user._id}` !== `${id}`) {
+    if (`${user._id}` !== `${id}`) {
       throw new ForbiddenException();
     }
     if (!data.name) {
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
+      // eslint-disable-next-line no-param-reassign
+      data.name = (data.firstName && data.lastName && [data.firstName || '', data.lastName || ''].join(' ')) || data.username || 'Unknown';
     }
-    if (data.username && data.username !== eUser.username) {
-      const countUserUsername = await this.userModel.countDocuments({
-        username: data.username.trim().toLowerCase(),
-        _id: { $ne: eUser._id }
-      });
-      const countPerformerUsername = await this.performerService.checkExistedEmailorUsername({ username: data.username });
-      if (countUserUsername || countPerformerUsername) {
-        throw new UsernameExistedException();
+
+    if (data.username) {
+      data.username = (data.username || '').trim().toLowerCase();
+      if (data.username !== user.username) {
+        const [countUserUsername, countPerformerUsername] = await Promise.all([
+          this.userModel.countDocuments({
+            username: data.username,
+            _id: { $ne: user._id }
+          }),
+          this.performerService.checkExistedEmailorUsername({ username: data.username })
+        ]);
+        if (countUserUsername || countPerformerUsername) {
+          throw new UsernameExistedException();
+        }
       }
-      data.username = data.username.trim().toLowerCase();
     }
-    if (data.email && data.email !== eUser.email) {
-      const countUserEmail = await this.userModel.countDocuments({
-        email: data.email.toLowerCase(),
-        _id: { $ne: eUser._id }
-      });
-      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
-      if (countUserEmail || countPerformerEmail) {
-        throw new EmailHasBeenTakenException();
+    if (data.email) {
+      data.email = (data.email || '').toLowerCase();
+      if (data.email !== user.email) {
+        const [countUserEmail, countPerformerEmail] = await Promise.all([
+          this.userModel.countDocuments({
+            email: data.email,
+            _id: { $ne: user._id }
+          }),
+          this.performerService.checkExistedEmailorUsername({ email: data.email })
+        ]);
+        if (countUserEmail || countPerformerEmail) {
+          throw new EmailHasBeenTakenException();
+        }
+        data.verifiedEmail = false;
       }
-      data.email = data.email.toLowerCase();
-      data.verifiedEmail = false;
     }
     await this.userModel.updateOne({ _id: id }, data);
-    if (data.email && data.email.toLowerCase() !== eUser.email) {
-      await this.authService.sendVerificationEmail({ _id: eUser._id, email: data?.email.toLowerCase() });
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (data.username && data.username.trim() !== eUser.username) {
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'username'
-      });
+    if (data.email && data.email !== user.email) {
+      data.email = data.email.toLowerCase();
+      if (data.email !== user.email) {
+        await this.authService.sendVerificationEmail({ _id: user._id, email: data.email });
+        await this.authService.updateKey({
+          source: 'user',
+          sourceId: user._id,
+          key: data.email
+        });
+      }
     }
     return user;
+  }
+
+  public async adminUpdate(id: string | Types.ObjectId, payload: AdminUpdatePayload): Promise<any> {
+    const user = await this.userModel.findById(id);
+    if (!user) {
+      throw new EntityNotFoundException();
+    }
+
+    const data = { ...payload };
+    if (!data.name) {
+      // eslint-disable-next-line no-param-reassign
+      data.name = (data.firstName && data.lastName && [data.firstName || '', data.lastName || ''].join(' ')) || data.username || 'Unknown';
+    }
+    if (data.username) {
+      data.username = (data.username || '').trim().toLowerCase();
+      if (data.username !== user.username) {
+        const [countUserUsername, countPerformerUsername] = await Promise.all([
+          this.userModel.countDocuments({
+            username: data.username,
+            _id: { $ne: user._id }
+          }),
+          this.performerService.checkExistedEmailorUsername({ username: data.username })
+        ]);
+        if (countUserUsername || countPerformerUsername) {
+          throw new UsernameExistedException();
+        }
+      }
+    }
+    if (data.email) {
+      data.email = (data.email || '').toLowerCase();
+      if (data.email !== user.email) {
+        const [countUserEmail, countPerformerEmail] = await Promise.all([
+          this.userModel.countDocuments({
+            email: data.email,
+            _id: { $ne: user._id }
+          }),
+          this.performerService.checkExistedEmailorUsername({ email: data.email })
+        ]);
+        if (countUserEmail || countPerformerEmail) {
+          throw new EmailHasBeenTakenException();
+        }
+        data.verifiedEmail = false;
+      }
+    }
+    await this.userModel.updateOne({ _id: id }, data);
+    const newUser = await this.userModel.findById(id);
+    if (data.email && data.email !== user.email) {
+      data.email = data.email.toLowerCase();
+      if (data.email !== user.email) {
+        await this.authService.sendVerificationEmail({ _id: user._id, email: data.email });
+        await this.authService.updateKey({
+          source: 'user',
+          sourceId: user._id,
+          key: data.email
+        });
+      }
+    }
+    return newUser;
   }
 
   public async updateAvatar(user: UserDto, file: FileDto) {
@@ -234,83 +327,28 @@ export class UserService {
     return file;
   }
 
-  public async adminUpdate(id: string | ObjectId, payload: UserAuthUpdatePayload): Promise<any> {
-    const user = await this.userModel.findById(id);
-    if (!user) {
-      throw new EntityNotFoundException();
-    }
-
-    const data = { ...payload };
-    if (!data.name) {
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
-    }
-
-    if (data.username && data.username !== user.username) {
-      const countUserUsername = await this.userModel.countDocuments({
-        username: data.username.trim().toLowerCase(),
-        _id: { $ne: user._id }
-      });
-      const countPerformerUsername = await this.performerService.checkExistedEmailorUsername({ username: data.username });
-      if (countUserUsername || countPerformerUsername) {
-        throw new UsernameExistedException();
-      }
-      data.username = data.username.trim().toLowerCase();
-    }
-    if (data.email && data.email !== user.email) {
-      const countUserEmail = await this.userModel.countDocuments({
-        email: data.email.toLowerCase(),
-        _id: { $ne: user._id }
-      });
-      const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: data.email });
-      if (countUserEmail || countPerformerEmail) {
-        throw new EmailHasBeenTakenException();
-      }
-      data.email = data.email.toLowerCase();
-      data.verifiedEmail = false;
-    }
-    await this.userModel.updateOne({ _id: id }, data);
-    const newUser = await this.userModel.findById(id);
-    if (data.email && data.email.toLowerCase() !== user.email) {
-      await this.authService.sendVerificationEmail({ _id: user._id, email: data.email.toLowerCase() });
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'email'
-      });
-    }
-    // update auth key if username or email has changed
-    if (data.username && data.username.trim() !== user.username) {
-      await this.authService.updateKey({
-        source: 'user',
-        sourceId: user._id,
-        type: 'username'
-      });
-    }
-    return newUser;
-  }
-
-  public async updateVerificationStatus(userId: string | ObjectId): Promise<any> {
+  public async updateVerificationStatus(userId: string | Types.ObjectId): Promise<any> {
     return this.userModel.updateOne(
       {
         _id: userId
       },
-      { status: STATUS.ACTIVE, verifiedEmail: true }
+      { status: STATUS.ACTIVE, verifiedEmail: true, updatedAt: new Date() }
     );
   }
 
   public async updateStats(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: Record<string, number>
   ) {
     await this.userModel.updateOne({ _id: id }, { $inc: payload });
   }
 
-  public async updateCCbillPaymentInfo(userId: | ObjectId, subscriptionId: string) {
+  public async updateCCbillPaymentInfo(userId: | Types.ObjectId, subscriptionId: string) {
     await this.userModel.updateOne({ _id: userId }, { ccbillCardToken: subscriptionId, authorisedCard: true });
   }
 
-  public async updateBalance(userId: string | ObjectId, tokens: number) {
-    await this.userModel.updateOne({ _id: userId }, { $inc: { balance: tokens } });
+  public async updateBalance(userId: string | Types.ObjectId, num: number) {
+    await this.userModel.updateOne({ _id: userId }, { $inc: { balance: num } });
   }
 
   public async delete(id: string) {

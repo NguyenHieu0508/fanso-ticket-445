@@ -1,17 +1,26 @@
 import cookie from 'js-cookie';
+import md5 from 'md5';
 import { ILogin } from 'src/interfaces';
+import getConfig from 'next/config';
 import { APIRequest, TOKEN } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class AuthService extends APIRequest {
   public async login(data: ILogin) {
-    return this.post('/auth/login', data);
+    // hashm5 password
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
+
+    return this.post('/auth/login', {
+      ...data,
+      password
+    });
   }
 
   setToken(token: string): void {
     // https://github.com/js-cookie/js-cookie
     // since Safari does not support, need a better solution
     cookie.set(TOKEN, token);
-    this.setAuthHeaderToken(token);
   }
 
   getToken(): string {
@@ -23,8 +32,10 @@ export class AuthService extends APIRequest {
     cookie.remove(TOKEN);
   }
 
-  updatePassword(password: string, userId?: string, source?: string) {
-    const url = userId ? '/auth/users/password' : '/auth/users/me/password';
+  updatePassword(pw: string, userId?: string, source = 'user') {
+    // hashm5 password
+    const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(pw) : pw;
+    const url = userId ? '/admin/auth/users/password' : '/auth/users/me/password';
     return this.put(url, { userId, password, source });
   }
 

@@ -1,6 +1,8 @@
+import { authService } from '@services/auth.service';
 import {
   cloneDeep
 } from 'lodash';
+import Router from 'next/router';
 import * as pathToRegexp from 'path-to-regexp';
 
 /**
@@ -91,4 +93,17 @@ export function getResponseError(data: any) {
 
 export function validateUsername(text: string) {
   return /^[a-z0-9]+$/.test(text);
+}
+
+export function redirectLogin(ctx) {
+  if (typeof window !== 'undefined') {
+    authService.removeToken();
+    Router.push('/auth/login');
+    return;
+  }
+
+  // fix for production build
+  ctx.res.setHeader && ctx.res.setHeader('Set-Cookie', ['token=deleted; Max-Age=0']);
+  ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
+  ctx.res.end && ctx.res.end();
 }

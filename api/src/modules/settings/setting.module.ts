@@ -10,6 +10,7 @@ import { SettingFileUploadController } from './controllers/setting-file-upload.c
 import { FileModule } from '../file/file.module';
 import { AdminSettingController } from './controllers/admin-setting.controller';
 import { MenuController } from './controllers/menu.controller';
+import { performerProviders } from '../performer/providers';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { MenuController } from './controllers/menu.controller';
   providers: [
     ...settingProviders,
     ...menuProviders,
+    ...performerProviders,
     SettingService,
     MenuService
   ],

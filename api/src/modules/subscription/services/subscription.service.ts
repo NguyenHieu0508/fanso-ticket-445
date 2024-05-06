@@ -1,17 +1,20 @@
 /* eslint-disable no-await-in-loop */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { Model } from 'mongoose';
+import {
+  Injectable, Inject, forwardRef, HttpException
+} from '@nestjs/common';
+import { Model, Types } from 'mongoose';
 import {
   PageableData,
   EntityNotFoundException
 } from 'src/kernel';
-import { ObjectId } from 'mongodb';
 import { UserService, UserSearchService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserSearchRequestPayload } from 'src/modules/user/payloads';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import * as moment from 'moment';
+import { PaymentDto } from 'src/modules/payment/dtos';
+import { PAYMENT_TYPE } from 'src/modules/payment/constants';
 import { SubscriptionModel } from '../models/subscription.model';
 import { SUBSCRIPTION_MODEL_PROVIDER } from '../providers/subscription.provider';
 import {
@@ -21,7 +24,6 @@ import {
 } from '../payloads';
 import { SubscriptionDto } from '../dtos/subscription.dto';
 import {
-  SUBSCRIPTION_TYPE,
   SUBSCRIPTION_STATUS
 } from '../constants';
 
@@ -39,21 +41,22 @@ export class SubscriptionService {
   ) {
   }
 
-  public async updateSubscriptionId({
-    userId, performerId, transactionId, paymentGateway = 'stripe'
-  }, subscriptionId: string) {
+  public async updateSubscriptionId(transaction: PaymentDto, subscriptionId: string) {
+    const {
+      sourceId: userId, performerId, _id: transactionId, paymentGateway = 'stripe', type
+    } = transaction;
     let subscription = await this.subscriptionModel.findOne({ userId, performerId });
     if (!subscription) {
       subscription = await this.subscriptionModel.create({
         createdAt: new Date(),
         updatedAt: new Date(),
         expiredAt: new Date(),
-        status: SUBSCRIPTION_STATUS.CREATED,
         userId,
         performerId,
         transactionId
       });
     }
+    subscription.status = type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? SUBSCRIPTION_STATUS.ACTIVE : SUBSCRIPTION_STATUS.CREATED;
     subscription.paymentGateway = paymentGateway;
     subscription.subscriptionId = subscriptionId;
     await subscription.save();
@@ -73,11 +76,12 @@ export class SubscriptionService {
   ): Promise<SubscriptionDto> {
     const payload = { ...data } as any;
     const existSubscription = await this.subscriptionModel.findOne({
-      subscriptionType: SUBSCRIPTION_TYPE.FREE,
       userId: payload.userId,
-      performerId: payload.performerId,
-      expiredAt: payload.expiredAt
+      performerId: payload.performerId
     });
+    if (existSubscription && moment(existSubscription.expiredAt).isAfter(moment())) {
+      throw new HttpException('You already have an existing subscription!', 422);
+    }
     if (existSubscription) {
       existSubscription.expiredAt = new Date(payload.expiredAt);
       existSubscription.updatedAt = new Date();
@@ -133,15 +137,27 @@ export class SubscriptionService {
       query.subscriptionType = req.subscriptionType;
     }
     if (req.q) {
-      const usersSearch = await this.userSearchService.searchByKeyword({ q: req.q } as UserSearchRequestPayload);
-      const Ids = usersSearch ? usersSearch.map((u) => u._id) : [];
-      query.userId = { $in: Ids };
+      query.subscriptionId = new RegExp(req.q, 'i');
     }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
         $gte: moment(req.fromDate).startOf('day').toDate(),
         $lte: moment(req.toDate).endOf('day').toDate()
       };
+    }
+    if (req.status) {
+      query.status = req.status;
+      if (req.status === 'suspended') {
+        query.status = 'active';
+        query.expiredAt = {
+          $lt: new Date()
+        };
+      } else if (req.status === 'active') {
+        query.status = 'active';
+        query.expiredAt = {
+          $gt: new Date()
+        };
+      }
     }
     let sort = {
       updatedAt: -1
@@ -156,8 +172,8 @@ export class SubscriptionService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.subscriptionModel.countDocuments(query)
     ]);
     const subscriptions = data.map((d) => new SubscriptionDto(d));
@@ -190,13 +206,9 @@ export class SubscriptionService {
     user: UserDto
   ): Promise<PageableData<SubscriptionDto>> {
     const query = {
-      status: { $ne: SUBSCRIPTION_STATUS.CREATED }
+      status: { $ne: SUBSCRIPTION_STATUS.CREATED },
+      performerId: user._id
     } as any;
-    if (req.performerId) {
-      query.performerId = req.performerId;
-    } else {
-      query.performerId = user._id;
-    }
     if (req.userId) {
       query.userId = req.userId;
     }
@@ -206,7 +218,20 @@ export class SubscriptionService {
     if (req.subscriptionType) {
       query.subscriptionType = req.subscriptionType;
     }
-
+    if (req.status) {
+      query.status = req.status;
+      if (req.status === 'suspended') {
+        query.status = 'active';
+        query.expiredAt = {
+          $lt: new Date()
+        };
+      } else if (req.status === 'active') {
+        query.status = 'active';
+        query.expiredAt = {
+          $gt: new Date()
+        };
+      }
+    }
     if (req.fromDate && req.toDate) {
       query.createdAt = {
         $gte: moment(req.fromDate).startOf('day').toDate(),
@@ -233,8 +258,8 @@ export class SubscriptionService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.subscriptionModel.countDocuments(query)
     ]);
 
@@ -265,6 +290,20 @@ export class SubscriptionService {
       userId: user._id,
       status: { $ne: SUBSCRIPTION_STATUS.CREATED }
     } as any;
+    if (req.status) {
+      query.status = req.status;
+      if (req.status === 'suspended') {
+        query.status = 'active';
+        query.expiredAt = {
+          $lt: new Date()
+        };
+      } else if (req.status === 'active') {
+        query.status = 'active';
+        query.expiredAt = {
+          $gt: new Date()
+        };
+      }
+    }
     if (req.performerId) {
       query.performerId = req.performerId;
     }
@@ -290,8 +329,8 @@ export class SubscriptionService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.subscriptionModel.countDocuments(query)
     ]);
     const subscriptions = data.map((d) => new SubscriptionDto(d));
@@ -320,8 +359,8 @@ export class SubscriptionService {
   }
 
   public async checkSubscribed(
-    performerId: string | ObjectId,
-    userId: string | ObjectId
+    performerId: string | Types.ObjectId,
+    userId: string | Types.ObjectId
   ): Promise<any> {
     if (performerId.toString() === userId.toString()) {
       return 1;
@@ -338,12 +377,12 @@ export class SubscriptionService {
     return subscription;
   }
 
-  public async performerTotalSubscriptions(performerId: string | ObjectId) {
+  public async performerTotalSubscriptions(performerId: string | Types.ObjectId) {
     const data = await this.subscriptionModel.countDocuments({ performerId, expiredAt: { $gt: new Date() } });
     return data;
   }
 
-  public async findById(id: string | ObjectId): Promise<SubscriptionModel> {
+  public async findById(id: string | Types.ObjectId): Promise<SubscriptionModel> {
     const data = await this.subscriptionModel.findById(id);
     return data;
   }

@@ -8,7 +8,9 @@ import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
 import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
-import { ReplyCommentListener, ReactionCommentListener } from './listeners';
+import { ReplyCommentListener, ReactionCommentListener, DeleteUserListener } from './listeners';
+import { FeedModule } from '../feed/feed.module';
+import { MailerModule } from '../mailer/mailer.module';
 
 @Module({
   imports: [
@@ -17,17 +19,20 @@ import { ReplyCommentListener, ReactionCommentListener } from './listeners';
     forwardRef(() => AuthModule),
     forwardRef(() => PerformerModule),
     forwardRef(() => PerformerAssetsModule),
-    forwardRef(() => ReactionModule)
+    forwardRef(() => ReactionModule),
+    forwardRef(() => FeedModule),
+    forwardRef(() => MailerModule)
   ],
   providers: [
     ...commentProviders,
     CommentService,
     ReplyCommentListener,
-    ReactionCommentListener
+    ReactionCommentListener,
+    DeleteUserListener
   ],
   controllers: [
     CommentController
   ],
-  exports: []
+  exports: [CommentService]
 })
 export class CommentModule {}

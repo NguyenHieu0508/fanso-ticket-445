@@ -1,18 +1,18 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
 export class SubscriptionDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
   subscriptionType: string;
 
-  userId: ObjectId;
+  userId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   subscriptionId: string;
 
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
 
   paymentGateway: string;
 

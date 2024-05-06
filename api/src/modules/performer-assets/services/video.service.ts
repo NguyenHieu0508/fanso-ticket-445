@@ -1,12 +1,10 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import {
   QueueEventService,
   QueueEvent,
-  AgendaService,
   EntityNotFoundException,
   ForbiddenException,
   StringHelper
@@ -40,8 +38,6 @@ export const CONVERT_TEASER_CHANNEL = 'CONVERT_TEASER_CHANNEL';
 export const PERFORMER_COUNT_VIDEO_CHANNEL = 'PERFORMER_COUNT_VIDEO_CHANNEL';
 const FILE_PROCESSED_TOPIC = 'FILE_PROCESSED';
 const TEASER_PROCESSED_TOPIC = 'TEASER_PROCESSED_TOPIC';
-const SCHEDULE_VIDEO_AGENDA = 'SCHEDULE_VIDEO_AGENDA';
-
 @Injectable()
 export class VideoService {
   constructor(
@@ -56,8 +52,7 @@ export class VideoService {
     @Inject(PERFORMER_VIDEO_MODEL_PROVIDER)
     private readonly PerformerVideoModel: Model<VideoModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly fileService: FileService,
-    private readonly agenda: AgendaService
+    private readonly fileService: FileService
   ) {
     this.queueEventService.subscribe(
       CONVERT_TEASER_CHANNEL,
@@ -69,69 +64,18 @@ export class VideoService {
       FILE_PROCESSED_TOPIC,
       this.handleFileProcessed.bind(this)
     );
-    this.defineJobs();
   }
 
-  private async defineJobs() {
-    const collection = (this.agenda as any)._collection;
-    await collection.deleteMany({
-      name: {
-        $in: [
-          SCHEDULE_VIDEO_AGENDA
-        ]
-      }
-    });
-
-    this.agenda.define(SCHEDULE_VIDEO_AGENDA, {}, this.scheduleVideo.bind(this));
-    this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
+  public async find(query) {
+    return this.PerformerVideoModel.find(query);
   }
 
-  private async scheduleVideo(job: any, done: any): Promise<void> {
-    try {
-      const videos = await this.PerformerVideoModel.find({
-        isSchedule: true,
-        scheduledAt: { $lte: new Date() }
-      }).lean();
-      await Promise.all(videos.map((video) => {
-        const v = new VideoDto(video);
-        this.PerformerVideoModel.updateOne(
-          {
-            _id: v._id
-          },
-          {
-            isSchedule: false,
-            status: VIDEO_STATUS.ACTIVE,
-            updatedAt: new Date()
-          }
-        );
-        const oldStatus = video.status;
-        return this.queueEventService.publish(
-          new QueueEvent({
-            channel: PERFORMER_COUNT_VIDEO_CHANNEL,
-            eventName: EVENT.UPDATED,
-            data: {
-              ...v,
-              oldStatus
-            }
-          })
-        );
-      }));
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log('Schedule video error', e);
-    } finally {
-      job.remove();
-      this.agenda.schedule('1 hour from now', SCHEDULE_VIDEO_AGENDA, {});
-      typeof done === 'function' && done();
-    }
-  }
-
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     const video = await this.PerformerVideoModel.findById(id);
     return new VideoDto(video);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]) {
+  public async findByIds(ids: string[] | Types.ObjectId[]) {
     const videos = await this.PerformerVideoModel.find({ _id: { $in: ids } });
     return videos;
   }
@@ -142,6 +86,7 @@ export class VideoService {
       fileUrl = `${fileUrl}?videoId=${video._id}&token=${jwToken}`;
     }
     return {
+      _id: file._id,
       name: file.name,
       url: fileUrl,
       duration: file.duration,
@@ -337,7 +282,7 @@ export class VideoService {
       this.performerService.findById(video.performerId),
       this.fileService.findByIds(fileIds),
       video.participantIds.length ? await this.performerService.findByIds(participantIds) : [],
-      this.reactionService.findByQuery({ objectType: REACTION_TYPE.VIDEO, objectId: video._id })
+      this.reactionService.findByQuery({ objectType: REACTION_TYPE.VIDEO, objectId: video._id, createdBy: currentUser?._id })
     ]);
 
     // TODO - define interface or dto?
@@ -346,7 +291,7 @@ export class VideoService {
     const teaserFile = files.find((f) => `${f._id}` === `${dto.teaserId}`);
     const videoFile = files.find((f) => `${f._id}` === `${dto.fileId}`);
     dto.isLiked = !!reactions.filter((r) => r.action === REACTION.LIKE).length;
-    dto.isBookmarked = !!reactions.filter((r) => r.action === REACTION.BOOK_MARK).length;
+    dto.isBookmarked = !!reactions.filter((r) => r.action === REACTION.BOOKMARK).length;
     dto.performer = performer ? new PerformerDto(performer).toPublicDetailsResponse() : null;
     // TODO check video for sale or subscriber
     if (!dto.isSale) {
@@ -367,7 +312,10 @@ export class VideoService {
       dto.isBought = true;
       dto.isSubscribed = true;
     }
-    const canView = (!dto.isSale && dto.isSubscribed) || (dto.isSale && dto.isBought);
+    let canView = (!dto.isSale && dto.isSubscribed) || (dto.isSale && dto.isBought);
+    if (video.isSchedule && moment(video.scheduledAt).isBefore(new Date())) {
+      canView = false;
+    }
     dto.thumbnail = thumbnailFile && {
       url: thumbnailFile.getUrl(),
       thumbnails: thumbnailFile.getThumbnails()
@@ -379,7 +327,7 @@ export class VideoService {
     return dto;
   }
 
-  public async updateInfo(id: string | ObjectId, payload: VideoUpdatePayload, files: any, updater: UserDto): Promise<VideoDto> {
+  public async updateInfo(id: string | Types.ObjectId, payload: VideoUpdatePayload, files: any, updater: UserDto): Promise<VideoDto> {
     const { video: videoFile, thumbnail: thumbnailFile, teaser: teaserFile } = files;
     const video = await this.PerformerVideoModel.findById(id);
     if (!video) {
@@ -491,13 +439,12 @@ export class VideoService {
     return dto;
   }
 
-  public async delete(id: string) {
+  public async delete(id: string, user: UserDto) {
     const video = await this.PerformerVideoModel.findById(id);
     if (!video) {
       throw new EntityNotFoundException();
     }
-
-    await video.remove();
+    await this.PerformerVideoModel.deleteOne({ _id: video._id });
     video.fileId && (await this.fileService.remove(video.fileId));
     video.teaserId && (await this.fileService.remove(video.teaserId));
     video.thumbnailId && (await this.fileService.remove(video.fileId));
@@ -505,7 +452,7 @@ export class VideoService {
       new QueueEvent({
         channel: PERFORMER_COUNT_VIDEO_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new VideoDto(video)
+        data: { ...new VideoDto(video), user }
       })
     );
     await this.queueEventService.publish(
@@ -537,8 +484,8 @@ export class VideoService {
     return true;
   }
 
-  public async increaseView(id: string | ObjectId) {
-    return this.PerformerVideoModel.updateOne(
+  public async increaseView(id: string | Types.ObjectId) {
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.views': 1 }
@@ -546,8 +493,8 @@ export class VideoService {
     );
   }
 
-  public async increaseComment(id: string | ObjectId, num = 1) {
-    return this.PerformerVideoModel.updateOne(
+  public async increaseComment(id: string | Types.ObjectId, num = 1) {
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -555,8 +502,8 @@ export class VideoService {
     );
   }
 
-  public async increaseLike(id: string | ObjectId, num = 1) {
-    return this.PerformerVideoModel.updateOne(
+  public async increaseLike(id: string | Types.ObjectId, num = 1) {
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -564,8 +511,8 @@ export class VideoService {
     );
   }
 
-  public async increaseFavourite(id: string | ObjectId, num = 1) {
-    return this.PerformerVideoModel.updateOne(
+  public async increaseFavourite(id: string | Types.ObjectId, num = 1) {
+    await this.PerformerVideoModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }
@@ -586,6 +533,12 @@ export class VideoService {
     if (user._id.toString() === video.performerId.toString()) {
       return true;
     }
+
+    // check schedule status
+    if (video.isSchedule && moment(video.scheduledAt).isBefore(new Date())) {
+      throw new ForbiddenException();
+    }
+
     if (!video.isSale) {
       // check subscription
       const subscribed = await this.subscriptionService.checkSubscribed(video.performerId, user._id);

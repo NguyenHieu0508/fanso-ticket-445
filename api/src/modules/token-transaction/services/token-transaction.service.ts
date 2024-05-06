@@ -1,13 +1,14 @@
 /* eslint-disable no-nested-ternary */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable, Inject, forwardRef, HttpException
+} from '@nestjs/common';
 import {
   EntityNotFoundException,
   QueueEventService,
   QueueEvent
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import {
   VideoService,
   ProductService,
@@ -27,10 +28,12 @@ import {
   PRIVATE_CHAT,
   PUBLIC_CHAT
 } from 'src/modules/stream/constant';
-import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { MessageService } from 'src/modules/message/services';
 import { MESSAGE_TYPE } from 'src/modules/message/constants';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { PAYMENT_TOKEN_MODEL_PROVIDER } from '../providers';
 import { TokenTransactionModel } from '../models';
 import {
@@ -54,7 +57,7 @@ export class TokenTransactionService {
     @Inject(PAYMENT_TOKEN_MODEL_PROVIDER)
     private readonly TokenPaymentModel: Model<TokenTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketService: SocketUserService,
+    private readonly socketUserService: SocketUserService,
     @Inject(forwardRef(() => VideoService))
     private readonly videoService: VideoService,
     @Inject(forwardRef(() => ProductService))
@@ -71,7 +74,7 @@ export class TokenTransactionService {
     private readonly messageService: MessageService
   ) {}
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     return this.TokenPaymentModel.findById(id);
   }
 
@@ -97,28 +100,36 @@ export class TokenTransactionService {
   ) {
     const product = await this.productService.findById(id);
     if (!product) throw new EntityNotFoundException();
-    if (user.balance < product.price) throw new NotEnoughMoneyException();
+
     const quantity = payload.quantity || 1;
+    const totalPrice = quantity * product.price;
+
+    if (user.balance < totalPrice) {
+      throw new NotEnoughMoneyException();
+    }
+
     if (product.type === PRODUCT_TYPE.PHYSICAL && quantity > product.stock) {
       throw new OverProductStockException();
     }
-    const storeProducts = [];
-    let totalPrice = 0;
-    totalPrice += quantity * product.price;
-    storeProducts.push({
-      quantity,
-      price: quantity * product.price,
-      name: product.name,
-      description: `purchase product ${product.name} x${quantity}`,
-      productId: product._id,
-      productType: product.type,
-      performerId: product.performerId
-    });
+
+    const storeProducts = [
+      {
+        quantity,
+        price: totalPrice,
+        name: product.name,
+        description: `purchase product ${product.name} x${quantity}`,
+        productId: product._id,
+        productType: product.type,
+        performerId: product.performerId
+      }
+    ];
+
     const transaction = await this.createPaymentTokenProduct(
       storeProducts,
       totalPrice,
       user
     );
+
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
       new QueueEvent({
@@ -130,6 +141,7 @@ export class TokenTransactionService {
         }
       })
     );
+
     return transaction;
   }
 
@@ -191,6 +203,11 @@ export class TokenTransactionService {
         data: new TokenTransactionDto(transaction)
       })
     );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: stream }
+    );
     return transaction;
   }
 
@@ -244,6 +261,11 @@ export class TokenTransactionService {
         data: new TokenTransactionDto(transaction)
       })
     );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: video }
+    );
     return transaction;
   }
 
@@ -272,7 +294,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  public async purchaseGallery(id: string | ObjectId, user: PerformerDto) {
+  public async purchaseGallery(id: string | Types.ObjectId, user: PerformerDto) {
     const gallery = await this.galleryService.findById(id);
     if (!gallery || (gallery && !gallery.price)) {
       throw new EntityNotFoundException();
@@ -289,6 +311,12 @@ export class TokenTransactionService {
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
       })
+    );
+
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: gallery }
     );
     return transaction;
   }
@@ -321,7 +349,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  async sendTips(user: UserDto, performerId: string, payload: SendTipsPayload) {
+  public async sendTips(user: UserDto, performerId: string, payload: SendTipsPayload) {
     const {
       price, conversationId, streamType, sessionId
     } = payload;
@@ -332,6 +360,14 @@ export class TokenTransactionService {
 
     if (!price || user.balance < price) {
       throw new NotEnoughMoneyException();
+    }
+    const minTipPrice = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_TIP_PRICE) || 1;
+    const maxTipPrice = SettingService.getValueByKey(SETTING_KEYS.MAXIMUM_TIP_PRICE) || 1000;
+    if (price < minTipPrice) {
+      throw new HttpException(`Minimum tip amount is $${minTipPrice}`, 422);
+    }
+    if (price > maxTipPrice) {
+      throw new HttpException(`Maximum tip amount is $${maxTipPrice}`, 422);
     }
 
     const paymentTransaction = new this.TokenPaymentModel();
@@ -376,7 +412,8 @@ export class TokenTransactionService {
         conversationId,
         {
           type: MESSAGE_TYPE.TIP,
-          text: `${user?.name || user?.username} tipped $${price.toFixed(2)}`
+          text: `${user?.name || user?.username} tipped $${price.toFixed(2)}`,
+          fileIds: []
         },
         {
           source: paymentTransaction.source,
@@ -388,86 +425,7 @@ export class TokenTransactionService {
     return paymentTransaction;
   }
 
-  // async sendGift(user: PerformerDto, giftId: string, payload: SendGiftPayload) {
-  //   const { performerId, conversationId } = payload;
-  //   const performer = await this.performerService.findById(performerId);
-  //   if (!performer) {
-  //     throw new EntityNotFoundException();
-  //   }
-  //   const gift = await this.giftService.findById(giftId);
-  //   if (!gift) {
-  //     throw new EntityNotFoundException();
-  //   }
-  //   if (!gift || user.balance < gift.price) {
-  //     throw new NotEnoughMoneyException();
-  //   }
-
-  //   const paymentTransaction = new this.TokenPaymentModel();
-  //   paymentTransaction.originalPrice = gift.price;
-  //   paymentTransaction.totalPrice = gift.price;
-  //   paymentTransaction.source = ROLE.PERFORMER;
-  //   paymentTransaction.sourceId = user._id;
-  //   paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.PERFORMER;
-  //   paymentTransaction.performerId = performer._id;
-  //   paymentTransaction.targetId = performer._id;
-  //   paymentTransaction.type = PURCHASE_ITEM_TYPE.GIFT;
-  //   paymentTransaction.products = [
-  //     {
-  //       name: `Send ${gift.title} to ${performer?.name || performer?.username || 'N/A'}`,
-  //       description: `Send a ${gift.price.toFixed(2)} tokens gift to ${performer?.name || performer?.username || 'N/A'}`,
-  //       price: gift.price,
-  //       productId: performer._id,
-  //       productType: PURCHASE_ITEM_TARTGET_TYPE.PERFORMER,
-  //       performerId: performer._id,
-  //       quantity: 1
-  //     }
-  //   ];
-  //   paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
-  //   await paymentTransaction.save();
-  //   await this.queueEventService.publish(
-  //     new QueueEvent({
-  //       channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-  //       eventName: EVENT.CREATED,
-  //       data: new PaymentDto(paymentTransaction)
-  //     })
-  //   );
-  //   if (conversationId) {
-  //     const conversation = await this.conversationService.findById(conversationId);
-  //     const stream = conversation.streamId && await this.streamService.findOne({ _id: conversation.streamId });
-  //     // send notification to room chat
-  //     if (stream) {
-  //       const roomName = this.streamService.getRoomName(conversationId, `stream_${stream.type}`);
-  //       const file = gift.fileId && await this.fileService.findById(gift.fileId);
-  //       if (file) {
-  //         const thumbs = new FileDto(file).getThumbnails();
-  //         await this.socketService.emitToRoom(
-  //           roomName,
-  //           `message_created_conversation_${conversationId}`,
-  //           {
-  //             text: `${user?.name || user?.username} send a ${gift.title.toUpperCase()} <img src="${thumbs[0]}" alt="gift-img" />`,
-  //             _id: generateUuid(),
-  //             conversationId,
-  //             isGift: true
-  //           }
-  //         );
-  //       } else {
-  //         await this.socketService.emitToRoom(
-  //           roomName,
-  //           `message_created_conversation_${conversationId}`,
-  //           {
-  //             text: `${user?.name || user?.username} send a ${gift.title} ${gift.price.toFixed(2)}`,
-  //             _id: generateUuid(),
-  //             conversationId,
-  //             isGift: true
-  //           }
-  //         );
-  //       }
-  //     }
-  //   }
-  //   return paymentTransaction;
-  // }
-
-  public async purchasePostFeed(id: string | ObjectId, user: PerformerDto) {
+  public async purchasePostFeed(id: string | Types.ObjectId, user: PerformerDto) {
     const feed = await this.feedService.findById(id);
     if (!feed || (feed && !feed.price)) {
       throw new EntityNotFoundException();
@@ -484,6 +442,11 @@ export class TokenTransactionService {
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
       })
+    );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: new FeedDto(feed) }
     );
     return transaction;
   }
@@ -513,56 +476,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  // public async purchaseMessage(messageId: string | ObjectId, user: PerformerDto) {
-  //   const message = await this.messageService.findById(messageId);
-  //   if (!message || !message.isSale) {
-  //     throw new EntityNotFoundException();
-  //   }
-  //   if (user.balance < message.price) throw new NotEnoughMoneyException();
-  //   const transaction = await this.createPaymentTokenMessage(
-  //     message,
-  //     user
-  //   );
-  //   // TODO - earning listener, order listener
-  //   await this.queueEventService.publish(
-  //     new QueueEvent({
-  //       channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-  //       eventName: EVENT.CREATED,
-  //       data: new PaymentDto(transaction)
-  //     })
-  //   );
-  //   return transaction;
-  // }
-
-  // public async createPaymentTokenMessage(
-  //   message,
-  //   user
-  // ) {
-  //   const paymentTransaction = new this.TokenPaymentModel();
-  //   paymentTransaction.originalPrice = message.price;
-  //   paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
-  //   paymentTransaction.sourceId = user._id;
-  //   paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.MESSAGE;
-  //   paymentTransaction.targetId = message._id;
-  //   paymentTransaction.performerId = message.senderId;
-  //   paymentTransaction.type = PURCHASE_ITEM_TYPE.MESSAGE;
-  //   paymentTransaction.totalPrice = message.price;
-  //   paymentTransaction.products = [
-  //     {
-  //       name: 'Unlock message',
-  //       description: message.text,
-  //       price: message.price,
-  //       productId: message._id,
-  //       productType: PURCHASE_ITEM_TARTGET_TYPE.MESSAGE,
-  //       performerId: message.senderId,
-  //       quantity: 1
-  //     }
-  //   ];
-  //   paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
-  //   return paymentTransaction.save();
-  // }
-
-  findOne(filter) {
+  public findOne(filter) {
     return this.TokenPaymentModel.findOne(filter);
   }
 }

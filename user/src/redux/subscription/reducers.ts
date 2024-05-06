@@ -1,6 +1,7 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { merge } from 'lodash';
 import { IReduxAction } from 'src/interfaces';
+
 import { setSubscription } from './actions';
 
 const initialState = {

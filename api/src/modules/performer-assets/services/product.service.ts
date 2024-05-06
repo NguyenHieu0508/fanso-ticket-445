@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, forwardRef, ForbiddenException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, QueueEventService, QueueEvent, StringHelper
 } from 'src/kernel';
@@ -57,7 +56,7 @@ export class ProductService {
     return products.map((p) => new ProductDto(p));
   }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     const data = await this.productModel.findById(id);
     return data;
   }
@@ -106,7 +105,7 @@ export class ProductService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: ProductUpdatePayload,
     digitalFile: FileDto,
     imageFile: FileDto,
@@ -169,22 +168,20 @@ export class ProductService {
     return dto;
   }
 
-  public async delete(id: string | ObjectId): Promise<boolean> {
+  public async delete(id: string | Types.ObjectId, user: UserDto): Promise<boolean> {
     const product = await this.productModel.findOne({ _id: id });
     if (!product) {
       throw new EntityNotFoundException();
     }
-
-    await product.remove();
-    product.digitalFileId
-      && (await this.fileService.remove(product.digitalFileId));
+    await this.productModel.deleteOne({ _id: product._id });
+    product.digitalFileId && (await this.fileService.remove(product.digitalFileId));
     product.imageId && (await this.fileService.remove(product.imageId));
 
     await this.queueEventService.publish(
       new QueueEvent({
         channel: PERFORMER_PRODUCT_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new ProductDto(product)
+        data: { ...new ProductDto(product), user }
       })
     );
     await this.queueEventService.publish(
@@ -209,7 +206,7 @@ export class ProductService {
       product.imageId ? this.fileService.findById(product.imageId) : null,
       product.digitalFileId ? this.fileService.findById(product.digitalFileId) : null
     ]);
-    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOK_MARK, REACTION_TYPE.PRODUCT);
+    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOKMARK, REACTION_TYPE.PRODUCT);
     const dto = new ProductDto(product);
     dto.isBookMarked = !!bookmark;
     dto.image = image ? image.getUrl() : null;
@@ -229,7 +226,7 @@ export class ProductService {
 
   public async userGetDetails(id: string, user: UserDto) {
     const query = isObjectId(id) ? { _id: id } : { slug: id };
-    const product = await this.productModel.findOne(query);
+    const product = await this.productModel.findOne(query as any);
     if (!product) {
       throw new EntityNotFoundException();
     }
@@ -238,7 +235,7 @@ export class ProductService {
       this.performerService.findById(product.performerId),
       product.imageId ? this.fileService.findById(product.imageId) : null
     ]);
-    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOK_MARK, REACTION_TYPE.PRODUCT);
+    const bookmark = user && await this.reactionService.checkExisting(product._id, user._id, REACTION.BOOKMARK, REACTION_TYPE.PRODUCT);
     const dto = new ProductDto(product);
     dto.isBookMarked = !!bookmark;
     dto.image = image ? image.getUrl() : null;
@@ -247,15 +244,15 @@ export class ProductService {
     return dto;
   }
 
-  public async updateStock(id: string | ObjectId, num = -1) {
-    return this.productModel.updateOne(
+  public async updateStock(id: string | Types.ObjectId, num = -1) {
+    await this.productModel.updateOne(
       { _id: id },
       { $inc: { stock: num } }
     );
   }
 
-  public async updateCommentStats(id: string | ObjectId, num = 1) {
-    return this.productModel.updateOne(
+  public async updateCommentStats(id: string | Types.ObjectId, num = 1) {
+    await this.productModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.comments': num }
@@ -263,8 +260,8 @@ export class ProductService {
     );
   }
 
-  public async updateLikeStats(id: string | ObjectId, num = 1) {
-    return this.productModel.updateOne(
+  public async updateLikeStats(id: string | Types.ObjectId, num = 1) {
+    await this.productModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.likes': num }
@@ -272,8 +269,8 @@ export class ProductService {
     );
   }
 
-  public async updateBookmarkStats(id: string | ObjectId, num = 1) {
-    return this.productModel.updateOne(
+  public async updateBookmarkStats(id: string | Types.ObjectId, num = 1) {
+    await this.productModel.updateOne(
       { _id: id },
       {
         $inc: { 'stats.bookmarks': num }
@@ -283,7 +280,7 @@ export class ProductService {
 
   public async generateDownloadLink(productId: string, user: UserDto, jwToken: string) {
     const query = isObjectId(productId) ? { _id: productId } : { slug: productId };
-    const product = await this.productModel.findOne(query);
+    const product = await this.productModel.findOne(query as any);
     if (!product.digitalFileId) throw new EntityNotFoundException();
     const file = await this.fileService.findById(product.digitalFileId);
     if (!file) throw new EntityNotFoundException();

@@ -9,7 +9,6 @@ import {
   UsePipes,
   ValidationPipe,
   Body,
-  ForbiddenException,
   Get,
   Query,
   Param,
@@ -18,13 +17,15 @@ import {
 } from '@nestjs/common';
 import { DataResponse, getConfig } from 'src/kernel';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
-import { MultiFileUploadInterceptor, FilesUploaded } from 'src/modules/file';
+import {
+  FileUploaded, FileUploadInterceptor, FileDto
+} from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { MessageService, NotificationMessageService } from '../services';
 import {
-  MessageListRequest, MessageCreatePayload, PrivateMessageCreatePayload
+  MessageListRequest, MessageCreatePayload
 } from '../payloads';
 import { MessageDto } from '../dtos';
 
@@ -36,57 +37,60 @@ export class MessageController {
     private readonly notificationMessageService: NotificationMessageService
   ) { }
 
-  @Post('/private/file')
+  @Post('/public/file/photo')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
   @UseInterceptors(
-    // TODO - check and support multiple files!!!
-    MultiFileUploadInterceptor([
+    FileUploadInterceptor(
+      'message-photo',
+      'file',
       {
-        type: 'message-photo',
-        fieldName: 'message-photo',
-        options: {
-          destination: getConfig('file').imageDir,
-          uploadImmediately: true,
-          generateThumbnail: true,
-          thumbnailSize: {
-            width: 250,
-            height: 250
-          },
-          acl: S3ObjectCannelACL.PublicRead,
-          server: Storage.S3
-        }
+        destination: getConfig('file').messageDir,
+        acl: S3ObjectCannelACL.PublicRead,
+        server: Storage.S3
       }
-    ])
+    )
   )
-  async createPrivateFileMessage(
-    @FilesUploaded() files: Record<string, any>,
-    @Body() payload: PrivateMessageCreatePayload,
-    @Request() req: any
-  ): Promise<DataResponse<MessageDto>> {
-    if (req.authUser.sourceId.toString() === payload.recipientId.toString()) {
-      throw new ForbiddenException();
-    }
+  async validatePublicPhoto(
+    @FileUploaded() file: FileDto
+  ) {
+    await this.messageService.validatePhotoFile(file, true);
+    return DataResponse.ok({
+      ...file.toResponse(),
+      url: file.getUrl()
+    });
+  }
 
-    const message = await this.messageService.createPrivateFileMessage(
+  @Post('/private/file/video')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseInterceptors(
+    FileUploadInterceptor(
+      'message-video',
+      'file',
       {
-        source: req.authUser.source,
-        sourceId: req.authUser.sourceId
-      },
-      {
-        source: payload.recipientType,
-        sourceId: payload.recipientId
-      },
-      files['message-photo'],
-      payload
-    );
-    return DataResponse.ok(message);
+        destination: getConfig('file').messageDir,
+        acl: S3ObjectCannelACL.PublicRead,
+        server: Storage.S3
+      }
+    )
+  )
+  async createVideoFileMessage(
+    @FileUploaded() file: FileDto
+  ) {
+    await this.messageService.validateVideoFile(file);
+    return DataResponse.ok({
+      ...file.toResponse(),
+      url: file.getUrl()
+    });
   }
 
   @Post('/read-all/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async readAllMessage(
     @Param('conversationId') conversationId: string,
     @CurrentUser() user: UserDto
@@ -98,7 +102,7 @@ export class MessageController {
   @Get('/counting-not-read-messages')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async countTotalNotReadMessage(
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
@@ -109,22 +113,23 @@ export class MessageController {
   @Get('/conversations/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async loadMessages(
-    @Query() req: MessageListRequest,
+    @Query() query: MessageListRequest,
     @Param('conversationId') conversationId: string,
-    @CurrentUser() user: UserDto
+    @CurrentUser() user: UserDto,
+    @Request() req: any
   ): Promise<DataResponse<any>> {
     // eslint-disable-next-line no-param-reassign
-    req.conversationId = conversationId;
-    const data = await this.messageService.loadMessages(req, user);
+    query.conversationId = conversationId;
+    const data = await this.messageService.loadPrivateMessages(query, user, req.jwToken);
     return DataResponse.ok(data);
   }
 
   @Post('/conversations/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createMessage(
     @Body() payload: MessageCreatePayload,
     @Param('conversationId') conversationId: string,
@@ -136,7 +141,8 @@ export class MessageController {
       {
         source: req.authUser.source,
         sourceId: req.authUser.sourceId
-      }
+      },
+      req.jwToken
     );
     return DataResponse.ok(data);
   }
@@ -144,7 +150,7 @@ export class MessageController {
   @Post('/stream/conversations/:conversationId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createStreamMessage(
     @Body() payload: MessageCreatePayload,
     @Param('conversationId') conversationId: string,
@@ -166,7 +172,7 @@ export class MessageController {
   @Delete('/:messageId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async deleteMessage(
     @Param('messageId') messageId: string,
     @CurrentUser() user: UserDto
@@ -182,7 +188,7 @@ export class MessageController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin', 'performer')
   @UseGuards(RoleGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async deleteAllPublicMessage(
     @Param('conversationId') conversationId: string,
     @CurrentUser() user: any
@@ -196,7 +202,7 @@ export class MessageController {
 
   @Get('/conversations/public/:conversationId')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async loadPublicMessages(
     @Query() req: MessageListRequest,
     @Param('conversationId') conversationId: string

@@ -12,8 +12,7 @@ import {
 import {
   EntityNotFoundException, QueueEvent, QueueEventService
 } from 'src/kernel';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import * as moment from 'moment';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { MailerService } from 'src/modules/mailer';
@@ -48,11 +47,11 @@ export class OrderService {
     private readonly queueEventService: QueueEventService
   ) { }
 
-  public async findById(id: string | ObjectId) {
+  public async findById(id: string | Types.ObjectId) {
     return this.orderModel.findById(id);
   }
 
-  public async findByIds(ids: string[] | ObjectId[]) {
+  public async findByIds(ids: string[] | Types.ObjectId[]) {
     return this.orderModel.find({ _id: { $in: ids } });
   }
 
@@ -77,13 +76,13 @@ export class OrderService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.orderModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.orderModel.countDocuments(query)
     ]);
     const PIds = uniq(data.map((d) => d.performerId));
@@ -156,14 +155,18 @@ export class OrderService {
       throw new EntityNotFoundException();
     }
     await this.orderModel.updateOne({ _id: id }, data);
+    const [user, product] = await Promise.all([
+      this.userService.findById(order.userId),
+      this.productService.findById(order.productId)
+    ]);
     if (data.deliveryStatus !== ORDER_STATUS.PROCESSING) {
-      const user = await this.userService.findById(order.userId);
       user?.email && await this.mailService.send({
         subject: 'Order Status Changed',
         to: user.email,
         data: {
           user,
-          order,
+          order: { ...new OrderDto(order), shippingCode: data.shippingCode, name: product.name },
+          oldDeliveryStatus: order.deliveryStatus,
           deliveryStatus: data.deliveryStatus
         },
         template: 'update-order-status'
@@ -177,6 +180,15 @@ export class OrderService {
           data: new OrderDto(order)
         })
       );
+      user?.email && await this.mailService.send({
+        subject: 'Order Refunded',
+        to: user?.email,
+        data: {
+          orderNumber: order.orderNumber,
+          userName: user?.name || user?.username
+        },
+        template: 'user-refunded-order'
+      });
     }
     return { success: true };
   }
@@ -195,14 +207,14 @@ export class OrderService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.orderModel
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.orderModel.countDocuments(query)
     ]);
     const PIds = uniq(data.map((d) => d.performerId));
@@ -215,13 +227,13 @@ export class OrderService {
     orders.forEach((order) => {
       if (order.performerId) {
         const performerInfo = performers.find(
-          (t) => t._id.toString() === order.performerId.toString()
+          (t) => `${t?._id}` === `${order?.performerId}`
         );
         if (performerInfo) {
           order.performerInfo = performerInfo.toResponse();
         }
         if (order.productId) {
-          const productInfo = products.find((p) => order.productId.toString() === p._id.toString());
+          const productInfo = products.find((p) => `${order?.productId}` === `${p?._id}`);
           order.productInfo = productInfo || null;
         }
       }
@@ -239,8 +251,19 @@ export class OrderService {
     }
     if (`${order.userId}` !== `${user._id}`) throw new ForbiddenException();
     if (order.deliveryStatus !== ORDER_STATUS.PROCESSING) throw new ForbiddenException();
+    if (order?.deliveryAddressId && payload?.deliveryAddressId && `${order?.deliveryAddressId}` !== `${payload?.deliveryAddressId}`) {
+      const performer = await this.performerService.findById(order.performerId);
+      performer?.email && await this.mailService.send({
+        subject: 'Order Delivery Address Changed',
+        to: performer?.email,
+        data: {
+          order
+        },
+        template: 'update-order-delivery-address'
+      });
+    }
     const address = await this.addressModel.findById(payload.deliveryAddressId);
-    const deliveryAddress = address ? `${address.name.toUpperCase()} - ${address.streetNumber} ${address.streetAddress}, ${address.ward}, ${address.district}, ${address.city}, ${address.state} ${address.zipCode}, ${address.country}` : '';
+    const deliveryAddress = address ? `${address.name.toUpperCase()} - ${address.streetNumber || ''} ${address.streetAddress || ''} ${address.ward || ''} ${address.district || ''} ${address.city || ''} ${address.state || ''} ${address.zipCode || ''}, ${address.country}` : '';
     order.deliveryAddressId = payload.deliveryAddressId;
     order.deliveryAddress = deliveryAddress;
     await order.save();

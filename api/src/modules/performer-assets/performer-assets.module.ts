@@ -29,6 +29,8 @@ import { UserProductsController } from './controllers/user-product.controller';
 import { UserGalleryController } from './controllers/user-gallery.controller';
 import { ReactionAssetsListener, CommentAssetsListener, StockProductListener } from './listeners';
 import { UserModule } from '../user/user.module';
+import { CommentModule } from '../comment/comment.module';
+import { ScheduleVideosAgendaJob } from './jobs';
 
 @Module({
   imports: [
@@ -42,7 +44,8 @@ import { UserModule } from '../user/user.module';
     forwardRef(() => PerformerModule),
     forwardRef(() => ReactionModule),
     forwardRef(() => TokenTransactionModule),
-    forwardRef(() => SubscriptionModule)
+    forwardRef(() => SubscriptionModule),
+    forwardRef(() => CommentModule)
   ],
   providers: [
     ...assetsProviders,
@@ -55,7 +58,8 @@ import { UserModule } from '../user/user.module';
     ProductSearchService,
     ReactionAssetsListener,
     CommentAssetsListener,
-    StockProductListener
+    StockProductListener,
+    ScheduleVideosAgendaJob
   ],
   controllers: [
     AdminPerformerVideosController,

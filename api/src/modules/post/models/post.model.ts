@@ -1,8 +1,8 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class PostModel extends Document {
-  authorId: ObjectId;
+  authorId: Types.ObjectId;
 
   type = 'post';
 
@@ -25,9 +25,9 @@ export class PostModel extends Document {
 
   image?: string;
 
-  updatedBy?: ObjectId;
+  updatedBy?: Types.ObjectId;
 
-  createdBy?: ObjectId;
+  createdBy?: Types.ObjectId;
 
   createdAt: Date;
 

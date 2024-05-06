@@ -5,72 +5,76 @@ import {
   Validate,
   IsIn,
   IsNotEmpty,
-  IsBoolean
+  IsBoolean,
+  IsNumber
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Username } from '../validators/username.validator';
 import { GENDERS } from '../constants';
 
-export class UserCreatePayload {
+export class UserRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
-  @IsOptional()
-  phone: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+    email: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+    password: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
-  @IsNotEmpty()
-  username: string;
+  @IsOptional()
+    username: string;
 
   @ApiProperty()
   @IsString()
+  @IsOptional()
   @IsIn(GENDERS)
-  @IsOptional()
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    phone: string;
+}
+
+export class UserCreatePayload extends UserRegisterPayload {
+  @ApiProperty()
+  @IsString({ each: true })
+  @IsOptional()
+    roles: string[];
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail: boolean;
+    verifiedEmail: boolean;
 
-  constructor(params: Partial<UserCreatePayload>) {
-    if (params) {
-      this.verifiedEmail = params.verifiedEmail;
-      this.firstName = params.firstName;
-      this.lastName = params.lastName;
-      this.name = params.name;
-      this.email = params.email;
-      this.username = params.username;
-      this.gender = params.gender;
-      this.country = params.country;
-    }
-  }
+  @ApiProperty()
+  @IsNumber()
+  @IsOptional()
+    balance: number;
 }

@@ -23,7 +23,7 @@ export class CancelSubscriptionController {
   @Post('/ccbill/cancel-subscription/:subscriptionId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async ccbillCancel(
     @Param('subscriptionId') subscriptionId: string,
     @CurrentUser() user: UserDto
@@ -35,12 +35,24 @@ export class CancelSubscriptionController {
   @Post('/stripe/cancel-subscription/:subscriptionId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async stripeCancel(
     @Param('subscriptionId') subscriptionId: string,
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
     const data = await this.paymentService.stripeCancelSubscription(subscriptionId, user);
+    return DataResponse.ok(data);
+  }
+
+  @Post('/system/cancel-subscription/:subscriptionId')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async systemCancel(
+    @Param('subscriptionId') subscriptionId: string,
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.paymentService.systemCancelSubscription(subscriptionId, user);
     return DataResponse.ok(data);
   }
 }

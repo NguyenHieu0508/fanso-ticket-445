@@ -20,6 +20,7 @@ import { UserDto } from 'src/modules/user/dtos';
 import { OrderService } from '../services';
 import { OrderDto } from '../dtos';
 import { OrderSearchPayload, OrderUpdatePayload } from '../payloads';
+
 @Injectable()
 @Controller('orders')
 export class OrderController {
@@ -32,7 +33,7 @@ export class OrderController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('admin', 'performer')
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async orders(
     @Query() req: OrderSearchPayload,
     @CurrentUser() user: UserDto
@@ -44,7 +45,7 @@ export class OrderController {
   @Get('/users/search')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userOrders(
     @Query() req: OrderSearchPayload,
     @CurrentUser() user: any
@@ -56,7 +57,7 @@ export class OrderController {
   @Put('/:id/update')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async findOne(
     @Param('id') id: string,
     @Body() payload: OrderUpdatePayload
@@ -68,7 +69,7 @@ export class OrderController {
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string
   ): Promise<DataResponse<OrderDto>> {
@@ -79,7 +80,7 @@ export class OrderController {
   @Put('/:id/update/delivery-address')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateShippingAddress(
     @Param('id') id: string,
     @Body() payload: any,

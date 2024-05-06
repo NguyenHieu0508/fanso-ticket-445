@@ -5,325 +5,220 @@ import {
   IsEmail,
   IsNotEmpty,
   IsIn,
-  IsArray,
-  MinLength,
-  IsObject,
   IsNumber,
   Min,
   IsBoolean
 } from 'class-validator';
 import { Username } from 'src/modules/user/validators/username.validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { ObjectId } from 'mongodb';
 import { PERFORMER_STATUSES } from '../constants';
-
-export class PerformerCreatePayload {
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  name?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  firstName?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  lastName?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  @Validate(Username)
-  @IsNotEmpty()
-  username: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(6)
-  password?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsIn([PERFORMER_STATUSES.ACTIVE, PERFORMER_STATUSES.INACTIVE, PERFORMER_STATUSES.PENDING])
-  @IsOptional()
-  status = PERFORMER_STATUSES.ACTIVE;
-
-  @ApiProperty()
-  @IsEmail()
-  @IsNotEmpty()
-  email: string;
-
-  @ApiProperty()
-  @IsBoolean()
-  @IsOptional()
-  verifiedEmail?: boolean;
-
-  @ApiProperty()
-  @IsBoolean()
-  @IsOptional()
-  verifiedAccount?: boolean;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  phone?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  phoneCode?: string; // international code prefix
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  avatarId?: ObjectId;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  coverId?: ObjectId;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  idVerificationId?: ObjectId;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  documentVerificationId?: ObjectId;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  gender?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  country?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  city?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  state?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  zipcode?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  address?: string;
-
-  @ApiProperty()
-  @IsArray()
-  @IsString({ each: true })
-  @IsOptional()
-  languages?: string[];
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  agentId?: ObjectId | string;
-
-  @ApiProperty()
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  categoryIds?: string[];
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  height?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  weight?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  hair?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  pubicHair?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  butt?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  ethnicity?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  bio?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  eyes?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  sexualOrientation: string;
-
-  @ApiProperty()
-  @IsBoolean()
-  @IsOptional()
-  isFreeSubscription: boolean;
-
-  @ApiProperty()
-  @IsNumber()
-  @Min(1)
-  @IsOptional()
-  monthlyPrice: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @Min(1)
-  @IsOptional()
-  yearlyPrice: number;
-
-  @ApiProperty()
-  @IsNumber()
-  @Min(1)
-  @IsOptional()
-  publicChatPrice: number;
-
-  @ApiProperty()
-  @IsOptional()
-  bankingInfomation?: any;
-
-  @ApiProperty()
-  @IsNotEmpty()
-  @IsString()
-  dateOfBirth: string
-
-  @ApiProperty()
-  @IsOptional()
-  @IsArray()
-  roles: string[]
-
-  @ApiProperty()
-  @IsOptional()
-  @IsObject()
-  socialsLink: any
-}
 
 export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name?: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName?: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName?: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @Validate(Username)
   @IsNotEmpty()
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @MinLength(6)
-  password?: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsIn([PERFORMER_STATUSES.ACTIVE, PERFORMER_STATUSES.INACTIVE, PERFORMER_STATUSES.PENDING])
-  @IsOptional()
-  status = PERFORMER_STATUSES.ACTIVE;
+    password: string;
 
   @ApiProperty()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone?: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phoneCode?: string; // international code prefix
+    phoneCode: string; // international code prefix
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  avatarId?: ObjectId;
+    country: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    city: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    state: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    zipcode: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    address: string;
+
+  @ApiProperty()
+  @IsString({ each: true })
+  @IsOptional()
+    languages: string[];
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString({ each: true })
+    categoryIds: string[];
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    height: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    weight: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    hair: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    pubicHair: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    butt: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    ethnicity: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    bio: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    eyes: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    sexualOrientation: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail?: boolean;
+    isFreeSubscription: boolean;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(1)
+  @IsOptional()
+    monthlyPrice: number;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(1)
+  @IsOptional()
+    yearlyPrice: number;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(1)
+  @IsOptional()
+    publicChatPrice: number;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    dateOfBirth: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    avatarId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    idVerificationId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    documentVerificationId: string;
+}
+
+export class PerformerCreatePayload extends PerformerRegisterPayload {
+  @ApiProperty()
+  @IsString()
+  @IsIn([PERFORMER_STATUSES.ACTIVE, PERFORMER_STATUSES.INACTIVE, PERFORMER_STATUSES.PENDING])
+  @IsOptional()
+    status = PERFORMER_STATUSES.ACTIVE;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedAccount?: boolean;
+    verifiedEmail: boolean;
 
   @ApiProperty()
-  @IsString()
+  @IsBoolean()
   @IsOptional()
-  idVerificationId?: ObjectId;
+    verifiedAccount: boolean;
 
   @ApiProperty()
-  @IsString()
+  @IsBoolean()
   @IsOptional()
-  documentVerificationId?: ObjectId;
+    verifiedDocument: boolean;
 
   @ApiProperty()
-  @IsString()
+  @IsBoolean()
   @IsOptional()
-  gender?: string;
+    isFeatured: boolean;
 
   @ApiProperty()
+  @IsNumber()
   @IsOptional()
-  @IsString()
-  dateOfBirth: string;
+    commissionPercentage: number;
 
   @ApiProperty()
+  @IsNumber()
   @IsOptional()
-  @IsString()
-  invitationId: string | ObjectId;
-
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
-  referralId: string | ObjectId;
+    balance: number;
 }

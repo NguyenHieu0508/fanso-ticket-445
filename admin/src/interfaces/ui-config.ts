@@ -3,5 +3,6 @@ export interface IUIConfig {
   theme: string;
   siteName: string;
   logo: string;
+  darkmodeLogo: string;
   fixedHeader: boolean;
 }

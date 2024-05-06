@@ -1,24 +1,23 @@
-import { merge, findIndex } from 'lodash';
 import { createReducers } from '@lib/redux';
+import { findIndex, merge } from 'lodash';
 import { IReduxAction } from 'src/interfaces';
+
 import {
-  getStreamConversation,
-  getStreamConversationSuccess,
+  deleteMessageSuccess,
   fetchingStreamMessage,
-  sendStreamMessage,
-  sendStreamMessageSuccess,
-  sendStreamMessageFail,
-  receiveStreamMessageSuccess,
+  getStreamConversationSuccess,
   loadMoreStreamMessagesSuccess,
   loadStreamMessagesSuccess,
-  resetStreamMessage,
+  receiveStreamMessageSuccess,
   resetAllStreamMessage,
-  deleteMessageSuccess
+  resetStreamMessage,
+  sendStreamMessage,
+  sendStreamMessageFail,
+  sendStreamMessageSuccess
 } from './actions';
 
 const initialMessageState = {
-  activeConversation: {
-  },
+  activeConversation: {},
   sendMessage: {
     sending: false
   },
@@ -28,23 +27,11 @@ const initialMessageState = {
 
 const streamMessageReducer = [
   {
-    on: getStreamConversation,
-    reducer(state: any) {
-      return {
-        ...state,
-        activeConversation: { ...state.activeConversation, fetching: true }
-      };
-    }
-  },
-  {
     on: getStreamConversationSuccess,
     reducer(state: any, data: IReduxAction<any>) {
       return {
         ...state,
-        activeConversation: {
-          fetching: false,
-          data: data.payload.data
-        }
+        activeConversation: data.payload
       };
     }
   },
@@ -156,16 +143,9 @@ const streamMessageReducer = [
   },
   {
     on: resetStreamMessage,
-    reducer(state: any) {
-      const nextState = { ...state };
+    reducer() {
       return {
-        ...nextState,
-        activeConversation: {},
-        sendMessage: {
-          sending: false
-        },
-        receiveMessage: {},
-        conversationMap: {}
+        ...initialMessageState
       };
     }
   },

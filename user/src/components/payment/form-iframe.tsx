@@ -1,13 +1,15 @@
-import './index.less';
+import style from './form-iframe.module.scss';
 
 interface IProps {
   redirectUrl: string;
 }
 
-const PaymentIframeForm = ({ redirectUrl } : IProps) => (
-  <div className="payment-iframe-form">
-    <iframe title="Payment check out" src={redirectUrl} />
-  </div>
-);
+function PaymentIframeForm({ redirectUrl }: IProps) {
+  return (
+    <div className={style['payment-iframe-form']}>
+      <iframe title="Payment check out" src={redirectUrl} />
+    </div>
+  );
+}
 
 export default PaymentIframeForm;

@@ -1,57 +1,61 @@
-import { PureComponent } from 'react';
-import { IProduct } from 'src/interfaces';
 import { Tooltip } from 'antd';
 import Link from 'next/link';
-import './product.less';
+import { IProduct, IUIConfig } from 'src/interfaces';
+import { ImageWithFallback } from '@components/common';
+import { useSelector } from 'react-redux';
+import classNames from 'classnames';
+import style from './product-card.module.scss';
 
 interface IProps {
   product: IProduct;
 }
-interface IStates {
-  isBookMarked: boolean;
-  requesting: boolean;
+
+export function ProductCard({ product }: IProps) {
+  return (
+    <Link
+      href={{ pathname: '/product/[id]', query: { id: product.slug || product._id } }}
+      as={`/product/${product.slug || product._id}`}
+    >
+      <div className={classNames(style['prd-card'])}>
+        <ImageWithFallback
+          options={{
+            size: 300,
+            height: 300,
+            className: style.thumbnail
+          }}
+          alt="thumb"
+          src={product?.image || '/empty_product.svg'}
+          fallbackSrc="/empty_product.svg"
+        />
+        <div className={style['label-wrapper']}>
+          {product.price > 0 && (
+          <span className={style['label-wrapper-price']}>
+            $
+            {(product?.price || 0).toFixed(2)}
+          </span>
+          )}
+          {!product.stock && product.type === 'physical' && (
+          <div className={style['label-wrapper-digital']}>Out of stock!</div>
+          )}
+          {product.stock > 0 && product.type === 'physical' && (
+          <div className={style['label-wrapper-digital']}>
+            {Math.round(product.stock)}
+            {' '}
+            in stock
+          </div>
+          )}
+          {product.type === 'digital' && (
+          <span className={style['label-wrapper-digital']}>Digital</span>
+          )}
+        </div>
+        <Tooltip title={product.name}>
+          <div className={style['prd-info']}>
+            {product.name}
+          </div>
+        </Tooltip>
+      </div>
+    </Link>
+  );
 }
 
-export class ProductCard extends PureComponent<IProps, IStates> {
-  render() {
-    const { product } = this.props;
-    const image = product?.image || '/static/no-image.jpg';
-    return (
-      <Link
-        href={{ pathname: '/store', query: { id: product.slug || product._id } }}
-        as={`/store/${product.slug || product._id}`}
-      >
-        <a>
-          <div className="prd-card" style={{ backgroundImage: `url(${image})` }}>
-            <div className="label-wrapper">
-              {product.price > 0 && (
-              <span className="label-wrapper-price">
-                $
-                {product.price.toFixed(2)}
-              </span>
-              )}
-              {!product.stock && product.type === 'physical' && (
-              <div className="label-wrapper-digital">Out of stock!</div>
-              )}
-              {product.stock > 0 && product.type === 'physical' && (
-              <div className="label-wrapper-digital">
-                {product.stock}
-                {' '}
-                in stock
-              </div>
-              )}
-              {product.type === 'digital' && (
-              <span className="label-wrapper-digital">Digital</span>
-              )}
-            </div>
-            <Tooltip title={product.name}>
-              <div className="prd-info">
-                {product.name}
-              </div>
-            </Tooltip>
-          </div>
-        </a>
-      </Link>
-    );
-  }
-}
+export default ProductCard;

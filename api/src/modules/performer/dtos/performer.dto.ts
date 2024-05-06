@@ -1,173 +1,104 @@
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
 
-export interface IPerformerResponse {
-  _id?: ObjectId;
-  name?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-  phoneCode?: string; // international code prefix
-  status?: string;
-  avatar?: string;
-  cover?: string;
-  idVerificationId?: ObjectId;
-  documentVerificationId?: ObjectId;
-  gender?: string;
-  country?: string;
-  city?: string;
-  state?: string;
-  zipcode?: string;
-  address?: string;
-  languages?: string[];
-  categoryIds?: ObjectId[];
-  height?: string;
-  weight?: string;
-  bio?: string;
-  eyes?: string;
-  hair?: string;
-  butt?: string;
-  ethnicity?: string;
-  sexualOrientation?: string;
-  isFreeSubscription?: boolean;
-  durationFreeSubscriptionDays?: number;
-  monthlyPrice?: number;
-  yearlyPrice?: number;
-  publicChatPrice?: number;
-  stats?: {
-    likes?: number;
-    subscribers?: number;
-    views?: number;
-    totalVideos?: number;
-    totalPhotos?: number;
-    totalGalleries?: number;
-    totalProducts?: number;
-    totalStreamTime?: number;
-    followers?: number;
-  };
-  verifiedEmail?: boolean;
-  verifiedAccount?: boolean;
-  verifiedDocument?: boolean;
-  score?: number;
-  bankingInformation?: any;
-  ccbillSetting?: any;
-  paypalSetting?: any;
-  commissionSetting?: any;
-  blockCountries?: any;
-  createdBy?: ObjectId;
-  createdAt?: Date;
-  updatedAt?: Date;
-  isOnline?: boolean;
-  activateWelcomeVideo?: boolean;
-  lastStreamingTime?: Date;
-  live?: number;
-  streamingStatus?: string;
-  twitterConnected?: boolean;
-  googleConnected?: boolean;
-  dateOfBirth?: Date;
-  bodyType?: string;
-  balance?: number;
-  isFollowed?: boolean;
-  commissionPercentage?: number;
-}
-
 export class PerformerDto {
-  _id: ObjectId;
+  _id: Types.ObjectId;
 
-  name?: string;
+  name: string;
 
-  firstName?: string;
+  firstName: string;
 
-  lastName?: string;
+  lastName: string;
 
-  username?: string;
+  username: string;
 
-  email?: string;
+  email: string;
 
-  phone?: string;
+  phone: string;
 
-  phoneCode?: string; // international code prefix
+  phoneCode: string; // international code prefix
 
-  status?: string;
+  status: string;
 
-  avatarId?: ObjectId;
+  avatarId: Types.ObjectId;
 
-  avatarPath?: string;
+  avatarPath: string;
 
-  coverId?: ObjectId;
+  coverId: Types.ObjectId;
 
-  coverPath?: string;
+  coverPath: string;
 
-  idVerificationId?: ObjectId;
+  idVerificationId: Types.ObjectId;
 
   idVerification?: any;
 
-  documentVerificationId?: ObjectId;
+  documentVerificationId: Types.ObjectId;
 
   documentVerification?: any;
 
-  verifiedEmail?: boolean;
+  verifiedEmail: boolean;
 
-  verifiedAccount?: boolean;
+  verifiedAccount: boolean;
 
-  verifiedDocument?: boolean;
+  verifiedDocument: boolean;
 
-  twitterConnected?: boolean;
+  isFeatured: boolean;
 
-  googleConnected?: boolean;
+  twitterConnected: boolean;
 
-  avatar?: any;
+  googleConnected: boolean;
 
-  cover?: any;
+  avatar?: string;
 
-  gender?: string;
+  cover?: string;
 
-  country?: string;
+  gender: string;
 
-  city?: string;
+  country: string;
 
-  state?: string;
+  city: string;
 
-  zipcode?: string;
+  state: string;
 
-  address?: string;
+  zipcode: string;
 
-  languages?: string[];
+  address: string;
 
-  categoryIds?: ObjectId[];
+  languages: string[];
 
-  height?: string;
+  categoryIds: Types.ObjectId[];
 
-  weight?: string;
+  height: string;
 
-  bio?: string;
+  weight: string;
 
-  eyes?: string;
+  bio: string;
 
-  hair?: string;
+  eyes: string;
 
-  butt?: string;
+  hair: string;
 
-  ethnicity?: string;
+  butt: string;
 
-  sexualOrientation?: string;
+  ethnicity: string;
 
-  isFreeSubscription?: boolean;
+  sexualOrientation: string;
 
-  durationFreeSubscriptionDays?: number;
+  isFreeSubscription: boolean;
 
-  monthlyPrice?: number;
+  durationFreeSubscriptionDays: number;
 
-  yearlyPrice?: number;
+  monthlyPrice: number;
 
-  publicChatPrice?: number;
+  yearlyPrice: number;
 
-  stats?: {
-    likes?: number;
-    subscribers?: number;
-    views?: number;
+  publicChatPrice: number;
+
+  stats: {
+    likes: number;
+    subscribers: number;
+    views: number;
     totalVideos: number;
     totalPhotos: number;
     totalGalleries: number;
@@ -177,7 +108,7 @@ export class PerformerDto {
     totalStreamTime: number;
   };
 
-  score?: number;
+  score: number;
 
   bankingInformation?: any;
 
@@ -185,47 +116,43 @@ export class PerformerDto {
 
   paypalSetting?: any;
 
-  commissionSetting?: any;
-
   blockCountries?: any;
 
-  createdBy?: ObjectId;
+  createdAt: Date;
 
-  createdAt?: Date;
+  updatedAt: Date;
 
-  updatedAt?: Date;
+  isOnline: boolean;
 
-  isOnline?: boolean;
+  welcomeVideoId: Types.ObjectId;
 
-  welcomeVideoId?: ObjectId;
+  welcomeVideoPath: string;
 
-  welcomeVideoPath?: string;
+  welcomeVideoName: string;
 
-  welcomeVideoName?: string;
+  activateWelcomeVideo: boolean;
 
-  activateWelcomeVideo?: boolean;
+  isBookMarked: boolean;
 
-  isBookMarked?: boolean;
+  isSubscribed: boolean;
 
-  isSubscribed?: boolean;
+  lastStreamingTime: Date;
 
-  lastStreamingTime?: Date;
+  live: number;
 
-  live?: number;
+  streamingStatus: string;
 
-  streamingStatus?: string;
+  dateOfBirth: Date;
 
-  dateOfBirth?: Date;
-
-  bodyType?: string;
+  bodyType: string;
 
   balance: number;
 
-  isFollowed?: boolean;
+  isFollowed: boolean;
 
-  commissionPercentage?: number;
+  commissionPercentage: number;
 
-  constructor(data?: Partial<any>) {
+  constructor(data: Partial<any>) {
     Object.assign(
       this,
       pick(data, [
@@ -275,7 +202,6 @@ export class PerformerDto {
         'paypalSetting',
         'commissionSetting',
         'blockCountries',
-        'createdBy',
         'createdAt',
         'updatedAt',
         'verifiedEmail',
@@ -297,12 +223,13 @@ export class PerformerDto {
         'bodyType',
         'balance',
         'isFollowed',
-        'commissionPercentage'
+        'commissionPercentage',
+        'isFeatured'
       ])
     );
   }
 
-  toResponse(includePrivateInfo = false, isAdmin?: boolean) {
+  toResponse(includePrivateInfo = false, isAdmin = false) {
     const publicInfo = {
       _id: this._id,
       name: this.getName(),
@@ -337,7 +264,8 @@ export class PerformerDto {
       bodyType: this.bodyType,
       sexualOrientation: this.sexualOrientation,
       isPerformer: true,
-      isFollowed: this.isFollowed
+      isFollowed: this.isFollowed,
+      isFeatured: this.isFeatured
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -385,7 +313,7 @@ export class PerformerDto {
     return {
       ...publicInfo,
       ...privateInfo
-    };
+    } as any;
   }
 
   getName() {
@@ -411,8 +339,9 @@ export class PerformerDto {
       live: this.live,
       streamingStatus: this.streamingStatus,
       isFollowed: this.isFollowed,
-      dateOfBirth: this.dateOfBirth
-    };
+      dateOfBirth: this.dateOfBirth,
+      isFeatured: this.isFeatured
+    } as any;
   }
 
   toPublicDetailsResponse() {
@@ -464,7 +393,8 @@ export class PerformerDto {
       dateOfBirth: this.dateOfBirth,
       bodyType: this.bodyType,
       isPerformer: true,
-      isFollowed: this.isFollowed
-    };
+      isFollowed: this.isFollowed,
+      isFeatured: this.isFeatured
+    } as any;
   }
 }

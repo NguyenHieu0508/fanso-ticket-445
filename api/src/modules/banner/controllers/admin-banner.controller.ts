@@ -11,7 +11,9 @@ import {
   Param,
   Delete,
   Get,
-  Query
+  Query,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
@@ -27,7 +29,7 @@ import {
 import { BannerService, BannerSearchService } from '../services';
 
 @Injectable()
-@Controller('admin/site-promo')
+@Controller('admin/banner')
 export class AdminBannerController {
   constructor(
     private readonly bannerService: BannerService,
@@ -39,7 +41,6 @@ export class AdminBannerController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
-    // TODO - check and support multiple files!!!
     MultiFileUploadInterceptor([
       {
         type: 'banner',
@@ -53,6 +54,7 @@ export class AdminBannerController {
       }
     ])
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async upload(
     @FilesUploaded() files: Record<string, any>,
     @Body() payload: BannerCreatePayload,
@@ -70,12 +72,13 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @Param('id') id: string,
     @Body() payload: BannerUpdatePayload,
     @CurrentUser() updater: UserDto
   ) {
-    const details = await this.bannerService.updateInfo(id, payload, updater);
+    const details = await this.bannerService.update(id, payload, updater);
     return DataResponse.ok(details);
   }
 
@@ -83,6 +86,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string) {
     const details = await this.bannerService.delete(id);
     return DataResponse.ok(details);
@@ -92,6 +96,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(@Query() req: BannerSearchRequest) {
     const list = await this.bannerSearchService.search(req);
     return DataResponse.ok(list);
@@ -101,6 +106,7 @@ export class AdminBannerController {
   @HttpCode(HttpStatus.OK)
   @Roles('admin')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(@Param('id') id: string) {
     const details = await this.bannerService.details(id);
     return DataResponse.ok(details);

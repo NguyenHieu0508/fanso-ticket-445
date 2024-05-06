@@ -4,7 +4,7 @@ import { PageableData } from 'src/kernel/common';
 import { PerformerBlockService } from 'src/modules/block/services';
 import { UserModel } from '../models';
 import { USER_MODEL_PROVIDER } from '../providers';
-import { UserDto, IUserResponse } from '../dtos';
+import { UserDto } from '../dtos';
 import { UserSearchRequestPayload } from '../payloads';
 import { ROLE_ADMIN, STATUS_ACTIVE } from '../constants';
 
@@ -12,19 +12,19 @@ import { ROLE_ADMIN, STATUS_ACTIVE } from '../constants';
 export class UserSearchService {
   constructor(
     @Inject(forwardRef(() => PerformerBlockService))
-    private readonly performerBlockService:PerformerBlockService,
+    private readonly performerBlockService: PerformerBlockService,
     @Inject(USER_MODEL_PROVIDER)
     private readonly userModel: Model<UserModel>
-  ) {}
+  ) { }
 
   // TODO - should create new search service?
   public async search(
     req: UserSearchRequestPayload
-  ): Promise<PageableData<IUserResponse>> {
+  ): Promise<PageableData<UserDto>> {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
@@ -33,9 +33,6 @@ export class UserSearchService {
         },
         {
           username: { $regex: regexp }
-        },
-        {
-          email: { $regex: regexp }
         }
       ];
     }
@@ -58,8 +55,8 @@ export class UserSearchService {
       this.userModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.userModel.countDocuments(query)
     ]);
     return {
@@ -70,14 +67,14 @@ export class UserSearchService {
 
   public async performerSearch(
     req: UserSearchRequestPayload
-  ): Promise<PageableData<IUserResponse>> {
+  ): Promise<PageableData<UserDto>> {
     const query = {
       status: STATUS_ACTIVE,
       roles: { $ne: ROLE_ADMIN }
     } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
@@ -99,8 +96,8 @@ export class UserSearchService {
       this.userModel
         .find(query)
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.userModel.countDocuments(query)
     ]);
 
@@ -117,15 +114,12 @@ export class UserSearchService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       query.$or = [
         {
           name: { $regex: regexp }
-        },
-        {
-          email: { $regex: regexp }
         },
         {
           username: { $regex: regexp }

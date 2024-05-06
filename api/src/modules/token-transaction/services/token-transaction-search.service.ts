@@ -40,14 +40,14 @@ export class TokenTransactionSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.paymentTokenModel
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.paymentTokenModel.countDocuments(query)
     ]);
     const performerIds = uniq(data.map((d) => d.performerId));
@@ -87,14 +87,14 @@ export class TokenTransactionSearchService {
     }
     const sort = {
       [req.sortBy || 'updatedAt']: req.sort || -1
-    };
+    } as any;
     const [data, total] = await Promise.all([
       this.paymentTokenModel
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.paymentTokenModel.countDocuments(query)
     ]);
     const sourceIds = data.map((d) => d.sourceId);

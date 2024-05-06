@@ -17,8 +17,9 @@ export class SearchFilter extends PureComponent<IProps> {
     status: '',
     verifiedEmail: '',
     verifiedDocument: '',
-    verifiedAccount: ''
-  }
+    verifiedAccount: '',
+    isFeatured: ''
+  };
 
   componentDidMount() {
     const { defaultValue } = this.props;
@@ -33,7 +34,7 @@ export class SearchFilter extends PureComponent<IProps> {
 
     return (
       <Row gutter={24}>
-        <Col lg={6} xs={24}>
+        <Col lg={4} xs={24}>
           <Input
             placeholder="Enter keyword"
             onChange={(evt) => this.setState({ q: evt.target.value })}
@@ -93,6 +94,21 @@ export class SearchFilter extends PureComponent<IProps> {
             </Select.Option>
             <Select.Option key="notVerified" value="false">
               Not Verified Account
+            </Select.Option>
+          </Select>
+        </Col>
+        <Col lg={4} xs={12}>
+          <Select
+            defaultValue=""
+            style={{ width: '100%' }}
+            onChange={(val) => this.setState({ isFeatured: val }, () => onSubmit(this.state))}
+          >
+            <Select.Option value="">All type</Select.Option>
+            <Select.Option key="isFeatured" value="true">
+              Featured Account
+            </Select.Option>
+            <Select.Option key="notFeatured" value="false">
+              Not Featured Account
             </Select.Option>
           </Select>
         </Col>

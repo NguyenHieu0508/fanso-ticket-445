@@ -7,11 +7,12 @@ import {
 import { IVideo } from 'src/interfaces';
 import { CameraOutlined, VideoCameraAddOutlined, FileAddOutlined } from '@ant-design/icons';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
-import { performerService, getGlobalConfig, videoService } from '@services/index';
+import { performerService, videoService } from '@services/index';
 import { FormInstance } from 'antd/lib/form';
-import moment from 'moment';
 import { debounce } from 'lodash';
 import { VideoPlayer } from '@components/common';
+import getConfig from 'next/config';
+import dayjs from 'dayjs';
 
 interface IProps {
   video?: IVideo;
@@ -33,7 +34,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
     previewTeaserVideo: null,
     isSaleVideo: false,
     isSchedule: false,
-    scheduledAt: moment().add(1, 'day'),
+    scheduledAt: dayjs().add(1, 'day'),
     selectedVideo: null,
     selectedThumbnail: null,
     selectedTeaser: null,
@@ -58,8 +59,8 @@ export class FormUploadVideo extends PureComponent<IProps> {
           previewVideo: video?.video,
           isSaleVideo: video.isSale,
           previewTeaserVideo: video?.teaser,
-          isSchedule: video.isSchedule,
-          scheduledAt: video.scheduledAt || moment().add(1, 'day')
+          isSchedule: !!video?.isSchedule,
+          scheduledAt: video?.scheduledAt || dayjs().add(1, 'day')
         }
       );
     }
@@ -141,14 +142,15 @@ export class FormUploadVideo extends PureComponent<IProps> {
 
   beforeUpload(file: File, field: string) {
     const { beforeUpload: beforeUploadHandler } = this.props;
-    let maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_FILE || 100;
+    const { publicRuntimeConfig: config } = getConfig();
+    let maxSize = config.MAX_SIZE_FILE || 100;
     switch (field) {
       case 'thumbnail':
-        maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_IMAGE || 5;
+        maxSize = config.MAX_SIZE_IMAGE || 5;
         break;
-      case 'teaser': maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200;
+      case 'teaser': maxSize = config.MAX_SIZE_TEASER || 200;
         break;
-      case 'video': maxSize = getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048;
+      case 'video': maxSize = config.MAX_SIZE_VIDEO || 2048;
         break;
       default: break;
     }
@@ -175,6 +177,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
       selectedTeaser, selectedThumbnail, selectedVideo, isSaleVideo, performers, firstLoadPerformer,
       removedTeaser, removedThumbnail
     } = this.state;
+    const { publicRuntimeConfig: config } = getConfig();
     return (
       <Form
         {...layout}
@@ -192,7 +195,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
           }
           submit(data);
         }}
-        name="form-upload"
+        name="video-form-upload"
         ref={this.formRef}
         initialValues={
           video || ({
@@ -208,10 +211,10 @@ export class FormUploadVideo extends PureComponent<IProps> {
             isSchedule: false
           })
         }
+        scrollToFirstError
       >
-        <Form.Item name="performerId" label="Model">
+        <Form.Item name="performerId" label="Creator">
           <SelectPerformerDropdown
-            showAll
             defaultValue={video?.performerId || ''}
             onSelect={(val) => this.setFormVal('performerId', val)}
           />
@@ -242,26 +245,26 @@ export class FormUploadVideo extends PureComponent<IProps> {
           name="participantIds"
         >
           {firstLoadPerformer && (
-          <Select
-            defaultValue={video?.participantIds || []}
-            mode="multiple"
-            style={{ width: '100%' }}
-            showSearch
-            placeholder="Search performers here"
-            optionFilterProp="children"
-            onSearch={this.getPerformers.bind(this)}
-            loading={uploading}
-          >
-            {performers
-              && performers.length > 0
-              && performers.map((p) => (
-                <Select.Option key={p._id} value={p._id}>
-                  <Avatar src={p?.avatar || '/no-avatar.png'} />
-                  {' '}
-                  {p?.name || p?.username || 'N/A'}
-                </Select.Option>
-              ))}
-          </Select>
+            <Select
+              defaultValue={video?.participantIds || []}
+              mode="multiple"
+              style={{ width: '100%' }}
+              showSearch
+              placeholder="Search performers here"
+              optionFilterProp="children"
+              onSearch={this.getPerformers.bind(this)}
+              loading={uploading}
+            >
+              {performers
+                && performers.length > 0
+                && performers.map((p) => (
+                  <Select.Option key={p._id} value={p._id}>
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                    {' '}
+                    {p?.name || p?.username || 'N/A'}
+                  </Select.Option>
+                ))}
+            </Select>
           )}
         </Form.Item>
         <Form.Item name="description" label="Description">
@@ -282,9 +285,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
           <Form.Item label="Scheduled for">
             <DatePicker
               style={{ width: '100%' }}
-              disabledDate={(currentDate) => currentDate && currentDate < moment().endOf('day')}
-              defaultValue={video && video.scheduledAt ? moment(video.scheduledAt) : moment().add(1, 'day')}
-              onChange={(date) => this.setState({ scheduledAt: date })}
+              disabledDate={(currentDate) => currentDate < dayjs().endOf('day')}
+              defaultValue={scheduledAt}
+              onChange={(date) => this.setState({ scheduledAt: dayjs(date) })}
             />
           </Form.Item>
         )}
@@ -294,17 +297,17 @@ export class FormUploadVideo extends PureComponent<IProps> {
               label="Video"
               help={
                 (previewVideo && (
-                <a
-                  aria-hidden
-                  onClick={() => this.setState({
-                    isShowPreview: true, previewUrl: previewVideo?.url, previewType: 'video'
-                  })}
-                >
-                  {previewVideo?.name || 'Click here to preview'}
-                </a>
+                  <a
+                    aria-hidden
+                    onClick={() => this.setState({
+                      isShowPreview: true, previewUrl: previewVideo?.url, previewType: 'video'
+                    })}
+                  >
+                    {previewVideo?.name || 'Click here to preview'}
+                  </a>
                 ))
-                || (selectedVideo && <a>{selectedVideo.name}</a>)
-                || `Video file is ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_VIDEO || 2048}MB or below`
+                || (selectedVideo && <a>{selectedVideo?.name}</a>)
+                || `Video file is ${config.MAX_SIZE_VIDEO || 2048}MB or below`
               }
             >
               <Upload
@@ -335,9 +338,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewTeaserVideo?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedTeaser && <a>{selectedTeaser.name}</a>)
-                  || `Teaser is ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB or below`
-                }
+                || (selectedTeaser && <a>{selectedTeaser?.name}</a>)
+                || `Teaser is ${config.MAX_SIZE_TEASER || 200}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}
@@ -368,9 +371,9 @@ export class FormUploadVideo extends PureComponent<IProps> {
                     {previewThumbnail?.name || 'Click here to preview'}
                   </a>
                 ))
-                  || (selectedThumbnail && <a>{selectedThumbnail.name}</a>)
-                  || `Thumbnail is ${getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB or below`
-                }
+                || (selectedThumbnail && <a>{selectedThumbnail?.name}</a>)
+                || `Thumbnail is ${config.MAX_SIZE_IMAGE || 5}MB or below`
+              }
             >
               <Upload
                 customRequest={() => false}

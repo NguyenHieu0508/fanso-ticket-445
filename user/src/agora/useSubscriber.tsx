@@ -1,8 +1,9 @@
 import { streamService } from '@services/stream.service';
 import { IAgoraRTCRemoteUser, UID } from 'agora-rtc-sdk-ng';
+import { Router } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { useAgora } from 'src/agora';
-import { Router } from 'next/router';
+
 import { SubscriberState } from './types';
 
 type Props = {

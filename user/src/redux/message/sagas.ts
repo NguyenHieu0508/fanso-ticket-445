@@ -1,29 +1,30 @@
-import { flatten } from 'lodash';
-import { put, select } from 'redux-saga/effects';
 import { createSagas } from '@lib/redux';
 import { messageService } from '@services/message.service';
-import { IReduxAction } from 'src/interfaces';
 import { message } from 'antd';
+import { flatten } from 'lodash';
+import { put, select } from 'redux-saga/effects';
+import { IReduxAction } from 'src/interfaces';
+
 import {
-  getConversations,
-  getConversationsSuccess,
-  getConversationsFail,
-  setActiveConversation,
-  setActiveConversationSuccess,
-  loadMessages,
+  deletePrivateMessage,
+  deletePrivateMessageFail,
+  deletePrivateMessageSuccess,
   fetchingMessage,
+  getConversationDetail,
+  getConversationDetailSuccess,
+  getConversations,
+  getConversationsFail,
+  getConversationsSuccess,
+  loadMessages,
   loadMessagesSuccess,
+  loadMoreMessages,
+  loadMoreMessagesSuccess,
+  readMessages,
   sendMessage,
   sendMessageFail,
   sendMessageSuccess,
-  getConversationDetail,
-  getConversationDetailSuccess,
-  readMessages,
-  loadMoreMessages,
-  loadMoreMessagesSuccess,
-  searchConversations,
-  searchConversationsFail,
-  searchConversationsSuccess
+  setActiveConversation,
+  setActiveConversationSuccess
 } from './actions';
 
 const conversationSagas = [
@@ -32,24 +33,11 @@ const conversationSagas = [
     * worker(data: IReduxAction<Record<string, string>>) {
       try {
         const resp = yield messageService.getConversations(data.payload);
-        yield put(getConversationsSuccess(resp.data));
+        yield put(getConversationsSuccess({ ...resp.data, isMore: data.payload.isMore }));
       } catch (e) {
         // TODO - alert error
         const error = yield Promise.resolve(e);
         yield put(getConversationsFail(error));
-      }
-    }
-  },
-  {
-    on: searchConversations,
-    * worker(data: IReduxAction<Record<string, string>>) {
-      try {
-        const resp = yield messageService.getConversations(data.payload);
-        yield put(searchConversationsSuccess(resp.data));
-      } catch (e) {
-        // TODO - alert error
-        const error = yield Promise.resolve(e);
-        yield put(searchConversationsFail(error));
       }
     }
   },
@@ -87,7 +75,7 @@ const conversationSagas = [
           yield put(loadMessages({ conversationId: conversation._id, limit: 25, offset: 0 }));
         }
       } catch (e) {
-        message.error('Error occured, please try again later');
+        message.error('Error occurred, please try again later');
       }
     }
   },
@@ -125,7 +113,7 @@ const messageSagas = [
           })
         );
       } catch (e) {
-        message.error('Error occured, please try again later');
+        message.error('Error occurred, please try again later');
       }
     }
   },
@@ -149,7 +137,7 @@ const messageSagas = [
           })
         );
       } catch (e) {
-        message.error('Error occured, please try again later');
+        message.error('Error occurred, please try again later');
         // console.log('err', e);
       }
     }
@@ -163,6 +151,18 @@ const messageSagas = [
         yield put(sendMessageSuccess(resp.data));
       } catch (e) {
         yield put(sendMessageFail(e));
+      }
+    }
+  },
+  {
+    on: deletePrivateMessage,
+    * worker(req: IReduxAction<any>) {
+      try {
+        const { messageId } = req.payload;
+        const resp = yield messageService.deleteMessage(messageId);
+        yield put(deletePrivateMessageSuccess(resp.data));
+      } catch (e) {
+        yield put(deletePrivateMessageFail(e));
       }
     }
   }

@@ -6,7 +6,7 @@ import {
   NotAcceptableException
 } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import { StringHelper } from 'src/kernel';
 import * as moment from 'moment';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from 'src/modules/payment/providers';
@@ -26,16 +26,16 @@ export class CouponService {
     private readonly paymentModel: Model<PaymentTransactionModel>
   ) {}
 
-  public async findByIdOrCode(id: string | ObjectId): Promise<CouponDto> {
-    const query = id instanceof ObjectId || StringHelper.isObjectId(id)
+  public async findByIdOrCode(id: string | Types.ObjectId): Promise<CouponDto> {
+    const query = id instanceof Types.ObjectId || StringHelper.isObjectId(id)
       ? { _id: id }
       : { code: id };
-    const coupon = await this.couponModel.findOne(query);
+    const coupon = await this.couponModel.findOne(query as any);
     if (!coupon) return null;
     return new CouponDto(coupon);
   }
 
-  public async checkExistingCode(code: string, id?: string | ObjectId) {
+  public async checkExistingCode(code: string, id?: string | Types.ObjectId) {
     const query = { code } as any;
     if (id) {
       query._id = { $ne: id };
@@ -61,7 +61,7 @@ export class CouponService {
   }
 
   public async update(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: CouponUpdatePayload
   ): Promise<any> {
     const coupon = await this.findByIdOrCode(id);
@@ -82,7 +82,7 @@ export class CouponService {
     return { updated: true };
   }
 
-  public async delete(id: string | ObjectId | CouponModel): Promise<boolean> {
+  public async delete(id: string | Types.ObjectId | CouponModel): Promise<boolean> {
     const coupon = id instanceof CouponModel ? id : await this.findByIdOrCode(id);
     if (!coupon) {
       // should log?
@@ -94,7 +94,7 @@ export class CouponService {
 
   public async applyCoupon(
     code: string,
-    userId: string | ObjectId
+    userId: string | Types.ObjectId
   ): Promise<CouponDto> {
     const coupon = await this.findByIdOrCode(code);
     if (!coupon) {
@@ -115,7 +115,7 @@ export class CouponService {
 
   public async checkUsedCoupon(
     code: string,
-    userId: string | ObjectId
+    userId: string | Types.ObjectId
   ): Promise<boolean> {
     const count = await this.paymentModel.countDocuments({
       'couponInfo.code': code,
@@ -125,7 +125,7 @@ export class CouponService {
     return count > 0;
   }
 
-  public async updateNumberOfUses(couponId: string | ObjectId) {
+  public async updateNumberOfUses(couponId: string | Types.ObjectId) {
     await this.couponModel.updateOne({ _id: couponId }, { $inc: { numberOfUses: -1 } });
   }
 }

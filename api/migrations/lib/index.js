@@ -12,7 +12,10 @@ exports.COLLECTION = {
   PERFORMER_VIDEO: 'performervideos',
   EMAIL_TEMPLATE: 'emailtemplates',
   PAYMENT: 'paymenttransactions',
-  OAUTH_SOCIALS_LOGIN: 'oauthSocialslogin'
+  OAUTH_SOCIALS_LOGIN: 'oauthSocialslogin',
+  USER_SUBSCRIPTIONS: 'usersubscriptions',
+  MESSAGES: 'messages',
+  CONVERSATIONS: 'conversations'
 };
 
 exports.DB = mongoose.connection;

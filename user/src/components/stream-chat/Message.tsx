@@ -1,9 +1,11 @@
-/* eslint-disable react/no-danger */
-import React from 'react';
-import moment from 'moment';
 import { EllipsisOutlined } from '@ant-design/icons';
-import { Menu, Dropdown, Divider } from 'antd';
-import '@components/messages/Message.less';
+import { Divider, Dropdown } from 'antd';
+import moment from 'moment';
+import { ImageWithFallback } from '@components/common';
+import { useDispatch } from 'react-redux';
+import { deleteMessage } from '@redux/stream-chat/actions';
+import { MenuProps } from 'antd/lib';
+import style from './Message.module.scss';
 
 interface IProps {
   data: any;
@@ -11,56 +13,66 @@ interface IProps {
   startsSequence: boolean,
   endsSequence: boolean,
   showTimestamp: boolean,
-  isOwner: boolean,
-  onDelete: Function,
+  isOwner: boolean
 }
 
-export default function Message(props: IProps) {
-  const {
-    data,
-    isMine,
-    startsSequence,
-    endsSequence,
-    showTimestamp,
-    isOwner,
-    onDelete
-  } = props;
+export default function Message({
+  data,
+  isMine,
+  startsSequence,
+  endsSequence,
+  showTimestamp,
+  isOwner
+}: IProps) {
+  const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
-  const menu = (
-    <Menu>
-      <Menu.Item onClick={() => onDelete()}>
-        Delete
-      </Menu.Item>
-    </Menu>
-  );
-  const isTip = data?.type === 'tip';
+  const onDelete = () => {
+    dispatch(deleteMessage({ messageId: data._id }));
+  };
+
+  const items: MenuProps['items'] = [
+    {
+      key: 'delete',
+      label: 'Delete',
+      onClick: () => onDelete()
+    }
+  ];
 
   return (
     <div
       id={data._id}
       className={[
-        'message',
+        style.message,
         `${startsSequence ? 'start' : ''}`,
         `${endsSequence ? 'end' : ''}`
       ].join(' ')}
     >
       {showTimestamp && (
-        <Divider className="timestamp">{friendlyTimestamp}</Divider>
+        <Divider className={style.timestamp}>{friendlyTimestamp}</Divider>
       )}
-      {data.text && !data.isSystem && !isTip && !data.isGift && (
-        <div className={isOwner ? 'bubble-container owner' : 'bubble-container'}>
-          <span className="sender-info">
-            <img alt="" src={data?.senderInfo?.avatar || '/static/no-avatar.png'} className="avatar" />
-            <a>
+      {data.text && !data.isSystem && data?.type !== 'tip' && (
+        <div className={isOwner ? `${style['bubble-container']} ${style.owner}` : style['bubble-container']}>
+          <div className={style['user-grp']}>
+            <ImageWithFallback
+              options={{
+                width: 60,
+                height: 60,
+                sizes: '10vw',
+                quality: 30,
+                className: style.avatar
+              }}
+              alt="avatar"
+              src={data?.senderInfo?.avatar || '/no-avatar.jpg'}
+            />
+          </div>
+          <div className={style.bubble} title={friendlyTimestamp}>
+            <span className={style.name}>
               {data?.senderInfo?.name || data?.senderInfo?.username || 'N/A'}
-              :
-            </a>
-          </span>
-          <div className="bubble" title={friendlyTimestamp}>
-            {data.text}
+            </span>
+            <span className={style.bubbletext}>{data.text}</span>
           </div>
           {isMine && !data.isDeleted && (
-          <Dropdown overlay={menu} placement="topRight" trigger={['click']}>
+          <Dropdown menu={{ items }} placement="topRight" trigger={['click']}>
             <a>
               <EllipsisOutlined style={{ transform: 'rotate(90deg)' }} />
             </a>
@@ -68,16 +80,11 @@ export default function Message(props: IProps) {
           )}
         </div>
       )}
-      {data.text && isTip && (
-      <div className="tip-box">
+      {data?.type === 'tip' && (
+      <div className={style['tip-box']}>
         <span>
           {data.text}
         </span>
-      </div>
-      )}
-      {data.text && data.isGift && (
-      <div className="tip-box">
-        <span dangerouslySetInnerHTML={{ __html: data.text }} />
       </div>
       )}
     </div>

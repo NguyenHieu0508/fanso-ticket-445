@@ -7,12 +7,12 @@ import { ThumbnailVideo } from '@components/video/thumbnail-video';
 import { DropdownAction } from '@components/common/dropdown-action';
 
 interface IProps {
-  dataSource: [];
+  dataSource: any;
   rowKey: string;
   loading: boolean;
   pagination: {};
   onChange: Function;
-  deleteVideo?: Function;
+  deleteVideo: Function;
 }
 
 export class TableListVideo extends PureComponent<IProps> {
@@ -26,11 +26,21 @@ export class TableListVideo extends PureComponent<IProps> {
         title: 'Thumbnail',
         dataIndex: 'thumbnail',
         render(data, record) {
-          return <ThumbnailVideo video={record} />;
+          return (
+            <Link
+              href={{
+                pathname: '/video/update/[id]',
+                query: { id: record._id }
+              }}
+              as={`/video/update/${record._id}`}
+            >
+              <ThumbnailVideo video={record} />
+            </Link>
+          );
         }
       },
       {
-        title: 'Model',
+        title: 'Creator',
         dataIndex: 'performer',
         render(data, record) {
           return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;
@@ -111,16 +121,14 @@ export class TableListVideo extends PureComponent<IProps> {
                 children: (
                   <Link
                     href={{
-                      pathname: '/video/update',
+                      pathname: '/video/update/[id]',
                       query: { id }
                     }}
-                    as={`/video/update?id=${id}`}
+                    as={`/video/update/${id}`}
                   >
-                    <a>
-                      <EditOutlined />
-                      {' '}
-                      Update
-                    </a>
+                    <EditOutlined />
+                    {' '}
+                    Update
                   </Link>
                 )
               },
@@ -128,11 +136,11 @@ export class TableListVideo extends PureComponent<IProps> {
                 key: 'delete',
                 name: 'Delete',
                 children: (
-                  <span>
+                  <a>
                     <DeleteOutlined />
                     {' '}
                     Delete
-                  </span>
+                  </a>
                 ),
                 onClick: () => deleteVideo && deleteVideo(id)
               }

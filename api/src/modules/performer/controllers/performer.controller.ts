@@ -30,15 +30,13 @@ import { CurrentUser, Roles } from 'src/modules/auth/decorators';
 import {
   FileUploadInterceptor, FileUploaded, FileDto
 } from 'src/modules/file';
-import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
 import { CountryService } from 'src/modules/utils/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { PERFORMER_STATUSES } from '../constants';
 import {
-  PerformerDto,
-  IPerformerResponse
+  PerformerDto
 } from '../dtos';
 import {
   SelfUpdatePayload,
@@ -67,9 +65,10 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async me(
     @Request() req: any
-  ): Promise<DataResponse<IPerformerResponse>> {
+  ): Promise<DataResponse<PerformerDto>> {
     const user = await this.performerService.getDetails(req.user._id, req.jwToken);
     return DataResponse.ok(new PerformerDto(user).toResponse(true, false));
   }
@@ -77,11 +76,11 @@ export class PerformerController {
   @Get('/user/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async usearch(
     @Query() query: PerformerSearchPayload,
     @CurrentUser() currentUser: UserDto
-  ): Promise<DataResponse<PageableData<IPerformerResponse>>> {
+  ): Promise<DataResponse<PageableData<PerformerDto>>> {
     const data = await this.performerSearchService.search(query, currentUser);
     return DataResponse.ok(data);
   }
@@ -89,7 +88,7 @@ export class PerformerController {
   @Get('/search/random')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async randomSearch(
     @Query() req: PerformerSearchPayload,
     @CurrentUser() currentUser: UserDto
@@ -102,31 +101,23 @@ export class PerformerController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
     @Body() payload: SelfUpdatePayload,
     @Param('id') performerId: string,
     @Request() req: any
-  ): Promise<DataResponse<IPerformerResponse>> {
+  ): Promise<DataResponse<PerformerDto>> {
     await this.performerService.selfUpdate(performerId, payload);
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
 
     if (payload.password) {
-      await Promise.all([
-        performer.email && this.authService.create({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'email',
-          key: performer.email,
-          value: payload.password
-        }),
-        performer.username && this.authService.create({
-          source: 'performer',
-          sourceId: performer._id,
-          type: 'username',
-          key: performer.username,
-          value: payload.password
-        })
-      ]);
+      await this.authService.createAuthPassword({
+        source: 'performer',
+        sourceId: performer._id,
+        type: 'password',
+        key: performer.email || performer.username,
+        value: payload.password
+      });
     }
     return DataResponse.ok(new PerformerDto(performer).toResponse(true, false));
   }
@@ -134,22 +125,20 @@ export class PerformerController {
   @Get('/:username')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('username') performerUsername: string,
     @Request() req: any,
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<Partial<PerformerDto>>> {
-    let ipClient = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
-
-    if (ipClient.substr(0, 7) === '::ffff:') {
-      ipClient = ipClient.substr(7);
-    }
+    let ipAddress = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    // eslint-disable-next-line prefer-destructuring
+    ipAddress = ipAddress.split(',')[0];
     // const ipClient = '115.75.211.252';
-    const whiteListIps = ['127.0.0.1', '0.0.0.1'];
     let userCountry = null;
-    let countryCode = null;
-    if (whiteListIps.indexOf(ipClient) === -1) {
-      userCountry = await this.countryService.findCountryByIP(ipClient);
+    let countryCode = req.headers['cf-ipcountry'] || null;
+    if (!ipAddress.includes('127.0.0.1') && !countryCode && !user?.isPerformer) {
+      userCountry = await this.countryService.findCountryByIP(ipAddress);
       if (userCountry && userCountry.status === 'success' && userCountry.countryCode) {
         countryCode = userCountry.countryCode;
       }
@@ -179,15 +168,17 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerDocument(
     @CurrentUser() currentUser: PerformerDto,
     @FileUploaded() file: FileDto,
-    @Param('type') type: any
+    @Param('type') type: any,
+    @Request() req: any
   ): Promise<any> {
     await this.performerService.updateDocument(currentUser._id, file, type);
     return DataResponse.ok({
       ...file,
-      url: `${file.getUrl(true)}`
+      url: `${file.getUrl(true)}?performerId=${currentUser._id}&token=${req.jwToken}`
     });
   }
 
@@ -203,6 +194,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerAvatar(
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: UserDto
@@ -227,6 +219,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerCover(
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: UserDto
@@ -250,6 +243,7 @@ export class PerformerController {
       server: Storage.S3
     })
   )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadPerformerVideo(
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: PerformerDto
@@ -266,6 +260,7 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateBankingSetting(
     @Param('id') performerId: string,
     @Body() payload: BankingSettingPayload,
@@ -283,27 +278,34 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updatePaymentGatewaySetting(
     @Body() payload: PaymentGatewaySettingPayload,
     @CurrentUser() user: UserDto
   ) {
     // eslint-disable-next-line no-param-reassign
-    payload.performerId = user._id;
+    payload.performerId = user._id as any;
     const data = await this.performerService.updatePaymentGateway(payload);
     return DataResponse.ok(data);
   }
 
   @Get('/documents/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() req: any
   ) {
-    if (!req.query.token) throw new ForbiddenException();
-    const user = await this.authService.getSourceFromJWT(req.query.token);
+    if (!req.query.token || !req.query.performerId) throw new ForbiddenException();
+    const auth = await this.authService.verifySession(req.query.token);
+    if (!auth) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({ source: auth.source, sourceId: auth.sourceId });
     if (!user) {
       throw new ForbiddenException();
     }
-    const valid = await this.performerService.checkAuthDocument(req, user);
-    return DataResponse.ok(valid);
+    if (user.roles && user.roles.indexOf('admin') > -1) {
+      return true;
+    }
+    if (req.query.performerId === `${user._id}`) return true;
+    throw new ForbiddenException();
   }
 }

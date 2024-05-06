@@ -19,10 +19,7 @@ export interface IPerformer {
   zipcode: string;
   address: string;
   languages: string[];
-  studioId: string;
   categoryIds: string[];
-  timezone: string;
-  noteForUser: string;
   height: string;
   weight: string;
   bio: string;
@@ -74,18 +71,11 @@ export interface IPerformer {
   bodyType: string;
   dateOfBirth: Date;
   publicChatPrice: number;
-  groupChatPrice: number;
-  privateChatPrice: number;
   balance: number;
-  socialsLink: {
-    facebook: string;
-    google: string;
-    instagram: string;
-    twitter: string;
-    linkedIn: string;
-  };
   isPerformer: boolean;
   isFollowed: boolean;
+  isFeatured: boolean;
+  usedFreeSubscription: boolean;
 }
 
 export interface IBanking {

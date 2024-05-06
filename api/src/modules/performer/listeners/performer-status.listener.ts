@@ -1,6 +1,6 @@
 import { Injectable, forwardRef, Inject } from '@nestjs/common';
 import { QueueEventService, QueueEvent } from 'src/kernel';
-import { PERFORMER_UPDATE_STATUS_CHANNEL, PERFORMER_STATUSES } from 'src/modules/performer/constants';
+import { PERFORMER_UPDATE_STATUS_CHANNEL } from 'src/modules/performer/constants';
 import { EVENT } from 'src/kernel/constants';
 import { MailerService } from 'src/modules/mailer/services';
 
@@ -25,16 +25,16 @@ export class UpdatePerformerStatusListener {
       return;
     }
     const {
-      oldStatus, status, email, name
+      oldVerifiedDocument, verifiedDocument, email, name
     } = event.data;
-    if (oldStatus === PERFORMER_STATUSES.ACTIVE) {
+    if (oldVerifiedDocument) {
       return;
     }
-    if (email && status === PERFORMER_STATUSES.ACTIVE) {
+    if (email && verifiedDocument) {
       await this.mailService.send({
         subject: 'Account approval',
         to: email,
-        data: { name },
+        data: { name, link: process.env.USER_URL },
         template: 'approved-performer-account'
       });
     }

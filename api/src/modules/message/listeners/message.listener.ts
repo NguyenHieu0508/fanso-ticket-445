@@ -1,26 +1,35 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEvent, QueueEventService, StringHelper } from 'src/kernel';
+import {
+  EntityNotFoundException, QueueEvent, QueueEventService, StringHelper
+} from 'src/kernel';
 import { Model } from 'mongoose';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { ObjectId } from 'mongodb';
 import { StreamService } from 'src/modules/stream/services';
-import { MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL } from '../constants';
+import { FileService } from 'src/modules/file/services';
+import {
+  DELETE_MESSAGE_CHANNEL, MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL
+} from '../constants';
 import { MessageDto } from '../dtos';
-import { CONVERSATION_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
-import { ConversationModel, NotificationMessageModel } from '../models';
+import { CONVERSATION_MODEL_PROVIDER, MESSAGE_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
+import { ConversationModel, NotificationMessageModel, MessageModel } from '../models';
 
 const MESSAGE_NOTIFY = 'MESSAGE_NOTIFY';
 const MESSAGE_STREAM_NOTIFY = 'MESSAGE_STREAM_NOTIFY';
+const DELETE_MESSAGE_TOPIC = 'DELETE_MESSAGE_TOPIC';
 
 @Injectable()
 export class MessageListener {
   constructor(
     @Inject(forwardRef(() => StreamService))
     private readonly streamService: StreamService,
+    @Inject(forwardRef(() => FileService))
+    private readonly fileService: FileService,
     @Inject(CONVERSATION_MODEL_PROVIDER)
     private readonly conversationModel: Model<ConversationModel>,
     @Inject(NOTIFICATION_MESSAGE_MODEL_PROVIDER)
     private readonly NotificationModel: Model<NotificationMessageModel>,
+    @Inject(MESSAGE_MODEL_PROVIDER)
+    private readonly messageModel: Model<MessageModel>,
     private readonly queueEventService: QueueEventService,
     private readonly socketUserService: SocketUserService
   ) {
@@ -34,10 +43,15 @@ export class MessageListener {
       MESSAGE_STREAM_NOTIFY,
       this.handleStreamMessage.bind(this)
     );
+    this.queueEventService.subscribe(
+      DELETE_MESSAGE_CHANNEL,
+      DELETE_MESSAGE_TOPIC,
+      this.handleDeleteMessage.bind(this)
+    );
   }
 
   private async handleMessage(event: QueueEvent): Promise<void> {
-    if (event.eventName !== MESSAGE_EVENT.CREATED) return;
+    if (![MESSAGE_EVENT.CREATED, MESSAGE_EVENT.DELETED].includes(event.eventName)) return;
     const message = event.data as MessageDto;
 
     const conversation = await this.conversationModel
@@ -48,12 +62,21 @@ export class MessageListener {
     const recipient = conversation.recipients.find(
       (r) => r.sourceId.toString() !== message.senderId.toString()
     );
-    await this.updateNotification(conversation, recipient);
-    await this.handleSent(recipient.sourceId, message);
-    await this.updateLastMessage(conversation, message);
+    if (event.eventName === MESSAGE_EVENT.CREATED) {
+      await this.updateNotification(conversation, recipient);
+      await this.handleSent(recipient.sourceId, message);
+      await this.updateLastMessage(conversation, message);
+    } else if (event.eventName === MESSAGE_EVENT.DELETED) {
+      const lastMessage = await this.messageModel
+        .findOne({ conversationId: conversation._id })
+        .sort({ createdAt: -1 })
+        .lean();
+      await this.handleDelete(recipient.sourceId, message);
+      await this.updateLastMessage(conversation, lastMessage);
+    }
   }
 
-  private async updateLastMessage(conversation, message: MessageDto): Promise<void> {
+  private async updateLastMessage(conversation, message: MessageDto | MessageModel): Promise<void> {
     const lastMessage = StringHelper.truncate(message.text || '', 30);
     const lastSenderId = message.senderId;
     const lastMessageCreatedAt = message.createdAt;
@@ -64,6 +87,18 @@ export class MessageListener {
         lastMessageCreatedAt
       }
     });
+  }
+
+  public async handleDeleteMessage(event: QueueEvent) {
+    if (event.eventName !== MESSAGE_EVENT.DELETED) return;
+    const { messageId } = event.data;
+    const message = await this.messageModel.findById(messageId);
+    if (!message) throw new EntityNotFoundException();
+    await Promise.all([
+      this.messageModel.deleteOne({ _id: message._id }),
+      message.fileIds && message.fileIds.length > 0 && this.fileService.removeMany(message.fileIds)
+    ]);
+    // await this.socketUserService.emitToUsers(recipient.sourceId, 'message_deleted', messageDetail);
   }
 
   // eslint-disable-next-line consistent-return
@@ -106,11 +141,15 @@ export class MessageListener {
   }
 
   private async notifyCountingNotReadMessageInConversation(receiverId, total): Promise<void> {
-    await this.socketUserService.emitToUsers(new ObjectId(receiverId), 'nofify_read_messages_in_conversation', { total });
+    await this.socketUserService.emitToUsers(receiverId, 'nofify_read_messages_in_conversation', { total });
   }
 
   private async handleSent(recipientId, message): Promise<void> {
     await this.socketUserService.emitToUsers(recipientId, 'message_created', message);
+  }
+
+  private async handleDelete(recipientId, message): Promise<void> {
+    await this.socketUserService.emitToUsers(recipientId, 'message_deleted', message);
   }
 
   private async handleStreamMessage(event: QueueEvent): Promise<void> {

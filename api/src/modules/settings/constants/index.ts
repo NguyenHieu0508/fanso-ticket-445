@@ -25,10 +25,10 @@ export const SETTING_KEYS = {
   GOOGLE_ANALYTICS_CODE: 'gaCode',
   MAINTENANCE_MODE: 'maintenanceMode',
   PERFORMER_VERIFY_NUMBER: 'performerVerifyNumber',
-  TWITTER_CLIENT_ID: 'twitterClientId',
-  TWITTER_CLIENT_SECRET: 'twitterClientSecret',
-  GOOGLE_CLIENT_ID: 'googleClientId',
-  GOOGLE_CLIENT_SECRET: 'googleClientSecret',
+  TWITTER_LOGIN_CLIENT_ID: 'twitterLoginClientId',
+  TWITTER_LOGIN_CLIENT_SECRET: 'twitterLoginClientSecret',
+  GOOGLE_LOGIN_CLIENT_ID: 'googleLoginClientId',
+  GOOGLE_LOGIN_CLIENT_SECRET: 'googleLoginClientSecret',
   VIEWER_URL: 'viewerURL',
   PUBLISHER_URL: 'publisherURL',
   SUBSCRIBER_URL: 'subscriberUrl',
@@ -61,7 +61,16 @@ export const SETTING_KEYS = {
   AGORA_ENABLE: 'agoraEnable',
   CCBILL_SINGLE_SUB_ACCOUNT_NUMBER: 'ccbillSingleSubAccountNumber',
   CCBILL_RECURRING_SUB_ACCOUNT_NUMBER: 'ccbillRecurringSubAccountNumber',
-  PAYMENT_GATEWAY: 'paymentGateway'
+  PAYMENT_GATEWAY: 'paymentGateway',
+  FREE_SUBSCRIPTION_ENABLED: 'freeSubscriptionEnabled',
+  FREE_SUBSCRIPTION_DURATION: 'freeSubscriptionDuration',
+  MINIMUM_SUBSCRIPTION_PRICE: 'minimumSubscriptionPrice',
+  MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice',
+  MINIMUM_WALLET_PRICE: 'minimumWalletPrice',
+  MAXIMUM_WALLET_PRICE: 'maximumWalletPrice',
+  MINIMUM_TIP_PRICE: 'minimumTipPrice',
+  MAXIMUM_TIP_PRICE: 'maximumTipPrice',
+  MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount'
 };
 
 export const MENU_SECTION = {

@@ -1,23 +1,24 @@
-import { merge } from 'lodash';
 import { createReducers } from '@lib/redux';
-import { IReduxAction, IUser } from 'src/interfaces';
 import { logout } from '@redux/auth/actions';
+import { merge } from 'lodash';
+import { IReduxAction, IUser } from 'src/interfaces';
+
 import {
-  updateCurrentUser,
-  updateUserSuccess,
   setUpdating,
+  updateBalance,
+  updateCurrentUser,
   updateCurrentUserAvatar,
-  updateUserFail,
-  updatePasswordSuccess,
-  updatePasswordFail,
   updateCurrentUserCover,
-  updateBalance
+  updatePasswordFail,
+  updatePasswordSuccess,
+  updateUserFail,
+  updateUserSuccess
 } from './actions';
 
 const initialState = {
   current: {
     _id: null,
-    avatar: '/static/no-avatar.png',
+    avatar: '/no-avatar.jpg',
     cover: null,
     name: '',
     email: ''

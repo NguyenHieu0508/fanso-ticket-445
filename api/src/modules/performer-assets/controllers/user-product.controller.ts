@@ -7,10 +7,12 @@ import {
   Param,
   Query,
   UseGuards,
-  HttpException,
   Request,
   Inject,
-  forwardRef
+  forwardRef,
+  ValidationPipe,
+  UsePipes,
+  ForbiddenException
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { AuthGuard, LoadUser } from 'src/modules/auth/guards';
@@ -22,7 +24,7 @@ import { ProductSearchService } from '../services/product-search.service';
 import { ProductSearchRequest } from '../payloads';
 
 @Injectable()
-@Controller('user/performer-assets/products')
+@Controller('performer-assets/products')
 export class UserProductsController {
   constructor(
     @Inject(forwardRef(() => AuthService))
@@ -34,6 +36,7 @@ export class UserProductsController {
   @Get('/search')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
     @Query() req: ProductSearchRequest
   ) {
@@ -48,6 +51,7 @@ export class UserProductsController {
   @Get('/:id')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string,
     @CurrentUser() user: UserDto
@@ -59,14 +63,13 @@ export class UserProductsController {
   @Get('/:id/download-link')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDownloadLink(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
     @Request() req: any
   ) {
-    const auth = req.authUser && { _id: req.authUser.authId, source: req.authUser.source, sourceId: req.authUser.sourceId };
-    const jwToken = req.authUser && this.authService.generateJWT(auth, { expiresIn: 1 * 60 * 60 });
-    const downloadLink = await this.productService.generateDownloadLink(id, user, jwToken);
+    const downloadLink = await this.productService.generateDownloadLink(id, user, req.jwToken);
     return DataResponse.ok({
       downloadLink
     });
@@ -74,13 +77,19 @@ export class UserProductsController {
 
   @Get('/auth/check')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async checkAuth(
     @Request() request: any
   ) {
-    if (!request.query.token) throw new HttpException('Forbiden', 403);
-    const user = await this.authService.getSourceFromJWT(request.query.token as string);
+    if (!request.query.token) throw new ForbiddenException();
+    const decodded = await this.authService.verifySession(request.query.token);
+    if (!decodded) throw new ForbiddenException();
+    const user = await this.authService.getSourceFromAuthSession({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user) {
-      throw new HttpException('Forbiden', 403);
+      throw new ForbiddenException();
     }
     const valid = await this.productService.checkAuth(request, user);
     return DataResponse.ok(valid);

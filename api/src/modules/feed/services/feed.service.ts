@@ -1,36 +1,40 @@
 import {
   Injectable, Inject, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, AgendaService,
-  QueueEventService, QueueEvent, ForbiddenException, StringHelper
+  EntityNotFoundException,
+  QueueEventService, QueueEvent, ForbiddenException
 } from 'src/kernel';
-import { uniq } from 'lodash';
+import { flattenDeep, uniq } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { EVENT, STATUS } from 'src/kernel/constants';
-import { REACTION } from 'src/modules/reaction/constants';
+import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { TokenTransactionSearchService, TokenTransactionService } from 'src/modules/token-transaction/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { Storage } from 'src/modules/storage/contants';
 import { FollowService } from 'src/modules/follow/services/follow.service';
+import { BlockService } from 'src/modules/block/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
-  FEED_SOURCE, FEED_TYPES, POLL_TARGET_SOURCE,
-  PERFORMER_FEED_CHANNEL, VOTE_FEED_CHANNEL, SCHEDULE_FEED_AGENDA
+  FEED_TYPES, POLL_TARGET_SOURCE,
+  PERFORMER_FEED_CHANNEL, VOTE_FEED_CHANNEL, FEED_TYPE
 } from '../constants';
 import { FeedCreatePayload, FeedSearchRequest, PollCreatePayload } from '../payloads';
-import { FeedModel, PollModel, VoteModel } from '../models';
-import { FEED_PROVIDER, POLL_PROVIDER, VOTE_PROVIDER } from '../providers';
+import {
+  FeedModel, PollModel, VoteModel, ScheduledStreamNotificationModel
+} from '../models';
+import {
+  FEED_PROVIDER, POLL_PROVIDER, VOTE_PROVIDER, SCHEDULED_STREAM_NOTIFICATION_PROVIDER
+} from '../providers';
 
 @Injectable()
 export class FeedService {
@@ -53,68 +57,17 @@ export class FeedService {
     private readonly PollVoteModel: Model<PollModel>,
     @Inject(VOTE_PROVIDER)
     private readonly voteModel: Model<VoteModel>,
+    @Inject(SCHEDULED_STREAM_NOTIFICATION_PROVIDER)
+    private readonly scheduledStreamNotificationModel: Model<ScheduledStreamNotificationModel>,
     @Inject(FEED_PROVIDER)
     private readonly feedModel: Model<FeedModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly agenda: AgendaService
+    private readonly blockService: BlockService
   ) {
-    this.defineJobs();
   }
 
-  private async defineJobs() {
-    const collection = (this.agenda as any)._collection;
-    await collection.deleteMany({
-      name: {
-        $in: [
-          SCHEDULE_FEED_AGENDA
-        ]
-      }
-    });
-    // schedule feed
-    this.agenda.define(SCHEDULE_FEED_AGENDA, {}, this.scheduleFeed.bind(this));
-    this.agenda.schedule('10 seconds from now', SCHEDULE_FEED_AGENDA, {});
-  }
-
-  private async scheduleFeed(job: any, done: any) {
-    try {
-      const feeds = await this.feedModel.find({
-        isSchedule: true,
-        scheduleAt: { $lte: new Date() }
-      }).lean();
-      feeds.reduce(async (lp, feed) => {
-        await lp;
-        const v = new FeedDto(feed);
-        this.feedModel.updateOne(
-          {
-            _id: v._id
-          },
-          {
-            isSchedule: false,
-            status: STATUS.ACTIVE,
-            updatedAt: new Date()
-          }
-        );
-        const oldStatus = feed.status;
-        return this.queueEventService.publish(
-          new QueueEvent({
-            channel: PERFORMER_FEED_CHANNEL,
-            eventName: EVENT.UPDATED,
-            data: {
-              ...v,
-              status: STATUS.ACTIVE,
-              oldStatus
-            }
-          })
-        );
-      }, Promise.resolve());
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log('Schedule feed error', e);
-    } finally {
-      job.remove();
-      this.agenda.schedule('1 hour from now', SCHEDULE_FEED_AGENDA, {});
-      typeof done === 'function' && done();
-    }
+  public async find(query) {
+    return this.feedModel.find(query);
   }
 
   public async findById(id) {
@@ -122,12 +75,12 @@ export class FeedService {
     return data;
   }
 
-  public async findByIds(ids: string[] | ObjectId[]) {
+  public async findByIds(ids: string[] | Types.ObjectId[]) {
     const data = await this.feedModel.find({ _id: { $in: ids } });
     return data;
   }
 
-  public async handleCommentStat(feedId: string, num = 1) {
+  public async handleCommentStat(feedId: string | Types.ObjectId, num = 1) {
     await this.feedModel.updateOne({ _id: feedId }, { $inc: { totalComment: num } });
   }
 
@@ -135,7 +88,6 @@ export class FeedService {
     if (!FEED_TYPES.includes(payload.type)) {
       throw new InvalidFeedTypeException();
     }
-    // TODO - validate for other
   }
 
   public async populateFeedData(feeds: any, user: UserDto, jwToken?: string) {
@@ -143,20 +95,21 @@ export class FeedService {
       feeds.map((f) => f.fromSourceId.toString())
     );
     const feedIds = feeds.map((f) => f._id);
-    let pollIds = [];
-    let fileIds = [];
+    const pollIds = flattenDeep([feeds.map((f) => [f.pollIds])]);
+    const fileIds = flattenDeep([feeds.map((f) => [f.fileIds])]);
+
     feeds.forEach((f) => {
-      if (f.fileIds && f.fileIds.length) {
-        fileIds = uniq(fileIds.concat(f.fileIds.concat([f?.thumbnailId || null, f?.teaserId || null])));
-      }
-      if (f.pollIds && f.pollIds.length) {
-        pollIds = pollIds.concat(f.pollIds);
-      }
+      if (f.thumbnailId) fileIds.push(f.thumbnailId);
+      if (f.teaserId) fileIds.push(f.teaserId);
     });
     const [performers, files, actions, subscriptions, transactions, polls, follows] = await Promise.all([
       performerIds.length ? this.performerService.findByIds(performerIds) : [],
       fileIds.length ? this.fileService.findByIds(fileIds) : [],
-      user && user._id ? this.reactionService.findByQuery({ objectId: { $in: feedIds }, createdBy: user._id }) : [],
+      user && user._id ? this.reactionService.findByQuery({
+        objectType: REACTION_TYPE.FEED,
+        objectId: { $in: feedIds },
+        createdBy: user._id
+      }) : [],
       user && user._id ? this.subscriptionService.findSubscriptionList({
         userId: user._id,
         performerId: { $in: performerIds }
@@ -178,14 +131,12 @@ export class FeedService {
       const feed = new FeedDto(f);
       const like = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.LIKE);
       feed.isLiked = !!like;
-      const bookmarked = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.BOOK_MARK);
+      const bookmarked = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.BOOKMARK);
       feed.isBookMarked = !!bookmarked;
       const subscription = subscriptions.find((s) => `${s.performerId}` === `${f.fromSourceId}`);
       feed.isSubscribed = subscription && moment().isBefore(subscription.expiredAt);
-      const bought = transactions.find((transaction) => `${transaction.targetId}` === `${f._id}`);
-      feed.isBought = !!bought;
-      const followed = follows.find((fol) => `${fol.followingId}` === `${f.fromSourceId}`);
-      feed.isFollowed = !!followed;
+      feed.isBought = !!transactions.find((transaction) => `${transaction.targetId}` === `${f._id}`);
+      feed.isFollowed = !!follows.find((fol) => `${fol.followingId}` === `${f.fromSourceId}`);
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
@@ -198,7 +149,10 @@ export class FeedService {
         feed.isSubscribed = true;
         feed.isBought = true;
       }
-      const canView = (feed.isSale && feed.isBought) || (!feed.isSale && feed.isSubscribed) || (feed.isSale && !feed.price);
+      let canView = (feed.isSale && feed.isBought) || (!feed.isSale && feed.isSubscribed) || (feed.isSale && !feed.price);
+      if (feed.isSchedule && moment(feed.scheduleAt).isBefore(new Date())) {
+        canView = false;
+      }
 
       if (feedFiles.length) {
         feed.files = feedFiles.map((file) => {
@@ -252,22 +206,20 @@ export class FeedService {
   }
 
   public async create(payload: FeedCreatePayload, user: UserDto): Promise<any> {
-    // TODO - validate with the feed type?
     await this._validatePayload(payload);
     const fromSourceId = user.roles && user.roles.includes('admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
     const performer = await this.performerService.findById(fromSourceId);
     if (!performer) throw new EntityNotFoundException();
     const data = { ...payload } as any;
-    data.slug = `${StringHelper.randomString(8, '0123456789')}`;
+    data.slug = `post-${new Date().getTime()}`;
     const slugCheck = await this.feedModel.countDocuments({
       slug: data.slug
     });
     if (slugCheck) {
-      data.slug = `${data.slug}${StringHelper.randomString(8, '0123456789')}`;
+      data.slug = `${data.slug}${new Date().getTime()}`;
     }
     const feed = await this.feedModel.create({
       ...data,
-      orientation: performer.sexualOrientation,
       fromSource: 'performer',
       fromSourceId
     } as any);
@@ -294,175 +246,18 @@ export class FeedService {
         })
       );
     }
+    // to get notification
+    if (feed.type === FEED_TYPE.SCHEDULED_STREAMING) {
+      await this.scheduledStreamNotificationModel.create({
+        feedId: feed._id,
+        performerId: feed.fromSourceId,
+        scheduledAt: feed.streamingScheduled,
+        notified: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
     return feed;
-  }
-
-  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string) {
-    const query = {
-      fromSource: FEED_SOURCE.PERFORMER
-    } as any;
-
-    if (!user.roles || !user.roles.includes('admin')) {
-      query.fromSourceId = user._id;
-    }
-
-    if (user.roles && user.roles.includes('admin') && req.performerId) {
-      query.fromSourceId = req.performerId;
-    }
-
-    if (req.fromDate && req.toDate) {
-      query.createdAt = {
-        $gte: moment(req.fromDate).startOf('day').toDate(),
-        $lte: moment(req.toDate).endOf('day').toDate()
-      };
-    }
-
-    if (req.orientation) {
-      query.orientation = req.orientation;
-    }
-
-    if (req.type) {
-      query.type = req.type;
-    }
-
-    if (req.q) {
-      const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
-        'i'
-      );
-      const searchValue = { $regex: regexp };
-      query.$or = [
-        { text: searchValue }
-      ];
-    }
-
-    const sort = {
-      updatedAt: -1
-    };
-
-    const [data, total] = await Promise.all([
-      this.feedModel
-        .find(query)
-        .lean()
-        .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
-      this.feedModel.countDocuments(query)
-    ]);
-
-    // populate video, photo, etc...
-    return {
-      data: await this.populateFeedData(data, user, jwToken),
-      total
-    };
-  }
-
-  public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
-    const query = {
-      fromSource: FEED_SOURCE.PERFORMER,
-      status: STATUS.ACTIVE
-    } as any;
-
-    if (req.performerId) {
-      query.fromSourceId = req.performerId;
-    }
-    if (req.q) {
-      const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
-        'i'
-      );
-      const searchValue = { $regex: regexp };
-      query.$or = [
-        { text: searchValue }
-      ];
-    }
-    if (req.orientation) {
-      query.orientation = req.orientation;
-    }
-    if (req.type) {
-      query.type = req.type;
-    }
-    if (req.fromDate && req.toDate) {
-      query.createdAt = {
-        $gte: moment(req.fromDate).startOf('day').toDate(),
-        $lte: moment(req.toDate).endOf('day').toDate()
-      };
-    }
-    if (req.ids) {
-      query._id = { $in: req.ids };
-    }
-    const sort = {
-      updatedAt: -1
-    };
-    const [data, total] = await Promise.all([
-      this.feedModel
-        .find(query)
-        .lean()
-        .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
-      this.feedModel.countDocuments(query)
-    ]);
-    // populate video, photo, etc...
-    return {
-      data: await this.populateFeedData(data, user, jwToken),
-      total
-    };
-  }
-
-  public async searchSubscribedPerformerFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
-    const query = {
-      fromSource: FEED_SOURCE.PERFORMER,
-      status: STATUS.ACTIVE
-    } as any;
-
-    const [subscriptions, follows] = await Promise.all([
-      user ? this.subscriptionService.findSubscriptionList({
-        userId: user._id,
-        expiredAt: { $gt: new Date() }
-      }) : [],
-      user ? this.followService.find({ followerId: user._id }) : []
-    ]);
-    const subPerIds = subscriptions.map((s) => s.performerId);
-    const folPerIds = follows.map((s) => s.followingId);
-    const performerIds = uniq(subPerIds.concat(folPerIds));
-    query.fromSourceId = { $in: performerIds };
-    if ((user && user.isPerformer)) delete query.fromSourceId;
-    if (req.q) {
-      query.$or = [
-        {
-          text: { $regex: new RegExp(req.q, 'i') }
-        }
-      ];
-    }
-    if (req.type) {
-      query.type = req.type;
-    }
-    if (req.orientation) {
-      query.orientation = req.orientation;
-    }
-    if (req.fromDate && req.toDate) {
-      query.createdAt = {
-        $gte: moment(req.fromDate).startOf('day').toDate(),
-        $lte: moment(req.toDate).endOf('day').toDate()
-      };
-    }
-    const sort = {
-      updatedAt: -1
-    };
-    const [data, total] = await Promise.all([
-      this.feedModel
-        .find(query)
-        .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
-      this.feedModel.countDocuments(query)
-    ]);
-    // populate video, photo, etc...
-    return {
-      data: await this.populateFeedData(data, user, jwToken),
-      total
-    };
   }
 
   public async updateFeed(id: string, user: UserDto, payload: FeedCreatePayload): Promise<any> {
@@ -471,13 +266,13 @@ export class FeedService {
     const data = { ...payload } as any;
     data.updatedAt = new Date();
     if (!feed.slug) {
-      data.slug = `post-${StringHelper.randomString(8, '0123456789')}`;
+      data.slug = `post-${new Date().getTime()}`;
       const slugCheck = await this.feedModel.countDocuments({
         slug: data.slug,
         _id: { $ne: feed._id }
       });
       if (slugCheck) {
-        data.slug = `${data.slug}${StringHelper.randomString(8, '0123456789')}`;
+        data.slug = `${data.slug}${new Date().getTime()}`;
       }
     }
     const oldStatus = feed.status;
@@ -499,6 +294,19 @@ export class FeedService {
     if ((feed.teaserId && `${feed.teaserId}` !== `${data.teaserId}`) || (feed.teaserId && !data.teaserId)) {
       await this.fileService.remove(feed.teaserId);
     }
+    if (newFeed.type === FEED_TYPE.SCHEDULED_STREAMING) {
+      await this.scheduledStreamNotificationModel.updateOne({
+        feedId: newFeed._id
+      }, {
+        performerId: newFeed.fromSourceId,
+        notified: false,
+        scheduledAt: feed.streamingScheduled,
+        updatedAt: new Date()
+      }, {
+        upsert: true
+      });
+    }
+
     await this.queueEventService.publish(
       new QueueEvent({
         channel: PERFORMER_FEED_CHANNEL,
@@ -522,7 +330,7 @@ export class FeedService {
     if (user.roles && !user.roles.includes('admin') && `${user._id}` !== `${feed.fromSourceId}`) {
       throw new HttpException('You don\'t have permission to remove this post', 403);
     }
-    await feed.remove();
+    await this.feedModel.deleteOne({ _id: feed._id });
     await Promise.all([
       feed.thumbnailId && this.fileService.remove(feed.thumbnailId),
       feed.teaserId && this.fileService.remove(feed.teaserId)
@@ -532,10 +340,130 @@ export class FeedService {
       new QueueEvent({
         channel: PERFORMER_FEED_CHANNEL,
         eventName: EVENT.DELETED,
-        data: new FeedDto(feed)
+        data: { ...new FeedDto(feed), user }
       })
     );
     return { success: true };
+  }
+
+  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string) {
+    const query = {
+    } as any;
+
+    if (!user.roles || !user.roles.includes('admin')) {
+      query.fromSourceId = user._id;
+    }
+
+    if (user.roles && user.roles.includes('admin') && req.performerId) {
+      query.fromSourceId = toObjectId(req.performerId);
+    }
+
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gte: moment(req.fromDate).startOf('day').toDate(),
+        $lte: moment(req.toDate).endOf('day').toDate()
+      };
+    }
+
+    if (req.type) {
+      query.type = req.type;
+    }
+
+    if (req.q) {
+      const regexp = new RegExp(
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
+        'i'
+      );
+      query.text = { $regex: regexp };
+    }
+
+    const sort = {
+      updatedAt: -1
+    } as any;
+
+    const [data, total] = await Promise.all([
+      this.feedModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.feedModel.countDocuments(query)
+    ]);
+
+    // populate video, photo, etc...
+    return {
+      data: await this.populateFeedData(data, user, jwToken),
+      total
+    };
+  }
+
+  public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
+    const query = {
+      status: STATUS.ACTIVE
+    } as any;
+
+    // check performer block user
+    if (user && !user.isPerformer && !req.performerId) {
+      const blocks = await this.blockService.userSearch(user._id);
+      const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
+      query.fromSourceId = { $nin: performerIds };
+    }
+
+    if (req.isHome === 'true') {
+      const [subscriptions, follows] = await Promise.all([
+        user ? this.subscriptionService.findSubscriptionList({
+          userId: user._id,
+          expiredAt: { $gt: new Date() }
+        }) : [],
+        user ? this.followService.find({ followerId: user._id }) : []
+      ]);
+      const subPerIds = subscriptions.map((s) => `${s.performerId}`);
+      const folPerIds = follows.map((s) => `${s.followingId}`);
+      const performerIds = uniq(subPerIds.concat(folPerIds));
+      query.fromSourceId = { $in: performerIds };
+      if ((user && user.isPerformer)) delete query.fromSourceId;
+    }
+
+    if (req.performerId) {
+      query.fromSourceId = toObjectId(req.performerId);
+    }
+
+    if (req.type) {
+      query.type = req.type;
+    }
+
+    if (req.q) {
+      const regexp = new RegExp(
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
+        'i'
+      );
+      query.text = { $regex: regexp };
+    }
+    if (req.fromDate && req.toDate) {
+      query.createdAt = {
+        $gte: moment(req.fromDate).startOf('day').toDate(),
+        $lte: moment(req.toDate).endOf('day').toDate()
+      };
+    }
+    const sort = {
+      createdAt: -1
+    } as any;
+
+    const [data, total] = await Promise.all([
+      this.feedModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.feedModel.countDocuments(query)
+    ]);
+    // populate video, photo, etc...
+    return {
+      data: await this.populateFeedData(data, user, jwToken),
+      total
+    };
   }
 
   public async checkAuth(req: any, user: UserDto) {
@@ -552,6 +480,12 @@ export class FeedService {
     if (user._id.toString() === feed.fromSourceId.toString()) {
       return true;
     }
+
+    // check schedule status
+    if (feed.isSchedule && moment(feed.scheduleAt).isBefore(new Date())) {
+      throw new ForbiddenException();
+    }
+
     let isSubscribed = false;
     if (!feed.isSale) {
       // check subscription
@@ -589,12 +523,12 @@ export class FeedService {
     return new PollDto(poll);
   }
 
-  public async votePollFeed(pollId: string | ObjectId, user: UserDto): Promise<any> {
+  public async votePollFeed(pollId: string | Types.ObjectId, user: UserDto): Promise<any> {
     const poll = await this.PollVoteModel.findById(pollId);
     if (!poll || !poll.refId) {
       throw new EntityNotFoundException();
     }
-    if (new Date(poll.expiredAt) < new Date()) {
+    if (moment().isAfter(poll.expiredAt)) {
       throw new PollExpiredException();
     }
     const vote = await this.voteModel.findOne({

@@ -10,7 +10,7 @@ import {
 import { UserService, UserSearchService } from './services';
 import { AuthModule } from '../auth/auth.module';
 import { FileModule } from '../file/file.module';
-import { UserConnectedListener, StripeSettingsUpdatedListener } from './listeners';
+import { UserConnectedListener } from './listeners';
 import { PerformerModule } from '../performer/performer.module';
 import { BlockModule } from '../block/block.module';
 
@@ -27,8 +27,7 @@ import { BlockModule } from '../block/block.module';
     ...userProviders,
     UserService,
     UserSearchService,
-    UserConnectedListener,
-    StripeSettingsUpdatedListener
+    UserConnectedListener
   ],
   controllers: [
     UserController,

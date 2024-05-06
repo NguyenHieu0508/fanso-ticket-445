@@ -17,16 +17,17 @@ export class UserInterceptor implements NestInterceptor {
   ): Promise<Observable<any>> {
     const ctx = context.switchToHttp();
     const request = ctx.getRequest();
+    const token = request.headers.authorization || request.headers.Authorization;
 
-    if (request.headers.authorization) {
-      const decodded = this.authService.verifyJWT(
-        request.headers.authorization
+    if (token) {
+      const decodded = await this.authService.verifySession(
+        token
       );
       if (decodded) {
-        const user = request.user
-          || (await this.authService.getSourceFromJWT(
-            request.headers.authorization
-          ));
+        const user = request.user || (await this.authService.getSourceFromAuthSession({
+          source: decodded.source,
+          sourceId: decodded.sourceId
+        }));
         if (user) request.user = user;
       }
     }

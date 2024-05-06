@@ -9,8 +9,8 @@ export class OrderService extends APIRequest {
     return this.get(this.buildUrl('/orders/users/search', payload));
   }
 
-  findById(id) {
-    return this.get(`/orders/${id}`);
+  findById(id: string, headers = {}) {
+    return this.get(`/orders/${id}`, headers);
   }
 
   update(id, data) {
@@ -22,7 +22,7 @@ export class OrderService extends APIRequest {
   }
 
   getDownloadLinkDigital(productId: string) {
-    return this.get(`/user/performer-assets/products/${productId}/download-link`);
+    return this.get(`/performer-assets/products/${productId}/download-link`);
   }
 }
 

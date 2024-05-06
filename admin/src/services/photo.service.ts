@@ -23,8 +23,8 @@ export class PhotoService extends APIRequest {
     );
   }
 
-  findById(id: string) {
-    return this.get(`/admin/performer-assets/photos/${id}/view`);
+  findById(id: string, headers?: any) {
+    return this.get(`/admin/performer-assets/photos/${id}/view`, headers);
   }
 
   update(id: string, payload: any) {

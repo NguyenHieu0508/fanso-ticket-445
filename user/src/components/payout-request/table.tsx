@@ -1,6 +1,7 @@
 /* eslint-disable react/destructuring-assignment */
 import { Table, Tag } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 import { PayoutRequestInterface } from 'src/interfaces';
 import { formatDate } from 'src/lib';
 
@@ -12,13 +13,13 @@ interface IProps {
   onChange: Function;
 }
 
-const PayoutRequestList = ({
+function PayoutRequestList({
   payouts,
   searching,
   total,
   pageSize,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -27,17 +28,14 @@ const PayoutRequestList = ({
       render: (id: string, record) => (
         <Link
           href={{
-            pathname: '/model/payout-requests/update',
+            pathname: '/creator/payout-requests/update/[id]',
             query: {
-              data: JSON.stringify(record),
               id: record._id
             }
           }}
-          as={`/model/payout-request/update?id=${record._id}`}
+          as={`/creator/payout-request/update/${record._id}`}
         >
-          <a>
-            {id.slice(16, 24).toUpperCase()}
-          </a>
+          {id.slice(16, 24).toUpperCase()}
         </Link>
       )
     },
@@ -107,15 +105,14 @@ const PayoutRequestList = ({
       render: (request: PayoutRequestInterface) => (
         <Link
           href={{
-            pathname: '/model/payout-requests/update',
+            pathname: '/creator/payout-requests/update/[id]',
             query: {
-              data: JSON.stringify(request),
               id: request._id
             }
           }}
-          as={`/model/payout-request/update?id=${request._id}`}
+          as={`/creator/payout-request/update/${request._id}`}
         >
-          <a>{request.status === 'pending' ? 'Edit' : 'View details'}</a>
+          {request.status === 'pending' ? 'Edit' : 'View details'}
         </Link>
       )
     }
@@ -129,14 +126,15 @@ const PayoutRequestList = ({
       className="table"
       pagination={{
         total,
-        pageSize
+        pageSize,
+        position: ['bottomCenter'],
+        showSizeChanger: false,
+        simple: isMobile
       }}
-      scroll={{ x: true }}
-      showSorterTooltip={false}
       loading={searching}
       onChange={onChange.bind(this)}
     />
   );
-};
+}
 PayoutRequestList.defaultProps = {};
 export default PayoutRequestList;

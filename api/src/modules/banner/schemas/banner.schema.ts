@@ -1,9 +1,9 @@
 import { Schema } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export const BannerSchema = new Schema({
   // original file
-  fileId: ObjectId,
+  fileId: Types.ObjectId,
   title: {
     type: String
     // TODO - text index?
@@ -17,8 +17,8 @@ export const BannerSchema = new Schema({
     default: 'active'
   },
   position: { type: String, default: 'top' },
-  createdBy: ObjectId,
-  updatedBy: ObjectId,
+  createdBy: Types.ObjectId,
+  updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

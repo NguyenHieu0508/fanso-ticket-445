@@ -1,14 +1,7 @@
-import { ICountry } from './utils';
-
 export interface IUIConfig {
-  theme: string;
+  darkmodeLogo: string;
   siteName: string;
   logo: string;
   menus: any[];
   favicon: string;
-  loginPlaceholderImage?: string;
-  footerContent: string;
-  countries?: ICountry[];
-  userBenefit: string;
-  modelBenefit: string;
 }

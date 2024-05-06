@@ -1,8 +1,7 @@
 import {
   Injectable, Inject, ForbiddenException, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { MailerService } from 'src/modules/mailer';
@@ -89,8 +88,8 @@ export class PayoutRequestService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(parseInt(req.limit as string, 10))
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.payoutRequestModel.countDocuments(query)
     ]);
     const requests = data.map((d) => new PayoutRequestDto(d));
@@ -117,6 +116,10 @@ export class PayoutRequestService {
     payload: PayoutRequestCreatePayload,
     user: UserDto
   ): Promise<PayoutRequestDto> {
+    const minimumPayoutAmount = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT) || 50;
+    if (payload.requestTokens < minimumPayoutAmount) {
+      throw new HttpException(`Minimum payout amount is $${minimumPayoutAmount} `, 422);
+    }
     if (payload.paymentAccountType === 'paypal') {
       const paypalAccount = await this.performerService.getPaymentSetting(user._id, 'paypal');
       if (!paypalAccount?.value?.email) {
@@ -156,7 +159,8 @@ export class PayoutRequestService {
       subject: 'New payout request',
       to: adminEmail,
       data: {
-        request: resp,
+        requestAmount: resp.requestTokens,
+        paymentAccountType: resp.paymentAccountType,
         requestName: user?.name || user?.username || 'N/A'
       },
       template: 'admin-payout-request'
@@ -223,9 +227,9 @@ export class PayoutRequestService {
     if (!payout) {
       throw new EntityNotFoundException();
     }
-    if (payout.status !== 'processing') {
-      throw new ForbiddenException();
-    }
+    // if (payout.status !== 'processing') {
+    //   throw new ForbiddenException();
+    // }
     if (performer._id.toString() !== payout.sourceId.toString()) {
       throw new ForbiddenException();
     }
@@ -240,6 +244,10 @@ export class PayoutRequestService {
       if (!paymentAccountInfo || !paymentAccountInfo.firstName || !paymentAccountInfo.lastName || !paymentAccountInfo.bankAccount) {
         throw new HttpException('Missing banking information', 404);
       }
+    }
+    const minimumPayoutAmount = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT) || 50;
+    if (payload.requestTokens < minimumPayoutAmount) {
+      throw new HttpException(`Minimum payout amount is $${minimumPayoutAmount} `, 422);
     }
     if (performer.balance < payout.requestTokens) {
       throw new InvalidRequestTokenException();
@@ -259,6 +267,16 @@ export class PayoutRequestService {
     //   template: 'admin-payout-request'
     // });
     return new PayoutRequestDto(payout);
+  }
+
+  public async checkPending(user: UserDto) {
+    const count = await this.payoutRequestModel.countDocuments({
+      sourceId: user._id,
+      status: 'pending'
+    });
+    return {
+      valid: count < 1
+    };
   }
 
   public async details(id: string, user: UserDto) {
@@ -306,12 +324,12 @@ export class PayoutRequestService {
     if ([STATUSES.DONE, STATUSES.REJECTED].includes(payout.status)) {
       throw new ForbiddenException();
     }
-    await payout.remove();
+    await this.payoutRequestModel.deleteOne({ _id: payout._id });
     return { deleted: true };
   }
 
   public async adminUpdateStatus(
-    id: string | ObjectId,
+    id: string | Types.ObjectId,
     payload: PayoutRequestUpdatePayload
   ): Promise<any> {
     const request = await this.payoutRequestModel.findById(id);

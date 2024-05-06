@@ -40,36 +40,31 @@ export class DeleteUserMessageListener {
   private async handleDeleteData(event: QueueEvent): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as UserDto;
-    try {
-      const conversations = await this.conversationModel.find({
-        recipients: {
-          $elemMatch: {
-            sourceId: user._id
-          }
-        },
-        type: CONVERSATION_TYPE.PRIVATE
-      });
-      const conversationIds = conversations.map((c) => c._id);
-      const messages = await this.messageModel.find({
-        senderId: user._id,
-        type: 'photo'
-      });
-      const messageIds = messages.map((c) => c._id);
-      await Promise.all([
-        this.notificationMessageModel.deleteMany({
-          recipientId: user._id
-        }),
-        this.conversationModel.deleteMany({
-          _id: conversationIds
-        }),
-        this.messageModel.deleteMany({
-          senderId: user._id
-        }),
-        this.fileService.deleteManyByRefIds(messageIds)
-      ]);
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.log(e);
-    }
+    const conversations = await this.conversationModel.find({
+      recipients: {
+        $elemMatch: {
+          sourceId: user._id
+        }
+      },
+      type: CONVERSATION_TYPE.PRIVATE
+    });
+    const conversationIds = conversations.map((c) => c._id);
+    const messages = await this.messageModel.find({
+      senderId: user._id,
+      type: 'photo'
+    });
+    const messageIds = messages.map((c) => c._id);
+    await Promise.all([
+      this.notificationMessageModel.deleteMany({
+        recipientId: user._id
+      }),
+      this.conversationModel.deleteMany({
+        _id: conversationIds
+      }),
+      this.messageModel.deleteMany({
+        senderId: user._id
+      }),
+      this.fileService.deleteManyByRefIds(messageIds)
+    ]);
   }
 }

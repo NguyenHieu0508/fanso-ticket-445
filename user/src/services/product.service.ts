@@ -33,16 +33,16 @@ export class ProductService extends APIRequest {
 
   userSearch(query?: { [key: string]: any }) {
     return this.get(
-      this.buildUrl('/user/performer-assets/products/search', query)
+      this.buildUrl('/performer-assets/products/search', query)
     );
   }
 
   userView(productId: string, headers?: any) {
-    return this.get(`/user/performer-assets/products/${productId}`, headers);
+    return this.get(`/performer-assets/products/${productId}`, headers);
   }
 
-  findById(id: string) {
-    return this.get(`/performer/performer-assets/products/${id}/view`);
+  findById(id: string, headers = {}) {
+    return this.get(`/performer/performer-assets/products/${id}/view`, headers);
   }
 
   delete(id: string) {

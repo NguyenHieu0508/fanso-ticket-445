@@ -1,183 +1,199 @@
-import { PureComponent, createRef } from 'react';
-import { connect } from 'react-redux';
 import {
-  Modal, message, Popover
+  SendOutlined, SmileOutlined, PaperClipOutlined
+} from '@ant-design/icons';
+import { sendMessageSuccess } from '@redux/message/actions';
+import { messageService } from '@services/index';
+import {
+  Button, Input, message
 } from 'antd';
-import { sendMessage, sentFileSuccess } from '@redux/message/actions';
-import { SmileOutlined, SendOutlined } from '@ant-design/icons';
-import { ImageMessageUpload } from '@components/messages/uploadPhoto';
-import { authService, messageService, tokenTransctionService } from '@services/index';
-import { TipPerformerForm } from '@components/performer/tip-form';
-import { IUIConfig } from 'src/interfaces';
-import { updateBalance } from '@redux/user/actions';
-import Router from 'next/router';
-import { Emotions } from './emotions';
-import './Compose.less';
+import classNames from 'classnames';
+import {
+  useReducer,
+  useRef, useState
+} from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { IConversation } from 'src/interfaces';
+import dynamic from 'next/dynamic';
+import { showError } from '@lib/utils';
+import { skeletonLoading } from '@lib/loading';
+import style from './Compose.module.scss';
+
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div style={{ width: 320 }} className="skeleton-loading" /> });
+const MessageUploadMedia = dynamic(() => (import('./MessageUploadMedia')), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
-  ui: IUIConfig;
-  updateBalance: Function;
-  sendMessage: Function;
-  sentFileSuccess: Function;
-  sendMessageStatus: any;
-  conversation: any;
-  currentUser: any;
+  conversation: IConversation;
   disabled?: boolean;
 }
 
-class Compose extends PureComponent<IProps> {
-  _input: any;
+function Compose({
+  conversation, disabled
+}: IProps) {
+  const _input = useRef() as any;
+  const dispatch = useDispatch();
 
-  state = {
-    text: '', openTipModal: false, submiting: false
+  const [files, setFiles] = useState([]);
+  const [typeMessage, setTypeMessage] = useState<string>('text');
+  const [isOpenUploadMedia, setIsOpenUploadMedia] = useState<boolean>(false);
+  const [submiting, setsubmiting] = useState(false);
+  const [text, setText] = useState('');
+
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
+
+  const resetState = () => {
+    setTypeMessage('text');
+    setIsOpenUploadMedia(false);
+    setsubmiting(false);
+    setText('');
+    setFiles([]);
   };
 
-  componentDidMount() {
-    if (!this._input) this._input = createRef();
-  }
+  const onUploading = (file, resp: any) => {
+    // eslint-disable-next-line no-param-reassign
+    file.percent = resp.percentage;
+    // eslint-disable-next-line no-param-reassign
+    if (file.percent === 100) file.status = 'done';
+    forceUpdate();
+  };
 
-  componentDidUpdate(previousProps) {
-    const { sendMessageStatus } = this.props;
-    if (previousProps?.sendMessageStatus?.success !== sendMessageStatus?.success && sendMessageStatus?.success) {
-      // eslint-disable-next-line react/no-did-update-set-state
-      this.setState({ text: '' });
-      this._input && this._input.focus();
-    }
-  }
-
-  onKeyDown = (evt) => {
+  const onKeyDown = (evt) => {
     if (evt.keyCode === 13) {
-      this.send();
+      send();
     }
   };
 
-  onChange = (evt) => {
-    this.setState({ text: evt.target.value });
+  const onChange = (evt) => {
+    setText(evt.target.value);
   };
 
-  onEmojiClick = (emoji) => {
-    const { text } = this.state;
-    const { disabled } = this.props;
+  const onEmojiClick = (emoji) => {
     if (disabled) return;
-    this.setState({ text: `${text} ${emoji} ` });
-  }
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
+  };
 
-  onPhotoUploaded = (data: any) => {
-    const { sentFileSuccess: handleSendFile } = this.props;
-    if (!data || !data.response) {
-      return;
-    }
-    const imageUrl = data.response.data && data.response.data.imageUrl;
-    handleSendFile({ ...data.response.data, ...{ imageUrl } });
-  }
-
-  send() {
-    const { text } = this.state;
-    const { disabled, sendMessage: handleSendMessage } = this.props;
-    if (!text || disabled) return;
-    const { conversation } = this.props;
-    handleSendMessage({
-      conversationId: conversation._id,
-      data: { text }
-    });
-  }
-
-  async sendTip(price) {
-    const { currentUser, conversation, updateBalance: handleUpdateBalance } = this.props;
-    if (currentUser.balance < price) {
-      message.error('Your wallet balance is not enough');
-      Router.push('/wallet');
-      return;
-    }
+  const onSubmit = async () => {
     try {
-      await this.setState({ submiting: true });
-      await tokenTransctionService.sendTip(conversation?.recipientInfo?._id, { conversationId: conversation?._id, price });
-      message.success('Thank you for the tip');
-      handleUpdateBalance({ token: -price });
-    } catch (e) {
-      const err = await e;
-      message.error(err.message || 'error occured, please try again later');
-    } finally {
-      this.setState({ submiting: false, openTipModal: false });
-    }
-  }
+      setsubmiting(true);
+      // upload file media
+      const fileIds = [];
+      if ((files.length) > 6) {
+        message.error('You can upload maximum 6 files!');
+        return;
+      }
+      // eslint-disable-next-line no-restricted-syntax
+      for (const fileItem of files) {
+        // eslint-disable-next-line no-continue
+        if (['uploading', 'done'].includes(fileItem.status) || fileItem._id) continue;
+        fileItem.status = 'uploading';
+        let resp = null;
+        if ((fileItem.type.indexOf('image') > -1)) {
+          // eslint-disable-next-line no-await-in-loop
+          resp = await messageService.uploadPublicPhoto(
+            fileItem,
+            {},
+            (r) => onUploading(fileItem, r)
+          );
+        }
+        if ((fileItem.type.indexOf('video') > -1)) {
+          // eslint-disable-next-line no-await-in-loop
+          resp = await messageService.uploadVideo(
+            fileItem,
+            {},
+            (r) => onUploading(fileItem, r)
+          );
+        }
+        fileItem.status = 'done';
+        fileIds.push(resp.data._id);
+      }
 
-  render() {
-    const {
-      disabled, sendMessageStatus: status, conversation, currentUser, ui
-    } = this.props;
-    const {
-      text, openTipModal, submiting
-    } = this.state;
-    const uploadHeaders = {
-      authorization: authService.getToken()
-    };
-    if (!this._input) this._input = createRef();
-    return (
-      <div className="compose">
-        <textarea
-          value={text}
-          className="compose-input"
-          placeholder="Write your message..."
-          onKeyDown={this.onKeyDown}
-          onChange={this.onChange}
-          disabled={disabled || status.sending || !conversation._id}
-          ref={(c) => { this._input = c; }}
+      const payload = {
+        text: text || `Attached ${files.length > 1 ? 'some files' : 'a file'}`,
+        fileIds,
+        type: typeMessage
+      };
+
+      // send message
+      const resp = await messageService.sendMessage(conversation._id, payload);
+      resetState();
+      _input.current && _input.current.focus();
+      dispatch(sendMessageSuccess(resp.data));
+    } catch (e) {
+      showError(e);
+    } finally {
+      setsubmiting(false);
+    }
+  };
+
+  const send = () => {
+    if (isOpenUploadMedia && !files.length) {
+      message.error('Select a file upload!');
+      return;
+    }
+    if (!isOpenUploadMedia && !text.trim()) {
+      message.error('Enter your message!');
+      return;
+    }
+
+    onSubmit();
+  };
+
+  const handleOpenUploadMedia = () => {
+    setTypeMessage(typeMessage === 'media' ? 'text' : 'media');
+    setIsOpenUploadMedia(!isOpenUploadMedia);
+  };
+
+  return (
+    <div className={classNames(
+      style['compose-container']
+    )}
+    >
+      {isOpenUploadMedia && (
+        <MessageUploadMedia
+          onFilesSelected={(_files) => setFiles(_files)}
+          onClose={() => setIsOpenUploadMedia(false)}
         />
-        <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} siteName={ui?.siteName} />} trigger="click">
-          <div className="grp-icons">
-            <SmileOutlined />
-          </div>
-        </Popover>
-        {/* <div className="grp-icons">
-          <div aria-hidden className="grp-emotions" onClick={() => this.setState({ openTipModal: true })}>
-            <DollarOutlined />
-          </div>
-        </div> */}
-        <div className="grp-icons">
-          <div className="grp-file-icon">
-            <ImageMessageUpload
-              disabled={disabled}
-              headers={uploadHeaders}
-              uploadUrl={messageService.getMessageUploadUrl()}
-              onUploaded={this.onPhotoUploaded}
-              options={{ fieldName: 'message-photo' }}
-              messageData={{
-                text: 'sent a photo',
-                conversationId: conversation && conversation._id,
-                recipientId: conversation && conversation.recipientInfo && conversation.recipientInfo._id,
-                recipientType: currentUser && currentUser.isPerformer ? 'user' : 'performer'
-              }}
-            />
-          </div>
-        </div>
-        <div className="grp-icons" style={{ paddingRight: 0 }}>
-          <div aria-hidden className="grp-send" onClick={this.send.bind(this)}>
-            <SendOutlined />
-          </div>
-        </div>
-        <Modal
-          key="tip_performer"
-          className="subscription-modal"
-          title={null}
-          width={600}
-          visible={openTipModal}
-          onOk={() => this.setState({ openTipModal: false })}
-          footer={null}
-          onCancel={() => this.setState({ openTipModal: false })}
+      )}
+      <div className={style['compose-chat']}>
+        <Input.TextArea
+          value={text}
+          className={style['compose-input']}
+          placeholder="Write your message..."
+          onKeyDown={onKeyDown}
+          onChange={onChange}
+          disabled={disabled || !conversation._id || submiting}
+          ref={_input}
+          autoFocus
+        />
+        <Button className={style['grp-icons']}>
+          <Emotions onEmojiClick={onEmojiClick} />
+          <SmileOutlined />
+        </Button>
+        <Button
+          disabled={disabled || !conversation._id || submiting}
+          onClick={handleOpenUploadMedia}
+          className={
+            classNames(
+              style['grp-icons'],
+              { [style.active]: isOpenUploadMedia }
+            )
+          }
         >
-          <TipPerformerForm performer={conversation.recipientInfo} submiting={submiting} onFinish={this.sendTip.bind(this)} />
-        </Modal>
+          <PaperClipOutlined />
+        </Button>
+        <Button
+          disabled={disabled || !conversation._id || submiting}
+          className={style['grp-send']}
+          onClick={send}
+        >
+          <SendOutlined />
+        </Button>
       </div>
-    );
-  }
+    </div>
+  );
 }
 
-const mapStates = (state: any) => ({
-  sendMessageStatus: state.message.sendMessage,
-  currentUser: state.user.current,
-  ui: state.ui
-});
+Compose.defaultProps = {
+  disabled: false
+};
 
-const mapDispatch = { sendMessage, sentFileSuccess, updateBalance };
-export default connect(mapStates, mapDispatch)(Compose);
+export default Compose;

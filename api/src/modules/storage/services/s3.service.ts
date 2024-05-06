@@ -7,7 +7,7 @@ import * as multerS3 from 'multer-s3';
 import { StorageEngine } from 'multer';
 import { join } from 'path';
 import { Body, ObjectCannedACL, Delete } from 'aws-sdk/clients/s3';
-import { ConfigService } from 'nestjs-config';
+import { ConfigService } from '@nestjs/config';
 import {
   MulterS3Options,
   MultiUploadMulterS3Options,
@@ -84,12 +84,8 @@ export class S3Service {
     return s3.upload(params, uploadOptions).promise();
   }
 
-  static getEndpoint(upload: AWS.S3.ManagedUpload.SendData): string {
-    // eslint-disable-next-line prefer-template
-    const regex = new RegExp(upload.Bucket + '[a-z0-9.-]+', 'g');
-    const path = upload.Location.match(regex)[0];
-    // eslint-disable-next-line prefer-template
-    return path.replace(upload.Bucket + '.', '');
+  static getEndpoint(): string {
+    return SettingService.getValueByKey(SETTING_KEYS.AWS_S3_BUCKET_ENDPOINT);
   }
 }
 
@@ -222,7 +218,8 @@ export class S3StorageService {
   public createMulterS3Storage(options: MulterS3Options): StorageEngine {
     const credential = this.s3ConfigurationService.getCredential();
     const bucket = this.s3ConfigurationService.getBucket();
-    const s3 = new AWS.S3(credential);
+    // TODO - change defination of type
+    const s3 = new AWS.S3(credential) as any;
     const { acl, fileName } = options;
     const { config: { endpoint, region } } = s3;
     const folderPath = acl === S3ObjectCannelACL.PublicRead ? 'public' : 'protected';
@@ -253,7 +250,7 @@ export class S3StorageService {
   ): StorageEngine {
     const credential = this.s3ConfigurationService.getCredential();
     const bucket = this.s3ConfigurationService.getBucket();
-    const s3 = new AWS.S3(credential);
+    const s3 = new AWS.S3(credential) as any;
     const { acls } = options;
     const { config: { endpoint, region } } = s3;
     return multerS3({

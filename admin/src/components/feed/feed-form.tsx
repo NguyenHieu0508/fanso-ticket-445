@@ -1,25 +1,33 @@
 /* eslint-disable no-await-in-loop */
-import { PureComponent, createRef } from 'react';
 import {
-  Upload, message, Button, Tooltip, Select, Image,
+  useState, useReducer, useRef
+} from 'react';
+import {
+  DatePicker, Upload, message, Button, Tooltip, Select, Image,
   Input, Form, InputNumber, Radio, Progress, Modal
 } from 'antd';
 import {
   BarChartOutlined, PictureOutlined, VideoCameraAddOutlined,
-  PlayCircleOutlined, DeleteOutlined
+  PlayCircleOutlined, DeleteOutlined, UploadOutlined
 } from '@ant-design/icons';
 import UploadList from '@components/file/list-media';
 import { IFeed } from 'src/interfaces';
 import { feedService } from '@services/index';
-import { getGlobalConfig } from '@services/config';
 import Router from 'next/router';
 import moment from 'moment';
 import { formatDate } from '@lib/date';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
-import { FormInstance } from 'antd/lib/form';
+import getConfig from 'next/config';
 import { VideoPlayer } from '@components/common';
+import { convertBlobUrlToFile, getBase64 } from '@lib/file';
+import dynamic from 'next/dynamic';
+import dayjs from 'dayjs';
+import { showError } from '@lib/message';
 import AddPollDurationForm from './add-poll-duration';
-import './index.less';
+import style from './feed-form.module.scss';
+
+const PreviewAudioPlayer = dynamic(() => (import('@components/file/preview-audio-player')), { ssr: false });
+const AudioRecorder = dynamic(() => (import('@components/file/audio-recorder')), { ssr: false });
 
 const { TextArea } = Input;
 const layout = {
@@ -27,7 +35,6 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 interface IProps {
-  discard?: Function;
   feed?: IFeed;
   onDelete?: Function;
 }
@@ -35,261 +42,229 @@ const validateMessages = {
   required: 'This field is required!'
 };
 
-export default class FormFeed extends PureComponent<IProps> {
-  formRef: any;
+function FormFeed({ feed, onDelete }: IProps) {
+  const [formRef] = Form.useForm();
 
-  pollIds = [];
+  const pollIds = useRef(feed?.pollIds || []);
 
-  thumbnailId = null;
+  const thumbnailId = useRef(feed?.teaserId || null);
 
-  teaserId = null;
+  const teaserId = useRef(feed?.thumbnailId || null);
 
-  state = {
-    type: 'text',
-    uploading: false,
-    thumbnail: null,
-    teaser: null,
-    fileList: [],
-    fileIds: [],
-    pollList: [],
-    addPoll: false,
-    openPollDuration: false,
-    expirePollTime: 7,
-    expiredPollAt: moment().endOf('day').add(7, 'days'),
-    intendedFor: 'subscriber',
-    isShowPreviewTeaser: false
-  };
+  const audio = feed?.files && (feed?.files || []).find((f) => f.type.includes('audio'));
 
-  componentDidMount() {
-    if (!this.formRef) this.formRef = createRef();
-    const { feed } = this.props;
-    if (feed) {
-      this.setState({
-        type: feed.type,
-        fileList: feed.files ? feed.files : [],
-        fileIds: feed.fileIds ? feed.fileIds : [],
-        // eslint-disable-next-line no-nested-ternary
-        intendedFor: !feed.isSale ? 'subscriber' : feed.isSale && feed.price ? 'sale' : 'follower',
-        addPoll: !!feed.pollIds.length,
-        pollList: feed.polls,
-        thumbnail: feed.thumbnail,
-        teaser: feed.teaser
-      });
+  const [type, setType] = useState(feed?.type || 'text');
+  const [uploading, setUploading] = useState(false);
+  const [thumbnail, setThumbnail] = useState(feed?.thumbnail || null) as any;
+  const [thumbnailPreview, setThumbnailPreview] = useState(feed?.thumbnail?.url || '') as any;
+  const [teaser, setTeaser] = useState(feed?.teaser || null) as any;
+  const [fileList, setFileList] = useState(feed?.files ? feed?.files : []);
+  const [fileIds, setFileIds] = useState(feed?.fileIds ? feed?.fileIds : []);
+  const [pollList, setPollList] = useState(feed?.polls || []);
+  const [addPoll, setAddPoll] = useState(!!feed?.pollIds?.length || false);
+  const [openPollDuration, setOpenPollDuration] = useState(false);
+  const [expirePollTime, setExpirePollTime] = useState(7);
+  const [expiredPollAt, setExpiredPollAt] = useState(moment().endOf('day').add(7, 'days'));
+  // eslint-disable-next-line no-nested-ternary
+  const [intendedFor, setIntendedFor] = useState(!feed?.isSale ? 'subscriber' : feed?.isSale && feed?.price ? 'sale' : 'follower');
+  const [isShowPreviewTeaser, setIsShowPreviewTeaser] = useState(false);
+  const [openAudioRecorder, setOpenAudioRecorder] = useState(false);
+  const [audioUrl, setAudioUrl] = useState(audio?.url || '');
+  const [streamingScheduled, setStreamingScheduled] = useState<any>(feed?.streamingScheduled ? dayjs(feed?.streamingScheduled) : dayjs().add(1, 'd').startOf('d'));
+  // const [, setTimeRecord] = useState(0);
+  const [isRecord, setIsRecord] = useState(false);
+  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
 
-      this.teaserId = feed.teaserId;
-      this.thumbnailId = feed.thumbnailId;
-    }
-  }
-
-  handleDeleteFile(field: string) {
+  const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
-      this.setState({ thumbnail: null });
-      this.thumbnailId = null;
+      setThumbnail(null);
+      setThumbnailPreview('');
+      thumbnailId.current = null;
     }
     if (field === 'teaser') {
-      this.setState({ teaser: null });
-      this.teaserId = null;
+      setTeaser(null);
+      teaserId.current = null;
     }
-  }
+  };
 
-  onUploading(file, resp: any) {
+  const onUploading = (file, resp: any) => {
     // eslint-disable-next-line no-param-reassign
     file.percent = resp.percentage;
     // eslint-disable-next-line no-param-reassign
     if (file.percent === 100) file.status = 'done';
-    this.forceUpdate();
-  }
+    forceUpdate();
+  };
 
-  async onAddPoll() {
-    const { addPoll } = this.state;
-    this.setState({ addPoll: !addPoll });
+  const onAddPoll = async () => {
+    setAddPoll(!addPoll);
     if (!addPoll) {
-      this.pollIds = [];
-      this.setState({ pollList: [] });
+      pollIds.current = [];
+      setPollList([]);
     }
-  }
+  };
 
-  async onChangePoll(index, e) {
+  const onChangePoll = async (index, e) => {
     const { value } = e.target;
-    this.setState((prevState: any) => {
-      const newItems = [...prevState.pollList];
-      newItems[index] = value;
-      return { pollList: newItems };
-    });
-  }
+    const newItems = [...pollList];
+    newItems[index] = value;
+    setPollList(newItems);
+  };
 
-  async onsubmit(feed, values) {
-    const { type } = this.state;
-    try {
-      !feed ? await feedService.create({ ...values, type }) : await feedService.update(feed._id, { ...values, type: feed.type });
-      message.success(`${!feed ? 'Posted' : 'Updated'} successfully!`);
-      Router.replace('/feed');
-    } catch {
-      message.success('Something went wrong, please try again later');
-      this.setState({ uploading: false });
+  const beforeUploadAudio = async (file) => {
+    if (!(file.type).includes('audio') && !(file.type).includes('video')) {
+      message.error('Only mp3 or mp4 files are uploaded');
+      return false;
     }
-  }
 
-  async onChangePollDuration(numberDays) {
+    const _audio = document.createElement('audio');
+    _audio.preload = 'metadata';
+    _audio.src = URL.createObjectURL(file);
+
+    // eslint-disable-next-line func-names
+    _audio.onloadedmetadata = function () {
+      window.URL.revokeObjectURL(_audio.src);
+      if (_audio.duration <= 900.99) {
+        if (fileList[0]) {
+          setAudioUrl('');
+          setFileList([]);
+        }
+        getBase64(file, (url) => {
+          setAudioUrl(url);
+        });
+        setFileList([file]);
+        return true;
+      }
+      message.error('The maximum duration of an audio file is 15 minutes');
+      return false;
+    };
+    return true;
+  };
+
+  const beforeUploadRecord = async (blob) => {
+    // delete if there are files
+    if (fileList[0]) {
+      setAudioUrl('');
+      setFileList([]);
+    }
+    const file = blob && await convertBlobUrlToFile(blob, `record_audio_${new Date().getTime()}`);
+    setFileList([file]);
+    setAudioUrl(blob);
+    return true;
+  };
+
+  const onStartStopRecord = (value) => {
+    setIsRecord(value);
+  };
+
+  const getTimeRecord = (timer) => {
+    console.log(timer);
+  };
+
+  const onChangePollDuration = async (numberDays) => {
     const date = !numberDays ? moment().endOf('day').add(99, 'years') : moment().endOf('day').add(numberDays, 'days');
-    this.setState({ openPollDuration: false, expiredPollAt: date, expirePollTime: numberDays });
-  }
+    setOpenPollDuration(false);
+    setExpiredPollAt(date);
+    setExpirePollTime(numberDays);
+  };
 
-  async onClearPolls() {
-    this.setState({ pollList: [] });
-    this.pollIds = [];
-  }
+  const onClearPolls = async () => {
+    setPollList([]);
+    pollIds.current = [];
+  };
 
-  async setFormVal(field: string, val: any) {
-    const instance = this.formRef.current as FormInstance;
-    await instance.setFieldsValue({
+  const setFormVal = async (field: string, val: any) => {
+    formRef.setFieldsValue({
       [field]: val
     });
-  }
+  };
 
-  async remove(file) {
-    const { fileList, fileIds } = this.state;
-    this.setState({
-      fileList: fileList.filter((f) => (f._id ? f._id !== file._id : f.uid !== file.uid)),
-      fileIds: fileIds.filter((id) => id !== file?._id)
-    });
-  }
+  const remove = async (file) => {
+    setFileList(fileList.filter((f) => (f._id ? f._id !== file._id : f.uid !== file.uid)));
+    setFileIds(fileIds.filter((id) => id !== file?._id));
+  };
 
-  async beforeUpload(file, listFile) {
-    const config = getGlobalConfig();
-    const { fileList, fileIds } = this.state;
+  const beforeUploadFiles = async (file, listFile) => {
+    const { publicRuntimeConfig: config } = getConfig();
     if (file.type.includes('image')) {
-      const valid = (file.size / 1024 / 1024) < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_IMAGE || 5);
       if (!valid) {
-        message.error(`Image ${file.name} must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB!`);
+        message.error(`Image ${file.name} must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
         return false;
       }
     }
     if (file.type.includes('video')) {
-      const valid = (file.size / 1024 / 1024) < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_TEASER || 200);
       if (!valid) {
-        message.error(`Video ${file.name} must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB!`);
+        message.error(`Video ${file.name} must be smaller than ${config.MAX_SIZE_TEASER || 200}MB!`);
         return false;
       }
     }
     if (listFile.indexOf(file) === (listFile.length - 1)) {
-      const files = await Promise.all(listFile.map((f) => {
-        const newFile = f;
-        if (newFile.type.includes('video')) return f;
-        const reader = new FileReader();
-        reader.addEventListener('load', () => { newFile.thumbnail = reader.result; });
-        reader.readAsDataURL(newFile);
-        return newFile;
-      }));
-      await this.setState({
-        fileList: file.type.includes('video') ? files : [...fileList, ...files],
-        uploading: true
-      });
-      const newFileIds = file.type.includes('video') ? [] : [...fileIds];
-      // eslint-disable-next-line no-restricted-syntax
-      for (const fileItem of listFile) {
-        try {
-          // eslint-disable-next-line no-continue
-          if (['uploading', 'done'].includes(fileItem.status) || fileItem._id) continue;
-          fileItem.status = 'uploading';
-          const resp = (fileItem.type.indexOf('image') > -1 ? await feedService.uploadPhoto(
-            fileItem,
-            {},
-            this.onUploading.bind(this, fileItem)
-          ) : await feedService.uploadVideo(
-            fileItem,
-            {},
-            this.onUploading.bind(this, fileItem)
-          )) as any;
-          newFileIds.push(resp.data._id);
-          fileItem._id = resp.data._id;
-        } catch (e) {
-          message.error(`File ${fileItem.name} error!`);
-        }
-      }
-      this.setState({ uploading: false, fileIds: newFileIds });
+      setFileList([...fileList, ...listFile]);
     }
     return true;
-  }
+  };
 
-  async beforeUploadThumbnail(file) {
+  const beforeUploadThumbnail = async (file) => {
     if (!file) {
-      return;
+      return false;
     }
-    const config = getGlobalConfig();
-    const valid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
-    if (!valid) {
-      message.error(`Thumbnail must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB`);
-      return;
+    const { publicRuntimeConfig: config } = getConfig();
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
+    if (!isLt2M) {
+      message.error(`File is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
+      return false;
     }
-    const reader = new FileReader();
-    reader.addEventListener('load', () => { this.setState({ thumbnail: reader.result }); });
-    reader.readAsDataURL(file);
-    try {
-      const resp = await feedService.uploadThumbnail(
-        file,
-        {},
-        this.onUploading.bind(this, file)
-      ) as any;
-      this.thumbnailId = resp.data._id;
-    } catch (e) {
-      message.error(`Thumbnail file ${file.name} error!`);
-    } finally {
-      this.setState({ uploading: false });
-    }
-  }
+    setThumbnailPreview(URL.createObjectURL(file));
+    setThumbnail(file);
+    return true;
+  };
 
-  async beforeUploadteaser(file) {
+  const beforeUploadteaser = async (file) => {
     if (!file) {
-      return;
+      return false;
     }
-    const config = getGlobalConfig();
-    const valid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
-    if (!valid) {
-      message.error(`Teaser must be smaller than ${config.NEXT_PUBLIC_MAX_SIZE_TEASER || 200}MB`);
-      return;
+    const { publicRuntimeConfig: config } = getConfig();
+    const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_TEASER || 200);
+    if (!isLt2M) {
+      message.error(`File is too large please provide an video ${config.MAX_SIZE_TEASER || 200}MB or below`);
+      return false;
     }
-    this.setState({ teaser: file });
-    try {
-      const resp = await feedService.uploadTeaser(
-        file,
-        {},
-        this.onUploading.bind(this, file)
-      ) as any;
-      this.teaserId = resp.data._id;
-    } catch (e) {
-      message.error(`teaser file ${file.name} error!`);
-    } finally {
-      this.setState({ uploading: false });
-    }
-  }
+    setTeaser(file);
+    return true;
+  };
 
-  async submit(payload: any) {
-    const { feed } = this.props;
-    const {
-      pollList, addPoll, intendedFor, expiredPollAt, fileIds, type
-    } = this.state;
-    const formValues = payload;
-    if (!formValues.text || !formValues.text.trim()) {
-      return message.error('Please add a description');
-    }
-    if (formValues.price < 0) {
-      return message.error('Price must be greater than 0');
-    }
-    formValues.teaserId = this.teaserId;
-    formValues.thumbnailId = this.thumbnailId;
-    formValues.isSale = intendedFor !== 'subscriber';
-    formValues.fileIds = fileIds;
-    if (['video', 'photo'].includes(feed?.type || type) && !fileIds.length) {
-      return message.error(`Please add ${feed?.type || type} file`);
-    }
-    await this.setState({ uploading: true });
-    if (addPoll && pollList.length < 2) {
-      return message.error('Polls must have at least 2 options');
-    } if (addPoll && pollList.length >= 2) {
-      // eslint-disable-next-line no-restricted-syntax
-      for (const poll of pollList) {
-        try {
+  const submit = async (payload: any) => {
+    try {
+      const formValues = payload;
+      if (!formValues.text || !formValues.text.trim()) {
+        message.error('Please add a description');
+        return;
+      }
+      if (type === 'scheduled-streaming' && !streamingScheduled) {
+        message.error('Please provide the date for Live streaming');
+        return;
+      }
+      if (type === 'scheduled-streaming' && dayjs().isAfter(streamingScheduled)) {
+        message.error('Please provide the date for Live streaming in the future');
+        return;
+      }
+      if (intendedFor !== 'subscriber' && formValues.price < 0) {
+        message.error('Price must be greater than 0');
+        return;
+      }
+      if (['video', 'photo', 'audio'].includes(type) && !fileList.length) {
+        message.error(`Please add ${type} file`);
+        return;
+      }
+      setUploading(true);
+      // upload polls
+      if (addPoll && pollList.length < 2) {
+        message.error('Polls must have at least 2 options');
+        return;
+      } if (addPoll && pollList.length >= 2) {
+        // eslint-disable-next-line no-restricted-syntax
+        for (const poll of pollList) {
           // eslint-disable-next-line no-continue
           if (!poll.length || poll._id) continue;
           const resp = await feedService.addPoll({
@@ -297,266 +272,370 @@ export default class FormFeed extends PureComponent<IProps> {
             expiredAt: expiredPollAt
           });
           if (resp && resp.data) {
-            this.pollIds = [...this.pollIds, resp.data._id];
+            pollIds.current = [...pollIds.current, resp.data._id];
           }
-        } catch (e) {
-          // eslint-disable-next-line no-console
-          console.log('err_create_poll', await e);
         }
       }
-      formValues.pollIds = this.pollIds;
-      formValues.pollExpiredAt = expiredPollAt;
-      this.onsubmit(feed, formValues);
-    } else {
-      this.onsubmit(feed, formValues);
-    }
-    return false;
-  }
 
-  render() {
-    if (!this.formRef) this.formRef = createRef();
-    const { feed, onDelete } = this.props;
-    const {
-      uploading, fileList, pollList, type, teaser, intendedFor,
-      addPoll, openPollDuration, expirePollTime, thumbnail, isShowPreviewTeaser
-    } = this.state;
-    return (
-      <div className="feed-form">
-        <Form
-          {...layout}
-          ref={this.formRef}
-          onFinish={(values) => {
-            this.submit(values);
-          }}
-          validateMessages={validateMessages}
-          initialValues={feed || ({
-            type: 'text',
-            text: '',
-            price: 4.99
-          } as IFeed)}
+      // upload media
+      let _fileIds = fileIds;
+      if (fileList.length > 0) {
+        await fileList.reduce(async (lp, fileItem) => {
+          await lp;
+          if (!['uploading', 'done'].includes(fileItem.status) && !fileItem._id) {
+            try {
+              const result = fileItem;
+              result.status = 'uploading';
+              let resp: any = {};
+              if (type === 'photo') {
+                resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
+                _fileIds = [..._fileIds, ...[resp.data._id]];
+              } else if (type === 'video') {
+                resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
+                _fileIds = [resp.data._id];
+              } else if (type === 'audio') {
+                resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
+                _fileIds = [resp.data._id];
+              }
+              result._id = resp.data._id;
+            } catch (e) {
+              message.error(`File ${fileItem.name} error!`);
+            }
+          }
+          return Promise.resolve();
+        }, Promise.resolve());
+      }
+
+      // upload teaser
+      let _teaserId = teaserId.current;
+      if (teaser && !teaser._id) {
+        const resp = await feedService.uploadTeaser(teaser, {}, (r) => onUploading(teaser, r)) as any;
+        _teaserId = resp.data._id;
+      }
+      // upload thumbnail
+      let _thumbnailId = thumbnailId.current;
+      if (thumbnail && !thumbnail._id) {
+        const resp = await feedService.uploadThumbnail(thumbnail, {}, (r) => onUploading(thumbnail, r)) as any;
+        _thumbnailId = resp.data._id;
+      }
+
+      formValues.pollIds = pollIds.current;
+      formValues.pollExpiredAt = expiredPollAt;
+      formValues.fileIds = _fileIds;
+      formValues.teaserId = _teaserId;
+      formValues.thumbnailId = _thumbnailId;
+      formValues.isSale = intendedFor !== 'subscriber';
+      formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
+      if (['text', 'scheduled-streaming'].includes(type)) {
+        formValues.fileIds = [];
+        formValues.teaserId = null;
+        formValues.thumbnailId = null;
+      }
+      !feed ? await feedService.create({ ...formValues, type }) : await feedService.update(feed._id, { ...formValues, type });
+      message.success(`${!feed ? 'Posted' : 'Updated'} successfully!`);
+      Router.push('/feed');
+    } catch (e) {
+      showError(e);
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className={style['feed-form']}>
+      <Form
+        {...layout}
+        form={formRef}
+        onFinish={(values) => {
+          submit(values);
+        }}
+        validateMessages={validateMessages}
+        initialValues={feed || ({
+          type: 'text',
+          text: '',
+          price: 4.99
+        })}
+      >
+        <Form.Item
+          name="fromSourceId"
+          label="Select creator"
+          rules={[
+            { required: true, message: 'Please select a creator!' }]}
         >
-          <Form.Item
-            name="fromSourceId"
-            label="Select model"
-            rules={[
-              { required: true, message: 'Please select a model!' }]}
-          >
-            <SelectPerformerDropdown
-              showAll
-              defaultValue={feed && (feed?.fromSourceId || '')}
-              onSelect={(val) => this.setFormVal('fromSourceId', val)}
-            />
-          </Form.Item>
-          <Form.Item name="type" label="Select post type" rules={[{ required: true }]}>
-            <Select value={type} onChange={(val) => this.setState({ type: val })}>
-              <Select.Option value="text">Text</Select.Option>
-              <Select.Option value="video">Video</Select.Option>
-              <Select.Option value="photo">Photos</Select.Option>
-            </Select>
-          </Form.Item>
-          <Form.Item label="Add description" name="text" rules={[{ required: true, message: 'Please add a description' }]}>
-            <TextArea className="feed-input" rows={3} placeholder="Add a description" allowClear />
-          </Form.Item>
-          {['video', 'photo'].includes(type) && (
+          <SelectPerformerDropdown
+            defaultValue={(feed?.fromSourceId || '')}
+            onSelect={(val) => setFormVal('fromSourceId', val)}
+          />
+        </Form.Item>
+        <Form.Item name="type" label="Select post type" rules={[{ required: true }]}>
+          <Select onChange={(val) => setType(val)}>
+            <Select.Option value="text">Text</Select.Option>
+            <Select.Option value="video">Video</Select.Option>
+            <Select.Option value="photo">Photos</Select.Option>
+            <Select.Option value="audio">Audio</Select.Option>
+            <Select.Option value="scheduled-streaming">Scheduled streaming</Select.Option>
+          </Select>
+        </Form.Item>
+        <Form.Item label="Add description" name="text" rules={[{ required: true, message: 'Please add a description' }]}>
+          <TextArea className={style['feed-input']} rows={3} placeholder="Add a description" allowClear />
+        </Form.Item>
+        {['video', 'photo', 'audio'].includes(type) && (
           <Form.Item>
-            <Radio.Group value={intendedFor} onChange={(e) => this.setState({ intendedFor: e.target.value })}>
+            <Radio.Group value={intendedFor} onChange={(e) => setIntendedFor(e.target.value)}>
               <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
               <Radio key="sale" value="sale">Pay per View</Radio>
               <Radio key="follower" value="follower">Free for Everyone</Radio>
             </Radio.Group>
           </Form.Item>
-          )}
-          {intendedFor === 'sale' && (
-            <Form.Item label="Price" name="price" rules={[{ required: true, message: 'Please add a price' }]}>
-              <InputNumber min={1} />
-            </Form.Item>
-          )}
-          {thumbnail && (
+        )}
+        {intendedFor === 'sale' && (
+          <Form.Item label="Price" name="price" rules={[{ required: true, message: 'Please add a price' }]}>
+            <InputNumber min={1} />
+          </Form.Item>
+        )}
+        {thumbnail && (
           <Form.Item label="Thumbnail">
             <div style={{ position: 'relative', display: 'inline-block' }}>
-              <Button type="primary" onClick={() => this.handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, right: 2 }}><DeleteOutlined /></Button>
-              <Image alt="thumbnail" src={thumbnail?.url} width="200px" />
+              <Button type="primary" onClick={() => handleDeleteFile('thumbnail')} style={{ position: 'absolute', top: 2, right: 2 }}><DeleteOutlined /></Button>
+              <Image alt="thumbnail" src={thumbnailPreview} width="200px" />
             </div>
           </Form.Item>
-          )}
-          {teaser && (
-            <Form.Item label="Teaser">
-              <div className="f-upload-list">
-                <div className="f-upload-item">
-                  <div
-                    aria-hidden
-                    className="f-upload-thumb"
-                    onClick={() => this.setState({ isShowPreviewTeaser: !!teaser })}
-                  >
-                    <a href={teaser?.url} target="_blank" rel="noreferrer">
-                      <span className="f-thumb-vid">
-                        <PlayCircleOutlined />
-                      </span>
-                    </a>
-                  </div>
-                  <div className="f-upload-name">
-                    <Tooltip title={teaser?.name}>{teaser?.name}</Tooltip>
-                  </div>
-                  <div className="f-upload-size">
-                    {(teaser.size / (1024 * 1024)).toFixed(2)}
-                    {' '}
-                    MB
-                  </div>
-                  <span className="f-remove">
-                    <Button type="primary" onClick={() => this.handleDeleteFile('teaser')}>
-                      <DeleteOutlined />
-                    </Button>
+        )}
+        {teaser && (
+          <Form.Item label="Teaser">
+            <div className={style['f-upload-list']}>
+              <div className={style['f-upload-item']}>
+                <div
+                  aria-hidden
+                  className={style['f-upload-thumb']}
+                  onClick={() => setIsShowPreviewTeaser(!!teaser)}
+                >
+                  <span className={style['f-thumb-vid']}>
+                    <PlayCircleOutlined />
                   </span>
-                  {teaser.percent && <Progress percent={Math.round(teaser.percent)} />}
                 </div>
+                <div className={style['f-upload-name']}>
+                  <Tooltip title={teaser?.name}>{teaser?.name}</Tooltip>
+                </div>
+                <div className={style['f-upload-size']}>
+                  {(teaser.size / (1024 * 1024)).toFixed(2)}
+                  {' '}
+                  MB
+                </div>
+                <span className={style['f-remove']}>
+                  <Button type="primary" onClick={() => handleDeleteFile('teaser')}>
+                    <DeleteOutlined />
+                  </Button>
+                </span>
+                {teaser.percent && <Progress percent={Math.round(teaser.percent)} />}
               </div>
-            </Form.Item>
-          )}
-          {addPoll
-            && (
-              <Form.Item label="Add Polls">
-                <div className="poll-form">
-                  <div className="poll-top">
-                    {!feed ? (
-                      <>
-                        <span aria-hidden="true" onClick={() => this.setState({ openPollDuration: true })}>
-                          Poll duration -
-                          {' '}
-                          {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
-                        </span>
-                        <a aria-hidden="true" onClick={this.onAddPoll.bind(this)}>x</a>
-                      </>
-                    )
-                      : (
-                        <span>
-                          Poll expiration
-                          {' '}
-                          {formatDate(feed?.pollExpiredAt)}
-                        </span>
-                      )}
-                  </div>
-                  <Form.Item
-                    name="pollDescription"
-                    className="form-item-no-pad"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      { required: true, message: 'Please add a question' }
-                    ]}
-                  >
-                    <Input placeholder="Question" />
-                  </Form.Item>
-                  {/* eslint-disable-next-line no-nested-ternary */}
-                  <Input disabled={!!feed?._id} className="poll-input" placeholder="Poll 1" value={pollList && pollList.length > 0 && pollList[0]._id ? pollList[0].description : pollList[0] ? pollList[0] : ''} onChange={this.onChangePoll.bind(this, 0)} />
-                  {/* eslint-disable-next-line no-nested-ternary */}
-                  <Input disabled={!!feed?._id || !pollList.length} className="poll-input" placeholder="Poll 2" value={pollList && pollList.length > 1 && pollList[1]._id ? pollList[1].description : pollList[1] ? pollList[1] : ''} onChange={this.onChangePoll.bind(this, 1)} />
+            </div>
+          </Form.Item>
+        )}
+        {addPoll
+          && (
+            <Form.Item label="Add Polls">
+              <div className={style['poll-form']}>
+                <div className={style['poll-top']}>
+                  {!feed ? (
+                    <>
+                      <span aria-hidden="true" onClick={() => setOpenPollDuration(true)}>
+                        Poll duration -
+                        {' '}
+                        {!expirePollTime ? 'No limit' : `${expirePollTime} days`}
+                      </span>
+                      <a aria-hidden="true" onClick={() => onAddPoll()}>x</a>
+                    </>
+                  )
+                    : (
+                      <span>
+                        Poll expiration
+                        {' '}
+                        {formatDate(feed?.pollExpiredAt)}
+                      </span>
+                    )}
+                </div>
+                <Form.Item
+                  name="pollDescription"
+                  className={style['form-item-no-pad']}
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[
+                    { required: true, message: 'Please add a question' }
+                  ]}
+                >
+                  <Input placeholder="Question" />
+                </Form.Item>
+                {/* eslint-disable-next-line no-nested-ternary */}
+                <Input disabled={!!feed?._id} className={style['poll-input']} placeholder="Poll 1" value={pollList && pollList.length > 0 && pollList[0]._id ? pollList[0].description : pollList[0] ? pollList[0] : ''} onChange={onChangePoll.bind(this, 0)} />
+                {/* eslint-disable-next-line no-nested-ternary */}
+                <Input disabled={!!feed?._id || !pollList.length} className={style['poll-input']} placeholder="Poll 2" value={pollList && pollList.length > 1 && pollList[1]._id ? pollList[1].description : pollList[1] ? pollList[1] : ''} onChange={onChangePoll.bind(this, 1)} />
 
-                  {pollList.map((poll, index) => {
-                    if (index === 0 || index === 1) return null;
-                    // eslint-disable-next-line react/no-array-index-key
-                    return <Input disabled={!!feed?._id} key={`poll_${index}`} placeholder={`Poll ${index + 1}`} value={(poll._id ? poll.description : poll) || ''} className="poll-input" onChange={this.onChangePoll.bind(this, index)} />;
-                  })}
-                  {!feed && pollList.length > 1 && (
+                {pollList.map((poll, index) => {
+                  if (index === 0 || index === 1) return null;
+                  // eslint-disable-next-line react/no-array-index-key
+                  return <Input disabled={!!feed?._id} key={`poll_${index}`} placeholder={`Poll ${index + 1}`} value={(poll._id ? poll.description : poll) || ''} className={style['poll-input']} onChange={onChangePoll.bind(this, index)} />;
+                })}
+                {!feed && pollList.length > 1 && (
                   <p style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <a aria-hidden onClick={() => this.setState({ pollList: pollList.concat(['']) })}>Add another option</a>
-                    <a aria-hidden onClick={this.onClearPolls.bind(this)}>
+                    <a aria-hidden onClick={() => setPollList(pollList.concat(['']))}>Add another option</a>
+                    <a aria-hidden onClick={() => onClearPolls()}>
                       Clear polls
                     </a>
                   </p>
-                  )}
+                )}
+              </div>
+            </Form.Item>
+          )}
+        {['audio'].includes(type) && (
+          <Form.Item>
+            {audioUrl && (
+              <div className={style['audio-wrapper']}>
+                <div className={style['audio-file']}>
+                  <PreviewAudioPlayer source={audioUrl} />
+                  <Button
+                    className={style['audio-remove']}
+                    type="primary"
+                    onClick={() => { remove(fileList[0]); setAudioUrl(null); }}
+                  >
+                    <DeleteOutlined />
+                  </Button>
                 </div>
-              </Form.Item>
+              </div>
             )}
-          {['photo', 'video'].includes(type) && (
-          <Form.Item label={type === 'video' ? 'Video file' : 'Photo files'}>
+            <div className={style['audio-actions']}>
+              <AudioRecorder
+                getTimeRecord={getTimeRecord}
+                isActive={openAudioRecorder}
+                onStartStopRecord={onStartStopRecord}
+                onFinish={(file) => beforeUploadRecord(file)}
+                onClose={() => setOpenAudioRecorder(false)}
+              />
+
+              <Upload
+                className={style['audio-upload-btn']}
+                key="upload_record"
+                customRequest={() => false}
+                accept="audio/*, video/*"
+                beforeUpload={beforeUploadAudio}
+                maxCount={1}
+                disabled={uploading || isRecord || openAudioRecorder}
+                showUploadList={false}
+              >
+                <Button>
+                  <UploadOutlined />
+                  {' '}
+                  Upload record
+                </Button>
+              </Upload>
+            </div>
+          </Form.Item>
+        )}
+        {['photo', 'video'].includes(type) && (
+          <Form.Item label={type === 'video' ? 'Video' : 'Photos'}>
             <UploadList
-              type={feed?.type || type}
+              type={type}
               files={fileList}
-              remove={this.remove.bind(this)}
-              onAddMore={this.beforeUpload.bind(this)}
+              remove={remove}
+              onAddMore={beforeUploadFiles}
               uploading={uploading}
             />
           </Form.Item>
-          )}
-          <div style={{ margin: '15px 0' }}>
-            {['video', 'photo'].includes(feed?.type || type) && [
-              <Upload
-                key="upload_thumb"
-                customRequest={() => true}
-                accept={'image/*'}
-                beforeUpload={this.beforeUploadThumbnail.bind(this)}
-                multiple={false}
-                showUploadList={false}
-                disabled={uploading}
-                listType="picture"
-              >
-                <Button type="primary">
-                  <PictureOutlined />
-                  {' '}
-                  Add Thumbnail
-                </Button>
-              </Upload>
-            ]}
-            {['video'].includes(feed?.type || type) && [
-              <Upload
-                key="upload_teaser"
-                customRequest={() => true}
-                accept={'video/*'}
-                beforeUpload={this.beforeUploadteaser.bind(this)}
-                multiple={false}
-                showUploadList={false}
-                disabled={uploading}
-                listType="picture"
-              >
-                <Button type="primary" style={{ marginLeft: 15 }}>
-                  <VideoCameraAddOutlined />
-                  {' '}
-                  Add Teaser
-                </Button>
-              </Upload>
-            ]}
-            <Button disabled={addPoll || (!!(feed && feed._id))} type="primary" style={{ marginLeft: '15px' }} onClick={this.onAddPoll.bind(this)}>
-              <BarChartOutlined style={{ transform: 'rotate(90deg)' }} />
-              {' '}
-              Add Polls
-            </Button>
-          </div>
-          <AddPollDurationForm onAddPollDuration={this.onChangePollDuration.bind(this)} openDurationPollModal={openPollDuration} />
-          <div className="submit-btns">
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{ marginRight: '20px' }}
-              loading={uploading}
+        )}
+        {['scheduled-streaming'].includes(type) && (
+          <Form.Item
+            label="Scheduled for streaming"
+            extra={<div className="highlight-color">{`The value will be converted to UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('lll') : ''}`}</div>}
+          >
+            <DatePicker
+              showNow={false}
+              showTime={{ format: 'HH:mm' }}
+              onChange={(v) => setStreamingScheduled(v)}
+              disabledDate={(current) => current && current < dayjs().add(1, 'day').startOf('day')}
+              value={streamingScheduled}
+            />
+          </Form.Item>
+        )}
+        <div style={{ margin: '15px 0' }}>
+          {['video', 'photo', 'audio', 'scheduled-streaming'].includes(type) && [
+            <Upload
+              key="upload_thumb"
+              customRequest={() => true}
+              accept={'image/*'}
+              beforeUpload={beforeUploadThumbnail}
+              multiple={false}
+              showUploadList={false}
               disabled={uploading}
+              listType="picture"
             >
-              {!feed ? 'POST' : 'UPDATE'}
-            </Button>
-            {feed && (
+              <Button type="primary">
+                <PictureOutlined />
+                {' '}
+                Add Thumbnail
+              </Button>
+            </Upload>
+          ]}
+          {['video'].includes(type) && [
+            <Upload
+              key="upload_teaser"
+              customRequest={() => true}
+              accept={'video/*'}
+              beforeUpload={beforeUploadteaser}
+              multiple={false}
+              showUploadList={false}
+              disabled={uploading}
+              listType="picture"
+            >
+              <Button type="primary" style={{ marginLeft: 15 }}>
+                <VideoCameraAddOutlined />
+                {' '}
+                Add Teaser
+              </Button>
+            </Upload>
+          ]}
+          <Button disabled={addPoll || (!!(feed && feed._id))} type="primary" style={{ marginLeft: '15px' }} onClick={() => onAddPoll()}>
+            <BarChartOutlined style={{ transform: 'rotate(90deg)' }} />
+            {' '}
+            Add Polls
+          </Button>
+        </div>
+        <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />
+        <div className={style['submit-btns']}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            style={{ marginRight: '20px', width: '150px' }}
+            loading={uploading}
+            disabled={uploading}
+          >
+            {!feed ? 'POST' : 'UPDATE'}
+          </Button>
+          {feed && (
             <Button
-              style={{ marginRight: '20px' }}
+              style={{ marginRight: '20px', width: '100px' }}
               loading={uploading}
               disabled={uploading}
               onClick={() => onDelete(feed._id)}
             >
               Delete
             </Button>
-            )}
-            <Button
-              onClick={() => Router.back()}
-              loading={uploading}
-              disabled={uploading}
-            >
-              Discard
-            </Button>
-          </div>
-        </Form>
+          )}
+          <Button
+            style={{ width: '100px' }}
+            onClick={() => Router.back()}
+            loading={uploading}
+            disabled={uploading}
+          >
+            Discard
+          </Button>
+        </div>
+      </Form>
 
+      {isShowPreviewTeaser && (
         <Modal
           width={767}
           footer={null}
-          onOk={() => this.setState({ isShowPreviewTeaser: false })}
-          onCancel={() => this.setState({ isShowPreviewTeaser: false })}
-          visible={isShowPreviewTeaser}
+          onOk={() => setIsShowPreviewTeaser(false)}
+          onCancel={() => setIsShowPreviewTeaser(false)}
+          open={isShowPreviewTeaser}
           destroyOnClose
         >
           <VideoPlayer
@@ -574,7 +653,14 @@ export default class FormFeed extends PureComponent<IProps> {
             }}
           />
         </Modal>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
 }
+
+FormFeed.defaultProps = {
+  feed: null,
+  onDelete: () => { }
+};
+
+export default FormFeed;

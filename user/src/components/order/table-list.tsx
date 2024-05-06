@@ -1,9 +1,10 @@
 /* eslint-disable react/destructuring-assignment */
-import { Table, Tag, Tooltip } from 'antd';
 import { EyeOutlined } from '@ant-design/icons';
-import { IOrder, IUser } from 'src/interfaces';
 import { formatDate } from '@lib/date';
+import { Table, Tag, Tooltip } from 'antd';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
+import { IOrder, IUser } from 'src/interfaces';
 
 interface IProps {
   dataSource: IOrder[];
@@ -14,25 +15,26 @@ interface IProps {
   user: IUser;
 }
 
-const OrderTableList = ({
+function OrderTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange,
   user
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
       dataIndex: 'orderNumber',
       key: 'orderNumber',
-      render(orderNumber, record) {
+      render(orderNumber, record: IOrder) {
         return (
-          <Link href={{ pathname: user.isPerformer ? '/model/my-order/detail' : '/user/orders/detail', query: { id: record._id } }}>
-            <a>
-              {orderNumber || 'N/A'}
-            </a>
+          <Link
+            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+          >
+            {orderNumber || 'N/A'}
           </Link>
         );
       }
@@ -43,13 +45,13 @@ const OrderTableList = ({
       key: 'productInfo',
       render(product) {
         return (
-          <Tooltip title={product?.name}>
+          <Tooltip title={product?.name || 'N/A'}>
             <div style={{
               maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
             }}
             >
-              <Link href={{ pathname: '/store', query: { id: product?.slug || product?._id } }} as={`/store/${product?.slug || product?._id}`}>
-                <a>{product?.name}</a>
+              <Link href={{ pathname: '/product', query: { id: product?.slug || product?._id } }} as={`/product/${product?.slug || product?._id}`}>
+                {product?.name || 'N/A'}
               </Link>
             </div>
           </Tooltip>
@@ -97,15 +99,15 @@ const OrderTableList = ({
     },
     {
       title: 'Action',
-      dataIndex: '_id',
-      render(id: string) {
+      render(record: IOrder) {
         return (
-          <Link href={{ pathname: user.isPerformer ? '/model/my-order/detail' : '/user/orders/detail', query: { id } }}>
-            <a>
-              <EyeOutlined />
-              {' '}
-              view
-            </a>
+          <Link
+            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+          >
+            <EyeOutlined />
+            {' '}
+            view
           </Link>
         );
       }
@@ -116,13 +118,15 @@ const OrderTableList = ({
       <Table
         dataSource={dataSource}
         columns={columns}
-        pagination={pagination}
+        pagination={{
+          ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        }}
         rowKey={rowKey}
         loading={loading}
         onChange={onChange.bind(this)}
       />
     </div>
   );
-};
+}
 
 export default OrderTableList;

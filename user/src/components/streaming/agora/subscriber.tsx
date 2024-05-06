@@ -1,13 +1,15 @@
 import { streamService } from '@services/stream.service';
 import { IAgoraRTCRemoteUser, UID } from 'agora-rtc-sdk-ng';
-import React, { useEffect, useRef, useState } from 'react';
-import { Player, useAgora } from 'src/agora';
 import { Router } from 'next/router';
+import {
+  useEffect, useRef, useState, useImperativeHandle
+} from 'react';
+import { Player, useAgora } from 'src/agora';
 
 export type SubscriberProps = {
   localUId: UID;
   remoteUId: UID;
-  forwardedRef?: any;
+  forwardedRef: any;
   onStreamStatusChange: Function;
   sessionId: string;
 };
@@ -19,10 +21,8 @@ export default function Subscriber({
   const { client, appConfiguration } = useAgora();
   const { agoraAppId } = appConfiguration;
   const clientRef = useRef<any>();
-
   const join = async () => {
     if (!client || !sessionId) return;
-
     const resp = await streamService.fetchAgoraAppToken({
       channelName: sessionId
     });
@@ -30,7 +30,7 @@ export default function Subscriber({
   };
 
   const leave = () => {
-    clientRef.current?.uid && clientRef.current.leave();
+    clientRef.current && clientRef.current.uid && clientRef.current.leave();
     setTracks([]);
     if (clientRef.current?.remoteUsers) {
       clientRef.current.remoteUsers.forEach((remoteUser) => {
@@ -67,6 +67,11 @@ export default function Subscriber({
     }
   };
 
+  const mute = (isMuted = false) => {
+    const remoteUser = client.remoteUsers.find(({ uid }) => uid === remoteUId);
+    remoteUser.audioTrack.setVolume(isMuted ? 0 : 100);
+  };
+
   useEffect(() => {
     clientRef.current = client;
     if (!client) return;
@@ -96,10 +101,11 @@ export default function Subscriber({
     };
   }, []);
 
-  React.useImperativeHandle(forwardedRef, () => ({
+  useImperativeHandle(forwardedRef, () => ({
     join,
-    leave
+    leave,
+    mute
   }));
 
-  return <Player tracks={tracks} />;
+  return <Player tracks={tracks} type="subscribe" />;
 }

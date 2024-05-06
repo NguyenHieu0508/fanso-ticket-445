@@ -2,6 +2,7 @@ import { PureComponent } from 'react';
 import {
   Row, Col, Select, DatePicker
 } from 'antd';
+import dayjs from 'dayjs'
 
 const { RangePicker } = DatePicker;
 
@@ -59,6 +60,8 @@ export class OrderSearchFilter extends PureComponent<IProps> {
         </Col>
         <Col lg={8} md={12} xs={12}>
           <RangePicker
+            showTime
+            disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
             onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({
               fromDate: dateStrings[0],
               toDate: dateStrings[1]

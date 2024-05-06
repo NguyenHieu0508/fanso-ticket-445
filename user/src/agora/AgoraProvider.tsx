@@ -1,13 +1,16 @@
+import { ISettings } from '@interfaces/setting';
 import AgoraRTC, { ClientConfig, IAgoraRTCClient } from 'agora-rtc-sdk-ng';
+import Router from 'next/router';
 import React, {
   createContext,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState
 } from 'react';
-import { useSelector } from 'react-redux';
-import Router from 'next/router';
+import useSettings from 'src/hooks/use-settings';
+import Player from 'video.js/dist/types/player';
 
 type Props = {
   config: ClientConfig;
@@ -17,6 +20,10 @@ type AgoraRTCProviderState = {
   client: IAgoraRTCClient;
   appConfiguration: AppConfiguration;
   config: ClientConfig;
+  setPublishRef: (player: Player) => void;
+  getPublishRef: () => Player;
+  setPlayRef: (player: Player) => void;
+  getPlayRef: () => Player;
 };
 
 type AppConfiguration = {
@@ -26,15 +33,18 @@ type AppConfiguration = {
 
 const AgoraContext = createContext<AgoraRTCProviderState>(null);
 
-export const AgoraProvider: React.FC<Props> = ({
+export function AgoraProvider({
   config,
   children
-}: React.PropsWithChildren<Props>) => {
+}: React.PropsWithChildren<Props>) {
   const [client, setClient] = useState<IAgoraRTCClient>();
-  const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>(
-    {} as any
-  );
-  const settings = useSelector((state: any) => state.streaming.settings);
+  const { loading, data: settings } = useSettings(['agoraEnable', 'agoraAppId']);
+  const [appConfiguration, setAppConfiguration] = useState<AppConfiguration>({ agoraEnable: settings.agoraEnable, agoraAppId: settings.agoraAppId });
+
+  const publishRef = useRef<Player>();
+  const playRef = useRef<Player>();
+
+  // const settings = useSelector((state: any) => state.streaming.settings);
 
   const onbeforeunload = () => {
     if (client) {
@@ -43,8 +53,6 @@ export const AgoraProvider: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    if (!process.browser) return;
-
     Router.events.on('routeChangeStart', onbeforeunload);
     window.addEventListener('beforeunload', onbeforeunload);
 
@@ -61,16 +69,46 @@ export const AgoraProvider: React.FC<Props> = ({
   }, []);
 
   useEffect(() => {
-    if (settings) setAppConfiguration(settings);
-  }, [settings]);
+    !loading && setAppConfiguration({
+      agoraEnable: settings.agoraEnable,
+      agoraAppId: settings.agoraAppId
+    });
+  }, [settings, loading]);
+
+  const setPublishRef = (player) => {
+    publishRef.current = player;
+  };
+
+  const getPublishRef = () => publishRef.current;
+
+  const setPlayRef = (player) => {
+    playRef.current = player;
+  };
+
+  const getPlayRef = () => playRef.current;
 
   const value = useMemo(
-    () => ({ client, appConfiguration, config }),
-    [client, appConfiguration, config]
+    () => ({
+      client,
+      appConfiguration,
+      config,
+      setPublishRef,
+      getPublishRef,
+      setPlayRef,
+      getPlayRef
+    }),
+    [
+      client,
+      appConfiguration,
+      config,
+      setPublishRef,
+      getPublishRef,
+      setPlayRef,
+      getPlayRef]
   );
 
   return React.createElement(AgoraContext.Provider, { value }, children);
-};
+}
 
 AgoraProvider.displayName = 'AgoraProvider';
 

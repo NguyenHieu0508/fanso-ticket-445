@@ -13,6 +13,7 @@ import { DataResponse, PageableData } from 'src/kernel';
 import { CategorySearchService, CategoryService } from '../services';
 import { CategorySearchRequestPayload } from '../payloads';
 import { PerformerCategoryDto } from '../dtos';
+
 @Injectable()
 @Controller('performer-categories')
 export class CategoryController {
@@ -23,7 +24,7 @@ export class CategoryController {
 
   @Get('/')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getList(
     @Query() req: CategorySearchRequestPayload
   ): Promise<DataResponse<PageableData<PerformerCategoryDto>>> {
@@ -34,7 +35,7 @@ export class CategoryController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
     @Param('id') id: string
   ): Promise<DataResponse<PerformerCategoryDto>> {

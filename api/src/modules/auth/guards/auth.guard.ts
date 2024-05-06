@@ -14,11 +14,14 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const token = request.headers.authorization || request.query.Authorization;
     if (!token) return false;
-    const decodded = await this.authService.verifyJWT(token);
+    const decodded = await this.authService.verifySession(token);
     if (!decodded) {
       return false;
     }
-    const user = request.user || await this.authService.getSourceFromJWT(token);
+    const user = request.user || await this.authService.getSourceFromAuthSession({
+      source: decodded.source,
+      sourceId: decodded.sourceId
+    });
     if (!user || user.status !== STATUS.ACTIVE) {
       return false;
     }

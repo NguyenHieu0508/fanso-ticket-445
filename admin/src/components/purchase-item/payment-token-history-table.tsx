@@ -1,4 +1,3 @@
-/* eslint-disable react/destructuring-assignment */
 import {
   Table, Tag, Avatar, Tooltip
 } from 'antd';
@@ -13,13 +12,13 @@ interface IProps {
   onChange: Function;
 }
 
-const PaymentTableList = ({
+function PaymentTableList({
   dataSource,
   pagination,
   rowKey,
   loading,
   onChange
-}: IProps) => {
+}: IProps) {
   const columns = [
     {
       title: 'ID',
@@ -64,7 +63,7 @@ const PaymentTableList = ({
       render(sourceInfo) {
         return (
           <span>
-            <Avatar src={sourceInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={sourceInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {sourceInfo?.name || sourceInfo?.username || 'N/A'}
           </span>
@@ -72,13 +71,13 @@ const PaymentTableList = ({
       }
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render(data, record) {
         return (
           <span>
-            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.png'} />
+            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {record?.performerInfo?.name || record?.performerInfo?.username || 'N/A'}
           </span>
@@ -124,13 +123,13 @@ const PaymentTableList = ({
           case 'product':
             return <Tag color="#FFCF00">Product</Tag>;
           case 'tip':
-            return <Tag color="#dc3545">Model Tip</Tag>;
+            return <Tag color="#dc3545">Creator Tip</Tag>;
           case 'gift':
             return <Tag color="#dc2244">Gift</Tag>;
           case 'message':
             return <Tag color="#46b545">Message</Tag>;
           case 'public_chat':
-            return <Tag color="#46c5ae">Paid Streaming</Tag>;
+            return <Tag color="#46c5ae">Streaming</Tag>;
           case 'group_chat':
             return <Tag color="#3f9c8b">Group Chat</Tag>;
           case 'private_chat':
@@ -178,5 +177,5 @@ const PaymentTableList = ({
       />
     </div>
   );
-};
+}
 export default PaymentTableList;

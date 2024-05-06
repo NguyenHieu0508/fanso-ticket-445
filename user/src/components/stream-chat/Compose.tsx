@@ -1,63 +1,58 @@
-import { PureComponent, createRef } from 'react';
-import { connect } from 'react-redux';
-import { sendStreamMessage } from '@redux/stream-chat/actions';
-import { Input, message, Popover } from 'antd';
 import {
   SendOutlined, SmileOutlined
 } from '@ant-design/icons';
-import { IPerformer } from '@interfaces/performer';
-import { Emotions } from '@components/messages/emotions';
-// import GiftsStreamBox from '@components/gift/gift-box';
-import '@components/messages/Compose.less';
+import { sendStreamMessage } from '@redux/stream-chat/actions';
+import { Input, message } from 'antd';
+import {
+  useEffect, useRef, useState
+} from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import dynamic from 'next/dynamic';
+import { IConversation } from '@interfaces/message';
+import { IUser } from '@interfaces/user';
+import style from './Compose.module.scss';
+
+const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
 
 const { TextArea } = Input;
+
 interface IProps {
-  user: IPerformer;
-  sendStreamMessage: Function;
-  sentFileSuccess?: Function;
-  sendMessageStatus: any;
-  conversation: any;
+  conversation: IConversation;
 }
 
-class StreamChatCompose extends PureComponent<IProps> {
-  _input: any;
+function StreamChatCompose({ conversation }: IProps) {
+  const user = useSelector((state: any) => state.user.current) as IUser;
+  const sendMessageStatus = useSelector((state: any) => state.streamMessage.sendMessage);
+  const _input = useRef() as any;
+  const [text, setText] = useState('');
+  const dipatch = useDispatch();
 
-  state = { text: '' };
-
-  componentDidMount() {
-    if (!this._input) this._input = createRef();
-  }
-
-  componentDidUpdate(previousProps: IProps) {
-    const { sendMessageStatus } = this.props;
-    if (sendMessageStatus.success && previousProps.sendMessageStatus.success !== sendMessageStatus.success) {
-      this.updateMessage();
-      this._input && this._input.focus();
+  useEffect(() => {
+    if (sendMessageStatus.success) {
+      updateMessage();
+      _input.current && _input.current.focus();
     }
-  }
+  }, [sendMessageStatus.success]);
 
-  onKeyDown = (evt) => {
+  const onKeyDown = (evt) => {
     if (evt.keyCode === 13) {
-      this.send();
+      send();
     }
   };
 
-  onChange = (evt) => {
-    this.setState({ text: evt.target.value });
+  const onChange = (evt) => {
+    setText(evt.target.value);
   };
 
-  onEmojiClick = (emoji) => {
-    const { text } = this.state;
-    this.setState({ text: `${text} ${emoji}` });
-  }
+  const onEmojiClick = (emoji) => {
+    setText(text ? `${text} ${emoji} ` : `${emoji} `);
+  };
 
-  updateMessage() {
-    this.setState({ text: '' });
-  }
+  const updateMessage = () => {
+    setText('');
+  };
 
-  send() {
-    const { sendStreamMessage: _sendStreamMessage, conversation, user } = this.props;
-    const { text } = this.state;
+  const send = () => {
     if (!user._id) {
       message.error('Please login');
       return;
@@ -65,59 +60,36 @@ class StreamChatCompose extends PureComponent<IProps> {
     if (!text) {
       return;
     }
-
-    _sendStreamMessage({
+    dipatch(sendStreamMessage({
       conversationId: conversation._id,
       data: {
         text
       },
       type: conversation.type
-    });
-  }
+    }));
+  };
 
-  render() {
-    const { text } = this.state;
-    const { sendMessageStatus: status } = this.props;
-    if (!this._input) this._input = createRef();
-    return (
-      <div className="compose stream">
-        <TextArea
-          value={text}
-          className="compose-input"
-          placeholder="Enter message here."
-          onKeyDown={this.onKeyDown}
-          onChange={this.onChange}
-          disabled={status.sending}
-          // eslint-disable-next-line no-return-assign
-          ref={(ref) => (this._input = ref)}
-          rows={1}
-        />
-        <div className="grp-icons">
-          <Popover className="emotion-popover" content={<Emotions onEmojiClick={this.onEmojiClick.bind(this)} />} title={null} trigger="click">
-            <div className="grp-emotions">
-              <SmileOutlined />
-            </div>
-          </Popover>
-        </div>
-        {/* <div className="grp-icons" style={{ padding: 0 }}>
-          <div className="grp-emotions">
-            <GiftsStreamBox performerId={conversation.performerId} />
-          </div>
-        </div> */}
-        <div className="grp-icons" style={{ paddingRight: 0 }}>
-          <div aria-hidden className="grp-send" onClick={this.send.bind(this)}>
-            <SendOutlined />
-          </div>
-        </div>
+  return (
+    <div className={`${style.compose}`}>
+      <TextArea
+        value={text}
+        className={style['compose-input']}
+        placeholder="Enter message here."
+        onKeyDown={onKeyDown}
+        onChange={onChange}
+        disabled={sendMessageStatus.sending}
+        ref={_input}
+        rows={1}
+      />
+      <div className={style['grp-icons']}>
+        <Emotions onEmojiClick={onEmojiClick} />
+        <SmileOutlined />
       </div>
-    );
-  }
+      <div aria-hidden className={style['grp-send']} onClick={send}>
+        <SendOutlined />
+      </div>
+    </div>
+  );
 }
 
-const mapStates = (state: any) => ({
-  user: state.user.current,
-  sendMessageStatus: state.streamMessage.sendMessage
-});
-
-const mapDispatch = { sendStreamMessage };
-export default connect(mapStates, mapDispatch)(StreamChatCompose);
+export default StreamChatCompose;

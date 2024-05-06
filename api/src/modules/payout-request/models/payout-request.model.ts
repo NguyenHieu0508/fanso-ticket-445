@@ -1,16 +1,15 @@
-import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Document, Types } from 'mongoose';
 
 export class PayoutRequestModel extends Document {
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   paymentAccountType?: string;
 
   requestNote?: string;
 
-  adminNote?: string
+  adminNote?: string;
 
   status?: string;
 

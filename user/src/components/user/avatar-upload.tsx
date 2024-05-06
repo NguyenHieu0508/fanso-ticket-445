@@ -1,8 +1,9 @@
-import { PureComponent } from 'react';
-import { Upload, message } from 'antd';
-import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
+import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
+import { authService } from '@services/auth.service';
+import { message, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
-import { getGlobalConfig } from '@services/config';
+import getConfig from 'next/config';
+import { useState } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -15,62 +16,46 @@ function beforeUpload(file) {
   // if (!isJpgOrPng) {
   //   message.error("You can only upload JPG/PNG file!");
   // }
-  const config = getGlobalConfig();
-  const isLt2M = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5);
+  const { publicRuntimeConfig: config } = getConfig();
+  const isLt2M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
   if (!isLt2M) {
-    message.error(`Avatar must be less than ${config.NEXT_PUBLIC_MAX_SIZE_IMAGE || 5}MB`);
+    message.error(`Avatar must be less than ${config.MAX_SIZE_IMAGE || 5}MB`);
   }
   return isLt2M;
-}
-
-interface IState {
-  loading: boolean;
-  imageUrl: string;
 }
 
 interface IProps {
   image?: string;
   uploadUrl?: string;
-  headers?: any;
   onUploaded?: Function;
 }
 
-export class AvatarUpload extends PureComponent<IProps, IState> {
-  state = {
-    loading: false,
-    imageUrl: '/static/no-avatar.png'
-  };
+export function AvatarUpload({
+  image, uploadUrl, onUploaded
+}: IProps) {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [imageUrl, setImageUrl] = useState<string>(image || '/no-avatar.jpg');
 
-  componentDidMount() {
-    const { image } = this.props;
-    if (image) {
-      this.setState({ imageUrl: image });
-    }
-  }
-
-  handleChange = (info) => {
-    const { onUploaded } = this.props;
+  const handleChange = (info) => {
     if (info.file.status === 'uploading') {
-      this.setState({ loading: true });
+      setLoading(true);
       return;
     }
     if (info.file.status === 'done') {
       // Get this url from response in real world.
-      getBase64(info.file.originFileObj, (imageUrl) => {
-        this.setState({
-          imageUrl,
-          loading: false
-        });
+      getBase64(info.file.originFileObj, (url: string) => {
+        setImageUrl(url);
+        setLoading(false);
         onUploaded
           && onUploaded({
             response: info.file.response,
-            base64: imageUrl
+            base64: url
           });
       });
     }
   };
 
-  onPreview = async (file) => {
+  const onPreview = async (file) => {
     let src = file.url;
     if (!src) {
       src = await new Promise((resolve) => {
@@ -79,18 +64,15 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
         reader.onload = () => resolve(reader.result);
       });
     }
-    const image = new Image();
-    image.src = src;
+    const img = new Image();
+    img.src = src;
     const imgWindow = window.open(src);
-    imgWindow.document.write(image.outerHTML);
+    imgWindow.document.write(img.outerHTML);
   };
 
-  render() {
-    const { loading } = this.state;
-    const { imageUrl } = this.state;
-    const { headers, uploadUrl } = this.props;
-    return (
-      <ImgCrop rotate shape="round" quality={1} modalTitle="Edit Avatar" modalWidth={767}>
+  return (
+    <div className="upload-avatar__customize">
+      <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={767}>
         <Upload
           accept="image/*"
           name="avatar"
@@ -99,9 +81,9 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
           showUploadList={false}
           action={uploadUrl}
           beforeUpload={beforeUpload}
-          onChange={this.handleChange}
-          onPreview={this.onPreview}
-          headers={headers}
+          onChange={handleChange}
+          onPreview={onPreview}
+          headers={{ authorization: authService.getToken() }}
         >
           <img
             src={imageUrl}
@@ -113,6 +95,12 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
           {loading ? <LoadingOutlined /> : <CameraOutlined />}
         </Upload>
       </ImgCrop>
-    );
-  }
+    </div>
+  );
 }
+
+AvatarUpload.defaultProps = {
+  onUploaded: () => {},
+  uploadUrl: '',
+  image: ''
+};

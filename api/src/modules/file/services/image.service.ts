@@ -15,11 +15,13 @@ export class ImageService {
     if (options.toPath) {
       return sharp(filePath)
         .resize(options.width, options.height, { fit: 'inside' })
+        .rotate()
         .toFile(options.toPath);
     }
 
     return sharp(filePath)
       .resize(options.width, options.height, { fit: 'inside' })
+      .rotate()
       .toBuffer();
   }
 
@@ -27,8 +29,8 @@ export class ImageService {
     return sharp(filePath).metadata();
   }
 
-  public async replaceWithoutExif(filePath: string) {
-    return sharp(filePath)
+  public async replaceWithoutExif(filePath: string, mimeType: string) {
+    return sharp(filePath, { animated: mimeType === 'image/gif' })
       .rotate()
       .toBuffer();
   }

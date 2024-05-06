@@ -3,8 +3,8 @@ import { formatDate } from '@lib/date';
 import {
   Button, Collapse, Table, Tag
 } from 'antd';
-import { CaretDownOutlined } from '@ant-design/icons';
-import { getGlobalConfig } from '@services/config';
+import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   items: any[];
@@ -34,7 +34,7 @@ const reportTableList = ({
       )
     },
     {
-      title: 'Model',
+      title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render: (performer) => (
@@ -77,9 +77,15 @@ const reportTableList = ({
       title: 'Action',
       key: '_id',
       render: (report) => (
-        <Button type="link">
-          <a href={`/feed/update?id=${report.targetId}`}>View</a>
-        </Button>
+        <Link
+          href={{
+            pathname: '/feed/update/[id]',
+            query: { id: report.targetId }
+          }}
+          as={`/feed/update/${report.targetId}`}
+        >
+          View
+        </Link>
       )
     }
   ];
@@ -93,7 +99,10 @@ const reportTableList = ({
       className="table"
       pagination={{
         total,
-        pageSize
+        pageSize,
+        position: ['bottomCenter'],
+        showSizeChanger: false,
+        simple: isMobile
       }}
       rowKey="_id"
       loading={searching}

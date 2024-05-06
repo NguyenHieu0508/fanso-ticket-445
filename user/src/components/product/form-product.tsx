@@ -1,27 +1,30 @@
-import { PureComponent, createRef } from 'react';
+import { CameraOutlined, FileAddOutlined } from '@ant-design/icons';
+import { ImageWithFallback } from '@components/common';
 import {
+  Button,
+  Col,
   Form,
   Input,
   InputNumber,
-  Select,
-  Upload,
-  Button,
   message,
   Progress,
   Row,
-  Col
+  Select,
+  Upload
 } from 'antd';
+import getConfig from 'next/config';
+import { useEffect, useState } from 'react';
 import { IProduct } from 'src/interfaces';
-import { FileAddOutlined, CameraOutlined } from '@ant-design/icons';
-import { FormInstance } from 'antd/lib/form';
-import { getGlobalConfig } from '@services/config';
+import { validateMessages } from '@lib/message';
+import classNames from 'classnames';
+import style from './form-upload.module.scss';
 
 interface IProps {
   product?: IProduct;
-  submit?: Function;
-  beforeUpload?: Function;
-  uploading?: boolean;
-  uploadPercentage?: number;
+  submit: Function;
+  beforeUpload: Function;
+  uploading: boolean;
+  uploadPercentage: number;
 }
 
 const layout = {
@@ -29,97 +32,84 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const validateMessages = {
-  required: 'This field is required!'
-};
+export function FormProduct(props: IProps) {
+  const {
+    product, submit, uploading, uploadPercentage, beforeUpload
+  } = props;
+  const [previewImageProduct, setPreviewImageProduct] = useState(null);
+  const [isDigitalProduct, setIsDigitalProduct] = useState(false);
+  const [digitalFileAdded, setDigitalFileAdded] = useState(false);
+  const [formRef] = Form.useForm();
 
-export class FormProduct extends PureComponent<IProps> {
-  state = {
-    previewImageProduct: null,
-    isDigitalProduct: false,
-    digitalFileAdded: false
-  };
-
-  formRef: any;
-
-  componentDidMount() {
-    if (!this.formRef) this.formRef = createRef();
-    const { product } = this.props;
+  useEffect(() => {
     if (product) {
-      this.setState({
-        isDigitalProduct: product.type === 'digital',
-        previewImageProduct: product?.image || '/static/no-image.jpg',
-        digitalFileAdded: !!product.digitalFileUrl
-      });
+      setIsDigitalProduct(product?.type === 'digital');
+      setPreviewImageProduct(product?.image || '/no-image.jpg');
+      setDigitalFileAdded(!!product?.digitalFileUrl);
     }
-  }
+  }, []);
 
-  setFormVal(field: string, val: any) {
-    const instance = this.formRef.current as FormInstance;
-    instance.setFieldsValue({
+  const setFormVal = (field: string, val: any) => {
+    formRef.setFieldsValue({
       [field]: val
     });
     if (field === 'type') {
-      this.setState({ isDigitalProduct: val === 'digital' });
+      setIsDigitalProduct(val === 'digital');
     }
-  }
+  };
 
-  beforeUploadThumb(file) {
-    const { beforeUpload } = this.props;
-    const config = getGlobalConfig();
+  const beforeUploadThumb = (file) => {
+    const { publicRuntimeConfig: config } = getConfig();
     const reader = new FileReader();
-    reader.addEventListener('load', () => this.setState({ previewImageProduct: reader.result }));
+    reader.addEventListener('load', () => setPreviewImageProduct(reader.result));
     reader.readAsDataURL(file);
-    const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
     beforeUpload && beforeUpload(file, 'image');
     return isValid;
-  }
+  };
 
-  beforeUploadDigitalFile(file) {
-    const { beforeUpload } = this.props;
-    const config = getGlobalConfig();
-    const isValid = file.size / 1024 / 1024 < (config.NEXT_PUBLIC_MAX_SIZE_FILE || 100);
+  const beforeUploadDigitalFile = (file) => {
+    const { publicRuntimeConfig: config } = getConfig();
+    const isValid = file.size / 1024 / 1024 < (config.MAX_SIZE_FILE || 100);
     if (!isValid) {
-      message.error(`File is too large please provide an file ${config.NEXT_PUBLIC_MAX_SIZE_FILE || 100}MB or below`);
+      message.error(`File is too large please provide an file ${config.MAX_SIZE_FILE || 100}MB or below`);
       return false;
     }
-    this.setState({ digitalFileAdded: true });
+    setDigitalFileAdded(true);
     beforeUpload && beforeUpload(file, 'digitalFile');
     return isValid;
-  }
+  };
 
-  render() {
-    if (!this.formRef) this.formRef = createRef();
-    const {
-      product, submit, uploading, uploadPercentage
-    } = this.props;
-    const {
-      previewImageProduct, isDigitalProduct, digitalFileAdded
-    } = this.state;
-    const haveProduct = !!product;
-    return (
+  const haveProduct = !!product;
+  return (
+    <div className={classNames(style['product-form'])}>
       <Form
         {...layout}
-        onFinish={submit.bind(this)}
+        onFinish={(data) => {
+          if (data.stock) {
+            data.stock = Math.round(data.stock);
+          }
+          submit(data);
+        }}
         onFinishFailed={() => message.error('Please complete the required fields')}
         name="form-upload"
-        ref={this.formRef}
+        form={formRef}
         validateMessages={validateMessages}
         initialValues={
-          product || ({
-            name: '',
-            price: 1,
-            description: '',
-            status: 'active',
-            performerId: '',
-            stock: 1,
-            type: 'physical'
-          })
-        }
+        product || ({
+          name: '',
+          price: 1,
+          description: '',
+          status: 'active',
+          performerId: '',
+          stock: 1,
+          type: 'physical'
+        })
+      }
         className="account-form"
         scrollToFirstError
       >
@@ -137,9 +127,9 @@ export class FormProduct extends PureComponent<IProps> {
             <Form.Item
               name="type"
               label="Type"
-              rules={[{ required: true, message: 'Please select type!' }]}
+              rules={[{ required: true, message: 'Please select a type!' }]}
             >
-              <Select onChange={(val) => this.setFormVal('type', val)}>
+              <Select onChange={(val) => setFormVal('type', val)}>
                 <Select.Option key="physical" value="physical">
                   Physical
                 </Select.Option>
@@ -160,12 +150,26 @@ export class FormProduct extends PureComponent<IProps> {
           </Col>
           {!isDigitalProduct && (
           <Col md={12} xs={12}>
-            <Form.Item name="stock" label="Stock" rules={[{ required: true, message: 'Stock is required!' }]}>
-              <InputNumber style={{ width: '100%' }} min={1} />
+            <Form.Item
+              name="stock"
+              label="Stock"
+              rules={[{ required: true, message: 'Stock is required!' }]}
+            >
+              <InputNumber
+                formatter={(value) => `${Math.round(value)}`}
+                precision={1}
+                style={{ width: '100%' }}
+                min={1}
+              />
             </Form.Item>
           </Col>
           )}
-          <Col md={!isDigitalProduct ? 24 : 12} xs={!isDigitalProduct ? 24 : 12}>
+          <Col span={24}>
+            <Form.Item name="description" label="Description" rules={[{ required: true, message: 'Please add a description!' }]}>
+              <Input.TextArea rows={3} />
+            </Form.Item>
+          </Col>
+          <Col md={24} xs={24}>
             <Form.Item
               name="status"
               label="Status"
@@ -181,50 +185,63 @@ export class FormProduct extends PureComponent<IProps> {
               </Select>
             </Form.Item>
           </Col>
-          <Col span={24}>
-            <Form.Item name="description" label="Description">
-              <Input.TextArea rows={3} />
-            </Form.Item>
-          </Col>
           <Col md={12} xs={12}>
             <Form.Item label="Image">
-              <Upload
-                accept="image/*"
-                listType="picture-card"
-                className="avatar-uploader"
-                multiple={false}
-                showUploadList={false}
-                disabled={uploading}
-                beforeUpload={this.beforeUploadThumb.bind(this)}
-                customRequest={() => false}
-              >
-                {previewImageProduct && (
-                  <img
-                    src={previewImageProduct}
-                    alt="file"
-                    style={{ width: '100%' }}
-                  />
-                )}
-                <CameraOutlined />
-              </Upload>
+              <div className="upload">
+                <Upload
+                  accept="image/*"
+                  listType="picture-card"
+                  multiple={false}
+                  showUploadList={false}
+                  disabled={uploading}
+                  beforeUpload={(file) => beforeUploadThumb(file)}
+                  customRequest={() => false}
+                >
+                  <div className="img-upload">
+                    {previewImageProduct ? (
+                      <ImageWithFallback
+                        options={{
+                          style: { width: '100%' }
+                        }}
+                        src={previewImageProduct}
+                        alt="file"
+                      />
+                    )
+                      : <CameraOutlined />}
+                  </div>
+                </Upload>
+              </div>
             </Form.Item>
           </Col>
           {isDigitalProduct && (
           <Col md={12} xs={12}>
             <Form.Item label="Digital file">
               <Upload
+                className="img-upload"
                 listType="picture-card"
-                className="avatar-uploader"
                 multiple={false}
                 showUploadList={false}
                 disabled={uploading}
-                beforeUpload={this.beforeUploadDigitalFile.bind(this)}
+                beforeUpload={(file) => beforeUploadDigitalFile(file)}
                 customRequest={() => false}
               >
-                {digitalFileAdded && <img src="/static/file-checked.jpg" alt="check" />}
-                <FileAddOutlined />
+                {digitalFileAdded ? (
+                  <img
+                    src="/file-checked.jpg"
+                    alt="check"
+                    style={{ maxWidth: '100%' }}
+                  />
+                )
+                  : <FileAddOutlined />}
               </Upload>
-              {product?.digitalFileUrl && <div className="ant-form-item-explain" style={{ textAlign: 'left' }}><a download target="_blank" href={product?.digitalFileUrl} rel="noreferrer">Click to download</a></div>}
+              {product?.digitalFileUrl && (
+              <div
+                className="ant-form-item-explain"
+                style={{ textAlign: 'left' }}
+              >
+                <a download target="_blank" href={product?.digitalFileUrl} rel="noreferrer">Click to download</a>
+              </div>
+              )}
             </Form.Item>
           </Col>
           )}
@@ -232,7 +249,7 @@ export class FormProduct extends PureComponent<IProps> {
         {uploadPercentage > 0 ? (
           <Progress percent={Math.round(uploadPercentage)} />
         ) : null}
-        <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
+        <Form.Item wrapperCol={{ ...layout.wrapperCol }} className={style['button-form']} style={{ padding: '0 5px' }}>
           <Button
             className="primary"
             type="primary"
@@ -244,6 +261,12 @@ export class FormProduct extends PureComponent<IProps> {
           </Button>
         </Form.Item>
       </Form>
-    );
-  }
+    </div>
+  );
 }
+
+FormProduct.defaultProps = {
+  product: null
+};
+
+export default FormProduct;

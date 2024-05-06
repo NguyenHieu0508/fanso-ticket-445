@@ -1,8 +1,7 @@
 import { Injectable, Inject, HttpException } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 import {
-  QueueEventService,
   EntityNotFoundException
 } from 'src/kernel';
 import { FileDto } from 'src/modules/file';
@@ -17,14 +16,12 @@ import { BannerModel } from '../models';
 import { BANNER_PROVIDER } from '../providers';
 
 export const BANNER_CHANNEL = 'BANNER_CHANNEL';
-// const FILE_PROCESSED_TOPIC = 'FILE_PROCESSED';
 
 @Injectable()
 export class BannerService {
   constructor(
     @Inject(BANNER_PROVIDER)
     private readonly bannerModel: Model<BannerModel>,
-    private readonly queueEventService: QueueEventService,
     private readonly fileService: FileService
   ) {
   }
@@ -66,8 +63,8 @@ export class BannerService {
     return dto;
   }
 
-  public async updateInfo(
-    id: string | ObjectId,
+  public async update(
+    id: string | Types.ObjectId,
     payload: BannerUpdatePayload,
     updater?: UserDto
   ): Promise<BannerDto> {
@@ -92,7 +89,7 @@ export class BannerService {
   }
 
   public async details(
-    id: string | ObjectId
+    id: string | Types.ObjectId
   ): Promise<BannerDto> {
     const banner = await this.bannerModel.findOne({ _id: id });
     if (!banner) {
@@ -115,13 +112,12 @@ export class BannerService {
     return dto;
   }
 
-  public async delete(id: string | ObjectId) {
+  public async delete(id: string | Types.ObjectId) {
     const banner = await this.bannerModel.findById(id);
     if (!banner) {
       throw new EntityNotFoundException();
     }
-
-    await banner.remove();
+    await this.bannerModel.deleteOne({ _id: banner._id });
     // TODO - should check ref and remove
     await this.fileService.remove(banner.fileId);
     return true;

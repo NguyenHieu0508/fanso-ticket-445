@@ -7,12 +7,6 @@ export const {
 } = createAsyncAction('getConversations', 'LOAD_CONVERSATIONS');
 
 export const {
-  searchConversations,
-  searchConversationsSuccess,
-  searchConversationsFail
-} = createAsyncAction('searchConversations', 'SEARCH_CONVERSATIONS');
-
-export const {
   readMessages
 } = createAsyncAction('readMessages', 'READ_MESSAGES');
 
@@ -23,12 +17,10 @@ export const {
 } = createAsyncAction('sendMessage', 'SEND_MESSAGE');
 
 export const {
-  receiveMessageSuccess
-} = createAsyncAction('receiveMessageSuccess', 'RECEIVE_MESSAGE_SUCCESS');
-
-export const {
-  sentFileSuccess
-} = createAsyncAction('sentFileSuccess', 'SENT_FILE_SUCCESS');
+  deletePrivateMessage,
+  deletePrivateMessageSuccess,
+  deletePrivateMessageFail
+} = createAsyncAction('deletePrivateMessage', 'DELETE_PRIVATE_MESSAGE');
 
 export const {
   deactiveConversation
@@ -58,6 +50,8 @@ export const {
 export const fetchingMessage = createAction('fetchingMessage');
 
 export const resetMessageState = createAction('resetMessageState');
+
+export const deleteMessageSuccess = createAction('deleteMessageSuccess');
 
 export const {
   getConversationDetail,

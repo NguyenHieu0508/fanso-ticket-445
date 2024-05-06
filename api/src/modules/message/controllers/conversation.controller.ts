@@ -11,7 +11,9 @@ import {
   Post,
   Param,
   Query,
-  Put
+  Put,
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
@@ -34,20 +36,19 @@ export class ConversationController {
   @Get('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getListOfCurrentUser(
     @Query() query: ConversationSearchPayload,
     @Request() req: any
   ): Promise<DataResponse<ConversationDto[]>> {
-    let ipClient = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
-
-    if (ipClient.substr(0, 7) === '::ffff:') {
-      ipClient = ipClient.substr(7);
-    }
+    let ipAddress = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    // eslint-disable-next-line prefer-destructuring
+    ipAddress = ipAddress.split(',')[0];
     // const ipClient = '115.75.211.252';
-    const whiteListIps = ['127.0.0.1', '0.0.0.1'];
-    let countryCode = null;
-    if (whiteListIps.indexOf(ipClient) === -1) {
-      const userCountry = await this.countryService.findCountryByIP(ipClient) as any;
+    let userCountry = null;
+    let countryCode = req.headers['cf-ipcountry'] || null;
+    if (!ipAddress.includes('127.0.0.1') && !countryCode) {
+      userCountry = await this.countryService.findCountryByIP(ipAddress) as any;
       if (userCountry?.status === 'success' && userCountry?.countryCode) {
         countryCode = userCountry.countryCode;
       }
@@ -62,6 +63,7 @@ export class ConversationController {
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
     @Param('id') conversationId: string
   ): Promise<DataResponse<any>> {
@@ -71,6 +73,7 @@ export class ConversationController {
 
   @Get('/stream/public/:performerId')
   @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async findConversation(
     @Param('performerId') performerId: string
   ): Promise<DataResponse<any>> {
@@ -81,6 +84,7 @@ export class ConversationController {
   @Get('/stream/:streamId')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getByStream(
     @Param('streamId') streamId: string
   ): Promise<DataResponse<any>> {
@@ -91,6 +95,7 @@ export class ConversationController {
   @Post('/')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: ConversationCreatePayload,
     @CurrentUser() user: any
@@ -119,6 +124,7 @@ export class ConversationController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateConversationName(
     @Param('id') id: string,
     @Body() payload: ConversationUpdatePayload,

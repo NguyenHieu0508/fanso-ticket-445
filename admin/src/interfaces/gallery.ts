@@ -1,4 +1,4 @@
-import { ISearch } from './utils';
+import { IPerformer } from './performer';
 
 export interface IGallery {
   _id: string;
@@ -8,31 +8,7 @@ export interface IGallery {
   price: number;
   isSale: boolean;
   performerId: string;
-  coverPhoto?: { thumbnails: string[]; url: string };
-  tagline: string;
-}
-
-export interface IGalleryCreate {
-  title: string;
-  description: string;
-  status: string;
-  price: number;
-  isSale: boolean;
-  performerId: string;
-  tagline: string;
-}
-
-export interface IGalleryUpdate {
-  title: string;
-  description: string;
-  status: string;
-  price: number;
-  isSale: boolean;
-  performerId: string;
-  tagline: string;
-}
-
-export interface IGallerySearch extends ISearch {
-  sort: string;
-  sortBy: string;
+  coverPhoto: { thumbnails: string[]; url: string };
+  slug: string;
+  performer: IPerformer;
 }

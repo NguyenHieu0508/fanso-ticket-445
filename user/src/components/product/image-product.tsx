@@ -1,4 +1,3 @@
-import { PureComponent } from 'react';
 import { IProduct } from 'src/interfaces';
 
 interface IProps {
@@ -6,10 +5,7 @@ interface IProps {
   style?: Record<string, string>;
 }
 
-export class ImageProduct extends PureComponent<IProps> {
-  render() {
-    const { product, style } = this.props;
-    const url = product?.image || '/static/no-image.jpg';
-    return <img alt="" src={url} style={style || { width: 50, borderRadius: 3 }} />;
-  }
+export function ImageProduct({ product, style }: IProps) {
+  const url = product?.image || '/no-image.jpg';
+  return <img alt="" src={url} style={style || { width: 50, borderRadius: 3 }} />;
 }

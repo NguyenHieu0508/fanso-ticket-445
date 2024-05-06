@@ -21,7 +21,7 @@ export class BannerSearchService {
     const query = {} as any;
     if (req.q) query.title = { $regex: req.q };
     if (req.status) query.status = req.status;
-    let sort = {};
+    let sort = {} as any;
     if (req.sort && req.sortBy) {
       sort = {
         [req.sortBy]: req.sort
@@ -32,8 +32,8 @@ export class BannerSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.bannerModel.countDocuments(query)
     ]);
 

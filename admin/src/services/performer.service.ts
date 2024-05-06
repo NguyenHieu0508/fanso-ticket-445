@@ -1,12 +1,23 @@
+import getConfig from 'next/config';
+import md5 from 'md5';
 import { APIRequest } from './api-request';
-import { getGlobalConfig } from './config';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class PerformerService extends APIRequest {
   create(payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
+    }
     return this.post('/admin/performers', payload);
   }
 
   update(id: string, payload: any) {
+    if (payload.password) {
+      // eslint-disable-next-line no-param-reassign
+      payload.password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(payload.password) : payload.password;
+    }
     return this.put(`/admin/performers/${id}`, payload);
   }
 
@@ -23,18 +34,15 @@ export class PerformerService extends APIRequest {
   }
 
   getUploadDocumentUrl() {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/documents/upload`;
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/performers/documents/upload`;
   }
 
   getAvatarUploadUrl(performerId: string) {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/${performerId}/avatar/upload`;
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/performers/${performerId}/avatar/upload`;
   }
 
   getCoverUploadUrl(performerId: string) {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/${performerId}/cover/upload`;
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/performers/${performerId}/cover/upload`;
   }
 
   uploadAvatar(file: File, performerId: string) {
@@ -50,8 +58,7 @@ export class PerformerService extends APIRequest {
   }
 
   getWelcomeVideoUploadUrl(performerId: string) {
-    const config = getGlobalConfig();
-    return `${config.NEXT_PUBLIC_API_ENDPOINT}/admin/performers/${performerId}/welcome-video/upload`;
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/performers/${performerId}/welcome-video/upload`;
   }
 
   updatePaymentGatewaySetting(id: string, payload: any) {

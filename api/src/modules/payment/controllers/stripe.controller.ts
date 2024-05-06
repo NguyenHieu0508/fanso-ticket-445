@@ -6,8 +6,8 @@ import {
   UseGuards,
   Post,
   Body,
-  Delete,
-  Param
+  ValidationPipe,
+  UsePipes
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
@@ -27,6 +27,7 @@ export class StripeController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('user')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async authoriseCard(
     @CurrentUser() user: UserDto,
     @Body() payload: AuthoriseCardPayload

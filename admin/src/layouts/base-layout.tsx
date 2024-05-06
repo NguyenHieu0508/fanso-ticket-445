@@ -1,8 +1,9 @@
-import { PureComponent } from 'react';
-import PrimaryLayout from './primary-layout';
-import PublicLayout from './public-layout';
+import dynamic from 'next/dynamic';
 
-interface DefaultProps {
+const PrimaryLayout = dynamic(() => import('./primary-layout'));
+const PublicLayout = dynamic(() => import('./public-layout'));
+
+interface IProps {
   children: any;
   layout?: string;
 }
@@ -12,12 +13,14 @@ const LayoutMap = {
   public: PublicLayout
 };
 
-export default class BaseLayout extends PureComponent<DefaultProps> {
-  render() {
-    const { children, layout } = this.props;
-    const Container = layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
-    return (
-      <Container>{children}</Container>
-    );
-  }
+// eslint-disable-next-line react/require-default-props
+function BaseLayout({ children, layout }: IProps) {
+  const Container = layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
+  return <Container>{children}</Container>;
 }
+
+BaseLayout.defaultProps = {
+  layout: ''
+};
+
+export default BaseLayout;

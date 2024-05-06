@@ -1,16 +1,22 @@
+import { IAddress } from '@interfaces/index';
 import {
-  Button, Form, Input, message, Select, Row, Col
+  Button, Col, List,
+  Form, Input, message, Row, Select, Divider
 } from 'antd';
-import { ICountry } from '@interfaces/index';
+import { DeleteOutlined } from '@ant-design/icons';
 import { useRef, useState } from 'react';
+import { COUNTRIES } from 'src/constants/countries';
+import { showError } from '@lib/utils';
+import { shippingAddressService } from '@services/shipping-address.service';
 
 const citystatejson = require('countrycitystatejson');
 
 interface IProps {
   submiting: boolean;
   onFinish: Function;
-  countries: ICountry[];
   onCancel: Function;
+  addresses: IAddress[];
+  onRemoveAddress: Function;
 }
 
 const layout = {
@@ -18,9 +24,9 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-export const ShippingAddressForm = ({
-  submiting, onFinish, countries, onCancel
-}: IProps) => {
+export function ShippingAddressForm({
+  submiting, onFinish, onCancel, addresses, onRemoveAddress
+}: IProps) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
   const formRef = useRef() as any;
@@ -35,6 +41,15 @@ export const ShippingAddressForm = ({
     if (!state || !countryCode) return;
     const data = await citystatejson.getCities(countryCode, state);
     setCities(data);
+  };
+
+  const deleteAddress = async (id) => {
+    try {
+      await shippingAddressService.delete(id);
+      onRemoveAddress(id);
+    } catch (e) {
+      showError(e);
+    }
   };
 
   return (
@@ -75,7 +90,7 @@ export const ShippingAddressForm = ({
               optionFilterProp="label"
               onChange={(code: string) => handleGetStates(code)}
             >
-              {countries.map((c) => (
+              {COUNTRIES.map((c) => (
                 <Select.Option value={c.code} label={c.name} key={c.code}>
                   <img alt="country_flag" src={c.flag} width="25px" />
                   {' '}
@@ -99,7 +114,7 @@ export const ShippingAddressForm = ({
               showSearch
               optionFilterProp="label"
               onChange={(s: string) => handleGetCities(s, formRef.current.getFieldValue('country'))}
-              placeholder="State/country/province"
+              placeholder="State/county/province"
             >
               <Select.Option value="n/a" key="N/A">
                 N/A
@@ -125,7 +140,6 @@ export const ShippingAddressForm = ({
             <Select
               showSearch
               optionFilterProp="label"
-              placeholder="City"
             >
               <Select.Option value="n/a" key="N/A">
                 N/A
@@ -148,7 +162,7 @@ export const ShippingAddressForm = ({
               }
             ]}
           >
-            <Input placeholder="District" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -161,7 +175,7 @@ export const ShippingAddressForm = ({
               }
             ]}
           >
-            <Input placeholder="Ward" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -174,7 +188,7 @@ export const ShippingAddressForm = ({
               }
             ]}
           >
-            <Input placeholder="Street Address" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -187,7 +201,7 @@ export const ShippingAddressForm = ({
               }
             ]}
           >
-            <Input placeholder="Street Number" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={12}>
@@ -197,11 +211,11 @@ export const ShippingAddressForm = ({
             rules={[
               { required: true, message: 'Please provide your zip code' },
               {
-                pattern: new RegExp(/^\d{2,10}$/g), message: 'Please provide valid digit numbers'
+                pattern: /^\d{2,10}$/g, message: 'Please provide valid digit numbers'
               }
             ]}
           >
-            <Input placeholder="Zip code" />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
@@ -209,9 +223,8 @@ export const ShippingAddressForm = ({
             name="description"
             label="Description"
           >
-            <Input.TextArea placeholder="Description" />
+            <Input.TextArea />
           </Form.Item>
-
         </Col>
       </Row>
       <div className="text-center">
@@ -224,6 +237,7 @@ export const ShippingAddressForm = ({
         >
           Save
         </Button>
+        &nbsp;
         <Button
           className="secondary"
           onClick={() => onCancel()}
@@ -231,6 +245,28 @@ export const ShippingAddressForm = ({
           Cancel
         </Button>
       </div>
+      <Divider>
+        {addresses.length > 0 && addresses.length}
+        {' '}
+        Addresses
+      </Divider>
+      <List
+        header={null}
+        footer={null}
+        bordered={false}
+        dataSource={addresses}
+        renderItem={(a) => (
+          <List.Item key={a._id}>
+            <Button type="primary" onClick={() => deleteAddress(a._id)}><DeleteOutlined /></Button>
+            &nbsp;
+            {a.name}
+            {' '}
+            -
+            {' '}
+            <small>{`${a.streetNumber} ${a.streetAddress} ${a.ward} ${a.district} ${a.city} ${a.state} ${a.zipCode} ${a.country}`}</small>
+          </List.Item>
+        )}
+      />
     </Form>
   );
-};
+}

@@ -9,6 +9,7 @@ import { ISubscription } from 'src/interfaces';
 import { subscriptionService } from '@services/subscription.service';
 import { getResponseError } from '@lib/utils';
 import moment from 'moment';
+import { isMobile } from 'react-device-detect';
 
 interface IProps { }
 interface IStates {
@@ -45,19 +46,29 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
     this.getData();
   }
 
-  async handleTabChange(data) {
-    const { pagination } = this.state;
-    await this.setState({ pagination: { ...pagination, current: data.current } });
-    this.getData();
-  }
-
-  async handleFilter(values) {
+  handleFilter = async (values) => {
     const { filter } = this.state;
     await this.setState({ filter: { ...filter, ...values } });
     this.getData();
-  }
+  };
 
-  async onCancelSubscription(subscription: ISubscription) {
+  handleTableChange = async (pagination, filters, sorter) => {
+    const pager = { ...pagination };
+    pager.current = pagination.current;
+    await this.setState({
+      pagination: pager,
+      sortBy: sorter.field || 'createdAt',
+      // eslint-disable-next-line no-nested-ternary
+      sort: sorter.order
+        ? sorter.order === 'descend'
+          ? 'desc'
+          : 'asc'
+        : 'desc'
+    });
+    this.getData();
+  };
+
+  onCancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel the subscription?')) {
       return;
     }
@@ -69,9 +80,9 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
       const err = await Promise.resolve(error);
       message.error(getResponseError(err));
     }
-  }
+  };
 
-  async onRenewSubscription(subscription: ISubscription) {
+  onRenewSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to reactivate this subscription?')) {
       return;
     }
@@ -99,9 +110,9 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
       const err = await Promise.resolve(error);
       message.error(getResponseError(err));
     }
-  }
+  };
 
-  async getData() {
+  getData = async () => {
     const {
       filter, sort, sortBy, pagination
     } = this.state;
@@ -124,7 +135,7 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
     } finally {
       this.setState({ loading: false });
     }
-  }
+  };
 
   render() {
     const { subscriptionList, pagination, loading } = this.state;
@@ -135,14 +146,16 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
         </Head>
         <BreadcrumbComponent breadcrumbs={[{ title: 'Subscriptions' }]} />
         <Page>
-          <SearchFilter searchWithPerformer onSubmit={this.handleFilter.bind(this)} />
+          <SearchFilter searchWithPerformer onSubmit={this.handleFilter.bind(this)} keyword keywordPlaceholder="Filter by ID" />
           <div style={{ marginBottom: '20px' }} />
           <div className="table-responsive">
             <TableListSubscription
               dataSource={subscriptionList}
-              pagination={pagination}
+              pagination={{
+                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              }}
               loading={loading}
-              onChange={this.handleTabChange.bind(this)}
+              onChange={this.handleTableChange.bind(this)}
               rowKey="_id"
               onCancelSubscription={this.onCancelSubscription.bind(this)}
               onRenewSubscription={this.onRenewSubscription.bind(this)}

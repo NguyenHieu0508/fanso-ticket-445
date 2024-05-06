@@ -49,8 +49,8 @@ export class PhotoSearchService {
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.photoModel.countDocuments(query)
     ]);
 
@@ -102,9 +102,10 @@ export class PhotoSearchService {
   }
 
   public async performerSearch(req: PhotoSearchRequest, user: UserDto, jwToken: string): Promise<PageableData<PhotoDto>> {
-    const query = {} as any;
+    const query = {
+      performerId: user._id
+    } as any;
     if (req.q) query.title = { $regex: req.q };
-    query.performerId = user._id;
     if (req.galleryId) query.galleryId = req.galleryId;
     if (req.status) query.status = req.status;
     const [data, total] = await Promise.all([
@@ -112,8 +113,8 @@ export class PhotoSearchService {
         .find(query)
         .lean()
         .sort('-createdAt')
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.photoModel.countDocuments(query)
     ]);
 
@@ -162,14 +163,14 @@ export class PhotoSearchService {
       status: STATUS.ACTIVE
     } as any;
     if (req.galleryId) query.galleryId = req.galleryId;
-    const sort = { createdAt: -1 };
+    const sort = { createdAt: -1 } as any;
     const [data, total] = await Promise.all([
       this.photoModel
         .find(query)
         .lean()
         .sort(sort)
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.photoModel.countDocuments(query)
     ]);
 

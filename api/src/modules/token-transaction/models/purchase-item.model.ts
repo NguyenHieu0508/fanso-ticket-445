@@ -1,22 +1,21 @@
-import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Document, Types } from 'mongoose';
 
 export class PaymentProductModel {
-  name?: string;
+  name: string;
 
-  description?: string;
+  description: string;
 
-  price?: number | string;
+  price: number;
 
   extraInfo?: any;
 
-  productType?: string;
+  productType: string;
 
-  productId?: ObjectId;
+  productId: Types.ObjectId;
 
-  performerId?: ObjectId;
+  performerId: Types.ObjectId;
 
-  quantity?: number;
+  quantity: number;
 
   tokens?: number;
 }
@@ -24,15 +23,15 @@ export class PaymentProductModel {
 export class TokenTransactionModel extends Document {
   source: string;
 
-  sourceId: ObjectId;
+  sourceId: Types.ObjectId;
 
   target: string;
 
-  targetId: ObjectId;
+  targetId: Types.ObjectId;
 
   sessionId: string;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
   type: string;
 

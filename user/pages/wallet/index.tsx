@@ -1,29 +1,27 @@
-import Head from 'next/head';
-import {
-  Layout, message, InputNumber, Form, Input, Button, Alert
-} from 'antd';
 import {
   ArrowLeftOutlined
 } from '@ant-design/icons';
-import { WalletSvg } from 'src/icons';
-import { useState } from 'react';
-import { paymentService } from '@services/index';
-import {
-  IUIConfig, IUser, ISettings
-} from '@interfaces/index';
-import { connect } from 'react-redux';
-import Router from 'next/router';
 import Loader from '@components/common/base/loader';
+import SeoMetaHead from '@components/common/seo-meta-head';
 import { CardSelector } from '@components/payment';
+import { ISettings, IUser } from '@interfaces/index';
+import { paymentService } from '@services/index';
 import {
   useStripe
 } from '@stripe/react-stripe-js';
-import './index.less';
+import {
+  Alert, Button, Form, Input, InputNumber, message
+} from 'antd';
+import Router from 'next/router';
+import { useState } from 'react';
+import { connect, useSelector } from 'react-redux';
+import { WalletIcon } from 'src/icons';
+import { showError } from '@lib/utils';
+import PageHeading from '@components/common/page-heading';
+import style from './wallet.module.scss';
 
 interface IProps {
-  ui: IUIConfig;
   user: IUser;
-  settings: ISettings
 }
 
 const layout = {
@@ -31,43 +29,45 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-function TokenPackages({ ui, user, settings }: IProps) {
-  const [submiting, setSubmiting] = useState(false);
+function TokenPackages({ user }: IProps) {
+  const {
+    paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice
+  } = useSelector((state: any) => state.settings) as ISettings;
+  const [submiting, setsubmiting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [coupon, setCoupon] = useState(null);
-  const [amount, setAmount] = useState(10);
-  const stripe = useStripe();
+  const [amount, setAmount] = useState(minimumWalletPrice);
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const [form] = Form.useForm();
 
   const addFund = async ({ cardId, amount: value }) => {
-    if ((settings.paymentGateway === 'ccbill' && value < 2.95) || (settings.paymentGateway === 'ccbill' && value > 300)) {
-      message.error('Minimum amount must be $2.95 and maximum amount must be 300');
+    if ((value < minimumWalletPrice) || (value > maximumWalletPrice)) {
+      message.error(`Minimum amount must be $${minimumWalletPrice} and maximum amount must be $${maximumWalletPrice}`);
       return;
     }
-    if (['stripe'].includes(settings.paymentGateway) && !cardId) {
+    if (['stripe'].includes(paymentGateway) && !cardId) {
       message.error('Please add a payment card');
       Router.push('/user/cards');
       return;
     }
     try {
-      setSubmiting(true);
+      setsubmiting(true);
       const resp = await paymentService.addFunds({
-        paymentGateway: settings.paymentGateway,
+        paymentGateway,
         amount: value,
-        cardId,
+        cardId: cardId || '',
         couponCode: coupon ? couponCode : ''
       });
       // to confirm 3D secure
-      if (settings.paymentGateway === 'stripe') {
-        resp?.data?.stripeClientSecret && stripe.confirmCardPayment(resp?.data?.stripeClientSecret);
+      if (paymentGateway === 'stripe') {
+        stripe && resp?.data?.stripeClientSecret && stripe.confirmCardPayment(resp?.data?.stripeClientSecret);
       }
-      if (settings.paymentGateway === 'ccbill') {
+      if (paymentGateway === 'ccbill') {
         window.location.href = resp?.data?.paymentUrl;
       }
     } catch (e) {
-      const error = await e;
-      message.error(error.message || 'Error occured, please try again later');
-      setSubmiting(false);
+      showError(e);
+      setsubmiting(false);
     }
   };
 
@@ -76,9 +76,8 @@ function TokenPackages({ ui, user, settings }: IProps) {
       const resp = await paymentService.applyCoupon(code);
       setCoupon(resp.data);
       message.success('Coupon is applied');
-    } catch (error) {
-      const e = await error;
-      message.error(e?.message || 'Error occured, please try again later');
+    } catch (e) {
+      showError(e);
     }
   };
 
@@ -87,34 +86,22 @@ function TokenPackages({ ui, user, settings }: IProps) {
   };
 
   return (
-    <Layout>
-      <Head>
-        <title>
-          {ui?.siteName}
-          {' '}
-          | Wallet
-        </title>
-      </Head>
+    <>
+      <SeoMetaHead pageTitle="Wallet" />
       <div className="main-container">
-        <div className="page-heading" style={{ justifyContent: 'flex-start' }}>
-          <span aria-hidden onClick={() => Router.back()}>
-            <ArrowLeftOutlined />
-            {' '}
-            Wallet
-          </span>
-        </div>
-        <div className="purchase-form">
-          <div className="current-balance">
-            <WalletSvg />
-            <div className="balance">
+        <PageHeading title="Wallet" icon={<ArrowLeftOutlined />} />
+        <div className={style['purchase-form']}>
+          <div className={style['current-balance']}>
+            <WalletIcon />
+            <div className={style.balance}>
               <b>Current Balance</b>
-              <span className="amount">
+              <span className={style.amount}>
                 $
                 {(user.balance || 0).toFixed(2)}
               </span>
             </div>
           </div>
-          <Alert type="warning" style={{ width: '100%', margin: '10px 0' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
+          <Alert type="warning" style={{ maxWidth: '100%', width: 550, margin: '10px auto' }} message="Wallet Balances can be used as a convenient method to send tips to your favorite performers as well as digital content. Once your wallet balance depletes you can simply top off your wallet account to continue enjoying the benefits." />
           <Form
             form={form}
             onFinish={addFund}
@@ -122,34 +109,57 @@ function TokenPackages({ ui, user, settings }: IProps) {
             name="form-upload"
             scrollToFirstError
             initialValues={{
-              amount: 10
+              amount: minimumWalletPrice
             }}
             {...layout}
           >
             <Form.Item
               name="amount"
               label="Enter Amount"
-              rules={[{ required: true, message: 'Amount is required!' }]}
+              rules={[{ required: true, message: 'Please add your top up amount!' }]}
+              validateTrigger={['onChange', 'onBlur']}
+              extra={(
+                <>
+                  <p className="black-color" style={{ fontSize: 11 }}>
+                    Minimum top up wallet amount $
+                    {minimumWalletPrice}
+                  </p>
+                  <p className="black-color" style={{ fontSize: 11 }}>
+                    Maximum top up wallet amount $
+                    {maximumWalletPrice}
+                  </p>
+                </>
+              )}
             >
-              <InputNumber onChange={(val) => setAmount(val)} style={{ width: '100%' }} min={1} max={10000} />
+              <InputNumber
+                type="number"
+                onChange={(val) => setAmount(val)}
+                step={1}
+                style={{ width: '100%' }}
+                min={0}
+                max={maximumWalletPrice}
+              />
             </Form.Item>
+            {paymentGateway === 'stripe' && stripePublishableKey && (
             <Form.Item
               name="cardId"
               label="Payment card"
+              validateTrigger={['onChange', 'onBlur']}
               rules={[{ required: true, message: 'Please choose your payment card' }]}
             >
               <CardSelector onSelect={setCardId} />
             </Form.Item>
+            )}
             <Form.Item help={coupon && (
-            <small style={{ color: 'red' }}>
-              Discount
-              {' '}
-              {coupon.value * 100}
-              %
-            </small>
+              <small style={{ color: 'red' }}>
+                Discount
+                {' '}
+                {coupon.value * 100}
+                %
+              </small>
             )}
             >
-              <Button.Group className="coupon-dc">
+              <Button.Group className={style['coupon-dc']}>
                 <Input disabled={!!coupon} placeholder="Enter coupon code here" onChange={(e) => setCouponCode(e.target.value)} />
                 {!coupon ? <Button disabled={!couponCode} onClick={() => applyCoupon(couponCode)}>Apply!</Button>
                   : (
@@ -165,9 +175,9 @@ function TokenPackages({ ui, user, settings }: IProps) {
                   )}
               </Button.Group>
             </Form.Item>
-            <Form.Item className="total-price">
+            <Form.Item className={style['total-price']}>
               Total:
-              <span className="amount">
+              <span className={style.amount}>
                 $
                 {(amount - (amount * (coupon?.value || 0))).toFixed(2)}
               </span>
@@ -179,18 +189,16 @@ function TokenPackages({ ui, user, settings }: IProps) {
             </Form.Item>
           </Form>
         </div>
-        {submiting && <Loader customText="We are processing your payment, please do not reload this page until it's done." />}
+        <Loader active={submiting} customText="The amount will be added to the wallet 15 seconds to 1 min." />
       </div>
-    </Layout>
+    </>
   );
 }
 
 TokenPackages.authenticate = true;
 
 const mapStates = (state) => ({
-  ui: { ...state.ui },
-  user: { ...state.user.current },
-  settings: { ...state.settings }
+  user: { ...state.user.current }
 });
 
 export default connect(mapStates)(TokenPackages);

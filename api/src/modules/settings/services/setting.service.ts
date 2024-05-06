@@ -1,11 +1,13 @@
 import { Injectable, Inject, HttpException } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { EntityNotFoundException, QueueEventService, QueueEvent } from 'src/kernel';
+import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
+import { PerformerModel } from 'src/modules/performer/models';
 import { SettingModel } from '../models';
 import { SETTING_MODEL_PROVIDER } from '../providers';
 import { SettingCreatePayload, SettingUpdatePayload } from '../payloads';
 import { SettingDto } from '../dtos';
-import { SETTING_CHANNEL } from '../constants';
+import { SETTING_CHANNEL, SETTING_KEYS } from '../constants';
 import { MenuService } from './menu.service';
 
 @Injectable()
@@ -18,6 +20,8 @@ export class SettingService {
   constructor(
     @Inject(SETTING_MODEL_PROVIDER)
     private readonly settingModel: Model<SettingModel>,
+    @Inject(PERFORMER_MODEL_PROVIDER)
+    private readonly performerModel: Model<PerformerModel>,
     private readonly queueEventService: QueueEventService,
     private readonly menuService: MenuService
   ) {
@@ -100,18 +104,56 @@ export class SettingService {
     data.description && setting.set('description', data.description);
     data.name && setting.set('name', data.name);
     setting.set('value', data.value);
+    if (key === SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED && data.value === false) {
+      await this.performerModel.updateMany({}, { $set: { isFreeSubscription: false } });
+    }
+    if (key === SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) {
+      await this.performerModel.updateMany({}, { $set: { durationFreeSubscriptionDays: data.value } });
+    }
     await setting.save();
     const dto = new SettingDto(setting);
+    SettingService._settingCache[dto.key] = dto;
+    if (dto.visible && dto.public) {
+      SettingService._publicSettingsCache[dto.key] = dto.value;
+    }
     dto.oldValue = oldValue;
     await this.publishChange(dto);
     return dto;
   }
 
   // get public and visible settings
-  async getPublicSettings(): Promise<Map<string, any>> {
+  async getPublicSettings(): Promise<Record<string, any>> {
     const menus = await this.getPublicMenus();
     SettingService._publicSettingsCache.menus = menus && menus.length ? menus : [];
     return SettingService._publicSettingsCache;
+  }
+
+  async getAutoloadPublicSettingsForUser(): Promise<Record<string, any>> {
+    const menus = await this.getPublicMenus();
+    const autoloadSettings = {
+      menus
+    } as any;
+    return Object.keys(SettingService._settingCache).reduce((settings, key) => {
+      const results = settings;
+      if (SettingService._settingCache[key].autoload && SettingService._publicSettingsCache[key]) {
+        results[key] = SettingService._settingCache[key].value;
+      }
+      return results;
+    }, autoloadSettings);
+  }
+
+  getPublicValueByKey(key: string) {
+    return {
+      value: SettingService._publicSettingsCache[key]?.value || null
+    };
+  }
+
+  getPublicValueByKeys(keys: string[]) {
+    return keys.reduce((lp, key) => {
+      const results = lp;
+      results[key] = SettingService._publicSettingsCache[key];
+      return results;
+    }, {} as any);
   }
 
   async getCommissionSettings() {
@@ -119,7 +161,16 @@ export class SettingService {
   }
 
   async getPublicMenus() {
-    return this.menuService.getPublicMenus();
+    const items = await this.menuService.getPublicMenus();
+    return items.map((item) => ({
+      title: item.title,
+      path: item.path,
+      internal: item.internal,
+      help: item.help,
+      section: item.section,
+      ordering: item.ordering,
+      isNewTab: item.isNewTab
+    }));
   }
 
   /**
@@ -130,7 +181,8 @@ export class SettingService {
     if (group) {
       query.group = group;
     }
-    const settings = await this.settingModel.find(query).sort('createdAt').lean();
+    // custom sort odering
+    const settings = await this.settingModel.find(query).sort({ ordering: 'asc' });
     return settings.map((s) => new SettingDto(s));
   }
 

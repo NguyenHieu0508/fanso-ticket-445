@@ -5,8 +5,7 @@ import {
   ForbiddenException
 } from '@nestjs/common';
 import { PerformerService } from 'src/modules/performer/services';
-import { Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Model, Types } from 'mongoose';
 import { EntityNotFoundException, PageableData } from 'src/kernel';
 import { v4 as uuidv4 } from 'uuid';
 import { ConversationService } from 'src/modules/message/services';
@@ -18,6 +17,7 @@ import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { TokenTransactionService } from 'src/modules/token-transaction/services';
 import { PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
+import { ConversationDto } from 'src/modules/message/dtos';
 import { SocketUserService } from '../../socket/services/socket-user.service';
 import { PUBLIC_CHAT } from '../constant';
 import { StreamModel } from '../models';
@@ -46,14 +46,14 @@ export class StreamService {
     private readonly socketUserService: SocketUserService,
     @Inject(forwardRef(() => TokenTransactionService))
     private readonly tokenTransactionService: TokenTransactionService
-  ) {}
+  ) { }
 
   public async findOne(query): Promise<StreamModel> {
     const stream = await this.streamModel.findOne(query);
     return stream;
   }
 
-  public async findByIds(ids: string[] | ObjectId[]): Promise<StreamModel[]> {
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<StreamModel[]> {
     const streams = await this.streamModel.find({ _id: { $in: ids } });
     return streams;
   }
@@ -64,7 +64,7 @@ export class StreamService {
     const query = {} as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       const searchValue = { $regex: regexp };
@@ -85,14 +85,18 @@ export class StreamService {
         $lte: moment(req.toDate).endOf('day').toDate()
       };
     }
-    const sort = { isStreaming: -1, updatedAt: -1, createdAt: -1 };
+    const sort = {
+      isStreaming: -1,
+      updatedAt: -1,
+      createdAt: -1
+    } as any;
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.streamModel.countDocuments(query)
     ]);
     const performerIds = uniq(data.map((d) => d.performerId));
@@ -123,7 +127,7 @@ export class StreamService {
     } as any;
     if (req.q) {
       const regexp = new RegExp(
-        req.q.toLowerCase().replace(/[^a-zA-Z0-9]/g, ''),
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       const searchValue = { $regex: regexp };
@@ -135,27 +139,24 @@ export class StreamService {
     if (req.isFree) {
       query.isFree = req.isFree === 'true';
     }
-    const sort = { updatedAt: -1, createdAt: -1 };
+    const sort = { updatedAt: -1, createdAt: -1 } as any;
     const [data, total] = await Promise.all([
       this.streamModel
         .find(query)
         .sort(sort)
         .lean()
-        .limit(req.limit ? parseInt(req.limit as string, 10) : 10)
-        .skip(parseInt(req.offset as string, 10)),
+        .limit(req.limit)
+        .skip(req.offset),
       this.streamModel.countDocuments(query)
     ]);
     const performerIds = uniq(data.map((d) => d.performerId));
     const streams = data.map((d) => new StreamDto(d));
     const [performers, subscriptions, conversations] = await Promise.all([
       this.performerService.findByIds(performerIds),
-      user
-        ? this.subscriptionService.findSubscriptionList({
-          performerId: { $in: performerIds },
-          userId: user._id,
-          expiredAt: { $gt: new Date() }
-        })
-        : [],
+      user ? this.subscriptionService.findSubscriptionList({
+        performerId: { $in: performerIds },
+        userId: user._id
+      }) : [],
       this.conversationService.findByStreamIds(streams.map((s) => s._id))
     ]);
     streams.forEach((stream) => {
@@ -169,8 +170,8 @@ export class StreamService {
         ? new PerformerDto(performer).toResponse()
         : null;
       // eslint-disable-next-line no-param-reassign
-      stream.isSubscribed = !!subscription;
-      const conversation = conversations.find((c) => c.streamId.equals(stream._id));
+      stream.isSubscribed = subscription && moment().isBefore(subscription.expiredAt);
+      const conversation = conversations.find((c) => `${c.streamId}` === `${stream._id}`);
       // eslint-disable-next-line no-param-reassign
       stream.conversationId = conversation && conversation._id;
     });
@@ -180,7 +181,7 @@ export class StreamService {
     };
   }
 
-  public async endSessionStream(streamId: string | ObjectId): Promise<any> {
+  public async endSessionStream(streamId: string | Types.ObjectId): Promise<any> {
     const stream = await this.streamModel.findOne({ _id: streamId });
     if (!stream) {
       throw new EntityNotFoundException();
@@ -208,7 +209,7 @@ export class StreamService {
   }
 
   public async findByPerformerId(
-    performerId: string | ObjectId,
+    performerId: string | Types.ObjectId,
     payload?: Partial<StreamDto>
   ): Promise<StreamModel> {
     return this.streamModel.findOne({ performerId, ...payload });
@@ -239,23 +240,20 @@ export class StreamService {
     stream.title = title;
     stream.description = description;
     stream.stats = { members: 0, likes: 0 };
-    await stream.save();
 
+    const dto = new StreamDto(stream);
     let conversation = await this.conversationService.findOne({
       type: `stream_${PUBLIC_CHAT}`,
       performerId: performer._id,
       streamId: stream._id
     });
     if (!conversation) {
-      conversation = await this.conversationService.createStreamConversation(
-        new StreamDto(stream)
-      );
+      conversation = await this.conversationService.createStreamConversation(dto);
     }
-
-    return {
-      conversation,
-      ...new StreamDto(stream).toResponse(true)
-    };
+    dto.conversationId = conversation._id;
+    stream.conversationId = conversation._id;
+    await stream.save();
+    return { stream: dto, conversation: new ConversationDto(conversation) };
   }
 
   public async editLive(id, payload: UpdateStreamPayload) {
@@ -267,35 +265,43 @@ export class StreamService {
   }
 
   public async joinPublicChat(performerId: string, user: UserDto) {
-    const stream = await this.streamModel
-      .findOne({
+    const [stream, conversation] = await Promise.all([
+      this.streamModel.findOne({
         performerId,
         type: PUBLIC_CHAT
+      }),
+      this.conversationService.findOne({
+        type: `stream_${PUBLIC_CHAT}`,
+        performerId
       })
-      .lean();
+    ]);
 
-    if (!stream) {
+    if (!stream || !conversation) {
       throw new EntityNotFoundException();
     }
     if (!stream.isStreaming) {
       throw new StreamOfflineException();
     }
 
-    const hasSubscribed = this.subscriptionService.checkSubscribed(
-      performerId,
-      user._id
-    );
-    if (!hasSubscribed) throw new ForbiddenException();
-
-    const hasPurchased = !stream.isFree && !!(await this.tokenTransactionService.findOne({
-      status: PURCHASE_ITEM_STATUS.SUCCESS,
-      sourceId: user._id,
-      sessionId: stream.sessionId
-    }));
-    return new StreamDto({ ...stream, hasPurchased }).toResponse();
+    const [hasSubscribed, hasPurchased] = await Promise.all([
+      this.subscriptionService.checkSubscribed(
+        performerId,
+        user._id
+      ),
+      !stream.isFree ? this.tokenTransactionService.findOne({
+        status: PURCHASE_ITEM_STATUS.SUCCESS,
+        sourceId: user._id,
+        sessionId: stream.sessionId
+      }) : false
+    ]);
+    if (!hasSubscribed) throw new ForbiddenException('Please subscribe to join creator\'s live');
+    const dto = new StreamDto(stream).toResponse();
+    dto.hasPurchased = !!hasPurchased;
+    dto.conversationId = conversation._id;
+    return { stream: dto, conversation: new ConversationDto(conversation) };
   }
 
-  public getRoomName(id: string | ObjectId, roomType: string) {
+  public getRoomName(id: string | Types.ObjectId, roomType: string) {
     return `conversation-${roomType}-${id}`;
   }
 

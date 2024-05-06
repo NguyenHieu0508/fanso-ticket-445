@@ -37,7 +37,7 @@ export class AdminPostController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() currentUser: UserDto,
     @Body() payload: PostCreatePayload
@@ -50,7 +50,7 @@ export class AdminPostController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
     @CurrentUser() currentUser: UserDto,
     @Body() payload: PostUpdatePayload,
@@ -64,7 +64,7 @@ export class AdminPostController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
     @CurrentUser() currentUser: UserDto,
     @Param('id') id: string
@@ -100,7 +100,7 @@ export class AdminPostController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminSearch(
     @CurrentUser() currentUser: UserDto,
     @Query() req: AdminSearch
@@ -113,7 +113,7 @@ export class AdminPostController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true }))
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminGetDetails(
     @CurrentUser() currentUser: UserDto,
     @Param('id') id: string

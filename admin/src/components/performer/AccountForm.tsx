@@ -13,60 +13,52 @@ import {
   Upload,
   Checkbox,
   Progress,
-  Modal
+  Modal,
+  Divider
 } from 'antd';
 import {
   IPerformer,
-  ICountry,
-  ILangguges,
-  IPhoneCodes,
-  IBody
+  IPerformerCategory
 } from 'src/interfaces';
 import { UploadOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
   authService,
-  performerService,
-  getGlobalConfig
+  performerService
 } from '@services/index';
 import Router from 'next/router';
-import moment from 'moment';
-import './index.less';
 import { VideoPlayer } from '@components/common';
+import getConfig from 'next/config';
+import dynamic from 'next/dynamic';
+import { validateMessages } from '@lib/message';
+import {
+  BODY_TYPES, BUTTS, COUNTRIES, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
+} from 'src/constants';
+import Image from 'next/image';
+import dayjs from 'dayjs';
+import style from './AccountForm.module.scss';
+
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
+  ssr: false
+});
 
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
 };
 
-const validateMessages = {
-  required: 'This field is required!',
-  types: {
-    email: 'Not a validate email!',
-    number: 'Not a validate number!'
-  },
-  number: {
-    // eslint-disable-next-line no-template-curly-in-string
-    range: 'Must be between ${min} and ${max}'
-  }
-};
-
-const { TextArea } = Input;
-
 interface IProps {
   onFinish: Function;
-  onUploaded?: Function;
   onBeforeUpload?: Function;
   performer?: IPerformer;
   submiting: boolean;
-  countries: ICountry[];
-  languages: ILangguges[];
-  phoneCodes: IPhoneCodes[];
-  bodyInfo: IBody
+  categories: IPerformerCategory[];
 }
 
 export class AccountForm extends PureComponent<IProps> {
+  _bio = '';
+
   state = {
     isUploadingVideo: false,
     uploadVideoPercentage: 0,
@@ -78,11 +70,14 @@ export class AccountForm extends PureComponent<IProps> {
 
   componentDidMount() {
     const { performer } = this.props;
-    this.setState({
-      previewVideoUrl: performer?.welcomeVideoPath,
-      previewVideoName: performer?.welcomeVideoName,
-      coverUrl: performer?.cover || ''
-    });
+    if (performer) {
+      this._bio = performer.bio;
+      this.setState({
+        previewVideoUrl: performer?.welcomeVideoPath || '',
+        previewVideoName: performer?.welcomeVideoName || '',
+        coverUrl: performer?.cover || ''
+      });
+    }
   }
 
   handleVideoChange = (info: any) => {
@@ -104,12 +99,12 @@ export class AccountForm extends PureComponent<IProps> {
   };
 
   beforeUploadVideo = (file) => {
+    const { publicRuntimeConfig: config } = getConfig();
     const isValid = file.size / 1024 / 1024
-      < (getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200);
+      < (config.MAX_SIZE_TEASER || 200);
     if (!isValid) {
       message.error(
-        `File is too large please provide an file ${
-          getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200
+        `File is too large please provide an file ${config.MAX_SIZE_TEASER || 200
         }MB or below`
       );
       return false;
@@ -123,22 +118,9 @@ export class AccountForm extends PureComponent<IProps> {
       performer,
       onFinish,
       submiting,
-      countries,
-      onUploaded,
-      bodyInfo,
+      categories,
       onBeforeUpload
     } = this.props;
-    const {
-      heights = [],
-      weights = [],
-      bodyTypes = [],
-      genders = [],
-      sexualOrientations = [],
-      ethnicities = [],
-      hairs = [],
-      eyes = [],
-      butts = []
-    } = bodyInfo;
     const {
       uploadVideoPercentage,
       isUploadingVideo,
@@ -150,29 +132,36 @@ export class AccountForm extends PureComponent<IProps> {
     const uploadHeaders = {
       authorization: authService.getToken()
     };
+    const { publicRuntimeConfig: config } = getConfig();
+
     return (
       <Form
         {...layout}
         name="form-performer"
-        onFinish={onFinish.bind(this)}
+        onFinish={(val) => {
+          // eslint-disable-next-line no-param-reassign
+          val.bio = this._bio;
+          onFinish(val);
+        }}
         onFinishFailed={() => message.error('Please complete the required fields')}
         validateMessages={validateMessages}
         initialValues={
           performer
             ? {
               ...performer,
-              dateOfBirth: moment(performer?.dateOfBirth) || ''
+              dateOfBirth: dayjs(performer?.dateOfBirth || '')
             }
             : {
               country: 'US',
               status: 'active',
               gender: 'male',
-              sexualOrientation: 'female',
+              sexualOrientation: 'straight',
               languages: ['en'],
               dateOfBirth: '',
               verifiedEmail: false,
               verifiedAccount: false,
               verifiedDocument: false,
+              isFeatured: false,
               balance: 0
             }
         }
@@ -180,7 +169,7 @@ export class AccountForm extends PureComponent<IProps> {
         <Row>
           <Col xs={24} md={24}>
             <div
-              className="top-profile"
+              className={style['top-profile']}
               style={{
                 position: 'relative',
                 marginBottom: 25,
@@ -189,16 +178,15 @@ export class AccountForm extends PureComponent<IProps> {
                   : "url('/banner-image.jpg')"
               }}
             >
-              <div className="avatar-upload">
+              <div className={style['avatar-upload']}>
                 <AvatarUpload
                   headers={uploadHeaders}
                   uploadUrl={performer ? performerService.getAvatarUploadUrl(performer?._id) : ''}
-                  onUploaded={() => onUploaded && onUploaded('avatar')}
                   onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'avatar')}
                   image={performer?.avatar || ''}
                 />
               </div>
-              <div className="cover-upload">
+              <div className={style['cover-upload']}>
                 <CoverUpload
                   options={{ fieldName: 'cover' }}
                   image={performer?.cover || ''}
@@ -207,7 +195,6 @@ export class AccountForm extends PureComponent<IProps> {
                   onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'cover')}
                   onUploaded={({ base64 }) => {
                     this.setState({ coverUrl: base64 });
-                    onUploaded && onUploaded('cover');
                   }}
                 />
               </div>
@@ -221,9 +208,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true, message: 'Please input your first name!' },
                 {
-                  pattern: new RegExp(
-                    /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                  ),
+                  pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                   message:
                     'First name can not contain number and special character'
                 }
@@ -240,9 +225,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true, message: 'Please input your last name!' },
                 {
-                  pattern: new RegExp(
-                    /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u
-                  ),
+                  pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
                   message:
                     'Last name can not contain number and special character'
                 }
@@ -259,7 +242,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true, message: 'Please input your display name!' },
                 {
-                  pattern: new RegExp(/^(?=.*\S).+$/g),
+                  pattern: /^(?=.*\S).+$/g,
                   message: 'Display name can not contain only whitespace'
                 },
                 {
@@ -267,7 +250,6 @@ export class AccountForm extends PureComponent<IProps> {
                   message: 'Display name must containt at least 3 characters'
                 }
               ]}
-              hasFeedback
             >
               <Input placeholder="Display name" />
             </Form.Item>
@@ -279,7 +261,7 @@ export class AccountForm extends PureComponent<IProps> {
               rules={[
                 { required: true },
                 {
-                  pattern: new RegExp(/^[a-z0-9]+$/g),
+                  pattern: /^[a-z0-9]+$/g,
                   message: 'Username must contain lowercase alphanumerics only'
                 },
                 { min: 3 }
@@ -288,7 +270,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Unique, lowercase alphanumerics only" />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          <Col xs={24} md={24}>
             <Form.Item
               name="email"
               label="Email"
@@ -297,35 +279,44 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Email address" />
             </Form.Item>
           </Col>
+          <Col xs={24} md={24}>
+            <Form.Item name="bio" label="Bio">
+              <WYSIWYG onChange={(html) => { this._bio = html; }} content={this._bio} />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={12}>
+            <Form.Item name="categoryIds" label="Categories">
+              <Select showSearch mode="multiple">
+                {categories.map((s) => (
+                  <Select.Option key={s._id} value={s._id}>
+                    {s.name}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
           <Col md={12} xs={12}>
             <Form.Item
               label="Date of Birth"
               name="dateOfBirth"
-              rules={[
-                {
-                  required: true,
-                  message: 'Select your date of birth'
-                }
-              ]}
             >
               <DatePicker
                 style={{ width: '100%' }}
                 placeholder="DD/MM/YYYY"
                 format="DD/MM/YYYY"
-                disabledDate={(currentDate) => currentDate
-                  && currentDate > moment().subtract(18, 'year').endOf('day')}
+                disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') || currentDate < dayjs().subtract(100, 'year').startOf('day')}
               />
             </Form.Item>
           </Col>
           <Col md={12} xs={12}>
             <Form.Item label="Wallet Balance" name="balance">
-              <InputNumber min={0} style={{ width: '100%' }} />
+              <InputNumber min={0} style={{ width: '100%' }} disabled />
             </Form.Item>
           </Col>
           <Col xs={12} md={12}>
-            <Form.Item name="gender" label="Gender" required>
+            <Form.Item name="gender" label="Gender">
               <Select>
-                {genders.map((s) => (
+                {GENDERS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -336,7 +327,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="sexualOrientation" label="Sexual orientation">
               <Select>
-                {sexualOrientations.map((s) => (
+                {SEXUAL_ORIENTATIONS.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -368,9 +359,7 @@ export class AccountForm extends PureComponent<IProps> {
                 label="Password"
                 rules={[
                   {
-                    pattern: new RegExp(
-                      /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g
-                    ),
+                    pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                     message:
                       'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                   },
@@ -387,9 +376,7 @@ export class AccountForm extends PureComponent<IProps> {
                 label="Confirm password"
                 rules={[
                   {
-                    pattern: new RegExp(
-                      /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g
-                    ),
+                    pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                     message:
                       'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                   },
@@ -403,9 +390,11 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="country" label="Country">
               <Select showSearch>
-                {countries.map((country) => (
-                  <Select.Option key={country.code} value={country.code}>
-                    <img src={country.flag} alt="flag" width="20px" />
+                {COUNTRIES.map((country) => (
+                  <Select.Option key={country.code} value={country.code} style={{ display: 'flex', alignItems: 'center' }}>
+
+                    <Image height={20} width={20} src={country.flag} alt="flag" />
+                    &nbsp;&nbsp;
                     {country.name}
                   </Select.Option>
                 ))}
@@ -432,10 +421,11 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Enter the zipcode" />
             </Form.Item>
           </Col>
+          <Divider>Mensurement</Divider>
           <Col xs={12} md={12}>
             <Form.Item name="ethnicity" label="Ethnicity">
               <Select>
-                {ethnicities.map((s) => (
+                {ETHNICITIES.map((s) => (
                   <Select.Option key={s.value} value={s.value}>
                     {s.text}
                   </Select.Option>
@@ -446,8 +436,8 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="bodyType" label="Body Type">
               <Select>
-                {bodyTypes.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                {BODY_TYPES.map((s) => (
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -457,8 +447,8 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="height" label="Height">
               <Select showSearch>
-                {heights.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                {HEIGHTS.map((s) => (
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -468,8 +458,8 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="weight" label="Weight">
               <Select showSearch>
-                {weights.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                {WEIGHTS.map((s) => (
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -479,8 +469,8 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="eyes" label="Eyes">
               <Select>
-                {eyes.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                {EYES.map((s) => (
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -490,8 +480,8 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="hair" label="Hair color">
               <Select>
-                {hairs.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                {HAIRS.map((s) => (
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
@@ -501,17 +491,12 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="butt" label="Butt size">
               <Select>
-                {butts.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
+                {BUTTS.map((s) => (
+                  <Select.Option key={s.value} value={s.text}>
                     {s.text}
                   </Select.Option>
                 ))}
               </Select>
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={24}>
-            <Form.Item name="bio" label="Bio">
-              <TextArea rows={3} />
             </Form.Item>
           </Col>
           {/* <Form.Item
@@ -531,7 +516,8 @@ export class AccountForm extends PureComponent<IProps> {
             ))}
           </Select>
         </Form.Item> */}
-          <Col xs={8} md={8}>
+          <Divider>Advanced</Divider>
+          <Col xs={12} md={6}>
             <Form.Item
               name="verifiedEmail"
               label="Verified Email?"
@@ -541,22 +527,32 @@ export class AccountForm extends PureComponent<IProps> {
               <Switch />
             </Form.Item>
           </Col>
-          <Col xs={8} md={8}>
+          <Col xs={12} md={6}>
             <Form.Item
               name="verifiedDocument"
               label="Verified ID Documents?"
               valuePropName="checked"
-              help="Allow model to start posting contents"
+              help="Allow creator to start posting contents"
             >
               <Switch />
             </Form.Item>
           </Col>
-          <Col xs={8} md={8}>
+          <Col xs={12} md={6}>
             <Form.Item
               name="verifiedAccount"
               label="Verified Account?"
               valuePropName="checked"
-              help="Display verification tick beside model name"
+              help="Display verification tick beside creator name"
+            >
+              <Switch />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={6}>
+            <Form.Item
+              name="isFeatured"
+              label="Featured Account?"
+              valuePropName="checked"
+              help="Display featured tag"
             >
               <Switch />
             </Form.Item>
@@ -609,12 +605,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                    <a>
-                      Intro video is $
-                      {getGlobalConfig().NEXT_PUBLIC_MAX_SIZE_TEASER || 200}
-                      MB or below
-                    </a>
-                  )}
+                      <a>
+                        Intro video is
+                        {config.MAX_SIZE_TEASER || 200}
+                        MB or below
+                      </a>
+                    )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />
@@ -625,47 +621,48 @@ export class AccountForm extends PureComponent<IProps> {
               </Form.Item>
             </Col>
           )}
-          <Col xs={24} md={24}>
-            <Form.Item wrapperCol={{ ...layout.wrapperCol, offset: 4 }}>
-              <Button
-                type="primary"
-                htmlType="submit"
-                disabled={submiting || isUploadingVideo}
-                loading={submiting || isUploadingVideo}
-              >
-                Submit
-              </Button>
-              &nbsp;
-              <Button onClick={() => Router.back()} disabled={submiting}>
-                Back
-              </Button>
-            </Form.Item>
-          </Col>
         </Row>
-        <Modal
-          width={767}
-          footer={null}
-          onOk={() => this.setState({ isShowPreview: false })}
-          onCancel={() => this.setState({ isShowPreview: false })}
-          visible={isShowPreview}
-          destroyOnClose
-          centered
-        >
-          <VideoPlayer
-            {...{
-              autoplay: true,
-              controls: true,
-              playsinline: true,
-              fluid: true,
-              sources: [
-                {
-                  src: previewVideoUrl,
-                  type: 'video/mp4'
-                }
-              ]
-            }}
-          />
-        </Modal>
+        <div className="text-center" style={{ margin: '40px 0', display: 'flex', gap: 20 }}>
+          <Button
+            block
+            type="primary"
+            htmlType="submit"
+            disabled={submiting || isUploadingVideo}
+            loading={submiting || isUploadingVideo}
+          >
+            Submit
+          </Button>
+          &nbsp;
+          <Button block onClick={() => Router.back()} disabled={submiting}>
+            Back
+          </Button>
+        </div>
+        {isShowPreview && (
+          <Modal
+            width={767}
+            footer={null}
+            onOk={() => this.setState({ isShowPreview: false })}
+            onCancel={() => this.setState({ isShowPreview: false })}
+            visible={isShowPreview}
+            destroyOnClose
+            centered
+          >
+            <VideoPlayer
+              {...{
+                autoplay: true,
+                controls: true,
+                playsinline: true,
+                fluid: true,
+                sources: [
+                  {
+                    src: previewVideoUrl,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          </Modal>
+        )}
       </Form>
     );
   }

@@ -1,12 +1,12 @@
 import { Document } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Types } from 'mongoose';
 
 export class EarningModel extends Document {
-  transactionId: ObjectId;
+  transactionId: Types.ObjectId;
 
-  performerId: ObjectId;
+  performerId: Types.ObjectId;
 
-  userId: ObjectId;
+  userId: Types.ObjectId;
 
   sourceType: string;
 

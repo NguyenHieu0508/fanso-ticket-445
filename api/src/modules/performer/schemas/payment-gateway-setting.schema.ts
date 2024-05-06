@@ -5,7 +5,7 @@ export const PaymentGatewaySettingSchema = new Schema({
     type: Schema.Types.ObjectId,
     index: true
   },
-  key: String,
+  key: { type: String, index: true },
   value: Schema.Types.Mixed,
   status: {
     type: String
