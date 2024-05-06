@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Layout, Switch } from 'antd';
+import { Layout } from 'antd';
 import getConfig from 'next/config';
 import { useTheme } from 'next-themes';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { SiderMenu } from './menu';
 import style from './sider.module.scss';
 
 const { publicRuntimeConfig: config } = getConfig();
+const SwitchTheme = dynamic(() => import('./theme-switch'));
 
 interface ISiderProps {
   collapsed: boolean;
@@ -19,13 +20,7 @@ interface ISiderProps {
 function Sider({
   collapsed, isMobile, menus, logo
 }: ISiderProps) {
-  const { theme, setTheme } = useTheme();
-
-  const [checked, setChecked] = useState(theme === 'dark');
-
-  useEffect(() => {
-    setChecked(theme === 'dark');
-  }, [theme]);
+  const { theme } = useTheme();
 
   return (
     <Layout.Sider
@@ -64,13 +59,7 @@ function Sider({
           {config.BUILD_VERSION}
         </span>
         {!collapsed && (
-          <Switch
-            onChange={() => (setTheme(theme === 'dark' ? 'light' : 'dark'))}
-            checked={checked}
-            defaultChecked={false}
-            checkedChildren="Dark"
-            unCheckedChildren="Light"
-          />
+          <SwitchTheme />
         )}
       </div>
     </Layout.Sider>

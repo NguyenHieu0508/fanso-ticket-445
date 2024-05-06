@@ -83,7 +83,7 @@ function MessageUploadMedia({
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         // eslint-disable-next-line no-param-reassign
         file.thumbnail = canvas.toDataURL();
-        forceUpdate()
+        forceUpdate();
       });
     }
     if (slFiles.indexOf(file) === slFiles.length - 1) {
@@ -121,7 +121,7 @@ function MessageUploadMedia({
                 className={style['f-upload-preview-vid']}
                 onClick={() => {
                   if (!file.url) return;
-                  setPreviewUrl(file.url)
+                  setPreviewUrl(file.url);
                 }}
                 style={file?.thumbnail ? { backgroundImage: `url(${file.thumbnail})` } : {}}
               >

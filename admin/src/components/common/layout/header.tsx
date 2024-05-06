@@ -1,5 +1,6 @@
 import {
-  Menu, Avatar, Dropdown
+  Menu, Avatar, Dropdown,
+  MenuProps
 } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import Link from 'next/link';
@@ -17,27 +18,24 @@ interface IProps {
 function Header({ collapsed, onCollapseChange, currentUser }: IProps) {
   const dispatch = useDispatch();
 
-  const rightContent = (
-    <Dropdown overlay={(
-      <Menu key="user" mode="horizontal">
-        <Menu.Item key="settings">
-          <Link href="/account/settings">
-            Update profile
-          </Link>
-        </Menu.Item>
-        <Menu.Item key="SignOut">
-          <a aria-hidden onClick={() => dispatch(logout())}>
-            Log out
-          </a>
-        </Menu.Item>
-      </Menu>
-    )}
-    >
-      <a className="ant-dropdown-link">
-        <Avatar style={{ margin: '0 15px' }} src={currentUser?.avatar || '/no-avatar.jpg'} />
-      </a>
-    </Dropdown>
-  );
+  const items: MenuProps['items'] = [
+    {
+      key: 'settings',
+      label: (
+        <Link href="/account/settings">
+          Update profile
+        </Link>
+      )
+    },
+    {
+      key: 'logout',
+      label: (
+        <a aria-hidden onClick={() => dispatch(logout())}>
+          Log out
+        </a>
+      )
+    }
+  ];
 
   return (
     <div className={style['main-header']} style={{ width: !collapsed ? 'calc(100% - 256px)' : 'calc(100% - 80px)' }} id="layoutHeader">
@@ -48,7 +46,11 @@ function Header({ collapsed, onCollapseChange, currentUser }: IProps) {
       >
         {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
       </div>
-      <div className={style.rightContainer}>{rightContent}</div>
+      <div className={style.rightContainer}>
+        <Dropdown menu={{ items }}>
+          <Avatar src={currentUser?.avatar || '/no-avatar.jpg'} />
+        </Dropdown>
+      </div>
     </div>
   );
 }

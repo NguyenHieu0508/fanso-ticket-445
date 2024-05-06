@@ -100,7 +100,7 @@ export function FeedForm({
           f.thumbnail = URL.createObjectURL(f);
         }
         if (f.type.includes('video')) {
-          handleLoadPreviewVideo(file)
+          handleLoadPreviewVideo(file);
         }
         return f;
       });
@@ -183,7 +183,7 @@ export function FeedForm({
       message.error(`File is too large please provide an video ${config.MAX_SIZE_TEASER || 200}MB or below`);
       return false;
     }
-    handleLoadPreviewVideo(file)
+    handleLoadPreviewVideo(file);
     setTeaser(file);
     return true;
   };
@@ -328,9 +328,9 @@ export function FeedForm({
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       // eslint-disable-next-line no-param-reassign
       file.thumbnail = canvas.toDataURL();
-      forceUpdate()
+      forceUpdate();
     });
-  }
+  };
 
   return (
     <div className={classNames(style['feed-form'])}>

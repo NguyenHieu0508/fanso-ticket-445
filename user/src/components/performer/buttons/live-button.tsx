@@ -3,9 +3,9 @@ import { IUser } from '@interfaces/user';
 import { Button, message } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import style from './live-button.module.scss';
 import Router from 'next/router';
 import { performerService } from '@services/performer.service';
+import style from './live-button.module.scss';
 
 interface P {
   performer: IPerformer;
@@ -33,7 +33,7 @@ function LiveButton({ performer }: P) {
           message: err?.message || 'Not Found',
           statusCode: err?.statusCode || 404
         }
-      }, `/${performer.username}?message=${err?.message || 'Not Found'}&statusCode=${err?.statusCode || 404}`)
+      }, `/${performer.username}?message=${err?.message || 'Not Found'}&statusCode=${err?.statusCode || 404}`);
     }
   };
 
@@ -67,19 +67,16 @@ function LiveButton({ performer }: P) {
   return (
     <>
       <span className={online > 0 ? style['online-status'] : `${style['online-status']} ${style.off}`} />
-      {live > 0 && <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
-        <i />
-        {' '}
-        Live
-      </Button>}
+      {live > 0 && (
+        <Button aria-hidden onClick={() => handleJoinStream()} className={style['live-status']}>
+          <i />
+          {' '}
+          Live
+        </Button>
+      )}
     </>
 
   );
 }
-
-LiveButton.defaultProps = {
-  onFollow: () => { },
-  classes: ''
-};
 
 export default LiveButton;
