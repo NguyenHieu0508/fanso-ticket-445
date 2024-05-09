@@ -16,17 +16,17 @@ const nextConfig = {
   images: {
     minimumCacheTTL: 300,
     remotePatterns: [{
-        protocol: 'https',
-        hostname: `**.${process.env.DOMAIN}`
-      },
-      {
-        protocol: 'https',
-        hostname: '**.xscripts.info'
-      },
-      {
-        protocol: 'https',
-        hostname: '**.googleusercontent.com'
-      }
+      protocol: 'https',
+      hostname: `**.${process.env.DOMAIN}`
+    },
+    {
+      protocol: 'https',
+      hostname: '**.xscripts.info'
+    },
+    {
+      protocol: 'https',
+      hostname: '**.googleusercontent.com'
+    }
     ],
     domains: ['localhost']
   },
@@ -35,7 +35,7 @@ const nextConfig = {
       afterFiles: [{
         // default landing page is login page
         source: '/',
-        destination: '/auth/login'
+        destination: '/booster/index.html'
 
       }]
     };

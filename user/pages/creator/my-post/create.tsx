@@ -11,8 +11,8 @@ import { useSelector } from 'react-redux';
 
 import SeoMetaHead from '@components/common/seo-meta-head';
 import classNames from 'classnames';
-import style from './create.module.scss';
 import { LiveIcon } from 'src/icons';
+import style from './create.module.scss';
 
 function CreatePost() {
   const router = useRouter();

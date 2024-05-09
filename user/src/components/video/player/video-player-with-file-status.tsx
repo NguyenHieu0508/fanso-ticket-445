@@ -122,7 +122,7 @@ export function VideoStatusPlayer({
         src: videoUrl,
         type: 'video/mp4'
       }]);
-      playerRef.current.play()
+      playerRef.current.play();
     }
   }, [playerRef.current, videoUrl]);
 

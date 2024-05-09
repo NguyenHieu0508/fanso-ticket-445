@@ -1,21 +1,21 @@
 import { IPerformer } from '@interfaces/performer';
 import {
-  useDispatch
+  useDispatch,
+  useSelector
 } from 'react-redux';
 import classNames from 'classnames';
 import { setSubscription } from '@redux/subscription/actions';
 import { Button, message } from 'antd';
 import Router from 'next/router';
-import style from './subscribe-buttons.module.scss';
-import { useSelector } from 'react-redux';
 import { IUser } from '@interfaces/user';
+import style from './subscribe-buttons.module.scss';
 
 type Props = {
   performer: IPerformer;
 };
 
 function SubscribeButtons({
-  performer,
+  performer
 }: Props) {
   if (!performer) return null;
   const user: IUser = useSelector((state: any) => state.user.current);
