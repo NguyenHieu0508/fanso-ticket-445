@@ -49,10 +49,10 @@ export class QueueEventService extends QueueEventServiceAbstract {
       return;
     }
     const queue = this.getQueueInstance(channel, topic);
-    queue.setMaxListeners(100);
-    queue.process(async (job: any, done: any) => {
+    queue.process(10, async (job: any, done: any) => {
       // TODO - define for other config like retry
       // or add log, etc...
+      console.log({ job, done });
       await handler(job.data);
       typeof done === 'function' && done();
     });
