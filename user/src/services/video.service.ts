@@ -44,12 +44,13 @@ export class VideoService extends APIRequest {
   uploadVideo(
     files: [{ fieldname: string; file: File }],
     payload: any,
-    onProgress?: Function
+    onProgress?: Function,
+    pauseButton = null
   ) {
     return this.upload('/performer/performer-assets/videos/upload', files, {
       onProgress,
       customData: payload
-    });
+    }, pauseButton);
   }
 
   getBookmarks(payload) {

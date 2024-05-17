@@ -29,11 +29,9 @@ export default function VideoUploadList({ remove, files }: IProps) {
               </span>
               {file.percent !== 100
                 && (
-                  <span className="">
-                    <a aria-hidden onClick={() => remove(file)}>
-                      <DeleteOutlined />
-                    </a>
-                  </span>
+                <a aria-hidden onClick={() => remove(file)} id={`pause-btn-${file.uid}`}>
+                  <DeleteOutlined />
+                </a>
                 )}
             </div>
 
