@@ -71,7 +71,7 @@ function TwitterLoginButton() {
       className={`${style['twitter-button']} ${style['btn-login']}`}
     >
       <TwitterIcon />
-      {' '}
+      &nbsp;
       LOG IN / SIGN UP WITH TWITTER
     </Button>
   );

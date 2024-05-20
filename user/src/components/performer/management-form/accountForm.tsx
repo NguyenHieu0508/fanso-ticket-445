@@ -13,7 +13,6 @@ import getConfig from 'next/config';
 import { useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 import dayjs from 'dayjs';
-import useBobyInfo from 'src/hooks/use-body-info';
 import { COUNTRIES } from 'src/constants/countries';
 import { performerService } from '@services/performer.service';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,6 +22,9 @@ import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import dynamic from 'next/dynamic';
+import {
+  BODY_TYPES, BUTTS, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
+} from 'src/constants';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -47,7 +49,6 @@ export function PerformerAccountForm({
   user, categories
 }: IProps) {
   const _bio = useRef(user?.bio || '');
-  const bodyInfo = useBobyInfo();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
@@ -285,7 +286,7 @@ export function PerformerAccountForm({
               { required: true, message: 'Please select your gender!' }]}
           >
             <Select>
-              {bodyInfo?.genders?.map((s) => (
+              {GENDERS.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -310,7 +311,7 @@ export function PerformerAccountForm({
             label="Sexual orientation"
           >
             <Select>
-              {bodyInfo?.sexualOrientations?.map((s) => (
+              {SEXUAL_ORIENTATIONS.map((s) => (
                 <Select.Option key={s.value} value={s.value}>
                   {s.text}
                 </Select.Option>
@@ -436,7 +437,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
-              {bodyInfo?.ethnicities?.map((s) => (
+              {ETHNICITIES.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
@@ -447,7 +448,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="height" label="Height">
             <Select showSearch>
-              {bodyInfo?.heights?.map((s) => (
+              {HEIGHTS.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
@@ -458,7 +459,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="weight" label="Weight">
             <Select showSearch>
-              {bodyInfo?.weights?.map((s) => (
+              {WEIGHTS.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
@@ -469,7 +470,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="bodyType" label="Body Type">
             <Select>
-              {bodyInfo?.bodyTypes?.map((s) => (
+              {BODY_TYPES.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
@@ -480,7 +481,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="eyes" label="Eye color">
             <Select>
-              {bodyInfo?.eyes?.map((s) => (
+              {EYES.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
@@ -491,7 +492,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="hair" label="Hair color">
             <Select>
-              {bodyInfo?.hairs?.map((s) => (
+              {HAIRS.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
@@ -502,7 +503,7 @@ export function PerformerAccountForm({
         <Col md={12} xs={24}>
           <Form.Item name="butt" label="Butt size">
             <Select>
-              {bodyInfo?.butts?.map((s) => (
+              {BUTTS.map((s) => (
                 <Select.Option key={s.value} value={s.text}>
                   {s.text}
                 </Select.Option>
