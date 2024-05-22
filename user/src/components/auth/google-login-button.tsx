@@ -15,8 +15,8 @@ function GoogleLoginButton() {
   const user: IUser = useSelector((state: any) => state.user.current);
   const dipatch = useDispatch();
 
-  const onGoogleLogin = async (resp: any) => {
-    if (!resp?.credential || user._id) {
+  const onGoogleLogin = async (resp) => {
+    if (!resp.credential || user._id) {
       return;
     }
     const payload = { tokenId: resp.credential, role: 'user' };
@@ -28,20 +28,30 @@ function GoogleLoginButton() {
     }
   };
 
-  const login = useGoogleLogin({
-    onSuccess: onGoogleLogin
-  });
+  const onGetToken = async (response) => {
+    if (!response.code) return;
+    try {
+      const resp = await authService.getTokenGoogle({ code: response.code });
+      dipatch(loginSocial({ token: resp.data.token }));
+    } catch (e) {
+      showError(e);
+    }
+  };
 
-  const disabled = !settings.googleLoginEnabled || !settings.googleLoginClientId || !!user._id;
+  const login = useGoogleLogin({
+    flow: 'auth-code',
+    onSuccess: onGetToken
+  });
 
   useGoogleOneTapLogin({
     onError: () => message.error('Login failed!'),
     onSuccess: onGoogleLogin
   });
 
+  if (!settings.googleLoginEnabled || !settings.googleLoginClientId || !!user._id) return null;
+
   return (
     <Button
-      disabled={disabled}
       onClick={() => login()}
       className={`${style['google-button']} ${style['btn-login']}`}
     >
