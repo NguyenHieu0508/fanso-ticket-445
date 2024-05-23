@@ -277,7 +277,7 @@ export function PerformerAccountForm({
             <Input disabled={user.googleConnected} />
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item
             name="gender"
             label="Gender"
@@ -292,7 +292,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item name="categoryIds" label="Categories">
             <Select showSearch mode="multiple">
@@ -304,7 +304,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item
             name="sexualOrientation"
             label="Sexual orientation"
@@ -317,7 +317,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item
             name="country"
@@ -433,7 +433,7 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
               {bodyInfo?.ethnicities?.map((s) => (
@@ -509,7 +509,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item label="Intro Video">
             <Upload

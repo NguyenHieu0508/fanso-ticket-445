@@ -114,6 +114,86 @@ function UserAccountFormComponent() {
             <Input placeholder="mirana, invoker123, etc..." />
           </Form.Item>
         </Col>
+
+        <Col xs={24} sm={12}>
+          <Form.Item
+            name="name"
+            label="Display Name"
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[
+              { required: true, message: 'Please input your display name!' },
+              {
+                pattern: /^(?=.*\S).+$/g,
+                message: 'Display name can not contain only whitespace'
+              },
+              {
+                min: 3,
+                message: 'Display name must containt at least 3 characters'
+              }
+            ]}
+          >
+            <Input placeholder="Display Name" />
+          </Form.Item>
+        </Col>
+        {/* <Col xs={24} sm={12}>
+          <Form.Item
+            name="gender"
+            label="Gender"
+            rules={[{ required: true, message: 'Please select gender!' }]}
+          >
+            <Select>
+              <Select.Option value="male" key="male">
+                Male
+              </Select.Option>
+              <Select.Option value="female" key="female">
+                Female
+              </Select.Option>
+              <Select.Option value="transgender" key="transgender">
+                Transgender
+              </Select.Option>
+            </Select>
+          </Form.Item>
+        </Col> */}
+        <Col md={12} xs={24}>
+          <Form.Item
+            label="New Password"
+            name="password"
+            rules={[
+              {
+                pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+              }
+            ]}
+          >
+            <Input.Password placeholder="Enter new password here" />
+          </Form.Item>
+          <p
+            className="text-center"
+            style={{ fontSize: '10px', fontWeight: 'lighter' }}
+          >
+            Keep it blank for current password
+          </p>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            label="Confirm new password"
+            name="confirm-password"
+            dependencies={['password']}
+            rules={[
+              ({ getFieldValue }) => ({
+                validator(rule, value) {
+                  if (!value || getFieldValue('password') === value) {
+                    return Promise.resolve();
+                  }
+                  // eslint-disable-next-line prefer-promise-reject-errors
+                  return Promise.reject('Passwords do not match together!');
+                }
+              })
+            ]}
+          >
+            <Input.Password placeholder="Confirm new password" />
+          </Form.Item>
+        </Col>
         <Col xs={24} sm={12}>
           <Form.Item
             name="email"
@@ -154,85 +234,6 @@ function UserAccountFormComponent() {
             validateTrigger={['onChange', 'onBlur']}
           >
             <Input disabled={user.verifiedEmail} placeholder="Email Address" />
-          </Form.Item>
-        </Col>
-        <Col xs={24} sm={12}>
-          <Form.Item
-            name="name"
-            label="Display Name"
-            validateTrigger={['onChange', 'onBlur']}
-            rules={[
-              { required: true, message: 'Please input your display name!' },
-              {
-                pattern: /^(?=.*\S).+$/g,
-                message: 'Display name can not contain only whitespace'
-              },
-              {
-                min: 3,
-                message: 'Display name must containt at least 3 characters'
-              }
-            ]}
-          >
-            <Input placeholder="Display Name" />
-          </Form.Item>
-        </Col>
-        <Col xs={24} sm={12}>
-          <Form.Item
-            name="gender"
-            label="Gender"
-            rules={[{ required: true, message: 'Please select gender!' }]}
-          >
-            <Select>
-              <Select.Option value="male" key="male">
-                Male
-              </Select.Option>
-              <Select.Option value="female" key="female">
-                Female
-              </Select.Option>
-              <Select.Option value="transgender" key="transgender">
-                Transgender
-              </Select.Option>
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item
-            label="New Password"
-            name="password"
-            rules={[
-              {
-                pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
-                message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-              }
-            ]}
-          >
-            <Input.Password placeholder="Enter new password here" />
-          </Form.Item>
-          <p
-            className="text-center"
-            style={{ fontSize: '10px', fontWeight: 'lighter' }}
-          >
-            Keep it blank for current password
-          </p>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item
-            label="Confirm new password"
-            name="confirm-password"
-            dependencies={['password']}
-            rules={[
-              ({ getFieldValue }) => ({
-                validator(rule, value) {
-                  if (!value || getFieldValue('password') === value) {
-                    return Promise.resolve();
-                  }
-                  // eslint-disable-next-line prefer-promise-reject-errors
-                  return Promise.reject('Passwords do not match together!');
-                }
-              })
-            ]}
-          >
-            <Input.Password placeholder="Confirm new password" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12}>

@@ -92,14 +92,13 @@ function ModelRegisterForm({
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
-        <h1 className={style.title}>Creator Sign Up</h1>
+        <h1 className={style.title}>Athlete Sign Up</h1>
         <p className="text-center">
-          <small>Sign up to make money and interact with your fans!</small>
+          <small>Sign up to make money and interact with your boosters!</small>
         </p>
         <Form
           name="creator_register"
           initialValues={{
-            gender: 'female',
             country: 'US',
             dateOfBirth: ''
           }}
@@ -180,6 +179,46 @@ function ModelRegisterForm({
                 </Col>
                 <Col span={12}>
                   <Form.Item
+                    name="password"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+
+                        pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                        message:
+                          'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                      },
+                      { required: true, message: 'Please input your password!' }
+                    ]}
+                  >
+                    <Input.Password placeholder="Password" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="confirm"
+                    dependencies={['password']}
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+                        required: true,
+                        message: 'Please enter confirm password!'
+                      },
+                      ({ getFieldValue }) => ({
+                        validator(rule, value) {
+                          if (!value || getFieldValue('password') === value) {
+                            return Promise.resolve();
+                          }
+                          return Promise.reject(new Error('Passwords do not match together!'));
+                        }
+                      })
+                    ]}
+                  >
+                    <Input.Password placeholder="Confirm password" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
                     name="email"
                     validateTrigger={['onChange', 'onBlur']}
                     rules={[
@@ -227,7 +266,7 @@ function ModelRegisterForm({
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={12}>
+                {/* <Col span={12}>
                   <Form.Item
                     name="gender"
                     validateTrigger={['onChange', 'onBlur']}
@@ -245,7 +284,8 @@ function ModelRegisterForm({
                       </Option>
                     </Select>
                   </Form.Item>
-                </Col>
+                </Col> */}
+
                 {categories.length > 0 && (
                   <Col span={24}>
                     <Form.Item
@@ -263,46 +303,7 @@ function ModelRegisterForm({
                     </Form.Item>
                   </Col>
                 )}
-                <Col span={12}>
-                  <Form.Item
-                    name="password"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
 
-                        pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
-                        message:
-                          'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-                      },
-                      { required: true, message: 'Please input your password!' }
-                    ]}
-                  >
-                    <Input.Password placeholder="Password" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="confirm"
-                    dependencies={['password']}
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
-                        required: true,
-                        message: 'Please enter confirm password!'
-                      },
-                      ({ getFieldValue }) => ({
-                        validator(rule, value) {
-                          if (!value || getFieldValue('password') === value) {
-                            return Promise.resolve();
-                          }
-                          return Promise.reject(new Error('Passwords do not match together!'));
-                        }
-                      })
-                    ]}
-                  >
-                    <Input.Password placeholder="Confirm password" />
-                  </Form.Item>
-                </Col>
               </Row>
             </Col>
             <Col xs={24} sm={24} md={10} lg={10}>
