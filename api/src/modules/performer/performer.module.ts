@@ -18,7 +18,8 @@ import { ReactionModule } from '../reaction/reaction.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { BlockModule } from '../block/block.module';
 import {
-  PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener, CategoryDeletedListener
+  PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener,
+  CategoryDeletedListener, PerformerSubscriptionStatsListener
 } from './listeners';
 import { FollowModule } from '../follow/follow.module';
 
@@ -48,7 +49,8 @@ import { FollowModule } from '../follow/follow.module';
     PerformerAssetsListener,
     PerformerConnectedListener,
     UpdatePerformerStatusListener,
-    CategoryDeletedListener
+    CategoryDeletedListener,
+    PerformerSubscriptionStatsListener
   ],
   controllers: [
     CategoryController,
@@ -62,4 +64,4 @@ import { FollowModule } from '../follow/follow.module';
     PerformerSearchService
   ]
 })
-export class PerformerModule {}
+export class PerformerModule { }

@@ -45,7 +45,8 @@ const subscriptionSchema = new mongoose.Schema({
   },
   expiredAt: {
     type: Date,
-    default: Date.now
+    default: Date.now,
+    index: true
   },
   createdAt: {
     type: Date,
