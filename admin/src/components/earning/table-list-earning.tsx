@@ -1,5 +1,5 @@
 import {
-  Table, Tag, Avatar, Statistic
+  Table, Tag, Avatar
 } from 'antd';
 import { formatDate } from '@lib/date';
 
@@ -45,11 +45,7 @@ export function TableListEarning(props: IProps) {
       title: 'GROSS',
       dataIndex: 'grossPrice',
       render(grossPrice: number) {
-        return (
-          <>
-            {`$${(grossPrice || 0).toFixed(2)} `}
-          </>
-        );
+        return `$${(grossPrice || 0).toFixed(2)}`;
       }
     },
     {
@@ -68,22 +64,14 @@ export function TableListEarning(props: IProps) {
       title: 'Platform Earning',
       dataIndex: 'siteEarning',
       render(siteEarning: number) {
-        return (
-          <>
-            {`$${(siteEarning || 0).toFixed(2)} `}
-          </>
-        );
+        return `$${(siteEarning || 0).toFixed(2)}`;
       }
     },
     {
       title: 'Creator Earnings',
       dataIndex: 'netPrice',
       render(netPrice: number) {
-        return (
-          <>
-            {`$${(netPrice || 0).toFixed(2)} `}
-          </>
-        );
+        return `$${(netPrice || 0).toFixed(2)}`;
       }
     },
     {

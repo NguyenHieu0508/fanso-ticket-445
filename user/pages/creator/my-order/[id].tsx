@@ -64,8 +64,8 @@ function OrderDetailPage({ order }: IProps) {
 
   useEffect(() => {
     setShippingCode(order.shippingCode);
-    setDeliveryStatus(order.deliveryStatus)
-  }, [order])
+    setDeliveryStatus(order.deliveryStatus);
+  }, [order]);
 
   return (
     <>
@@ -147,11 +147,13 @@ function OrderDetailPage({ order }: IProps) {
                   </Item>
                 </Descriptions>
                 <div style={{ marginBottom: '10px' }}>
-                  <Button className="primary"
+                  <Button
+                    className="primary"
                     onClick={() => onUpdate()}
                     loading={submiting}
                     disabled={submiting}
-                    style={{ marginRight: '5px' }}>
+                    style={{ marginRight: '5px' }}
+                  >
                     Update
                   </Button>
                 </div>

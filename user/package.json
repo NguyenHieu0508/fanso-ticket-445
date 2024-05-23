@@ -12,6 +12,7 @@
   "dependencies": {
     "@ant-design/cssinjs": "^1.18.5",
     "@emoji-mart/react": "^1.1.1",
+    "@react-oauth/google": "^0.12.1",
     "@reduxjs/toolkit": "^1.9.5",
     "@sarafhbk/react-audio-recorder": "^1.1.2",
     "@stripe/react-stripe-js": "^2.3.0",

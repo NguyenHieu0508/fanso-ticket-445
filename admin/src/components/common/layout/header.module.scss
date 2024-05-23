@@ -54,14 +54,14 @@
   }
 
   .rightContainer {
-    display: flex;
-    align-items: center;
+    margin: 0 20px;
+    cursor: pointer;
   }
 
   .collapse-btn {
     width: 72px;
-    height: 72px;
-    line-height: 72px;
+    height: 60px;
+    line-height: 60px;
     text-align: center;
     font-size: 30px;
     cursor: pointer;

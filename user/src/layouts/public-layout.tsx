@@ -1,4 +1,4 @@
-import { FloatButton, Layout } from 'antd';
+import { FloatButton } from 'antd';
 import dynamic from 'next/dynamic';
 import style from './primary-layout.module.scss';
 

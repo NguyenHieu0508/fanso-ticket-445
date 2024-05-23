@@ -1,7 +1,6 @@
 import { FloatButton } from 'antd';
 import { connect } from 'react-redux';
 import { updateUIValue, loadUIValue } from 'src/redux/ui/actions';
-import Sider from '@components/common/layout/sider';
 import { IUIConfig } from 'src/interfaces/ui-config';
 import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
@@ -16,7 +15,10 @@ import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { IUser } from 'src/interfaces';
 import classnames from 'classnames';
+import dynamic from 'next/dynamic';
 import style from './primary-layout.module.scss';
+
+const Sider = dynamic(() => import('@components/common/layout/sider'), { ssr: false, loading: () => <div style={{ width: 256 }} className="skeleton-loading" /> });
 
 interface DefaultProps extends IUIConfig {
   children: any;
