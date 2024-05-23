@@ -101,7 +101,7 @@ export function FormUploadPhoto({
         })
       }
     >
-      <Form.Item name="performerId" label="Creator" rules={[{ required: true, message: 'Please select a creator' }]}>
+      <Form.Item name="performerId" label="Athlete" rules={[{ required: true, message: 'Please select a creator' }]}>
         <SelectPerformerDropdown
           defaultValue={selectedPerformerId || ''}
           onSelect={(val) => setFormVal('performerId', val)}

@@ -119,7 +119,7 @@ export function SearchFilter({
         <Col lg={8} md={8} xs={12}>
           <SelectPerformerDropdown
             showAll
-            placeholder="Search creator here"
+            placeholder="Search athlete here"
             style={{ width: '100%' }}
             onSelect={(val) => handleSubmit('performerId', val)}
           />

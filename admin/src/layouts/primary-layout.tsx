@@ -161,11 +161,11 @@ function PrimaryLayout({
     },
     {
       id: 'performers',
-      name: 'Creators',
+      name: 'Athletes',
       icon: <WomanOutlined />,
       children: [
         {
-          name: 'All Creators',
+          name: 'All Athletes',
           id: 'creators',
           route: '/creator'
         },
@@ -178,7 +178,7 @@ function PrimaryLayout({
     },
     {
       id: 'category',
-      name: 'Creator Categories',
+      name: 'Athlete Categories',
       icon: <AreaChartOutlined />,
       children: [
         {

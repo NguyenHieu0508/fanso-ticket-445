@@ -58,7 +58,7 @@ export class PerformerRegisterPayload {
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
     gender: string;
 
   @ApiProperty()

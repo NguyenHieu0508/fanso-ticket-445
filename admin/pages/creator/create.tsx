@@ -64,10 +64,10 @@ function PerformerCreate({
   return (
     <>
       <Head>
-        <title>New Creator</title>
+        <title>New Athlete</title>
       </Head>
       <BreadcrumbComponent
-        breadcrumbs={[{ title: 'Creators', href: '/creator' }, { title: 'New creator' }]}
+        breadcrumbs={[{ title: 'Athletes', href: '/creator' }, { title: 'New athlete' }]}
       />
       <Page>
         <AccountForm

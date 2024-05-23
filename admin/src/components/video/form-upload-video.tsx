@@ -213,7 +213,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
         }
         scrollToFirstError
       >
-        <Form.Item name="performerId" label="Creator">
+        <Form.Item name="performerId" label="Athlete">
           <SelectPerformerDropdown
             defaultValue={video?.performerId || ''}
             onSelect={(val) => this.setFormVal('performerId', val)}

@@ -57,7 +57,7 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
       </Form.Item>
       <Form.Item
         name="performerId"
-        label="Creator"
+        label="Athlete"
         rules={[{ required: true, message: 'Please select a creator!' }]}
       >
         <SelectPerformerDropdown onSelect={(val) => setFormVal('performerId', val)} />

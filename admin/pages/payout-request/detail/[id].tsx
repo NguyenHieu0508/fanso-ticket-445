@@ -107,7 +107,7 @@ function PayoutDetailPage({
           </div>
           <Divider />
           <div className="item-list">
-            <strong>Creator</strong>
+            <strong>Athlete</strong>
             <div>
               :
               {' '}

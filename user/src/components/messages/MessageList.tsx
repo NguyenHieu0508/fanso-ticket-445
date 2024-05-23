@@ -164,10 +164,10 @@ export function MessageList({
               {!fetching && !items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
               {!conversation.isSubscribed && (
               <Link href={{ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
-                <div className={style['sub-text']}>Please subscribe to this creator to start the conversation!</div>
+                <div className={style['sub-text']}>Please subscribe to this athlete to start the conversation!</div>
               </Link>
               )}
-              {conversation.isBlocked && <div className={style['sub-text']}>This creator has blocked you!</div>}
+              {conversation.isBlocked && <div className={style['sub-text']}>This athlete has blocked you!</div>}
             </div>
             <Compose disabled={!conversation.isSubscribed || conversation.isBlocked} conversation={conversation} />
           </>

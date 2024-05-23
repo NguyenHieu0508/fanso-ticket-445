@@ -12,7 +12,7 @@ type P = {
 function ModelRegister({ categories }: P) {
   return (
     <>
-      <SeoMetaHead pageTitle="Creator sign up" />
+      <SeoMetaHead pageTitle="Athlete sign up" />
       <ModelRegisterForm categories={categories} />
     </>
   );

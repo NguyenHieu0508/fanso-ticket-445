@@ -89,7 +89,7 @@ export function FormProduct(props: IProps) {
         })
       }
     >
-      <Form.Item name="performerId" label="Creator" rules={[{ required: true }]}>
+      <Form.Item name="performerId" label="Athlete" rules={[{ required: true }]}>
         <SelectPerformerDropdown
           placeholder="Select a creator"
           disabled={haveProduct}

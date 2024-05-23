@@ -46,7 +46,7 @@ function OrderTableList({
       }
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render(performerInfo) {

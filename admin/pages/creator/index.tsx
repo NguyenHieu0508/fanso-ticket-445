@@ -334,9 +334,9 @@ export default function Performers() {
   return (
     <>
       <Head>
-        <title>Creators</title>
+        <title>Athletes</title>
       </Head>
-      <BreadcrumbComponent breadcrumbs={[{ title: 'Creators' }]} />
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Athletes' }]} />
       <Page>
         <SearchFilter
           onSubmit={handleFilter}
