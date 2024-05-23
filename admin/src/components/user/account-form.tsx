@@ -127,7 +127,7 @@ export function AccountForm({
             <InputNumber type="number" min={0} style={{ width: '100%' }} />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12}>
+        {/* <Col xs={12} md={12}>
           <Form.Item name="gender" label="Gender" rules={[{ required: true }]}>
             <Select>
               <Select.Option key="male" value="male">
@@ -141,7 +141,7 @@ export function AccountForm({
               </Select.Option>
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         {!user && [
           <Col xs={12} md={12}>
             <Form.Item

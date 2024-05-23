@@ -77,7 +77,7 @@ export function AboutPerformer({
               </Descriptions.Item>
             )}
             {/* {performer.sexualOrientation && <Descriptions.Item label="Sexual orientation">{performer.sexualOrientation}</Descriptions.Item>} */}
-            {performer.dateOfBirth && <Descriptions.Item label="Date of Birth">{formatDate(performer.dateOfBirth, 'DD/MM/YYYY')}</Descriptions.Item>}
+            {performer.dateOfBirth && <Descriptions.Item label="Date of Birth">{formatDate(performer.dateOfBirth, 'MM/DD/YY')}</Descriptions.Item>}
             {/* {performer.bodyType && <Descriptions.Item label="Body Type">{performer.bodyType}</Descriptions.Item>} */}
             {performer.state && <Descriptions.Item label="State">{performer.state}</Descriptions.Item>}
             {performer.city && <Descriptions.Item label="City">{performer.city}</Descriptions.Item>}

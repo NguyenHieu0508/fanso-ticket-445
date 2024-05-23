@@ -352,8 +352,8 @@ export function PerformerAccountForm({
           >
             <DatePicker
               style={{ width: '100%' }}
-              placeholder="DD/MM/YYYY"
-              format="DD/MM/YYYY"
+              placeholder="MM/DD/YY"
+              format="MM/DD/YY"
               disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
             />
           </Form.Item>

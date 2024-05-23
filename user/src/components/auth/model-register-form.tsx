@@ -247,8 +247,8 @@ function ModelRegisterForm({
                     ]}
                   >
                     <DatePicker
-                      placeholder="Date of Birth (DD/MM/YYYY)"
-                      format="DD/MM/YYYY"
+                      placeholder="Date of Birth (MM/DD/YY)"
+                      format="MM/DD/YY"
                       disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
                     />
                   </Form.Item>
