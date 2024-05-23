@@ -110,9 +110,6 @@ export class FileService {
     let path = multerData.path.replace(publicDir, '');
     let { metadata = {} } = multerData;
     let server = options.server || Storage.DiskStorage;
-    if (server === Storage.S3 && !checkS3Settings) {
-      server = Storage.DiskStorage;
-    }
     const thumbnails = [];
 
     // create thumb
@@ -122,7 +119,7 @@ export class FileService {
         options.thumbnailSize || { width: 500, height: 500 }
       ) as Buffer;
       const thumbName = `${new Date().getTime()}_thumb`;
-      if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const [uploadThumb] = await Promise.all([
           this.s3StorageService.upload(
             thumbName,
@@ -148,7 +145,7 @@ export class FileService {
       }
     }
     // upload file
-    if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
+    if (options.uploadImmediately && checkS3Settings) {
       const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
       const upload = await this.s3StorageService.upload(
         formatFileName(multerData),
@@ -424,7 +421,7 @@ export class FileService {
       let thumbnails: any = [];
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const video = readFileSync(respVideo.toPath);
         const result = await this.s3StorageService.upload(
           respVideo.fileName,
@@ -578,7 +575,7 @@ export class FileService {
       newPath = respAudio.toPath.replace(publicDir, '');
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const audio = readFileSync(respAudio.toPath);
         const result = await this.s3StorageService.upload(
           respAudio.fileName,
@@ -723,7 +720,7 @@ export class FileService {
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
       // upload thumb to s3
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const upload = await this.s3StorageService.upload(
           thumbName,
           S3ObjectCannelACL.PublicRead,
@@ -739,7 +736,7 @@ export class FileService {
       }
       const buffer = await this.imageService.replaceWithoutExif(photoPath, fileData.mimeType);
       // upload file to s3
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const upload = await this.s3StorageService.upload(
           fileData.name,
           fileData.acl,
