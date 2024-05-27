@@ -252,17 +252,17 @@ export function PerformerAccountForm({
                     content={(
                       <Button
                         type="primary"
-                        onClick={() => verifyEmail()}
-                        disabled={submiting || countTime < 60}
-                        loading={submiting || countTime < 60}
+                        onClick={verifyEmail}
+                        disabled={submiting || (countTime && countTime < numCountdown + 1)}
+                        loading={submiting || (countTime && countTime < numCountdown + 1)}
                       >
                         Click here to
                         {' '}
-                        {countTime < 60 ? 'resend' : 'send'}
+                        {(countTime && countTime < numCountdown + 1) ? 'resend' : 'send'}
                         {' '}
                         the verification link
                         {' '}
-                        {countTime < 60 && `${countTime}s`}
+                        {(countTime && countTime < numCountdown + 1) && `${countTime}s`}
                       </Button>
                     )}
                   >

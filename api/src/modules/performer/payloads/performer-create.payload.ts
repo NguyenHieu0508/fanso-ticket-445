@@ -183,6 +183,66 @@ export class PerformerRegisterPayload {
   @IsString()
   @IsOptional()
     documentVerificationId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    education: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    team: string;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsOptional()
+    phoneNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    position: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    jersey: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    instagram: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    tiktok: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    twitter: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    personalWeb: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    managerName: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    company: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    managerEmail: string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {
