@@ -1,7 +1,9 @@
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { CoverGallery } from '@components/gallery/cover-gallery';
 import { formatDate } from '@lib/date';
-import { Button, Table, Tag } from 'antd';
+import {
+  Button, PaginationProps, Table, Tag
+} from 'antd';
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
 
@@ -9,9 +11,9 @@ interface IProps {
   dataSource: [];
   rowKey: string;
   loading: boolean;
-  pagination: {};
+  pagination: PaginationProps;
   onChange: Function;
-  deleteGallery?: Function;
+  deleteGallery: Function;
 }
 
 export function TableListGallery(props: IProps) {

@@ -7,6 +7,10 @@ export class VideoService extends APIRequest {
     );
   }
 
+  performerSearchUrl() {
+    return '/performer/performer-assets/videos/search';
+  }
+
   userSearch(query?: { [key: string]: any }) {
     return this.get(
       this.buildUrl('/performer-assets/videos/search', query)

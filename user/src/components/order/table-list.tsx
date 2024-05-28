@@ -1,14 +1,16 @@
 /* eslint-disable react/destructuring-assignment */
 import { EyeOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
-import { Table, Tag, Tooltip } from 'antd';
+import {
+  PaginationProps, Table, Tag, Tooltip
+} from 'antd';
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
 import { IOrder, IUser } from 'src/interfaces';
 
 interface IProps {
   dataSource: IOrder[];
-  pagination: {};
+  pagination: PaginationProps;
   rowKey: string;
   loading: boolean;
   onChange: Function;

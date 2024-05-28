@@ -6,6 +6,7 @@ import {
 import cookie from 'js-cookie';
 import useSWR, { SWRConfiguration, SWRResponse } from 'swr';
 import getConfig from 'next/config';
+import { useRouter } from 'next/router';
 import { isUrl } from './string';
 
 const { publicRuntimeConfig } = getConfig();
@@ -14,6 +15,9 @@ const omit = require('lodash/omit');
 
 interface Return<D> extends SWRResponse {
   data: D;
+  handleTableChange: Function;
+  handleFilter: Function;
+  handlePaginationChange: Function;
 }
 
 interface DataResponse<D = any> {
@@ -153,10 +157,11 @@ function laggy(useSWRNext: any) {
   };
 }
 
-export function useFetch<D = any>(
+export function useClientFetch<D = any>(
   key: string,
   config?: SWRConfiguration
 ): Return<D> {
+  const router = useRouter();
   const {
     data, error, isValidating, mutate, isLoading
   } = useSWR<DataResponse<D>>(
@@ -169,11 +174,48 @@ export function useFetch<D = any>(
     }
   );
 
+  const handleTableChange = (pag, filters, sorter) => {
+    router.replace({
+      pathname: router.pathname,
+      query: {
+        ...router.query,
+        current: pag.current,
+        pageSize: pag.pageSize,
+        sortBy: sorter.field || 'updatedAt',
+        sort: sorter.order === 'ascend' ? 'asc' : 'desc'
+      }
+    });
+  };
+
+  const handlePaginationChange = (current: number, pageSize: number) => {
+    router.replace({
+      pathname: router.pathname,
+      query: {
+        ...router.query,
+        current,
+        pageSize
+      }
+    });
+  };
+
+  const handleFilter = (values) => {
+    router.replace({
+      pathname: router.pathname,
+      query: {
+        ...router.query,
+        ...values
+      }
+    });
+  };
+
   return {
     data: (data && data.data) as any,
     error,
     isValidating,
     isLoading,
-    mutate
+    mutate,
+    handleTableChange,
+    handleFilter,
+    handlePaginationChange
   };
 }

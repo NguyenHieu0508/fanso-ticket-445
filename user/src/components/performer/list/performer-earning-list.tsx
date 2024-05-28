@@ -3,83 +3,38 @@ import { showError } from '@lib/utils';
 import {
   Statistic
 } from 'antd';
-import { useEffect, useState } from 'react';
 import { SearchFilter } from 'src/components/common/search-filter';
-import {
-  IEarning, IPerformerStats
-} from 'src/interfaces';
-import { earningService } from 'src/services';
-
-import { isMobile } from 'react-device-detect';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { useRouter } from 'next/router';
+import { earningService } from '@services/earning.service';
 import style from './performer-earning-list.module.scss';
 
 function PerformerEarningList() {
-  const [loading, setLoading] = useState(false);
-  const [earning, setEarning] = useState<IEarning[]>();
-  const [pagination, setPagination] = useState({ total: 0, current: 1, pageSize: 10 });
-  const [stats, setStats] = useState<IPerformerStats>();
-  const [sortBy, setSortBy] = useState('updatedAt');
-  const [sort, setSort] = useState('desc');
-  const [type, setType] = useState('');
-  const [dateRange, setDateRange] = useState(null);
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const getData = async () => {
-    try {
-      setLoading(true);
-      const { current, pageSize } = pagination;
-      const resp = await earningService.performerSearch({
-        limit: pageSize,
-        offset: (current - 1) * pageSize,
-        sort,
-        sortBy,
-        type,
-        ...dateRange
-      });
-      setEarning(resp.data.data);
-      setPagination({ ...pagination, total: resp.data.total });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(earningService.performerSearchUrl(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  const getPerformerStats = async () => {
-    const resp = await earningService.performerStarts({
-      type,
-      ...dateRange
-    });
-    resp.data && setStats(resp.data);
-  };
+  const {
+    data: stats
+  } = useClientFetch(buildUrl(earningService.performerStatsUrl(), {
+    ...router.query
+  }));
 
-  useEffect(() => {
-    setPagination({ ...pagination, current: 1 });
-    getPerformerStats();
-  }, [type, dateRange]);
-
-  useEffect(() => {
-    getData();
-  }, [JSON.stringify(pagination), sort, sortBy, type, dateRange]);
-
-  const handleFilter = async (data) => {
-    setType(data.type);
-    setDateRange({
-      ...dateRange,
-      fromDate: data.fromDate,
-      toDate: data.toDate
-    });
-  };
-
-  const handleTabsChange = async (pag, filters, sorter) => {
-    setPagination({ ...pagination, current: pag.current });
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order
-      ? sorter.order === 'descend'
-        ? 'desc'
-        : 'asc'
-      : 'desc');
-  };
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -121,13 +76,15 @@ function PerformerEarningList() {
       </div>
       <div className="table-responsive">
         <TableListEarning
-          dataSource={earning}
+          dataSource={data?.data || []}
           rowKey="_id"
           pagination={{
-            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            current: Number(current),
+            pageSize: Number(pageSize),
+            total: data?.total || 0
           }}
-          loading={loading}
-          onChange={handleTabsChange}
+          loading={isLoading}
+          onChange={handleTableChange}
         />
       </div>
     </>

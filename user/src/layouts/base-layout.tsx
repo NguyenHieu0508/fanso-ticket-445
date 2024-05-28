@@ -41,6 +41,10 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   const router = useRouter();
   const dispatch = useDispatch();
 
+  const onRouterChangComplete = () => {
+    setTimeout(() => setRouterChange(false), 500);
+  };
+
   const clientCheckBlockByIp = async () => {
     const checkBlock = await blockService.checkCountryBlock();
     if (checkBlock?.data?.blocked) {
@@ -51,10 +55,10 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   useEffect(() => {
     dispatch(loadUIValue());
     Router.events.on('routeChangeStart', () => setRouterChange(true));
-    Router.events.on('routeChangeComplete', () => setRouterChange(false));
+    Router.events.on('routeChangeComplete', onRouterChangComplete);
     return () => {
       Router.events.off('routeChangeStart', () => setRouterChange(true));
-      Router.events.off('routeChangeComplete', () => setRouterChange(false));
+      Router.events.off('routeChangeComplete', onRouterChangComplete);
     };
   }, [router.pathname]);
 
