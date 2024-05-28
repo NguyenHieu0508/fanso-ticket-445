@@ -3,11 +3,10 @@ import {
   Inject,
   forwardRef
 } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException
 } from 'src/kernel';
-import { Types } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { uniq } from 'lodash';

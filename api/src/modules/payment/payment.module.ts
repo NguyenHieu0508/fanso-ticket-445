@@ -25,45 +25,45 @@ import { SocketModule } from '../socket/socket.module';
 
 @Module({
   imports: [
-  MongoDBModule,
-  QueueModule.forRoot(),
-  SocketModule,
-  forwardRef(() => UserModule),
-  forwardRef(() => AuthModule),
-  forwardRef(() => PerformerModule),
-  forwardRef(() => SettingModule),
-  forwardRef(() => CouponModule),
-  forwardRef(() => MailerModule),
-  forwardRef(() => SubscriptionModule),
-  forwardRef(() => MailerModule)
+    MongoDBModule,
+    QueueModule.forRoot(),
+    SocketModule,
+    forwardRef(() => UserModule),
+    forwardRef(() => AuthModule),
+    forwardRef(() => PerformerModule),
+    forwardRef(() => SettingModule),
+    forwardRef(() => CouponModule),
+    forwardRef(() => MailerModule),
+    forwardRef(() => SubscriptionModule),
+    forwardRef(() => MailerModule)
   ],
   providers: [
-  ...paymentProviders,
-  PaymentService,
-  CCBillService,
-  StripeService,
-  PaymentSearchService,
-  TransactionMailerListener,
-  UpdateUserBalanceListener,
-  SettingsUpdatedListener,
-  CustomerCardService,
-  WebhooksPaymentService
+    ...paymentProviders,
+    PaymentService,
+    CCBillService,
+    StripeService,
+    PaymentSearchService,
+    TransactionMailerListener,
+    UpdateUserBalanceListener,
+    SettingsUpdatedListener,
+    CustomerCardService,
+    WebhooksPaymentService
   ],
   controllers: [
-  PaymentController,
-  AdminPaymentTransactionController,
-  PaymentTransactionController,
-  StripeController,
-  CancelSubscriptionController,
-  PaymentWebhookController,
-  PaymentCardController
+    PaymentController,
+    AdminPaymentTransactionController,
+    PaymentTransactionController,
+    StripeController,
+    CancelSubscriptionController,
+    PaymentWebhookController,
+    PaymentCardController
   ],
   exports: [
-  ...paymentProviders,
-  PaymentService,
-  PaymentSearchService
+    ...paymentProviders,
+    PaymentService,
+    PaymentSearchService
   ]
-  })
+})
 
 export class PaymentModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

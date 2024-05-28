@@ -1,5 +1,4 @@
-import { Schema } from 'mongoose';
-import { Types } from 'mongoose';
+import { Schema, Types } from 'mongoose';
 
 export const GallerySchema = new Schema({
   performerId: { type: Types.ObjectId, index: true },

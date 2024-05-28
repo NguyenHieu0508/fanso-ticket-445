@@ -5,11 +5,11 @@ import {
 export class CommissionSettingPayload {
   @IsString()
   @IsNotEmpty()
-  performerId: string;
+    performerId: string;
 
   @IsNumber()
   @Min(0.01)
   @Max(0.99)
   @IsNotEmpty()
-  commissionPercentage: number;
+    commissionPercentage: number;
 }

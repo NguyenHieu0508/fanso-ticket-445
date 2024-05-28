@@ -120,7 +120,7 @@ export class RegisterController {
         && (await this.fileService.remove(files.idVerification._id));
       files.documentVerification
         && (await this.fileService.remove(files.documentVerification._id));
-      throw e
+      throw e;
     }
   }
 

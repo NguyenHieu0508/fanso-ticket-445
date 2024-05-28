@@ -4,15 +4,15 @@ import { SearchRequest } from 'src/kernel/common';
 export class PerformerBlockUserPayload {
   @IsString()
   @IsNotEmpty()
-  targetId: string;
+    targetId: string;
 
   @IsString()
   @IsOptional()
-  target: string;
+    target: string;
 
   @IsString()
   @IsOptional()
-  reason: string;
+    reason: string;
 }
 
 export class GetBlockListUserPayload extends SearchRequest {}

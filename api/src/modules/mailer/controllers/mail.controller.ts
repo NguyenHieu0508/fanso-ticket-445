@@ -28,8 +28,7 @@ export class MailerController {
   @Roles('admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async verify(
-  ): Promise<DataResponse<any>> {
+  async verify(): Promise<DataResponse<any>> {
     const data = await this.mailService.verify();
     return DataResponse.ok(data);
   }

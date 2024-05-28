@@ -5,16 +5,16 @@ export class ConversationCreatePayload {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  type = 'private';
+    type = 'private';
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  sourceId: string;
+    sourceId: string;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
   @IsIn(['user', 'performer'])
-  source: string;
+    source: string;
 }

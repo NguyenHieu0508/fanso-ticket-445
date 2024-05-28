@@ -6,25 +6,25 @@ export class ProductSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  excludedId: string;
+    excludedId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  fromDate: string;
+    fromDate: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  toDate: string;
+    toDate: string;
 }

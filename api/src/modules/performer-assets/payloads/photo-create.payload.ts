@@ -8,31 +8,31 @@ import { ApiProperty } from '@nestjs/swagger';
 export class PhotoCreatePayload {
   @ApiProperty()
   @IsOptional()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(['active', 'inactive'])
-  status: string;
+    status: string;
 
   @ApiProperty()
   // @IsNumber()
   @IsOptional()
-  price: number;
+    price: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  galleryId: string;
+    galleryId: string;
 }

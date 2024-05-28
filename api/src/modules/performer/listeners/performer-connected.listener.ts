@@ -48,7 +48,9 @@ export class PerformerConnectedListener {
         break;
       default: return;
     }
-    await this.performerModel.updateOne({ _id: sourceId },
-      updateData);
+    await this.performerModel.updateOne(
+      { _id: sourceId },
+      updateData
+    );
   }
 }

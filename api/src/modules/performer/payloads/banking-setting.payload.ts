@@ -5,49 +5,49 @@ import {
 export class BankingSettingPayload {
   @IsString()
   @IsNotEmpty()
-  performerId: string;
+    performerId: string;
 
   @IsString()
   @IsNotEmpty()
-  firstName: string;
+    firstName: string;
 
   @IsString()
   @IsNotEmpty()
-  lastName: string;
+    lastName: string;
 
   @IsString()
   @IsOptional()
-  SSN: string;
+    SSN: string;
 
   @IsString()
   @IsNotEmpty()
-  bankName?: string;
+    bankName?: string;
 
   @IsString()
   @IsNotEmpty()
-  bankAccount?: string;
+    bankAccount?: string;
 
   @IsString()
   @IsOptional()
-  bankRouting?: string;
+    bankRouting?: string;
 
   @IsString()
   @IsOptional()
-  bankSwiftCode?: string;
+    bankSwiftCode?: string;
 
   @IsString()
   @IsOptional()
-  address?: string;
+    address?: string;
 
   @IsString()
   @IsOptional()
-  city?: string;
+    city?: string;
 
   @IsString()
   @IsOptional()
-  state?: string;
+    state?: string;
 
   @IsString()
   @IsOptional()
-  country?: string;
+    country?: string;
 }

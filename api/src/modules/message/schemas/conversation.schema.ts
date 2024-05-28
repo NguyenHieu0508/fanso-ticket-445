@@ -1,5 +1,4 @@
-import { Types } from 'mongoose';
-import { Schema } from 'mongoose';
+import { Types, Schema } from 'mongoose';
 
 const schema = new Schema({
   // private, group chat, etc..?

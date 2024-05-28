@@ -13,16 +13,16 @@ import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
-  MongoDBModule,
-  forwardRef(() => PerformerModule),
-  forwardRef(() => UserModule),
-  forwardRef(() => AuthModule),
-  forwardRef(() => PaymentModule),
-  forwardRef(() => MailerModule),
-  forwardRef(() => SettingModule)
+    MongoDBModule,
+    forwardRef(() => PerformerModule),
+    forwardRef(() => UserModule),
+    forwardRef(() => AuthModule),
+    forwardRef(() => PaymentModule),
+    forwardRef(() => MailerModule),
+    forwardRef(() => SettingModule)
   ],
   providers: [...couponProviders, CouponService, CouponSearchService, UpdateCouponUsesListener],
   controllers: [AdminCouponController, CouponController],
   exports: [CouponService, CouponSearchService]
-  })
+})
 export class CouponModule {}

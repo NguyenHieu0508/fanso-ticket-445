@@ -9,7 +9,6 @@ import { PaymentTransactionModel } from '../models';
 import { PaymentSearchPayload } from '../payloads';
 import { PaymentDto } from '../dtos';
 
-
 @Injectable()
 export class PaymentSearchService {
   constructor(

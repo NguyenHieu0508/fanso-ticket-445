@@ -5,13 +5,13 @@ import {
 export class ContactPayload {
   @IsString()
   @IsNotEmpty()
-  name: any;
+    name: any;
 
   @IsString()
   @IsNotEmpty()
-  email: string;
+    email: string;
 
   @IsString()
   @IsNotEmpty()
-  message: string;
+    message: string;
 }

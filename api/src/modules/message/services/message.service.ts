@@ -12,6 +12,8 @@ import { PerformerService } from 'src/modules/performer/services';
 import { UserService } from 'src/modules/user/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { flatten, uniq } from 'lodash';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
+import { STREAM_EVENT } from 'src/modules/stream/gateways';
 import {
   MessageModel, IRecipient
 } from '../models';
@@ -25,8 +27,6 @@ import {
 import { MessageDto } from '../dtos';
 import { ConversationService } from './conversation.service';
 import { MessageListRequest } from '../payloads/message-list.payload';
-import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { STREAM_EVENT } from 'src/modules/stream/gateways';
 
 @Injectable()
 export class MessageService {

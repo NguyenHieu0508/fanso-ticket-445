@@ -6,9 +6,9 @@ import {
 export class PerformerBlockCountriesPayload {
   @IsArray()
   @IsNotEmpty()
-  countryCodes: string[];
+    countryCodes: string[];
 
   @IsArray()
   @IsOptional()
-  performerId: string | Types.ObjectId;
+    performerId: string | Types.ObjectId;
 }

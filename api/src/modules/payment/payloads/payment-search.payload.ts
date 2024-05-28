@@ -6,52 +6,52 @@ export class PaymentSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  source: string;
+    source: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sourceId: string;
+    sourceId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  targetId: string;
+    targetId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsOptional()
-  performerIds: any;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  status: string;
+    performerIds: any;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  type: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  target: string;
+    type: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  paymentGateway: string;
+    target: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    paymentGateway: string;
 
   @ApiProperty()
   @IsOptional()
-  fromDate: Date;
+    fromDate: Date;
 
   @ApiProperty()
   @IsOptional()
-  toDate: Date;
+    toDate: Date;
 }

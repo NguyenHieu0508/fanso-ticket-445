@@ -1,5 +1,4 @@
-import { Schema } from 'mongoose';
-import { Types } from 'mongoose';
+import { Schema, Types } from 'mongoose';
 import { SOURCE_TYPE } from '../constants';
 
 export const payoutRequestSchema = new Schema({
