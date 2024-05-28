@@ -1,9 +1,23 @@
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
-import { Skeleton } from 'antd';
 import style from './loader.module.scss';
 
-const Logo = dynamic(() => import('./logo'), { ssr: false, loading: () => <Skeleton.Button /> });
+const Logo = dynamic(() => import('./logo'), {
+  ssr: false,
+  loading: () => (
+    <div className={classNames(
+      style['loading-screen'],
+      {
+        [style.active]: true
+      }
+    )}
+    >
+      <div style={{ textAlign: 'center' }}>
+        <div className={style.loader} />
+      </div>
+    </div>
+  )
+});
 
 interface IProps {
   active: boolean;

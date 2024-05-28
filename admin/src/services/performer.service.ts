@@ -25,6 +25,10 @@ export class PerformerService extends APIRequest {
     return this.get(this.buildUrl('/admin/performers/search', query));
   }
 
+  searchEndpoint() {
+    return '/admin/performers/search';
+  }
+
   findById(id: string) {
     return this.get(`/admin/performers/${id}/view`);
   }

@@ -5,6 +5,10 @@ export class OrderService extends APIRequest {
     return this.get(this.buildUrl('/orders/search', payload));
   }
 
+  performerSearchUrl() {
+    return '/orders/search';
+  }
+
   userSearch(payload) {
     return this.get(this.buildUrl('/orders/users/search', payload));
   }

@@ -10,8 +10,16 @@ export class PerformerService extends APIRequest {
     return this.get(this.buildUrl('/performers/user/search', query));
   }
 
+  searchUrl() {
+    return '/performers/user/search';
+  }
+
   randomSearch(query?: { [key: string]: any }) {
     return this.get(this.buildUrl('/performers/search/random', query));
+  }
+
+  randomSearchUrl() {
+    return '/performers/search/random';
   }
 
   me(headers?: { [key: string]: string }): Promise<IResponse<IPerformer>> {

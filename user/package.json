@@ -53,6 +53,7 @@
     "socket.io-client": "^4.7.2",
     "suneditor": "^2.45.1",
     "suneditor-react": "^3.6.1",
+    "swr": "^2.2.5",
     "video.js": "^8.3.0",
     "yet-another-react-lightbox": "^3.12.2"
   },

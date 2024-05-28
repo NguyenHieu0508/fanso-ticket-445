@@ -1,9 +1,5 @@
-/* eslint-disable no-nested-ternary */
 import {
-  useEffect, useState
-} from 'react';
-import {
-  Table, message, Tag, Avatar
+  Table, Tag, Avatar
 } from 'antd';
 import Page from '@components/common/layout/page';
 import {
@@ -15,10 +11,11 @@ import { userService } from '@services/user.service';
 import { SearchFilter } from '@components/user/search-filter';
 import Head from 'next/head';
 import Link from 'next/link';
-import { usePagination, useSearch } from '@lib/request';
+import { useClientFetch } from '@lib/request';
 import { showError } from '@lib/message';
 import { useRouter } from 'next/router';
 import { isMobile } from 'react-device-detect';
+import { buildUrl } from '@lib/string';
 
 interface IProps {
   status: string;
@@ -26,73 +23,37 @@ interface IProps {
 }
 
 function Users({ status, verifiedEmail }: IProps) {
-  const limit = 10;
   const router = useRouter();
-  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
-  const { query, setFieldsValue } = useSearch(limit, {
-    status: router?.query?.status || '',
-    verifiedEmail: router?.query?.verifiedEmail || ''
-  });
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([]);
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sort, setSort] = useState('desc');
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const search = async (page = 1) => {
-    try {
-      setSearching(true);
-      const resp = await userService.search({
-        ...query,
-        limit,
-        offset: (pagination.current - 1) * limit,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const handleTableChange = async (page, filters, sorter) => {
-    const pager = { ...page };
-    pager.current = page.current;
-    setPagination(page);
-    if (sorter) {
-      setSortBy(sorter.field || 'createdAt');
-      setSort(
-        sorter.order
-          ? sorter.order === 'descend'
-            ? 'desc'
-            : 'asc'
-          : 'desc'
-      );
-    }
-  };
-
-  const handleFilter = async (values) => {
-    setFieldsValue(values);
-  };
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(userService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
   const handleDelete = async (user) => {
     if (!window.confirm(`Are you sure to delete ${user?.name || user?.username || 'this user'}`)) return;
     try {
       await userService.delete(user._id);
-      search(pagination.current);
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
       showError(e);
     }
   };
 
-  useEffect(() => {
-    search();
-  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
+  if (error) {
+    showError(error);
+  }
 
   const columns = [
     {
@@ -205,14 +166,18 @@ function Users({ status, verifiedEmail }: IProps) {
         <div style={{ marginBottom: '20px' }} />
         <div className="table-responsive">
           <Table
-            dataSource={list}
+            dataSource={data?.data || []}
             columns={columns}
             rowKey="_id"
-            loading={searching}
+            loading={isLoading}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize),
+              position: ['bottomCenter'],
+              simple: isMobile
             }}
-            onChange={handleTableChange}
+            onChange={handleTableChange.bind(this)}
           />
         </div>
       </Page>

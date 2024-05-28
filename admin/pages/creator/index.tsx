@@ -10,6 +10,8 @@ import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/performer/search-filter';
 import { formatDate } from '@lib/date';
 import { showError } from '@lib/message';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import { performerService } from '@services/performer.service';
 import {
   Avatar,
@@ -20,74 +22,42 @@ import {
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { IPerformer } from 'src/interfaces';
 
 export default function Performers() {
   const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const [pagination, setPagination] = useState({} as any);
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState<IPerformer[]>([]);
-  const limit = 10;
-  const [filter, setFilter] = useState({} as any);
-  const [sortBy, setSortBy] = useState('updatedAt');
-  const [sort, setSort] = useState('desc');
-
-  const search = async () => {
-    try {
-      setSearching(true);
-      const resp = await performerService.search({
-        limit,
-        offset: (pagination.current - 1) * limit,
-        ...filter,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total
-      });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  const handleTableChange = (pagi, filters, sorter) => {
-    setPagination({ ...pagination, ...pagi });
-    setSortBy(sorter.field || 'ordering');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
-  };
-
-  const handleFilter = (values) => {
-    setFilter({ ...filter, ...values });
-  };
-
-  useEffect(() => {
-    search();
-  }, [filter, sortBy, sort, pagination.current]);
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(performerService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
   const handleDelete = async (performer) => {
     if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this creator'}`)) return;
     try {
       await performerService.delete(performer._id);
-      search();
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occured, please try again later');
+      showError(e);
     }
   };
 
-  useEffect(() => {
-    setFilter({ status: router?.query?.status || '', verifiedDocument: router?.query?.verifiedDocument || '' });
-  }, [JSON.stringify(router.query)]);
+  if (error) {
+    showError(error);
+  }
 
-  const onDelete = handleDelete;
   const columns = [
     {
       title: 'Avatar',
@@ -232,7 +202,7 @@ export default function Performers() {
                 key: 'delete',
                 name: 'Delete',
                 children: (
-                  <a aria-hidden onClick={() => onDelete(record)}>
+                  <a aria-hidden onClick={() => handleDelete(record)}>
                     <DeleteOutlined />
                     {' '}
                     Delete
@@ -347,14 +317,18 @@ export default function Performers() {
         />
         <div className="table-responsive custom">
           <Table
-            dataSource={list}
+            dataSource={data?.data || []}
             columns={columns}
             rowKey="_id"
-            loading={searching}
+            loading={isLoading}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize),
+              position: ['bottomCenter'],
+              simple: isMobile
             }}
-            onChange={handleTableChange}
+            onChange={handleTableChange.bind(this)}
           />
         </div>
       </Page>

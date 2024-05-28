@@ -6,8 +6,16 @@ export class EarningService extends APIRequest {
     return this.get(this.buildUrl('/admin/earning/search', query as any));
   }
 
+  searchEndpoint() {
+    return '/admin/earning/search';
+  }
+
   stats(query: IEarningSearch) {
     return this.get(this.buildUrl('/admin/earning/stats', query as any));
+  }
+
+  statsEndpoint() {
+    return '/admin/earning/stats';
   }
 
   updatePaidStatus(data: IUpdatePaidStatus) {

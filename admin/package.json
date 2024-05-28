@@ -38,6 +38,7 @@
     "reselect": "^4.1.8",
     "suneditor": "^2.45.1",
     "suneditor-react": "^3.6.1",
+    "swr": "^2.2.5",
     "video.js": "^8.3.0",
     "xhr2": "^0.2.1"
   },

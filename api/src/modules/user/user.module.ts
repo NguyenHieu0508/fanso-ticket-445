@@ -10,9 +10,10 @@ import {
 import { UserService, UserSearchService } from './services';
 import { AuthModule } from '../auth/auth.module';
 import { FileModule } from '../file/file.module';
-import { UserConnectedListener } from './listeners';
+import { UserConnectedListener, UserSubscriptionStatsListener } from './listeners';
 import { PerformerModule } from '../performer/performer.module';
 import { BlockModule } from '../block/block.module';
+import { SubscriptionModule } from '../subscription/subscription.module';
 
 @Module({
   imports: [
@@ -21,13 +22,15 @@ import { BlockModule } from '../block/block.module';
     forwardRef(() => AuthModule),
     forwardRef(() => PerformerModule),
     forwardRef(() => FileModule),
-    forwardRef(() => BlockModule)
+    forwardRef(() => BlockModule),
+    forwardRef(() => SubscriptionModule)
   ],
   providers: [
     ...userProviders,
     UserService,
     UserSearchService,
-    UserConnectedListener
+    UserConnectedListener,
+    UserSubscriptionStatsListener
   ],
   controllers: [
     UserController,
@@ -37,4 +40,4 @@ import { BlockModule } from '../block/block.module';
   ],
   exports: [...userProviders, UserService, UserSearchService]
 })
-export class UserModule {}
+export class UserModule { }

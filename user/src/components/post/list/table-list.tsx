@@ -17,6 +17,7 @@ interface IProps {
   searching: boolean;
   total: number;
   pageSize: number;
+  current: number;
   onChange: Function;
   onDelete: Function;
 }
@@ -26,6 +27,7 @@ function FeedList({
   searching,
   total,
   pageSize,
+  current,
   onChange,
   onDelete
 }: IProps) {
@@ -144,7 +146,12 @@ function FeedList({
       columns={columns}
       className="table"
       pagination={{
-        total, pageSize, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+        total,
+        pageSize,
+        current,
+        position: ['bottomCenter'],
+        showSizeChanger: false,
+        simple: isMobile
       }}
       rowKey="_id"
       showSorterTooltip={false}

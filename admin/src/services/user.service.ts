@@ -51,6 +51,10 @@ export class UserService extends APIRequest {
     return this.get(this.buildUrl('/admin/users/search', query));
   }
 
+  searchEndpoint() {
+    return '/admin/users/search';
+  }
+
   findById(id: string) {
     return this.get(`/admin/users/${id}/view`);
   }
