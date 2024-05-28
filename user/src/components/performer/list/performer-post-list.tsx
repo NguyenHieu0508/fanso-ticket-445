@@ -1,62 +1,64 @@
 import { SearchFilter } from '@components/common/search-filter';
 import FeedList from '@components/post/list/table-list';
+import { useFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import { showError } from '@lib/utils';
 import { feedService } from '@services/index';
 import {
   message
 } from 'antd';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+
+const type = [
+  {
+    key: '',
+    text: 'All types'
+  },
+  {
+    key: 'text',
+    text: 'Text'
+  },
+  {
+    key: 'video',
+    text: 'Video'
+  },
+  {
+    key: 'photo',
+    text: 'Photo'
+  },
+  {
+    key: 'scheduled-streaming',
+    text: 'Scheduled Streaming'
+  }
+];
 
 function PerformerPostListing() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({
-    pageSize: 10,
-    current: 1,
-    total: 0
-  });
-  const [filter, setFilter] = useState({});
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('updatedAt');
-
-  const getData = async () => {
-    try {
-      setLoading(true);
-      const resp = await feedService.search({
-        ...filter,
-        sort,
-        sortBy,
-        limit: pagination.pageSize,
-        offset: (pagination.current - 1) * pagination.pageSize
-      });
-      setItems(resp.data.data);
-      setPagination({ ...pagination, total: resp.data.total });
-    } catch (error) {
-      showError(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getData();
-  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
   const handleTableChange = (pag, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pag.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order
-      ? sorter.order === 'descend'
-        ? 'desc'
-        : 'asc'
-      : 'desc');
+    router.replace({
+      pathname: router.pathname,
+      query: {
+        ...router.query,
+        current: pag.current,
+        pageSize: pag.pageSize,
+        sortBy: sorter.field || 'updatedAt',
+        sort: sorter.order === 'descend' ? 'desc' : 'asc'
+      }
+    });
   };
 
   const handleFilter = (values) => {
-    setFilter({ ...filter, ...values });
+    router.replace({
+      pathname: router.pathname,
+      query: {
+        ...router.query,
+        ...values
+      }
+    });
   };
 
   const deleteFeed = async (feed) => {
@@ -66,34 +68,29 @@ function PerformerPostListing() {
     try {
       await feedService.delete(feed._id);
       message.success('Post deleted successfully');
-      getData();
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
       showError(e);
     }
   };
 
-  const type = [
-    {
-      key: '',
-      text: 'All types'
-    },
-    {
-      key: 'text',
-      text: 'Text'
-    },
-    {
-      key: 'video',
-      text: 'Video'
-    },
-    {
-      key: 'photo',
-      text: 'Photo'
-    },
-    {
-      key: 'scheduled-streaming',
-      text: 'Scheduled Streaming'
-    }
-  ];
+  const {
+    data, error, isLoading
+  } = useFetch(buildUrl('/performer/feeds', {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
+  }
+
   return (
     <>
       <SearchFilter
@@ -103,10 +100,11 @@ function PerformerPostListing() {
         dateRange
       />
       <FeedList
-        feeds={items}
-        total={pagination.total}
-        pageSize={pagination.pageSize}
-        searching={loading}
+        feeds={data?.data || []}
+        total={data?.total || 0}
+        pageSize={Number(pageSize)}
+        current={(Number(current))}
+        searching={isLoading}
         onChange={handleTableChange}
         onDelete={deleteFeed}
       />

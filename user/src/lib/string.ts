@@ -109,3 +109,20 @@ export const stripTags = (input: string, allowed?: string) => {
     .replace(commentsAndPhpTags, '')
     .replace(tags, ($0, $1) => (allowedTmp.indexOf(`<${$1.toLowerCase()}>`) > -1 ? $0 : ''));
 };
+
+export const  buildUrl = (baseUrl: string, params?: { [key: string]: any }) => {
+  if (!params) {
+    return baseUrl;
+  }
+
+  const queryString = Object.keys(params)
+    .map((k) => {
+      if (Array.isArray(params[k])) {
+        return params[k].map((param) => `${encodeURIComponent(k)}=${encodeURIComponent(param)}`)
+          .join('&');
+      }
+      return `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`;
+    })
+    .join('&');
+  return `${baseUrl}?${encodeURI(queryString)}`;
+}

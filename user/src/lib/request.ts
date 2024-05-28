@@ -1,10 +1,27 @@
 import { TablePaginationConfig } from 'antd';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import {
-  useEffect, useState
+  useCallback, useEffect, useRef, useState
 } from 'react';
+import cookie from 'js-cookie';
+import useSWR, { SWRConfiguration, SWRResponse } from 'swr';
+import getConfig from 'next/config';
+import { isUrl } from './string';
+
+const { publicRuntimeConfig } = getConfig();
 
 const omit = require('lodash/omit');
+
+interface Return<D> extends SWRResponse {
+  data: D;
+}
+
+interface DataResponse<D = any> {
+  status: number;
+  data?: D;
+  message?: string;
+  error?: Error;
+}
 
 export type SearchRequest = {
   query: Partial<FilterQuery>;
@@ -87,3 +104,76 @@ export const usePagination = ({ pageSize, current }: Partial<TablePaginationConf
 
   return [pagination, setPagination];
 };
+
+export const fetcher = (url: string) => fetch(url, {
+  headers: { Authorization: cookie.get('token') as string }
+}).then(async (r) => {
+  if (r.status >= 200 && r.status <= 300) {
+    return r.json();
+  }
+
+  const error = await r.json();
+  throw error;
+});
+
+// This is a SWR middleware for keeping the data even if key changes.
+function laggy(useSWRNext: any) {
+  return (key: any, f: any, config: any) => {
+    // Use a ref to store previous returned data.
+    const laggyDataRef = useRef();
+
+    // Actual SWR hook.
+    const swr = useSWRNext(key, f, config);
+
+    useEffect(() => {
+      // Update ref if data is not undefined.
+      if (swr.data !== undefined) {
+        laggyDataRef.current = swr.data;
+      }
+    }, [swr.data]);
+
+    // Expose a method to clear the laggy data, if any.
+    const resetLaggy = useCallback(() => {
+      laggyDataRef.current = undefined;
+    }, []);
+
+    // Fallback to previous data if the current data is undefined.
+    const dataOrLaggyData = swr.data === undefined ? laggyDataRef.current : swr.data;
+
+    // Is it showing previous data?
+    const isLagging = swr.data === undefined && laggyDataRef.current !== undefined;
+
+    // Also add a `isLagging` field to SWR.
+    return {
+      ...swr,
+      data: dataOrLaggyData,
+      isLagging,
+      resetLaggy
+    };
+  };
+}
+
+export function useFetch<D = any>(
+  key: string,
+  config?: SWRConfiguration
+): Return<D> {
+  const {
+    data, error, isValidating, mutate, isLoading
+  } = useSWR<DataResponse<D>>(
+    isUrl(key) ? key : `${publicRuntimeConfig.API_ENDPOINT}${key}`,
+    fetcher,
+    {
+      ...config,
+      shouldRetryOnError: false,
+      use: [laggy]
+    }
+  );
+
+  return {
+    data: (data && data.data) as any,
+    error,
+    isValidating,
+    isLoading,
+    mutate
+  };
+}
