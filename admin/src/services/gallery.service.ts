@@ -11,6 +11,10 @@ export class GalleryService extends APIRequest {
     );
   }
 
+  searchEndpoint() {
+    return '/admin/performer-assets/galleries/search';
+  }
+
   findById(id: string) {
     return this.get(`/admin/performer-assets/galleries/${id}/view`);
   }

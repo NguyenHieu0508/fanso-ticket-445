@@ -7,6 +7,10 @@ export class PayoutRequestService extends APIRequest {
     );
   }
 
+  searchEndpoint() {
+    return '/admin/payout-requests/search';
+  }
+
   update(id: string, payload: any) {
     return this.post(`/admin/payout-requests/status/${id}`, payload);
   }

@@ -1,4 +1,3 @@
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
@@ -6,81 +5,49 @@ import { videoService } from '@services/video.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListVideo } from '@components/video/table-list';
 import { BreadcrumbComponent } from '@components/common';
-import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
+import { showError } from '@lib/message';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { useRouter } from 'next/router';
 
 interface IProps {
   performerId: string;
 }
 
 function Videos({ performerId }: IProps) {
-  const [pagination, setPagination] = useState({});
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([]);
-  const [limit] = useState(10);
-  const [filter, setFilter] = useState({});
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sort, setSort] = useState('desc');
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const search = async (page = 1) => {
-    try {
-      setSearching(true);
-      const resp = await videoService.search({
-        ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort,
-        sortBy
-      });
-      setSearching(false);
-      setList(resp.data.data);
-      setPagination({
-        ...pagination, total: resp.data.total, pageSize: limit, responsive: Boolean
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-      await setSearching(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(videoService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  useEffect(() => {
-    search();
-  }, [filter, sortBy, sort]);
-
-  const handleTableChange = async (page, filters, sorter) => {
-    const pager = { ...page };
-    pager.current = page.current;
-    setPagination(page);
-    await setSortBy(sorter.field || 'createdAt');
-    await setSort(
-      sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    );
-    search(pager.current);
-  };
-
-  const handleFilter = async (values) => {
-    await setFilter({ ...filter, ...values });
-    search();
-  };
+  if (error) {
+    showError(error);
+  }
 
   const deleteVideo = async (id: string, page) => {
-    const pager = { ...page };
-    pager.current = page;
-    setPagination(page);
     if (!window.confirm('Are you sure you want to delete this video?')) {
       return;
     }
     try {
       await videoService.delete(id);
       message.success('Deleted successfully');
-      search(page);
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
   };
 
@@ -99,16 +66,6 @@ function Videos({ performerId }: IProps) {
     }
   ];
 
-  useEffect(() => {
-    const setFilterOnMount = async () => {
-      const filterObj = { ...filter };
-      if (performerId) {
-        setFilter({ ...filterObj, performerId });
-      }
-    };
-    setFilterOnMount();
-  }, []);
-
   return (
     <>
       <Head>
@@ -124,11 +81,15 @@ function Videos({ performerId }: IProps) {
         />
         <div className="table-responsive">
           <TableListVideo
-            dataSource={list}
+            dataSource={data?.data || []}
             rowKey="_id"
-            loading={searching}
+            loading={isLoading}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize),
+              position: ['bottomCenter'],
+              simple: isMobile
             }}
             onChange={handleTableChange}
             deleteVideo={deleteVideo}
