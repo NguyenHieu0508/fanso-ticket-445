@@ -3,7 +3,6 @@ import { Upload, message } from 'antd';
 import { LoadingOutlined, CameraOutlined } from '@ant-design/icons';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
-import style from './avatar-upload.module.scss';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
