@@ -94,7 +94,7 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
           accept="image/*"
           name="avatar"
           listType="picture-card"
-          className={style['avatar-uploader']}
+          className="avatar-uploader"
           showUploadList={false}
           action={uploadUrl}
           beforeUpload={this.beforeUpload.bind(this)}
