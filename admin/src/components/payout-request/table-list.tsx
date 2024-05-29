@@ -7,6 +7,7 @@ import {
 import { formatDate } from '@lib/date';
 import { IPayoutRequest } from 'src/interfaces';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any[];
@@ -127,7 +128,11 @@ export function RequestPayoutTable(props: IProps) {
       columns={columns as any}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{
+        ...pagination,
+        position: ['bottomCenter'],
+        simple: isMobile
+      }}
       onChange={onChange.bind(this)}
     />
   );

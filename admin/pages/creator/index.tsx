@@ -16,14 +16,16 @@ import { performerService } from '@services/performer.service';
 import {
   Avatar,
   Table,
-  Tag,
-  message
+  Tag
 } from 'antd';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { isMobile } from 'react-device-detect';
 import { IPerformer } from 'src/interfaces';
+import getConfig from 'next/config';
+
+const { publicRuntimeConfig } = getConfig();
 
 export default function Performers() {
   const router = useRouter();
@@ -63,15 +65,9 @@ export default function Performers() {
       title: 'Avatar',
       dataIndex: 'avatar',
       render: (avatar: string, record: IPerformer) => (
-        <Link
-          href={{
-            pathname: '/creator/update/[id]',
-            query: { id: record._id }
-          }}
-          as={`/creator/update/${record._id}`}
-        >
+        <a href={`${publicRuntimeConfig.SITE_URL}/page/${record.username}`} target="_blank" rel="noreferrer">
           <Avatar src={avatar || '/no-avatar.jpg'} />
-        </Link>
+        </a>
       )
     },
     {

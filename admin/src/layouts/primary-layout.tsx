@@ -37,13 +37,17 @@ function PrimaryLayout({
     handleUpdateUI({ collapsed });
   };
 
+  const onRouterChangComplete = () => {
+    setTimeout(() => setRouterChange(false), 500);
+  };
+
   useEffect(() => {
     handleLoadUI();
-    Router.events.on('routeChangeStart', async () => setRouterChange(true));
-    Router.events.on('routeChangeComplete', async () => setRouterChange(false));
+    Router.events.on('routeChangeStart', () => setRouterChange(true));
+    Router.events.on('routeChangeComplete', onRouterChangComplete);
     return () => {
-      Router.events.off('routeChangeStart', async () => setRouterChange(true));
-      Router.events.off('routeChangeComplete', async () => setRouterChange(false));
+      Router.events.off('routeChangeStart', () => setRouterChange(true));
+      Router.events.off('routeChangeComplete', onRouterChangComplete);
     };
   }, []);
 

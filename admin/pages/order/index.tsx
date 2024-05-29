@@ -1,77 +1,37 @@
-/* eslint-disable no-nested-ternary */
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
+import { showError } from '@lib/message';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import { orderService } from '@services/index';
-import { message } from 'antd';
 import Head from 'next/head';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 
 interface IProps {
   deliveryStatus: string;
 }
 
 function ModelOrderPage({ deliveryStatus }: IProps) {
-  const [pagination, setPagination] = useState<any>({});
-  const [searching, setSearching] = useState<boolean>(false);
-  const [list, setList] = useState<any[]>([]);
-  const [limit] = useState<number>(10);
-  const [filter, setFilter] = useState<any>({});
-  const [sortBy, setSortBy] = useState<string>('updatedAt');
-  const [sort, setSort] = useState<string>('desc');
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const search = async (page = 1) => {
-    try {
-      setSearching(true);
-      const resp = await orderService.search({
-        ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total,
-        pageSize: limit,
-        responsive: Boolean
-      });
-      setSearching(false);
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-      setSearching(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleTableChange, handleFilter
+  } = useClientFetch(buildUrl(orderService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  useEffect(() => {
-    search();
-  }, [filter, sortBy, sort]);
-
-  const handleTableChange = async (page, filters, sorter) => {
-    const pager = { ...page };
-    pager.current = page.current;
-    setPagination(page);
-    setSortBy(sorter.field || 'updatedAt');
-    setSort(
-      sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    );
-  };
-
-  const handleFilter = async (values) => {
-    setFilter({ ...filter, ...values });
-  };
-
-  useEffect(() => {
-    if (deliveryStatus) {
-      setFilter({ deliveryStatus });
-    }
-  }, [deliveryStatus]);
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -87,19 +47,23 @@ function ModelOrderPage({ deliveryStatus }: IProps) {
           />
           <OrderSearchFilter
             onSubmit={handleFilter}
+            defaultDeliveryStatus={deliveryStatus}
           />
           <div style={{ marginBottom: '20px' }} />
           <div className="table-responsive">
             <OrderTableList
-              dataSource={list}
+              dataSource={data?.data || []}
               rowKey="_id"
-              loading={searching}
-              pagination={pagination}
+              loading={isLoading}
+              pagination={{
+                total: data?.total || 0,
+                current: Number(current),
+                pageSize: Number(pageSize)
+              }}
               onChange={handleTableChange}
             />
           </div>
         </div>
-
       </Page>
     </>
   );

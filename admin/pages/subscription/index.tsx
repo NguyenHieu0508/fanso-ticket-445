@@ -2,87 +2,54 @@ import { message } from 'antd';
 import Head from 'next/head';
 import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
-import { PureComponent } from 'react';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListSubscription } from '@components/subscription/table-list-subscription';
 import { ISubscription } from 'src/interfaces';
 import { subscriptionService } from '@services/subscription.service';
-import { getResponseError } from '@lib/utils';
 import moment from 'moment';
 import { isMobile } from 'react-device-detect';
+import { showError } from '@lib/message';
+import { useRouter } from 'next/router';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 
-interface IProps { }
-interface IStates {
-  subscriptionList: ISubscription[];
-  loading: boolean;
-  pagination: {
-    pageSize: number;
-    current: number;
-    total: number;
-  };
-  sort: string;
-  sortBy: string;
-  filter: {};
-}
+function SubscriptionPage() {
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-class SubscriptionPage extends PureComponent<IProps, IStates> {
-  constructor(props: IProps) {
-    super(props);
-    this.state = {
-      subscriptionList: [],
-      loading: false,
-      pagination: {
-        pageSize: 10,
-        current: 1,
-        total: 0
-      },
-      sort: 'desc',
-      sortBy: 'updatedAt',
-      filter: {}
-    };
+  const {
+    data, error, isLoading, handleTableChange, handleFilter
+  } = useClientFetch(buildUrl(subscriptionService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
   }
 
-  componentDidMount() {
-    this.getData();
-  }
-
-  handleFilter = async (values) => {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.getData();
-  };
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      // eslint-disable-next-line no-nested-ternary
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.getData();
-  };
-
-  onCancelSubscription = async (subscription: ISubscription) => {
+  const onCancelSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to cancel the subscription?')) {
       return;
     }
     try {
       await subscriptionService.cancelSubscription(subscription._id, subscription.paymentGateway);
-      this.getData();
       message.success('The subscription has been cancelled');
-    } catch (error) {
-      const err = await Promise.resolve(error);
-      message.error(getResponseError(err));
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
+    } catch (e) {
+      showError(e);
     }
   };
 
-  onRenewSubscription = async (subscription: ISubscription) => {
+  const onRenewSubscription = async (subscription: ISubscription) => {
     if (!window.confirm('Are you sure you want to reactivate this subscription?')) {
       return;
     }
@@ -103,68 +70,45 @@ class SubscriptionPage extends PureComponent<IProps, IStates> {
           expiredAt: moment().add(1, 'd'), subscriptionType, status: 'active'
         });
       }
-
-      this.getData();
       message.success('This subscription have been reactivated');
-    } catch (error) {
-      const err = await Promise.resolve(error);
-      message.error(getResponseError(err));
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
+    } catch (e) {
+      showError(e);
     }
   };
 
-  getData = async () => {
-    const {
-      filter, sort, sortBy, pagination
-    } = this.state;
-    try {
-      await this.setState({ loading: true });
-      const resp = await subscriptionService.search({
-        ...filter,
-        sort,
-        sortBy,
-        limit: pagination.pageSize,
-        offset: (pagination.current - 1) * pagination.pageSize
-      });
-
-      await this.setState({
-        subscriptionList: resp.data.data,
-        pagination: { ...pagination, total: resp.data.total }
-      });
-    } catch (error) {
-      message.error(getResponseError(error) || 'An error occured. Please try again.');
-    } finally {
-      this.setState({ loading: false });
-    }
-  };
-
-  render() {
-    const { subscriptionList, pagination, loading } = this.state;
-    return (
-      <>
-        <Head>
-          <title>Subscriptions</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Subscriptions' }]} />
-        <Page>
-          <SearchFilter searchWithPerformer onSubmit={this.handleFilter.bind(this)} keyword keywordPlaceholder="Filter by ID" />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListSubscription
-              dataSource={subscriptionList}
-              pagination={{
-                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
-              }}
-              loading={loading}
-              onChange={this.handleTableChange.bind(this)}
-              rowKey="_id"
-              onCancelSubscription={this.onCancelSubscription.bind(this)}
-              onRenewSubscription={this.onRenewSubscription.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>Subscriptions</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Subscriptions' }]} />
+      <Page>
+        <SearchFilter searchWithPerformer onSubmit={handleFilter} keyword keywordPlaceholder="Filter by ID" />
+        <div className="table-responsive">
+          <TableListSubscription
+            dataSource={data?.data || []}
+            pagination={{
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize),
+              position: ['bottomCenter'],
+              showSizeChanger: false,
+              simple: isMobile
+            }}
+            loading={isLoading}
+            onChange={handleTableChange}
+            rowKey="_id"
+            onCancelSubscription={onCancelSubscription}
+            onRenewSubscription={onRenewSubscription}
+          />
+        </div>
+      </Page>
+    </>
+  );
 }
 
 export default SubscriptionPage;

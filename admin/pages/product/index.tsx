@@ -1,160 +1,93 @@
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { productService } from '@services/product.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
 import { BreadcrumbComponent } from '@components/common';
-import { isMobile } from 'react-device-detect';
 import { showError } from '@lib/message';
+import { useRouter } from 'next/router';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 
-interface IProps {
-  performerId: string;
-}
+const statuses = [
+  {
+    key: '',
+    text: 'All'
+  },
+  {
+    key: 'active',
+    text: 'Active'
+  },
+  {
+    key: 'inactive',
+    text: 'Inactive'
+  }
+];
 
-class Products extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    return ctx.query;
+function Products() {
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
+
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(productService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
   }
 
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'createdAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    const { performerId } = this.props;
-    const { filter } = this.state;
-    if (performerId) {
-      await this.setState({
-        filter: {
-          ...filter,
-          ...{ performerId }
-        }
-      });
-    }
-    this.search();
-  }
-
-  handleTableChange = async (pagination, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagination.current;
-    await this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'createdAt',
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    try {
-      this.setState({ searching: true });
-      const {
-        filter, limit, sort, sortBy, pagination
-      } = this.state;
-      const resp = await productService.search({
-        ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort,
-        sortBy
-      });
-      this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit,
-          responsive: Boolean
-        }
-      });
-    } catch (e) {
-      showError(e);
-      this.setState({ searching: false });
-    }
-  }
-
-  async deleteProduct(id: string) {
-    const { pagination } = this.state;
+  const deleteProduct = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this product?')) {
       return;
     }
     try {
       await productService.delete(id);
       message.success('Deleted successfully');
-      await this.search(pagination.current);
     } catch (e) {
       showError(e);
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const { performerId } = this.props;
-    const statuses = [
-      {
-        key: '',
-        text: 'All'
-      },
-      {
-        key: 'active',
-        text: 'Active'
-      },
-      {
-        key: 'inactive',
-        text: 'Inactive'
-      }
-    ];
-
-    return (
-      <>
-        <Head>
-          <title>Products</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Products' }]} />
-        <Page>
-          <SearchFilter
-            statuses={statuses}
-            onSubmit={this.handleFilter.bind(this)}
-            searchWithPerformer
-            performerId={performerId || ''}
+  return (
+    <>
+      <Head>
+        <title>Products</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Products' }]} />
+      <Page>
+        <SearchFilter
+          statuses={statuses}
+          onSubmit={handleFilter}
+          searchWithPerformer
+          performerId={`${router?.query?.performerId || ''}`}
+        />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <TableListProduct
+            dataSource={data?.data || []}
+            rowKey="_id"
+            loading={isLoading}
+            pagination={{
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize)
+            }}
+            onChange={handleTableChange}
+            deleteProduct={deleteProduct}
           />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <TableListProduct
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={{
-                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
-              }}
-              onChange={this.handleTableChange.bind(this)}
-              deleteProduct={this.deleteProduct.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+        </div>
+      </Page>
+    </>
+  );
 }
 
 export default Products;

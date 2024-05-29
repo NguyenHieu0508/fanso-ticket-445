@@ -10,7 +10,6 @@ interface IProps {
   submitting: boolean;
 }
 
-
 export function FormCoupon(props: IProps) {
   const { coupon, onFinish, submitting } = props;
   return (

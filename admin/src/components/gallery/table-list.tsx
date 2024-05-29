@@ -179,7 +179,7 @@ export function TableListGallery({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{ ...pagination, simple: isMobile }}
+      pagination={{ ...pagination, position: ['bottomCenter'], simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );
