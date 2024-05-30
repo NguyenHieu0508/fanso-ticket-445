@@ -15,9 +15,11 @@ function FanRegister({ loginPlaceholderImage, googleLoginClientId }: P) {
   return (
     <>
       <SeoMetaHead pageTitle="Fans Sign Up" />
-      <GoogleOAuthProvider clientId={googleLoginClientId}>
-        <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />
-      </GoogleOAuthProvider>
+      {googleLoginClientId ? (
+        <GoogleOAuthProvider clientId={googleLoginClientId}>
+          <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />
+        </GoogleOAuthProvider>
+      ) : <FanRegisterForm loginPlaceholderImage={loginPlaceholderImage} />}
     </>
   );
 }

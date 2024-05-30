@@ -77,9 +77,11 @@ function Login({
             <p className="text-center">
               <small>Sign up to make money and interact with your fans!</small>
             </p>
-            <GoogleOAuthProvider clientId={googleLoginClientId}>
-              <SocialLoginGroup />
-            </GoogleOAuthProvider>
+            {googleLoginClientId ? (
+              <GoogleOAuthProvider clientId={googleLoginClientId}>
+                <SocialLoginGroup />
+              </GoogleOAuthProvider>
+            ) : <SocialLoginGroup />}
             <LoginForm />
           </div>
         </div>

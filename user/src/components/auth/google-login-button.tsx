@@ -13,6 +13,8 @@ import style from './google-login-button.module.scss';
 function GoogleLoginButton() {
   const { data: settings } = useSettings(['googleLoginEnabled', 'googleLoginClientId']);
   const user: IUser = useSelector((state: any) => state.user.current);
+  if (!settings.googleLoginEnabled || !settings.googleLoginClientId || !!user._id) return null;
+
   const dipatch = useDispatch();
 
   const onGoogleLogin = async (resp) => {
@@ -47,8 +49,6 @@ function GoogleLoginButton() {
     onError: () => message.error('Login failed!'),
     onSuccess: onGoogleLogin
   });
-
-  if (!settings.googleLoginEnabled || !settings.googleLoginClientId || !!user._id) return null;
 
   return (
     <Button
