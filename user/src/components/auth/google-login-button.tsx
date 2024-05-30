@@ -3,17 +3,20 @@ import { loginSocial } from '@redux/auth/actions';
 import { authService } from '@services/auth.service';
 import { Button, message } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
-import useSettings from 'src/hooks/use-settings';
 
 import { showError } from '@lib/utils';
 import { IUser } from '@interfaces/user';
 import { useGoogleOneTapLogin, useGoogleLogin } from '@react-oauth/google';
 import style from './google-login-button.module.scss';
 
-function GoogleLoginButton() {
-  const { data: settings } = useSettings(['googleLoginEnabled', 'googleLoginClientId']);
+interface IProps {
+  googleLoginClientId: string;
+}
+
+function GoogleLoginButton({
+  googleLoginClientId
+}: IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
-  if (!settings.googleLoginEnabled || !settings.googleLoginClientId || !!user._id) return null;
 
   const dipatch = useDispatch();
 
@@ -49,6 +52,8 @@ function GoogleLoginButton() {
     onError: () => message.error('Login failed!'),
     onSuccess: onGoogleLogin
   });
+
+  if (!googleLoginClientId || !!user._id) return null;
 
   return (
     <Button

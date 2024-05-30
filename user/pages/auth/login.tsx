@@ -1,13 +1,11 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { settingService } from '@services/setting.service';
 import dynamic from 'next/dynamic';
-import { NextPageContext } from 'next/types';
 import Image from 'next/image';
 import { useEffect } from 'react';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import Router from 'next/router';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -77,11 +75,7 @@ function Login({
             <p className="text-center">
               <small>Sign up to make money and interact with your fans!</small>
             </p>
-            {googleLoginClientId ? (
-              <GoogleOAuthProvider clientId={googleLoginClientId}>
-                <SocialLoginGroup />
-              </GoogleOAuthProvider>
-            ) : <SocialLoginGroup />}
+            <SocialLoginGroup />
             <LoginForm />
           </div>
         </div>
@@ -93,21 +87,19 @@ function Login({
 Login.authenticate = false;
 Login.layout = 'public';
 
-export const getServerSideProps = async (ctx: NextPageContext) => {
+export const getServerSideProps = async () => {
   const meta = await settingService.valueByKeys([
     'homeTitle',
     'homeMetaKeywords',
     'homeMetaDescription',
-    'loginPlaceholderImage',
-    'googleLoginClientId'
+    'loginPlaceholderImage'
   ]);
   return {
     props: {
       title: meta?.homeTitle || '',
       metaKeywords: meta?.homeMetaKeywords || '',
       metaDescription: meta?.homeMetaDescription || '',
-      loginPlaceholderImage: meta?.loginPlaceholderImage || '',
-      googleLoginClientId: meta?.googleLoginClientId || ''
+      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
     }
   };
 };
