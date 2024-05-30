@@ -2,8 +2,7 @@ import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/common/search-filter';
 import PaymentTableList from '@components/purchase-item/payment-token-history-table';
-import { getResponseError } from '@lib/utils';
-import { message } from 'antd';
+import { showError } from '@lib/message';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
@@ -37,8 +36,8 @@ function PurchasedItemHistoryPage() {
       setSearching(false);
       setPaymentList(resp.data.data);
       setPagination({ ...pagination, total: resp.data.total });
-    } catch (error) {
-      message.error(getResponseError(await error));
+    } catch (e) {
+      showError(e);
       setSearching(false);
     } finally {
       setLoading(false);

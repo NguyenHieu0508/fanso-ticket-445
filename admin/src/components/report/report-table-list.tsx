@@ -1,7 +1,7 @@
 /* eslint-disable react/destructuring-assignment */
 import { formatDate } from '@lib/date';
 import {
-  Button, Collapse, Table, Tag
+  Collapse, Table, Tag
 } from 'antd';
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
@@ -11,7 +11,6 @@ interface IProps {
   total: number;
   pageSize: number;
   searching: boolean;
-  submiting: boolean;
   onChange: Function;
 }
 

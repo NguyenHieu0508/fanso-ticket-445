@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
+import { useState } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { FormSubscription } from '@components/subscription/form-subscription';
@@ -8,14 +8,12 @@ import Router from 'next/router';
 import { subscriptionService } from '@services/subscription.service';
 import { showError } from '@lib/message';
 
-class SubscriptionCreate extends PureComponent {
-  state = {
-    submiting: false
-  };
+function SubscriptionCreate() {
+  const [submiting, setSubmiting] = useState(false);
 
-  async submit(data) {
+  const submit = async (data) => {
     try {
-      this.setState({ submiting: true });
+      setSubmiting(true);
       await subscriptionService.create(data);
       message.success('Created successfully');
       Router.push(
@@ -24,28 +22,25 @@ class SubscriptionCreate extends PureComponent {
         }
       );
     } catch (e) {
-      // TODO - check and show error here
       showError(e);
-      this.setState({ submiting: false });
+    } finally {
+      setSubmiting(false);
     }
-  }
+  };
 
-  render() {
-    const { submiting } = this.state;
-    return (
-      <>
-        <Head>
-          <title>New subscription</title>
-        </Head>
-        <BreadcrumbComponent
-          breadcrumbs={[{ title: 'Subscriptions', href: '/subscription' }, { title: 'New subscription' }]}
-        />
-        <Page>
-          <FormSubscription onFinish={this.submit.bind(this)} submiting={submiting} />
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>New subscription</title>
+      </Head>
+      <BreadcrumbComponent
+        breadcrumbs={[{ title: 'Subscriptions', href: '/subscription' }, { title: 'New subscription' }]}
+      />
+      <Page>
+        <FormSubscription onFinish={submit} submiting={submiting} />
+      </Page>
+    </>
+  );
 }
 
 export default SubscriptionCreate;

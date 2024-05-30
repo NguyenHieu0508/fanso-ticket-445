@@ -2,7 +2,7 @@ import { PureComponent } from 'react';
 import {
   Row, Col, Select, DatePicker
 } from 'antd';
-import dayjs from 'dayjs'
+import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
 
@@ -30,7 +30,8 @@ const deliveryStatuses = [
 ];
 
 interface IProps {
-  onSubmit?: Function;
+  onSubmit: Function;
+  defaultDeliveryStatus: string;
 }
 
 export class OrderSearchFilter extends PureComponent<IProps> {
@@ -41,7 +42,7 @@ export class OrderSearchFilter extends PureComponent<IProps> {
   };
 
   render() {
-    const { onSubmit } = this.props;
+    const { onSubmit, defaultDeliveryStatus } = this.props;
     return (
       <Row gutter={24}>
         <Col lg={6} md={12} xs={12}>
@@ -49,7 +50,7 @@ export class OrderSearchFilter extends PureComponent<IProps> {
             onChange={(val) => this.setState({ deliveryStatus: val }, () => onSubmit(this.state))}
             style={{ width: '100%' }}
             placeholder="Select delivery status"
-            defaultValue=""
+            defaultValue={defaultDeliveryStatus}
           >
             {deliveryStatuses.map((s) => (
               <Select.Option key={s.key} value={s.key}>

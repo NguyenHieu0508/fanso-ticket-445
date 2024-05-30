@@ -605,12 +605,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                      <a>
-                        Intro video is
-                        {config.MAX_SIZE_TEASER || 200}
-                        MB or below
-                      </a>
-                    )}
+                  <a>
+                    Intro video is
+                    {config.MAX_SIZE_TEASER || 200}
+                    MB or below
+                  </a>
+                  )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />

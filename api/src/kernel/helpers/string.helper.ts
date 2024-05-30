@@ -210,8 +210,7 @@ export const getFileName = (fullPath: string, removeExtension: boolean) => {
   /* eslint-disable */
   const name = fullPath.replace(/^.*[\\\/]/, '');
 
-  return removeExtension ? name.replace(/\.[^/.]+$/, '') : name;
-  /* eslint-enable */
+  return removeExtension ? name.replace(/\.[^/.]+$/, '').replaceAll(' ', '_') : name.replaceAll(' ', '_');
 };
 
 export const getFilePath = (fullPath) => fullPath.substring(0, fullPath.lastIndexOf('/'));

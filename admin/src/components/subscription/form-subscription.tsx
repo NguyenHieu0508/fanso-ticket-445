@@ -10,7 +10,6 @@ interface IProps {
   submiting: boolean;
 }
 
-
 export function FormSubscription({ onFinish, submiting }: IProps) {
   const [formRef] = Form.useForm();
 

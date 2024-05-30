@@ -10,9 +10,9 @@ import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
 import { payoutRequestService, utilsService } from 'src/services';
 import Router from 'next/router';
-import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
 import nextCookie from 'next-cookies';
+import { showError } from '@lib/message';
 import style from './detail.module.scss';
 
 interface IProps {
@@ -42,8 +42,7 @@ function PayoutDetailPage({
       message.success('Updated successfully');
       Router.replace('/payout-request');
     } catch (e) {
-      const err = await Promise.resolve(e);
-      message.error(getResponseError(err), 10);
+      showError(e);
     } finally {
       setSubmiting(false);
     }
@@ -56,8 +55,7 @@ function PayoutDetailPage({
       });
       setStats(resp.data);
     } catch (e) {
-      const err = await Promise.resolve(e);
-      message.error(getResponseError(err));
+      showError(e);
     }
   };
 
