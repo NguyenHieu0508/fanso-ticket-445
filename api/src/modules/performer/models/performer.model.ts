@@ -130,4 +130,28 @@ export class PerformerModel extends Document {
   isFeatured: boolean;
 
   categoryIds: Types.ObjectId[];
+
+  education: string;
+
+  team: string;
+
+  phoneNumber: string;
+
+  position: string;
+
+  jersey: string;
+
+  instagram: string;
+
+  tiktok: string;
+
+  twitter: string;
+
+  personalWeb: string;
+
+  managerName: string;
+
+  company: string;
+
+  managerEmail: string;
 }

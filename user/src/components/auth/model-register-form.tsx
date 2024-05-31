@@ -34,31 +34,35 @@ const connector = connect(mapStatesToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
-  categories: IPerformerCategory[]
+  categories: IPerformerCategory[],
+  teams: [],
+  schools: [],
 }
 
 const educationOptions = [
-  { label: 'College', value: 'college' },
-  { label: 'High School', value: 'high-school' },
-  { label: 'Other', value: 'other' }
+  { label: 'College', value: 'College' },
+  { label: 'High School', value: 'High School' },
+  { label: 'Other', value: 'Other' }
 ];
 
 const teamOptions = [
-  { label: 'All Teams', value: 'all-teams' },
-  { label: 'Men\'s', value: 'mens' },
-  { label: 'Women\'s', value: 'womens' }
+  { label: 'All Teams', value: 'All Teams' },
+  { label: 'Men\'s', value: 'Men\'s' },
+  { label: 'Women\'s', value: 'Women\'s' }
 ];
 
 function ModelRegisterForm({
   siteName,
-  categories
+  categories,
+  teams,
+  schools
 }: P) {
   const router = useRouter();
   const idFile = useRef(null);
   const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [educationTab, setEducationTab] = useState('college');
-  const [teamTab, setTeamTab] = useState('all-teams');
+  const [educationTabValue, setEducationTabValue] = useState('College');
+  const [teamTabValue, setTeamTabValue] = useState('All Teams');
 
   const onFileReaded = (file: File, type: string) => {
     if (file && type === 'idFile') {
@@ -112,18 +116,19 @@ function ModelRegisterForm({
 
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
     switch (type) {
-      case 'team':
-        setTeamTab(value);
-        break;
       case 'education':
-        setEducationTab(value);
+      { setEducationTabValue(value);
         break;
+      }
+      case 'team':
+      { setTeamTabValue(value);
+        break;
+      }
       default:
         return false;
     }
     return true;
   };
-  const onSearch: SearchProps['onSearch'] = (value, _e, info) => console.log(info?.source, value);
 
   return (
     <div className="main-container">
@@ -144,17 +149,40 @@ function ModelRegisterForm({
           <Row>
             <Col xs={24} sm={24} md={14} lg={14}>
               <Row>
+                <Divider>School</Divider>
                 <Col span={24}>
                   <Space direction="vertical">
-                    <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTab} optionType="button" />
-                    <Search placeholder="Filter College" allowClear onSearch={onSearch} style={{ width: 200 }} />
+                    <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabValue} optionType="button" />
+                    <Form.Item name="education" rules={[{ required: true }]}>
+                      <Select
+                        style={{ width: '100%' }}
+                        placeholder={`Select ${educationTabValue}`}
+                      >
+                        {schools.map((s : any) => (
+                          <Select.Option key={s.Id} value={s.Id}>
+                            {s.Name || s.Id}
+                          </Select.Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
                   </Space>
                 </Col>
                 <Divider>Sport</Divider>
                 <Col span={24}>
                   <Space direction="vertical">
-                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTab} optionType="button" />
-                    <Search placeholder="Filter College" allowClear onSearch={onSearch} style={{ width: 200 }} />
+                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabValue} optionType="button" />
+                    <Form.Item name="team" rules={[{ required: true }]}>
+                      <Select
+                        style={{ width: '100%' }}
+                        placeholder={`Select ${teamTabValue}`}
+                      >
+                        {teams.map((s : any) => (
+                          <Select.Option key={s.sport} value={s.sport}>
+                            {s.sport}
+                          </Select.Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
                   </Space>
                 </Col>
                 <Divider>Player Info</Divider>
@@ -211,19 +239,23 @@ function ModelRegisterForm({
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item name="country" rules={[{ required: true }]}>
-                    <Select showSearch optionFilterProp="label">
-                      {COUNTRIES.map((c) => (
-                        <Option value={c.code} key={c.code} label={c.name}>
-                          <img alt="country_flag" src={c.flag} width="25px" />
-                          {' '}
-                          {c.name}
-                        </Option>
-                      ))}
-                    </Select>
+                  <Form.Item
+                    name="username"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      { required: true, message: 'Please input your username!' },
+                      {
+
+                        pattern: /^[a-z0-9]+$/g,
+                        message: 'Username must contain only lowercase alphanumerics only!'
+                      },
+                      { min: 3, message: 'username must containt at least 3 characters' }
+                    ]}
+                  >
+                    <Input placeholder="Username" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
+                <Col span={24}>
                   <Form.Item
                     name="email"
                     validateTrigger={['onChange', 'onBlur']}
@@ -239,6 +271,19 @@ function ModelRegisterForm({
                     ]}
                   >
                     <Input className={style['register-input']} placeholder="Email address" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="country" rules={[{ required: true }]}>
+                    <Select showSearch optionFilterProp="label">
+                      {COUNTRIES.map((c) => (
+                        <Option value={c.code} key={c.code} label={c.name}>
+                          <img alt="country_flag" src={c.flag} width="25px" />
+                          {' '}
+                          {c.name}
+                        </Option>
+                      ))}
+                    </Select>
                   </Form.Item>
                 </Col>
                 <Col span={12}>

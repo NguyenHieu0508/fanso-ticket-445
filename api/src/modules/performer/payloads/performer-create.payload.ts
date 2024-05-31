@@ -195,7 +195,7 @@ export class PerformerRegisterPayload {
     team: string;
 
   @ApiProperty()
-  @IsNumber()
+  @IsString()
   @IsOptional()
     phoneNumber: string;
 
@@ -240,7 +240,7 @@ export class PerformerRegisterPayload {
     company: string;
 
   @ApiProperty()
-  @IsString()
+  @IsEmail()
   @IsOptional()
     managerEmail: string;
 }

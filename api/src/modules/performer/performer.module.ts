@@ -6,10 +6,10 @@ import { SubscriptionModule } from '../subscription/subscription.module';
 import { SettingModule } from '../settings/setting.module';
 import { performerProviders } from './providers';
 import {
-  CategoryService, CategorySearchService, PerformerService, PerformerSearchService
+  CategoryService, CategorySearchService, PerformerService, PerformerSearchService, OnboardingService
 } from './services';
 import {
-  CategoryController, AdminCategoryController, AdminPerformerController, PerformerController
+  CategoryController, AdminCategoryController, AdminPerformerController, PerformerController, OnboardingController
 } from './controllers';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -45,6 +45,7 @@ import { FollowModule } from '../follow/follow.module';
     CategorySearchService,
     PerformerService,
     PerformerSearchService,
+    OnboardingService,
     PerformerAssetsListener,
     PerformerConnectedListener,
     UpdatePerformerStatusListener,
@@ -54,7 +55,8 @@ import { FollowModule } from '../follow/follow.module';
     CategoryController,
     AdminCategoryController,
     AdminPerformerController,
-    PerformerController
+    PerformerController,
+    OnboardingController
   ],
   exports: [
     ...performerProviders,
