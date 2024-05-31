@@ -208,9 +208,10 @@ export const generateUuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace
  */
 export const getFileName = (fullPath: string, removeExtension: boolean) => {
   /* eslint-disable */
-  const name = fullPath.replace(/^.*[\\\/]/, '');
+  const name = fullPath.replace(/[\s~`!@#$%^&*(){}\[\];:"'<,>?\/\\|+=]/g, '');
 
-  return removeExtension ? name.replace(/\.[^/.]+$/, '').replaceAll(' ', '_') : name.replaceAll(' ', '_');
+  return removeExtension ? name.replace(/\.[^/.]+$/, ''): name;
+  /* eslint-enable */
 };
 
 export const getFilePath = (fullPath) => fullPath.substring(0, fullPath.lastIndexOf('/'));
