@@ -5,7 +5,7 @@ import {
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
-  Button, Checkbox, Col, DatePicker,
+  Button, Checkbox, Col,
   Form, Input, message, Modal,
   Popover, Progress, Row, Select, Upload
 } from 'antd';
@@ -23,6 +23,8 @@ import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import dynamic from 'next/dynamic';
+import { CustomDateSelect } from '@components/common/dropdown-date';
+import moment from 'moment';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -58,6 +60,7 @@ export function PerformerAccountForm({
   const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
   const [previewVideoName, setPreviewVideoName] = useState(user?.welcomeVideoName || '');
   const [isShowPreview, setIsShowPreview] = useState(false);
+  const [selectedDate, setSelectedDate] = useState('');
   const dispatch = useDispatch();
 
   const handleVideoChange = (info: any) => {
@@ -113,10 +116,17 @@ export function PerformerAccountForm({
   };
 
   const submit = (data: any) => {
+    const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
+
     dispatch(updatePerformer({
       ...user,
-      ...data
+      ...data,
+      dateOfBirth
     }));
+  };
+
+  const onDateSeleted = (data: any) => {
+    setSelectedDate(moment(data).format('MM-DD-YY'));
   };
 
   const { publicRuntimeConfig: config } = getConfig();
@@ -350,12 +360,7 @@ export function PerformerAccountForm({
               }
             ]}
           >
-            <DatePicker
-              style={{ width: '100%' }}
-              placeholder="MM/DD/YY"
-              format="MM/DD/YY"
-              disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
-            />
+            <CustomDateSelect onChange={onDateSeleted} date={user.dateOfBirth && moment(user.dateOfBirth).format('MM-DD-YY')} />
           </Form.Item>
         </Col>
         <Col span={24}>
