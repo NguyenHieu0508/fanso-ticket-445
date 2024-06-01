@@ -89,9 +89,9 @@ export function FormProduct(props: IProps) {
         })
       }
     >
-      <Form.Item name="performerId" label="Creator" rules={[{ required: true }]}>
+      <Form.Item name="performerId" label="Athlete" rules={[{ required: true }]}>
         <SelectPerformerDropdown
-          placeholder="Select a creator"
+          placeholder="Select a athlete"
           disabled={haveProduct}
           defaultValue={product && product.performerId}
           onSelect={(val) => setFormVal('performerId', val)}

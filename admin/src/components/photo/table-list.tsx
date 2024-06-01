@@ -33,7 +33,7 @@ export function TableListPhoto({
       sorter: true
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performer',
       render(performer: IPerformer) {
         return (

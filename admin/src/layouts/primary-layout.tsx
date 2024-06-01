@@ -1,6 +1,7 @@
 import { FloatButton } from 'antd';
 import { connect } from 'react-redux';
 import { updateUIValue, loadUIValue } from 'src/redux/ui/actions';
+import Sider from '@components/common/layout/sider';
 import { IUIConfig } from 'src/interfaces/ui-config';
 import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
@@ -15,10 +16,7 @@ import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { IUser } from 'src/interfaces';
 import classnames from 'classnames';
-import dynamic from 'next/dynamic';
 import style from './primary-layout.module.scss';
-
-const Sider = dynamic(() => import('@components/common/layout/sider'), { ssr: false });
 
 interface DefaultProps extends IUIConfig {
   children: any;
@@ -146,52 +144,52 @@ function PrimaryLayout({
     },
     {
       id: 'accounts',
-      name: 'Users',
+      name: 'Boosters',
       icon: <UserOutlined />,
       children: [
         {
-          name: 'All users',
-          id: 'users',
-          route: '/users'
+          name: 'All boosters',
+          id: 'boosters',
+          route: '/boosters'
         },
         {
           name: 'Create new',
-          id: 'users-create',
-          route: '/users/create'
+          id: 'boosters-create',
+          route: '/boosters/create'
         }
       ]
     },
     {
-      id: 'performers',
-      name: 'Creators',
+      id: 'athletes',
+      name: 'Athletes',
       icon: <WomanOutlined />,
       children: [
         {
-          name: 'All Creators',
-          id: 'creators',
-          route: '/creator'
+          name: 'All Athletes',
+          id: 'athletes',
+          route: '/athletes'
         },
         {
           name: 'Create new',
           id: 'create-performers',
-          route: '/creator/create'
+          route: '/athletes/create'
         }
       ]
     },
     {
       id: 'category',
-      name: 'Creator Categories',
+      name: 'Athlete Categories',
       icon: <AreaChartOutlined />,
       children: [
         {
           id: 'Category-list',
           name: 'All categories',
-          route: '/creator-category'
+          route: '/athlete-category'
         },
         {
           id: 'Category-create',
           name: 'Create New',
-          route: '/creator-category/create'
+          route: '/athlete-category/create'
         }
       ]
     },

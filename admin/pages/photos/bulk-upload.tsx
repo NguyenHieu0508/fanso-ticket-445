@@ -90,7 +90,7 @@ function BulkUploadPhoto({ galleryId }: IProps) {
   const submit = async (data: any) => {
     const uploadFiles = fileList.filter((f) => !['uploading', 'done'].includes(f.status));
     if (!data.performerId) {
-      message.error('Please select creator!');
+      message.error('Please select athlete!');
       return;
     }
     if (!data.galleryId) {

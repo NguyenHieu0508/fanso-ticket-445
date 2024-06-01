@@ -107,7 +107,7 @@ function PayoutDetailPage({
           </div>
           <Divider />
           <div className="item-list">
-            <strong>Creator</strong>
+            <strong>Athlete</strong>
             <div>
               :
               {' '}
@@ -134,7 +134,7 @@ function PayoutDetailPage({
             </div>
           </div>
           <div className="item-list">
-            <strong>Note from the creator</strong>
+            <strong>Note from the athlete</strong>
             <div>
               :
               {' '}
@@ -258,7 +258,7 @@ function PayoutDetailPage({
             </Select>
           </div>
           <div style={{ marginBottom: '10px' }}>
-            <p>Note to the creator: </p>
+            <p>Note to the athlete: </p>
             <Input.TextArea
               defaultValue={adminNote}
               style={{ width: '100%' }}

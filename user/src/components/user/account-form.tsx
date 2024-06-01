@@ -5,10 +5,11 @@ import { updateCurrentUserAvatar, updateUser } from '@redux/user/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import {
-  Button, Col, Form, Input, Popover, Row, Select, message
+  Button, Col, Form, Input, Popover, Row, message
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import useCountdown from 'src/hooks/use-countdown';
 import style from './account-form.module.scss';
 
 const layout = {
@@ -19,7 +20,9 @@ const layout = {
 function UserAccountFormComponent() {
   const { current: user, updating } = useSelector((state: any) => state.user);
   const dispatch = useDispatch();
-  const [countTime, setCountTime] = useState(60);
+  const numCountdown = 60;
+  const { countTime, setCountdown } = useCountdown();
+  const [submiting, setSubmiting] = useState(false);
   const countRef = useRef() as any;
 
   const onFinish = (data) => {
@@ -30,30 +33,21 @@ function UserAccountFormComponent() {
     dispatch(updateCurrentUserAvatar(data.response.data.url));
   };
 
-  const handleCountdown = () => {
-    if (countTime === 0) {
-      setCountTime(60);
-      countRef.current && clearTimeout(countRef.current);
-      return;
-    }
-    setCountTime((s) => s - 1);
-    countRef.current = setTimeout(() => handleCountdown, 1000);
-  };
-
   const verifyEmail = async () => {
     try {
+      setSubmiting(true);
       const resp = await authService.verifyEmail({
         sourceType: 'user',
         source: user
       });
-      handleCountdown();
+      setCountdown(numCountdown);
       message.success(resp.data.message);
     } catch (e) {
       showError(e);
+    } finally {
+      setSubmiting(false);
     }
   };
-
-  useEffect(() => () => { countRef.current && clearTimeout(countRef.current); }, [countTime]);
 
   return (
     <Form
@@ -116,48 +110,6 @@ function UserAccountFormComponent() {
         </Col>
         <Col xs={24} sm={12}>
           <Form.Item
-            name="email"
-            label={(
-              <span style={{ fontSize: 10 }}>
-                Email Address
-                {'  '}
-                {user.verifiedEmail ? (
-                  <Popover title="Your email address is verified" content={null}>
-                    <a className="success-color">Verified!</a>
-                  </Popover>
-                ) : (
-                  <Popover
-                    title="Your email address is not verified"
-                    content={(
-                      <Button
-                        type="primary"
-                        onClick={() => verifyEmail()}
-                        disabled={!user.email || countTime < 60}
-                        loading={countTime < 60}
-                      >
-                        Click here to
-                        {' '}
-                        {countTime < 60 ? 'resend' : 'send'}
-                        {' '}
-                        the verification link
-                        {' '}
-                        {countTime < 60 && `${countTime}s`}
-                      </Button>
-                    )}
-                  >
-                    <a className="error-color">Not verified!</a>
-                  </Popover>
-                )}
-              </span>
-            )}
-            rules={[{ type: 'email' }, { required: true, message: 'Please input your email address!' }]}
-            validateTrigger={['onChange', 'onBlur']}
-          >
-            <Input disabled={user.verifiedEmail} placeholder="Email Address" />
-          </Form.Item>
-        </Col>
-        <Col xs={24} sm={12}>
-          <Form.Item
             name="name"
             label="Display Name"
             validateTrigger={['onChange', 'onBlur']}
@@ -176,7 +128,7 @@ function UserAccountFormComponent() {
             <Input placeholder="Display Name" />
           </Form.Item>
         </Col>
-        <Col xs={24} sm={12}>
+        {/* <Col xs={24} sm={12}>
           <Form.Item
             name="gender"
             label="Gender"
@@ -194,7 +146,7 @@ function UserAccountFormComponent() {
               </Select.Option>
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item
             label="New Password"
@@ -233,6 +185,48 @@ function UserAccountFormComponent() {
             ]}
           >
             <Input.Password placeholder="Confirm new password" />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={12}>
+          <Form.Item
+            name="email"
+            label={(
+              <span style={{ fontSize: 10 }}>
+                Email Address
+                {'  '}
+                {user.verifiedEmail ? (
+                  <Popover title="Your email address is verified" content={null}>
+                    <a className="success-color">Verified!</a>
+                  </Popover>
+                ) : (
+                  <Popover
+                    title="Your email address is not verified"
+                    content={(
+                      <Button
+                        type="primary"
+                        onClick={() => verifyEmail()}
+                        disabled={submiting || (countTime && countTime < numCountdown + 1)}
+                        loading={submiting || (countTime && countTime < numCountdown + 1)}
+                      >
+                        Click here to
+                        {' '}
+                        {(countTime && countTime < numCountdown + 1) ? 'resend' : 'send'}
+                        {' '}
+                        the verification link
+                        {' '}
+                        {(countTime && countTime < numCountdown + 1) && `${countTime}s`}
+                      </Button>
+                    )}
+                  >
+                    <a className="error-color">Not verified!</a>
+                  </Popover>
+                )}
+              </span>
+            )}
+            rules={[{ type: 'email' }, { required: true, message: 'Please input your email address!' }]}
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input disabled={user.verifiedEmail} placeholder="Email Address" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12}>

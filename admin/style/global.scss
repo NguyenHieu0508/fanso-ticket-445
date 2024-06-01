@@ -43,11 +43,6 @@ body {
 
   .ant-card {
     background-color: var(--colorWhite);
-
-    &:hover {
-      background-color: var(--colorLightGrey);
-      opacity: 0.9;
-    }
   }
 
   .ant-breadcrumb {
@@ -632,7 +627,7 @@ body {
   }
 
 
-  @media (max-width: 550px) {
+  @media (max-width: 768px) {
 
     .ant-pagination-item,
     .ant-pagination-next,

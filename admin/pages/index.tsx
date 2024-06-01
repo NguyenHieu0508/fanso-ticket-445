@@ -95,7 +95,7 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/creator', query: { status: 'active' } }}>
+            <Link href={{ pathname: '/athletes', query: { status: 'active' } }}>
               <Card loading={fetching}>
                 <Statistic
                   title="ACTIVE CREATORS"
@@ -108,7 +108,7 @@ function Dashboard() {
 
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/creator', query: { status: 'inactive' } }}>
+            <Link href={{ pathname: '/athletes', query: { status: 'inactive' } }}>
               <Card loading={fetching}>
                 <Statistic
                   title="INACTIVE CREATORS"
@@ -120,7 +120,7 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/creator', query: { verifiedDocument: false } }}>
+            <Link href={{ pathname: '/athletes', query: { verifiedDocument: false } }}>
               <Card loading={fetching}>
                 <Statistic
                   title="NOT VERIFIED ID CREATORS"

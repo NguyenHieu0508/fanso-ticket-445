@@ -17,7 +17,7 @@ export function JoinStreamButton({ feed, user }: P) {
     }
     if (user.isPerformer) return;
     if (!feed?.isSubscribed) {
-      message.error('Please subscribe to this creator!');
+      message.error('Please subscribe to this Athlete!');
       return;
     }
     Router.push({

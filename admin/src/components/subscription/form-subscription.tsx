@@ -10,7 +10,6 @@ interface IProps {
   submiting: boolean;
 }
 
-
 export function FormSubscription({ onFinish, submiting }: IProps) {
   const [formRef] = Form.useForm();
 
@@ -50,15 +49,15 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
       </Form.Item>
       <Form.Item
         name="userId"
-        label="User"
+        label="Booster"
         rules={[{ required: true, message: 'Please select a user!' }]}
       >
         <SelectUserDropdown onSelect={(val) => setFormVal('userId', val)} />
       </Form.Item>
       <Form.Item
         name="performerId"
-        label="Creator"
-        rules={[{ required: true, message: 'Please select a creator!' }]}
+        label="Athlete"
+        rules={[{ required: true, message: 'Please select a athlete!' }]}
       >
         <SelectPerformerDropdown onSelect={(val) => setFormVal('performerId', val)} />
       </Form.Item>

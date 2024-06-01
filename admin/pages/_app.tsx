@@ -75,7 +75,7 @@ function Application({
       <Head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
       </Head>
-      <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="light">
+      <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="dark">
         <Provider store={store}>
           <main className={myFont.className}>
             <BaseLayout layout={layout}>

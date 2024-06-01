@@ -57,7 +57,7 @@ function PaymentTableList({
       }
     },
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'sourceInfo',
       key: 'user',
       render(sourceInfo) {
@@ -71,7 +71,7 @@ function PaymentTableList({
       }
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render(data, record) {
@@ -123,7 +123,7 @@ function PaymentTableList({
           case 'product':
             return <Tag color="#FFCF00">Product</Tag>;
           case 'tip':
-            return <Tag color="#dc3545">Creator Tip</Tag>;
+            return <Tag color="#dc3545">Athlete Tip</Tag>;
           case 'gift':
             return <Tag color="#dc2244">Gift</Tag>;
           case 'message':

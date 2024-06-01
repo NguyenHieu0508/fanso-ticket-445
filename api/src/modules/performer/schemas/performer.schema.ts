@@ -238,7 +238,41 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
     index: true
+  },
+  education: {
+    type: String
+  },
+  team: {
+    type: String
+  },
+  phoneNumber: {
+    type: String
+  },
+  jersey: {
+    type: String
+  },
+  instagram: {
+    type: String
+  },
+  tiktok: {
+    type: String
+  },
+  twitter: {
+    type: String
+  },
+  personalWeb: {
+    type: String
+  },
+  managerName: {
+    type: String
+  },
+  company: {
+    type: String
+  },
+  managerEmail: {
+    type: String
   }
+
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

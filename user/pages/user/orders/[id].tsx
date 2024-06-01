@@ -93,7 +93,7 @@ function OrderDetailPage({ order }: IProps) {
         )}
         >
           <Descriptions>
-            <Item key="seller" label="Creator">
+            <Item key="seller" label="Athlete">
               {order?.performerInfo?.name || order?.performerInfo?.username || 'N/A'}
             </Item>
             <Item key="name" label="Product">

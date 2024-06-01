@@ -45,7 +45,7 @@ function SelectPerformerDropdown({
 
     const data = [...[{
       disabled: !showAll,
-      label: showAll ? 'All creators' : 'Select a creator',
+      label: showAll ? 'All athletes' : 'Select a creator',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({
       value: d._id,
@@ -61,7 +61,7 @@ function SelectPerformerDropdown({
 
   return (
     <DebounceSelect
-      emptyDescription="No creator found"
+      emptyDescription="No athlete found"
       defaultOptions={defaultOptions}
       showSearch
       defaultValue={defaultValue}

@@ -1,5 +1,5 @@
 import {
-  Table, Tag, Avatar
+  Table, Tag, Avatar, Statistic
 } from 'antd';
 import { formatDate } from '@lib/date';
 
@@ -14,7 +14,7 @@ interface IProps {
 export function TableListEarning(props: IProps) {
   const columns = [
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       key: 'performer',
       render({ avatar, name, username }: any) {
@@ -28,7 +28,7 @@ export function TableListEarning(props: IProps) {
       }
     },
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'userInfo',
       key: 'user',
       render({ avatar, name, username }: any) {
@@ -45,7 +45,11 @@ export function TableListEarning(props: IProps) {
       title: 'GROSS',
       dataIndex: 'grossPrice',
       render(grossPrice: number) {
-        return `$${(grossPrice || 0).toFixed(2)}`;
+        return (
+          <>
+            {`$${(grossPrice || 0).toFixed(2)} `}
+          </>
+        );
       }
     },
     {
@@ -64,14 +68,22 @@ export function TableListEarning(props: IProps) {
       title: 'Platform Earning',
       dataIndex: 'siteEarning',
       render(siteEarning: number) {
-        return `$${(siteEarning || 0).toFixed(2)}`;
+        return (
+          <>
+            {`$${(siteEarning || 0).toFixed(2)} `}
+          </>
+        );
       }
     },
     {
-      title: 'Creator Earnings',
+      title: 'Athlete Earnings',
       dataIndex: 'netPrice',
       render(netPrice: number) {
-        return `$${(netPrice || 0).toFixed(2)}`;
+        return (
+          <>
+            {`$${(netPrice || 0).toFixed(2)} `}
+          </>
+        );
       }
     },
     {

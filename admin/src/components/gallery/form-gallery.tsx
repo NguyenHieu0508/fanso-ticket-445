@@ -47,7 +47,7 @@ export function FormGallery(props: IProps) {
       labelCol={{ span: 24 }}
       wrapperCol={{ span: 24 }}
     >
-      <Form.Item name="performerId" label="Creator" rules={[{ required: true }]}>
+      <Form.Item name="performerId" label="Athlete" rules={[{ required: true }]}>
         <SelectPerformerDropdown
           defaultValue={gallery && gallery.performerId}
           onSelect={(val) => setFormVal('performerId', val)}

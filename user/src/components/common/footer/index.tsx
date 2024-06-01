@@ -71,7 +71,7 @@ function Footer({
         </li>
         <li key="model" className={router.pathname === '/creator' ? 'active' : ''}>
           <Link href="/creator">
-            Creator
+            Athlete
           </Link>
         </li>
         <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>

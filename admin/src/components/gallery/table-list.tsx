@@ -39,7 +39,7 @@ export function TableListGallery({
       }
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performer',
       render(data, record: IGallery) {
         return (

@@ -22,7 +22,7 @@ export function TableListFeed(props: IProps) {
   const { deleteFeed } = props;
   const columns = [
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'name',
       render(data, record) {
         return (
