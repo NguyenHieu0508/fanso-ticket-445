@@ -193,9 +193,9 @@ function Users({ status, verifiedEmail }: IProps) {
   return (
     <>
       <Head>
-        <title>Users</title>
+        <title>Boosters</title>
       </Head>
-      <BreadcrumbComponent breadcrumbs={[{ title: 'Users' }]} />
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Boosters' }]} />
       <Page>
         <SearchFilter
           onSubmit={handleFilter}

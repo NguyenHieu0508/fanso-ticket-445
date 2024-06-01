@@ -94,12 +94,12 @@ function Categories() {
         return (
           <Link
             href={{
-              pathname: '/creator-category/update/[id]',
+              pathname: '/athlete-category/update/[id]',
               query: {
                 id: record._id
               }
             }}
-            as={`/creator-category/update/${record._id}`}
+            as={`/athlete-category/update/${record._id}`}
           >
             {record.name}
           </Link>
@@ -132,12 +132,12 @@ function Categories() {
               <Menu.Item key="edit">
                 <Link
                   href={{
-                    pathname: '/creator-category/update/[id]',
+                    pathname: '/athlete-category/update/[id]',
                     query: {
                       id
                     }
                   }}
-                  as={`/creator-category/update/${id}`}
+                  as={`/athlete-category/update/${id}`}
                 >
                   <EditOutlined />
                   {' '}

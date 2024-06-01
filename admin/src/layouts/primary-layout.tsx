@@ -144,35 +144,35 @@ function PrimaryLayout({
     },
     {
       id: 'accounts',
-      name: 'Users',
+      name: 'Boosters',
       icon: <UserOutlined />,
       children: [
         {
-          name: 'All users',
-          id: 'users',
-          route: '/users'
+          name: 'All boosters',
+          id: 'boosters',
+          route: '/boosters'
         },
         {
           name: 'Create new',
-          id: 'users-create',
-          route: '/users/create'
+          id: 'boosters-create',
+          route: '/boosters/create'
         }
       ]
     },
     {
-      id: 'performers',
+      id: 'athletes',
       name: 'Athletes',
       icon: <WomanOutlined />,
       children: [
         {
           name: 'All Athletes',
-          id: 'creators',
-          route: '/creator'
+          id: 'athletes',
+          route: '/athletes'
         },
         {
           name: 'Create new',
           id: 'create-performers',
-          route: '/creator/create'
+          route: '/athletes/create'
         }
       ]
     },
@@ -184,12 +184,12 @@ function PrimaryLayout({
         {
           id: 'Category-list',
           name: 'All categories',
-          route: '/creator-category'
+          route: '/athlete-category'
         },
         {
           id: 'Category-create',
           name: 'Create New',
-          route: '/creator-category/create'
+          route: '/athlete-category/create'
         }
       ]
     },

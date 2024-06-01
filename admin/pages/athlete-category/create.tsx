@@ -31,7 +31,7 @@ function CategoryCreate() {
       await performerCategoryService.create(data);
       message.success('Created successfully');
       // TODO - redirect
-      Router.push('/creator-category');
+      Router.push('/athlete-category');
     } catch (e) {
       showError(e);
     } finally {
@@ -50,7 +50,7 @@ function CategoryCreate() {
             <HomeOutlined />
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link href="/creator-category">
+            <Link href="/athlete-category">
               Categories
             </Link>
           </Breadcrumb.Item>

@@ -357,9 +357,9 @@ function FormFeed({ feed, onDelete }: IProps) {
       >
         <Form.Item
           name="fromSourceId"
-          label="Select creator"
+          label="Select athlete"
           rules={[
-            { required: true, message: 'Please select a creator!' }]}
+            { required: true, message: 'Please select a athlete!' }]}
         >
           <SelectPerformerDropdown
             defaultValue={(feed?.fromSourceId || '')}

@@ -594,7 +594,7 @@ function ModelRegisterForm({
             </Link>
           </p>
           <p>
-            Are you a fan?
+            Are you a booster?
             &nbsp;
             <Link href="/auth/fan-register">
               Sign up here.

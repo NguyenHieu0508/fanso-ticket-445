@@ -133,7 +133,7 @@ function PerformerUpdate({
       </Head>
       <BreadcrumbComponent
         breadcrumbs={[
-          { title: 'Athletes', href: '/creator' },
+          { title: 'Athletes', href: '/athletes' },
           { title: performer?.name || performer?.username || '' },
           { title: 'Update' }
         ]}

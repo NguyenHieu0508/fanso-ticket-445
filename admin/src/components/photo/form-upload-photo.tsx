@@ -78,7 +78,7 @@ export function FormUploadPhoto({
       {...layout}
       onFinish={(data) => {
         if (!data.performerId) {
-          message.error('Please select creator!');
+          message.error('Please select athlete!');
           return;
         }
         if (!data.galleryId) {
@@ -101,7 +101,7 @@ export function FormUploadPhoto({
         })
       }
     >
-      <Form.Item name="performerId" label="Athlete" rules={[{ required: true, message: 'Please select a creator' }]}>
+      <Form.Item name="performerId" label="Athlete" rules={[{ required: true, message: 'Please select a athlete' }]}>
         <SelectPerformerDropdown
           defaultValue={selectedPerformerId || ''}
           onSelect={(val) => setFormVal('performerId', val)}

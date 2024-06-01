@@ -173,7 +173,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                 </Link>
               </p>
               <p>
-                Are you a creator?
+                Are you a athlete?
                 &nbsp;
                 <Link href="/auth/creator-register">
                   Sign up here.

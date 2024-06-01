@@ -28,7 +28,7 @@ export function TableListEarning(props: IProps) {
       }
     },
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'userInfo',
       key: 'user',
       render({ avatar, name, username }: any) {

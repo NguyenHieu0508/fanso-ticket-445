@@ -80,7 +80,7 @@ export function PerformerDocument(props: IProps) {
             name="verifiedDocument"
             label="Verified ID Documents?"
             valuePropName="checked"
-            help="Allow creator to start posting contents"
+            help="Allow athlete to start posting contents"
           >
             <Switch />
           </Form.Item>

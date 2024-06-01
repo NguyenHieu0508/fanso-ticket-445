@@ -73,7 +73,7 @@ export default function Performers() {
   }, [filter, sortBy, sort, pagination.current]);
 
   const handleDelete = async (performer) => {
-    if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this creator'}`)) return;
+    if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this athlete'}`)) return;
     try {
       await performerService.delete(performer._id);
       search();
@@ -95,10 +95,10 @@ export default function Performers() {
       render: (avatar: string, record: IPerformer) => (
         <Link
           href={{
-            pathname: '/creator/update/[id]',
+            pathname: '/athletes/update/[id]',
             query: { id: record._id }
           }}
-          as={`/creator/update/${record._id}`}
+          as={`/athletes/update/${record._id}`}
         >
           <Avatar src={avatar || '/no-avatar.jpg'} />
         </Link>
@@ -111,10 +111,10 @@ export default function Performers() {
         return (
           <Link
             href={{
-              pathname: '/creator/update/[id]',
+              pathname: '/athletes/update/[id]',
               query: { id: record._id }
             }}
-            as={`/creator/update/${record._id}`}
+            as={`/athletes/update/${record._id}`}
           >
             {name}
           </Link>
@@ -217,10 +217,10 @@ export default function Performers() {
                 children: (
                   <Link
                     href={{
-                      pathname: '/creator/update/[id]',
+                      pathname: '/athletes/update/[id]',
                       query: { id }
                     }}
-                    as={`/creator/update/${id}`}
+                    as={`/athletes/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}

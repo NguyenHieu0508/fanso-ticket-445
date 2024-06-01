@@ -155,7 +155,7 @@ export function AccountForm({
                 { required: true, message: 'Please enter your password!' }
               ]}
             >
-              <Input.Password placeholder="User password" />
+              <Input.Password placeholder="Booster password" />
             </Form.Item>
           </Col>,
           <Col xs={12} md={12}>
@@ -178,7 +178,7 @@ export function AccountForm({
           <Form.Item name="roles" label="Roles" rules={[{ required: true }]}>
             <Select mode="multiple">
               <Select.Option key="user" value="user">
-                User
+                Booster
               </Select.Option>
               <Select.Option key="admin" value="admin">
                 Admin
