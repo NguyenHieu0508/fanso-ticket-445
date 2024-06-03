@@ -2,21 +2,28 @@ import { ImageUploadModel } from '@components/file';
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
-  Button, Col, DatePicker, Form, Input, message,
-  Row, Select
+  Button, Col, Form, Input, message,
+  Row, Select,
+  Radio,
+  Space,
+  Divider
 } from 'antd';
+import {
+  InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
+} from '@ant-design/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
-import dayjs from 'dayjs';
-
+import type { RadioChangeEvent } from 'antd';
+import type { SearchProps } from 'antd/es/input/Search';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import classNames from 'classnames';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
+const { Search } = Input;
 
 const mapStatesToProps = (state: any) => ({
   siteName: state.settings.siteName
@@ -27,17 +34,35 @@ const connector = connect(mapStatesToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
-  categories: IPerformerCategory[]
+  categories: IPerformerCategory[],
+  teams: [],
+  schools: [],
 }
+
+const educationOptions = [
+  { label: 'College', value: 'College' },
+  { label: 'High School', value: 'High School' },
+  { label: 'Other', value: 'Other' }
+];
+
+const teamOptions = [
+  { label: 'All Teams', value: 'All Teams' },
+  { label: 'Men\'s', value: 'Men\'s' },
+  { label: 'Women\'s', value: 'Women\'s' }
+];
 
 function ModelRegisterForm({
   siteName,
-  categories
+  categories,
+  teams,
+  schools
 }: P) {
   const router = useRouter();
   const idFile = useRef(null);
   const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [educationTabValue, setEducationTabValue] = useState('College');
+  const [teamTabValue, setTeamTabValue] = useState('All Teams');
 
   const onFileReaded = (file: File, type: string) => {
     if (file && type === 'idFile') {
@@ -89,17 +114,32 @@ function ModelRegisterForm({
     }
   };
 
+  const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
+    switch (type) {
+      case 'education':
+      { setEducationTabValue(value);
+        break;
+      }
+      case 'team':
+      { setTeamTabValue(value);
+        break;
+      }
+      default:
+        return false;
+    }
+    return true;
+  };
+
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
-        <h1 className={style.title}>Creator Sign Up</h1>
+        <h1 className={style.title}>Athlete Sign Up</h1>
         <p className="text-center">
-          <small>Sign up to make money and interact with your fans!</small>
+          <small>Sign up to make money and interact with your boosters!</small>
         </p>
         <Form
           name="creator_register"
           initialValues={{
-            gender: 'female',
             country: 'US',
             dateOfBirth: ''
           }}
@@ -109,6 +149,43 @@ function ModelRegisterForm({
           <Row>
             <Col xs={24} sm={24} md={14} lg={14}>
               <Row>
+                <Divider>School</Divider>
+                <Col span={24}>
+                  <Space direction="vertical">
+                    <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabValue} optionType="button" />
+                    <Form.Item name="education" rules={[{ required: true }]}>
+                      <Select
+                        style={{ width: '100%' }}
+                        placeholder={`Select ${educationTabValue}`}
+                      >
+                        {schools.map((s : any) => (
+                          <Select.Option key={s.Id} value={s.Id}>
+                            {s.Name || s.Id}
+                          </Select.Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  </Space>
+                </Col>
+                <Divider>Sport</Divider>
+                <Col span={24}>
+                  <Space direction="vertical">
+                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabValue} optionType="button" />
+                    <Form.Item name="team" rules={[{ required: true }]}>
+                      <Select
+                        style={{ width: '100%' }}
+                        placeholder={`Select ${teamTabValue}`}
+                      >
+                        {teams.map((s : any) => (
+                          <Select.Option key={s.sport} value={s.sport}>
+                            {s.sport}
+                          </Select.Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  </Space>
+                </Col>
+                <Divider>Player Info</Divider>
                 <Col span={12}>
                   <Form.Item
                     name="firstName"
@@ -178,7 +255,7 @@ function ModelRegisterForm({
                     <Input placeholder="Username" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
+                <Col span={24}>
                   <Form.Item
                     name="email"
                     validateTrigger={['onChange', 'onBlur']}
@@ -197,24 +274,6 @@ function ModelRegisterForm({
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item
-                    name="dateOfBirth"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
-                        required: true,
-                        message: 'Select your date of birth'
-                      }
-                    ]}
-                  >
-                    <DatePicker
-                      placeholder="Date of Birth (DD/MM/YYYY)"
-                      format="DD/MM/YYYY"
-                      disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
                   <Form.Item name="country" rules={[{ required: true }]}>
                     <Select showSearch optionFilterProp="label">
                       {COUNTRIES.map((c) => (
@@ -229,40 +288,18 @@ function ModelRegisterForm({
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    name="gender"
+                    name="phoneNumber"
                     validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true, message: 'Please select your gender' }]}
+                    rules={[{ required: true },
+                      {
+                        // eslint-disable-next-line prefer-regex-literals
+                        pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                        message: 'Please enter valid phone number format eg +86 800 555 1234'
+                      }]}
                   >
-                    <Select>
-                      <Option value="male" key="male">
-                        Male
-                      </Option>
-                      <Option value="female" key="female">
-                        Female
-                      </Option>
-                      <Option value="transgender" key="trans">
-                        Trans
-                      </Option>
-                    </Select>
+                    <Input placeholder="Phone Number" />
                   </Form.Item>
                 </Col>
-                {categories.length > 0 && (
-                  <Col span={24}>
-                    <Form.Item
-                      name="categoryIds"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[{ required: true, message: 'Please select your categories' }]}
-                    >
-                      <Select showSearch mode="multiple" placeholder="Select your categories">
-                        {categories.map((s) => (
-                          <Select.Option key={s._id} value={s._id}>
-                            {s.name}
-                          </Select.Option>
-                        ))}
-                      </Select>
-                    </Form.Item>
-                  </Col>
-                )}
                 <Col span={12}>
                   <Form.Item
                     name="password"
@@ -303,6 +340,198 @@ function ModelRegisterForm({
                     <Input.Password placeholder="Confirm password" />
                   </Form.Item>
                 </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="position"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="Position (optional)" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="jersey"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="Jersey # (optional)" />
+                  </Form.Item>
+                </Col>
+                <Divider>Socials (all optional)</Divider>
+                <Col span={12}>
+                  <Form.Item
+                    name="instagram"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="tiktok"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="twitter"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input addonBefore={<XOutlined />} placeholder="Twitter" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="personalWeb"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input addonBefore="https://" placeholder="Web" />
+                  </Form.Item>
+                </Col>
+                <Divider>Agent/Manager Info (all optional)</Divider>
+                <Col span={12}>
+                  <Form.Item
+                    name="managerName"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+
+                        pattern: /^(?=.*\S).+$/g,
+                        message: 'Name can not contain only whitespace'
+                      },
+                      {
+                        min: 3,
+                        message: 'Name must containt at least 3 characters'
+                      }
+                    ]}
+                  >
+                    <Input placeholder="Name" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="company"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input className={style['register-input']} placeholder="Company" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="managerEmail"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input className={style['register-input']} placeholder="Email" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="managerPhoneNumber"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="Phone" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="invilationCode"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="Invilation Code" />
+                  </Form.Item>
+                </Col>
+                {/* <Col span={12}>
+                  <Form.Item
+                    name="username"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      { required: true, message: 'Please input your username!' },
+                      {
+
+                        pattern: /^[a-z0-9]+$/g,
+                        message: 'Username must contain only lowercase alphanumerics only!'
+                      },
+                      { min: 3, message: 'username must containt at least 3 characters' }
+                    ]}
+                  >
+                    <Input placeholder="Username" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="username"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      { required: true, message: 'Please input your username!' },
+                      {
+
+                        pattern: /^[a-z0-9]+$/g,
+                        message: 'Username must contain only lowercase alphanumerics only!'
+                      },
+                      { min: 3, message: 'username must containt at least 3 characters' }
+                    ]}
+                  >
+                    <Input placeholder="Username" />
+                  </Form.Item>
+                </Col> */}
+                {/* <Col span={12}>
+                  <Form.Item
+                    name="dateOfBirth"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+                        required: true,
+                        message: 'Select your date of birth'
+                      }
+                    ]}
+                  >
+                    <DatePicker
+                      placeholder="Date of Birth (MM/DD/YY)"
+                      format="MM/DD/YY"
+                      disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
+                    />
+                  </Form.Item>
+                </Col> */}
+
+                {/* <Col span={12}>
+                  <Form.Item
+                    name="gender"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[{ required: true, message: 'Please select your gender' }]}
+                  >
+                    <Select>
+                      <Option value="male" key="male">
+                        Male
+                      </Option>
+                      <Option value="female" key="female">
+                        Female
+                      </Option>
+                      <Option value="transgender" key="trans">
+                        Trans
+                      </Option>
+                    </Select>
+                  </Form.Item>
+                </Col> */}
+
+                {/* {categories.length > 0 && (
+                  <Col span={24}>
+                    <Form.Item
+                      name="categoryIds"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[{ required: true, message: 'Please select your categories' }]}
+                    >
+                      <Select showSearch mode="multiple" placeholder="Select your categories">
+                        {categories.map((s) => (
+                          <Select.Option key={s._id} value={s._id}>
+                            {s.name}
+                          </Select.Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  </Col>
+                )} */}
+
               </Row>
             </Col>
             <Col xs={24} sm={24} md={10} lg={10}>
@@ -365,7 +594,7 @@ function ModelRegisterForm({
             </Link>
           </p>
           <p>
-            Are you a fan?
+            Are you a booster?
             &nbsp;
             <Link href="/auth/fan-register">
               Sign up here.

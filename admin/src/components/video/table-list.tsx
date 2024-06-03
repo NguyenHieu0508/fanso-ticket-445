@@ -40,7 +40,7 @@ export class TableListVideo extends PureComponent<IProps> {
         }
       },
       {
-        title: 'Creator',
+        title: 'Athlete',
         dataIndex: 'performer',
         render(data, record) {
           return <span>{record?.performer?.name || record?.performer?.username || 'N/A'}</span>;

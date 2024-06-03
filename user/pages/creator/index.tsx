@@ -54,9 +54,9 @@ function Performers() {
 
   return (
     <>
-      <SeoMetaHead pageTitle="Creators" />
+      <SeoMetaHead pageTitle="Athletes" />
       <div className="main-container">
-        <PageHeading title="Creators" icon={<ModelIcon />} />
+        <PageHeading title="Athletes" icon={<ModelIcon />} />
         <PerformerAdvancedFilter onSubmit={handleFilter} />
         <Row>
           {performers && performers.length > 0 && performers.map((p) => (

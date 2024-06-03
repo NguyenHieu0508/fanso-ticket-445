@@ -17,7 +17,7 @@ export interface IReview {
 
   createdBy: string;
 
-  creator?: any;
+  athlete?: any;
 
   createdAt: Date;
 

@@ -4,7 +4,7 @@ import {
 import UploadList from '@components/post/form/list-media';
 import { feedService } from '@services/index';
 import {
-  Button, Col, DatePicker,
+  Button, Checkbox, Col, DatePicker,
   Form, Image, Input, InputNumber, message, Modal, Popover, Progress, Radio,
   Row, Select, Upload
 } from 'antd';
@@ -59,6 +59,8 @@ export function FeedForm({
   const [audioUrl, setAudioUrl] = useState((feed?.files && feed?.files[0] && feed?.files[0]?.url) || '');
   const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
+  const [showPoll, setShowPoll] = useState(false);
+
   const pollList = useRef(feed?.polls || []);
   const expiredPollAt = useRef(feed?.pollExpiredAt || moment().endOf('day').add(7, 'days').toDate());
 
@@ -100,7 +102,7 @@ export function FeedForm({
           f.thumbnail = URL.createObjectURL(f);
         }
         if (f.type.includes('video')) {
-          handleLoadPreviewVideo(file)
+          handleLoadPreviewVideo(file);
         }
         return f;
       });
@@ -183,7 +185,7 @@ export function FeedForm({
       message.error(`File is too large please provide an video ${config.MAX_SIZE_TEASER || 200}MB or below`);
       return false;
     }
-    handleLoadPreviewVideo(file)
+    handleLoadPreviewVideo(file);
     setTeaser(file);
     return true;
   };
@@ -328,9 +330,9 @@ export function FeedForm({
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       // eslint-disable-next-line no-param-reassign
       file.thumbnail = canvas.toDataURL();
-      forceUpdate()
+      forceUpdate();
     });
-  }
+  };
 
   return (
     <div className={classNames(style['feed-form'])}>
@@ -445,7 +447,9 @@ export function FeedForm({
             />
           </Form.Item>
         )}
-        <PollForm feed={feed} onChange={onChangePolls} />
+        <Checkbox checked={showPoll} onChange={() => setShowPoll(!showPoll)} className="black-color">Include a poll</Checkbox>
+
+        {showPoll && <PollForm feed={feed} onChange={onChangePolls} /> }
         <Row>
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={12} xs={12}>

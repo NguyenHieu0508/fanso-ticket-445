@@ -122,7 +122,7 @@ function Earning() {
           <Space size="large">
             <Statistic title="Total Earnings" prefix="$" value={statsState?.totalGrossPrice || 0} precision={2} />
             <Statistic title="Platform Earnings" prefix="$" value={statsState?.totalSiteCommission || 0} precision={2} />
-            <Statistic title="Creators Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
+            <Statistic title="Athletes Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
           </Space>
         </div>
         <SearchFilter

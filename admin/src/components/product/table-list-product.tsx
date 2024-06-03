@@ -28,7 +28,7 @@ export function TableListProduct({
       }
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performer',
       render(data) {
         return <span>{data?.name || data?.username || 'N/A'}</span>;

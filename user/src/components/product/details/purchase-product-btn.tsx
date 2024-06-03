@@ -32,7 +32,7 @@ function PurchaseProductBtn({
       message.error('Please log in or register!');
     }
     if (user.isPerformer) {
-      message.error('Creators cannot purchase theirs own products!');
+      message.error('Athletes cannot purchase theirs own products!');
       return;
     }
 

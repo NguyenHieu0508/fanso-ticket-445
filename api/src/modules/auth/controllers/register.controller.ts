@@ -97,6 +97,7 @@ export class RegisterController {
     @FilesUploaded() files: Record<string, FileDto>
   ): Promise<DataResponse<{ message: string }>> {
     try {
+      console.log('payload :', payload);
       if (!files.idVerification || !files.documentVerification) {
         throw new HttpException('Missing ID documents!', 404);
       }
@@ -120,7 +121,7 @@ export class RegisterController {
         && (await this.fileService.remove(files.idVerification._id));
       files.documentVerification
         && (await this.fileService.remove(files.documentVerification._id));
-      throw e
+      throw e;
     }
   }
 

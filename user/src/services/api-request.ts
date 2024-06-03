@@ -75,8 +75,8 @@ export abstract class APIRequest {
       Authorization: cookie.get(TOKEN) || null,
       ...(headers || {})
     };
-    const baseApiEndpoint = headers?.baseEndpoint ||  this.getBaseApiEndpoint();
-   
+    const baseApiEndpoint = headers?.baseEndpoint || this.getBaseApiEndpoint();
+
     return fetch(isUrl(url) ? url : `${baseApiEndpoint}${url}`, {
       method: verb,
       headers: updatedHeader,

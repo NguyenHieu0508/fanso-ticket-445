@@ -64,7 +64,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
       return {
         redirect: {
           permanent: false,
-          destination: `/${performer.username}?msg=${encodeURI("Creator hasn't started streaming!")}`
+          destination: `/${performer.username}?msg=${encodeURI("Athlete hasn't started streaming!")}`
         }
       };
     }

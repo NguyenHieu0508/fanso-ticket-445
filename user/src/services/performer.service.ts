@@ -74,6 +74,14 @@ export class PerformerService extends APIRequest {
       onProgress
     });
   }
+
+  getListSchools() {
+    return this.get('/onboarding/schools');
+  }
+
+  getListTeams() {
+    return this.get('/onboarding/teams');
+  }
 }
 
 export const performerService = new PerformerService();

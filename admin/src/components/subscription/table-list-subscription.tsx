@@ -30,7 +30,7 @@ export function TableListSubscription({
       dataIndex: 'subscriptionId'
     },
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'userInfo',
       render(data, records) {
         return (
@@ -43,7 +43,7 @@ export function TableListSubscription({
       }
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       render(data, records) {
         return (

@@ -152,6 +152,30 @@ export class PerformerDto {
 
   commissionPercentage: number;
 
+  education: string;
+
+  team: string;
+
+  phoneNumber: string;
+
+  position: string;
+
+  jersey: string;
+
+  instagram: string;
+
+  tiktok: string;
+
+  twitter: string;
+
+  personalWeb: string;
+
+  managerName: string;
+
+  company: string;
+
+  managerEmail: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -224,7 +248,19 @@ export class PerformerDto {
         'balance',
         'isFollowed',
         'commissionPercentage',
-        'isFeatured'
+        'isFeatured',
+        'education',
+        'team',
+        'phoneNumber',
+        'position',
+        'jersey',
+        'instagram',
+        'tiktok',
+        'twitter',
+        'personalWeb',
+        'managerName',
+        'company',
+        'managerEmail'
       ])
     );
   }
@@ -394,7 +430,18 @@ export class PerformerDto {
       bodyType: this.bodyType,
       isPerformer: true,
       isFollowed: this.isFollowed,
-      isFeatured: this.isFeatured
+      isFeatured: this.isFeatured,
+      education: this.education,
+      team: this.team,
+      phoneNumber: this.phoneNumber,
+      position: this.position,
+      jersey: this.jersey,
+      instagram: this.instagram,
+      tiktok: this.tiktok,
+      twitter: this.twitter,
+      managerName: this.managerName,
+      company: this.company,
+      managerEmail: this.managerEmail
     } as any;
   }
 }

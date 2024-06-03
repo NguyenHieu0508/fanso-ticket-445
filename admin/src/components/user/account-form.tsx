@@ -127,7 +127,7 @@ export function AccountForm({
             <InputNumber type="number" min={0} style={{ width: '100%' }} />
           </Form.Item>
         </Col>
-        <Col xs={12} md={12}>
+        {/* <Col xs={12} md={12}>
           <Form.Item name="gender" label="Gender" rules={[{ required: true }]}>
             <Select>
               <Select.Option key="male" value="male">
@@ -141,7 +141,7 @@ export function AccountForm({
               </Select.Option>
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         {!user && [
           <Col xs={12} md={12}>
             <Form.Item
@@ -155,7 +155,7 @@ export function AccountForm({
                 { required: true, message: 'Please enter your password!' }
               ]}
             >
-              <Input.Password placeholder="User password" />
+              <Input.Password placeholder="Booster password" />
             </Form.Item>
           </Col>,
           <Col xs={12} md={12}>
@@ -178,7 +178,7 @@ export function AccountForm({
           <Form.Item name="roles" label="Roles" rules={[{ required: true }]}>
             <Select mode="multiple">
               <Select.Option key="user" value="user">
-                User
+                Booster
               </Select.Option>
               <Select.Option key="admin" value="admin">
                 Admin

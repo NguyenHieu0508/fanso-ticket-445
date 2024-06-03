@@ -52,7 +52,7 @@ function PerformerCreate({
       message.success('Created successfully');
       Router.push(
         {
-          pathname: '/creator',
+          pathname: '/athletes',
           query: { id: resp.data._id }
         }
       );
@@ -64,10 +64,10 @@ function PerformerCreate({
   return (
     <>
       <Head>
-        <title>New Creator</title>
+        <title>New Athlete</title>
       </Head>
       <BreadcrumbComponent
-        breadcrumbs={[{ title: 'Creators', href: '/creator' }, { title: 'New creator' }]}
+        breadcrumbs={[{ title: 'Athletes', href: '/athletes' }, { title: 'New athlete' }]}
       />
       <Page>
         <AccountForm

@@ -98,7 +98,7 @@ function PaymentTableList({
       }
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       key: 'performer',
       render(data) {
@@ -141,7 +141,7 @@ function PaymentTableList({
           case 'message':
             return <Tag color="red">Message</Tag>;
           case 'tip':
-            return <Tag color="red">Creator Tip</Tag>;
+            return <Tag color="red">Athlete Tip</Tag>;
           case 'stream_tip':
             return <Tag color="red">Streaming Tip</Tag>;
           case 'public_chat':
