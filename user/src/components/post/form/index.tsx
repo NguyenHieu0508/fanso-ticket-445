@@ -300,7 +300,7 @@ export function FeedForm({
     try {
       !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
       message.success('Posted successfully!');
-      Router.push('/creator/my-post');
+      Router.push('/athlete/my-post');
     } catch (e) {
       showError(e);
       setUploading(false);

@@ -34,7 +34,7 @@ const authSagas = [
           Router.push((!userResp.data.email || !userResp.data.username) ? '/user/account' : '/home');
         }
         if (userResp?.data?.isPerformer) {
-          (!userResp.data.email || !userResp.data.username) ? Router.push('/creator/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
+          (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
         }
       } catch (e) {
         const error = yield Promise.resolve(e);
@@ -57,7 +57,7 @@ const authSagas = [
           Router.push((!userResp.data.email || !userResp.data.username) ? '/user/account' : '/home');
         }
         if (userResp?.data?.isPerformer) {
-          (!userResp.data.email || !userResp.data.username) ? Router.push('/creator/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
+          (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
         }
       } catch (e) {
         const error = yield Promise.resolve(e);

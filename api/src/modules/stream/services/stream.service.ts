@@ -294,7 +294,7 @@ export class StreamService {
         sessionId: stream.sessionId
       }) : false
     ]);
-    if (!hasSubscribed) throw new ForbiddenException('Please subscribe to join creator\'s live');
+    if (!hasSubscribed) throw new ForbiddenException('Please subscribe to join athlete\'s live');
     const dto = new StreamDto(stream).toResponse();
     dto.hasPurchased = !!hasPurchased;
     dto.conversationId = conversation._id;

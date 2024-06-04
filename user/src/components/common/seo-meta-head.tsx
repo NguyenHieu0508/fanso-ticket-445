@@ -63,7 +63,7 @@ function SeoMetaHead({
       {imageUrl && <meta property="twitter:image" content={imageUrl || favicon || logo || '/favicon.ico'} />}
       {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
-      {item?.username && <meta name="twitter:creator" content={`@${item.username}`} />}
+      {item?.username && <meta name="twitter:athlete" content={`@${item.username}`} />}
     </Head>
   );
 }

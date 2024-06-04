@@ -76,7 +76,7 @@ function HomePage({
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
-              {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/creator/account' : '/user/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
+              {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/athlete/account' : '/booster/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               <StreamActiveItems />
               <div className={style['filter-wrapper']}>
                 <Button className={classNames({ active: feedType === '' })} onClick={() => setFeedType('')}>All Posts</Button>
@@ -91,7 +91,7 @@ function HomePage({
                   <Alert
                     type="warning"
                     message={(
-                      <Link href="/creator">
+                      <Link href="/athlete">
                         <SearchOutlined />
                         {' '}
                         Find someone to follow

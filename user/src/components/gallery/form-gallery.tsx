@@ -129,7 +129,7 @@ function FormGallery({
           </Button>
           <Button
             className="secondary"
-            onClick={() => Router.push('/creator/my-gallery')}
+            onClick={() => Router.push('/athlete/my-gallery')}
           >
             Cancel
           </Button>

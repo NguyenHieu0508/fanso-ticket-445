@@ -53,7 +53,7 @@ function ConfirmSubscriptionPerformerForm() {
       if (paymentGateway === 'stripe' && !cardId) {
         message.error('Please add a payment card');
         dispatch(setSubscription({ showModal: false, performerId: '' }));
-        Router.push('/user/cards');
+        Router.push('/booster/cards');
         return;
       }
       setsubmiting(true);
@@ -125,7 +125,7 @@ function ConfirmSubscriptionPerformerForm() {
               <h2>
                 Subscribe
                 {' '}
-                <span className="username">{`@${performer?.username}` || 'the creator'}</span>
+                <span className="username">{`@${performer?.username}` || 'the athlete'}</span>
               </h2>
               {subscriptionType === 'monthly' && (
                 <h3>
@@ -157,12 +157,12 @@ function ConfirmSubscriptionPerformerForm() {
                 <li>
                   <CheckSquareOutlined />
                   {' '}
-                  Full access to this creator&apos;s exclusive content
+                  Full access to this athlete&apos;s exclusive content
                 </li>
                 <li>
                   <CheckSquareOutlined />
                   {' '}
-                  Direct message with this creator
+                  Direct message with this athlete
                 </li>
                 <li>
                   <CheckSquareOutlined />

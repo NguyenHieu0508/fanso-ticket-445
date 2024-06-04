@@ -109,7 +109,7 @@ function PerformerVideosList() {
             }}
           >
             <Button className="primary">
-              <Link href="/creator/my-video/upload">
+              <Link href="/athlete/my-video/upload">
                 <UploadOutlined />
                 {' '}
                 Upload new
@@ -117,7 +117,7 @@ function PerformerVideosList() {
             </Button>
             &nbsp;
             <Button className="secondary">
-              <Link href="/creator/my-video/bulk-upload">
+              <Link href="/athlete/my-video/bulk-upload">
                 <UploadOutlined />
                 {' '}
                 Bulk upload

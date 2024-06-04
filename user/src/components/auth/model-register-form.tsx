@@ -95,7 +95,7 @@ function ModelRegisterForm({
 
       message.success(
         <div className="text-center">
-          <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} creator!`}</h4>
+          <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} athlete!`}</h4>
           <p>
             {respData?.message
               || 'Your application will be processed within 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
@@ -596,7 +596,7 @@ function ModelRegisterForm({
           <p>
             Are you a booster?
             &nbsp;
-            <Link href="/auth/fan-register">
+            <Link href="/auth/booster-register">
               Sign up here.
             </Link>
           </p>

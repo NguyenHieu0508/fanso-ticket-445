@@ -31,8 +31,8 @@ function OrderTableList({
       render(orderNumber, record: IOrder) {
         return (
           <Link
-            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
-            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+            href={{ pathname: user.isPerformer ? '/athlete/my-order/[id]' : '/booster/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/athlete/my-order/${record._id}` : `/booster/orders/${record._id}`}
           >
             {orderNumber || 'N/A'}
           </Link>
@@ -102,8 +102,8 @@ function OrderTableList({
       render(record: IOrder) {
         return (
           <Link
-            href={{ pathname: user.isPerformer ? '/creator/my-order/[id]' : '/user/orders/[id]', query: { id: record._id } }}
-            as={user.isPerformer ? `/creator/my-order/${record._id}` : `/user/orders/${record._id}`}
+            href={{ pathname: user.isPerformer ? '/athlete/my-order/[id]' : '/booster/orders/[id]', query: { id: record._id } }}
+            as={user.isPerformer ? `/athlete/my-order/${record._id}` : `/booster/orders/${record._id}`}
           >
             <EyeOutlined />
             {' '}
