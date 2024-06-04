@@ -59,7 +59,7 @@ function PurchaseProductBtn({
       setRequesting(true);
       const res = await tokenTransctionService.purchaseProduct(product._id, payload);
       message.success('Payment success!');
-      router.push('/user/orders');
+      router.push('/booster/orders');
       // TODO - update my logic
       dispatch(updateBalance({ token: -product.price }));
       onSuccess(res.data);

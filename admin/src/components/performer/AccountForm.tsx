@@ -8,7 +8,6 @@ import {
   Switch,
   Row,
   Col,
-  DatePicker,
   InputNumber,
   Upload,
   Checkbox,
@@ -33,10 +32,12 @@ import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
 import { validateMessages } from '@lib/message';
 import {
-  COUNTRIES, GENDERS, SEXUAL_ORIENTATIONS
+  COUNTRIES
 } from 'src/constants';
 import Image from 'next/image';
 import dayjs from 'dayjs';
+import { CustomDateSelect } from '@components/common/dropdown-date';
+import moment from 'moment';
 import style from './AccountForm.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -67,7 +68,8 @@ export class AccountForm extends PureComponent<IProps> {
     previewVideoUrl: '',
     previewVideoName: '',
     isShowPreview: false,
-    coverUrl: ''
+    coverUrl: '',
+    selectedDate: ''
   };
 
   componentDidMount() {
@@ -115,6 +117,11 @@ export class AccountForm extends PureComponent<IProps> {
     return true;
   };
 
+  onDateSeleted = (data: any) => {
+    console.log('onDateSeleted', data);
+    this.setState({ selectedDate: moment(data).format('MM-DD-YY') });
+  };
+
   render() {
     const {
       performer,
@@ -129,7 +136,8 @@ export class AccountForm extends PureComponent<IProps> {
       previewVideoName,
       previewVideoUrl,
       isShowPreview,
-      coverUrl
+      coverUrl,
+      selectedDate
     } = this.state;
     const uploadHeaders = {
       authorization: authService.getToken()
@@ -141,9 +149,12 @@ export class AccountForm extends PureComponent<IProps> {
         {...layout}
         name="form-performer"
         onFinish={(val) => {
-          // eslint-disable-next-line no-param-reassign
-          val.bio = this._bio;
-          onFinish(val);
+          const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
+          console.log('dateOfBirth :', dateOfBirth);
+          const submitVal = { ...val };
+          submitVal.dateOfBirth = dateOfBirth;
+          submitVal.bio = this._bio;
+          onFinish(submitVal);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
         validateMessages={validateMessages}
@@ -302,12 +313,7 @@ export class AccountForm extends PureComponent<IProps> {
               label="Date of Birth"
               name="dateOfBirth"
             >
-              <DatePicker
-                style={{ width: '100%' }}
-                placeholder="MM/DD/YY"
-                format="MM/DD/YY"
-                disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') || currentDate < dayjs().subtract(100, 'year').startOf('day')}
-              />
+              <CustomDateSelect onChange={this.onDateSeleted.bind(this)} date={performer?.dateOfBirth && moment(performer.dateOfBirth).format('MM-DD-YY')} />
             </Form.Item>
           </Col>
           <Col md={12} xs={12}>

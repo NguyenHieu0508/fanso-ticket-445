@@ -107,10 +107,10 @@ export function TableListGallery(props: IProps) {
           <Button className="info">
             <Link
               href={{
-                pathname: '/creator/my-gallery/update/[id]',
+                pathname: '/athlete/my-gallery/update/[id]',
                 query: { id: record._id }
               }}
-              as={`/creator/my-gallery/update/${record._id}`}
+              as={`/athlete/my-gallery/update/${record._id}`}
             >
               <EditOutlined />
             </Link>

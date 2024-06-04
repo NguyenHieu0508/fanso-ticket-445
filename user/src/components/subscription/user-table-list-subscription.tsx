@@ -34,7 +34,7 @@ export function UserTableListSubscription({
         return (
           <Link
             href={{
-              pathname: '/creator/profile',
+              pathname: '/athlete/profile',
               query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
             }}
             as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}

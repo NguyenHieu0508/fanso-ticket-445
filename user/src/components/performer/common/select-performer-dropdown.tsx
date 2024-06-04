@@ -45,7 +45,7 @@ function SelectPerformerDropdown({
 
     const data = [...[{
       disabled: !showAll,
-      label: showAll ? 'All athletes' : 'Select a creator',
+      label: showAll ? 'All athletes' : 'Select a athlete',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({
       value: d._id,

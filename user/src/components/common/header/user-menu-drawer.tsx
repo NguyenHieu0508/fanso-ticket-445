@@ -108,7 +108,7 @@ function UserMenuDrawer({
             <a
               aria-hidden
               className={style['user-balance']}
-              onClick={() => (!currentUser.isPerformer ? Router.push('/wallet') : Router.push('/creator/earning'))}
+              onClick={() => (!currentUser.isPerformer ? Router.push('/wallet') : Router.push('/athlete/earning'))}
             >
               <WalletIcon />
               &nbsp;
@@ -117,7 +117,7 @@ function UserMenuDrawer({
               {!currentUser.isPerformer && <PlusCircleOutlined />}
             </a>
             {currentUser.isPerformer ? (
-              <Link href="/creator/my-subscriber" className={style['user-balance']}>
+              <Link href="/athlete/my-subscriber" className={style['user-balance']}>
                 <HeartOutlined />
                 &nbsp;
                 Subscribers
@@ -125,7 +125,7 @@ function UserMenuDrawer({
                 {shortenLargeNumber(currentUser.stats?.subscribers || 0)}
               </Link>
             ) : (
-              <Link href="/user/my-subscription" className={style['user-balance']}>
+              <Link href="/booster/my-subscription" className={style['user-balance']}>
                 <HeartOutlined />
                 &nbsp;
                 Subscription
@@ -141,9 +141,9 @@ function UserMenuDrawer({
         <div className={style['profile-menu-item']}>
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
-              <Link href="/creator/live">
+              <Link href="/athlete/live">
                 <div className={classNames(style['menu-item'], {
-                  [style.active]: router.asPath === '/creator/live'
+                  [style.active]: router.asPath === '/athlete/live'
                 })}
                 >
                   <LiveIcon />
@@ -164,10 +164,10 @@ function UserMenuDrawer({
               My Profile
             </div>
           </Link>
-          <Link href="/creator/account">
+          <Link href="/athlete/account">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/account'
+                [style.active]: router.asPath === '/athlete/account'
               })}
             >
               <UserOutlined />
@@ -175,10 +175,10 @@ function UserMenuDrawer({
               Edit Profile
             </div>
           </Link>
-          <Link href="/creator/blacklist">
+          <Link href="/athlete/blacklist">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/blacklist'
+                [style.active]: router.asPath === '/athlete/blacklist'
               })}
             >
               <BlockOutlined />
@@ -186,10 +186,10 @@ function UserMenuDrawer({
               Blacklist
             </div>
           </Link>
-          <Link href="/creator/block-countries">
+          <Link href="/athlete/block-countries">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/block-countries'
+                [style.active]: router.asPath === '/athlete/block-countries'
               })}
             >
               <StopOutlined />
@@ -197,10 +197,10 @@ function UserMenuDrawer({
               Block Countries
             </div>
           </Link>
-          <Link href="/creator/banking">
+          <Link href="/athlete/banking">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/banking'
+                [style.active]: router.asPath === '/athlete/banking'
               })}
             >
               <BankOutlined />
@@ -209,10 +209,10 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <Link href="/creator/my-post">
+          <Link href="/athlete/my-post">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/my-post'
+                [style.active]: router.asPath === '/athlete/my-post'
               })}
             >
               <FireOutlined />
@@ -220,10 +220,10 @@ function UserMenuDrawer({
               My Feeds
             </div>
           </Link>
-          <Link href="/creator/my-video">
+          <Link href="/athlete/my-video">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/my-video'
+                [style.active]: router.asPath === '/athlete/my-video'
               })}
             >
               <VideoCameraOutlined />
@@ -231,10 +231,10 @@ function UserMenuDrawer({
               My Videos
             </div>
           </Link>
-          <Link href="/creator/my-store">
+          <Link href="/athlete/my-store">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/my-store'
+                [style.active]: router.asPath === '/athlete/my-store'
               })}
             >
               <ShoppingOutlined />
@@ -242,10 +242,10 @@ function UserMenuDrawer({
               My Products
             </div>
           </Link>
-          <Link href="/creator/my-gallery">
+          <Link href="/athlete/my-gallery">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/my-gallery'
+                [style.active]: router.asPath === '/athlete/my-gallery'
               })}
             >
               <PictureOutlined />
@@ -254,10 +254,10 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <Link href={{ pathname: '/creator/my-order' }}>
+          <Link href={{ pathname: '/athlete/my-order' }}>
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/my-order'
+                [style.active]: router.asPath === '/athlete/my-order'
               })}
             >
               <ShoppingCartOutlined />
@@ -265,10 +265,10 @@ function UserMenuDrawer({
               Order History
             </div>
           </Link>
-          <Link href="/creator/earning">
+          <Link href="/athlete/earning">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/earning'
+                [style.active]: router.asPath === '/athlete/earning'
               })}
             >
               <DollarOutlined />
@@ -276,10 +276,10 @@ function UserMenuDrawer({
               Earning History
             </div>
           </Link>
-          <Link href="/creator/payout-request">
+          <Link href="/athlete/payout-request">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/creator/payout-request'
+                [style.active]: router.asPath === '/athlete/payout-request'
               })}
             >
               <NotificationOutlined />
@@ -298,10 +298,10 @@ function UserMenuDrawer({
       )}
       {!currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
-          <Link href="/user/account" as="/user/account">
+          <Link href="/booster/account" as="/booster/account">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/user/account'
+                [style.active]: router.asPath === '/booster/account'
               })}
             >
               <UserOutlined />
@@ -310,10 +310,10 @@ function UserMenuDrawer({
             </div>
           </Link>
           {['stripe'].includes(settings.paymentGateway) && settings.stripePublishableKey && (
-            <Link href="/user/cards">
+            <Link href="/booster/cards">
               <div
                 className={classNames(style['menu-item'], {
-                  [style.active]: router.asPath === '/user/cards'
+                  [style.active]: router.asPath === '/booster/cards'
                 })}
               >
                 <CreditCardOutlined />
@@ -322,10 +322,10 @@ function UserMenuDrawer({
               </div>
             </Link>
           )}
-          <Link href="/user/bookmarks">
+          <Link href="/booster/bookmarks">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/user/bookmarks'
+                [style.active]: router.asPath === '/booster/bookmarks'
               })}
             >
               <BookOutlined />
@@ -333,10 +333,10 @@ function UserMenuDrawer({
               Bookmarks
             </div>
           </Link>
-          <Link href="/user/my-subscription">
+          <Link href="/booster/my-subscription">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/user/my-subscription'
+                [style.active]: router.asPath === '/booster/my-subscription'
               })}
             >
               <HeartOutlined />
@@ -345,10 +345,10 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <Link href="/user/orders">
+          <Link href="/booster/orders">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/user/orders'
+                [style.active]: router.asPath === '/booster/orders'
               })}
             >
               <ShoppingCartOutlined />
@@ -356,10 +356,10 @@ function UserMenuDrawer({
               Order History
             </div>
           </Link>
-          <Link href="/user/payment-history">
+          <Link href="/booster/payment-history">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/user/payment-history'
+                [style.active]: router.asPath === '/booster/payment-history'
               })}
             >
               <HistoryOutlined />
@@ -367,9 +367,9 @@ function UserMenuDrawer({
               Payment History
             </div>
           </Link>
-          <Link href="/user/wallet-transaction">
+          <Link href="/booster/wallet-transaction">
             <div className={classNames(style['menu-item'], {
-              [style.active]: router.asPath === '/user/wallet-transaction'
+              [style.active]: router.asPath === '/booster/wallet-transaction'
             })}
             >
               <DollarOutlined />
