@@ -59,7 +59,7 @@ function Dashboard() {
       <div className="dashboard-stats">
         <Row>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/users', query: { status: 'active' } }}>
+            <Link href={{ pathname: '/boosters', query: { status: 'active' } }}>
               <Card loading={fetching}>
                 <Statistic
                   title="ACTIVE BOOSTERS"
@@ -71,7 +71,7 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/users', query: { status: 'inactive' } }}>
+            <Link href={{ pathname: '/boosters', query: { status: 'inactive' } }}>
               <Card loading={fetching}>
                 <Statistic
                   title="INACTIVE BOOSTERS"
@@ -83,7 +83,7 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/users', query: { verifiedEmail: false } }}>
+            <Link href={{ pathname: '/boosters', query: { verifiedEmail: false } }}>
               <Card loading={fetching}>
                 <Statistic
                   title="NOT VERIFIED EMAIL BOOSTERS"

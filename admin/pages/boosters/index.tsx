@@ -161,10 +161,10 @@ function Users({ status, verifiedEmail }: IProps) {
                 children: (
                   <Link
                     href={{
-                      pathname: '/users/update/[id]',
+                      pathname: '/boosters/update/[id]',
                       query: { id }
                     }}
-                    as={`/users/update/${id}`}
+                    as={`/boosters/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}

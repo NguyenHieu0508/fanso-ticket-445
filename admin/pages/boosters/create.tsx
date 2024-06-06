@@ -36,9 +36,9 @@ function UserCreate() {
       message.success('Created successfully');
       Router.push(
         {
-          pathname: '/users'
+          pathname: '/boosters'
         },
-        '/users'
+        '/boosters'
       );
     } catch (e) {
       showError(e);
