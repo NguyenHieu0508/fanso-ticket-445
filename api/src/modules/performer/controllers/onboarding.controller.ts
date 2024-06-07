@@ -19,7 +19,7 @@ export class OnboardingController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async listTeams() {
-    const { data } = await this.onboardingService.getListTeams();
+    const data = await this.onboardingService.getListTeams();
     return DataResponse.ok(data);
   }
 
@@ -27,7 +27,7 @@ export class OnboardingController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async listSchools() {
-    const { data } = await this.onboardingService.getListSchools();
+    const data = await this.onboardingService.getListSchools();
     return DataResponse.ok(data);
   }
 }

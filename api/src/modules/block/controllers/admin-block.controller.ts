@@ -28,8 +28,7 @@ export class AdminBlockController {
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async search(
-  ): Promise<DataResponse<any>> {
+  async search(): Promise<DataResponse<any>> {
     const search = await this.blockService.search();
     return DataResponse.ok(search);
   }

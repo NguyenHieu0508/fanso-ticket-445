@@ -1,4 +1,4 @@
-export const COUNTRYS = [
+export const SCHOOLS = [
   {
     Id: 'airforce',
     Level: 'College',

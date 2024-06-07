@@ -360,7 +360,7 @@ export function PerformerAccountForm({
               }
             ]}
           >
-            <CustomDateSelect onChange={onDateSeleted} date={user.dateOfBirth && moment(user.dateOfBirth).format('MM-DD-YY')} />
+            <CustomDateSelect onChange={onDateSeleted} date={user.dateOfBirth && moment(user.dateOfBirth).format('YYYY-MM-DD')} />
           </Form.Item>
         </Col>
         <Col span={24}>
