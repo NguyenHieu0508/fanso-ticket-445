@@ -118,7 +118,6 @@ export class AccountForm extends PureComponent<IProps> {
   };
 
   onDateSeleted = (data: any) => {
-    console.log('onDateSeleted', data);
     this.setState({ selectedDate: moment(data).format('MM-DD-YY') });
   };
 
@@ -150,7 +149,6 @@ export class AccountForm extends PureComponent<IProps> {
         name="form-performer"
         onFinish={(val) => {
           const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
-          console.log('dateOfBirth :', dateOfBirth);
           const submitVal = { ...val };
           submitVal.dateOfBirth = dateOfBirth;
           submitVal.bio = this._bio;
@@ -313,7 +311,7 @@ export class AccountForm extends PureComponent<IProps> {
               label="Date of Birth"
               name="dateOfBirth"
             >
-              <CustomDateSelect onChange={this.onDateSeleted.bind(this)} date={performer?.dateOfBirth && moment(performer.dateOfBirth).format('MM-DD-YY')} />
+              <CustomDateSelect onChange={this.onDateSeleted.bind(this)} date={performer?.dateOfBirth && moment(performer.dateOfBirth).format('YYYY-MM-DD')} />
             </Form.Item>
           </Col>
           <Col md={12} xs={12}>
