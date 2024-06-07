@@ -4,10 +4,11 @@ import style from './dropdown.module.scss';
 
 interface CustomDateSelectProps {
   onChange: (value: string) => void;
-  date?: string;
+  date: string;
+  firstYear?: number;
 }
-export function CustomDateSelect({ onChange, date } : CustomDateSelectProps) {
-  const dateSelect = useDateSelect(date, onChange);
+export function CustomDateSelect({ onChange, date, firstYear } : CustomDateSelectProps) {
+  const dateSelect = useDateSelect(date, onChange, { firstYear });
   return (
     <div className={style.dropdown}>
       <label>
@@ -48,5 +49,5 @@ export function CustomDateSelect({ onChange, date } : CustomDateSelectProps) {
 }
 
 CustomDateSelect.defaultProps = {
-  date: ''
+  firstYear: 1900
 };
