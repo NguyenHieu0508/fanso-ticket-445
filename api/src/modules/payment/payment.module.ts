@@ -4,6 +4,7 @@ import {
 } from '@nestjs/common';
 import { CouponModule } from 'src/modules/coupon/coupon.module';
 import { RequestLoggerMiddleware } from 'src/kernel/logger/request-log.middleware';
+import { OrderModule } from 'src/modules/order/order.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
 import { paymentProviders } from './providers';
@@ -25,45 +26,46 @@ import { SocketModule } from '../socket/socket.module';
 
 @Module({
   imports: [
-  MongoDBModule,
-  QueueModule.forRoot(),
-  SocketModule,
-  forwardRef(() => UserModule),
-  forwardRef(() => AuthModule),
-  forwardRef(() => PerformerModule),
-  forwardRef(() => SettingModule),
-  forwardRef(() => CouponModule),
-  forwardRef(() => MailerModule),
-  forwardRef(() => SubscriptionModule),
-  forwardRef(() => MailerModule)
+    MongoDBModule,
+    QueueModule.forRoot(),
+    SocketModule,
+    forwardRef(() => UserModule),
+    forwardRef(() => AuthModule),
+    forwardRef(() => PerformerModule),
+    forwardRef(() => SettingModule),
+    forwardRef(() => CouponModule),
+    forwardRef(() => MailerModule),
+    forwardRef(() => SubscriptionModule),
+    forwardRef(() => MailerModule),
+    forwardRef(() => OrderModule)
   ],
   providers: [
-  ...paymentProviders,
-  PaymentService,
-  CCBillService,
-  StripeService,
-  PaymentSearchService,
-  TransactionMailerListener,
-  UpdateUserBalanceListener,
-  SettingsUpdatedListener,
-  CustomerCardService,
-  WebhooksPaymentService
+    ...paymentProviders,
+    PaymentService,
+    CCBillService,
+    StripeService,
+    PaymentSearchService,
+    TransactionMailerListener,
+    UpdateUserBalanceListener,
+    SettingsUpdatedListener,
+    CustomerCardService,
+    WebhooksPaymentService
   ],
   controllers: [
-  PaymentController,
-  AdminPaymentTransactionController,
-  PaymentTransactionController,
-  StripeController,
-  CancelSubscriptionController,
-  PaymentWebhookController,
-  PaymentCardController
+    PaymentController,
+    AdminPaymentTransactionController,
+    PaymentTransactionController,
+    StripeController,
+    CancelSubscriptionController,
+    PaymentWebhookController,
+    PaymentCardController
   ],
   exports: [
-  ...paymentProviders,
-  PaymentService,
-  PaymentSearchService
+    ...paymentProviders,
+    PaymentService,
+    PaymentSearchService
   ]
-  })
+})
 
 export class PaymentModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

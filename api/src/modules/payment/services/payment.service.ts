@@ -25,6 +25,9 @@ import { SocketUserService } from 'src/modules/socket/services/socket-user.servi
 import { UserService } from 'src/modules/user/services';
 import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { MailerService } from 'src/modules/mailer';
+import { OrderModel } from 'src/modules/order/models';
+import { OrderService, ShippingAddressService } from 'src/modules/order/services';
+
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import { PaymentTransactionModel } from '../models';
 import {
@@ -60,10 +63,13 @@ export class PaymentService {
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly ccbillService: CCBillService,
     private readonly stripeService: StripeService,
+    private readonly orderService: OrderService,
+    private readonly shippingAddressService: ShippingAddressService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
     private readonly socketUserService: SocketUserService,
     private readonly mailerService: MailerService
+
   ) { }
 
   public async findById(id: string | Types.ObjectId) {
@@ -119,14 +125,14 @@ export class PaymentService {
         }
       ],
       couponInfo,
-      status: PAYMENT_STATUS.CREATED,
+      status: paymentGateway === 'stripe' ? PAYMENT_STATUS.PENDING : PAYMENT_STATUS.CREATED,
       paymentResponseInfo: null
     });
   }
 
-  public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto) {
+  public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto, order: OrderModel) {
     const {
-      type, performerId, cardId
+      type, performerId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
@@ -172,36 +178,22 @@ export class PaymentService {
       });
     }
     if (paymentGateway === 'stripe') {
-      if (!cardId) {
-        throw new HttpException('Please add a payment card', 422);
-      }
-      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
-      if (plan) {
-        transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
-        transaction.paymentResponseInfo = plan;
-        transaction.invoiceId = plan.latest_invoice as any;
-        await this.subscriptionService.updateSubscriptionId(new PaymentDto(transaction), plan.id);
-      }
-      if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
-        transaction.status = PAYMENT_STATUS.SUCCESS;
-        await this.queueEventService.publish(
-          new QueueEvent({
-            channel: TRANSACTION_SUCCESS_CHANNEL,
-            eventName: EVENT.CREATED,
-            data: new PaymentDto(transaction)
-          })
-        );
-        await this.socketUserService.emitToUsers(
-          transaction.sourceId,
-          'payment_status_callback',
-          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
-        );
-      }
-
-      await transaction.save();
-      return new PaymentDto(transaction).toResponse();
+      return this.stripeService.subscription({
+        amount: order.totalPrice,
+        transactionId: transaction._id.toString(),
+        type: order.type,
+        performerId: order?.performerId?.toString() || '',
+        userId: order?.userId?.toString() || '',
+        name: 'tt',
+        email: user.email,
+        recurring: {
+          interval: 'month',
+          interval_count: order.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 1 : 12
+        }
+      });
     }
-    return new PaymentDto(transaction).toResponse();
+
+    throw new MissingConfigPaymentException();
   }
 
   public async createTokenPaymentTransaction(
@@ -466,5 +458,98 @@ export class PaymentService {
       },
       template: 'performer-cancel-subscription'
     });
+  }
+
+  public async stripeSuccessWebhook(req: any) {
+    // if (!this.stripeService.isValidWebhookRequest(req)) return;
+
+    const { type, data } = req.body;
+    if (type !== 'invoice.payment_succeeded') return;
+    const product = await this.stripeService.searchProduct(data.object.lines.data[0].plan.product);
+    if (!product) return;
+    const {
+      performerId, userId, firstTransactionId, type: paymentType
+    } = product.metadata;
+
+    const { billing_reason, subscription } = data.object;
+
+    if (!subscription) return;
+
+    //  for a subscription renewal
+    if (billing_reason === 'subscription_cycle') {
+      const order = await this.orderService.createForPerformerSubscriptionRenewal({
+        userId,
+        performerId,
+        price: data.object.lines.data[0].plan.amount / 100,
+        type: paymentType
+      });
+
+      const newTransaction = await this.TransactionModel.create({
+        paymentGateway: 'verotel',
+        orderId: order._id,
+        source: 'user',
+        sourceId: order.unitPrice,
+        type: order.type,
+        totalPrice: order.totalPrice,
+        status: PAYMENT_STATUS.SUCCESS,
+        paymentResponseInfo: req.body,
+        products: []
+      });
+
+      await this.queueEventService.publish(
+        new QueueEvent({
+          channel: TRANSACTION_SUCCESS_CHANNEL,
+          eventName: EVENT.CREATED,
+          data: newTransaction
+        })
+      );
+      return;
+    }
+
+    //  for a brand new subscription
+    const transaction = await this.TransactionModel.findById(firstTransactionId);
+
+    if (!transaction || transaction.status !== PAYMENT_STATUS.PENDING) {
+      return;
+    }
+    transaction.status = PAYMENT_STATUS.SUCCESS;
+    transaction.paymentResponseInfo = req.body;
+    transaction.updatedAt = new Date();
+    await transaction.save();
+    await this.queueEventService.publish(
+      new QueueEvent({
+        channel: TRANSACTION_SUCCESS_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: transaction
+      })
+    );
+  }
+
+  public async confirmStripePayment(transactionId, clientId) {
+    const transaction = await this.TransactionModel.findOne({
+      $or: [{
+        _id: transactionId
+      }, {
+        paymentToken: clientId
+      }]
+    });
+    if (!transaction || transaction.status !== PAYMENT_STATUS.PENDING) {
+      return { ok: false };
+    }
+    const info = await this.stripeService.retrievePaymentIntent(clientId);
+    if (info.status === 'succeeded') {
+      transaction.status = PAYMENT_STATUS.SUCCESS;
+      transaction.paymentResponseInfo = info;
+      await transaction.save();
+      await this.queueEventService.publish(
+        new QueueEvent({
+          channel: TRANSACTION_SUCCESS_CHANNEL,
+          eventName: EVENT.CREATED,
+          data: transaction
+        })
+      );
+      return { ok: true };
+    }
+    return { ok: false };
   }
 }

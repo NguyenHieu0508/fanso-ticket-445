@@ -10,7 +10,8 @@ import {
   ProductService
 } from 'src/modules/performer-assets/services';
 import {
-  EntityNotFoundException, QueueEvent, QueueEventService
+  EntityNotFoundException, QueueEvent, QueueEventService,
+  StringHelper
 } from 'src/kernel';
 import { Model, Types } from 'mongoose';
 import * as moment from 'moment';
@@ -20,6 +21,10 @@ import { uniq } from 'lodash';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { EVENT } from 'src/kernel/constants';
+import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { PAYMENT_TYPE } from 'src/modules/payment/constants';
+import { SubscribePerformerPayload } from 'src/modules/payment/payloads';
+import { SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
 import { ORDER_MODEL_PROVIDER, SHIPPING_ADDRESS_MODEL_PROVIDER } from '../providers';
 import { OrderModel, ShippingAddressModel } from '../models';
 import {
@@ -268,5 +273,94 @@ export class OrderService {
     order.deliveryAddress = deliveryAddress;
     await order.save();
     return new OrderDto(order);
+  }
+
+  public generateOrderNumber() {
+    return `${StringHelper.randomString(5)}`.toUpperCase();
+  }
+
+  public async createForPerformerSubscription(
+    payload: SubscribePerformerPayload,
+    user: UserDto,
+    buyerSource = 'user',
+    orderStatus = ORDER_STATUS.CREATED
+  ) {
+    const { type, performerId, paymentGateway = 'ccbill' } = payload;
+    const performer = await this.performerService.findById(performerId);
+    if (!performer) {
+      throw new EntityNotFoundException();
+    }
+    const price = type === SUBSCRIPTION_TYPE.MONTHLY
+      ? performer.monthlyPrice
+      : performer.yearlyPrice;
+
+    const name = type === SUBSCRIPTION_TYPE.MONTHLY
+      ? `Monthly subscription for ${performer.username}`
+      : `Yearly subscription for ${performer.username}`;
+    const description = name;
+
+    const order = await this.orderModel.create({
+      buyerId: user._id,
+      buyerSource,
+      sellerId: toObjectId(performerId),
+      sellerSource: 'performer',
+      type:
+        type === SUBSCRIPTION_TYPE.MONTHLY
+          ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
+          : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      orderNumber: this.generateOrderNumber(),
+      postalCode: '',
+      quantity: 1,
+      totalPrice: price,
+      couponInfo: null,
+      status: orderStatus,
+      deliveryAddress: null,
+      paymentGateway,
+      description,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+
+    return order;
+  }
+
+  public async createForPerformerSubscriptionRenewal(
+    {
+      userId, performerId, type, price, paymentGateway = 'ccbill'
+    },
+    buyerSource = 'user',
+    orderStatus = ORDER_STATUS.CREATED
+  ) {
+    const performer = await this.performerService.findById(performerId);
+    if (!performer) {
+      throw new EntityNotFoundException();
+    }
+
+    const name = `Renewal subscription for ${performer.username}`;
+    const description = name;
+
+    const order = await this.orderModel.create({
+      buyerId: userId,
+      buyerSource,
+      sellerId: performerId,
+      sellerSource: 'performer',
+      type:
+        type === SUBSCRIPTION_TYPE.MONTHLY
+          ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
+          : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      orderNumber: this.generateOrderNumber(),
+      postalCode: '',
+      quantity: 1,
+      totalPrice: price,
+      couponInfo: null,
+      status: orderStatus,
+      deliveryAddress: null,
+      paymentGateway,
+      description,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+
+    return order;
   }
 }

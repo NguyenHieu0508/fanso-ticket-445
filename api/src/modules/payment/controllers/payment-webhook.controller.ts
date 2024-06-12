@@ -8,18 +8,25 @@ import {
   Post,
   Body,
   Query,
-  ForbiddenException
+  ForbiddenException,
+  Req,
+  Response,
+  UseGuards
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { IpAddress } from 'src/modules/utils/decorators';
 import { isValidCCBillIP } from 'src/modules/utils/services/utils.service';
-import { WebhooksPaymentService } from '../services/webhooks.service';
+import { Roles } from 'src/modules/auth';
+import { RoleGuard } from 'src/modules/auth/guards';
+import { WebhooksPaymentService, PaymentService } from '../services';
 
 @Injectable()
 @Controller('payment')
 export class PaymentWebhookController {
   constructor(
-    private readonly webhooksPaymentService: WebhooksPaymentService
+    private readonly webhooksPaymentService: WebhooksPaymentService,
+    private readonly paymentService: PaymentService
+
   ) { }
 
   @Post('/ccbill/callhook')
@@ -64,20 +71,25 @@ export class PaymentWebhookController {
   @Post('/stripe/callhook')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async stripePaymentCallhook(
-    @Body() payload: Record<string, string>
-  ): Promise<DataResponse<any>> {
-    const { type } = payload; // event type
-    if (!type.includes('payment_intent') && !type.includes('customer.subscription')) {
-      return DataResponse.ok(false);
-    }
-    let info;
-    if (type.includes('customer.subscription')) {
-      info = await this.webhooksPaymentService.stripeSubscriptionWebhook(payload);
-    }
-    if (type.includes('payment_intent')) {
-      info = await this.webhooksPaymentService.stripePaymentWebhook(payload);
-    }
-    return DataResponse.ok(info);
+  async stripeCallhook(
+    @Req() req: any,
+    @Response() res: any
+  ): Promise<any> {
+    await this.paymentService.stripeSuccessWebhook(req);
+    res.setHeader('content-type', 'text/plain');
+    res.send('OK');
+  }
+
+  @Post('/stripe/confirm-intent')
+  @HttpCode(HttpStatus.OK)
+  @Roles('user')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async getPaymentIntentsSecretForStripe(
+    @Body('transactionId') transactionId: string,
+    @Body('clientId') clientId: string
+  ) {
+    const res = await this.paymentService.confirmStripePayment(transactionId, clientId);
+    return DataResponse.ok(res);
   }
 }

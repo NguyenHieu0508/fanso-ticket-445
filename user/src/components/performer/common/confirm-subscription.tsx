@@ -50,12 +50,12 @@ function ConfirmSubscriptionPerformerForm() {
         });
         return;
       }
-      if (paymentGateway === 'stripe' && !cardId) {
-        message.error('Please add a payment card');
-        dispatch(setSubscription({ showModal: false, performerId: '' }));
-        Router.push('/booster/cards');
-        return;
-      }
+      // if (paymentGateway === 'stripe' && !cardId) {
+      //   message.error('Please add a payment card');
+      //   dispatch(setSubscription({ showModal: false, performerId: '' }));
+      //   Router.push('/booster/cards');
+      //   return;
+      // }
       setsubmiting(true);
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType || 'monthly',
@@ -63,9 +63,14 @@ function ConfirmSubscriptionPerformerForm() {
         paymentGateway,
         cardId
       });
-      if (paymentGateway === 'ccbill' && subscriptionType !== 'free') {
-        window.location.href = resp?.data?.paymentUrl;
-      }
+      message.info(
+        'Redirecting to payment gateway, do not reload page at this time',
+        30
+      );
+      if (['ccbill', 'verotel', 'stripe'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
+      // if (paymentGateway === 'ccbill' && subscriptionType !== 'free') {
+      //   window.location.href = resp?.data?.paymentUrl;
+      // }
     } catch (e) {
       showError(e);
       dispatch(setSubscription({ showModal: false, performerId: '' }));

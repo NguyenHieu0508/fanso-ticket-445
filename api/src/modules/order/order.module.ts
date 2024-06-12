@@ -39,7 +39,8 @@ import { FileModule } from '../file/file.module';
   ],
   exports: [
     ...orderProviders,
-    OrderService
+    OrderService,
+    ShippingAddressService
   ]
 })
 export class OrderModule { }
