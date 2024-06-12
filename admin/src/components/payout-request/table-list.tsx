@@ -72,6 +72,8 @@ export function RequestPayoutTable(props: IProps) {
             return <Tag color="#656fde">Stripe</Tag>;
           case 'paypal':
             return <Tag color="#25397c">Paypal</Tag>;
+          case 'banking':
+            return <Tag color="red">Banking</Tag>;
           default:
             break;
         }

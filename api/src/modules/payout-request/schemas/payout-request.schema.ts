@@ -1,5 +1,4 @@
-import { Schema } from 'mongoose';
-import { Types } from 'mongoose';
+import { Schema, Types } from 'mongoose';
 import { SOURCE_TYPE } from '../constants';
 
 export const payoutRequestSchema = new Schema({
@@ -39,8 +38,14 @@ export const payoutRequestSchema = new Schema({
     default: 1
   },
   payoutId: {
-    type: String
+    type: String,
+    index: true
   },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
+});
+
+payoutRequestSchema.index({
+  sourceId: 1,
+  status: 1
 });

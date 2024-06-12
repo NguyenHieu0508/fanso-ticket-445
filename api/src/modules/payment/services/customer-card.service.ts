@@ -10,7 +10,6 @@ import { PAYMENT_CUSTOMER_MODEL_PROVIDER, PAYMENT_CARD_MODEL_PROVIDER } from '..
 import { PaymentCustomerModel, PaymentCardModel } from '../models';
 import { StripeService } from './stripe.service';
 
-
 @Injectable()
 export class CustomerCardService {
   constructor(

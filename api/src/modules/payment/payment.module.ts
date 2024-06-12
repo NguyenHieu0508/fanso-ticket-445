@@ -63,7 +63,8 @@ import { SocketModule } from '../socket/socket.module';
   exports: [
     ...paymentProviders,
     PaymentService,
-    PaymentSearchService
+    PaymentSearchService,
+    StripeService
   ]
 })
 

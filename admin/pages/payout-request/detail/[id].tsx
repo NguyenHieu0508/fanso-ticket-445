@@ -1,27 +1,26 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
 import {
   message, Select, Button,
   Input, Space, Statistic, Divider, Avatar
 } from 'antd';
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
-import { ICountry, IPayoutRequest } from 'src/interfaces';
+import { IPayoutRequest } from 'src/interfaces';
 import { BreadcrumbComponent } from '@components/common/breadcrumb';
 import Page from '@components/common/layout/page';
-import { payoutRequestService, utilsService } from 'src/services';
+import { payoutRequestService } from 'src/services';
 import Router from 'next/router';
-import { getResponseError } from '@lib/utils';
 import { formatDate } from 'src/lib/date';
 import nextCookie from 'next-cookies';
+import { COUNTRIES } from 'src/constants';
+import { showError } from '@lib/message';
 import style from './detail.module.scss';
 
 interface IProps {
   request: IPayoutRequest;
-  countries: ICountry[]
 }
 
 function PayoutDetailPage({
-  request, countries
+  request
 }: IProps) {
   const [status, setStatus] = useState(request.status);
   const [adminNote, setNote] = useState(request.adminNote);
@@ -35,15 +34,20 @@ function PayoutDetailPage({
   const onUpdate = async () => {
     try {
       setSubmiting(true);
-      await payoutRequestService.update(request._id, {
-        status,
-        adminNote
-      });
+      if (request.paymentAccountType === 'stripe' && status === 'done') {
+        await payoutRequestService.stripePayout(request._id, {
+          adminNote
+        });
+      } else {
+        await payoutRequestService.update(request._id, {
+          status,
+          adminNote
+        });
+      }
       message.success('Updated successfully');
-      Router.replace('/payout-request');
+      Router.push('/payout-request');
     } catch (e) {
-      const err = await Promise.resolve(e);
-      message.error(getResponseError(err), 10);
+      showError(e);
     } finally {
       setSubmiting(false);
     }
@@ -56,8 +60,7 @@ function PayoutDetailPage({
       });
       setStats(resp.data);
     } catch (e) {
-      const err = await Promise.resolve(e);
-      message.error(getResponseError(err));
+      showError(e);
     }
   };
 
@@ -66,7 +69,7 @@ function PayoutDetailPage({
   }, [request]);
 
   const { paymentAccountInfo } = request;
-  const country = countries && countries.find((c) => c.code === paymentAccountInfo?.country);
+  const country = COUNTRIES.find((c) => c.code === paymentAccountInfo?.country);
   return (
     <>
       <Head>
@@ -233,6 +236,21 @@ function PayoutDetailPage({
               </div>
             </div>
           )}
+          {request.paymentAccountType === 'stripe' && (
+          <div>
+            <h2>
+              Confirm payout to
+              {' '}
+              {request?.paymentAccountInfo?.accountId}
+              {' '}
+              via Stripe Connect
+            </h2>
+            <ul>
+              <li>Select status as &quot;Done&quot;</li>
+              <li>Click on &quot;Update&quot; button</li>
+            </ul>
+          </div>
+          )}
           <div style={{ marginBottom: '10px' }}>
             <p style={{ color: 'red' }}>
               Please update the below status manually after the transaction is processed
@@ -243,10 +261,7 @@ function PayoutDetailPage({
               onChange={(e) => setStatus(e)}
               value={status}
             >
-              {/* <Select.Option key="approved" value="approved">
-                          Approved
-                        </Select.Option> */}
-              <Select.Option key="pending" value="pending">
+              <Select.Option key="pending" value="pending" disabled>
                 Pending
               </Select.Option>
               <Select.Option key="rejected" value="rejected">
@@ -286,7 +301,6 @@ function PayoutDetailPage({
           </div>
         </Page>
       </div>
-
     </>
   );
 }
@@ -294,15 +308,13 @@ function PayoutDetailPage({
 PayoutDetailPage.getInitialProps = async (ctx) => {
   const { token } = nextCookie(ctx);
   const { id } = ctx.query;
-  const [payout, countries] = await Promise.all([
+  const [payout] = await Promise.all([
     payoutRequestService.findById(id, {
       Authorization: token || ''
-    }),
-    utilsService.countriesList()
+    })
   ]);
   return {
-    request: payout.data,
-    countries: countries?.data || []
+    request: payout.data
   };
 };
 

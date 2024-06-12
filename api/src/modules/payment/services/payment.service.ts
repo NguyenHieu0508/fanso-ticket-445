@@ -46,8 +46,6 @@ import { CCBillService } from './ccbill.service';
 import { StripeService } from './stripe.service';
 import { PaymentDto } from '../dtos';
 
-const ccbillCancelUrl = 'https://datalink.ccbill.com/utils/subscriptionManagement.cgi';
-
 @Injectable()
 export class PaymentService {
   constructor(
@@ -316,6 +314,7 @@ export class PaymentService {
     if (!ccbillClientAccNo || !ccbillDatalinkUsername || !ccbillDatalinkPassword) {
       throw new MissingConfigPaymentException();
     }
+    const ccbillCancelUrl = 'https://datalink.ccbill.com/utils/subscriptionManagement.cgi';
     const resp = await axios.get(`${ccbillCancelUrl}?subscriptionId=${subscriptionId}&username=${ccbillDatalinkUsername}&password=${ccbillDatalinkPassword}&action=cancelSubscription&clientAccnum=${ccbillClientAccNo}`);
     // TODO tracking data response
     if (resp?.data && resp?.data.includes('"results"\n"1"\n')) {

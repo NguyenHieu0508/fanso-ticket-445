@@ -1,7 +1,7 @@
 import {
   Injectable, Inject, ForbiddenException, forwardRef, HttpException
 } from '@nestjs/common';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { MailerService } from 'src/modules/mailer';
@@ -18,6 +18,7 @@ import * as moment from 'moment';
 import { EARNING_MODEL_PROVIDER } from 'src/modules/earning/providers/earning.provider';
 import { EarningModel } from 'src/modules/earning/models/earning.model';
 import { UserDto } from 'src/modules/user/dtos';
+import { StripeService } from 'src/modules/payment/services';
 import {
   PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
 } from '../constants';
@@ -39,14 +40,12 @@ export class PayoutRequestService {
     private readonly earningModel: Model<EarningModel>,
     @Inject(PAYOUT_REQUEST_MODEL_PROVIDER)
     private readonly payoutRequestModel: Model<PayoutRequestModel>,
-    @Inject(forwardRef(() => QueueEventService))
     private readonly queueEventService: QueueEventService,
+    private readonly mailService: MailerService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
-    @Inject(forwardRef(() => MailerService))
-    private readonly mailService: MailerService,
-    @Inject(forwardRef(() => SettingService))
-    private readonly settingService: SettingService
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService
   ) { }
 
   public async search(
@@ -114,11 +113,14 @@ export class PayoutRequestService {
 
   public async performerCreate(
     payload: PayoutRequestCreatePayload,
-    user: UserDto
+    user: PerformerDto
   ): Promise<PayoutRequestDto> {
     const minimumPayoutAmount = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT) || 50;
     if (payload.requestTokens < minimumPayoutAmount) {
       throw new HttpException(`Minimum payout amount is $${minimumPayoutAmount} `, 422);
+    }
+    if (payload.paymentAccountType === 'stripe' && !user.stripeConnected) {
+      throw new HttpException('You have not connect with Stripe yet!', 422);
     }
     if (payload.paymentAccountType === 'paypal') {
       const paypalAccount = await this.performerService.getPaymentSetting(user._id, 'paypal');
@@ -135,7 +137,7 @@ export class PayoutRequestService {
     const data = {
       ...payload,
       source: SOURCE_TYPE.PERFORMER,
-      tokenConversionRate: await this.settingService.getKeyValue(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1,
+      tokenConversionRate: SettingService.getValueByKey(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1,
       sourceId: user._id,
       updatedAt: new Date(),
       createdAt: new Date()
@@ -154,7 +156,7 @@ export class PayoutRequestService {
       throw new InvalidRequestTokenException();
     }
     const resp = await this.payoutRequestModel.create(data);
-    const adminEmail = (await this.settingService.getKeyValue(SETTING_KEYS.ADMIN_EMAIL)) || process.env.ADMIN_EMAIL;
+    const adminEmail = SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL) || process.env.ADMIN_EMAIL;
     adminEmail && await this.mailService.send({
       subject: 'New payout request',
       to: adminEmail,
@@ -254,7 +256,7 @@ export class PayoutRequestService {
     }
     merge(payout, payload);
     payout.updatedAt = new Date();
-    payout.tokenConversionRate = await this.settingService.getKeyValue(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1;
+    payout.tokenConversionRate = SettingService.getValueByKey(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1;
     await payout.save();
     // const adminEmail = (await this.settingService.getKeyValue(SETTING_KEYS.ADMIN_EMAIL)) || process.env.ADMIN_EMAIL;
     // adminEmail && await this.mailService.send({
@@ -311,6 +313,9 @@ export class PayoutRequestService {
         if (paymentAccountType === 'banking') {
           data.paymentAccountInfo = await this.performerService.getBankInfo(sourceInfo._id);
         }
+        if (paymentAccountType === 'stripe') {
+          data.paymentAccountInfo = await this.stripeService.getConnectAccount(sourceInfo._id);
+        }
       }
     }
     return data;
@@ -329,7 +334,7 @@ export class PayoutRequestService {
   }
 
   public async adminUpdateStatus(
-    id: string | Types.ObjectId,
+    id: string,
     payload: PayoutRequestUpdatePayload
   ): Promise<any> {
     const request = await this.payoutRequestModel.findById(id);
@@ -342,15 +347,41 @@ export class PayoutRequestService {
     request.updatedAt = new Date();
     await request.save();
 
-    const event: QueueEvent = {
+    await this.queueEventService.publish(new QueueEvent({
       channel: PAYOUT_REQUEST_CHANEL,
       eventName: PAYOUT_REQUEST_EVENT.UPDATED,
       data: {
         request,
         oldStatus
       }
-    };
-    await this.queueEventService.publish(event);
+    }));
+    return request;
+  }
+
+  public async adminStripePayout(id: string, payload: PayoutRequestUpdatePayload): Promise<any> {
+    const request = await this.payoutRequestModel.findById(id);
+    if (!request) {
+      throw new EntityNotFoundException();
+    }
+    const payout = await this.stripeService.createPayout(new PayoutRequestDto(request));
+    if (payout) {
+      request.payoutId = payout.id;
+      request.status = STATUSES.DONE;
+      request.updatedAt = new Date();
+      request.adminNote = payload.adminNote;
+      await request.save();
+
+      const oldStatus = request.status;
+
+      await this.queueEventService.publish(new QueueEvent({
+        channel: PAYOUT_REQUEST_CHANEL,
+        eventName: PAYOUT_REQUEST_EVENT.UPDATED,
+        data: {
+          request,
+          oldStatus
+        }
+      }));
+    }
     return request;
   }
 }
