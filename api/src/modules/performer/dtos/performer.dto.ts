@@ -49,9 +49,11 @@ export class PerformerDto {
 
   googleConnected: boolean;
 
-  avatar?: string;
+  stripeConnected: boolean;
 
-  cover?: string;
+  avatar: string;
+
+  cover: string;
 
   gender: string;
 
@@ -233,6 +235,7 @@ export class PerformerDto {
         'verifiedDocument',
         'twitterConnected',
         'googleConnected',
+        'stripeConnected',
         'isOnline',
         'welcomeVideoId',
         'welcomeVideoPath',
@@ -301,7 +304,8 @@ export class PerformerDto {
       sexualOrientation: this.sexualOrientation,
       isPerformer: true,
       isFollowed: this.isFollowed,
-      isFeatured: this.isFeatured
+      isFeatured: this.isFeatured,
+      stripeConnected: this.stripeConnected
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -441,7 +445,8 @@ export class PerformerDto {
       twitter: this.twitter,
       managerName: this.managerName,
       company: this.company,
-      managerEmail: this.managerEmail
+      managerEmail: this.managerEmail,
+      stripeConnected: this.stripeConnected
     } as any;
   }
 }

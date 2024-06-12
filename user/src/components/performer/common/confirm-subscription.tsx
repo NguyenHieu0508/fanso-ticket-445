@@ -34,10 +34,10 @@ function ConfirmSubscriptionPerformerForm() {
 
   const [submiting, setsubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
-  const dispatch = useDispatch();
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const subscribe = async () => {
     try {
@@ -50,12 +50,17 @@ function ConfirmSubscriptionPerformerForm() {
         });
         return;
       }
-      // if (paymentGateway === 'stripe' && !cardId) {
-      //   message.error('Please add a payment card');
-      //   dispatch(setSubscription({ showModal: false, performerId: '' }));
-      //   Router.push('/booster/cards');
-      //   return;
-      // }
+      if (paymentGateway === 'stripe') {
+        if (!performer.stripeConnected) {
+          message.error('This creator hasn\'t connected with Stripe, please try again later!');
+        }
+        if (!cardId) {
+          message.error('Please add a payment card');
+          dispatch(setSubscription({ showModal: false, performerId: '' }));
+          Router.push('/user/cards');
+        }
+        return;
+      }
       setsubmiting(true);
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType || 'monthly',
@@ -96,7 +101,7 @@ function ConfirmSubscriptionPerformerForm() {
     return () => {
       router.events.off('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
     };
-  }, [socket]);
+  }, []);
 
   return (
     <>
@@ -180,7 +185,7 @@ function ConfirmSubscriptionPerformerForm() {
                   Cancel your subscription at any time
                 </li>
               </ul>
-              <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />
+              {paymentGateway === 'stripe' && <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />}
               <Button
                 className="primary"
                 disabled={submiting}

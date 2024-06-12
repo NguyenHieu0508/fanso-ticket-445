@@ -226,13 +226,17 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  stripeConnected: {
+    type: Boolean,
+    default: false
+  },
   balance: {
     type: Number,
     default: 0
   },
   commissionPercentage: {
     type: Number,
-    default: 0.1
+    default: 0
   },
   isFeatured: {
     type: Boolean,

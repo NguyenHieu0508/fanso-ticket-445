@@ -77,7 +77,6 @@ export const SETTING_KEYS = {
   STRIPE_PRIVATE_KEY: 'stripePrivateKey',
   STRIPE_ENDPOINT_SECRET: 'stripeEndpointSecret',
   STRIPE_CURRENCY: 'stripeCurrency'
-
 };
 
 export const MENU_SECTION = {
