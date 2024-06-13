@@ -239,6 +239,7 @@ export class WebhooksPaymentService {
     }
     transaction.paymentResponseInfo = payload;
     transaction.updatedAt = new Date();
+
     await transaction.save();
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
     return { success: true };

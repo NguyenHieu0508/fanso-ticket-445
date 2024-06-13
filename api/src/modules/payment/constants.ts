@@ -5,7 +5,8 @@ export const PAYMENT_STATUS = {
   FAIL: 'fail',
   CANCELED: 'canceled',
   REFUNDED: 'refunded',
-  REQUIRE_AUTHENTICATION: 'require_authentication'
+  REQUIRE_AUTHENTICATION: 'require_authentication',
+  PENDING: 'pending'
 };
 
 export const PAYMENT_TYPE = {

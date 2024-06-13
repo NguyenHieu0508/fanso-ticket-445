@@ -15,19 +15,35 @@ import { PAYMENT_TYPE } from '../constants';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
 import { CustomerCardService } from './customer-card.service';
 
+interface SubcriptionCreate {
+  amount: number;
+  performerId: string;
+  userId: string;
+  email: string;
+  recurring: {
+    interval: 'month' | 'year';
+    interval_count: number;
+  };
+  name: string;
+  type: string;
+  transactionId: string;
+}
+
 @Injectable()
 export class StripeService {
   constructor(
     @Inject(forwardRef(() => CustomerCardService))
     private readonly customerCardService: CustomerCardService,
     @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
-    private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>
+    private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>,
+    @Inject(forwardRef(() => SettingService))
+    private readonly settingService: SettingService
   ) { }
 
   private getCredentials() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     const stripe = new Stripe(secretKey, {
-      apiVersion: '2022-11-15'
+      apiVersion: '2024-04-10'
     });
     return stripe;
   }
@@ -181,7 +197,7 @@ export class StripeService {
     try {
       const stripe = this.getCredentials();
       const plan = await stripe.subscriptions.retrieve(subscription.subscriptionId);
-      plan && await stripe.subscriptions.del(plan.id);
+      plan && await stripe.subscriptions.cancel(plan.id);
       return true;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Delete a subscription plan on Stripe error, please try again later', 400);
@@ -211,5 +227,70 @@ export class StripeService {
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Charge error, please try again later', 400);
     }
+  }
+
+  public async subscription({
+    recurring, performerId, userId, amount, name, type, transactionId
+  }: SubcriptionCreate) {
+    try {
+      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
+      const stripe = new Stripe(secretKey, {
+        apiVersion: '2024-04-10'
+      });
+      const price = await stripe.prices.create({
+        currency: 'usd',
+        unit_amount: amount * 100,
+        recurring: {
+          ...recurring
+        },
+        product_data: {
+          name,
+          metadata: {
+            type,
+            performerId,
+            userId,
+            firstTransactionId: transactionId
+          }
+        }
+      });
+
+      const session = await stripe.checkout.sessions.create({
+        billing_address_collection: 'auto',
+        line_items: [
+          {
+            price: price.id,
+            // For metered billing, do not pass quantity
+            quantity: 1
+
+          }
+        ],
+        mode: 'subscription',
+        success_url: `${process.env.USER_URL}/payment/success`,
+        cancel_url: `${process.env.USER_URL}/payment/cancel`
+      });
+
+      return { paymentUrl: session.url };
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Charge error, please try again later', 400);
+    }
+  }
+
+  public async retrievePaymentIntent(clientIntentSecret) {
+    const key = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_PRIVATE_KEY);
+
+    const stripe = new Stripe(key, {
+      apiVersion: '2024-04-10'
+    });
+
+    return stripe.paymentIntents.retrieve(clientIntentSecret);
+  }
+
+  public async searchProduct(productId: string) {
+    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
+    const stripe = new Stripe(secretKey, {
+      apiVersion: '2024-04-10'
+    });
+    const product = await stripe.products.retrieve(productId);
+    return product;
   }
 }
