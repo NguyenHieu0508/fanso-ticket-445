@@ -1,4 +1,3 @@
-import { ImageUploadModel } from '@components/file';
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
@@ -9,21 +8,19 @@ import {
   Divider
 } from 'antd';
 import {
-  InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
+  InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
 import type { RadioChangeEvent } from 'antd';
-import type { SearchProps } from 'antd/es/input/Search';
-import { IPerformerCategory } from '@interfaces/performer-category';
 import classNames from 'classnames';
+import { performerService } from '@services/performer.service';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
-const { Search } = Input;
 
 const mapStatesToProps = (state: any) => ({
   siteName: state.settings.siteName
@@ -34,35 +31,65 @@ const connector = connect(mapStatesToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
-  categories: IPerformerCategory[],
-  teams: [],
-  schools: [],
 }
 
 const educationOptions = [
   { label: 'College', value: 'College' },
   { label: 'High School', value: 'High School' },
-  { label: 'Other', value: 'Other' }
+  { label: 'Other', value: '' }
 ];
 
 const teamOptions = [
-  { label: 'All Teams', value: 'All Teams' },
-  { label: 'Men\'s', value: 'Men\'s' },
-  { label: 'Women\'s', value: 'Women\'s' }
+  { label: 'All Teams', value: '' },
+  { label: 'Men\'s', value: 'Men' },
+  { label: 'Women\'s', value: 'Women' }
 ];
 
 function ModelRegisterForm({
-  siteName,
-  categories,
-  teams,
-  schools
+  siteName
 }: P) {
   const router = useRouter();
   const idFile = useRef(null);
   const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
   const [educationTabValue, setEducationTabValue] = useState('College');
+  const [educationTabName, setEducationTabName] = useState('College');
   const [teamTabValue, setTeamTabValue] = useState('All Teams');
+  const [teamTabName, setTeamTabName] = useState('All Teams');
+  const [schools, setSchools] = useState([]);
+  const [teams, setTeams] = useState([]);
+  const [teamType, setTeamType] = useState('');
+  const [schoolType, setSchoolType] = useState('College');
+
+  const getSchoolsList = async () => {
+    try {
+      const resp = await performerService.getListSchools({ type: schoolType });
+      if (resp) {
+        setSchools(resp.data);
+      }
+    } catch (error) {
+      showError(error || 'Something went wrong! Please try again');
+    }
+  };
+
+  const getTeamsList = async () => {
+    try {
+      const resp = await performerService.getListTeams({ type: teamType });
+      if (resp) {
+        setTeams(resp.data);
+      }
+    } catch (error) {
+      showError(error || 'Something went wrong! Please try again');
+    }
+  };
+
+  useEffect(() => {
+    getTeamsList();
+  }, [teamType]);
+
+  useEffect(() => {
+    getSchoolsList();
+  }, [schoolType]);
 
   const onFileReaded = (file: File, type: string) => {
     if (file && type === 'idFile') {
@@ -78,19 +105,8 @@ function ModelRegisterForm({
   const register = async (values: any) => {
     try {
       const data = values;
-      if (!idFile.current || !documentFile.current) {
-        message.error('ID documents are required!');
-        return;
-      }
-      const verificationFiles = [{
-        fieldname: 'idVerification',
-        file: idFile.current
-      }, {
-        fieldname: 'documentVerification',
-        file: documentFile.current
-      }];
       setLoading(true);
-      const resp = await authService.registerPerformer(verificationFiles, data, () => { });
+      const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
 
       message.success(
@@ -118,10 +134,16 @@ function ModelRegisterForm({
     switch (type) {
       case 'education':
       { setEducationTabValue(value);
+        const tabName = educationOptions.filter((s) => s.value === value);
+        setEducationTabName(tabName[0].label);
+        setSchoolType(value);
         break;
       }
       case 'team':
       { setTeamTabValue(value);
+        const tabName = teamOptions.filter((s) => s.value === value);
+        setTeamTabName(tabName[0].label);
+        setTeamType(value);
         break;
       }
       default:
@@ -147,16 +169,16 @@ function ModelRegisterForm({
           scrollToFirstError
         >
           <Row>
-            <Col xs={24} sm={24} md={14} lg={14}>
+            <Col span={24}>
               <Row>
                 <Divider>School</Divider>
-                <Col span={24}>
+                <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
-                    <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabValue} optionType="button" />
+                    <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
                     <Form.Item name="education" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
-                        placeholder={`Select ${educationTabValue}`}
+                        placeholder={`Select ${educationTabName}`}
                       >
                         {schools.map((s : any) => (
                           <Select.Option key={s.Id} value={s.Id}>
@@ -168,13 +190,13 @@ function ModelRegisterForm({
                   </Space>
                 </Col>
                 <Divider>Sport</Divider>
-                <Col span={24}>
+                <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
-                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabValue} optionType="button" />
+                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabName} optionType="button" />
                     <Form.Item name="team" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
-                        placeholder={`Select ${teamTabValue}`}
+                        placeholder={`Select ${teamTabName}`}
                       >
                         {teams.map((s : any) => (
                           <Select.Option key={s.sport} value={s.sport}>
@@ -533,30 +555,6 @@ function ModelRegisterForm({
                 )} */}
 
               </Row>
-            </Col>
-            <Col xs={24} sm={24} md={10} lg={10}>
-              <div className={style['upload-grp']}>
-                <Form.Item
-                  labelCol={{ span: 24 }}
-                  className={style['model-photo-verification']}
-                  help="Your government issued ID card, National ID card, Passport or Driving license"
-                >
-                  <div className={style['id-block']}>
-                    <ImageUploadModel onFileReaded={(f) => onFileReaded(f, 'idFile')} />
-                    <img alt="id-img" className={style['img-id']} src="/front-id.png" />
-                  </div>
-                </Form.Item>
-                <Form.Item
-                  labelCol={{ span: 24 }}
-                  className={style['model-photo-verification']}
-                  help="Your selfie with your ID and handwritten note"
-                >
-                  <div className={style['id-block']}>
-                    <ImageUploadModel onFileReaded={(f) => onFileReaded(f, 'documentFile')} />
-                    <img alt="holdinh-img" className={style['img-id']} src="/holding-id.jpg" />
-                  </div>
-                </Form.Item>
-              </div>
             </Col>
           </Row>
           <Form.Item style={{ textAlign: 'center' }}>

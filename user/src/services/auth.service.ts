@@ -86,15 +86,9 @@ export class AuthService extends APIRequest {
     return this.post('/auth/users/register', { ...data, password });
   }
 
-  registerPerformer(documents: {
-    file: File;
-    fieldname: string;
-  }[], data: any, onProgress?: Function) {
+  registerPerformer(data: any, onProgress?: Function) {
     const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
-    return this.upload('/auth/performers/register', documents, {
-      onProgress,
-      customData: { ...data, password }
-    });
+    return this.post('/auth/performers/register', { ...data, password });
   }
 }
 
