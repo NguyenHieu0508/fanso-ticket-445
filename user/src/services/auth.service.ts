@@ -90,6 +90,10 @@ export class AuthService extends APIRequest {
     const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
     return this.post('/auth/performers/register', { ...data, password });
   }
+
+  collectUserInfo(data: any) {
+    return this.post('/auth/info-form', { ...data });
+  }
 }
 
 export const authService = new AuthService();

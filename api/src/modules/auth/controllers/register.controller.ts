@@ -55,6 +55,19 @@ export class RegisterController {
     });
   }
 
+  @Post('info-form')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async infoForm(
+    @Body() payload: any
+  ): Promise<DataResponse<{ message: string }>> {
+    await this.userService.submitForm(payload);
+    // always send email verification
+    return DataResponse.ok({
+      message: 'Thank you for filling out your information!'
+    });
+  }
+
   @Post('performers/register')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
