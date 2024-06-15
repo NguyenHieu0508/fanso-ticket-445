@@ -1,6 +1,16 @@
 .register-box {
   min-height: 80vh;
 
+  .logo {
+    text-align: center;
+
+    img {
+      height: 80px;
+      width: auto;
+      object-fit: contain;
+    }
+  }
+
   .register-input {
     border-radius: 5px;
     padding: 0 20px;
