@@ -8,7 +8,7 @@ function InfoForm() {
   );
 }
 
-InfoForm.layout = 'public';
+InfoForm.layout = 'blank';
 InfoForm.authenticate = false;
 
-export default CollectInfoForm;
+export default InfoForm;

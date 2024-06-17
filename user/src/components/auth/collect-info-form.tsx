@@ -133,7 +133,7 @@ function CollectInfoForm({
           <Logo />
         </div>
         <p className="text-center">
-          <small>Thank you for your interest in Booster.We’re excited to serve</small>
+          <small>Thank you for your interest in Booster.  We’re excited to serve</small>
         </p>
         <Form
           name="creator_register"
