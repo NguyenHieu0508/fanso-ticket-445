@@ -1,0 +1,25 @@
+.homepage {
+    .hero {
+        
+    }
+    .athlete {
+        padding: 10px 20px;
+    }
+    .booster {
+        padding: 10px 20px;
+    
+    }  
+    @media screen and (min-width: 550px) {
+        .hero {
+            display: flex;
+        }
+        .athlete {
+            display: flex;
+            flex-direction: row-reverse;
+        }
+        .booster {
+            display: flex;
+        }  
+    }
+    
+}
