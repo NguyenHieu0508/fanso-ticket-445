@@ -2,6 +2,7 @@ import {
   Table, Tag, Avatar
 } from 'antd';
 import { formatDate } from '@lib/date';
+import { IEaring } from '@interfaces/earning';
 
 interface IProps {
   dataSource: any;
@@ -62,9 +63,8 @@ export function TableListEarning(props: IProps) {
     },
     {
       title: 'Platform Earning',
-      dataIndex: 'siteEarning',
-      render(siteEarning: number) {
-        return `$${(siteEarning || 0).toFixed(2)}`;
+      render(earning: IEaring) {
+        return `$${(earning.grossPrice - earning.netPrice).toFixed(2)}`;
       }
     },
     {
