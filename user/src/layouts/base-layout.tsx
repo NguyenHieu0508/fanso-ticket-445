@@ -76,7 +76,7 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   return (
     <Container>
       {children}
-      <Loader active={routerChange} />
+      <Loader active={routerChange} customText="" />
     </Container>
   );
 }

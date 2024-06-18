@@ -21,10 +21,10 @@ const Logo = dynamic(() => import('./logo'), {
 
 interface IProps {
   active: boolean;
-  customText?: string;
+  customText: string;
 }
 
-function Loader({ customText, active }: IProps) {
+function Loader({ customText = '', active }: IProps) {
   return (
     <div className={classNames(
       style['loading-screen'],
@@ -40,9 +40,5 @@ function Loader({ customText, active }: IProps) {
     </div>
   );
 }
-
-Loader.defaultProps = {
-  customText: ''
-};
 
 export default Loader;

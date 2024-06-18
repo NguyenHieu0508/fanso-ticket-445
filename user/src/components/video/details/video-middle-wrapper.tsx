@@ -1,14 +1,6 @@
-import {
-  CalendarOutlined,
-  EyeOutlined, HourglassOutlined, VideoCameraOutlined
-} from '@ant-design/icons';
-import PageHeading from '@components/common/page-heading';
-import PerformerAvatar from '@components/performer/performer-avatar';
+import PerformerAvatar from '@components/performer/common/performer-avatar';
 import ReactionButtons from '@components/action-buttons/reaction-buttons';
 import { IVideo } from '@interfaces/video';
-import { formatDate } from '@lib/date';
-import { videoDuration } from '@lib/duration';
-import { shortenLargeNumber } from '@lib/number';
 import { useState } from 'react';
 
 import classNames from 'classnames';

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-const useCountdown = () => {
-  const [number, setNumber] = useState(0);
+const useCountdown = (defaultNumber = 0) => {
+  const [number, setNumber] = useState(defaultNumber);
   const _timeout = useRef(null);
 
   const reduceNum = () => {
@@ -12,7 +12,7 @@ const useCountdown = () => {
           return prev - 1;
         }
         clearTimeout(_timeout.current);
-        return 0;
+        return defaultNumber;
       });
     }, 1000);
   };

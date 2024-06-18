@@ -12,7 +12,7 @@ import {
   IGallery, IPhotos, IUser
 } from 'src/interfaces';
 import dynamic from 'next/dynamic';
-import PerformerAvatar from '@components/performer/performer-avatar';
+import PerformerAvatar from '@components/performer/common/performer-avatar';
 import { useSelector } from 'react-redux';
 import Router from 'next/router';
 import classNames from 'classnames';

@@ -10,7 +10,7 @@ import {
 import dynamic from 'next/dynamic';
 
 import BookmarkButton from '@components/action-buttons/bookmark-button';
-import PerformerAvatar from '@components/performer/performer-avatar';
+import PerformerAvatar from '@components/performer/common/performer-avatar';
 import Price from '@components/common/price';
 
 import classNames from 'classnames';

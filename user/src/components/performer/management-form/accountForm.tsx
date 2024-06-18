@@ -25,6 +25,7 @@ import dynamic from 'next/dynamic';
 import {
   BODY_TYPES, BUTTS, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
 } from 'src/constants';
+import { showError } from '@lib/utils';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -49,8 +50,8 @@ export function PerformerAccountForm({
   user, categories
 }: IProps) {
   const _bio = useRef(user?.bio || '');
-  const numCountdown = 60;
-  const { countTime, setCountdown } = useCountdown();
+  const numCountdown = 5;
+  const { countTime, setCountdown } = useCountdown(numCountdown);
 
   const { updating } = useSelector((state: any) => state.user);
   const [submiting, setSubmiting] = useState(false);
@@ -106,8 +107,7 @@ export function PerformerAccountForm({
       setCountdown(numCountdown);
       resp.data && resp.data.message && message.success(resp.data.message);
     } catch (e) {
-      const error = await e;
-      message.success(error?.message || 'An error occurred, please try again later');
+      showError(e);
     } finally {
       setSubmiting(false);
     }
@@ -242,7 +242,7 @@ export function PerformerAccountForm({
             label={(
               <span style={{ fontSize: 10 }}>
                 Email Address
-                {'  '}
+                &nbsp;&nbsp;
                 {user.verifiedEmail ? (
                   <Popover title="Your email address is verified" content={null}>
                     <a className="success-color">Verified!</a>
@@ -254,16 +254,16 @@ export function PerformerAccountForm({
                       <Button
                         type="primary"
                         onClick={() => verifyEmail()}
-                        disabled={submiting || countTime < 60}
-                        loading={submiting || countTime < 60}
+                        disabled={submiting || countTime < numCountdown}
+                        loading={submiting || countTime < numCountdown}
                       >
                         Click here to
                         {' '}
-                        {countTime < 60 ? 'resend' : 'send'}
+                        {countTime < numCountdown ? 'resend' : 'send'}
                         {' '}
                         the verification link
                         {' '}
-                        {countTime < 60 && `${countTime}s`}
+                        {countTime < numCountdown && `${countTime}s`}
                       </Button>
                     )}
                   >
@@ -275,7 +275,7 @@ export function PerformerAccountForm({
             rules={[{ type: 'email' }, { required: true, message: 'Please input your email address!' }]}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input disabled={user.googleConnected} />
+            <Input />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

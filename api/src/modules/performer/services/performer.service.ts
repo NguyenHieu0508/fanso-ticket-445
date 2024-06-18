@@ -512,6 +512,7 @@ export class PerformerService {
         if (emailCheck || countUserEmail) {
           throw new EmailExistedException();
         }
+        data.verifiedEmail = false;
       }
     }
     // check duplicated username
