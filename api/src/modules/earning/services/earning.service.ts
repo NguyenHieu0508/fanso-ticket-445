@@ -129,7 +129,7 @@ export class EarningService {
     }
 
     const sort = {
-      [req.sortBy || 'updatedAt']: req.sort || -1
+      [req.sortBy || 'createdAt']: req.sort || -1
     } as any;
 
     const [data, total] = await Promise.all([

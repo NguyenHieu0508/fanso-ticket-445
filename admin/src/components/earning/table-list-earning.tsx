@@ -102,8 +102,8 @@ export function TableListEarning(props: IProps) {
       }
     },
     {
-      title: 'Updated On',
-      dataIndex: 'updatedAt',
+      title: 'Date',
+      dataIndex: 'createdAt',
       sorted: true,
       render(createdAt: Date) {
         return <span>{formatDate(createdAt)}</span>;

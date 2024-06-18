@@ -13,7 +13,7 @@ import style from './performer-earning-list.module.scss';
 function PerformerEarningList() {
   const router = useRouter();
   const {
-    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+    sort = 'desc', sortBy = 'createdAt', current = 1, pageSize = 10
   } = router.query;
 
   const {
