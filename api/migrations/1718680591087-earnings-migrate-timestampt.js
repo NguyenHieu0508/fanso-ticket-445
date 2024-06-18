@@ -7,8 +7,8 @@ module.exports.up = async function (next) {
   const data = await DB.collection('earnings').find({}).toArray();
   const paymentIds = data.map((d) => d._id);
   const [payments, transactions] = await Promise.all([
-    DB.collection('paymenttransactions').find({ _id: { $in: paymentIds } }),
-    DB.collection('purchaseditems').find({ _id: { $in: paymentIds } })
+    DB.collection('paymenttransactions').find({ _id: { $in: paymentIds } }).toArray(),
+    DB.collection('purchaseditems').find({ _id: { $in: paymentIds } }).toArray()
   ]);
   await data.reduce(async (lp, earning) => {
     await lp;
