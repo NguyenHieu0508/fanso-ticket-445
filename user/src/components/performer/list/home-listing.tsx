@@ -90,7 +90,7 @@ export function HomePerformers() {
         [style.active]: true
       })}
       >
-        <HomeFooter customId="home-footer" />
+        <HomeFooter />
       </div>
     </div>
   );
