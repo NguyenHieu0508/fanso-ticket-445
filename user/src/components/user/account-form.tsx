@@ -153,7 +153,7 @@ function UserAccountFormComponent() {
             rules={[{ type: 'email' }, { required: true, message: 'Please input your email address!' }]}
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input disabled={user.verifiedEmail} placeholder="Email Address" />
+            <Input placeholder="Email Address" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12}>
