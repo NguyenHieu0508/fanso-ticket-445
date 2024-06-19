@@ -50,7 +50,7 @@ export function PerformerAccountForm({
   user, categories
 }: IProps) {
   const _bio = useRef(user?.bio || '');
-  const numCountdown = 5;
+  const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown(numCountdown);
 
   const { updating } = useSelector((state: any) => state.user);
@@ -252,7 +252,7 @@ export function PerformerAccountForm({
                     title="Your email address is not verified"
                     content={(
                       <Button
-                        type="primary"
+                        className="primary"
                         onClick={() => verifyEmail()}
                         disabled={submiting || countTime < numCountdown}
                         loading={submiting || countTime < numCountdown}
