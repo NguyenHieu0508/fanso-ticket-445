@@ -223,7 +223,8 @@ export class WebhooksPaymentService {
               data: new PaymentDto(renewalTransaction)
             })
           );
-          return { success: true };
+          redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
+          break;
         }
         transaction.status = PAYMENT_STATUS.SUCCESS;
         await this.queueEventService.publish(
