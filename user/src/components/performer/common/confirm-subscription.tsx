@@ -51,15 +51,15 @@ function ConfirmSubscriptionPerformerForm() {
         return;
       }
       if (paymentGateway === 'stripe') {
-        if (!performer.stripeConnected) {
-          message.error('This creator hasn\'t connected with Stripe, please try again later!');
-        }
+        // if (!performer.stripeConnected) {
+        //   message.error('This creator hasn\'t connected with Stripe, please try again later!');
+        //   Router.push('/athlete/banking');
+        // }
         if (!cardId) {
           message.error('Please add a payment card');
           dispatch(setSubscription({ showModal: false, performerId: '' }));
-          Router.push('/user/cards');
+          Router.push('/booster/cards');
         }
-        return;
       }
       setsubmiting(true);
       const resp = await paymentService.subscribePerformer({

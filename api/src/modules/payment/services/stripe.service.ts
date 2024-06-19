@@ -306,6 +306,7 @@ export class StripeService {
     const product = await stripe.products.retrieve(productId);
     return product;
   }
+
   // Stripe Connect
   public async getConnectAccount(sourceId: Types.ObjectId) {
     return this.stripeConnectAccountModel.findOne({ sourceId });
@@ -336,8 +337,8 @@ export class StripeService {
       // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
-        refresh_url: `${process.env.USER_URL}/model/banking`,
-        return_url: `${process.env.USER_URL}/model/banking`,
+        refresh_url: `${process.env.USER_URL}/athlete/banking`,
+        return_url: `${process.env.USER_URL}/athlete/banking`,
         type: 'account_onboarding'
       });
       return accountLinks;
