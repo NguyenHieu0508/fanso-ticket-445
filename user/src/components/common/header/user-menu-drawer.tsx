@@ -344,6 +344,17 @@ function UserMenuDrawer({
               Subscriptions
             </div>
           </Link>
+          <Link href="/athlete/banking">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/athlete/banking'
+              })}
+            >
+              <BankOutlined />
+              &nbsp;
+              Banking (to earn)
+            </div>
+          </Link>
           <Divider />
           <Link href="/booster/orders">
             <div

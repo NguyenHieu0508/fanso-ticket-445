@@ -27,7 +27,7 @@ export class StripeController {
   @Post('/cards')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user')
+  @Roles('user', 'performer')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async authoriseCard(
     @CurrentUser() user: UserDto,
@@ -40,7 +40,7 @@ export class StripeController {
   @Post('accounts')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user')
+  @Roles('user', 'performer')
   async create(
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
@@ -51,7 +51,7 @@ export class StripeController {
   @Get('accounts/me')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user')
+  @Roles('user', 'performer')
   async myAccount(
     @CurrentUser() user: UserDto
   ) {
@@ -62,7 +62,7 @@ export class StripeController {
   @Get('accounts/me/login-link')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user')
+  @Roles('user', 'performer')
   async loginLink(
     @CurrentUser() user: UserDto
   ) {
