@@ -36,6 +36,7 @@ function PayoutDetailPage({
       setSubmiting(true);
       if (request.paymentAccountType === 'stripe' && status === 'done') {
         await payoutRequestService.stripePayout(request._id, {
+          status,
           adminNote
         });
       } else {
