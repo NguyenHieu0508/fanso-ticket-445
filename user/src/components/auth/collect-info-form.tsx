@@ -93,7 +93,7 @@ function CollectInfoForm({
       const { data: respData } = resp as any;
       message.success(
         <div className="text-center">
-          <h4>Thank you for filling out your information!</h4>
+          <h4>Thank you for joining our launch list!</h4>
         </div>,
         15
       );
