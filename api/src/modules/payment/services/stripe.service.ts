@@ -168,9 +168,11 @@ export class StripeService {
   public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string) {
     try {
       const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId });
+
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const stripe = this.getCredentials();
       const product = await this.getStripeProduct(performer, transaction.type);
+
       const customer = await this.retrieveCustomer(user);
       const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
       // monthly subscription will be used once free trial end
