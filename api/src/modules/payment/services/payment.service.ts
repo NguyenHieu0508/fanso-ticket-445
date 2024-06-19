@@ -130,7 +130,7 @@ export class PaymentService {
 
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto, order: OrderModel) {
     const {
-      type, performerId
+      type, performerId, cardId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
@@ -176,19 +176,37 @@ export class PaymentService {
       });
     }
     if (paymentGateway === 'stripe') {
-      return this.stripeService.subscription({
-        amount: order.totalPrice,
-        transactionId: transaction._id.toString(),
-        type: order.type,
-        performerId: order?.performerId?.toString() || '',
-        userId: order?.userId?.toString() || '',
-        name: 'tt',
-        email: user.email,
-        recurring: {
-          interval: 'month',
-          interval_count: order.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 1 : 12
-        }
-      });
+      if (!cardId) {
+        throw new HttpException('Please add a payment card', 422);
+      }
+      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
+      console.log("Plan :", plan)
+      if (plan) {
+        transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
+        transaction.paymentResponseInfo = plan;
+        transaction.invoiceId = plan.latest_invoice as any;
+        await this.subscriptionService.updateSubscriptionId(new PaymentDto(transaction), plan.id);
+      }
+      if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: TRANSACTION_SUCCESS_CHANNEL,
+            eventName: EVENT.CREATED,
+            data: new PaymentDto(transaction)
+          })
+        );
+        console.log("emit :", )
+
+        await this.socketUserService.emitToUsers(
+          transaction.sourceId,
+          'payment_status_callback',
+          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
+        );
+      }
+
+      await transaction.save();
+      return new PaymentDto(transaction).toResponse();
     }
 
     throw new MissingConfigPaymentException();
