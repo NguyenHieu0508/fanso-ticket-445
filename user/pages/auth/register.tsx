@@ -81,7 +81,7 @@ function Register({
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
-                  <Link href="/auth/booster-register">
+                  <Link href="/auth/athlete-register">
                     <Button type="primary" className="primary">ATHLETE SIGN UP</Button>
                   </Link>
                 </>
