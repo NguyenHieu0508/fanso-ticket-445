@@ -133,7 +133,7 @@ function CollectInfoForm({
           <Logo />
         </div>
         <p className="text-center">
-          <small>Thank you for your interest in Booster.  We’re excited to be the best place for athletes to connect with their fans.</small>
+          <small>Welcome to the exclusive pre-launch onboarding page for booster - the first NIL solution that connects donors directly with student-athletes.</small>
         </p>
         <Form
           name="creator_register"
@@ -155,8 +155,8 @@ function CollectInfoForm({
                         message: 'Name can not contain only whitespace'
                       },
                       {
-                        min: 3,
-                        message: 'Name must containt at least 3 characters'
+                        min: 2,
+                        message: 'Name must containt at least 2 characters'
                       }
                     ]}
                   >
@@ -170,11 +170,11 @@ function CollectInfoForm({
                     rules={[
                       {
                         type: 'email',
-                        message: 'The input is not valid E-mail!'
+                        message: 'The input is not a valid email address.'
                       },
                       {
                         required: true,
-                        message: 'Please input your E-mail!'
+                        message: 'Please input your email address.'
                       }
                     ]}
                   >
@@ -205,7 +205,7 @@ function CollectInfoForm({
                       {
                         // eslint-disable-next-line prefer-regex-literals
                         pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                        message: 'Please enter valid phone number format eg +86 800 555 1234'
+                        message: 'Please enter valid phone number  eg 401 555 1212'
                       }]}
                   >
                     <Input placeholder="Phone Number" />
@@ -216,7 +216,7 @@ function CollectInfoForm({
                     name="sendTexts"
                     valuePropName="checked"
                   >
-                    <Checkbox className="black-color">I grant permission for Booster to send me texts</Checkbox>
+                    <Checkbox className="black-color">I grant permission for Booster to send me messages.</Checkbox>
                   </Form.Item>
                 </Col>
               </Row>
