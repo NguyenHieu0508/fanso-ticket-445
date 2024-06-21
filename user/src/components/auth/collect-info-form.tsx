@@ -216,7 +216,7 @@ function CollectInfoForm({
                     name="sendTexts"
                     valuePropName="checked"
                   >
-                    <Checkbox className="black-color">I grant permission for Booster to send me messages.</Checkbox>
+                    <Checkbox className="black-color">I grant permission for Booster to send me email.</Checkbox>
                   </Form.Item>
                 </Col>
               </Row>
