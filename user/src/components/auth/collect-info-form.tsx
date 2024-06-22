@@ -199,7 +199,7 @@ function CollectInfoForm({
                 </Col>
                 <Col span={24}>
                   <Form.Item
-                    name="phoneNumber"
+                    name="phone"
                     validateTrigger={['onChange', 'onBlur']}
                     rules={[
                       {
