@@ -1,29 +1,34 @@
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import PayoutRequestForm from '@components/payout-request/form';
+import StripePayoutForm from '@components/payout-request/stripe-payout-form';
 import { showError } from '@lib/utils';
 import { Spin, message } from 'antd';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 import { useEffect, useState } from 'react';
-import { payoutRequestService } from 'src/services';
+import { payoutRequestService, stripeService } from 'src/services';
 import nextCookie from 'next-cookies';
+import { ISettings } from '@interfaces/setting';
+import { connect } from 'react-redux';
 
 interface IProps {
   valid: boolean
-}
-function PayoutRequestCreatePage({ valid }: IProps) {
-  const [submiting, setsubmiting] = useState(false);
-  const [statsPayout, setStatsPayout] = useState({
-    totalEarnedTokens: 0,
-    previousPaidOutTokens: 0,
-    remainingUnpaidTokens: 0
-  });
+  settings: ISettings;
 
-  const calculateStatsPayout = async () => {
-    const resp = await payoutRequestService.calculate();
-    resp?.data && setStatsPayout(resp.data);
+}
+function PayoutRequestCreatePage({ valid, settings }: IProps) {
+  const [publicKey, setPublicKey] = useState('');
+
+  const getPayoutStripeKey = async () => {
+    try {
+      const resp = await stripeService.getStripePublicKey();
+      if (resp?.data) {
+        setPublicKey(resp.data);
+      }
+    } catch (error) {
+      showError(error);
+    }
   };
 
   useEffect(() => {
@@ -31,22 +36,9 @@ function PayoutRequestCreatePage({ valid }: IProps) {
       message.error('Your previous request is pending. Please wait before requesting new payout', 5);
       Router.back();
     } else {
-      calculateStatsPayout();
+      getPayoutStripeKey();
     }
   }, []);
-
-  const submit = async (data) => {
-    try {
-      setsubmiting(true);
-      const body = { ...data, source: 'performer' };
-      await payoutRequestService.create(body);
-      message.success('Your payout request was sent!');
-      Router.push('/athlete/payout-request');
-    } catch (e) {
-      showError(e);
-      setsubmiting(false);
-    }
-  };
 
   if (!valid) return <div style={{ margin: 50 }} className="text-center"><Spin /></div>;
 
@@ -55,15 +47,8 @@ function PayoutRequestCreatePage({ valid }: IProps) {
       <SeoMetaHead pageTitle="New Payout Request" />
       <div className="main-container">
         <PageHeading title="New Payout Request" icon={<NotificationOutlined />} />
-        <PayoutRequestForm
-          payout={{
-            requestNote: '',
-            requestTokens: 1,
-            status: 'pending'
-          }}
-          statsPayout={statsPayout}
-          submit={submit}
-          submiting={submiting}
+        <StripePayoutForm
+          publishableKey={settings.stripePublishableKey}
         />
       </div>
     </>
@@ -88,4 +73,10 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   }
 };
 
-export default PayoutRequestCreatePage;
+const mapState = (state: any) => ({
+  ui: state.ui,
+  settings: state.settings
+});
+const mapDispatch = {};
+
+export default connect(mapState, mapDispatch)(PayoutRequestCreatePage);
