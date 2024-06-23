@@ -27,7 +27,7 @@ export class StripeController {
   @Post('/cards')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('performer')
+  @Roles('user')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async authorizeCard(
     @CurrentUser() user: UserDto,
