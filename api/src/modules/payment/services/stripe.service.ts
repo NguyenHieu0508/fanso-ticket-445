@@ -14,7 +14,7 @@ import moment = require('moment');
 import { PerformerService } from 'src/modules/performer/services';
 import { SUBSCRIPTION_PLAN_MODEL_PROVIDER, STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER } from '../providers';
 import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
-import { AuthoriseCardPayload } from '../payloads/authorise-card.payload';
+import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import { PAYMENT_TYPE } from '../constants';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
 import { CustomerCardService } from './customer-card.service';
@@ -86,7 +86,12 @@ export class StripeService {
     return customer;
   }
 
-  public async authoriseCard(user: UserDto, payload: AuthoriseCardPayload) {
+  public getPublicKey() {
+    const publicKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_PUBLISHABLE_KEY);
+    return publicKey;
+  }
+
+  public async authorizeCard(user: UserDto, payload: AuthorizeCardPayload) {
     const {
       last4Digits, holderName, year, month, brand, token
     } = payload;
@@ -321,7 +326,8 @@ export class StripeService {
       const account = await stripe.accounts.create({
         type: 'express',
         capabilities: {
-          transfers: { requested: true }
+          transfers: { requested: true },
+          card_payments: { requested: true }
         }
       });
       let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
@@ -347,6 +353,26 @@ export class StripeService {
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
     }
+  }
+
+  public async getAccountSession(user: UserDto) {
+    const stripeConnectAccount = await this.getConnectAccount(user._id);
+    const stripe = this.getCredentials();
+    const accountSession = await stripe.accountSessions.create({
+      account: stripeConnectAccount.accountId,
+      components: {
+        payouts: {
+          enabled: true,
+          features: {
+            instant_payouts: true,
+            standard_payouts: true,
+            edit_payout_schedule: true,
+            external_account_collection: true
+          }
+        }
+      }
+    });
+    return accountSession;
   }
 
   public async retrieveConnectAccount(user: UserDto) {

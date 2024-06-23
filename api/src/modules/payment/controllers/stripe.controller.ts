@@ -15,7 +15,7 @@ import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { StripeService } from '../services';
-import { AuthoriseCardPayload } from '../payloads/authorise-card.payload';
+import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 
 @Injectable()
 @Controller('stripe')
@@ -27,20 +27,20 @@ export class StripeController {
   @Post('/cards')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user', 'performer')
+  @Roles('performer')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async authoriseCard(
+  async authorizeCard(
     @CurrentUser() user: UserDto,
-    @Body() payload: AuthoriseCardPayload
+    @Body() payload: AuthorizeCardPayload
   ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.authoriseCard(user, payload);
+    const info = await this.stripeService.authorizeCard(user, payload);
     return DataResponse.ok(info);
   }
 
   @Post('accounts')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user', 'performer')
+  @Roles('performer')
   async create(
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
@@ -51,7 +51,7 @@ export class StripeController {
   @Get('accounts/me')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user', 'performer')
+  @Roles('performer')
   async myAccount(
     @CurrentUser() user: UserDto
   ) {
@@ -62,11 +62,31 @@ export class StripeController {
   @Get('accounts/me/login-link')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user', 'performer')
+  @Roles('performer')
   async loginLink(
     @CurrentUser() user: UserDto
   ) {
     const resp = await this.stripeService.getExpressLoginLink(user);
+    return DataResponse.ok(resp);
+  }
+
+  @Get('accounts/session')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  async accountSession(
+    @CurrentUser() user: UserDto
+  ) {
+    const resp = await this.stripeService.getAccountSession(user);
+    return DataResponse.ok(resp);
+  }
+
+  @Get('public-key')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  async getPublicKey() {
+    const resp = await this.stripeService.getPublicKey();
     return DataResponse.ok(resp);
   }
 }

@@ -180,7 +180,6 @@ export class PaymentService {
         throw new HttpException('Please add a payment card', 422);
       }
       const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
-      console.log("Plan :", plan)
       if (plan) {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
@@ -196,7 +195,7 @@ export class PaymentService {
             data: new PaymentDto(transaction)
           })
         );
-        console.log("emit :", )
+        console.log('emit :');
 
         await this.socketUserService.emitToUsers(
           transaction.sourceId,

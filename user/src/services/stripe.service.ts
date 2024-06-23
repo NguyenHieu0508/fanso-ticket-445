@@ -5,12 +5,20 @@ export class StripeService extends APIRequest {
     return this.post('/stripe/accounts');
   }
 
+  getStripeSessionAccount() {
+    return this.get('/stripe/accounts/session');
+  }
+
   retrieveStripeAccount() {
     return this.get('/stripe/accounts/me');
   }
 
   loginLink() {
     return this.get('/stripe/accounts/me/login-link');
+  }
+
+  getStripePublicKey() {
+    return this.get('/stripe/public-key');
   }
 }
 
