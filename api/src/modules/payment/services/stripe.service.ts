@@ -62,28 +62,32 @@ export class StripeService {
   }
 
   private async retrieveCustomer(user: UserDto) {
-    const stripe = this.getCredentials();
-    const query = {
-      sourceId: user._id,
-      paymentGateway: 'stripe',
-      isProduction: this.checkProduction()
-    };
-    let customer = await this.customerCardService.findOneCustomer(query);
-    if (customer) return customer;
-    const data = await stripe.customers.create({
-      email: user.email,
-      name: (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name || user.username,
-      description: `Create customer ${user.name || user.username}`
-    });
-    customer = await this.customerCardService.createCustomer({
-      ...query,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      customerId: data.id,
-      name: data.name,
-      email: data.email
-    });
-    return customer;
+    try {
+      const stripe = this.getCredentials();
+      const query = {
+        sourceId: user._id,
+        paymentGateway: 'stripe',
+        isProduction: this.checkProduction()
+      };
+      let customer = await this.customerCardService.findOneCustomer(query);
+      if (customer) return customer;
+      const data = await stripe.customers.create({
+        email: user.email,
+        name: (user.firstName && user.lastName && `${user.firstName} ${user.lastName}`) || user.name || user.username,
+        description: `Create customer ${user.name || user.username}`
+      });
+      customer = await this.customerCardService.createCustomer({
+        ...query,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        customerId: data.id,
+        name: data.name,
+        email: data.email
+      });
+      return customer;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Retrieve Customer on Stripe error, please try again later', 400);
+    }
   }
 
   public getPublicKey() {
@@ -356,23 +360,27 @@ export class StripeService {
   }
 
   public async getAccountSession(user: UserDto) {
-    const stripeConnectAccount = await this.getConnectAccount(user._id);
-    const stripe = this.getCredentials();
-    const accountSession = await stripe.accountSessions.create({
-      account: stripeConnectAccount.accountId,
-      components: {
-        payouts: {
-          enabled: true,
-          features: {
-            instant_payouts: true,
-            standard_payouts: true,
-            edit_payout_schedule: true,
-            external_account_collection: true
+    try {
+      const stripeConnectAccount = await this.getConnectAccount(user._id);
+      const stripe = this.getCredentials();
+      const accountSession = await stripe.accountSessions.create({
+        account: stripeConnectAccount.accountId,
+        components: {
+          payouts: {
+            enabled: true,
+            features: {
+              instant_payouts: true,
+              standard_payouts: true,
+              edit_payout_schedule: true,
+              external_account_collection: true
+            }
           }
         }
-      }
-    });
-    return accountSession;
+      });
+      return accountSession;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Get account session on Stripe error, please try again later', 400);
+    }
   }
 
   public async retrieveConnectAccount(user: UserDto) {
