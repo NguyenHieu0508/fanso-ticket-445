@@ -195,8 +195,6 @@ export class PaymentService {
             data: new PaymentDto(transaction)
           })
         );
-        console.log('emit :');
-
         await this.socketUserService.emitToUsers(
           transaction.sourceId,
           'payment_status_callback',
