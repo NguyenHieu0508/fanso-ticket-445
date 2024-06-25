@@ -1,7 +1,6 @@
 import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import StripePayoutForm from '@components/payout-request/stripe-payout-form';
 import { showError } from '@lib/utils';
 import { Spin, message } from 'antd';
 import Router from 'next/router';
@@ -11,6 +10,11 @@ import { payoutRequestService, stripeService } from 'src/services';
 import nextCookie from 'next-cookies';
 import { ISettings } from '@interfaces/setting';
 import { connect } from 'react-redux';
+import dynamic from 'next/dynamic';
+
+const StripePayoutForm = dynamic(() => import('@components/payout-request/stripe-payout-form'), {
+  ssr: false
+});
 
 interface IProps {
   valid: boolean
