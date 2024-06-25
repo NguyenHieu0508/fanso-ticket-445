@@ -51,10 +51,6 @@ function ConfirmSubscriptionPerformerForm() {
         return;
       }
       if (paymentGateway === 'stripe') {
-        // if (!performer.stripeConnected) {
-        //   message.error('This creator hasn\'t connected with Stripe, please try again later!');
-        //   Router.push('/athlete/banking');
-        // }
         if (!cardId) {
           message.error('Please add a payment card');
           dispatch(setSubscription({ showModal: false, performerId: '' }));
@@ -72,10 +68,10 @@ function ConfirmSubscriptionPerformerForm() {
         'Redirecting to payment gateway, do not reload page at this time',
         30
       );
-      if (['ccbill', 'verotel', 'stripe'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
-      // if (paymentGateway === 'ccbill' && subscriptionType !== 'free') {
-      //   window.location.href = resp?.data?.paymentUrl;
-      // }
+      if (['ccbill', 'verotel'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
+      if (paymentGateway === 'stripe' && subscriptionType !== 'free') {
+        window.location.href = 'booster/payment-history';
+      }
     } catch (e) {
       showError(e);
       dispatch(setSubscription({ showModal: false, performerId: '' }));
