@@ -1,3 +1,4 @@
+import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
 import { loadConnectAndInitialize } from '@stripe/connect-js';
 import {
@@ -17,10 +18,14 @@ export default function StripePayoutForm({ publishableKey } : Props) {
   const [stripeConnectInstance] = useState(() => {
     const fetchClientSecret = async () => {
       // Fetch the AccountSession client secret
-      const response = await stripeService.getStripeSessionAccount();
-      if (response) {
-        const { client_secret: clientSecret } = response.data;
-        return clientSecret;
+      try {
+        const response = await stripeService.getStripeSessionAccount();
+        if (response) {
+          const { client_secret: clientSecret } = response.data;
+          return clientSecret;
+        }
+      } catch (error) {
+        showError(error);
       }
       return null;
     };
