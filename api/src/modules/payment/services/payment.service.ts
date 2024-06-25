@@ -201,7 +201,6 @@ export class PaymentService {
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
         );
       }
-
       await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }
