@@ -36,6 +36,6 @@ import { PaymentModule } from '../payment/payment.module';
     PayoutRequestController,
     AdminPayoutRequestController
   ],
-  exports: [PayoutRequestService]
+  exports: [...payoutRequestProviders, PayoutRequestService]
 })
 export class PayoutRequestModule {}

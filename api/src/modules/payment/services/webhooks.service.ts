@@ -13,8 +13,17 @@ import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
+import { PAYOUT_REQUEST_MODEL_PROVIDER } from 'src/modules/payout-request/providers/payout-request.provider';
+import { PayoutRequestModel } from 'src/modules/payout-request/models/payout-request.model';
+import { merge } from 'lodash';
+import {
+  PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
+} from 'src/modules/payout-request/constants';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { MailerService } from 'src/modules/mailer';
+import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { PaymentTransactionModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import {
@@ -24,6 +33,7 @@ import {
   TRANSACTION_SUCCESS_CHANNEL
 } from '../constants';
 import { PaymentDto } from '../dtos';
+import { StripeService } from './stripe.service';
 
 @Injectable()
 export class WebhooksPaymentService {
@@ -34,10 +44,16 @@ export class WebhooksPaymentService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(PAYOUT_REQUEST_MODEL_PROVIDER)
+    private readonly payoutRequestModel: Model<PayoutRequestModel>,
+    private readonly mailService: MailerService,
     @Inject(PAYMENT_TRANSACTION_MODEL_PROVIDER)
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService
+
   ) { }
 
   public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
@@ -173,6 +189,13 @@ export class WebhooksPaymentService {
     if (existedTransaction) {
       existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
+      await this.queueEventService.publish(
+        new QueueEvent({
+          channel: TRANSACTION_SUCCESS_CHANNEL,
+          eventName: EVENT.CREATED,
+          data: existedTransaction
+        })
+      );
       await existedTransaction.save();
     }
     return { success: true };
@@ -243,6 +266,61 @@ export class WebhooksPaymentService {
 
     await transaction.save();
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
+    return { success: true };
+  }
+
+  public async stripePayoutWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data, account } = payload;
+    const responsePayout = data?.object;
+    const request = await this.payoutRequestModel.findOne({ payoutId: responsePayout.id });
+    const connectedAccount = await this.stripeService.getConnectAccountByAccountId(account);
+
+    switch (type) {
+      case 'payout.created':
+      {
+        if (request) {
+          return { ok: true };
+        }
+        const payoutData = {
+          ...responsePayout,
+          status: STATUSES.PENDING,
+          source: SOURCE_TYPE.PERFORMER,
+          sourceId: connectedAccount.sourceId,
+          paymentAccountType: 'stripe',
+          requestTokens: responsePayout.amount / 100,
+          tokenConversionRate: SettingService.getValueByKey(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1,
+          payoutId: responsePayout.id,
+          updatedAt: new Date(),
+          createdAt: new Date()
+        } as PayoutRequestModel;
+        await this.payoutRequestModel.create(payoutData);
+        break;
+      }
+      case 'payout.paid':
+        // create new record for renewal
+        {
+          if (!request) {
+            throw new EntityNotFoundException();
+          }
+          const oldStatus = request.status;
+          merge(request, responsePayout);
+          request.updatedAt = new Date();
+          request.status = STATUSES.DONE;
+          await request.save();
+          await this.queueEventService.publish(new QueueEvent({
+            channel: PAYOUT_REQUEST_CHANEL,
+            eventName: PAYOUT_REQUEST_EVENT.UPDATED,
+            data: {
+              request,
+              oldStatus
+            }
+          }));
+        }
+        break;
+      default: break;
+    }
     return { success: true };
   }
 }
