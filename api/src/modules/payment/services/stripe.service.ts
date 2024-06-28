@@ -90,11 +90,6 @@ export class StripeService {
     }
   }
 
-  public getPublicKey() {
-    const publicKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_PUBLISHABLE_KEY);
-    return publicKey;
-  }
-
   public async authorizeCard(user: UserDto, payload: AuthorizeCardPayload) {
     const {
       last4Digits, holderName, year, month, brand, token
@@ -323,6 +318,10 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ sourceId });
   }
 
+  public async getConnectAccountByAccountId(accountId: Types.ObjectId) {
+    return this.stripeConnectAccountModel.findOne({ accountId });
+  }
+
   public async createConnectAccount(user: UserDto) {
     try {
       const stripe = this.getCredentials();
@@ -455,6 +454,23 @@ export class StripeService {
       return payout;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Payout error, please try again later', 400);
+    }
+  }
+
+  public async getVerificationSession(user: UserDto) {
+    try {
+      const stripe = this.getCredentials();
+      // Create the session.
+      const verificationSession = await stripe.identity.verificationSessions.create({
+        type: 'document',
+        metadata: {
+          user_id: user._id.toString()
+        }
+      });
+      const clientSecret = verificationSession.client_secret;
+      return clientSecret;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Get verification session error, please try again later', 400);
     }
   }
 }

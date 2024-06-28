@@ -81,12 +81,14 @@ export class StripeController {
     return DataResponse.ok(resp);
   }
 
-  @Get('public-key')
+  @Get('verification-session')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
-  async getPublicKey() {
-    const resp = await this.stripeService.getPublicKey();
+  async getVerificationSession(
+    @CurrentUser() user: UserDto
+  ) {
+    const resp = await this.stripeService.getVerificationSession(user);
     return DataResponse.ok(resp);
   }
 }

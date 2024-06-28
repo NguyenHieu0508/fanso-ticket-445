@@ -17,7 +17,7 @@ import style from './tabs.module.scss';
 
 const PerformerAccountForm = dynamic(() => import('@components/performer/management-form/accountForm'));
 const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management-form/subscriptionForm'), { ssr: false, loading: skeletonLoading });
-const PerformerVerificationForm = dynamic(() => import('@components/performer/management-form/verificationForm'), { ssr: false, loading: skeletonLoading });
+const VerificationStripeForm = dynamic(() => import('@components/performer/management-form/verificationStripeForm'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   currentUser: IPerformer;
@@ -58,9 +58,7 @@ function AccountSettingsTabs({
     {
       key: 'verification',
       label: 'ID Documents',
-      children: <PerformerVerificationForm
-        user={currentUser}
-      />
+      children: <VerificationStripeForm />
     },
     {
       key: 'subscription',

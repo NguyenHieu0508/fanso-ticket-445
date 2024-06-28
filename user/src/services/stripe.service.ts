@@ -20,6 +20,10 @@ export class StripeService extends APIRequest {
   getStripePublicKey() {
     return this.get('/stripe/public-key');
   }
+
+  getVerificationSession() {
+    return this.get('/stripe/verification-session');
+  }
 }
 
 export const stripeService = new StripeService();
