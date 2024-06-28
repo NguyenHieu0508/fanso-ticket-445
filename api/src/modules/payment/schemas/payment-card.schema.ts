@@ -6,11 +6,13 @@ export const PaymentCardSchema = new Schema({
     type: String
   },
   sourceId: {
-    type: Schema.Types.ObjectId
+    type: Schema.Types.ObjectId,
+    index: true
   },
   paymentGateway: {
     type: String,
-    default: 'stripe'
+    default: 'stripe',
+    index: true
   },
   isProduction: {
     type: Boolean,
@@ -25,9 +27,20 @@ export const PaymentCardSchema = new Schema({
   month: String,
   year: String,
   // card id, card token,...
-  token: String,
+  token: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 }, {
   collection: 'paymentcards'
+});
+
+PaymentCardSchema.index({
+  sourceId: 1,
+  customerId: 1,
+  paymentGateway: 1,
+  isProduction: 1,
+  last4Digits: 1,
+  year: 1,
+  month: 1,
+  brand: 1
 });

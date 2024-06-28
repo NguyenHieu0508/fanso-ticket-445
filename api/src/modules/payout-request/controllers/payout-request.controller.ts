@@ -17,6 +17,7 @@ import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, PageableData } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { PayoutRequestCreatePayload, PayoutRequestPerformerUpdatePayload, PayoutRequestSearchPayload } from '../payloads/payout-request.payload';
 import { PayoutRequestService } from '../services/payout-request.service';
 import { PayoutRequestDto } from '../dtos/payout-request.dto';
@@ -34,7 +35,7 @@ export class PayoutRequestController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: PayoutRequestCreatePayload,
-    @CurrentUser() user: UserDto
+    @CurrentUser() user: PerformerDto
   ): Promise<DataResponse<any>> {
     const data = await this.payoutRequestService.performerCreate(payload, user);
     return DataResponse.ok(data);

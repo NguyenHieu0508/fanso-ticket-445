@@ -11,7 +11,7 @@ import { PasswordController } from './controllers/password.controller';
 import { AdminPasswordController } from './controllers/admin-password.controller';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
-import { DeleteUserListener } from './listeners'
+import { DeleteUserListener } from './listeners';
 
 @Module({
   imports: [

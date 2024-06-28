@@ -7,11 +7,13 @@ export const PaymentCustomerSchema = new Schema({
     index: true
   },
   sourceId: {
-    type: Schema.Types.ObjectId
+    type: Schema.Types.ObjectId,
+    index: true
   },
   paymentGateway: {
     type: String,
-    default: 'stripe'
+    default: 'stripe',
+    index: true
   },
   isProduction: {
     type: Boolean,
@@ -24,4 +26,10 @@ export const PaymentCustomerSchema = new Schema({
   updatedAt: { type: Date, default: Date.now }
 }, {
   collection: 'paymentcustomers'
+});
+
+PaymentCustomerSchema.index({
+  sourceId: 1,
+  paymentGateway: 1,
+  isProduction: 1
 });

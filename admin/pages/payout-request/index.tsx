@@ -6,10 +6,10 @@ import { PureComponent } from 'react';
 import { SearchFilter } from '@components/common/search-filter';
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
-import { getResponseError } from 'src/lib/utils';
 import { RequestPayoutTable } from '@components/payout-request/table-list';
 import { IPayoutRequest } from 'src/interfaces';
 import { payoutRequestService } from 'src/services';
+import { showError } from '@lib/message';
 
 interface IProps {}
 interface IStates {
@@ -83,7 +83,7 @@ class PayoutRequestPage extends PureComponent<IProps, IStates> {
       await payoutRequestService.delete(request._id);
       this.getList();
     } catch (e) {
-      this.showError(e);
+      showError(e);
     }
   }
 
@@ -108,31 +108,10 @@ class PayoutRequestPage extends PureComponent<IProps, IStates> {
         pagination: { ...pagination, total: resp.data.total, responsive: Boolean }
       });
     } catch (e) {
-      this.showError(e);
+      showError(e);
     } finally {
       this.setState({ loading: false });
     }
-  }
-
-  async setDateRanger(_, dateStrings: string[]) {
-    if (!dateStrings[0] && !dateStrings[1]) {
-      await this.setState({
-        query: {},
-        sort: { sortBy: 'updatedAt', sorter: 'desc' }
-      });
-      this.getList();
-    }
-    if (dateStrings[0] && dateStrings[1]) {
-      await this.setState({
-        query: { fromDate: dateStrings[0], toDate: dateStrings[1] }
-      });
-      this.getList();
-    }
-  }
-
-  async showError(e) {
-    const err = await Promise.resolve(e);
-    message.error(getResponseError(err));
   }
 
   render() {

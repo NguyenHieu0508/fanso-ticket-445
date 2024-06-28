@@ -47,7 +47,7 @@ function TokenPackages({ user }: IProps) {
     }
     if (['stripe'].includes(paymentGateway) && !cardId) {
       message.error('Please add a payment card');
-      Router.push('/user/cards');
+      Router.push('/booster/cards');
       return;
     }
     try {

@@ -26,7 +26,7 @@ function PaymentSuccess(props: IProps) {
               <HomeIcon />
               BACK HOME
             </Button>,
-            <Button key="buy" className="primary" onClick={() => Router.push('/user/payment-history')}>
+            <Button key="buy" className="primary" onClick={() => Router.push('/booster/payment-history')}>
               <HistoryOutlined />
               PAYMENT HISTORY
             </Button>

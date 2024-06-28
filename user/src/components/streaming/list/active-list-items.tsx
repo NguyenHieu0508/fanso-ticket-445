@@ -29,7 +29,7 @@ export default function StreamActiveItems() {
     <div className={style['stream-active-grp']}>
       <h3 className={style.title}>
         <span className={style.txt}>Live Videos</span>
-        <Link href="/creator"><small>View all</small></Link>
+        <Link href="/athlete"><small>View all</small></Link>
       </h3>
       <div className={style['stream-list']}>
         {items.length > 0 && items.map((s) => (

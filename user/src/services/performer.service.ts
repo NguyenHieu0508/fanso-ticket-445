@@ -75,12 +75,12 @@ export class PerformerService extends APIRequest {
     });
   }
 
-  getListSchools() {
-    return this.get('/onboarding/schools');
+  getListSchools(payload : any) {
+    return this.get(this.buildUrl('/onboarding/schools', payload));
   }
 
-  getListTeams() {
-    return this.get('/onboarding/teams');
+  getListTeams(payload : any) {
+    return this.get(this.buildUrl('/onboarding/teams', payload));
   }
 }
 

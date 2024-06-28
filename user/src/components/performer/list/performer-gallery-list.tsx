@@ -101,7 +101,7 @@ function PerformerGalleriesList() {
               display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0'
             }}
           >
-            <Link href="/creator/my-gallery/create">
+            <Link href="/athlete/my-gallery/create">
               <Button className="secondary">
                 <PlusOutlined />
                 {' '}

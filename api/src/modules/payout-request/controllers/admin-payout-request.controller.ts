@@ -39,17 +39,18 @@ export class AdminPayoutRequestController {
     return DataResponse.ok(data);
   }
 
-  // @Post('/payout/:id')
-  // @HttpCode(HttpStatus.OK)
-  // @Roles('admin')
-  // @UseGuards(RoleGuard)
-  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  // async payout(
-  //   @Param('id') id: string
-  // ): Promise<DataResponse<any>> {
-  //   const data = await this.payoutRequestService.adminStripePayout(id);
-  //   return DataResponse.ok(data);
-  // }
+  @Post('/payout/:id/stripe')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async payout(
+    @Param('id') id: string,
+    @Body() payload: PayoutRequestUpdatePayload
+  ): Promise<DataResponse<any>> {
+    const data = await this.payoutRequestService.adminStripePayout(id, payload);
+    return DataResponse.ok(data);
+  }
 
   @Post('/status/:id')
   @HttpCode(HttpStatus.OK)

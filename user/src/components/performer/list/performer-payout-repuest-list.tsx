@@ -52,7 +52,7 @@ function PerformerPayoutRequestList() {
       <div style={{ margin: '10px 0' }}>
         <Button
           type="primary"
-          onClick={() => Router.push('/creator/payout-request/create')}
+          onClick={() => Router.push('/athlete/payout-request/create')}
         >
           Request a Payout
         </Button>

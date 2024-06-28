@@ -13,13 +13,20 @@ import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
+import { OrderService } from 'src/modules/order/services';
 import { PurchaseTokenPayload, SubscribePerformerPayload } from '../payloads';
 import { PaymentService } from '../services/payment.service';
+import { StripeService } from '../services/stripe.service';
 
 @Injectable()
 @Controller('payment')
 export class PaymentController {
-  constructor(private readonly paymentService: PaymentService) {}
+  constructor(
+    private readonly paymentService: PaymentService,
+    private readonly orderService: OrderService,
+    private readonly stripeService: StripeService
+
+  ) {}
 
   @Post('/subscribe/performers')
   @HttpCode(HttpStatus.OK)
@@ -30,7 +37,8 @@ export class PaymentController {
     @CurrentUser() user: UserDto,
     @Body() payload: SubscribePerformerPayload
   ): Promise<DataResponse<any>> {
-    const info = await this.paymentService.subscribePerformer(payload, user);
+    const order = await this.orderService.createForPerformerSubscription(payload, user);
+    const info = await this.paymentService.subscribePerformer(payload, user, order);
     return DataResponse.ok(info);
   }
 

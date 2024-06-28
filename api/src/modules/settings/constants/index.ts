@@ -70,7 +70,13 @@ export const SETTING_KEYS = {
   MAXIMUM_WALLET_PRICE: 'maximumWalletPrice',
   MINIMUM_TIP_PRICE: 'minimumTipPrice',
   MAXIMUM_TIP_PRICE: 'maximumTipPrice',
-  MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount'
+  MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount',
+  STRIPE_ENABLE: 'stripeEnable',
+  STRIPE_SANDBOX_MODE: 'stripeSandboxMode',
+  STRIPE_API_KEY: 'stripeApiKey',
+  STRIPE_PRIVATE_KEY: 'stripePrivateKey',
+  STRIPE_ENDPOINT_SECRET: 'stripeEndpointSecret',
+  STRIPE_CURRENCY: 'stripeCurrency'
 };
 
 export const MENU_SECTION = {

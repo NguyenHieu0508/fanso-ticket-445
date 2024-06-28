@@ -121,6 +121,8 @@ export class PerformerModel extends Document {
 
   googleConnected: boolean;
 
+  stripeConnected: boolean;
+
   publicChatPrice: number;
 
   balance: number;

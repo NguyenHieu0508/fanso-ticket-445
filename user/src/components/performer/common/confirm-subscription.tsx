@@ -34,10 +34,10 @@ function ConfirmSubscriptionPerformerForm() {
 
   const [submiting, setsubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
-  const dispatch = useDispatch();
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const subscribe = async () => {
     try {
@@ -50,11 +50,16 @@ function ConfirmSubscriptionPerformerForm() {
         });
         return;
       }
-      if (paymentGateway === 'stripe' && !cardId) {
-        message.error('Please add a payment card');
-        dispatch(setSubscription({ showModal: false, performerId: '' }));
-        Router.push('/user/cards');
-        return;
+      if (paymentGateway === 'stripe') {
+        // if (!performer.stripeConnected) {
+        //   message.error('This creator hasn\'t connected with Stripe, please try again later!');
+        //   Router.push('/athlete/banking');
+        // }
+        if (!cardId) {
+          message.error('Please add a payment card');
+          dispatch(setSubscription({ showModal: false, performerId: '' }));
+          Router.push('/booster/cards');
+        }
       }
       setsubmiting(true);
       const resp = await paymentService.subscribePerformer({
@@ -63,9 +68,14 @@ function ConfirmSubscriptionPerformerForm() {
         paymentGateway,
         cardId
       });
-      if (paymentGateway === 'ccbill' && subscriptionType !== 'free') {
-        window.location.href = resp?.data?.paymentUrl;
-      }
+      message.info(
+        'Redirecting to payment gateway, do not reload page at this time',
+        30
+      );
+      if (['ccbill', 'verotel', 'stripe'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
+      // if (paymentGateway === 'ccbill' && subscriptionType !== 'free') {
+      //   window.location.href = resp?.data?.paymentUrl;
+      // }
     } catch (e) {
       showError(e);
       dispatch(setSubscription({ showModal: false, performerId: '' }));
@@ -91,7 +101,7 @@ function ConfirmSubscriptionPerformerForm() {
     return () => {
       router.events.off('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
     };
-  }, [socket]);
+  }, []);
 
   return (
     <>
@@ -125,7 +135,7 @@ function ConfirmSubscriptionPerformerForm() {
               <h2>
                 Subscribe
                 {' '}
-                <span className="username">{`@${performer?.username}` || 'the creator'}</span>
+                <span className="username">{`@${performer?.username}` || 'the athlete'}</span>
               </h2>
               {subscriptionType === 'monthly' && (
                 <h3>
@@ -157,12 +167,12 @@ function ConfirmSubscriptionPerformerForm() {
                 <li>
                   <CheckSquareOutlined />
                   {' '}
-                  Full access to this creator&apos;s exclusive content
+                  Full access to this athlete&apos;s exclusive content
                 </li>
                 <li>
                   <CheckSquareOutlined />
                   {' '}
-                  Direct message with this creator
+                  Direct message with this athlete
                 </li>
                 <li>
                   <CheckSquareOutlined />
@@ -175,7 +185,7 @@ function ConfirmSubscriptionPerformerForm() {
                   Cancel your subscription at any time
                 </li>
               </ul>
-              <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />
+              {paymentGateway === 'stripe' && <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />}
               <Button
                 className="primary"
                 disabled={submiting}

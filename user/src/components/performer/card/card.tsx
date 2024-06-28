@@ -30,7 +30,7 @@ export function PerformerCard({ performer, onFollow }: IProps) {
     }
     if (user.isPerformer) return;
     if (!performer?.isSubscribed) {
-      message.error('Please subscribe to this creator!');
+      message.error('Please subscribe to this athlete!');
       return;
     }
     Router.push({

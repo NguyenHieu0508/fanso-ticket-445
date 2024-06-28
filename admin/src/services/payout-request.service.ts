@@ -15,8 +15,8 @@ export class PayoutRequestService extends APIRequest {
     return this.post('/admin/payout-requests/calculate', payload);
   }
 
-  payout(id: string) {
-    return this.post(`/admin/payout-requests/payout/${id}`);
+  stripePayout(id: string, payload: any) {
+    return this.post(`/admin/payout-requests/payout/${id}/stripe`, payload);
   }
 
   findById(id: string, headers?: any) {

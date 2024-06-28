@@ -43,7 +43,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
         <small>
           Do not create an account on this page if you are a athlete . Athletes must create an account on
           {' '}
-          <a href="/auth/creator-register">this link</a>
+          <a href="/auth/athlete-register">this link</a>
         </small>
       </p>
       <div className={classNames(style['register-box'])}>
@@ -175,7 +175,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
               <p>
                 Are you a athlete?
                 &nbsp;
-                <Link href="/auth/creator-register">
+                <Link href="/auth/athlete-register">
                   Sign up here.
                 </Link>
               </p>
