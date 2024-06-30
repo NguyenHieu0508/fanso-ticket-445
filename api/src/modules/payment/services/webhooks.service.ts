@@ -24,6 +24,8 @@ import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { MailerService } from 'src/modules/mailer';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { PERFORMER_UPDATE_STATUS_CHANNEL } from 'src/modules/performer/constants';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { PaymentTransactionModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import {
@@ -299,7 +301,6 @@ export class WebhooksPaymentService {
         break;
       }
       case 'payout.paid':
-        // create new record for renewal
         {
           if (!request) {
             throw new EntityNotFoundException();
@@ -319,6 +320,46 @@ export class WebhooksPaymentService {
           }));
         }
         break;
+      default: break;
+    }
+    return { success: true };
+  }
+
+  public async stripeIdentityWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data } = payload;
+    const response = data?.object;
+    const { metadata } = response;
+    const user = await this.performerService.findById(metadata.user_id);
+    const oldVerifiedDocument = user.verifiedDocument;
+
+    switch (type) {
+      case 'identity.verification_session.created':
+      {
+        if (response) {
+          return { ok: true };
+        }
+        break;
+      }
+      case 'identity.verification_session.verified':
+      {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true });
+        const newPerformer = await this.performerService.findById(metadata.user_id);
+        if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
+          await this.queueEventService.publish(
+            new QueueEvent({
+              channel: PERFORMER_UPDATE_STATUS_CHANNEL,
+              eventName: EVENT.UPDATED,
+              data: {
+                ...new PerformerDto(newPerformer),
+                oldVerifiedDocument
+              }
+            })
+          );
+        }
+        break;
+      }
       default: break;
     }
     return { success: true };
