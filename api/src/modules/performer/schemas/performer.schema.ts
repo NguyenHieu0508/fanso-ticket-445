@@ -78,6 +78,10 @@ const performerSchema = new mongoose.Schema({
     default: false,
     index: true
   },
+  submittedDocument: {
+    type: Boolean,
+    default: false
+  },
   gender: {
     type: String
   },
