@@ -171,6 +171,9 @@ export class StripeService {
 
   public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string) {
     try {
+      if (!performer.verifiedDocument) {
+        throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
+      }
       const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId });
 
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
@@ -361,6 +364,9 @@ export class StripeService {
   public async getAccountSession(user: UserDto) {
     try {
       const stripeConnectAccount = await this.getConnectAccount(user._id);
+      if (!stripeConnectAccount) {
+        throw new HttpException('The athlete hasn\'t connected with Stripe yet', 404);
+      }
       const stripe = this.getCredentials();
       const accountSession = await stripe.accountSessions.create({
         account: stripeConnectAccount.accountId,
