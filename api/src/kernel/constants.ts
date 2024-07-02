@@ -7,7 +7,8 @@ export const ACTION = {
 export const EVENT = {
   CREATED: 'created',
   UPDATED: 'updated',
-  DELETED: 'deleted'
+  DELETED: 'deleted',
+  REJECTED: 'rejected'
 };
 
 export const STATUS = {
