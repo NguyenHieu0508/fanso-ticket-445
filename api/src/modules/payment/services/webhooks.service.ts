@@ -360,6 +360,11 @@ export class WebhooksPaymentService {
         }
         break;
       }
+      case 'identity.verification_session.processing':
+      {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true });
+        break;
+      }
       default: break;
     }
     return { success: true };

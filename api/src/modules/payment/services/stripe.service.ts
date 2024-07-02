@@ -460,7 +460,6 @@ export class StripeService {
   public async getVerificationSession(user: UserDto) {
     try {
       const stripe = this.getCredentials();
-      // Create the session.
       const verificationSession = await stripe.identity.verificationSessions.create({
         type: 'document',
         metadata: {

@@ -43,6 +43,8 @@ export class PerformerDto {
 
   verifiedDocument: boolean;
 
+  submittedDocument :boolean;
+
   isFeatured: boolean;
 
   twitterConnected: boolean;
@@ -233,6 +235,7 @@ export class PerformerDto {
         'verifiedEmail',
         'verifiedAccount',
         'verifiedDocument',
+        'submittedDocument',
         'twitterConnected',
         'googleConnected',
         'stripeConnected',
@@ -315,6 +318,7 @@ export class PerformerDto {
       googleConnected: this.googleConnected,
       verifiedEmail: this.verifiedEmail,
       verifiedDocument: this.verifiedDocument,
+      submittedDocument: this.submittedDocument,
       email: this.email,
       phone: this.phone,
       phoneCode: this.phoneCode,
@@ -425,6 +429,7 @@ export class PerformerDto {
       welcomeVideoPath: FileDto.getPublicUrl(this.welcomeVideoPath),
       activateWelcomeVideo: this.activateWelcomeVideo,
       verifiedAccount: this.verifiedAccount,
+      submittedDocument: this.submittedDocument,
       isBookMarked: this.isBookMarked,
       isSubscribed: this.isSubscribed,
       lastStreamingTime: this.lastStreamingTime,

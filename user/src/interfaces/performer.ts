@@ -52,6 +52,7 @@ export interface IPerformer {
   verifiedAccount: boolean;
   verifiedEmail: boolean;
   verifiedDocument: boolean;
+  submittedDocument:boolean;
   twitterConnected: boolean;
   googleConnected: boolean;
   stripeConnected: boolean;
