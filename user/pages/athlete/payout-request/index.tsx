@@ -11,6 +11,7 @@ import nextCookie from 'next-cookies';
 import { ISettings } from '@interfaces/setting';
 import { connect } from 'react-redux';
 import dynamic from 'next/dynamic';
+import { IPerformer } from '@interfaces/performer';
 
 const StripePayoutForm = dynamic(() => import('@components/payout-request/stripe-payout-form'), {
   ssr: false
@@ -19,9 +20,10 @@ const StripePayoutForm = dynamic(() => import('@components/payout-request/stripe
 interface IProps {
   valid: boolean
   settings: ISettings;
+  currentUser: IPerformer
 
 }
-function PayoutRequestPage({ valid, settings }: IProps) {
+function PayoutRequestPage({ valid, settings, currentUser }: IProps) {
   useEffect(() => {
     if (!valid) {
       message.error('Your previous request is pending. Please wait before requesting new payout', 5);
@@ -38,6 +40,7 @@ function PayoutRequestPage({ valid, settings }: IProps) {
         <PageHeading title="Payout Request" icon={<NotificationOutlined />} />
         <StripePayoutForm
           publishableKey={settings.stripePublishableKey}
+          user={currentUser}
         />
       </div>
     </>
@@ -64,7 +67,8 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
 
 const mapState = (state: any) => ({
   ui: state.ui,
-  settings: state.settings
+  settings: state.settings,
+  currentUser: state.user.current
 });
 const mapDispatch = {};
 
