@@ -24,7 +24,7 @@ import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { MailerService } from 'src/modules/mailer';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
-import { PERFORMER_UPDATE_STATUS_CHANNEL } from 'src/modules/performer/constants';
+import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PaymentTransactionModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
@@ -340,6 +340,20 @@ export class WebhooksPaymentService {
         if (response) {
           return { ok: true };
         }
+        break;
+      }
+      case 'identity.verification_session.requires_input':
+      {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false });
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: VERIFY_DOCUMENT_STATUS_CHANNEL,
+            eventName: EVENT.REJECTED,
+            data: {
+              ...new PerformerDto(user)
+            }
+          })
+        );
         break;
       }
       case 'identity.verification_session.verified':
