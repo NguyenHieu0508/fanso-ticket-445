@@ -18,6 +18,7 @@ import { COUNTRIES } from 'src/constants/countries';
 import type { RadioChangeEvent } from 'antd';
 import classNames from 'classnames';
 import { performerService } from '@services/performer.service';
+import { login } from '@redux/auth/actions';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
@@ -26,7 +27,11 @@ const mapStatesToProps = (state: any) => ({
   siteName: state.settings.siteName
 });
 
-const connector = connect(mapStatesToProps);
+const mapDispatchToProps = {
+  handleLogin: login
+};
+
+const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
@@ -46,7 +51,8 @@ const teamOptions = [
 ];
 
 function ModelRegisterForm({
-  siteName
+  siteName,
+  handleLogin
 }: P) {
   const router = useRouter();
   const idFile = useRef(null);
@@ -91,24 +97,15 @@ function ModelRegisterForm({
     getSchoolsList();
   }, [schoolType]);
 
-  const onFileReaded = (file: File, type: string) => {
-    if (file && type === 'idFile') {
-      // this.idVerificationFile = file;
-      idFile.current = file;
-    }
-    if (file && type === 'documentFile') {
-      // this.documentVerificationFile = file;
-      documentFile.current = file;
-    }
-  };
-
   const register = async (values: any) => {
     try {
       const data = values;
       setLoading(true);
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
-
+      if (respData) {
+        handleLogin({ password: data.password, username: data.username });
+      }
       message.success(
         <div className="text-center">
           <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} athlete!`}</h4>
