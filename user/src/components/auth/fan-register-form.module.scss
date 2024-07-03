@@ -50,11 +50,10 @@
 
       .form-button {
         width: 100%;
-        background-image: linear-gradient(0deg, var(--colorPrimary), var(--colorPrimaryLight));
-        border-color: var(--colorPrimaryLight);
+        background-color: var(--colorPrimary);
         color: #fff;
         height: 48px;
-        border-radius: 25px;
+        border-radius: .5em;
         font-size: 16px;
         margin-bottom: 20px;
         font-weight: 600;
@@ -64,10 +63,9 @@
         .ant-form-item {
           .ant-input {
             height: 50px;
-            border-radius: 5px;
             padding: 0 20px;
             width: 100%;
-            border-radius: 25px;
+            border-radius: .5em;
             color: var(--colorBlack);
             background-color: transparent;
 
@@ -77,11 +75,11 @@
           }
 
           .ant-input-password {
-            border-radius: 25px;
+            border-radius: .5em;
             padding: 0 20px;
 
             input {
-              border-radius: 25px;
+              border-radius: .5em;
               padding: 0;
               border: none;
               box-shadow: none;

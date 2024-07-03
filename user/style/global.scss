@@ -45,7 +45,8 @@
 
   .main-content {
     min-height: 80vh;
-    padding: 54px 0 0;
+    padding: 84px 0 0;
+    background-color: var(--colorGrey50);
   }
 
   .ant-collapse-header-text,
@@ -314,7 +315,7 @@
     padding: 0.7em 2em;
     font-size: 0.9em;
     font-weight: 600;
-    border-radius: 0.5em;
+    border-radius: 0.25em;
     min-height: 40px;
     height: auto;
     border: 0;
@@ -645,7 +646,7 @@
           background-color: var(--colorWhite);
           min-width: 102px;
           height: 40px;
-          border-radius: 20px;
+          border-radius: .5em;
           font-weight: 600;
 
           &.ant-btn-primary {
