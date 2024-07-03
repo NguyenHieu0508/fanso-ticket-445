@@ -46,7 +46,7 @@ interface P extends PropsFromRedux {
 const educationOptions = [
   { label: 'College', value: 'College' },
   { label: 'High School', value: 'High School' },
-  { label: 'Other', value: '' }
+  { label: 'Other', value: 'Other' }
 ];
 
 const teamOptions = [
@@ -72,6 +72,8 @@ function ModelRegisterForm({
   const [schoolType, setSchoolType] = useState('College');
   const [states, setState] = useState([]);
   const [showSchoolName, setShowSchoolName] = useState(false);
+  const [showSelectSchool, setShowSelectSchool] = useState(true);
+
   const [formRef] = Form.useForm();
 
   const getSchoolsList = async () => {
@@ -103,6 +105,10 @@ function ModelRegisterForm({
     if (eState) {
       formRef.setFieldsValue({ state: eState });
     }
+  };
+
+  const handleSelectEducation = async (value) => {
+    setShowSchoolName(value === 'other');
   };
 
   useEffect(() => {
@@ -148,6 +154,9 @@ function ModelRegisterForm({
   };
 
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
+    formRef.setFieldsValue({
+      education: null
+    });
     switch (type) {
       case 'education':
       { setEducationTabValue(value);
@@ -155,6 +164,7 @@ function ModelRegisterForm({
         setEducationTabName(tabName[0].label);
         setSchoolType(value);
         setShowSchoolName(value === 'High School');
+        setShowSelectSchool(value !== 'Other');
         break;
       }
       case 'team':
@@ -194,11 +204,18 @@ function ModelRegisterForm({
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
+                    {showSelectSchool && (
                     <Form.Item name="education" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
                         placeholder={`Select ${educationTabName}`}
+                        onChange={handleSelectEducation}
                       >
+                        {educationTabValue === 'College' && (
+                        <Select.Option key="other" value="other">
+                          Other/Not listed
+                        </Select.Option>
+                        )}
                         {schools.map((s : any) => (
                           <Select.Option key={s.Id} value={s.Id}>
                             {s.Name || s.Id}
@@ -206,6 +223,7 @@ function ModelRegisterForm({
                         ))}
                       </Select>
                     </Form.Item>
+                    ) }
                   </Space>
                 </Col>
                 <Divider>Sport</Divider>
