@@ -12,19 +12,22 @@ import {
 } from '@ant-design/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
 import type { RadioChangeEvent } from 'antd';
 import classNames from 'classnames';
 import { performerService } from '@services/performer.service';
 import { login } from '@redux/auth/actions';
+import { utilsService } from '@services/utils.service';
+import { IPerformer } from '@interfaces/performer';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
-  siteName: state.settings.siteName
+  siteName: state.settings.siteName,
+  currentUser: state.user.current
 });
 
 const mapDispatchToProps = {
@@ -36,6 +39,8 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
+  currentUser :IPerformer;
+  siteName :string;
 }
 
 const educationOptions = [
@@ -52,11 +57,10 @@ const teamOptions = [
 
 function ModelRegisterForm({
   siteName,
+  currentUser,
   handleLogin
 }: P) {
   const router = useRouter();
-  const idFile = useRef(null);
-  const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
@@ -66,6 +70,9 @@ function ModelRegisterForm({
   const [teams, setTeams] = useState([]);
   const [teamType, setTeamType] = useState('');
   const [schoolType, setSchoolType] = useState('College');
+  const [states, setState] = useState([]);
+  const [showSchoolName, setShowSchoolName] = useState(false);
+  const [formRef] = Form.useForm();
 
   const getSchoolsList = async () => {
     try {
@@ -89,9 +96,22 @@ function ModelRegisterForm({
     }
   };
 
+  const handleGetStates = async (countryCode) => {
+    const resp = await utilsService.statesList(countryCode);
+    setState(resp.data);
+    const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
+    if (eState) {
+      formRef.setFieldsValue({ state: eState });
+    }
+  };
+
   useEffect(() => {
     getTeamsList();
   }, [teamType]);
+
+  useEffect(() => {
+    handleGetStates('US');
+  }, []);
 
   useEffect(() => {
     getSchoolsList();
@@ -134,6 +154,7 @@ function ModelRegisterForm({
         const tabName = educationOptions.filter((s) => s.value === value);
         setEducationTabName(tabName[0].label);
         setSchoolType(value);
+        setShowSchoolName(value === 'High School');
         break;
       }
       case 'team':
@@ -164,6 +185,7 @@ function ModelRegisterForm({
           }}
           onFinish={register}
           scrollToFirstError
+          form={formRef}
         >
           <Row>
             <Col span={24}>
@@ -293,33 +315,6 @@ function ModelRegisterForm({
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item name="country" rules={[{ required: true }]}>
-                    <Select showSearch optionFilterProp="label">
-                      {COUNTRIES.map((c) => (
-                        <Option value={c.code} key={c.code} label={c.name}>
-                          <img alt="country_flag" src={c.flag} width="25px" />
-                          {' '}
-                          {c.name}
-                        </Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="phoneNumber"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true },
-                      {
-                        // eslint-disable-next-line prefer-regex-literals
-                        pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                        message: 'Please enter valid phone number format eg +86 800 555 1234'
-                      }]}
-                  >
-                    <Input placeholder="Phone Number" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
                   <Form.Item
                     name="password"
                     validateTrigger={['onChange', 'onBlur']}
@@ -357,6 +352,72 @@ function ModelRegisterForm({
                     ]}
                   >
                     <Input.Password placeholder="Confirm password" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="country" rules={[{ required: true }]}>
+                    <Select
+                      showSearch
+                      optionFilterProp="label"
+                      onChange={(val: string) => handleGetStates(val)}
+
+                    >
+                      {COUNTRIES.map((c) => (
+                        <Option value={c.code} key={c.code} label={c.name}>
+                          <img alt="country_flag" src={c.flag} width="25px" />
+                          {' '}
+                          {c.name}
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="state">
+                    <Select
+                      disabled={formRef.getFieldValue('country') !== 'US'}
+                      placeholder="State"
+                      optionFilterProp="label"
+                      showSearch
+                    >
+                      {states.map((state) => (
+                        <Option value={state} label={state} key={state}>
+                          {state}
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="city"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="City" />
+                  </Form.Item>
+                </Col>
+                {showSchoolName && (
+                <Col span={12}>
+                  <Form.Item
+                    name="schoolName"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="School Name" />
+                  </Form.Item>
+                </Col>
+                )}
+                <Col span={12}>
+                  <Form.Item
+                    name="phoneNumber"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[{ required: true },
+                      {
+                        // eslint-disable-next-line prefer-regex-literals
+                        pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                        message: 'Please enter valid phone number format eg +86 800 555 1234'
+                      }]}
+                  >
+                    <Input placeholder="Phone Number" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -460,97 +521,6 @@ function ModelRegisterForm({
                     <Input placeholder="Invilation Code" />
                   </Form.Item>
                 </Col>
-                {/* <Col span={12}>
-                  <Form.Item
-                    name="username"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      { required: true, message: 'Please input your username!' },
-                      {
-
-                        pattern: /^[a-z0-9]+$/g,
-                        message: 'Username must contain only lowercase alphanumerics only!'
-                      },
-                      { min: 3, message: 'username must containt at least 3 characters' }
-                    ]}
-                  >
-                    <Input placeholder="Username" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="username"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      { required: true, message: 'Please input your username!' },
-                      {
-
-                        pattern: /^[a-z0-9]+$/g,
-                        message: 'Username must contain only lowercase alphanumerics only!'
-                      },
-                      { min: 3, message: 'username must containt at least 3 characters' }
-                    ]}
-                  >
-                    <Input placeholder="Username" />
-                  </Form.Item>
-                </Col> */}
-                {/* <Col span={12}>
-                  <Form.Item
-                    name="dateOfBirth"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
-                        required: true,
-                        message: 'Select your date of birth'
-                      }
-                    ]}
-                  >
-                    <DatePicker
-                      placeholder="Date of Birth (MM/DD/YY)"
-                      format="MM/DD/YY"
-                      disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
-                    />
-                  </Form.Item>
-                </Col> */}
-
-                {/* <Col span={12}>
-                  <Form.Item
-                    name="gender"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true, message: 'Please select your gender' }]}
-                  >
-                    <Select>
-                      <Option value="male" key="male">
-                        Male
-                      </Option>
-                      <Option value="female" key="female">
-                        Female
-                      </Option>
-                      <Option value="transgender" key="trans">
-                        Trans
-                      </Option>
-                    </Select>
-                  </Form.Item>
-                </Col> */}
-
-                {/* {categories.length > 0 && (
-                  <Col span={24}>
-                    <Form.Item
-                      name="categoryIds"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[{ required: true, message: 'Please select your categories' }]}
-                    >
-                      <Select showSearch mode="multiple" placeholder="Select your categories">
-                        {categories.map((s) => (
-                          <Select.Option key={s._id} value={s._id}>
-                            {s.name}
-                          </Select.Option>
-                        ))}
-                      </Select>
-                    </Form.Item>
-                  </Col>
-                )} */}
-
               </Row>
             </Col>
           </Row>

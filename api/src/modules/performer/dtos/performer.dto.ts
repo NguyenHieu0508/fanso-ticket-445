@@ -180,6 +180,8 @@ export class PerformerDto {
 
   managerEmail: string;
 
+  schoolName: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -266,7 +268,8 @@ export class PerformerDto {
         'personalWeb',
         'managerName',
         'company',
-        'managerEmail'
+        'managerEmail',
+        'schoolName'
       ])
     );
   }
@@ -451,6 +454,7 @@ export class PerformerDto {
       managerName: this.managerName,
       company: this.company,
       managerEmail: this.managerEmail,
+      schoolName: this.schoolName,
       stripeConnected: this.stripeConnected
     } as any;
   }

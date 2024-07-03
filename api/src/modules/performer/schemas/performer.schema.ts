@@ -279,6 +279,9 @@ const performerSchema = new mongoose.Schema({
   },
   managerEmail: {
     type: String
+  },
+  schoolName: {
+    type: String
   }
 
 });

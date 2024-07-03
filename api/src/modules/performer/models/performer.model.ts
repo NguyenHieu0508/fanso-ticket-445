@@ -158,4 +158,6 @@ export class PerformerModel extends Document {
   company: string;
 
   managerEmail: string;
+
+  schoolName: string;
 }
