@@ -101,6 +101,10 @@
     }
   }
 
+  :global .ant-select-disabled {
+    background: lightgrey;
+  }
+
   .upload-grp {
     :global .ant-form-item .ant-form-item-explain {
       color: var(--colorBlack)

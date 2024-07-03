@@ -243,6 +243,11 @@ export class PerformerRegisterPayload {
   @IsEmail()
   @IsOptional()
     managerEmail: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolName: string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {
