@@ -5,7 +5,9 @@ import {
   Row, Select,
   Radio,
   Space,
-  Divider
+  List,
+  Divider,
+  Skeleton
 } from 'antd';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
@@ -21,6 +23,7 @@ import { performerService } from '@services/performer.service';
 import { login } from '@redux/auth/actions';
 import { utilsService } from '@services/utils.service';
 import { IPerformer } from '@interfaces/performer';
+import InfiniteScroll from 'react-infinite-scroll-component';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
@@ -55,6 +58,15 @@ const teamOptions = [
   { label: 'Women\'s', value: 'Women' }
 ];
 
+const otherCollege = [{
+  Id: 'Other/Not listed',
+  Level: '',
+  Name: 'Other/Not listed',
+  City: '',
+  State: '',
+  Mascot: ''
+}];
+
 function ModelRegisterForm({
   siteName,
   currentUser,
@@ -62,23 +74,24 @@ function ModelRegisterForm({
 }: P) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [educationType, setEducationType] = useState('College');
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
+  const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Teams');
   const [teamTabName, setTeamTabName] = useState('All Teams');
   const [schools, setSchools] = useState([]);
   const [teams, setTeams] = useState([]);
-  const [teamType, setTeamType] = useState('');
-  const [schoolType, setSchoolType] = useState('College');
   const [states, setState] = useState([]);
   const [showSchoolName, setShowSchoolName] = useState(false);
   const [showSelectSchool, setShowSelectSchool] = useState(true);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const [formRef] = Form.useForm();
 
   const getSchoolsList = async () => {
     try {
-      const resp = await performerService.getListSchools({ type: schoolType });
+      const resp = await performerService.getListSchools({ type: educationType });
       if (resp) {
         setSchools(resp.data);
       }
@@ -107,8 +120,10 @@ function ModelRegisterForm({
     }
   };
 
-  const handleSelectEducation = async (value) => {
-    setShowSchoolName(value === 'other');
+  const handleSelectEducation = async (item) => {
+    setShowSchoolName(item.Id === 'Other/Not listed');
+    setSelectedItem(item);
+    formRef.setFieldsValue({ education: item.Id });
   };
 
   useEffect(() => {
@@ -121,7 +136,7 @@ function ModelRegisterForm({
 
   useEffect(() => {
     getSchoolsList();
-  }, [schoolType]);
+  }, [educationType]);
 
   const register = async (values: any) => {
     try {
@@ -162,9 +177,9 @@ function ModelRegisterForm({
       { setEducationTabValue(value);
         const tabName = educationOptions.filter((s) => s.value === value);
         setEducationTabName(tabName[0].label);
-        setSchoolType(value);
+        setEducationType(value);
         setShowSchoolName(value === 'High School');
-        setShowSelectSchool(value !== 'Other');
+        setShowSelectSchool(value === 'College');
         break;
       }
       case 'team':
@@ -206,22 +221,59 @@ function ModelRegisterForm({
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
                     {showSelectSchool && (
                     <Form.Item name="education" rules={[{ required: true }]}>
-                      <Select
-                        style={{ width: '100%' }}
-                        placeholder={`Select ${educationTabName}`}
-                        onChange={handleSelectEducation}
-                      >
-                        {educationTabValue === 'College' && (
-                        <Select.Option key="other" value="other">
-                          Other/Not listed
-                        </Select.Option>
-                        )}
-                        {schools.map((s : any) => (
-                          <Select.Option key={s.Id} value={s.Id}>
-                            {s.Name || s.Id}
-                          </Select.Option>
-                        ))}
-                      </Select>
+                      {educationType !== 'College' ? (
+                        <Select
+                          style={{ width: '100%' }}
+                          placeholder={`Select ${educationTabName}`}
+                          onChange={handleSelectEducation}
+                        >
+
+                          {schools.map((s : any) => (
+                            <Select.Option key={s.Id} value={s.Id}>
+                              {s.Name || s.Id}
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      )
+                        : (
+                          <div
+                            id="scrollableDiv"
+                            style={{
+                              height: 400,
+                              overflow: 'auto',
+                              padding: '0 16px',
+                              border: '1px solid rgba(140, 140, 140, 0.35)'
+                            }}
+                          >
+                            <InfiniteScroll
+                              dataLength={schools.length}
+                              next={null}
+                              hasMore={false}
+                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
+                              scrollableTarget="scrollableDiv"
+                            >
+                              <List
+                                dataSource={otherCollege.concat(schools)}
+                                renderItem={(item:any) => (
+                                  <List.Item
+                                    className={
+                                    classNames(
+                                      style.item,
+                                      { [style.active]: item?.Id === selectedItem?.Id }
+                                    )
+                                  }
+                                    key={item.Id}
+                                    onClick={() => handleSelectEducation(item)}
+                                  >
+                                    <List.Item.Meta
+                                      title={<span>{item.Name || item.Id}</span>}
+                                    />
+                                  </List.Item>
+                                )}
+                              />
+                            </InfiniteScroll>
+                          </div>
+                        ) }
                     </Form.Item>
                     ) }
                   </Space>
