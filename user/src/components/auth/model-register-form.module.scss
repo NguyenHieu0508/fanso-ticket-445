@@ -3,6 +3,17 @@
   max-width: 600px;
   margin: 0 auto;
 
+  .item {
+    &:hover {
+      background-color: #e6f7ff;
+    }
+
+    &.active {
+      background-color: cyan;
+      color: #000;
+    }
+  }
+
   .logo {
     text-align: center;
 
@@ -110,6 +121,8 @@
       color: var(--colorBlack)
     }
   }
+
+
 }
 
 .model-photo-verification {
