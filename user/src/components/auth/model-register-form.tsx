@@ -74,6 +74,7 @@ function ModelRegisterForm({
 }: P) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [educationType, setEducationType] = useState('College');
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
@@ -91,12 +92,15 @@ function ModelRegisterForm({
 
   const getSchoolsList = async () => {
     try {
+      setLoading(true);
       const resp = await performerService.getListSchools({ type: educationType });
       if (resp) {
         setSchools(resp.data);
       }
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -141,7 +145,7 @@ function ModelRegisterForm({
   const register = async (values: any) => {
     try {
       const data = values;
-      setLoading(true);
+      setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
       if (respData) {
@@ -164,7 +168,7 @@ function ModelRegisterForm({
     } catch (e) {
       showError(e);
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -174,19 +178,21 @@ function ModelRegisterForm({
     });
     switch (type) {
       case 'education':
-      { setEducationTabValue(value);
+      {
+        setEducationType(value);
+        setEducationTabValue(value);
         const tabName = educationOptions.filter((s) => s.value === value);
         setEducationTabName(tabName[0].label);
-        setEducationType(value);
         setShowSchoolName(value === 'High School');
         setShowSelectSchool(value === 'College');
         break;
       }
       case 'team':
-      { setTeamTabValue(value);
+      {
+        setTeamType(value);
+        setTeamTabValue(value);
         const tabName = teamOptions.filter((s) => s.value === value);
         setTeamTabName(tabName[0].label);
-        setTeamType(value);
         break;
       }
       default:
@@ -253,6 +259,7 @@ function ModelRegisterForm({
                               scrollableTarget="scrollableDiv"
                             >
                               <List
+                                loading={loading}
                                 dataSource={otherCollege.concat(schools)}
                                 renderItem={(item:any) => (
                                   <List.Item
@@ -598,8 +605,8 @@ function ModelRegisterForm({
             <Button
               type="primary"
               htmlType="submit"
-              disabled={loading}
-              loading={loading}
+              disabled={submitting}
+              loading={submitting}
               className={style['form-button']}
             >
               CREATE YOUR ACCOUNT

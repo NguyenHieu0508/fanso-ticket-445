@@ -85,7 +85,7 @@ export class RegisterController {
       value: payload.password
     });
     performer.email && await this.authService.sendVerificationEmail(performer);
-    return DataResponse.ok({ message: `Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to ${performer.email || 'your email address'} with the status update.` });
+    return DataResponse.ok();
   }
 
   @Post('email-verification')
