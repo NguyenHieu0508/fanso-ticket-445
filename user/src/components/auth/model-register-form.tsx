@@ -151,16 +151,6 @@ function ModelRegisterForm({
       if (respData) {
         handleLogin({ password: data.password, username: data.username });
       }
-      message.success(
-        <div className="text-center">
-          <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} athlete!`}</h4>
-          <p>
-            {respData?.message
-              || 'Your application will be processed within 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
-          </p>
-        </div>,
-        15
-      );
       router.push({
         pathname: '/auth/login',
         href: '/'
