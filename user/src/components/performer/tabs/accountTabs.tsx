@@ -1,5 +1,5 @@
 import { message, Tabs } from 'antd';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ConnectedProps, connect } from 'react-redux';
 import {
   IPerformer
@@ -22,6 +22,7 @@ const VerificationStripeForm = dynamic(() => import('@components/performer/manag
 interface IProps {
   currentUser: IPerformer;
   categories: IPerformerCategory[];
+  query : any
 }
 
 const mapStatesToProps = (state: any) => ({
@@ -39,12 +40,23 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function AccountSettingsTabs({
-  currentUser, categories
+  currentUser, categories, query
 }: IProps & PropsFromRedux) {
+  const [activeKey, setActiveKey] = useState('basic');
   useEffect(() => {
     const { msg } = Router.query;
     if (msg) message.info(msg);
   }, []);
+
+  useEffect(() => {
+    if (query.tab) {
+      setActiveKey(query.tab);
+    }
+  }, [query]);
+
+  const handleChangeTab = (key: string) => {
+    setActiveKey(key);
+  };
 
   const tabItems = [
     {
@@ -79,7 +91,7 @@ function AccountSettingsTabs({
         </div>
       )}
       <div className={style.account_tabs}>
-        <Tabs items={tabItems} defaultActiveKey="basic" tabPosition="top" />
+        <Tabs onChange={handleChangeTab} items={tabItems} activeKey={activeKey} defaultActiveKey="basic" tabPosition="top" />
       </div>
     </>
   );

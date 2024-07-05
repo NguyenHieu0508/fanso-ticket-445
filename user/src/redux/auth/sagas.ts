@@ -30,17 +30,21 @@ const authSagas = [
         const userResp = yield userService.me();
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
+        if (userResp?.data?.isPerformer && !userResp?.data?.verifiedDocument) {
+          return Router.push('/athlete/account?tab=verification');
+        }
         if (!userResp?.data?.isPerformer) {
-          Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
+          return Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
         if (userResp?.data?.isPerformer) {
-          (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
+          return (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
         }
       } catch (e) {
         const error = yield Promise.resolve(e);
         message.error(error?.message || 'Incorrect credentials!');
         yield put(loginFail(error));
       }
+      return true;
     }
   },
   {
