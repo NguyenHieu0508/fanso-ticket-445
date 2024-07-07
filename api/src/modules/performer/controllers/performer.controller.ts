@@ -308,4 +308,24 @@ export class PerformerController {
     if (req.query.performerId === `${user._id}`) return true;
     throw new ForbiddenException();
   }
+
+  @Get('/sports/list')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getSportsList(
+    @Query() req: { [key: string]: string } = {}
+  ) {
+    const data = await this.performerService.getSportsList(req);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/schools/list')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getSchoolsList(
+    @Query() req: { [key: string]: string } = {}
+  ) {
+    const data = await this.performerService.getSchoolsList(req);
+    return DataResponse.ok(data);
+  }
 }
