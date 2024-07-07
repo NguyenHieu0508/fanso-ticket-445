@@ -1,15 +1,37 @@
 import { Document } from 'mongoose';
 
 export class SchoolModel extends Document {
-  Id?: string;
+  id: string;
 
-  Level?: string;
+  displayName: string;
 
-  Name?: string;
+  nickName: string;
 
-  City?: string;
+  mascot: string;
 
-  State?: string;
+  abbreviation: string;
 
-  Mascot?: string;
+  city: string;
+
+  state: string;
+
+  country: string;
+
+  fullName: string;
+
+  division: string;
+
+  conference: string;
+
+  color1: string;
+
+  color2: string;
+
+  color3: string;
+
+  altName1: string;
+
+  altName2: string;
+
+  altName3: string;
 }

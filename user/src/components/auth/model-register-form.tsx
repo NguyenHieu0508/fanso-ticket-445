@@ -54,18 +54,18 @@ const educationOptions = [
 
 const teamOptions = [
   { label: 'All Teams', value: '' },
-  { label: 'Men\'s', value: 'Men' },
-  { label: 'Women\'s', value: 'Women' }
+  { label: 'Men\'s', value: 'men' },
+  { label: 'Women\'s', value: 'women' }
 ];
 
-const otherCollege = [{
-  Id: 'Other/Not listed',
-  Level: '',
-  Name: 'Other/Not listed',
-  City: '',
-  State: '',
-  Mascot: ''
-}];
+// const otherCollege = [{
+//   id: 'Other/Not listed',
+//   level: '',
+//   name: 'Other/Not listed',
+//   city: '',
+//   state: '',
+//   mascot: ''
+// }];
 
 function ModelRegisterForm({
   siteName,
@@ -81,21 +81,27 @@ function ModelRegisterForm({
   const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Teams');
   const [teamTabName, setTeamTabName] = useState('All Teams');
-  const [schools, setSchools] = useState([]);
-  const [teams, setTeams] = useState([]);
+  const [schools, setSchools] = useState({ data: [], total: 0 });
+  const [teams, setTeams] = useState({ data: [], total: 0 });
   const [states, setState] = useState([]);
   const [showSchoolName, setShowSchoolName] = useState(false);
   const [showSelectSchool, setShowSelectSchool] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [educationPage, setEducationPage] = useState(1);
+  const [teamPage, setTeamPage] = useState(1);
+  const [limit] = useState(99);
 
   const [formRef] = Form.useForm();
 
   const getSchoolsList = async () => {
     try {
       setLoading(true);
-      const resp = await performerService.getListSchools({ type: educationType });
+      const { data: resp } = await performerService.getListSchools({
+        limit,
+        offset: (educationPage - 1) * limit
+      });
       if (resp) {
-        setSchools(resp.data);
+        setSchools({ data: schools.data.concat(resp.data), total: resp.total });
       }
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
@@ -106,9 +112,13 @@ function ModelRegisterForm({
 
   const getTeamsList = async () => {
     try {
-      const resp = await performerService.getListTeams({ type: teamType });
+      const { data: resp } = await performerService.getListTeams({
+        gender: teamType,
+        limit,
+        offset: (teamPage - 1) * limit
+      });
       if (resp) {
-        setTeams(resp.data);
+        setTeams({ data: teams.data.concat(resp.data), total: resp.total });
       }
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
@@ -125,14 +135,10 @@ function ModelRegisterForm({
   };
 
   const handleSelectEducation = async (item) => {
-    setShowSchoolName(item.Id === 'Other/Not listed');
+    setShowSchoolName(item.id === 'Other/Not listed');
     setSelectedItem(item);
-    formRef.setFieldsValue({ education: item.Id });
+    formRef.setFieldsValue({ education: item.id });
   };
-
-  useEffect(() => {
-    getTeamsList();
-  }, [teamType]);
 
   useEffect(() => {
     handleGetStates('US');
@@ -140,7 +146,15 @@ function ModelRegisterForm({
 
   useEffect(() => {
     getSchoolsList();
-  }, [educationType]);
+  }, [educationType, educationPage]);
+
+  useEffect(() => {
+    getTeamsList();
+  }, [teamType, teamPage]);
+
+  const handleLoadMore = (type : string) => {
+    type === 'school' && setEducationPage((prevPage) => prevPage + 1);
+  };
 
   const register = async (values: any) => {
     try {
@@ -224,52 +238,54 @@ function ModelRegisterForm({
                           onChange={handleSelectEducation}
                         >
 
-                          {schools.map((s : any) => (
-                            <Select.Option key={s.Id} value={s.Id}>
-                              {s.Name || s.Id}
+                          {schools.data.map((s : any) => (
+                            <Select.Option key={s.id} value={s.id}>
+                              {s.fullName || s.displayName}
                             </Select.Option>
                           ))}
                         </Select>
                       )
                         : (
+                          schools?.data.length && (
                           <div
                             id="scrollableDiv"
                             style={{
-                              height: 400,
-                              overflow: 'auto',
+                              height: 300,
+                              overflow: 'scroll',
                               padding: '0 16px',
                               border: '1px solid rgba(140, 140, 140, 0.35)'
                             }}
                           >
                             <InfiniteScroll
-                              dataLength={schools.length}
-                              next={null}
-                              hasMore={false}
+                              dataLength={schools.data.length}
+                              next={() => handleLoadMore('school')}
+                              hasMore={schools.data.length * educationPage < schools.total}
                               loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
                               scrollableTarget="scrollableDiv"
                             >
                               <List
                                 loading={loading}
-                                dataSource={otherCollege.concat(schools)}
+                                dataSource={schools.data}
                                 renderItem={(item:any) => (
                                   <List.Item
                                     className={
                                     classNames(
                                       style.item,
-                                      { [style.active]: item?.Id === selectedItem?.Id }
+                                      { [style.active]: item?.id === selectedItem?.id }
                                     )
                                   }
-                                    key={item.Id}
+                                    key={item.id}
                                     onClick={() => handleSelectEducation(item)}
                                   >
                                     <List.Item.Meta
-                                      title={<span>{item.Name || item.Id}</span>}
+                                      title={<span>{item.fullName || item.displayName}</span>}
                                     />
                                   </List.Item>
                                 )}
                               />
                             </InfiniteScroll>
                           </div>
+                          )
                         ) }
                     </Form.Item>
                     ) }
@@ -284,8 +300,8 @@ function ModelRegisterForm({
                         style={{ width: '100%' }}
                         placeholder={`Select ${teamTabName}`}
                       >
-                        {teams.map((s : any) => (
-                          <Select.Option key={s.sport} value={s.sport}>
+                        {teams.data.map((s : any) => (
+                          <Select.Option key={s._id} value={s.slug}>
                             {s.sport}
                           </Select.Option>
                         ))}

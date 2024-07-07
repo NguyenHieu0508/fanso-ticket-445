@@ -73,7 +73,7 @@ export class RegisterController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerRegister(
     @Body() payload: PerformerRegisterPayload
-  ): Promise<DataResponse<{ message: string }>> {
+  ): Promise<DataResponse<any>> {
     const performer = await this.performerService.register({
       ...payload
     });
@@ -85,7 +85,7 @@ export class RegisterController {
       value: payload.password
     });
     performer.email && await this.authService.sendVerificationEmail(performer);
-    return DataResponse.ok();
+    return DataResponse.ok({ success: true });
   }
 
   @Post('email-verification')

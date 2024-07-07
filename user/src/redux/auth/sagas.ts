@@ -34,6 +34,7 @@ const authSagas = [
           return Router.push('/athlete/account?tab=verification');
         }
         if (!userResp?.data?.isPerformer) {
+          if (!userResp?.data?.verifiedDocument) return Router.push('/athlete/account?tab=verification');
           return Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
         if (userResp?.data?.isPerformer) {

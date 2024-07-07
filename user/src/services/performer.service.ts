@@ -76,11 +76,11 @@ export class PerformerService extends APIRequest {
   }
 
   getListSchools(payload : any) {
-    return this.get(this.buildUrl('/onboarding/schools', payload));
+    return this.get(this.buildUrl('/performers/schools/list', payload));
   }
 
   getListTeams(payload : any) {
-    return this.get(this.buildUrl('/onboarding/teams', payload));
+    return this.get(this.buildUrl('/performers/sports/list', payload));
   }
 }
 

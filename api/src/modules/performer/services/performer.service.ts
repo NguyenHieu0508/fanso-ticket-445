@@ -38,7 +38,9 @@ import {
 import {
   PerformerModel,
   PaymentGatewaySettingModel,
-  BankingModel
+  BankingModel,
+  SportModel,
+  SchoolModel
 } from '../models';
 import {
   PerformerCreatePayload,
@@ -52,7 +54,9 @@ import {
 import {
   PERFORMER_BANKING_SETTING_MODEL_PROVIDER,
   PERFORMER_MODEL_PROVIDER,
-  PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER
+  PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER,
+  SCHOOL_PROVIDER,
+  SPORT_PROVIDER
 } from '../providers';
 
 const defaultUserName = `creator-${randomString(8, '0123456789')}`;
@@ -78,6 +82,10 @@ export class PerformerService {
     private readonly subscriptionService: SubscriptionService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
+    @Inject(SCHOOL_PROVIDER)
+    private readonly schoolModel: Model<SchoolModel>,
+    @Inject(SPORT_PROVIDER)
+    private readonly sportModel: Model<SportModel>,
     private readonly queueEventService: QueueEventService,
     private readonly mailService: MailerService,
     @Inject(PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER)
@@ -840,5 +848,48 @@ export class PerformerService {
     }
     if (query.performerId === `${user._id}`) return true;
     throw new ForbiddenException();
+  }
+
+  public async getSportsList(req : any): Promise<any> {
+    const query = {} as any;
+    if (req.gender) {
+      query.is_men = req.gender === 'men';
+      query.is_women = req.gender === 'women';
+    }
+    const sort = {
+    } as any;
+    const [data, total] = await Promise.all([
+      this.sportModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.sportModel.countDocuments(query)
+    ]);
+    return {
+      data: data.map((item) => item),
+      total
+    };
+  }
+
+  public async getSchoolsList(req : any): Promise<any> {
+    // TO DO filter something
+    const query = {} as any;
+    const sort = {
+    } as any;
+    const [data, total] = await Promise.all([
+      this.schoolModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.schoolModel.countDocuments(query)
+    ]);
+    return {
+      data: data.map((item) => item),
+      total
+    };
   }
 }
