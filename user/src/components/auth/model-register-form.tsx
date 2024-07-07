@@ -244,49 +244,47 @@ function ModelRegisterForm({
                             </Select.Option>
                           ))}
                         </Select>
-                      )
-                        : (
-                          schools?.data.length && (
-                          <div
-                            id="scrollableDiv"
-                            style={{
-                              height: 300,
-                              overflow: 'scroll',
-                              padding: '0 16px',
-                              border: '1px solid rgba(140, 140, 140, 0.35)'
-                            }}
-                          >
-                            <InfiniteScroll
-                              dataLength={schools.data.length}
-                              next={() => handleLoadMore('school')}
-                              hasMore={schools.data.length * educationPage < schools.total}
-                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
-                              scrollableTarget="scrollableDiv"
-                            >
-                              <List
-                                loading={loading}
-                                dataSource={schools.data}
-                                renderItem={(item:any) => (
-                                  <List.Item
-                                    className={
+                      ) : (!!schools?.data.length && (
+                      <div
+                        id="scrollableDiv"
+                        style={{
+                          height: 300,
+                          overflow: 'scroll',
+                          padding: '0 16px',
+                          border: '1px solid rgba(140, 140, 140, 0.35)'
+                        }}
+                      >
+                        <InfiniteScroll
+                          dataLength={schools.data.length}
+                          next={() => handleLoadMore('school')}
+                          hasMore={schools.data.length * educationPage < schools.total}
+                          loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
+                          scrollableTarget="scrollableDiv"
+                        >
+                          <List
+                            loading={loading}
+                            dataSource={schools.data}
+                            renderItem={(item:any) => (
+                              <List.Item
+                                className={
                                     classNames(
                                       style.item,
                                       { [style.active]: item?.id === selectedItem?.id }
                                     )
                                   }
-                                    key={item.id}
-                                    onClick={() => handleSelectEducation(item)}
-                                  >
-                                    <List.Item.Meta
-                                      title={<span>{item.fullName || item.displayName}</span>}
-                                    />
-                                  </List.Item>
-                                )}
-                              />
-                            </InfiniteScroll>
-                          </div>
-                          )
-                        ) }
+                                key={item.id}
+                                onClick={() => handleSelectEducation(item)}
+                              >
+                                <List.Item.Meta
+                                  title={<span>{item.fullName || item.displayName}</span>}
+                                />
+                              </List.Item>
+                            )}
+                          />
+                        </InfiniteScroll>
+                      </div>
+                      )
+                      ) }
                     </Form.Item>
                     ) }
                   </Space>
