@@ -165,10 +165,6 @@ function ModelRegisterForm({
       if (respData) {
         handleLogin({ password: data.password, username: data.username });
       }
-      router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
     } catch (e) {
       showError(e);
     } finally {
