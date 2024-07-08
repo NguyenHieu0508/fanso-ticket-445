@@ -856,8 +856,14 @@ export class PerformerService {
       query.is_men = req.gender === 'men';
       query.is_women = req.gender === 'women';
     }
-    const sort = {
+    let sort = {
+      sport: 1
     } as any;
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
     const [data, total] = await Promise.all([
       this.sportModel
         .find(query)
@@ -876,8 +882,14 @@ export class PerformerService {
   public async getSchoolsList(req : any): Promise<any> {
     // TO DO filter something
     const query = {} as any;
-    const sort = {
+    let sort = {
+      displayName: 1
     } as any;
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
     const [data, total] = await Promise.all([
       this.schoolModel
         .find(query)

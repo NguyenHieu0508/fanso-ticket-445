@@ -58,14 +58,20 @@ const teamOptions = [
   { label: 'Women\'s', value: 'women' }
 ];
 
-// const otherCollege = [{
-//   id: 'Other/Not listed',
-//   level: '',
-//   name: 'Other/Not listed',
-//   city: '',
-//   state: '',
-//   mascot: ''
-// }];
+const otherCollege = [{
+  id: 'other',
+  displayName: 'Other/Not listed',
+  nickName: '',
+  mascot: '',
+  abbreviation: '',
+  city: '',
+  state: '',
+  country: '',
+  fullName: 'Other/Not listed',
+  division: '',
+  color1: '',
+  color2: ''
+}];
 
 function ModelRegisterForm({
   siteName,
@@ -236,7 +242,7 @@ function ModelRegisterForm({
 
                           {schools.data.map((s : any) => (
                             <Select.Option key={s.id} value={s.id}>
-                              {s.fullName || s.displayName}
+                              {s.displayName || s.fullName}
                             </Select.Option>
                           ))}
                         </Select>
@@ -253,7 +259,7 @@ function ModelRegisterForm({
                         <InfiniteScroll
                           dataLength={schools.data.length}
                           next={() => handleLoadMore('school')}
-                          hasMore={schools.data.length * educationPage < schools.total}
+                          hasMore={schools.data.length < schools.total}
                           loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
                           scrollableTarget="scrollableDiv"
                         >
@@ -272,7 +278,7 @@ function ModelRegisterForm({
                                 onClick={() => handleSelectEducation(item)}
                               >
                                 <List.Item.Meta
-                                  title={<span>{item.fullName || item.displayName}</span>}
+                                  title={<span>{item.displayName || item.fullName}</span>}
                                 />
                               </List.Item>
                             )}
