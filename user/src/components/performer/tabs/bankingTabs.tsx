@@ -51,6 +51,7 @@ function BankingSettingsTabs() {
             Bank Transfer
           </div>
         )}
+        disabled
         key="banking"
       >
         <PerformerBankingForm />
@@ -67,6 +68,7 @@ function BankingSettingsTabs() {
             style={{ height: 40, width: 'auto' }}
           />
         )}
+        disabled
         key="paypal"
       >
         <PerformerPaypalForm />

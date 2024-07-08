@@ -430,7 +430,7 @@ export class StripeService {
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
         sourceId: user._id
       });
-      if (!stripeConnectAccount || !stripeConnectAccount.accountId) return this.createConnectAccount(user);
+      if (!stripeConnectAccount || !stripeConnectAccount.accountId) throw new HttpException('Please connect to Stripe with your account', 404);
       const stripe = this.getCredentials();
       const link = await stripe.accounts.createLoginLink(stripeConnectAccount.accountId);
       return link;
