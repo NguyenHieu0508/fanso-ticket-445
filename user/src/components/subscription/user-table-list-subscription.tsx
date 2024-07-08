@@ -28,13 +28,13 @@ export function UserTableListSubscription({
 }: IProps) {
   const columns = [
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       render(data, records: ISubscription) {
         return (
           <Link
             href={{
-              pathname: '/creator/profile',
+              pathname: '/athlete/profile',
               query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
             }}
             as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}

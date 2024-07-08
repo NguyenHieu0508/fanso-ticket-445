@@ -39,7 +39,7 @@ export function SelectUserDropdown({
     });
     const data = [...[{
       disabled: !showAll,
-      label: showAll ? 'All users' : 'Select a user',
+      label: showAll ? 'All boosters' : 'Select a booster',
       value: ''
     }], ...(resp?.data?.data || []).map((d) => ({
       value: d._id,

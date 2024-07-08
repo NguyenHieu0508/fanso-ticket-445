@@ -128,9 +128,9 @@ function ContactForm() {
               )}
               {(!user?._id || !user?.isPerformer) && (
               <p>
-                Are you a creator?
+                Are you a athlete?
                 &nbsp;
-                <Link href="/auth/creator-register">
+                <Link href="/auth/athlete-register">
                   Sign up here.
                 </Link>
               </p>

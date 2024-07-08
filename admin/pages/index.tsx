@@ -59,10 +59,10 @@ function Dashboard() {
       <div className="dashboard-stats">
         <Row>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/users', query: { status: 'active' } }}>
+            <Link href={{ pathname: '/boosters', query: { status: 'active' } }}>
               <Card loading={fetching}>
                 <Statistic
-                  title="ACTIVE USERS"
+                  title="ACTIVE BOOSTERS"
                   value={stats.totalActiveUsers}
                   valueStyle={{ color: '#ffc107' }}
                   prefix={<LineChartOutlined />}
@@ -71,10 +71,10 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/users', query: { status: 'inactive' } }}>
+            <Link href={{ pathname: '/boosters', query: { status: 'inactive' } }}>
               <Card loading={fetching}>
                 <Statistic
-                  title="INACTIVE USERS"
+                  title="INACTIVE BOOSTERS"
                   value={stats.totalInactiveUsers}
                   valueStyle={{ color: '#ffc107' }}
                   prefix={<LineChartOutlined />}
@@ -83,10 +83,10 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/users', query: { verifiedEmail: false } }}>
+            <Link href={{ pathname: '/boosters', query: { verifiedEmail: false } }}>
               <Card loading={fetching}>
                 <Statistic
-                  title="NOT VERIFIED EMAIL USERS"
+                  title="NOT VERIFIED EMAIL BOOSTERS"
                   value={stats.totalPendingUsers}
                   valueStyle={{ color: '#ffc107' }}
                   prefix={<LineChartOutlined />}
@@ -95,10 +95,10 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/creator', query: { status: 'active' } }}>
+            <Link href={{ pathname: '/athletes', query: { status: 'active' } }}>
               <Card loading={fetching}>
                 <Statistic
-                  title="ACTIVE CREATORS"
+                  title="ACTIVE ATHLETES"
                   value={stats.totalActivePerformers}
                   valueStyle={{ color: '#009688' }}
                   prefix={<BarChartOutlined />}
@@ -108,10 +108,10 @@ function Dashboard() {
 
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/creator', query: { status: 'inactive' } }}>
+            <Link href={{ pathname: '/athletes', query: { status: 'inactive' } }}>
               <Card loading={fetching}>
                 <Statistic
-                  title="INACTIVE CREATORS"
+                  title="INACTIVE ATHLETES"
                   value={stats.totalInactivePerformers}
                   valueStyle={{ color: '#009688' }}
                   prefix={<BarChartOutlined />}
@@ -120,10 +120,10 @@ function Dashboard() {
             </Link>
           </Col>
           <Col md={8} xs={12}>
-            <Link href={{ pathname: '/creator', query: { verifiedDocument: false } }}>
+            <Link href={{ pathname: '/athletes', query: { verifiedDocument: false } }}>
               <Card loading={fetching}>
                 <Statistic
-                  title="NOT VERIFIED ID CREATORS"
+                  title="NOT VERIFIED ID ATHLETES"
                   value={stats.totalPendingPerformers}
                   valueStyle={{ color: '#009688' }}
                   prefix={<BarChartOutlined />}
@@ -231,7 +231,7 @@ function Dashboard() {
             <Link href="/earnings">
               <Card loading={fetching}>
                 <Statistic
-                  title="CREATOR'S EARNINGS"
+                  title="ATHLETES'S EARNINGS"
                   value={`${stats?.totalNetPrice.toFixed(2)}`}
                   valueStyle={{ color: '#fb2b2b' }}
                   prefix="$"

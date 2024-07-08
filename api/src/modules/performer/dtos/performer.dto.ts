@@ -43,15 +43,19 @@ export class PerformerDto {
 
   verifiedDocument: boolean;
 
+  submittedDocument :boolean;
+
   isFeatured: boolean;
 
   twitterConnected: boolean;
 
   googleConnected: boolean;
 
-  avatar?: string;
+  stripeConnected: boolean;
 
-  cover?: string;
+  avatar: string;
+
+  cover: string;
 
   gender: string;
 
@@ -152,6 +156,32 @@ export class PerformerDto {
 
   commissionPercentage: number;
 
+  education: string;
+
+  team: string;
+
+  phoneNumber: string;
+
+  position: string;
+
+  jersey: string;
+
+  instagram: string;
+
+  tiktok: string;
+
+  twitter: string;
+
+  personalWeb: string;
+
+  managerName: string;
+
+  company: string;
+
+  managerEmail: string;
+
+  schoolName: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -207,8 +237,10 @@ export class PerformerDto {
         'verifiedEmail',
         'verifiedAccount',
         'verifiedDocument',
+        'submittedDocument',
         'twitterConnected',
         'googleConnected',
+        'stripeConnected',
         'isOnline',
         'welcomeVideoId',
         'welcomeVideoPath',
@@ -224,7 +256,20 @@ export class PerformerDto {
         'balance',
         'isFollowed',
         'commissionPercentage',
-        'isFeatured'
+        'isFeatured',
+        'education',
+        'team',
+        'phoneNumber',
+        'position',
+        'jersey',
+        'instagram',
+        'tiktok',
+        'twitter',
+        'personalWeb',
+        'managerName',
+        'company',
+        'managerEmail',
+        'schoolName'
       ])
     );
   }
@@ -265,7 +310,8 @@ export class PerformerDto {
       sexualOrientation: this.sexualOrientation,
       isPerformer: true,
       isFollowed: this.isFollowed,
-      isFeatured: this.isFeatured
+      isFeatured: this.isFeatured,
+      stripeConnected: this.stripeConnected
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -275,6 +321,7 @@ export class PerformerDto {
       googleConnected: this.googleConnected,
       verifiedEmail: this.verifiedEmail,
       verifiedDocument: this.verifiedDocument,
+      submittedDocument: this.submittedDocument,
       email: this.email,
       phone: this.phone,
       phoneCode: this.phoneCode,
@@ -385,6 +432,7 @@ export class PerformerDto {
       welcomeVideoPath: FileDto.getPublicUrl(this.welcomeVideoPath),
       activateWelcomeVideo: this.activateWelcomeVideo,
       verifiedAccount: this.verifiedAccount,
+      submittedDocument: this.submittedDocument,
       isBookMarked: this.isBookMarked,
       isSubscribed: this.isSubscribed,
       lastStreamingTime: this.lastStreamingTime,
@@ -394,7 +442,20 @@ export class PerformerDto {
       bodyType: this.bodyType,
       isPerformer: true,
       isFollowed: this.isFollowed,
-      isFeatured: this.isFeatured
+      isFeatured: this.isFeatured,
+      education: this.education,
+      team: this.team,
+      phoneNumber: this.phoneNumber,
+      position: this.position,
+      jersey: this.jersey,
+      instagram: this.instagram,
+      tiktok: this.tiktok,
+      twitter: this.twitter,
+      managerName: this.managerName,
+      company: this.company,
+      managerEmail: this.managerEmail,
+      schoolName: this.schoolName,
+      stripeConnected: this.stripeConnected
     } as any;
   }
 }

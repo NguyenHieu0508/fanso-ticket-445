@@ -72,7 +72,7 @@ function Login({
               <Logo />
             </div>
             <p className="text-center">
-              <small>Sign up to make money and interact with your fans!</small>
+              <small>Sign up to make money and interact with your boosters!</small>
             </p>
             <SocialLoginGroup />
             <LoginForm />

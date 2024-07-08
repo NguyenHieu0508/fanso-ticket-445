@@ -114,7 +114,7 @@ function PerformerProductsList() {
             }}
           >
             <Button className="secondary">
-              <Link href="/creator/my-store/create">
+              <Link href="/athlete/my-store/create">
                 New Product
               </Link>
             </Button>

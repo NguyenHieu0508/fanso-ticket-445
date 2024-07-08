@@ -52,8 +52,10 @@ export interface IPerformer {
   verifiedAccount: boolean;
   verifiedEmail: boolean;
   verifiedDocument: boolean;
+  submittedDocument:boolean;
   twitterConnected: boolean;
   googleConnected: boolean;
+  stripeConnected: boolean;
   welcomeVideoId: string;
   welcomeVideoPath: string;
   welcomeVideoName: string;

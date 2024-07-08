@@ -1,6 +1,6 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule, QueueModule } from 'src/kernel';
-import { userProviders } from './providers';
+import { userProviders, userInfoProviders } from './providers';
 import {
   UserController,
   AvatarController,
@@ -25,6 +25,7 @@ import { BlockModule } from '../block/block.module';
   ],
   providers: [
     ...userProviders,
+    ...userInfoProviders,
     UserService,
     UserSearchService,
     UserConnectedListener

@@ -62,18 +62,18 @@ function Register({
                 type={loginAs === 'user' ? 'primary' : 'default'}
                 onClick={() => handleSwitch('user')}
               >
-                Fan Signup
+                Booster Signup
               </Button>
               <Button
                 type={loginAs === 'performer' ? 'primary' : 'default'}
                 onClick={() => handleSwitch('performer')}
               >
-                Creator Signup
+                Athlete Signup
               </Button>
             </div>
             <div className={style['welcome-content']}>
               <h3>
-                {loginAs === 'user' ? 'Fan' : 'Creator'}
+                {loginAs === 'user' ? 'Booster' : 'Athlete'}
                 {' '}
                 Benefits
               </h3>
@@ -81,16 +81,16 @@ function Register({
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
-                  <Link href="/auth/creator-register">
-                    <Button type="primary" className="primary">CREATOR SIGN UP</Button>
+                  <Link href="/auth/athlete-register">
+                    <Button type="primary" className="primary">ATHLETE SIGN UP</Button>
                   </Link>
                 </>
               ) : (
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
-                  <Link href="/auth/fan-register">
-                    <Button type="primary" className="primary">FAN SIGN UP</Button>
+                  <Link href="/auth/booster-register">
+                    <Button type="primary" className="primary">BOOSTER SIGN UP</Button>
                   </Link>
                 </>
               )}

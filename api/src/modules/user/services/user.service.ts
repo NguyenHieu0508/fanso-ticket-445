@@ -15,8 +15,8 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { omit } from 'lodash';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
-import { UserModel } from '../models';
-import { USER_MODEL_PROVIDER } from '../providers';
+import { UserModel, UserInfoModel } from '../models';
+import { USER_MODEL_PROVIDER, USER_INFO_MODEL_PROVIDER } from '../providers';
 import {
   UserUpdatePayload, UserCreatePayload, AdminUpdatePayload, UserRegisterPayload
 } from '../payloads';
@@ -37,7 +37,10 @@ export class UserService {
     @Inject(USER_MODEL_PROVIDER)
     private readonly userModel: Model<UserModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly fileService: FileService
+    private readonly fileService: FileService,
+    @Inject(USER_INFO_MODEL_PROVIDER)
+    private readonly userInfoModel: Model<UserInfoModel>
+
   ) {}
 
   public async find(params: any): Promise<UserModel[]> {
@@ -133,6 +136,26 @@ export class UserService {
       user.name = [user.firstName || '', user.lastName || ''].join(' ');
     }
     return this.userModel.create(user);
+  }
+
+  public async submitForm(data: any): Promise<any> {
+    if (!data || !data.email || !data.name) {
+      throw new EntityNotFoundException();
+    }
+    data.email = data.email.toLowerCase();
+    const [countUserEmail] = await Promise.all([
+      this.userInfoModel.countDocuments({
+        email: data.email
+      })
+    ]);
+    if (countUserEmail) {
+      throw new EmailHasBeenTakenException();
+    }
+    const info = { ...data } as any;
+    info.createdAt = new Date();
+    info.updatedAt = new Date();
+
+    return this.userInfoModel.create(info);
   }
 
   // admin create

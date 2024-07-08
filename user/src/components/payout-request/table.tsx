@@ -28,12 +28,12 @@ function PayoutRequestList({
       render: (id: string, record) => (
         <Link
           href={{
-            pathname: '/creator/payout-requests/update/[id]',
+            pathname: '/athlete/payout-requests/update/[id]',
             query: {
               id: record._id
             }
           }}
-          as={`/creator/payout-request/update/${record._id}`}
+          as={`/athlete/payout-request/update/${record._id}`}
         >
           {id.slice(16, 24).toUpperCase()}
         </Link>
@@ -105,12 +105,12 @@ function PayoutRequestList({
       render: (request: PayoutRequestInterface) => (
         <Link
           href={{
-            pathname: '/creator/payout-requests/update/[id]',
+            pathname: '/athlete/payout-requests/update/[id]',
             query: {
               id: request._id
             }
           }}
-          as={`/creator/payout-request/update/${request._id}`}
+          as={`/athlete/payout-request/update/${request._id}`}
         >
           {request.status === 'pending' ? 'Edit' : 'View details'}
         </Link>

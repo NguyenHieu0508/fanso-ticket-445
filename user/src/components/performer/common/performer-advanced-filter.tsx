@@ -61,7 +61,7 @@ function PerformerAdvancedFilter({
         <Form.Item className={classNames(style['filter-item'], style['item-20'])} name="isFeatured">
           <Select style={{ width: '100%' }} defaultValue="">
             <Select.Option value="">
-              All creators
+              All athletes
             </Select.Option>
             <Select.Option value="true">
               Featured
@@ -166,7 +166,7 @@ function PerformerAdvancedFilter({
             ))}
           </Select>
         </Form.Item>
-        <Form.Item className={style['filter-item']} name="gender">
+        {/* <Form.Item className={style['filter-item']} name="gender">
           <Select
             style={{ width: '100%' }}
             defaultValue=""
@@ -195,7 +195,7 @@ function PerformerAdvancedFilter({
               </Select.Option>
             ))}
           </Select>
-        </Form.Item>
+        </Form.Item> */}
         <Form.Item className={style['filter-item']} name="age">
           <Select
             style={{ width: '100%' }}
@@ -212,7 +212,7 @@ function PerformerAdvancedFilter({
             ))}
           </Select>
         </Form.Item>
-        <Form.Item className={style['filter-item']} name="eyes">
+        {/* <Form.Item className={style['filter-item']} name="eyes">
           <Select
             style={{ width: '100%' }}
             placeholder="Eye color"
@@ -243,8 +243,8 @@ function PerformerAdvancedFilter({
               </Select.Option>
             ))}
           </Select>
-        </Form.Item>
-        <Form.Item className={style['filter-item']} name="butt">
+        </Form.Item> */}
+        {/* <Form.Item className={style['filter-item']} name="butt">
           <Select
             style={{ width: '100%' }}
             placeholder="Butt size"
@@ -259,8 +259,8 @@ function PerformerAdvancedFilter({
               </Select.Option>
             ))}
           </Select>
-        </Form.Item>
-        <Form.Item className={style['filter-item']} name="height">
+        </Form.Item> */}
+        {/* <Form.Item className={style['filter-item']} name="height">
           <Select
             style={{ width: '100%' }}
             placeholder="Height"
@@ -291,8 +291,8 @@ function PerformerAdvancedFilter({
               </Select.Option>
             ))}
           </Select>
-        </Form.Item>
-        <Form.Item className={style['filter-item']} name="ethnicity">
+        </Form.Item> */}
+        {/* <Form.Item className={style['filter-item']} name="ethnicity">
           <Select
             style={{ width: '100%' }}
             placeholder="Ethnicity"
@@ -323,7 +323,7 @@ function PerformerAdvancedFilter({
               </Select.Option>
             ))}
           </Select>
-        </Form.Item>
+        </Form.Item> */}
       </div>
     </Form>
   );

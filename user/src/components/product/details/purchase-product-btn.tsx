@@ -32,7 +32,7 @@ function PurchaseProductBtn({
       message.error('Please log in or register!');
     }
     if (user.isPerformer) {
-      message.error('Creators cannot purchase theirs own products!');
+      message.error('Athletes cannot purchase theirs own products!');
       return;
     }
 
@@ -59,7 +59,7 @@ function PurchaseProductBtn({
       setRequesting(true);
       const res = await tokenTransctionService.purchaseProduct(product._id, payload);
       message.success('Payment success!');
-      router.push('/user/orders');
+      router.push('/booster/orders');
       // TODO - update my logic
       dispatch(updateBalance({ token: -product.price }));
       onSuccess(res.data);

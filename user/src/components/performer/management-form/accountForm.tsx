@@ -5,7 +5,7 @@ import {
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
-  Button, Checkbox, Col, DatePicker,
+  Button, Checkbox, Col,
   Form, Input, message, Modal,
   Popover, Progress, Row, Select, Upload
 } from 'antd';
@@ -23,6 +23,8 @@ import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import dynamic from 'next/dynamic';
+import { CustomDateSelect } from '@components/common/dropdown-date';
+import moment from 'moment';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -58,6 +60,7 @@ export function PerformerAccountForm({
   const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
   const [previewVideoName, setPreviewVideoName] = useState(user?.welcomeVideoName || '');
   const [isShowPreview, setIsShowPreview] = useState(false);
+  const [selectedDate, setSelectedDate] = useState('');
   const dispatch = useDispatch();
 
   const handleVideoChange = (info: any) => {
@@ -113,10 +116,17 @@ export function PerformerAccountForm({
   };
 
   const submit = (data: any) => {
+    const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
+
     dispatch(updatePerformer({
       ...user,
-      ...data
+      ...data,
+      dateOfBirth
     }));
+  };
+
+  const onDateSeleted = (data: any) => {
+    setSelectedDate(moment(data).format('MM-DD-YY'));
   };
 
   const { publicRuntimeConfig: config } = getConfig();
@@ -252,17 +262,17 @@ export function PerformerAccountForm({
                     content={(
                       <Button
                         type="primary"
-                        onClick={() => verifyEmail()}
-                        disabled={submiting || countTime < 60}
-                        loading={submiting || countTime < 60}
+                        onClick={verifyEmail}
+                        disabled={submiting || (countTime && countTime < numCountdown + 1)}
+                        loading={submiting || (countTime && countTime < numCountdown + 1)}
                       >
                         Click here to
                         {' '}
-                        {countTime < 60 ? 'resend' : 'send'}
+                        {(countTime && countTime < numCountdown + 1) ? 'resend' : 'send'}
                         {' '}
                         the verification link
                         {' '}
-                        {countTime < 60 && `${countTime}s`}
+                        {(countTime && countTime < numCountdown + 1) && `${countTime}s`}
                       </Button>
                     )}
                   >
@@ -277,7 +287,7 @@ export function PerformerAccountForm({
             <Input disabled={user.googleConnected} />
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item
             name="gender"
             label="Gender"
@@ -292,7 +302,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item name="categoryIds" label="Categories">
             <Select showSearch mode="multiple">
@@ -304,7 +314,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item
             name="sexualOrientation"
             label="Sexual orientation"
@@ -317,7 +327,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item
             name="country"
@@ -350,12 +360,7 @@ export function PerformerAccountForm({
               }
             ]}
           >
-            <DatePicker
-              style={{ width: '100%' }}
-              placeholder="DD/MM/YYYY"
-              format="DD/MM/YYYY"
-              disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
-            />
+            <CustomDateSelect onChange={onDateSeleted} date={user.dateOfBirth && moment(user.dateOfBirth).format('YYYY-MM-DD')} />
           </Form.Item>
         </Col>
         <Col span={24}>
@@ -433,7 +438,7 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
               {bodyInfo?.ethnicities?.map((s) => (
@@ -509,7 +514,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item label="Intro Video">
             <Upload

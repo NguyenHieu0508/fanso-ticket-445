@@ -41,9 +41,9 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
     <div className="main-container">
       <p className="text-center">
         <small>
-          Do not create an account on this page if you are a creator. Creators must create an account on
+          Do not create an account on this page if you are a athlete . Athletes must create an account on
           {' '}
-          <a href="/auth/creator-register">this link</a>
+          <a href="/auth/athlete-register">this link</a>
         </small>
       </p>
       <div className={classNames(style['register-box'])}>
@@ -57,16 +57,16 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
           />
         </div>
         <div className={`${style['content-right']}`}>
-          <div className={style.title}>Fan Sign Up</div>
+          <div className={style.title}>Booster Sign Up</div>
           <p className="text-center">
-            <small>Sign up to interact with your idols!</small>
+            <small>Sign up to interact with your athletes!</small>
           </p>
           <SocialLoginGroup />
           <div className={style['register-form']}>
             <Form
               labelCol={{ span: 24 }}
               name="member_register"
-              initialValues={{ remember: true, gender: 'male' }}
+              initialValues={{ remember: true }}
               onFinish={onRegister}
               scrollToFirstError
             >
@@ -163,7 +163,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                 <Link href="/page/privacy-policy" target="_blank">
                   Privacy Policy
                 </Link>
-                , and confirm that you are at least 18 years old.
+                .
               </p>
               <p>
                 Have an account already?
@@ -173,9 +173,9 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                 </Link>
               </p>
               <p>
-                Are you a creator?
+                Are you a athlete?
                 &nbsp;
-                <Link href="/auth/creator-register">
+                <Link href="/auth/athlete-register">
                   Sign up here.
                 </Link>
               </p>

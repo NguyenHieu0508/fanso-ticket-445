@@ -1,6 +1,6 @@
 import moment from 'moment';
 
-export function formatDate(date: Date, format = 'DD/MM/YYYY HH:mm:ss') {
+export function formatDate(date: Date, format = 'MM/DD/YY HH:mm:ss') {
   return moment(date).format(format);
 }
 

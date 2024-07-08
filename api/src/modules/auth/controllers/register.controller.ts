@@ -4,26 +4,18 @@ import {
   HttpStatus,
   Body,
   Controller,
-  UseInterceptors,
   Get,
   Res,
   Query,
   forwardRef,
   Inject,
-  HttpException,
   ValidationPipe,
   UsePipes
 } from '@nestjs/common';
 import { UserService } from 'src/modules/user/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
-import {
-  MultiFileUploadInterceptor,
-  FilesUploaded,
-  FileDto
-} from 'src/modules/file';
-import { DataResponse, getConfig } from 'src/kernel';
-import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
+import { DataResponse } from 'src/kernel';
 import { Response } from 'express';
 import { UserRegisterPayload } from 'src/modules/user/payloads';
 import { PerformerRegisterPayload } from 'src/modules/performer/payloads';
@@ -63,65 +55,37 @@ export class RegisterController {
     });
   }
 
+  @Post('info-form')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async infoForm(
+    @Body() payload: any
+  ): Promise<DataResponse<{ message: string }>> {
+    await this.userService.submitForm(payload);
+    // always send email verification
+    return DataResponse.ok({
+      message: 'Thank you for filling out your information!'
+    });
+  }
+
   @Post('performers/register')
   @HttpCode(HttpStatus.OK)
-  @UseInterceptors(
-    MultiFileUploadInterceptor(
-      [
-        {
-          type: 'performer-document',
-          fieldName: 'idVerification',
-          options: {
-            destination: getConfig('file').documentDir,
-            uploadImmediately: true,
-            acl: S3ObjectCannelACL.AuthenticatedRead,
-            server: Storage.S3
-          }
-        },
-        {
-          type: 'performer-document',
-          fieldName: 'documentVerification',
-          options: {
-            destination: getConfig('file').documentDir,
-            uploadImmediately: true,
-            acl: S3ObjectCannelACL.AuthenticatedRead,
-            server: Storage.S3
-          }
-        }
-      ]
-    )
-  )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async performerRegister(
-    @Body() payload: PerformerRegisterPayload,
-    @FilesUploaded() files: Record<string, FileDto>
+    @Body() payload: PerformerRegisterPayload
   ): Promise<DataResponse<{ message: string }>> {
-    try {
-      if (!files.idVerification || !files.documentVerification) {
-        throw new HttpException('Missing ID documents!', 404);
-      }
-      const performer = await this.performerService.register({
-        ...payload,
-        idVerificationId: files?.idVerification?._id as any,
-        documentVerificationId: files?.documentVerification?._id as any
-      });
-      await this.authService.createAuthPassword({
-        source: 'performer',
-        sourceId: performer._id,
-        type: 'password',
-        key: performer.email,
-        value: payload.password
-      });
-
-      performer.email && await this.authService.sendVerificationEmail(performer);
-      return DataResponse.ok({ message: `Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to ${performer.email || 'your email address'} with the status update.` });
-    } catch (e) {
-      files.idVerification
-        && (await this.fileService.remove(files.idVerification._id));
-      files.documentVerification
-        && (await this.fileService.remove(files.documentVerification._id));
-      throw e
-    }
+    const performer = await this.performerService.register({
+      ...payload
+    });
+    await this.authService.createAuthPassword({
+      source: 'performer',
+      sourceId: performer._id,
+      type: 'password',
+      key: performer.email,
+      value: payload.password
+    });
+    performer.email && await this.authService.sendVerificationEmail(performer);
+    return DataResponse.ok({ message: `Your application will be processed withing 24 to 48 hours, most times sooner. You will get an email notification sent to ${performer.email || 'your email address'} with the status update.` });
   }
 
   @Post('email-verification')

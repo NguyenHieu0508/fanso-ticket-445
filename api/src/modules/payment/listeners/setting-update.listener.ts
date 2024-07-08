@@ -3,11 +3,13 @@ import { QueueEvent, QueueEventService } from 'src/kernel';
 import { Model } from 'mongoose';
 import { SETTING_CHANNEL, SETTING_KEYS } from 'src/modules/settings/constants';
 import { SettingDto } from 'src/modules/settings/dtos';
-import { SettingService } from 'src/modules/settings';
-import { PaymentCardModel, PaymentCustomerModel, SubscriptionPlanModel } from '../models';
+import {
+  PaymentCardModel, PaymentCustomerModel, StripeConnectAccountModel, SubscriptionPlanModel
+} from '../models';
 import {
   PAYMENT_CARD_MODEL_PROVIDER,
   PAYMENT_CUSTOMER_MODEL_PROVIDER,
+  STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER,
   SUBSCRIPTION_PLAN_MODEL_PROVIDER
 } from '../providers';
 
@@ -22,7 +24,9 @@ export class SettingsUpdatedListener {
     @Inject(PAYMENT_CUSTOMER_MODEL_PROVIDER)
     private readonly paymentCustomerModel: Model<PaymentCustomerModel>,
     @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
-    private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>
+    private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>,
+    @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
+    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>
   ) {
     this.queueEventService.subscribe(
       SETTING_CHANNEL,
@@ -46,5 +50,6 @@ export class SettingsUpdatedListener {
     await this.paymentCardModel.deleteMany({ paymentGateway: 'stripe' });
     await this.paymentCustomerModel.deleteMany({});
     await this.subscriptionPlanModel.deleteMany({});
+    await this.stripeConnectAccountModel.deleteMany({});
   }
 }

@@ -1,27 +1,47 @@
 import { validateMessages } from '@lib/message';
+import { showError } from '@lib/utils';
+import { performerService } from '@services/performer.service';
 import {
   Button, Col,
-  Form, Input, Row
+  Form, Input, Row,
+  message
 } from 'antd';
+import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
+import {
+  updateUserSuccess
+} from 'src/redux/user/actions';
 
 const layout = {
   labelCol: { span: 24 },
   wrapperCol: { span: 24 }
 };
 
-interface IProps {
-  onFinish: Function;
-  user: IPerformer;
-  updating: boolean;
-}
+export function PerformerPaypalForm() {
+  const user: IPerformer = useSelector((state: any) => state.user.current);
+  const [submiting, setsubmiting] = useState(false);
+  const dispatch = useDispatch();
 
-export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
+  const handleUpdatePaypal = async (data) => {
+    try {
+      setsubmiting(true);
+      const payload = { key: 'paypal', value: data, performerId: user._id };
+      const resp = await performerService.updatePaymentGateway(user._id, payload);
+      dispatch(updateUserSuccess({ ...user, paypalSetting: resp.data }));
+      message.success('Paypal account was updated successfully!');
+    } catch (e) {
+      showError(e);
+    } finally {
+      setsubmiting(false);
+    }
+  };
+
   return (
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={(val) => onFinish(val)}
+      onFinish={handleUpdatePaypal}
       validateMessages={validateMessages}
       initialValues={user?.paypalSetting?.value || {
         email: '',
@@ -39,7 +59,7 @@ export function PerformerPaypalForm({ onFinish, user, updating }: IProps) {
             <Input />
           </Form.Item>
           <Form.Item className="text-center">
-            <Button className="secondary" htmlType="submit" disabled={updating} loading={updating}>
+            <Button className="secondary" htmlType="submit" disabled={submiting} loading={submiting}>
               Submit
             </Button>
           </Form.Item>

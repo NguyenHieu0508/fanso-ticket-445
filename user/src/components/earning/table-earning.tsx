@@ -19,7 +19,7 @@ export function TableListEarning(props: IProps) {
   } = props;
   const columns = [
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'userInfo',
       render(userInfo) {
         return (

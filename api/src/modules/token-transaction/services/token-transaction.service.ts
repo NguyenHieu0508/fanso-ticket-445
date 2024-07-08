@@ -357,6 +357,9 @@ export class TokenTransactionService {
     if (!performer) {
       throw new EntityNotFoundException();
     }
+    if (!performer.verifiedDocument) {
+      throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
+    }
 
     if (!price || user.balance < price) {
       throw new NotEnoughMoneyException();

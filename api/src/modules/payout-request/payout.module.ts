@@ -13,6 +13,7 @@ import { MailerModule } from '../mailer/mailer.module';
 import { SettingModule } from '../settings/setting.module';
 import { EarningModule } from '../earning/earning.module';
 import { UpdatePayoutRequestListener } from './listeners';
+import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { UpdatePayoutRequestListener } from './listeners';
     forwardRef(() => PerformerModule),
     forwardRef(() => MailerModule),
     forwardRef(() => SettingModule),
-    forwardRef(() => EarningModule)
+    forwardRef(() => EarningModule),
+    forwardRef(() => PaymentModule)
   ],
   providers: [
     ...payoutRequestProviders,
@@ -34,6 +36,6 @@ import { UpdatePayoutRequestListener } from './listeners';
     PayoutRequestController,
     AdminPayoutRequestController
   ],
-  exports: [PayoutRequestService]
+  exports: [...payoutRequestProviders, PayoutRequestService]
 })
 export class PayoutRequestModule {}

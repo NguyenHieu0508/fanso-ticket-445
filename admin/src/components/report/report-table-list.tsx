@@ -24,7 +24,7 @@ const reportTableList = ({
 }: IProps) => {
   const columns = [
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'sourceInfo',
       key: 'sourceInfo',
       render: (user) => (
@@ -34,7 +34,7 @@ const reportTableList = ({
       )
     },
     {
-      title: 'Creator',
+      title: 'Athlete',
       dataIndex: 'performerInfo',
       key: 'performerInfo',
       render: (performer) => (

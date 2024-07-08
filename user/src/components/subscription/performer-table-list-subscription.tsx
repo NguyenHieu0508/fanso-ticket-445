@@ -24,7 +24,7 @@ export function PerformerTableListSubscription({
 }: IProps) {
   const columns = [
     {
-      title: 'User',
+      title: 'Booster',
       dataIndex: 'userInfo',
       render(data, record) {
         return (

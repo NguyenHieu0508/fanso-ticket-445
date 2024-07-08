@@ -78,6 +78,10 @@ const performerSchema = new mongoose.Schema({
     default: false,
     index: true
   },
+  submittedDocument: {
+    type: Boolean,
+    default: false
+  },
   gender: {
     type: String
   },
@@ -226,19 +230,60 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  stripeConnected: {
+    type: Boolean,
+    default: false
+  },
   balance: {
     type: Number,
     default: 0
   },
   commissionPercentage: {
     type: Number,
-    default: 0.1
+    default: 0
   },
   isFeatured: {
     type: Boolean,
     default: false,
     index: true
+  },
+  education: {
+    type: String
+  },
+  team: {
+    type: String
+  },
+  phoneNumber: {
+    type: String
+  },
+  jersey: {
+    type: String
+  },
+  instagram: {
+    type: String
+  },
+  tiktok: {
+    type: String
+  },
+  twitter: {
+    type: String
+  },
+  personalWeb: {
+    type: String
+  },
+  managerName: {
+    type: String
+  },
+  company: {
+    type: String
+  },
+  managerEmail: {
+    type: String
+  },
+  schoolName: {
+    type: String
   }
+
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

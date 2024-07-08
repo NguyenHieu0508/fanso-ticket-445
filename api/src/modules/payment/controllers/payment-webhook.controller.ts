@@ -8,18 +8,23 @@ import {
   Post,
   Body,
   Query,
-  ForbiddenException
+  ForbiddenException,
+  UseGuards
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { IpAddress } from 'src/modules/utils/decorators';
 import { isValidCCBillIP } from 'src/modules/utils/services/utils.service';
-import { WebhooksPaymentService } from '../services/webhooks.service';
+import { Roles } from 'src/modules/auth';
+import { RoleGuard } from 'src/modules/auth/guards';
+import { WebhooksPaymentService, PaymentService } from '../services';
 
 @Injectable()
 @Controller('payment')
 export class PaymentWebhookController {
   constructor(
-    private readonly webhooksPaymentService: WebhooksPaymentService
+    private readonly webhooksPaymentService: WebhooksPaymentService,
+    private readonly paymentService: PaymentService
+
   ) { }
 
   @Post('/ccbill/callhook')
@@ -68,7 +73,7 @@ export class PaymentWebhookController {
     @Body() payload: Record<string, string>
   ): Promise<DataResponse<any>> {
     const { type } = payload; // event type
-    if (!type.includes('payment_intent') && !type.includes('customer.subscription')) {
+    if (!type.includes('payment_intent') && !type.includes('customer.subscription') && !type.includes('payout') && !(type.includes('identity'))) {
       return DataResponse.ok(false);
     }
     let info;
@@ -78,6 +83,25 @@ export class PaymentWebhookController {
     if (type.includes('payment_intent')) {
       info = await this.webhooksPaymentService.stripePaymentWebhook(payload);
     }
+    if (type.includes('payout')) {
+      info = await this.webhooksPaymentService.stripePayoutWebhook(payload);
+    }
+    if (type.includes('identity')) {
+      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
+    }
     return DataResponse.ok(info);
+  }
+
+  @Post('/stripe/confirm-intent')
+  @HttpCode(HttpStatus.OK)
+  @Roles('user')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async getPaymentIntentsSecretForStripe(
+    @Body('transactionId') transactionId: string,
+    @Body('clientId') clientId: string
+  ) {
+    const res = await this.paymentService.confirmStripePayment(transactionId, clientId);
+    return DataResponse.ok(res);
   }
 }

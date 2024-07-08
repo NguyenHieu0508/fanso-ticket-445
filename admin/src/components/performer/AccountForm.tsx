@@ -8,7 +8,6 @@ import {
   Switch,
   Row,
   Col,
-  DatePicker,
   InputNumber,
   Upload,
   Checkbox,
@@ -33,10 +32,12 @@ import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
 import { validateMessages } from '@lib/message';
 import {
-  BODY_TYPES, BUTTS, COUNTRIES, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
+  COUNTRIES
 } from 'src/constants';
 import Image from 'next/image';
 import dayjs from 'dayjs';
+import { CustomDateSelect } from '@components/common/dropdown-date';
+import moment from 'moment';
 import style from './AccountForm.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -50,7 +51,9 @@ const layout = {
 
 interface IProps {
   onFinish: Function;
+  // eslint-disable-next-line react/require-default-props
   onBeforeUpload?: Function;
+  // eslint-disable-next-line react/require-default-props
   performer?: IPerformer;
   submiting: boolean;
   categories: IPerformerCategory[];
@@ -65,7 +68,8 @@ export class AccountForm extends PureComponent<IProps> {
     previewVideoUrl: '',
     previewVideoName: '',
     isShowPreview: false,
-    coverUrl: ''
+    coverUrl: '',
+    selectedDate: ''
   };
 
   componentDidMount() {
@@ -113,6 +117,10 @@ export class AccountForm extends PureComponent<IProps> {
     return true;
   };
 
+  onDateSeleted = (data: any) => {
+    this.setState({ selectedDate: moment(data).format('MM-DD-YY') });
+  };
+
   render() {
     const {
       performer,
@@ -127,7 +135,8 @@ export class AccountForm extends PureComponent<IProps> {
       previewVideoName,
       previewVideoUrl,
       isShowPreview,
-      coverUrl
+      coverUrl,
+      selectedDate
     } = this.state;
     const uploadHeaders = {
       authorization: authService.getToken()
@@ -139,9 +148,11 @@ export class AccountForm extends PureComponent<IProps> {
         {...layout}
         name="form-performer"
         onFinish={(val) => {
-          // eslint-disable-next-line no-param-reassign
-          val.bio = this._bio;
-          onFinish(val);
+          const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
+          const submitVal = { ...val };
+          submitVal.dateOfBirth = dateOfBirth;
+          submitVal.bio = this._bio;
+          onFinish(submitVal);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
         validateMessages={validateMessages}
@@ -300,12 +311,7 @@ export class AccountForm extends PureComponent<IProps> {
               label="Date of Birth"
               name="dateOfBirth"
             >
-              <DatePicker
-                style={{ width: '100%' }}
-                placeholder="DD/MM/YYYY"
-                format="DD/MM/YYYY"
-                disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') || currentDate < dayjs().subtract(100, 'year').startOf('day')}
-              />
+              <CustomDateSelect onChange={this.onDateSeleted.bind(this)} date={performer?.dateOfBirth && moment(performer.dateOfBirth).format('YYYY-MM-DD')} />
             </Form.Item>
           </Col>
           <Col md={12} xs={12}>
@@ -313,7 +319,7 @@ export class AccountForm extends PureComponent<IProps> {
               <InputNumber min={0} style={{ width: '100%' }} disabled />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          {/* <Col xs={12} md={12}>
             <Form.Item name="gender" label="Gender">
               <Select>
                 {GENDERS.map((s) => (
@@ -334,7 +340,7 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
+          </Col> */}
           <Col xs={12} md={12}>
             <Form.Item
               name="phone"
@@ -421,8 +427,8 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Enter the zipcode" />
             </Form.Item>
           </Col>
-          <Divider>Mensurement</Divider>
-          <Col xs={12} md={12}>
+          {/* <Divider>Mensurement</Divider> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="ethnicity" label="Ethnicity">
               <Select>
                 {ETHNICITIES.map((s) => (
@@ -432,8 +438,8 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
+          </Col> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="bodyType" label="Body Type">
               <Select>
                 {BODY_TYPES.map((s) => (
@@ -443,8 +449,8 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
+          </Col> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="height" label="Height">
               <Select showSearch>
                 {HEIGHTS.map((s) => (
@@ -454,8 +460,8 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
+          </Col> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="weight" label="Weight">
               <Select showSearch>
                 {WEIGHTS.map((s) => (
@@ -465,8 +471,8 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
+          </Col> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="eyes" label="Eyes">
               <Select>
                 {EYES.map((s) => (
@@ -476,8 +482,8 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
+          </Col> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="hair" label="Hair color">
               <Select>
                 {HAIRS.map((s) => (
@@ -487,8 +493,8 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
+          </Col> */}
+          {/* <Col xs={12} md={12}>
             <Form.Item name="butt" label="Butt size">
               <Select>
                 {BUTTS.map((s) => (
@@ -498,7 +504,7 @@ export class AccountForm extends PureComponent<IProps> {
                 ))}
               </Select>
             </Form.Item>
-          </Col>
+          </Col> */}
           {/* <Form.Item
           name="languages"
           label="Languages"
@@ -532,7 +538,7 @@ export class AccountForm extends PureComponent<IProps> {
               name="verifiedDocument"
               label="Verified ID Documents?"
               valuePropName="checked"
-              help="Allow creator to start posting contents"
+              help="Allow athlete to start posting contents"
             >
               <Switch />
             </Form.Item>
@@ -542,7 +548,7 @@ export class AccountForm extends PureComponent<IProps> {
               name="verifiedAccount"
               label="Verified Account?"
               valuePropName="checked"
-              help="Display verification tick beside creator name"
+              help="Display verification tick beside athlete name"
             >
               <Switch />
             </Form.Item>
@@ -605,12 +611,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                      <a>
-                        Intro video is
-                        {config.MAX_SIZE_TEASER || 200}
-                        MB or below
-                      </a>
-                    )}
+                  <a>
+                    Intro video is
+                    {config.MAX_SIZE_TEASER || 200}
+                    MB or below
+                  </a>
+                  )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />

@@ -1,10 +1,15 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class OrderModel extends Document {
   transactionId: Types.ObjectId;
 
+  type: string;
+
   performerId: Types.ObjectId;
+
+  buyerSource: string;
+
+  sellerSource: string;
 
   userId: Types.ObjectId;
 

@@ -76,18 +76,19 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
             <>
               <li className={classNames({ [style.active]: router.pathname === '/home' })}>
                 <Link href="/home">
-                  <HomeIcon />
+                  {/* <HomeIcon /> */}
+                  <img src='/booster-logo.png' className={style.homeImg} />
                 </Link>
               </li>
               {currentUser?.isPerformer ? (
-                <li className={classNames({ [style.active]: router.pathname === '/creator/my-post/create' })}>
-                  <Link href="/creator/my-post/create">
+                <li className={classNames({ [style.active]: router.pathname === '/athlete/my-post/create' })}>
+                  <Link href="/athlete/my-post/create">
                     <PlusIcon />
                   </Link>
                 </li>
               ) : (
-                <li key="model" className={classNames({ [style.active]: router.pathname === '/creator' })}>
-                  <Link href="/creator">
+                <li key="model" className={classNames({ [style.active]: router.pathname === '/athlete' })}>
+                  <Link href="/athlete">
                     <ModelIcon />
                   </Link>
                 </li>
