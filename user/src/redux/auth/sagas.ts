@@ -31,7 +31,6 @@ const authSagas = [
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
         if (userResp?.data?.isPerformer) {
-          console.log('Performer :', userResp?.data?.verifiedDocument);
           // eslint-disable-next-line no-nested-ternary
           !userResp?.data?.verifiedDocument
             ? Router.push('/athlete/account?tab=verification')
@@ -43,7 +42,6 @@ const authSagas = [
               }, `/${userResp.data.username || userResp.data._id}`);
         }
         if (!userResp?.data?.isPerformer) {
-          console.log('Not performer');
           Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
       } catch (e) {
