@@ -141,7 +141,7 @@ function ModelRegisterForm({
   };
 
   const handleSelectEducation = async (item) => {
-    setShowSchoolName(item.id === 'Other/Not listed');
+    setShowSchoolName(item.id === 'other');
     setSelectedItem(item);
     formRef.setFieldsValue({ education: item.id });
   };
@@ -240,7 +240,7 @@ function ModelRegisterForm({
                           onChange={handleSelectEducation}
                         >
 
-                          {schools.data.map((s : any) => (
+                          {otherCollege.concat(schools.data).map((s : any) => (
                             <Select.Option key={s.id} value={s.id}>
                               {s.displayName || s.fullName}
                             </Select.Option>
@@ -265,7 +265,7 @@ function ModelRegisterForm({
                         >
                           <List
                             loading={loading}
-                            dataSource={schools.data}
+                            dataSource={otherCollege.concat(schools.data)}
                             renderItem={(item:any) => (
                               <List.Item
                                 className={
