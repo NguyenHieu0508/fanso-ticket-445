@@ -642,7 +642,7 @@ function ModelRegisterForm({
             <Link href="/page/privacy-policy" target="_blank">
               Privacy Policy
             </Link>
-            , and confirm that you are at least 18 years old.
+            .
           </p>
           <p>
             Have an account already?
