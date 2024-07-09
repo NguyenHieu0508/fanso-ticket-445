@@ -519,6 +519,16 @@ function ModelRegisterForm({
                     <Input placeholder="Jersey # (optional)" />
                   </Form.Item>
                 </Col>
+                {educationType === 'College' && (
+                <Col span={12}>
+                  <Form.Item
+                    name="previousSchoolName"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="Previous High School" />
+                  </Form.Item>
+                </Col>
+                )}
                 <Divider>Socials (all optional)</Divider>
                 <Col span={12}>
                   <Form.Item

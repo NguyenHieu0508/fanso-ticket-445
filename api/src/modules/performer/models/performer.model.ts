@@ -160,4 +160,6 @@ export class PerformerModel extends Document {
   managerEmail: string;
 
   schoolName: string;
+
+  previousSchoolName :string;
 }

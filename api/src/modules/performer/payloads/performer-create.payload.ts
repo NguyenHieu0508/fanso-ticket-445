@@ -248,6 +248,11 @@ export class PerformerRegisterPayload {
   @IsString()
   @IsOptional()
     schoolName: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    previousSchoolName: string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {
