@@ -1,6 +1,4 @@
-import {
-  DollarOutlined
-} from '@ant-design/icons';
+import { ShieldSvg } from 'src/icons';
 import { IPerformer } from '@interfaces/performer';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
@@ -39,7 +37,7 @@ export function TipPerformerButton({
         }
         onClick={() => setOpenModal(true)}
       >
-        <DollarOutlined />
+        <ShieldSvg />
         {/* {!hideText && <span className={style.txt}>Send tip</span>} */}
         <span className="btn-sendtip">Send tip</span>
       </Button>
