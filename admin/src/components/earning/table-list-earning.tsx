@@ -18,12 +18,12 @@ export function TableListEarning(props: IProps) {
       title: 'Creator',
       dataIndex: 'performerInfo',
       key: 'performer',
-      render({ avatar, name, username }: any) {
+      render(data, record) {
         return (
           <div>
-            <Avatar src={avatar || '/no-avatar.jpg'} />
+            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
-            {name || username || 'N/A'}
+            {record?.performerInfo?.name || record?.performerInfo?.username || 'N/A'}
           </div>
         );
       }
@@ -32,12 +32,12 @@ export function TableListEarning(props: IProps) {
       title: 'User',
       dataIndex: 'userInfo',
       key: 'user',
-      render({ avatar, name, username }: any) {
+      render(data, record) {
         return (
           <div>
-            <Avatar src={avatar || '/no-avatar.jpg'} />
+            <Avatar src={record?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
-            {name || username || 'N/A'}
+            {record?.userInfo?.name || record?.userInfo?.username || 'N/A'}
           </div>
         );
       }
