@@ -182,6 +182,8 @@ export class PerformerDto {
 
   schoolName: string;
 
+  previousSchoolName :string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -269,7 +271,8 @@ export class PerformerDto {
         'managerName',
         'company',
         'managerEmail',
-        'schoolName'
+        'schoolName',
+        'previousSchoolName'
       ])
     );
   }
@@ -455,6 +458,7 @@ export class PerformerDto {
       company: this.company,
       managerEmail: this.managerEmail,
       schoolName: this.schoolName,
+      previousSchoolName: this.previousSchoolName,
       stripeConnected: this.stripeConnected
     } as any;
   }

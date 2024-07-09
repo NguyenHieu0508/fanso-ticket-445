@@ -282,6 +282,9 @@ const performerSchema = new mongoose.Schema({
   },
   schoolName: {
     type: String
+  },
+  previousSchoolName: {
+    type: String
   }
 
 });

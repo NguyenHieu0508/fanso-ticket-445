@@ -5,13 +5,16 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, Image, Tabs
+  Button, Image, Tabs,
+  Alert
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { TickIcon } from 'src/icons';
 import { skeletonLoading } from '@lib/loading';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
+import { IUser } from '@interfaces/user';
+import Link from 'next/link';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -26,11 +29,12 @@ const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: 
 
 type IProps = {
   performer: IPerformer;
+  currentUser : IUser;
   previousRoute: string;
 };
 
 function ProfileContainer({
-  performer, previousRoute
+  performer, previousRoute, currentUser
 }: IProps) {
   if (!performer) return null;
   const router = useRouter();
@@ -61,6 +65,7 @@ function ProfileContainer({
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
+
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -111,7 +116,24 @@ function ProfileContainer({
             <UserActionsGroup performer={performer} />
           </div>
           <AboutPerformer performer={performer} />
-          <SubscribeButtons performer={performer} />
+          {(currentUser._id.toString() === performer._id.toString() && !performer.stripeConnected) ? (
+            <Alert
+              message={(
+                <div>
+                  Please
+                  {' '}
+                  <Link href="/athlete/banking">input your payment information</Link>
+                  {/* eslint-disable-next-line react/no-unescaped-entities */}
+                  with Stripe -- our payment provider. Boosters can't subscribe to your page until you do. Let us know if you have any issues
+                  {' '}
+                  <a href="mailto:support@booster.club">support@booster.club</a>
+                </div>
+         )}
+              type="warning"
+              closable
+            />
+          )
+            : <SubscribeButtons performer={performer} />}
         </div>
         <div className={style['model-content']}>
           <Tabs
