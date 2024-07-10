@@ -123,10 +123,13 @@ function ProfileContainer({
                   Please
                   {' '}
                   <Link href="/athlete/banking">input your payment information</Link>
+                  {' '}
                   {/* eslint-disable-next-line react/no-unescaped-entities */}
-                  with Stripe -- our payment provider. Boosters can't subscribe to your page until you do. Let us know if you have any issues
+                  with Stripe -- our secure payment provider. boosters can't subscribe to your page until you do. Let us know if you have any issues
                   {' '}
                   <a href="mailto:support@booster.club">support@booster.club</a>
+                  {' '}
+                  You can still post before you do.
                 </div>
          )}
               type="warning"
