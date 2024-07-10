@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 export default function StripeConnectForm() {
   const [fetching, setFetching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
-  const [connectAccount, setConnectAccount] = useState({} as any);
+  const [connectAccount, setConnectAccount] = useState(null);
   const [connectUrl, setConnectUrl] = useState('');
 
   const getAccount = async () => {
@@ -93,7 +93,7 @@ export default function StripeConnectForm() {
         )}
       />
       )}
-      {(!connectAccount && !fetching) && (
+      {(!connectAccount?.accountId && !fetching) && (
       <Result
         status="warning"
         title="Please click here to complete the onboarding process & start earning money."
