@@ -48,7 +48,7 @@ export default function StripeConnectForm() {
   return (
     <div className="stripe-connect-form">
       <h4>The Stripe connect account will be used to automatically payouts. You can also save your Banking or PayPal account to request manual payouts</h4>
-      {connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted && connectAccount?.status === 'active' && (
+      {connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted && (
         <Result
           status="success"
           title="You are connected with Stripe!"
