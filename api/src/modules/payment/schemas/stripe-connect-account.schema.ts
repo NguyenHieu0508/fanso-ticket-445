@@ -27,6 +27,10 @@ export const StripeConnectAccountSchema = new Schema({
   metaData: {
     type: Schema.Types.Mixed
   },
+  status: {
+    type: String,
+    default: 'pending'
+  },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

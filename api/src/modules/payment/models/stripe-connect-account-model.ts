@@ -16,6 +16,8 @@ export class StripeConnectAccountModel extends Document {
 
   detailsSubmitted: boolean;
 
+  status : string;
+
   createdAt: Date;
 
   updatedAt: Date;

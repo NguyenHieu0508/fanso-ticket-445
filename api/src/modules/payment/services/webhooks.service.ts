@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 import {
   Injectable, Inject, forwardRef, BadRequestException, HttpException
 } from '@nestjs/common';
@@ -377,6 +378,40 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.processing':
       {
         await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true });
+        break;
+      }
+      default: break;
+    }
+    return { success: true };
+  }
+
+  public async stripeAccountWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data, account } = payload;
+    const response = data?.object;
+    const { payouts_enabled, details_submitted } = response;
+    const { disabled_reason } = response.requirements;
+
+    switch (type) {
+      case 'account.updated':
+      {
+        if (disabled_reason?.includes('rejected')) {
+          await this.stripeService.updateOne({
+            accountId: account
+          }, {
+            status: 'rejected'
+          });
+          break;
+        }
+        if (payouts_enabled && details_submitted) {
+          await this.stripeService.updateOne({
+            accountId: account
+          }, {
+            status: 'active'
+          });
+          break;
+        }
         break;
       }
       default: break;

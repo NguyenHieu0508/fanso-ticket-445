@@ -73,10 +73,13 @@ export class PaymentWebhookController {
     @Body() payload: Record<string, string>
   ): Promise<DataResponse<any>> {
     const { type } = payload; // event type
-    if (!type.includes('payment_intent') && !type.includes('customer.subscription') && !type.includes('payout') && !(type.includes('identity'))) {
+    if (!type.includes('account') && !type.includes('payment_intent') && !type.includes('customer.subscription') && !type.includes('payout') && !(type.includes('identity'))) {
       return DataResponse.ok(false);
     }
     let info;
+    if (type.includes('account')) {
+      info = await this.webhooksPaymentService.stripeAccountWebhook(payload);
+    }
     if (type.includes('customer.subscription')) {
       info = await this.webhooksPaymentService.stripeSubscriptionWebhook(payload);
     }
