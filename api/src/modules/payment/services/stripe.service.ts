@@ -425,6 +425,10 @@ export class StripeService {
     }
   }
 
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
+    return this.stripeConnectAccountModel.updateOne(query, params, options);
+  }
+
   public async getExpressLoginLink(user: UserDto) {
     try {
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
