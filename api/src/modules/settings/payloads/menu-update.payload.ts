@@ -13,23 +13,23 @@ export class MenuUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  path: string;
+    path: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @IsIn([MENU_SECTION.MAIN, MENU_SECTION.HEADER, MENU_SECTION.FOOTER])
-  section: string;
+    section: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
-  internal: boolean;
+    internal: boolean;
 
   // @ApiProperty()
   // @IsBoolean()
@@ -43,19 +43,19 @@ export class MenuUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  parentId: string;
+    parentId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  help: string;
+    help: string;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  ordering: number;
+    ordering: number;
 
   @ApiProperty()
   @IsBoolean()
-  isNewTab: boolean;
+    isNewTab: boolean;
 }

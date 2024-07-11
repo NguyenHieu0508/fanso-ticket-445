@@ -6,49 +6,49 @@ export class OrderSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  userId: string;
+    userId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  deliveryStatus: string;
+    deliveryStatus: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  deliveryAddressId: string;
+    deliveryAddressId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phoneNumber: string;
+    phoneNumber: string;
 
   @ApiProperty()
   @IsOptional()
-  fromDate: Date;
+    fromDate: Date;
 
   @ApiProperty()
   @IsOptional()
-  toDate: Date;
+    toDate: Date;
 }
 
 export class OrderUpdatePayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  deliveryStatus: string;
+    deliveryStatus: string;
 
   @ApiProperty()
   @IsOptional()
-  shippingCode: string;
+    shippingCode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  deliveryAddressId: string;
+    deliveryAddressId: string;
 }

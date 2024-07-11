@@ -1,18 +1,18 @@
-import { useState, useEffect, useRef } from 'react';
+import {
+  useState, useEffect
+} from 'react';
 import {
   Form, Input, InputNumber, Select, Upload, Button, message, Progress
 } from 'antd';
 import { IProduct } from 'src/interfaces';
 import { UploadOutlined, CameraOutlined } from '@ant-design/icons';
 import { SelectPerformerDropdown } from '@components/performer/common/select-performer-dropdown';
-import { FormInstance } from 'antd/lib/form';
+import { showError, validateMessages } from '@lib/message';
+import Router from 'next/router';
+import { productService } from '@services/product.service';
 
 interface IProps {
-  product?: IProduct;
-  submit?: Function;
-  beforeUpload?: Function;
-  uploading?: boolean;
-  uploadPercentage?: number;
+  product: IProduct;
 }
 
 const layout = {
@@ -20,62 +20,96 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-const validateMessages = {
-  required: 'This field is required!'
-};
-
-export function FormProduct(props: IProps) {
+export function FormProduct({ product }: IProps) {
+  const [submiting, setSubmiting] = useState(false);
   const [previewImageProduct, setPreviewImageProduct] = useState(null);
   const [isDigitalProduct, setIsDigitalProduct] = useState(false);
-  const [digitalProductName, setDigitalProductName] = useState('');
-
-  let formRef: any;
+  const [formRef] = Form.useForm();
+  const [uploadPercentage, setUploadPercentage] = useState(0);
+  const [digitalFile, setDigitalFile] = useState(null);
+  const [thumbnailFile, setThumbnailFile] = useState(null);
 
   useEffect(() => {
-    if (!formRef) formRef = useRef();
-    const { product } = props;
     if (product) {
       setPreviewImageProduct(product?.image || '');
-      setIsDigitalProduct(product.type === 'digital');
     }
   }, []);
 
+  const onUploading = (resp: any) => {
+    setUploadPercentage(resp.percentage);
+  };
+
   const setFormVal = (field: string, val: any) => {
-    const instance = formRef.current as FormInstance;
-    instance.setFieldsValue({
+    formRef.setFieldsValue({
       [field]: val
     });
     if (field === 'type') {
       setIsDigitalProduct(val === 'digital');
+      val === 'physical' && setDigitalFile(null);
     }
   };
 
   const beforeUpload = (file, field) => {
-    const { beforeUpload: handleUpload } = props;
     if (field === 'image') {
       const reader = new FileReader();
       reader.addEventListener('load', () => setPreviewImageProduct(reader.result));
       reader.readAsDataURL(file);
+      setThumbnailFile(file);
     }
     if (field === 'digitalFile') {
-      setDigitalProductName(file.name);
+      setDigitalFile(file);
     }
-    handleUpload(file, field);
-    return false;
+    return true;
   };
 
-  if (!formRef) formRef = useRef();
-  const {
-    product, submit, uploading, uploadPercentage
-  } = props;
+  const submit = async (data: any) => {
+    if (data.type === 'digital' && !digitalFile) {
+      message.error('Please select digital file!');
+      return;
+    }
+
+    const files = [] as any;
+    if (digitalFile) {
+      files.push({
+        fieldname: 'digitalFile',
+        file: digitalFile
+      });
+    }
+    if (thumbnailFile) {
+      files.push({
+        fieldname: 'image',
+        file: thumbnailFile
+      });
+    }
+
+    try {
+      !product ? await productService.createProduct(
+        files,
+        data,
+        onUploading
+      ) : await productService.update(
+        product._id,
+        files,
+        data,
+        onUploading
+      );
+      message.success('Product has been created');
+      Router.push('/product');
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSubmiting(false);
+    }
+  };
+
   const haveProduct = !!product;
+
   return (
     <Form
       {...layout}
-      onFinish={(data) => submit && submit(data)}
-      onFinishFailed={() => message.error('Please complete the required fields')}
+      onFinish={(data) => submit(data)}
       name="form-upload"
-      ref={formRef}
+      form={formRef}
       validateMessages={validateMessages}
       initialValues={
         product || ({
@@ -128,7 +162,7 @@ export function FormProduct(props: IProps) {
           className="avatar-uploader"
           multiple={false}
           showUploadList={false}
-          disabled={uploading}
+          disabled={submiting}
           beforeUpload={(file) => beforeUpload(file, 'image')}
         >
           {previewImageProduct && (
@@ -138,13 +172,13 @@ export function FormProduct(props: IProps) {
         </Upload>
       </Form.Item>
       {isDigitalProduct && (
-        <Form.Item label="Digital file" help={digitalProductName || null}>
+        <Form.Item label="Digital file" help={digitalFile?.name || null}>
           <Upload
             multiple={false}
             listType="picture-card"
             className="avatar-uploader"
             showUploadList
-            disabled={uploading || haveProduct}
+            disabled={submiting || haveProduct}
             beforeUpload={(file) => beforeUpload(file, 'digitalFile')}
           >
             <UploadOutlined />
@@ -164,7 +198,7 @@ export function FormProduct(props: IProps) {
         </Select>
       </Form.Item>
       <Form.Item wrapperCol={{ ...layout.wrapperCol }}>
-        <Button type="primary" htmlType="submit" loading={uploading}>
+        <Button type="primary" htmlType="submit" loading={submiting}>
           {haveProduct ? 'Update' : 'Upload'}
         </Button>
       </Form.Item>

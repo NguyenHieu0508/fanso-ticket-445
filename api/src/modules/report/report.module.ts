@@ -13,22 +13,22 @@ import { FeedModule } from '../feed/feed.module';
 
 @Module({
   imports: [
-  QueueModule.forRoot(),
-  MongoDBModule,
-  forwardRef(() => MailerModule),
-  forwardRef(() => UserModule),
-  forwardRef(() => AuthModule),
-  forwardRef(() => PerformerModule),
-  forwardRef(() => SettingModule),
-  forwardRef(() => FeedModule)
+    QueueModule.forRoot(),
+    MongoDBModule,
+    forwardRef(() => MailerModule),
+    forwardRef(() => UserModule),
+    forwardRef(() => AuthModule),
+    forwardRef(() => PerformerModule),
+    forwardRef(() => SettingModule),
+    forwardRef(() => FeedModule)
   ],
   providers: [
-  ...reportProviders,
-  DeleteAssetsListener,
-  DeleteUserReactionListener,
-  ReportService
+    ...reportProviders,
+    DeleteAssetsListener,
+    DeleteUserReactionListener,
+    ReportService
   ],
   controllers: [ReportController],
   exports: [ReportService]
-  })
+})
 export class ReportModule { }

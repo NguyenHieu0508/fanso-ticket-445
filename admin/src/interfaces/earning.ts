@@ -1,7 +1,7 @@
 import { ISearch } from './utils';
 
 export interface IEaring {
-  _id?: string;
+  _id: string;
   userId: string;
   userInfo?: any;
   transactionId: string;
@@ -18,9 +18,9 @@ export interface IEaring {
 }
 
 export interface IEarningSearch extends ISearch {
-  fromDate?: Date;
-  toDate?: Date;
-  performerId?: string;
+  fromDate: Date;
+  toDate: Date;
+  performerId: string;
 }
 
 export interface IUpdatePaidStatus {

@@ -2,7 +2,8 @@ import { Schema } from 'mongoose';
 
 export const PaymentTransactionSchema = new Schema({
   paymentGateway: {
-    type: String
+    type: String,
+    index: true
   },
   // user, model, etc...
   source: {
@@ -66,4 +67,11 @@ export const PaymentTransactionSchema = new Schema({
   },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
+});
+
+PaymentTransactionSchema.index({
+  sourceId: 1,
+  type: 1,
+  performerId: 1,
+  createdAt: -1
 });

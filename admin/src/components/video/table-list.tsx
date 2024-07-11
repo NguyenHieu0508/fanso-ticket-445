@@ -142,7 +142,7 @@ export class TableListVideo extends PureComponent<IProps> {
                     Delete
                   </a>
                 ),
-                onClick: () => deleteVideo && deleteVideo(id)
+                onClick: () => deleteVideo(id)
               }
             ]}
           />

@@ -1,51 +1,30 @@
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import { showError } from '@lib/utils';
-import { payoutRequestService } from '@services/index';
+import { payoutRequestService } from '@services/payout-request.service';
 import { Button } from 'antd';
-import Router from 'next/router';
-import { useEffect, useState } from 'react';
+import Router, { useRouter } from 'next/router';
 import PayoutRequestList from 'src/components/payout-request/table';
 
 function PerformerPayoutRequestList() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({
-    pageSize: 10,
-    current: 1,
-    total: 0
-  });
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('updatedAt');
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const getData = async () => {
-    try {
-      setLoading(true);
-      const resp = await payoutRequestService.search({
-        sort,
-        sortBy,
-        limit: pagination.pageSize,
-        offset: (pagination.current - 1) * pagination.pageSize
-      });
-      setItems(resp.data.data);
-      setPagination({ ...pagination, total: resp.data.total });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleTableChange
+  } = useClientFetch(buildUrl(payoutRequestService.performerSearchUrl(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  useEffect(() => {
-    getData();
-  }, [JSON.stringify(pagination), sort, sortBy]);
-
-  const handleTableChange = (pag, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pag.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
-  };
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -59,11 +38,11 @@ function PerformerPayoutRequestList() {
       </div>
       <div className="table-responsive">
         <PayoutRequestList
-          payouts={items}
-          searching={loading}
-          total={pagination.total}
+          payouts={data?.data || []}
+          searching={isLoading}
+          total={data?.total || 0}
           onChange={handleTableChange}
-          pageSize={pagination.pageSize}
+          pageSize={Number(pageSize)}
         />
       </div>
     </>

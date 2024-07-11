@@ -7,9 +7,10 @@ import { ArrowUpOutlined, ArrowDownOutlined, FilterOutlined } from '@ant-design/
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { performerCategoryService } from '@services/perfomer-category.service';
 import classNames from 'classnames';
-import { COUNTRIES } from 'src/constants';
+import {
+  AGES, BODY_TYPES, BUTTS, COUNTRIES, ETHNICITIES, EYES, GENDERS, HAIRS, HEIGHTS, SEXUAL_ORIENTATIONS, WEIGHTS
+} from 'src/constants';
 import { ImageWithFallback } from '@components/common';
-import useBobyInfo from 'src/hooks/use-body-info';
 import style from './performer-advanced-filter.module.scss';
 
 interface IProps {
@@ -21,12 +22,6 @@ function PerformerAdvancedFilter({
 }: IProps) {
   const [showMore, setShowMore] = useState(false);
   const [categories, setCategories] = useState<IPerformerCategory[]>([]);
-  const bodyInfo = useBobyInfo();
-
-  const {
-    heights = [], weights = [], bodyTypes = [], genders = [], sexualOrientations = [], ethnicities = [],
-    hairs = [], eyes = [], butts = [], ages = []
-  } = bodyInfo;
 
   const handleSubmit = debounce((changedVal, allVal) => {
     const submitData = { ...allVal };
@@ -174,7 +169,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All genders
             </Select.Option>
-            {genders.map((s) => (
+            {GENDERS.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -189,7 +184,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All sexual orientations
             </Select.Option>
-            {sexualOrientations.map((s) => (
+            {SEXUAL_ORIENTATIONS.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -205,7 +200,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All ages
             </Select.Option>
-            {ages.map((s) => (
+            {AGES.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -221,7 +216,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All eye colors
             </Select.Option>
-            {eyes.map((s) => (
+            {EYES.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -237,7 +232,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All hair colors
             </Select.Option>
-            {hairs.map((s) => (
+            {HAIRS.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -253,7 +248,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All butt size
             </Select.Option>
-            {butts.map((s) => (
+            {BUTTS.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -269,7 +264,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All heights
             </Select.Option>
-            {heights.map((s) => (
+            {HEIGHTS.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -285,7 +280,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All weights
             </Select.Option>
-            {weights.map((s) => (
+            {WEIGHTS.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -301,7 +296,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All ethnicities
             </Select.Option>
-            {ethnicities.map((s) => (
+            {ETHNICITIES.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>
@@ -317,7 +312,7 @@ function PerformerAdvancedFilter({
             <Select.Option key="all" value="">
               All body types
             </Select.Option>
-            {bodyTypes.map((s) => (
+            {BODY_TYPES.map((s) => (
               <Select.Option key={s.value} value={s.value}>
                 {s.text}
               </Select.Option>

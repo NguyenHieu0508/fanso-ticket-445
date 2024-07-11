@@ -7,5 +7,5 @@ export class BlockCountryCreatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  countryCode: string;
+    countryCode: string;
 }

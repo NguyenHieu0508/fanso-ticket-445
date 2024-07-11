@@ -12,36 +12,36 @@ export class CouponUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  code: string;
+    code: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsNumber()
   @IsNotEmpty()
-  value: number;
+    value: number;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  expiredDate: string | Date;
+    expiredDate: string | Date;
 
   @ApiProperty()
   @IsString()
   @IsIn([COUPON_STATUS.ACTIVE, COUPON_STATUS.INACTIVE])
   @IsOptional()
-  status = COUPON_STATUS.ACTIVE;
+    status = COUPON_STATUS.ACTIVE;
 
   @ApiProperty()
   @IsNumber()
   @IsNotEmpty()
-  numberOfUses: number;
+    numberOfUses: number;
 }

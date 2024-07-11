@@ -71,7 +71,7 @@ export class AuthService {
 
   public async createAuthPassword(data: AuthCreateDto): Promise<AuthModel> {
     const salt = this.generateSalt();
-    const newVal = this.encryptPassword(data.value, salt);
+    const newVal = data.value && this.encryptPassword(data.value, salt);
 
     // avoid admin update
     // TODO - should listen via user event?

@@ -9,6 +9,10 @@ export class CouponService extends APIRequest {
     return this.get(this.buildUrl('/admin/coupons', query));
   }
 
+  searchEndpoint() {
+    return '/admin/coupons';
+  }
+
   findByIdOrCode(id: string) {
     return this.get(`/admin/coupons/${id}/view`);
   }

@@ -8,6 +8,7 @@ import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
 import { MailerModule } from '../mailer/mailer.module';
+import { CountSubscriptionStatsJob } from './jobs/count-subscription-stats.job';
 
 @Module({
   imports: [
@@ -19,8 +20,16 @@ import { MailerModule } from '../mailer/mailer.module';
     forwardRef(() => PerformerModule),
     forwardRef(() => MailerModule)
   ],
-  providers: [...subscriptionProviders, SubscriptionService, TransactionSubscriptionListener],
+  providers: [
+    ...subscriptionProviders,
+    SubscriptionService,
+    TransactionSubscriptionListener,
+    CountSubscriptionStatsJob
+  ],
   controllers: [SubscriptionController],
-  exports: [...subscriptionProviders, SubscriptionService, TransactionSubscriptionListener]
+  exports: [
+    ...subscriptionProviders,
+    SubscriptionService
+  ]
 })
-export class SubscriptionModule {}
+export class SubscriptionModule { }

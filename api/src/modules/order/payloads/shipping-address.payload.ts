@@ -6,50 +6,50 @@ export class AddressBodyPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  country: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  state: string;
+    state: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  city: string;
+    city: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  district: string;
+    district: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  ward: string;
+    ward: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  streetAddress: string;
+    streetAddress: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  streetNumber: string;
+    streetNumber: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  zipCode: string;
+    zipCode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  note: string;
+    note: string;
 }

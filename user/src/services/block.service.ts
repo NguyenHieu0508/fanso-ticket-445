@@ -17,6 +17,10 @@ export class BlockService extends APIRequest {
     return this.get(this.buildUrl('/block/users', query));
   }
 
+  performerBlockUrl() {
+    return '/block/users';
+  }
+
   checkCountryBlock() {
     return this.get('/block/countries/check');
   }

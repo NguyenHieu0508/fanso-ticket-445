@@ -6,47 +6,47 @@ import { ApiProperty } from '@nestjs/swagger';
 export class VideoCreatePayload {
   @ApiProperty()
   @IsOptional()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(['active', 'inactive'])
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsOptional()
-  isSale: boolean;
+    isSale: boolean;
 
   @ApiProperty()
   @IsOptional()
-  isSchedule: boolean;
+    isSchedule: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  scheduledAt: string;
+    scheduledAt: string;
 
   @ApiProperty()
   @IsOptional()
-  tags: string[];
+    tags: string[];
 
   @ApiProperty()
   @IsOptional()
-  price: number;
+    price: number;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsOptional()
-  participantIds: string[];
+    participantIds: string[];
 }

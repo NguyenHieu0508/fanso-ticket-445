@@ -14,5 +14,5 @@ export class MenuSearchRequestPayload extends SearchRequest {
   @IsString()
   @IsIn([MENU_SECTION.MAIN, MENU_SECTION.HEADER, MENU_SECTION.FOOTER])
   @IsOptional()
-  section: string;
+    section: string;
 }

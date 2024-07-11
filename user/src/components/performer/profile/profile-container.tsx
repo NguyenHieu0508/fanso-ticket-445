@@ -116,7 +116,7 @@ function ProfileContainer({
             <UserActionsGroup performer={performer} />
           </div>
           <AboutPerformer performer={performer} />
-          {(currentUser._id.toString() === performer._id.toString() && !performer.stripeConnected) ? (
+          {(currentUser?._id.toString() === performer?._id.toString() && !performer.stripeConnected) ? (
             <Alert
               message={(
                 <div>

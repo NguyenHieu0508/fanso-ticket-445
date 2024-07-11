@@ -148,10 +148,10 @@ export function AccountForm({
               name="password"
               label="Password"
               rules={[
-                {
-                  pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
-                  message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-                },
+                // {
+                //   pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                //   message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                // },
                 { required: true, message: 'Please enter your password!' }
               ]}
             >
@@ -163,10 +163,6 @@ export function AccountForm({
               name="rePassword"
               label="Confirm password"
               rules={[
-                {
-                  pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
-                  message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-                },
                 { required: true, message: 'Please confirm your password!' }
               ]}
             >

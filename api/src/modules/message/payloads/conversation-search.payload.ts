@@ -6,10 +6,10 @@ export class ConversationSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsOptional()
   @IsString()
-  keyword: string;
+    keyword: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  type: string;
+    type: string;
 }

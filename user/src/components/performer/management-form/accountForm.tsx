@@ -13,7 +13,6 @@ import getConfig from 'next/config';
 import { useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 import dayjs from 'dayjs';
-import useBobyInfo from 'src/hooks/use-body-info';
 import { COUNTRIES } from 'src/constants/countries';
 import { performerService } from '@services/performer.service';
 import { useDispatch, useSelector } from 'react-redux';
@@ -49,7 +48,6 @@ export function PerformerAccountForm({
   user, categories
 }: IProps) {
   const _bio = useRef(user?.bio || '');
-  const bodyInfo = useBobyInfo();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
@@ -272,7 +270,7 @@ export function PerformerAccountForm({
                         {' '}
                         the verification link
                         {' '}
-                        {(countTime && countTime < numCountdown + 1) && `${countTime}s`}
+                        {(!!countTime && countTime < numCountdown + 1) && `${countTime}s`}
                       </Button>
                     )}
                   >

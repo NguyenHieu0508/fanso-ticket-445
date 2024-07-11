@@ -1,49 +1,42 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { galleryService } from '@services/gallery.service';
 import { FormGallery } from '@components/gallery/form-gallery';
 import { BreadcrumbComponent } from '@components/common';
 import Router from 'next/router';
+import { useState } from 'react';
+import { showError } from '@lib/message';
 
-class GalleryCreate extends PureComponent {
-  state = {
-    submiting: false
-  };
+function GalleryCreate() {
+  const [submiting, setSubmiting] = useState(false);
 
-  async submit(data: any) {
+  const submit = async (data: any) => {
     try {
-      await this.setState({ submiting: true });
-      const submitData = {
-        ...data
-      };
-      await galleryService.create(submitData);
+      setSubmiting(true);
+      await galleryService.create(data);
       message.success('Created successfully');
       Router.push('/gallery');
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Something went wrong, please try again!');
-      this.setState({ submiting: false });
+      showError(e);
+    } finally {
+      setSubmiting(false);
     }
-  }
+  };
 
-  render() {
-    const { submiting } = this.state;
-    return (
-      <>
-        <Head>
-          <title>New gallery</title>
-        </Head>
-        <BreadcrumbComponent
-          breadcrumbs={[{ title: 'Galleries', href: '/gallery' }, { title: 'New gallery' }]}
-        />
-        <Page>
-          <FormGallery onFinish={this.submit.bind(this)} submiting={submiting} />
-        </Page>
-      </>
-    );
-  }
+  return (
+    <>
+      <Head>
+        <title>New gallery</title>
+      </Head>
+      <BreadcrumbComponent
+        breadcrumbs={[{ title: 'Galleries', href: '/gallery' }, { title: 'New gallery' }]}
+      />
+      <Page>
+        <FormGallery onFinish={submit} submiting={submiting} />
+      </Page>
+    </>
+  );
 }
 
 export default GalleryCreate;

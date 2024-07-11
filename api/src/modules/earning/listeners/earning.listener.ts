@@ -75,6 +75,8 @@ export class TransactionEarningListener {
     newEarning.set('isPaid', false);
     newEarning.set('paymentGateway', 'system');
     newEarning.set('isToken', true);
+    newEarning.set('createdAt', new Date());
+    newEarning.set('updatedAt', new Date());
     await newEarning.save();
     // update balance
     await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);
@@ -116,6 +118,8 @@ export class TransactionEarningListener {
     newEarning.set('paymentGateway', transaction.paymentGateway);
     newEarning.set('isPaid', false);
     newEarning.set('isToken', false);
+    newEarning.set('createdAt', new Date());
+    newEarning.set('updatedAt', new Date());
     await newEarning.save();
     // update balance
     await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);

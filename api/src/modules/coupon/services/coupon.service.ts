@@ -5,8 +5,7 @@ import {
   ConflictException,
   NotAcceptableException
 } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { StringHelper } from 'src/kernel';
 import * as moment from 'moment';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from 'src/modules/payment/providers';

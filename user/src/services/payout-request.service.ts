@@ -9,6 +9,10 @@ class PayoutRequestService extends APIRequest {
     return this.get(this.buildUrl('/payout-requests/search', query));
   }
 
+  performerSearchUrl() {
+    return '/payout-requests/search';
+  }
+
   create(body: any) {
     return this.post('/payout-requests', body);
   }

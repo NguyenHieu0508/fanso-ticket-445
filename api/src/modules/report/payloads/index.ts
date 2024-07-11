@@ -29,25 +29,25 @@ export class ReportCreatePayload {
     REPORT_TARGET.GALLERY,
     REPORT_TARGET.PRODUCT
   ])
-  target = REPORT_TARGET.FEED;
+    target = REPORT_TARGET.FEED;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  targetId: string;
+    targetId: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 }

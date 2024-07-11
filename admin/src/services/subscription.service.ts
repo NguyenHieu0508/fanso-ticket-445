@@ -5,6 +5,10 @@ class SubscriptionService extends APIRequest {
     return this.get(this.buildUrl('/subscriptions/admin/search', query));
   }
 
+  searchEndpoint() {
+    return '/subscriptions/admin/search';
+  }
+
   create(payload: any) {
     return this.post('/subscriptions', payload);
   }

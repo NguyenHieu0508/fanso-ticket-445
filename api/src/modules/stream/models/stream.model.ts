@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class StreamModel extends Document {
   performerId: Types.ObjectId;
@@ -25,7 +24,7 @@ export class StreamModel extends Document {
   stats: {
     members: number;
     likes: number;
-  }
+  };
 
   createdAt: Date;
 

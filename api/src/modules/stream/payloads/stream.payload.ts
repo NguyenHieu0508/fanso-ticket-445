@@ -11,42 +11,42 @@ export class StartStreamPayload {
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  price: number;
+    price: number;
 
   @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
-  isFree: boolean;
+    isFree: boolean;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  description: string;
+    description: string;
 }
 
 export class UpdateStreamPayload {
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  price: number;
+    price: number;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isFree: boolean;
+    isFree: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 }

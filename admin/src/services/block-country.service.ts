@@ -5,6 +5,10 @@ export class BlockCountryService extends APIRequest {
     return this.get(this.buildUrl('/admin/block/countries', query));
   }
 
+  searchEndpoint() {
+    return '/admin/block/countries';
+  }
+
   create(code: string) {
     return this.post('/admin/block/countries', { countryCode: code });
   }

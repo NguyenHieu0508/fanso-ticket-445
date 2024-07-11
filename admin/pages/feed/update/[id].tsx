@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { BreadcrumbComponent } from '@components/common';

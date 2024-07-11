@@ -109,64 +109,64 @@ export class FileService {
     let absolutePath = multerData.path;
     let path = multerData.path.replace(publicDir, '');
     let { metadata = {} } = multerData;
-    let server = options.server || Storage.DiskStorage;
-    if (server === Storage.S3 && !checkS3Settings) {
-      server = Storage.DiskStorage;
-    }
+    let server = Storage.DiskStorage;
     const thumbnails = [];
 
-    // create thumb
-    if (multerData.mimetype.includes('image') && options.uploadImmediately && options.generateThumbnail) {
-      const thumbBuffer = await this.imageService.createThumbnail(
-        multerData.path,
-        options.thumbnailSize || { width: 500, height: 500 }
-      ) as Buffer;
-      const thumbName = `${new Date().getTime()}_thumb`;
-      if (fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-        const [uploadThumb] = await Promise.all([
-          this.s3StorageService.upload(
-            thumbName,
-            fileUploadOptions.acl,
-            thumbBuffer,
-            multerData.mimetype
-          )
-        ]);
-        if (uploadThumb.Key && uploadThumb.Location) {
+    if (options.uploadImmediately) {
+      // create thumb
+      if (multerData.mimetype.includes('image') && options.generateThumbnail) {
+        const thumbBuffer = await this.imageService.createThumbnail(
+          multerData.path,
+          options.thumbnailSize || { width: 500, height: 500 }
+        ) as Buffer;
+        const thumbName = `${new Date().getTime()}_thumb`;
+        if (checkS3Settings) {
+          const [uploadThumb] = await Promise.all([
+            this.s3StorageService.upload(
+              thumbName,
+              fileUploadOptions.acl,
+              thumbBuffer,
+              multerData.mimetype
+            )
+          ]);
+          if (uploadThumb.Key && uploadThumb.Location) {
+            thumbnails.push({
+              thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
+              path: uploadThumb.Location,
+              absolutePath: uploadThumb.Key
+            });
+          }
+        } else {
+          writeFileSync(join(photoDir, thumbName), thumbBuffer);
           thumbnails.push({
             thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
-            path: uploadThumb.Location,
-            absolutePath: uploadThumb.Key
+            path: toPosixPath(join(photoDir, thumbName).replace(publicDir, '')),
+            absolutePath: toPosixPath(join(photoDir, thumbName))
           });
         }
-      } else {
-        writeFileSync(join(photoDir, thumbName), thumbBuffer);
-        thumbnails.push({
-          thumbnailSize: options.thumbnailSize || { width: 500, height: 500 },
-          path: toPosixPath(join(photoDir, thumbName).replace(publicDir, '')),
-          absolutePath: toPosixPath(join(photoDir, thumbName))
-        });
       }
-    }
-    // upload file
-    if (options.uploadImmediately && fileUploadOptions.server === Storage.S3 && checkS3Settings) {
-      const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
-      const upload = await this.s3StorageService.upload(
-        formatFileName(multerData),
-        fileUploadOptions.acl,
-        buffer,
-        multerData.mimetype
-      );
-      if (upload.Key && upload.Location) {
-        absolutePath = upload.Key;
-        path = upload.Location;
+      // upload file
+      if (checkS3Settings) {
+        const buffer = multerData.mimetype.includes('image') ? await this.imageService.replaceWithoutExif(multerData.path, multerData.mimetype) : readFileSync(multerData.path);
+        const upload = await this.s3StorageService.upload(
+          formatFileName(multerData),
+          fileUploadOptions.acl,
+          buffer,
+          multerData.mimetype
+        );
+        if (upload.Key && upload.Location) {
+          absolutePath = upload.Key;
+          path = upload.Location;
+        }
+        metadata = {
+          ...metadata,
+          bucket: upload.Bucket,
+          endpoint: S3Service.getEndpoint()
+        };
+        // remove old file once upload s3 done
+        existsSync(multerData.path) && unlinkSync(multerData.path);
+        server = Storage.S3;
       }
-      metadata = {
-        ...metadata,
-        bucket: upload.Bucket,
-        endpoint: S3Service.getEndpoint()
-      };
-      // remove old file once upload s3 done
-      existsSync(multerData.path) && unlinkSync(multerData.path);
     } else {
       server = Storage.DiskStorage;
       path = toPosixPath(path);
@@ -424,7 +424,7 @@ export class FileService {
       let thumbnails: any = [];
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const video = readFileSync(respVideo.toPath);
         const result = await this.s3StorageService.upload(
           respVideo.fileName,
@@ -462,6 +462,7 @@ export class FileService {
         }
         // remove converted file once uploaded s3 done
         existsSync(respVideo.toPath) && unlinkSync(respVideo.toPath);
+        server = Storage.S3;
       } else {
         server = Storage.DiskStorage;
         thumbnails = respThumb.map((name) => ({
@@ -578,7 +579,7 @@ export class FileService {
       newPath = respAudio.toPath.replace(publicDir, '');
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const audio = readFileSync(respAudio.toPath);
         const result = await this.s3StorageService.upload(
           respAudio.fileName,
@@ -595,6 +596,7 @@ export class FileService {
           endpoint: S3Service.getEndpoint()
         };
         existsSync(respAudio.toPath) && unlinkSync(respAudio.toPath);
+        server = Storage.S3;
       } else {
         server = Storage.DiskStorage;
         newPath = toPosixPath(newPath);
@@ -723,7 +725,7 @@ export class FileService {
       // check s3 settings
       const checkS3Settings = await this.s3StorageService.checkSetting();
       // upload thumb to s3
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const upload = await this.s3StorageService.upload(
           thumbName,
           S3ObjectCannelACL.PublicRead,
@@ -739,7 +741,7 @@ export class FileService {
       }
       const buffer = await this.imageService.replaceWithoutExif(photoPath, fileData.mimeType);
       // upload file to s3
-      if (fileData.server === Storage.S3 && checkS3Settings) {
+      if (checkS3Settings) {
         const upload = await this.s3StorageService.upload(
           fileData.name,
           fileData.acl,
@@ -757,6 +759,7 @@ export class FileService {
         };
         // remove old file once upload s3 done
         existsSync(fileData.absolutePath) && unlinkSync(fileData.absolutePath);
+        server = Storage.S3;
       } else {
         writeFileSync(photoPath, buffer);
         absolutePath = photoPath;

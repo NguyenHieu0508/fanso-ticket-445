@@ -44,7 +44,7 @@
         align-items: center;
         background: "#fff";
 
-       :global .anticon {
+        :global .anticon {
           color: var(--colorPrimary);
           font-size: 22px;
         }
@@ -96,6 +96,7 @@
   border-radius: 5px;
   background-color: var(--colorLightBlue);
   margin: 10px 0;
+
   .poll-top {
     padding: 5px 0;
     display: flex;
@@ -111,7 +112,7 @@
     }
 
     a {
-      color: "#fff";
+      color: #fff;
       padding: 1px 7px;
       border-radius: 50%;
       background-color: var(--colorPrimary);
@@ -137,9 +138,11 @@
 
 .audio-wrapper {
   margin: 10px 0;
+
   .audio-file {
     display: flex;
     align-items: center;
+
     .audio-remove {
       margin: 0 10px;
     }
@@ -148,8 +151,8 @@
 
 .audio-actions {
   display: flex;
+
   .audio-upload-btn {
     margin: 0 10px;
   }
 }
-

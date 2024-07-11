@@ -1,6 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   StringHelper, EntityNotFoundException, QueueEventService, QueueEvent
 } from 'src/kernel';

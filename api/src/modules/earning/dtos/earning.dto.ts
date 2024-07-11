@@ -30,8 +30,6 @@ export class EarningDto {
 
   createdAt: Date;
 
-  updatedAt: Date;
-
   paidAt: Date;
 
   paymentGateway?: string;
@@ -56,7 +54,6 @@ export class EarningDto {
         'isPaid',
         'siteCommission',
         'createdAt',
-        'updatedAt',
         'paidAt',
         'paymentGateway',
         'isToken'

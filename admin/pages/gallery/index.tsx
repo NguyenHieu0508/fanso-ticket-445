@@ -1,163 +1,97 @@
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { galleryService } from '@services/gallery.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListGallery } from '@components/gallery/table-list';
 import { BreadcrumbComponent } from '@components/common';
-import { isMobile } from 'react-device-detect';
+import { useRouter } from 'next/router';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { showError } from '@lib/message';
 
-interface IProps {
-  performerId: string;
-}
+const statuses = [
+  {
+    key: '',
+    text: 'All'
+  },
+  {
+    key: 'active',
+    text: 'Active'
+  },
+  {
+    key: 'inactive',
+    text: 'Inactive'
+  }
+];
 
-class Galleries extends PureComponent<IProps> {
-  static async getInitialProps(ctx) {
-    return ctx.query;
+function Galleries() {
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
+
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(galleryService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
   }
 
-  state = {
-    pagination: {} as any,
-    searching: false,
-    list: [] as any,
-    limit: 10,
-    filter: {} as any,
-    sortBy: 'updatedAt',
-    sort: 'desc'
-  };
-
-  async componentDidMount() {
-    const { performerId } = this.props;
-    const { filter } = this.state;
-    if (performerId) {
-      await this.setState({
-        filter: {
-          ...filter,
-          ...{ performerId }
-        }
-      });
-    }
-    this.search();
-  }
-
-  handleTableChange = (pagi, filters, sorter) => {
-    const { pagination } = this.state;
-    const pager = { ...pagination };
-    pager.current = pagi.current;
-    this.setState({
-      pagination: pager,
-      sortBy: sorter.field || 'updatedAt',
-      sort: sorter.order
-        ? sorter.order === 'descend'
-          ? 'desc'
-          : 'asc'
-        : 'desc'
-    });
-    this.search(pager.current);
-  };
-
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.search();
-  }
-
-  async search(page = 1) {
-    const {
-      filter, limit, sort, sortBy, pagination
-    } = this.state;
-    try {
-      await this.setState({ searching: true });
-      const resp = await galleryService.search({
-        ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort,
-        sortBy
-      });
-      await this.setState({
-        searching: false,
-        list: resp.data.data,
-        pagination: {
-          ...pagination,
-          total: resp.data.total,
-          pageSize: limit,
-          responsive: Boolean
-        }
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-      await this.setState({ searching: false });
-    }
-  }
-
-  async deleteGallery(id: string) {
-    const {
-      pagination
-    } = this.state;
+  const deleteGallery = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this album?')) {
       return;
     }
     try {
       await galleryService.delete(id);
       message.success('Deleted successfully');
-      await this.search(pagination.current);
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
-  }
+  };
 
-  render() {
-    const { list, searching, pagination } = this.state;
-    const { performerId } = this.props;
-    const statuses = [
-      {
-        key: '',
-        text: 'All'
-      },
-      {
-        key: 'active',
-        text: 'Active'
-      },
-      {
-        key: 'inactive',
-        text: 'Inactive'
-      }
-    ];
-
-    return (
-      <>
-        <Head>
-          <title>Galleries</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Galleries' }]} />
-        <Page>
-          <SearchFilter
-            keyword
-            searchWithPerformer
-            statuses={statuses}
-            onSubmit={this.handleFilter.bind(this)}
-            performerId={performerId || ''}
+  return (
+    <>
+      <Head>
+        <title>Galleries</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Galleries' }]} />
+      <Page>
+        <SearchFilter
+          keyword
+          searchWithPerformer
+          statuses={statuses}
+          onSubmit={handleFilter}
+          performerId={`${router?.query?.performerId || ''}`}
+        />
+        <div className="table-responsive">
+          <TableListGallery
+            dataSource={data?.data || []}
+            rowKey="_id"
+            loading={isLoading}
+            pagination={{
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize)
+            }}
+            onChange={handleTableChange}
+            deleteGallery={deleteGallery}
           />
-          <div className="table-responsive">
-            <TableListGallery
-              dataSource={list}
-              rowKey="_id"
-              loading={searching}
-              pagination={{
-                ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
-              }}
-              onChange={this.handleTableChange.bind(this)}
-              deleteGallery={this.deleteGallery.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+        </div>
+      </Page>
+    </>
+  );
 }
 
 export default Galleries;

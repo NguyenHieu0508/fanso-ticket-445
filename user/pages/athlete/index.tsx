@@ -5,52 +5,36 @@ import dynamic from 'next/dynamic';
 import {
   Col, Pagination, Row, Spin
 } from 'antd';
-import { useEffect, useState } from 'react';
 import { ModelIcon } from 'src/icons';
 import { performerService } from 'src/services';
 import { showError } from '@lib/utils';
 import { StyleProvider } from '@ant-design/cssinjs';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { useRouter } from 'next/router';
+import { isMobile } from 'react-device-detect';
 
 const PerformerAdvancedFilter = dynamic(() => import('@components/performer/common/performer-advanced-filter'));
 
 function Performers() {
-  const [offset, setOffset] = useState(0);
-  const [limit, setLimit] = useState(16);
-  const [filter, setFilter] = useState({ sortBy: 'live' });
-  const [performers, setPerformers] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [fetching, setFetching] = useState(true);
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 12
+  } = router.query;
 
-  const getPerformers = async () => {
-    try {
-      setFetching(true);
-      const resp = await performerService.search({
-        limit,
-        offset: limit * offset,
-        ...filter
-      });
-      setPerformers(resp.data.data);
-      setTotal(resp.data.total);
-    } catch (e) {
-      showError(e);
-    } finally {
-      setFetching(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleFilter, handlePaginationChange
+  } = useClientFetch(buildUrl(performerService.searchUrl(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  const handleFilter = (values) => {
-    setOffset(0);
-    setFilter({ ...filter, ...values });
-  };
-
-  useEffect(() => {
-    getPerformers();
-  }, [filter, offset, limit]);
-
-  const pageChanged = async (page: number, pageSize: number) => {
-    setOffset(page - 1);
-    setLimit(pageSize);
-  };
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -59,26 +43,28 @@ function Performers() {
         <PageHeading title="Athletes" icon={<ModelIcon />} />
         <PerformerAdvancedFilter onSubmit={handleFilter} />
         <Row>
-          {performers && performers.length > 0 && performers.map((p) => (
+          {data?.data.length > 0 && data.data.map((p) => (
             <Col xs={24} sm={12} md={8} lg={6} key={p._id}>
               <PerformerGridCard performer={p} />
             </Col>
           ))}
         </Row>
-        {!total && !fetching && <p className="text-center" style={{ margin: 20 }}>No profile was found</p>}
-        {fetching && (
+        {!data?.total && !isLoading && <p className="text-center" style={{ margin: 20 }}>No profile was found</p>}
+        {isLoading && (
           <div className="text-center" style={{ margin: 30 }}>
             <Spin />
           </div>
         )}
         <div className="text-center" style={{ margin: '20px 0' }}>
-          {total > 0 && total > limit && (
+          {data?.total > 0 && data?.total > Number(pageSize) && (
             <StyleProvider hashPriority="high">
               <Pagination
-                current={offset + 1}
-                total={total}
-                pageSize={limit}
-                onChange={pageChanged}
+                current={Number(current)}
+                total={data?.total || 0}
+                pageSize={Number(pageSize)}
+                onChange={handlePaginationChange.bind(this)}
+                showSizeChanger
+                simple={isMobile}
               />
             </StyleProvider>
           )}

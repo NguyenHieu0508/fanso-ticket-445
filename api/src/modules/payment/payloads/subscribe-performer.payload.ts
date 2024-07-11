@@ -10,19 +10,19 @@ export class SubscribePerformerPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  performerId: string;
+    performerId: string;
 
   @IsString()
   @IsOptional()
-  cardId: string;
+    cardId: string;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsIn(['monthly', 'yearly', 'free'])
-  type: string;
+    type: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  paymentGateway: string;
+    paymentGateway: string;
 }

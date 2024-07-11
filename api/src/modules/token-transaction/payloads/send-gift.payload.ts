@@ -9,10 +9,10 @@ export class SendGiftPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  conversationId: string;
+    conversationId: string;
 }

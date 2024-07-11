@@ -8,10 +8,10 @@ export class ForgotPayload {
   @IsString()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  type: string;
+    type: string;
 }

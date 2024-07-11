@@ -1,91 +1,46 @@
-/* eslint-disable no-nested-ternary */
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListPhoto } from '@components/photo/table-list';
-import { usePagination, useSearch } from '@lib/request';
+import { showError } from '@lib/message';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import { photoService } from '@services/photo.service';
-import { message } from 'antd';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import { isMobile } from 'react-device-detect';
 
 function Photos() {
-  const limit = 10;
   const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
-  const { query, setFieldsValue } = useSearch(limit, {
-    performerId: router?.query?.performerId || '',
-    galleryId: router?.query?.galleryId || ''
-  });
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([]);
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sort, setSort] = useState('desc');
-  const search = async () => {
-    try {
-      setSearching(true);
-      const resp = await photoService.search({
-        ...query,
-        limit,
-        offset: (pagination.current - 1) * limit,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-    } finally {
-      setSearching(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(photoService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  useEffect(() => {
-    search();
-  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
-
-  const handleTableChange = async (page, filters, sorter) => {
-    const pager = { ...page };
-    pager.current = page.current;
-    setPagination(page);
-    if (sorter) {
-      setSortBy(sorter.field || 'createdAt');
-      setSort(
-        sorter.order
-          ? sorter.order === 'descend'
-            ? 'desc'
-            : 'asc'
-          : 'desc'
-      );
-    }
-  };
-
-  const handleFilter = async (values) => {
-    setFieldsValue(values);
-  };
-
-  const deletePhoto = async (id: string, page) => {
-    const pager = { ...page };
-    pager.current = page;
-    setPagination(page);
-    if (!window.confirm('Are you sure you want to delete this photo?')) {
-      return;
-    }
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this photo')) return;
     try {
       await photoService.delete(id);
-      message.success('Deleted successfully');
-      search();
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
   };
+
+  if (error) {
+    showError(error);
+  }
 
   const statuses = [
     {
@@ -120,14 +75,16 @@ function Photos() {
         <div style={{ marginBottom: '20px' }} />
         <div className="table-responsive">
           <TableListPhoto
-            dataSource={list}
+            dataSource={data?.data || []}
             rowKey="_id"
-            loading={searching}
+            loading={isLoading}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize)
             }}
             onChange={handleTableChange}
-            deletePhoto={deletePhoto}
+            deletePhoto={handleDelete}
           />
         </div>
       </Page>

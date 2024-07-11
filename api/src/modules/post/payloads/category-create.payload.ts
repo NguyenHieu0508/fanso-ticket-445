@@ -4,24 +4,24 @@ import { ApiProperty } from '@nestjs/swagger';
 export class CategoryCreatePayload {
   @ApiProperty()
   @IsString()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
-  type = 'post';
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-  slug: string;
+    type = 'post';
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    slug: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  parentId: string;
+    description: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    parentId: string;
 }

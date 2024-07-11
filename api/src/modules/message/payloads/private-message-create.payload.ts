@@ -7,10 +7,10 @@ export class PrivateMessageCreatePayload extends MessageCreatePayload {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  recipientId: Types.ObjectId;
+    recipientId: Types.ObjectId;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  recipientType: string;
+    recipientType: string;
 }

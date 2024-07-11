@@ -7,6 +7,10 @@ export class FeedService extends APIRequest {
     );
   }
 
+  searchEndpoint() {
+    return '/admin/feeds';
+  }
+
   delete(id: string) {
     return this.del(`/admin/feeds/${id}`);
   }
