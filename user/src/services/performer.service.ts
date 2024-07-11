@@ -82,6 +82,10 @@ export class PerformerService extends APIRequest {
   getListTeams(payload : any) {
     return this.get(this.buildUrl('/performers/sports/list', payload));
   }
+
+  searchSchools(payload?: Record<string, any>) {
+    return this.get(this.buildUrl('/performers/schools/search', payload));
+  }
 }
 
 export const performerService = new PerformerService();

@@ -3,6 +3,10 @@
   max-width: 600px;
   margin: 0 auto;
 
+  :global .ant-select-selection-placeholder {
+    color: darkgray !important;
+  }
+
   .item {
     &:hover {
       background-color: #e6f7ff;
@@ -125,6 +129,7 @@
       color: var(--colorBlack)
     }
   }
+
 
 
 }
