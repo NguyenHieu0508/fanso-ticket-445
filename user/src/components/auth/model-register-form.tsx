@@ -1,7 +1,7 @@
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
-  Button, Col, Form, Input, message,
+  Button, Col, Form, Input,
   Row, Select,
   Radio,
   Space,
@@ -10,10 +10,9 @@ import {
   Skeleton
 } from 'antd';
 import {
-  InstagramOutlined, TikTokOutlined, XOutlined
+  InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
 } from '@ant-design/icons';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
@@ -24,6 +23,7 @@ import { login } from '@redux/auth/actions';
 import { utilsService } from '@services/utils.service';
 import { IPerformer } from '@interfaces/performer';
 import InfiniteScroll from 'react-infinite-scroll-component';
+import { debounce } from 'lodash';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
@@ -43,7 +43,7 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
   currentUser :IPerformer;
-  siteName :string;
+  handleLogin : Function;
 }
 
 const educationOptions = [
@@ -74,11 +74,9 @@ const otherCollege = [{
 }];
 
 function ModelRegisterForm({
-  siteName,
   currentUser,
   handleLogin
 }: P) {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [educationType, setEducationType] = useState('College');
@@ -96,6 +94,8 @@ function ModelRegisterForm({
   const [educationPage, setEducationPage] = useState(1);
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
 
   const [formRef] = Form.useForm();
 
@@ -207,6 +207,19 @@ function ModelRegisterForm({
     return true;
   };
 
+  const handleSearch = debounce(async (value: string) => {
+    try {
+      if (!open) {
+        setOpen(true);
+      }
+      setQ(value);
+      const resp = await performerService.searchSchools({ q: value });
+      setSchools(resp.data);
+    } catch (e) {
+      showError(e || 'Something went wrong');
+    }
+  }, 500);
+
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
@@ -246,47 +259,61 @@ function ModelRegisterForm({
                             </Select.Option>
                           ))}
                         </Select>
-                      ) : (!!schools?.data.length && (
-                      <div
-                        id="scrollableDiv"
-                        style={{
-                          height: 300,
-                          overflow: 'scroll',
-                          padding: '0 16px',
-                          border: '1px solid rgba(140, 140, 140, 0.35)'
-                        }}
-                      >
-                        <InfiniteScroll
-                          dataLength={schools.data.length}
-                          next={() => handleLoadMore('school')}
-                          hasMore={schools.data.length < schools.total}
-                          loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
-                          scrollableTarget="scrollableDiv"
-                        >
-                          <List
-                            loading={loading}
-                            dataSource={otherCollege.concat(schools.data)}
-                            renderItem={(item:any) => (
-                              <List.Item
-                                className={
+                      ) : (
+                        <>
+                          <Select
+                            value={q || undefined}
+                            showSearch
+                            filterOption={false}
+                            listHeight={400}
+                            className={classNames(style['search-box'])}
+                            placeholder="Search"
+                            onSearch={(e) => handleSearch(e)}
+                            open={false}
+                            defaultActiveFirstOption={false}
+                            autoClearSearchValue={false}
+                            suffixIcon={<SearchOutlined />}
+                          />
+                          <div
+                            id="scrollableDiv"
+                            style={{
+                              height: 300,
+                              overflow: 'scroll',
+                              padding: '0 16px',
+                              border: '1px solid rgba(140, 140, 140, 0.35)'
+                            }}
+                          >
+                            <InfiniteScroll
+                              dataLength={schools?.data.length}
+                              next={() => handleLoadMore('school')}
+                              hasMore={schools?.data.length < schools.total}
+                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
+                              scrollableTarget="scrollableDiv"
+                            >
+                              <List
+                                loading={loading}
+                                dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
+                                renderItem={(item:any) => (
+                                  <List.Item
+                                    className={
                                     classNames(
                                       style.item,
                                       { [style.active]: item?.id === selectedItem?.id }
                                     )
                                   }
-                                key={item.id}
-                                onClick={() => handleSelectEducation(item)}
-                              >
-                                <List.Item.Meta
-                                  title={<span>{item.displayName || item.fullName}</span>}
-                                />
-                              </List.Item>
-                            )}
-                          />
-                        </InfiniteScroll>
-                      </div>
-                      )
-                      ) }
+                                    key={item.id}
+                                    onClick={() => handleSelectEducation(item)}
+                                  >
+                                    <List.Item.Meta
+                                      title={<span>{item.displayName || item.fullName}</span>}
+                                    />
+                                  </List.Item>
+                                )}
+                              />
+                            </InfiniteScroll>
+                          </div>
+                        </>
+                      )}
                     </Form.Item>
                     ) }
                   </Space>

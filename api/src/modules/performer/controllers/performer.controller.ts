@@ -22,7 +22,8 @@ import {
   DataResponse,
   PageableData,
   getConfig,
-  ForbiddenException
+  ForbiddenException,
+  SearchRequest
 } from 'src/kernel';
 import { AuthService } from 'src/modules/auth/services';
 import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
@@ -45,6 +46,7 @@ import {
   PaymentGatewaySettingPayload
 } from '../payloads';
 import { PerformerService, PerformerSearchService } from '../services';
+import { SchoolModel } from '../models';
 
 @Injectable()
 @Controller('performers')
@@ -327,5 +329,15 @@ export class PerformerController {
   ) {
     const data = await this.performerService.getSchoolsList(req);
     return DataResponse.ok(data);
+  }
+
+  @Get('/schools/search')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async searchSchoolsList(
+    @Query() req: SearchRequest
+  ): Promise<DataResponse<SchoolModel>> {
+    const profile = await this.performerService.schoolSearch(req);
+    return DataResponse.ok(profile);
   }
 }

@@ -904,4 +904,40 @@ export class PerformerService {
       total
     };
   }
+
+  public async schoolSearch(req : any): Promise<any> {
+    // TO DO filter something
+    const query = {} as any;
+    let sort = {
+      displayName: 1
+    } as any;
+    if (req.q) {
+      const regexp = new RegExp(
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
+        'i'
+      );
+      const searchValue = { $regex: regexp };
+      query.$or = [
+        { displayName: searchValue }
+      ];
+    }
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+    const [data, total] = await Promise.all([
+      this.schoolModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.schoolModel.countDocuments(query)
+    ]);
+    return {
+      data: data.map((item) => item),
+      total
+    };
+  }
 }
