@@ -324,16 +324,6 @@ export class PerformerController {
   @Get('/schools/list')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async getSchoolsList(
-    @Query() req: { [key: string]: string } = {}
-  ) {
-    const data = await this.performerService.getSchoolsList(req);
-    return DataResponse.ok(data);
-  }
-
-  @Get('/schools/search')
-  @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async searchSchoolsList(
     @Query() req: SearchRequest
   ): Promise<DataResponse<SchoolModel>> {

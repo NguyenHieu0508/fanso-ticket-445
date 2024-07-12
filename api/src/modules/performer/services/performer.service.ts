@@ -880,32 +880,6 @@ export class PerformerService {
     };
   }
 
-  public async getSchoolsList(req : any): Promise<any> {
-    // TO DO filter something
-    const query = {} as any;
-    let sort = {
-      displayName: 1
-    } as any;
-    if (req.sort && req.sortBy) {
-      sort = {
-        [req.sortBy]: req.sort
-      };
-    }
-    const [data, total] = await Promise.all([
-      this.schoolModel
-        .find(query)
-        .lean()
-        .sort(sort)
-        .limit(req.limit)
-        .skip(req.offset),
-      this.schoolModel.countDocuments(query)
-    ]);
-    return {
-      data: data.map((item) => item),
-      total
-    };
-  }
-
   public async schoolSearch(req : any): Promise<any> {
     // TO DO filter something
     const query = {} as any;

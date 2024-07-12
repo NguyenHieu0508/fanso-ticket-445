@@ -94,27 +94,33 @@ function ModelRegisterForm({
   const [educationPage, setEducationPage] = useState(1);
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
-  const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
 
   const [formRef] = Form.useForm();
 
-  const getSchoolsList = async () => {
+  const getSchoolsList = async (more = false, refresh = false) => {
     try {
+      const newPage = more ? educationPage + 1 : educationPage;
       setLoading(true);
       const { data: resp } = await performerService.getListSchools({
         limit,
-        offset: (educationPage - 1) * limit
+        offset: refresh ? 0 : (newPage) * limit,
+        q
       });
       if (resp) {
-        setSchools({ data: schools.data.concat(resp.data), total: resp.total });
+        !more ? setSchools({ data: resp.data, total: resp.total }) : setSchools({ data: schools.data.concat(resp.data), total: resp.total });
       }
+      setEducationPage(refresh ? 0 : newPage);
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
     } finally {
       setLoading(false);
     }
   };
+
+  const handleSearch = debounce(async (value: string) => {
+    setQ(value);
+  }, 500);
 
   const getTeamsList = async () => {
     try {
@@ -151,15 +157,15 @@ function ModelRegisterForm({
   }, []);
 
   useEffect(() => {
-    getSchoolsList();
-  }, [educationType, educationPage]);
+    getSchoolsList(false, true);
+  }, [q]);
 
   useEffect(() => {
     getTeamsList();
   }, [teamType, teamPage]);
 
   const handleLoadMore = (type : string) => {
-    type === 'school' && setEducationPage((prevPage) => prevPage + 1);
+    type === 'school' && getSchoolsList(true, false);
   };
 
   const register = async (values: any) => {
@@ -206,19 +212,6 @@ function ModelRegisterForm({
     }
     return true;
   };
-
-  const handleSearch = debounce(async (value: string) => {
-    try {
-      if (!open) {
-        setOpen(true);
-      }
-      setQ(value);
-      const resp = await performerService.searchSchools({ q: value });
-      setSchools(resp.data);
-    } catch (e) {
-      showError(e || 'Something went wrong');
-    }
-  }, 500);
 
   return (
     <div className="main-container">
