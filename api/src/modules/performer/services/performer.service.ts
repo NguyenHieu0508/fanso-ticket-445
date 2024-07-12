@@ -7,7 +7,8 @@ import {
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper
+  EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper,
+  SearchRequest
 } from 'src/kernel';
 import { FileService, FILE_EVENT } from 'src/modules/file/services';
 import { SettingService } from 'src/modules/settings';
@@ -880,7 +881,7 @@ export class PerformerService {
     };
   }
 
-  public async schoolSearch(req : any): Promise<any> {
+  public async schoolSearch(req : SearchRequest): Promise<any> {
     // TO DO filter something
     const query = {} as any;
     let sort = {

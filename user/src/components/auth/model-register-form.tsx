@@ -95,6 +95,8 @@ function ModelRegisterForm({
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
   const [q, setQ] = useState('');
+  const [sortBy, setSortBy] = useState('displayName');
+  const [sort, setSort] = useState('asc');
 
   const [formRef] = Form.useForm();
 
@@ -105,7 +107,9 @@ function ModelRegisterForm({
       const { data: resp } = await performerService.getListSchools({
         limit,
         offset: refresh ? 0 : (newPage) * limit,
-        q
+        q,
+        sort,
+        sortBy
       });
       if (resp) {
         !more ? setSchools({ data: resp.data, total: resp.total }) : setSchools({ data: schools.data.concat(resp.data), total: resp.total });
