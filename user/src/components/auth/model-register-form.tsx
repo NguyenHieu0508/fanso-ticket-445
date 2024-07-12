@@ -190,9 +190,6 @@ function ModelRegisterForm({
   };
 
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
-    formRef.setFieldsValue({
-      education: null
-    });
     switch (type) {
       case 'education':
       {
