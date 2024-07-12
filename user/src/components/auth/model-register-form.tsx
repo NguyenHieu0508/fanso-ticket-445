@@ -126,15 +126,16 @@ function ModelRegisterForm({
     setQ(value);
   }, 500);
 
-  const getTeamsList = async () => {
+  const getTeamsList = async (more = false, refresh = false) => {
     try {
+      const newPage = more ? teamPage + 1 : teamPage;
       const { data: resp } = await performerService.getListTeams({
         gender: teamType,
         limit,
-        offset: (teamPage - 1) * limit
+        offset: refresh ? 0 : (newPage) * limit
       });
       if (resp) {
-        setTeams({ data: teams.data.concat(resp.data), total: resp.total });
+        setTeams({ data: !more ? resp.data : teams.data.concat(resp.data), total: resp.total });
       }
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
@@ -151,9 +152,9 @@ function ModelRegisterForm({
   };
 
   const handleSelectEducation = async (item) => {
+    await formRef.setFieldsValue({ education: item.id });
     setShowSchoolName(item.id === 'other');
     setSelectedItem(item);
-    formRef.setFieldsValue({ education: item.id });
   };
 
   useEffect(() => {
@@ -165,8 +166,8 @@ function ModelRegisterForm({
   }, [q]);
 
   useEffect(() => {
-    getTeamsList();
-  }, [teamType, teamPage]);
+    getTeamsList(false, true);
+  }, [teamType]);
 
   const handleLoadMore = (type : string) => {
     type === 'school' && getSchoolsList(true, false);
