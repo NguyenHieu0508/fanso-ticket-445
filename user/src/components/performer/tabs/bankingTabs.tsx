@@ -35,7 +35,7 @@ function BankingSettingsTabs() {
         <StripeConnectForm />
       </Tabs.TabPane>
       )}
-      <Tabs.TabPane
+      {/* <Tabs.TabPane
         tab={(
           <div style={{ display: 'inline-flex', alignItems: 'center' }}>
             <Image
@@ -72,7 +72,7 @@ function BankingSettingsTabs() {
         key="paypal"
       >
         <PerformerPaypalForm />
-      </Tabs.TabPane>
+      </Tabs.TabPane> */}
     </Tabs>
   );
 }

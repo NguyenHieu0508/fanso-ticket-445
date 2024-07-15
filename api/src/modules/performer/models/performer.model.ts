@@ -159,7 +159,11 @@ export class PerformerModel extends Document {
 
   managerEmail: string;
 
+  managerPhoneNumber:string;
+
   schoolName: string;
 
   previousSchoolName :string;
+
+  invitationCode: string;
 }

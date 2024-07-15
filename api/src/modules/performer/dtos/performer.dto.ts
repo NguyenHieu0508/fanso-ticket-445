@@ -180,9 +180,13 @@ export class PerformerDto {
 
   managerEmail: string;
 
+  managerPhoneNumber : string;
+
   schoolName: string;
 
   previousSchoolName :string;
+
+  invitationCode: string;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -271,8 +275,10 @@ export class PerformerDto {
         'managerName',
         'company',
         'managerEmail',
+        'managerPhoneNumber',
         'schoolName',
-        'previousSchoolName'
+        'previousSchoolName',
+        'invitationCode'
       ])
     );
   }
@@ -314,7 +320,22 @@ export class PerformerDto {
       isPerformer: true,
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured,
-      stripeConnected: this.stripeConnected
+      phoneNumber: this.phoneNumber,
+      team: this.team,
+      education: this.education,
+      position: this.position,
+      jersey: this.jersey,
+      instagram: this.instagram,
+      tiktok: this.tiktok,
+      twitter: this.twitter,
+      personalWeb: this.personalWeb,
+      managerName: this.managerName,
+      company: this.company,
+      managerEmail: this.managerEmail,
+      managerPhoneNumber: this.managerPhoneNumber,
+      schoolName: this.schoolName,
+      previousSchoolName: this.previousSchoolName,
+      invitationCode: this.invitationCode
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -343,6 +364,7 @@ export class PerformerDto {
       bankingInformation: this.bankingInformation,
       welcomeVideoId: this.welcomeVideoId,
       paypalSetting: this.paypalSetting,
+      stripeConnected: this.stripeConnected,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
