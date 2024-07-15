@@ -7,17 +7,17 @@ import {
 export class PurchaseTokenPayload {
   @IsNumber()
   @IsNotEmpty()
-  amount: number;
+    amount: number;
 
   @IsString()
   @IsOptional()
-  cardId: string;
+    cardId: string;
 
   @IsString()
   @IsOptional()
-  couponCode: string
+    couponCode: string;
 
   @IsString()
   @IsOptional()
-  paymentGateway: string;
+    paymentGateway: string;
 }

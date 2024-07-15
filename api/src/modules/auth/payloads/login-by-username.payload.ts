@@ -7,15 +7,15 @@ export class LoginByUsernamePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  password: string;
+    password: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  remember: boolean;
+    remember: boolean;
 }

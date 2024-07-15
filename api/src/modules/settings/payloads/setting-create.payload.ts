@@ -4,43 +4,43 @@ import {
 
 export class SettingCreatePayload {
   @IsString()
-  key: string;
+    key: string;
 
   @IsOptional()
-  value: any;
+    value: any;
 
   @IsString()
-  name: string;
-
-  @IsString()
-  @IsOptional()
-  description: string;
+    name: string;
 
   @IsString()
   @IsOptional()
-  group: string;
+    description: string;
+
+  @IsString()
+  @IsOptional()
+    group: string;
 
   @IsBoolean()
   @IsOptional()
-  public: boolean;
+    public: boolean;
 
   @IsString()
   @IsOptional()
-  type: string;
+    type: string;
 
   @IsBoolean()
   @IsOptional()
-  visible: boolean;
+    visible: boolean;
 
   @IsBoolean()
   @IsOptional()
-  editable: boolean;
+    editable: boolean;
 
   @IsOptional()
   @IsObject()
-  meta: any;
+    meta: any;
 
   @IsOptional()
   @IsString()
-  extra: string;
+    extra: string;
 }

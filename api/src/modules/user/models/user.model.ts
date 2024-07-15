@@ -1,5 +1,4 @@
-import { Document } from 'mongoose';
-import { Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export class UserModel extends Document {
   name: string;
@@ -51,5 +50,5 @@ export class UserModel extends Document {
   stats: {
     totalSubscriptions: number;
     following: number;
-  }
+  };
 }

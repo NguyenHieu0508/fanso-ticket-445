@@ -1,7 +1,5 @@
 import * as AWS from 'aws-sdk';
-import { ObjectCannedACL } from 'aws-sdk/clients/s3';
-
-export type S3 = AWS.S3;
+import { ObjectCannedACL, S3 } from '@aws-sdk/client-s3';
 
 export interface S3ServiceConfigurationOptions
   extends AWS.S3.ClientConfiguration {

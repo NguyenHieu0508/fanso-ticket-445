@@ -51,9 +51,7 @@ export function FileUploadInterceptor(
             return cb(null, options.fileName);
           }
 
-          const ext = (
-            StringHelper.getExt(file.originalname) || ''
-          ).toLocaleLowerCase();
+          const ext = (StringHelper.getExt(file.originalname) || '').toLocaleLowerCase();
           const orgName = StringHelper.getFileName(
             file.originalname,
             true

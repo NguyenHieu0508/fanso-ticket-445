@@ -1,4 +1,4 @@
-import { Table, Tag } from 'antd';
+import { PaginationProps, Table, Tag } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
@@ -12,7 +12,7 @@ interface IProps {
   dataSource: any;
   rowKey: string;
   loading: boolean;
-  pagination: {};
+  pagination: PaginationProps;
   onChange: Function;
   deletePhoto: Function;
 }
@@ -107,7 +107,7 @@ export function TableListPhoto({
                   Delete
                 </a>
               ),
-              onClick: () => deletePhoto && deletePhoto(id)
+              onClick: () => deletePhoto(id)
             }
           ]}
         />
@@ -120,7 +120,7 @@ export function TableListPhoto({
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{ ...pagination, simple: isMobile }}
+      pagination={{ ...pagination, position: ['bottomCenter'], simple: isMobile }}
       onChange={onChange.bind(this)}
     />
   );

@@ -1,8 +1,7 @@
-/* eslint-disable no-nested-ternary */
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import {
-  message, Breadcrumb
+  Breadcrumb
 } from 'antd';
 import {
   HomeOutlined
@@ -12,6 +11,7 @@ import { postService } from '@services/post.service';
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListPost } from '@components/post/table-list';
 import { isMobile } from 'react-device-detect';
+import { showError } from '@lib/message';
 
 function Posts() {
   const [pagination, setPagination] = useState({} as any);
@@ -37,11 +37,10 @@ function Posts() {
       setPagination({
         ...pagination,
         total: resp.data.total,
-        pageSize: limit,
-        responsive: Boolean
+        pageSize: limit
       });
     } catch (e) {
-      message.error('An error occurred, please try again!');
+      showError(e);
       setSearching(false);
     }
   };
@@ -51,9 +50,8 @@ function Posts() {
     pager.current = pagi.current;
     setPagination(pager);
     setSortBy(sorter.field || 'ordering');
+    // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
-
-    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -61,7 +59,6 @@ function Posts() {
       ...filter,
       ...values
     });
-    search();
   };
 
   const deletePost = async (id: string) => {
@@ -72,14 +69,13 @@ function Posts() {
       await postService.delete(id);
       await search(pagination.current);
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
   };
 
   useEffect(() => {
     search();
-  }, []);
+  }, [filter, sortBy, sort, pagination]);
 
   return (
     <>

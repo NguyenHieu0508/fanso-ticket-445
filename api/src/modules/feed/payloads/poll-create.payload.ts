@@ -10,17 +10,17 @@ export class PollCreatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsDateString()
   @IsOptional()
-  expiredAt: Date;
+    expiredAt: Date;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 }
 
 export class VoteCreatePayload {
@@ -28,10 +28,10 @@ export class VoteCreatePayload {
   @IsString()
   @IsOptional()
   @IsIn([POLL_TARGET_SOURCE.FEED])
-  targetSource = 'feed';
+    targetSource = 'feed';
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  targetId: string;
+    targetId: string;
 }

@@ -2,7 +2,6 @@ import {
   message
 } from 'antd';
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import { SearchFilter } from '@components/common/search-filter';
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
@@ -10,70 +9,34 @@ import { RequestPayoutTable } from '@components/payout-request/table-list';
 import { IPayoutRequest } from 'src/interfaces';
 import { payoutRequestService } from 'src/services';
 import { showError } from '@lib/message';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { useRouter } from 'next/router';
 
-interface IProps {}
-interface IStates {
-  loading: boolean;
-  data: IPayoutRequest[];
-  pagination: {
-    total: number;
-    pageSize: number;
-    responsive: BooleanConstructor
-  };
-  sort: {
-    sortBy: string;
-    sorter: string;
-  };
-  filter: any;
-  offset: number;
-  query?: {};
-  status?: string;
-}
+const statuses = [
+  { text: 'All', key: '' },
+  { text: 'Pending', key: 'pending' },
+  { text: 'Rejected', key: 'rejected' },
+  { text: 'Done', key: 'done' }
+];
 
-class PayoutRequestPage extends PureComponent<IProps, IStates> {
-  constructor(props: IProps) {
-    super(props);
-    this.state = {
-      loading: true,
-      data: [],
-      offset: 0,
-      pagination: {
-        total: 0,
-        pageSize: 10,
-        responsive: Boolean
-      },
-      sort: {
-        sortBy: 'updatedAt',
-        sorter: 'desc'
-      },
-      filter: {}
-    };
-  }
+function PayoutRequestPage() {
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  componentDidMount() {
-    this.getList();
-  }
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(payoutRequestService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  async handleFilter(values) {
-    const { filter } = this.state;
-    await this.setState({ filter: { ...filter, ...values } });
-    this.getList();
-  }
-
-  async onHandleTabChange(pagination, filters, sorter) {
-    const { sort, pagination: pager } = this.state;
-    await this.setState({
-      offset: (pagination.current - 1) * pager.pageSize,
-      sort: {
-        ...sort,
-        sortBy: sorter.field,
-        sorter: sorter.order === 'ascend' ? 'asc' : 'desc'
-      }
-    });
-    this.getList();
-  }
-
-  async onDelete(request: IPayoutRequest) {
+  const onDelete = async (request: IPayoutRequest) => {
     try {
       if (!window.confirm('Are you sure to delete this payout request?')) return;
       if (request.status !== 'pending') {
@@ -81,74 +44,49 @@ class PayoutRequestPage extends PureComponent<IProps, IStates> {
         return;
       }
       await payoutRequestService.delete(request._id);
-      this.getList();
-    } catch (e) {
-      showError(e);
-    }
-  }
-
-  async getList() {
-    const {
-      filter,
-      offset,
-      pagination,
-      sort,
-      query
-    } = this.state;
-    try {
-      const resp = await payoutRequestService.search({
-        ...filter,
-        ...sort,
-        offset,
-        ...query,
-        limit: pagination.pageSize
-      });
-      await this.setState({
-        data: resp.data.data,
-        pagination: { ...pagination, total: resp.data.total, responsive: Boolean }
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
       });
     } catch (e) {
       showError(e);
-    } finally {
-      this.setState({ loading: false });
     }
+  };
+
+  if (error) {
+    showError(error);
   }
 
-  render() {
-    const { data, loading, pagination } = this.state;
-    const statuses = [
-      { text: 'All', key: '' },
-      { text: 'Pending', key: 'pending' },
-      { text: 'Rejected', key: 'rejected' },
-      { text: 'Done', key: 'done' }
-    ];
-    return (
-      <>
-        <Head>
-          <title>Payout Requests</title>
-        </Head>
-        <BreadcrumbComponent breadcrumbs={[{ title: 'Payout Requests' }]} />
-        <Page>
-          <SearchFilter
-            statuses={statuses}
-            onSubmit={this.handleFilter.bind(this)}
-            searchWithPerformer
-            dateRange
+  return (
+    <>
+      <Head>
+        <title>Payout Requests</title>
+      </Head>
+      <BreadcrumbComponent breadcrumbs={[{ title: 'Payout Requests' }]} />
+      <Page>
+        <SearchFilter
+          statuses={statuses}
+          onSubmit={handleFilter}
+          searchWithPerformer
+          dateRange
+        />
+        <div style={{ marginBottom: '20px' }} />
+        <div className="table-responsive">
+          <RequestPayoutTable
+            dataSource={data?.data || []}
+            loading={isLoading}
+            rowKey="_id"
+            pagination={{
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize)
+            }}
+            onChange={handleTableChange}
+            onDelete={onDelete}
           />
-          <div style={{ marginBottom: '20px' }} />
-          <div className="table-responsive">
-            <RequestPayoutTable
-              dataSource={data}
-              loading={loading}
-              rowKey="_id"
-              pagination={pagination}
-              onChange={this.onHandleTabChange.bind(this)}
-              onDelete={this.onDelete.bind(this)}
-            />
-          </div>
-        </Page>
-      </>
-    );
-  }
+        </div>
+      </Page>
+    </>
+  );
 }
 export default PayoutRequestPage;

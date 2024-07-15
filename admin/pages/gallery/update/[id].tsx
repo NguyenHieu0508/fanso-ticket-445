@@ -1,89 +1,69 @@
 import Head from 'next/head';
-import { PureComponent } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { galleryService } from '@services/gallery.service';
-import Loader from '@components/common/base/loader';
 import { BreadcrumbComponent } from '@components/common';
 import { FormGallery } from '@components/gallery/form-gallery';
 import Router from 'next/router';
+import { IGallery } from 'src/interfaces';
+import { useState } from 'react';
+import { showError } from '@lib/message';
+import { NextPageContext } from 'next/types';
+import nextCookie from 'next-cookies';
 
 interface IProps {
-  id: string;
+  gallery: IGallery;
 }
-class GalleryUpdate extends PureComponent<IProps> {
-  state = {
-    submiting: false,
-    fetching: true,
-    gallery: null
-  };
 
-  static async getInitialProps(ctx) {
-    return ctx.query;
-  }
+function GalleryUpdate({ gallery }: IProps) {
+  const [submiting, setSubmiting] = useState(false);
 
-  componentDidMount() {
-    this.getData();
-  }
-
-  getData = async () => {
-    const { id } = this.props;
+  const submit = async (data: any) => {
     try {
-      const resp = await galleryService.findById(id);
-      this.setState({ gallery: resp.data });
-    } catch (e) {
-      message.error('Gallery is not found!');
-    } finally {
-      this.setState({ fetching: false });
-    }
-  };
-
-  async submit(data: any) {
-    const { id } = this.props;
-    try {
-      this.setState({ submiting: true });
-
-      const submitData = {
-        ...data
-      };
-      await galleryService.update(id, submitData);
+      setSubmiting(true);
+      await galleryService.update(gallery._id, data);
       message.success('Updated successfully');
       Router.push('/gallery');
     } catch (e) {
-      // TODO - check and show error here
-      message.error('Something went wrong, please try again!');
+      showError(e);
     } finally {
-      this.setState({ submiting: false });
+      setSubmiting(false);
     }
-  }
+  };
 
-  render() {
-    const { gallery, submiting, fetching } = this.state;
-    return (
-      <>
-        <Head>
-          <title>Update Gallery</title>
-        </Head>
-        <BreadcrumbComponent
-          breadcrumbs={[
-            { title: 'Galleries', href: '/gallery' },
-            { title: gallery?.title || 'Update Gallery' }
-          ]}
+  return (
+    <>
+      <Head>
+        <title>Update Gallery</title>
+      </Head>
+      <BreadcrumbComponent
+        breadcrumbs={[
+          { title: 'Galleries', href: '/gallery' },
+          { title: gallery?.title || 'Update Gallery' }
+        ]}
+      />
+      <Page>
+        <FormGallery
+          gallery={gallery}
+          onFinish={submit}
+          submiting={submiting}
         />
-        <Page>
-          {fetching ? (
-            <Loader />
-          ) : (
-            <FormGallery
-              gallery={gallery}
-              onFinish={this.submit.bind(this)}
-              submiting={submiting}
-            />
-          )}
-        </Page>
-      </>
-    );
-  }
+      </Page>
+    </>
+  );
 }
+
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  const { id } = ctx.query;
+  const { token } = nextCookie(ctx);
+  const resp = await galleryService.findById(`${id}`, {
+    Authorization: token || ''
+  });
+  return {
+    props: {
+      gallery: resp.data
+    }
+  };
+};
 
 export default GalleryUpdate;

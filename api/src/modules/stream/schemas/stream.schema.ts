@@ -34,4 +34,4 @@ StreamSchema.index({
   type: 1,
   conversationId: 1,
   isFree: 1
-})
+});

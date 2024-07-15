@@ -21,6 +21,10 @@ export class BannerService extends APIRequest {
     return this.get(this.buildUrl('/admin/banner/search', query));
   }
 
+  searchEndpoint() {
+    return '/admin/banner/search';
+  }
+
   findById(id: string) {
     return this.get(`/admin/banner/${id}/view`);
   }

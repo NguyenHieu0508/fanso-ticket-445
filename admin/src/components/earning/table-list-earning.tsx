@@ -2,6 +2,7 @@ import {
   Table, Tag, Avatar, Statistic
 } from 'antd';
 import { formatDate } from '@lib/date';
+import { IEaring } from '@interfaces/earning';
 
 interface IProps {
   dataSource: any;
@@ -17,12 +18,12 @@ export function TableListEarning(props: IProps) {
       title: 'Athlete',
       dataIndex: 'performerInfo',
       key: 'performer',
-      render({ avatar, name, username }: any) {
+      render(data, record) {
         return (
           <div>
-            <Avatar src={avatar || '/no-avatar.jpg'} />
+            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
-            {name || username || 'N/A'}
+            {record?.performerInfo?.name || record?.performerInfo?.username || 'N/A'}
           </div>
         );
       }
@@ -31,12 +32,12 @@ export function TableListEarning(props: IProps) {
       title: 'Booster',
       dataIndex: 'userInfo',
       key: 'user',
-      render({ avatar, name, username }: any) {
+      render(data, record) {
         return (
           <div>
-            <Avatar src={avatar || '/no-avatar.jpg'} />
+            <Avatar src={record?.userInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
-            {name || username || 'N/A'}
+            {record?.userInfo?.name || record?.userInfo?.username || 'N/A'}
           </div>
         );
       }
@@ -46,9 +47,9 @@ export function TableListEarning(props: IProps) {
       dataIndex: 'grossPrice',
       render(grossPrice: number) {
         return (
-          <>
+          <span>
             {`$${(grossPrice || 0).toFixed(2)} `}
-          </>
+          </span>
         );
       }
     },
@@ -66,13 +67,8 @@ export function TableListEarning(props: IProps) {
     },
     {
       title: 'Platform Earning',
-      dataIndex: 'siteEarning',
-      render(siteEarning: number) {
-        return (
-          <>
-            {`$${(siteEarning || 0).toFixed(2)} `}
-          </>
-        );
+      render(earning: IEaring) {
+        return `$${(earning.grossPrice - earning.netPrice).toFixed(2)}`;
       }
     },
     {
@@ -80,9 +76,9 @@ export function TableListEarning(props: IProps) {
       dataIndex: 'netPrice',
       render(netPrice: number) {
         return (
-          <>
+          <span>
             {`$${(netPrice || 0).toFixed(2)} `}
-          </>
+          </span>
         );
       }
     },
@@ -114,8 +110,8 @@ export function TableListEarning(props: IProps) {
       }
     },
     {
-      title: 'Updated On',
-      dataIndex: 'updatedAt',
+      title: 'Date',
+      dataIndex: 'createdAt',
       sorted: true,
       render(createdAt: Date) {
         return <span>{formatDate(createdAt)}</span>;

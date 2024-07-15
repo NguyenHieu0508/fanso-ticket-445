@@ -12,20 +12,20 @@ export class SendTipsPayload {
   @IsNumber()
   @Min(1)
   @IsNotEmpty()
-  price: number;
+    price: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  conversationId: string;
+    conversationId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  streamType: string;
+    streamType: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sessionId: string;
+    sessionId: string;
 }

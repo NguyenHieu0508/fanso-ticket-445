@@ -14,6 +14,7 @@ import {
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { TwitterApi } from 'twitter-api-v2';
 import { EmailHasBeenTakenException } from 'src/modules/user/exceptions';
+import { OAuth2Client } from 'google-auth-library';
 import { AuthErrorException } from '../exceptions';
 import {
   OAUTH_LOGIN_MODEL_PROVIDER
@@ -24,8 +25,6 @@ import {
 import { AuthCreateDto } from '../dtos';
 import { AuthGooglePayload } from '../payloads';
 import { AuthService } from './auth.service';
-
-const { OAuth2Client } = require('google-auth-library');
 
 @Injectable()
 export class SocialLoginService {
@@ -157,13 +156,16 @@ export class SocialLoginService {
   public async verifyLoginGoogle(payload: AuthGooglePayload) {
     const { tokenId, role = 'user' } = payload;
     const googleLoginClientId = SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID);
-    const client = new OAuth2Client(googleLoginClientId);
-    const ticket = await client.verifyIdToken({
+    const client = new OAuth2Client(
+      SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID),
+      SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_SECRET)
+    );
+    const resp = await client.verifyIdToken({
       idToken: tokenId,
       audience: googleLoginClientId
-    });
-    const profile = ticket.payload;
-    if (!profile.email || !profile.email_verified) {
+    }) as any;
+    const { payload: profile } = resp;
+    if (!profile.email) {
       throw new AuthErrorException();
     }
     const oauthModel = await this.oAuthLoginModel.findOne({
@@ -222,5 +224,19 @@ export class SocialLoginService {
 
     const token = await this.authService.updateAuthSession(role, newUser._id);
     return { token };
+  }
+
+  public async getTokenGoogle(payload: any) {
+    const { code, role = 'user' } = payload;
+    const client = new OAuth2Client(
+      SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID),
+      SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_SECRET),
+      'postmessage'
+    );
+    const { tokens } = await client.getToken(code);
+    return this.verifyLoginGoogle({
+      tokenId: tokens.id_token,
+      role
+    });
   }
 }

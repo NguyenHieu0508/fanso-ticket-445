@@ -37,6 +37,9 @@ function BulkUploadVideo({ user }: IProps) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }
+    return () => {
+      sessionStorage.setItem('uploadVideos', '[]');
+    };
   }, []);
 
   const onUploading = (file, resp: any) => {
@@ -53,12 +56,16 @@ function BulkUploadVideo({ user }: IProps) {
       return false;
     }
 
-    setFileList([...fileList, ...listFile.filter((f) => f.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000))]);
+    const files = listFile.filter((f) => f.size / 1024 / 1024 < (config.MAX_SIZE_VIDEO || 2000));
+    setFileList(files);
+    sessionStorage.setItem('uploadVideos', JSON.stringify(files.map((f) => f.uid)));
     return true;
   };
 
   const remove = (file) => {
-    setFileList(fileList.filter((f) => f.uid !== file.uid));
+    const files = fileList.filter((f) => f.uid !== file.uid);
+    setFileList(files);
+    sessionStorage.setItem('uploadVideos', JSON.stringify(files.map((f) => f.uid)));
   };
 
   const submit = async () => {
@@ -71,6 +78,10 @@ function BulkUploadVideo({ user }: IProps) {
       setUploading(true);
       await uploadFiles.reduce(async (cb, file) => {
         await cb;
+        const _files = JSON.parse(sessionStorage.getItem('uploadVideos'));
+        const existed = !!_files.find((uid) => uid === file.uid);
+        if (!existed) return Promise.resolve();
+        const pauseButton = document.querySelector(`#pause-btn-${file.uid}`);
         try {
           // eslint-disable-next-line no-await-in-loop
           await videoService.uploadVideo(
@@ -90,7 +101,8 @@ function BulkUploadVideo({ user }: IProps) {
               isSchedule: false,
               status: 'inactive'
             },
-            (r) => onUploading(file, r)
+            (r) => onUploading(file, r),
+            pauseButton
           );
         } catch (e) {
           message.error(`File ${file.name} error!`);

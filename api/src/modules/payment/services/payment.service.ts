@@ -124,7 +124,9 @@ export class PaymentService {
       ],
       couponInfo,
       status: paymentGateway === 'stripe' ? PAYMENT_STATUS.PENDING : PAYMENT_STATUS.CREATED,
-      paymentResponseInfo: null
+      paymentResponseInfo: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
   }
 
@@ -229,6 +231,8 @@ export class PaymentService {
     paymentTransaction.paymentResponseInfo = null;
     paymentTransaction.status = PAYMENT_STATUS.CREATED;
     paymentTransaction.couponInfo = couponInfo;
+    paymentTransaction.createdAt = new Date();
+    paymentTransaction.updatedAt = new Date();
     await paymentTransaction.save();
     return paymentTransaction;
   }

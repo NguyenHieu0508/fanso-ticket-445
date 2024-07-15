@@ -1,6 +1,7 @@
 import {
   PerformerBlockCountriesForm
 } from '@components/performer/management-form/block-countries-form';
+import { showError } from '@lib/utils';
 import { updateUserSuccess } from '@redux/user/actions';
 import {
   blockService
@@ -38,8 +39,7 @@ function PerformerBlockCountriesList(props: IProps & PropsFromRedux) {
       onUpdateSuccess({ ...performer, blockCountries: resp.data });
       message.success('Changes saved');
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'Error occurred, please try again later');
+      showError(e);
     } finally {
       setsubmiting(false);
     }

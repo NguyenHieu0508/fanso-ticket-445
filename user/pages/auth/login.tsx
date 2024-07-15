@@ -1,7 +1,6 @@
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { settingService } from '@services/setting.service';
 import dynamic from 'next/dynamic';
-import { NextPageContext } from 'next/types';
 import Image from 'next/image';
 import { useEffect } from 'react';
 import { authService } from '@services/auth.service';
@@ -18,13 +17,15 @@ type Props = {
   metaKeywords: string;
   metaDescription: string;
   loginPlaceholderImage: string;
+  googleLoginClientId: string;
 };
 
 function Login({
   title,
   metaKeywords,
   metaDescription,
-  loginPlaceholderImage
+  loginPlaceholderImage,
+  googleLoginClientId
 }: Props) {
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
@@ -86,7 +87,7 @@ function Login({
 Login.authenticate = false;
 Login.layout = 'public';
 
-export const getServerSideProps = async (ctx: NextPageContext) => {
+export const getServerSideProps = async () => {
   const meta = await settingService.valueByKeys([
     'homeTitle',
     'homeMetaKeywords',

@@ -6,10 +6,10 @@ export class BannerSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  position: string;
+    position: string;
 }

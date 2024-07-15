@@ -5,17 +5,17 @@ import {
 export class PurchaseProductsPayload {
   @IsString()
   @IsOptional()
-  deliveryAddressId: string;
+    deliveryAddressId: string;
 
   @IsString()
   @IsOptional()
-  phoneNumber: string;
+    phoneNumber: string;
 
   @IsString()
   @IsOptional()
-  userNote: string;
+    userNote: string;
 
   @IsNumber()
   @IsOptional()
-  quantity: number;
+    quantity: number;
 }

@@ -5,6 +5,10 @@ class SubscriptionService extends APIRequest {
     return this.get(this.buildUrl('/subscriptions/performer/search', query));
   }
 
+  performerSearchUrl() {
+    return '/subscriptions/performer/search';
+  }
+
   userSearch(query?: { [key: string]: any }) {
     return this.get(this.buildUrl('/subscriptions/user/search', query));
   }

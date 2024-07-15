@@ -1,76 +1,52 @@
 import Page from '@components/common/layout/page';
 import ReportTableList from '@components/report/report-table-list';
 import { reportService } from '@services/report.service';
-import { message } from 'antd';
 import Head from 'next/head';
-import React, { PureComponent } from 'react';
 import { BreadcrumbComponent } from '@components/common';
+import { useRouter } from 'next/router';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { showError } from '@lib/message';
 
-export default class index extends PureComponent {
-  state = {
-    loading: false,
-    submiting: false,
-    limit: 10,
-    offset: 0,
-    reportList: [],
-    totalReport: 0
-  };
+export default function ReportList() {
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  componentDidMount() {
-    this.getData();
+  const {
+    data, error, isLoading, handleTableChange
+  } = useClientFetch(buildUrl(reportService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
   }
 
-  async handleTabChange(data) {
-    await this.setState({ offset: data.current - 1 });
-    this.getData();
-  }
-
-  async getData() {
-    const {
-      limit, offset
-    } = this.state;
-    try {
-      await this.setState({ loading: true });
-      const resp = await reportService.search({
-        limit,
-        offset: offset * limit
-      });
-      await this.setState({
-        reportList: resp.data.data,
-        totalReport: resp.data.total
-      });
-    } catch (error) {
-      message.error(error?.message);
-    } finally {
-      this.setState({ loading: false });
-    }
-  }
-
-  render() {
-    const {
-      limit, loading, submiting, reportList, totalReport
-    } = this.state;
-    return (
-      <>
-        <Head>
-          <title>Newsfeed Reports</title>
-        </Head>
-        <div className="main-container">
+  return (
+    <>
+      <Head>
+        <title>Newsfeed Reports</title>
+      </Head>
+      <div className="main-container">
         <BreadcrumbComponent breadcrumbs={[{ title: 'Newsfeed Reports' }]} />
-          <Page>
-            <div className="report-list-table">
-              <ReportTableList
-                items={reportList}
-                searching={loading}
-                total={totalReport}
-                onChange={this.handleTabChange.bind(this)}
-                pageSize={limit}
-                submiting={submiting}
-              />
-            </div>
-          </Page>
-        </div>
-      </>
-    );
-  }
+        <Page>
+          <div className="table-responsive">
+            <ReportTableList
+              items={data?.data || []}
+              searching={isLoading}
+              total={data?.total || 0}
+              onChange={handleTableChange}
+              pageSize={Number(pageSize)}
+            />
+          </div>
+        </Page>
+      </div>
+    </>
+  );
 }

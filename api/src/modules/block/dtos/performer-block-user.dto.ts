@@ -4,7 +4,7 @@ import { pick } from 'lodash';
 export class PerformerBlockUserDto {
   _id: Types.ObjectId;
 
-  source: string
+  source: string;
 
   sourceId: Types.ObjectId;
 

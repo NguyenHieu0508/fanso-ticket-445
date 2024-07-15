@@ -31,8 +31,12 @@ export class ProductService extends APIRequest {
     );
   }
 
-  findById(id: string) {
-    return this.get(`/admin/performer-assets/products/${id}/view`);
+  searchEndpoint() {
+    return '/admin/performer-assets/products/search';
+  }
+
+  findById(id: string, headers?: any) {
+    return this.get(`/admin/performer-assets/products/${id}/view`, headers);
   }
 
   delete(id: string) {

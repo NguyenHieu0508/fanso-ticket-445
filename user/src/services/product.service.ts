@@ -31,6 +31,10 @@ export class ProductService extends APIRequest {
     );
   }
 
+  performerSearchUrl() {
+    return '/performer/performer-assets/products/search';
+  }
+
   userSearch(query?: { [key: string]: any }) {
     return this.get(
       this.buildUrl('/performer-assets/products/search', query)

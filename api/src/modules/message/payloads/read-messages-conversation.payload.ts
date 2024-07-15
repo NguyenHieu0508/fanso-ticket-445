@@ -5,10 +5,10 @@ export class NotificationMessageReadPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  recipientId: string;
+    recipientId: string;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  conversationId: string;
+    conversationId: string;
 }

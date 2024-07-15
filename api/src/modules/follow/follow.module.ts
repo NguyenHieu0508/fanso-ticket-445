@@ -11,19 +11,19 @@ import { MailerModule } from '../mailer/mailer.module';
 
 @Module({
   imports: [
-  QueueModule.forRoot(),
-  MongoDBModule,
-  forwardRef(() => AuthModule),
-  forwardRef(() => PerformerModule),
-  forwardRef(() => UserModule),
-  forwardRef(() => MailerModule)
+    QueueModule.forRoot(),
+    MongoDBModule,
+    forwardRef(() => AuthModule),
+    forwardRef(() => PerformerModule),
+    forwardRef(() => UserModule),
+    forwardRef(() => MailerModule)
   ],
   providers: [
-  ...followProviders,
-  FollowService,
-  DeletePerformerFollowListener
+    ...followProviders,
+    FollowService,
+    DeletePerformerFollowListener
   ],
   controllers: [FollowController],
   exports: [FollowService]
-  })
+})
 export class FollowModule {}

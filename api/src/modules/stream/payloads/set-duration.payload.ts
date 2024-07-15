@@ -10,11 +10,11 @@ export class SetDurationPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  streamId: string;
+    streamId: string;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsNotEmpty()
-  duration: number;
+    duration: number;
 }

@@ -9,6 +9,9 @@ import { SearchFilter } from '@components/common/search-filter';
 import { TableListEarning } from '@components/earning/table-list-earning';
 import { BreadcrumbComponent } from '@components/common';
 import { isMobile } from 'react-device-detect';
+import { useRouter } from 'next/router';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import style from './earnings.module.scss';
 
 interface IEarningStatResponse {
@@ -18,76 +21,26 @@ interface IEarningStatResponse {
 }
 
 function Earning() {
-  const [pagination, setPagination] = useState({ pageSize: 10 } as any);
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([] as any);
-  const [limit] = useState(10);
-  const [filter, setFilter] = useState({} as any);
-  const [sortBy, setSortBy] = useState('updatedAt');
-  const [sort, setSort] = useState('desc');
-  const [statsState, setStatsState] = useState({
-    totalGrossPrice: 0,
-    totalSiteCommission: 0,
-    totalNetPrice: 0
-  } as IEarningStatResponse);
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'createdAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const search = async (page = 1) => {
-    try {
-      setSearching(true);
-      const resp = await earningService.search({
-        ...filter,
-        limit,
-        offset: (page - 1) * limit,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data.map((item) => {
-        const obj = item;
-        obj.siteEarning = (item.grossPrice - item.netPrice);
-        return obj;
-      }));
-      setPagination({
-        ...pagination,
-        total: resp.data.total,
-        pageSize: limit,
-        responsive: Boolean
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-    } finally {
-      setSearching(false);
-    }
-  };
+  const {
+    data, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(earningService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  const stats = async () => {
-    try {
-      const resp = await earningService.stats({
-        ...filter
-      });
-      setStatsState(resp.data);
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-    }
-  };
-
-  useEffect(() => {
-    search();
-    stats();
-  }, [filter]);
-
-  const handleTableChange = async (pagi, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pagi.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
-    search(pager.current);
-  };
-
-  const handleFilter = (values) => {
-    setFilter({ ...filter, ...values });
-  };
+  const {
+    data: stats
+  } = useClientFetch(buildUrl(earningService.statsEndpoint(), {
+    ...router.query
+  }));
 
   const type = [
     {
@@ -120,9 +73,9 @@ function Earning() {
       <Page>
         <div className={style['earning-stats']}>
           <Space size="large">
-            <Statistic title="Total Earnings" prefix="$" value={statsState?.totalGrossPrice || 0} precision={2} />
-            <Statistic title="Platform Earnings" prefix="$" value={statsState?.totalSiteCommission || 0} precision={2} />
-            <Statistic title="Athletes Earnings" prefix="$" value={statsState?.totalNetPrice || 0} precision={2} />
+            <Statistic title="Total Earnings" prefix="$" value={stats?.totalGrossPrice || 0} precision={2} />
+            <Statistic title="Platform Earnings" prefix="$" value={stats?.totalSiteCommission || 0} precision={2} />
+            <Statistic title="Athletes Earnings" prefix="$" value={stats?.totalNetPrice || 0} precision={2} />
           </Space>
         </div>
         <SearchFilter
@@ -134,11 +87,15 @@ function Earning() {
         <div style={{ marginBottom: '20px' }} />
         <div className="table-responsive">
           <TableListEarning
-            dataSource={list}
+            dataSource={data?.data || []}
             rowKey="_id"
-            loading={searching}
+            loading={isLoading}
             pagination={{
-              ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+              total: data?.total || 0,
+              current: Number(current),
+              pageSize: Number(pageSize),
+              position: ['bottomCenter'],
+              simple: isMobile
             }}
             onChange={handleTableChange}
           />

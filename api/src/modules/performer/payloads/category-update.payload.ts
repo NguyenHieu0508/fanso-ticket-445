@@ -2,16 +2,16 @@ import { IsString, IsOptional, IsNumber } from 'class-validator';
 
 export class CategoryUpdatePayload {
   @IsString()
-  name: string;
+    name: string;
 
   @IsString()
   @IsOptional()
-  slug: string;
+    slug: string;
 
   @IsNumber()
-  ordering: number;
+    ordering: number;
 
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 }

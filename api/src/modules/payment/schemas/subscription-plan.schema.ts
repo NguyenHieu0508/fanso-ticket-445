@@ -25,3 +25,9 @@ export const SubscriptionPlanSchema = new Schema({
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
+
+SubscriptionPlanSchema.index({
+  performerId: 1,
+  subscriptionType: 1,
+  price: 1
+});

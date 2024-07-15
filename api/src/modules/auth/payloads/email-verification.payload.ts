@@ -4,10 +4,10 @@ import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
 export class EmailVerificationPayload {
   @ApiProperty()
   @IsNotEmpty()
-  source: any;
+    source: any;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sourceType: string;
+    sourceType: string;
 }

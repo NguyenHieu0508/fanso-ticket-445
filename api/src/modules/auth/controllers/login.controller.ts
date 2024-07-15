@@ -109,6 +109,16 @@ export class LoginController {
     return DataResponse.ok(resp);
   }
 
+  @Post('google/token')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  public async getToken(
+    @Body() payload: any
+  ): Promise<DataResponse<any>> {
+    const resp = await this.socialLoginService.getTokenGoogle(payload);
+    return DataResponse.ok(resp);
+  }
+
   @Post('twitter/callback')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @HttpCode(HttpStatus.OK)

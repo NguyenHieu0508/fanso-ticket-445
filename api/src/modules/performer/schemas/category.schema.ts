@@ -1,5 +1,4 @@
-import { Schema } from 'mongoose';
-import { Types } from 'mongoose';
+import { Schema, Types } from 'mongoose';
 
 export const CategorySchema = new Schema({
   name: String,

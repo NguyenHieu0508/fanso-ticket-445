@@ -1,6 +1,5 @@
 import { Injectable, Inject, HttpException } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException
 } from 'src/kernel';

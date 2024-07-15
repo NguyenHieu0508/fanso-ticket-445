@@ -1,74 +1,33 @@
 import { OrderSearchFilter } from '@components/order';
 import OrderTableList from '@components/order/table-list';
+import { IUser } from '@interfaces/user';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
 import { showError } from '@lib/utils';
-import { orderService } from '@services/index';
-import { useEffect, useState } from 'react';
-import { ConnectedProps, connect } from 'react-redux';
+import { orderService } from '@services/order.service';
+import { useRouter } from 'next/router';
+import { useSelector } from 'react-redux';
 
-const mapStatesToProps = (state: any) => ({
-  user: state.user.current
-});
+function PerformerOrderList() {
+  const user = useSelector((state: any) => state.user.current) as IUser;
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-const connector = connect(mapStatesToProps);
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(orderService.performerSearchUrl(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
-
-function PerformerOrderList({ user }: PropsFromRedux) {
-  const limit = 10;
-  const [pagination, setPagination] = useState({
-    total: 0,
-    current: 1,
-    pageSize: limit
-  });
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([]);
-  const [filter, setFilter] = useState({}) as any;
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('updatedAt');
-
-  const search = async () => {
-    try {
-      setSearching(true);
-      const resp = await orderService.performerSearch({
-        ...filter,
-        limit: pagination.pageSize,
-        offset: (pagination.current - 1) * limit,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total,
-        pageSize: limit
-      });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  useEffect(() => {
-    search();
-  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
-
-  const handleTableChange = (pag, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pag.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order
-      ? sorter.order === 'descend'
-        ? 'desc'
-        : 'asc'
-      : 'desc');
-  };
-
-  const handleFilter = (values) => {
-    setFilter({ ...filter, ...values });
-  };
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -77,14 +36,18 @@ function PerformerOrderList({ user }: PropsFromRedux) {
       />
       <OrderTableList
         user={user}
-        dataSource={list}
+        dataSource={data?.data || []}
         rowKey="_id"
-        loading={searching}
-        pagination={pagination}
+        loading={isLoading}
+        pagination={{
+          current: Number(current),
+          pageSize: Number(pageSize),
+          total: data?.total || 0
+        }}
         onChange={handleTableChange}
       />
     </>
   );
 }
 
-export default connector(PerformerOrderList);
+export default PerformerOrderList;

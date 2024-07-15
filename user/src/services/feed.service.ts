@@ -92,6 +92,10 @@ export class FeedService extends APIRequest {
     );
   }
 
+  performerSearchUrl() {
+    return '/performer/feeds';
+  }
+
   update(id: string, payload: any) {
     return this.put(`/performer/feeds/${id}`, payload);
   }
