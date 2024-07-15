@@ -108,7 +108,6 @@ function UserAccountFormComponent() {
             <Input placeholder="mirana, invoker123, etc..." />
           </Form.Item>
         </Col>
-
         <Col xs={24} sm={12}>
           <Form.Item
             name="name"
