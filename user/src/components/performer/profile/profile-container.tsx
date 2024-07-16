@@ -116,7 +116,7 @@ function ProfileContainer({
             <UserActionsGroup performer={performer} />
           </div>
           <AboutPerformer performer={performer} />
-          {(currentUser?._id.toString() === performer?._id.toString() && !performer.stripeConnected) ? (
+          {(currentUser?._id?.toString() === performer?._id.toString() && !performer.stripeConnected) && (
             <Alert
               message={(
                 <div>
@@ -135,8 +135,8 @@ function ProfileContainer({
               type="warning"
               closable
             />
-          )
-            : <SubscribeButtons performer={performer} />}
+          )}
+          {currentUser?._id?.toString() !== performer?._id.toString() && <SubscribeButtons performer={performer} />}
         </div>
         <div className={style['model-content']}>
           <Tabs
@@ -145,6 +145,21 @@ function ProfileContainer({
             size="large"
           />
         </div>
+        {currentUser?._id?.toString() === performer?._id.toString()
+        && (
+        <div>
+          <Alert
+            message={(
+              <div>
+                Boosters listing your page will see these options to subscribe
+              </div>
+         )}
+            type="warning"
+            closable
+          />
+          <SubscribeButtons performer={performer} />
+        </div>
+        )}
       </div>
       {!!performer && <ModalWelcomeVideo performer={performer} />}
     </div>

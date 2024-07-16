@@ -66,7 +66,6 @@ function Profile({
   );
 }
 
-Profile.authenticate = true;
 Profile.noredirect = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {

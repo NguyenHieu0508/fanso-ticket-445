@@ -52,7 +52,7 @@ export function PerformerAccountForm({
   const { countTime, setCountdown } = useCountdown();
 
   const { updating } = useSelector((state: any) => state.user);
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmiting] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadVideoPercentage, setUploadVideoPercentage] = useState(0);
   const [previewVideoUrl, setPreviewVideoUrl] = useState(user?.welcomeVideoPath || '');
@@ -261,8 +261,8 @@ export function PerformerAccountForm({
                       <Button
                         type="primary"
                         onClick={verifyEmail}
-                        disabled={submiting || (countTime && countTime < numCountdown + 1)}
-                        loading={submiting || (countTime && countTime < numCountdown + 1)}
+                        disabled={submitting || (countTime && countTime < numCountdown + 1)}
+                        loading={submitting || (countTime && countTime < numCountdown + 1)}
                       >
                         Click here to
                         {' '}

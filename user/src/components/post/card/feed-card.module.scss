@@ -2,7 +2,7 @@
   margin-bottom: 25px;
   background-color: var(--colorWhite);
   padding: 15px;
-  box-shadow: 0 0 10px 2px rgba(0,133,255,.06);
+  box-shadow: 0 0 10px 2px rgba(0, 133, 255, .06);
   border-radius: 15px;
 
   .feed-top {
@@ -27,7 +27,6 @@
         .name {
           font-size: 14px;
           margin: 0;
-          text-transform: capitalize;
           display: inline-flex;
           align-items: center;
           color: var(--colorPrimary);

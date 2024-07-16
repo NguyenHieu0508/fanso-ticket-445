@@ -1,4 +1,4 @@
-mm/* eslint-disable react/require-default-props */
+/* eslint-disable react/require-default-props */
 import { message } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
