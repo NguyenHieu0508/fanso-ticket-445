@@ -1,16 +1,17 @@
 import {
   GoogleOutlined,
-  TwitterOutlined, UploadOutlined
+  TwitterOutlined, UploadOutlined, InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
   Button, Checkbox, Col,
+  Divider,
   Form, Input, message, Modal,
-  Popover, Progress, Row, Select, Upload
+  Popover, Progress, Radio, RadioChangeEvent, Row, Select, Space, Upload
 } from 'antd';
 import getConfig from 'next/config';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IPerformer } from 'src/interfaces';
 import dayjs from 'dayjs';
 import { COUNTRIES } from 'src/constants/countries';
@@ -24,6 +25,7 @@ import { IPerformerCategory } from '@interfaces/performer-category';
 import dynamic from 'next/dynamic';
 import { CustomDateSelect } from '@components/common/dropdown-date';
 import moment from 'moment';
+import { showError } from '@lib/utils';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -44,6 +46,12 @@ interface IProps {
   categories: IPerformerCategory[];
 }
 
+const teamOptions = [
+  { label: 'All Teams', value: '' },
+  { label: 'Men\'s', value: 'men' },
+  { label: 'Women\'s', value: 'women' }
+];
+
 export function PerformerAccountForm({
   user, categories
 }: IProps) {
@@ -59,6 +67,12 @@ export function PerformerAccountForm({
   const [previewVideoName, setPreviewVideoName] = useState(user?.welcomeVideoName || '');
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
+  const [teamType, setTeamType] = useState('');
+  const [teamTabValue, setTeamTabValue] = useState('All Teams');
+  const [teamTabName, setTeamTabName] = useState('All Teams');
+  const [teams, setTeams] = useState({ data: [], total: 0 });
+  const [teamPage, setTeamPage] = useState(1);
+  const [limit] = useState(99);
   const dispatch = useDispatch();
 
   const handleVideoChange = (info: any) => {
@@ -73,6 +87,13 @@ export function PerformerAccountForm({
       setPreviewVideoUrl(info?.file?.response?.data.url);
       setPreviewVideoName(info?.file?.response?.data.name);
     }
+  };
+
+  const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
+    setTeamType(value);
+    setTeamTabValue(value);
+    const tabName = teamOptions.filter((s) => s.value === value);
+    setTeamTabName(tabName[0].label);
   };
 
   const beforeUploadVideo = (file) => {
@@ -123,9 +144,29 @@ export function PerformerAccountForm({
     }));
   };
 
+  const getTeamsList = async (more = false, refresh = false) => {
+    try {
+      const newPage = more ? teamPage + 1 : teamPage;
+      const { data: resp } = await performerService.getListTeams({
+        gender: teamType,
+        limit,
+        offset: refresh ? 0 : (newPage) * limit
+      });
+      if (resp) {
+        setTeams({ data: !more ? resp.data : teams.data.concat(resp.data), total: resp.total });
+      }
+    } catch (error) {
+      showError(error || 'Something went wrong! Please try again');
+    }
+  };
+
   const onDateSeleted = (data: any) => {
     setSelectedDate(moment(data).format('MM-DD-YY'));
   };
+
+  useEffect(() => {
+    getTeamsList(false, true);
+  }, [teamType]);
 
   const { publicRuntimeConfig: config } = getConfig();
 
@@ -170,6 +211,24 @@ export function PerformerAccountForm({
         </div>
       </div>
       <Row>
+        <Divider>Sport</Divider>
+        <Col span={24} style={{ textAlign: 'center' }}>
+          <Space direction="vertical">
+            <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabName} optionType="button" />
+            <Form.Item name="team" rules={[{ required: true }]}>
+              <Select
+                style={{ width: '100%' }}
+                placeholder={`Select ${teamTabName}`}
+              >
+                {teams.data.map((s : any) => (
+                  <Select.Option key={s._id} value={s.slug}>
+                    {s.sport}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Space>
+        </Col>
         <Col md={12} xs={24}>
           <Form.Item
             name="firstName"
@@ -301,7 +360,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col> */}
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item name="categoryIds" label="Categories">
             <Select showSearch mode="multiple">
               {categories?.map((s) => (
@@ -311,7 +370,7 @@ export function PerformerAccountForm({
               ))}
             </Select>
           </Form.Item>
-        </Col>
+        </Col> */}
         {/* <Col md={12} xs={24}>
           <Form.Item
             name="sexualOrientation"
@@ -346,7 +405,7 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
+        {/* <Col md={12} xs={24}>
           <Form.Item
             label="Date of Birth"
             name="dateOfBirth"
@@ -360,7 +419,7 @@ export function PerformerAccountForm({
           >
             <CustomDateSelect onChange={onDateSeleted} date={user.dateOfBirth && moment(user.dateOfBirth).format('YYYY-MM-DD')} />
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col span={24}>
           <Form.Item
             name="bio"
@@ -426,16 +485,32 @@ export function PerformerAccountForm({
             <Input />
           </Form.Item>
         </Col>
-        <Col lg={24} md={24} xs={24}>
+        <Col span={12}>
+          <Form.Item
+            name="position"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input placeholder="Position (optional)" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="jersey"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input placeholder="Jersey # (optional)" />
+          </Form.Item>
+        </Col>
+        {/* <Col lg={24} md={24} xs={24}>
           <Form.Item name="address" label="Address">
             <Input />
           </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
+        </Col> */}
+        {/* <Col md={12} xs={24}>
           <Form.Item name="zipcode" label="Zip Code">
             <Input />
           </Form.Item>
-        </Col>
+        </Col> */}
         {/* <Col md={12} xs={24}>
           <Form.Item name="ethnicity" label="Ethnicity">
             <Select>
@@ -513,6 +588,83 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col> */}
+        <Divider>Socials (all optional)</Divider>
+        <Col span={12}>
+          <Form.Item
+            name="instagram"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="tiktok"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="twitter"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input addonBefore={<XOutlined />} placeholder="Twitter" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="personalWeb"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input addonBefore="https://" placeholder="Web" />
+          </Form.Item>
+        </Col>
+        <Divider>Agent/Manager Info (all optional)</Divider>
+        <Col span={12}>
+          <Form.Item
+            name="managerName"
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[
+              {
+
+                pattern: /^(?=.*\S).+$/g,
+                message: 'Name can not contain only whitespace'
+              },
+              {
+                min: 3,
+                message: 'Name must containt at least 3 characters'
+              }
+            ]}
+          >
+            <Input placeholder="Name" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="company"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input className={style['register-input']} placeholder="Company" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="managerEmail"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input className={style['register-input']} placeholder="Email" />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="managerPhoneNumber"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input placeholder="Phone" />
+          </Form.Item>
+        </Col>
         <Col md={12} xs={24}>
           <Form.Item label="Intro Video">
             <Upload
@@ -540,6 +692,14 @@ export function PerformerAccountForm({
           </Form.Item>
           <Form.Item name="activateWelcomeVideo" valuePropName="checked">
             <Checkbox className="black-color">Activate intro video</Checkbox>
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="invitationCode"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input placeholder="Invitation Code" />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

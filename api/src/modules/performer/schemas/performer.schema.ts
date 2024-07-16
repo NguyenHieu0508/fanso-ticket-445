@@ -259,6 +259,9 @@ const performerSchema = new mongoose.Schema({
   jersey: {
     type: String
   },
+  position: {
+    type: String
+  },
   instagram: {
     type: String
   },
@@ -280,10 +283,16 @@ const performerSchema = new mongoose.Schema({
   managerEmail: {
     type: String
   },
+  managerPhoneNumber: {
+    type: String
+  },
   schoolName: {
     type: String
   },
   previousSchoolName: {
+    type: String
+  },
+  invitationCode: {
     type: String
   }
 

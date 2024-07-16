@@ -515,7 +515,7 @@ function ModelRegisterForm({
                   <Form.Item
                     name="phoneNumber"
                     validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true },
+                    rules={[
                       {
                         // eslint-disable-next-line prefer-regex-literals
                         pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
