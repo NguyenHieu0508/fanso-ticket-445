@@ -4,15 +4,15 @@ import { ApiProperty } from '@nestjs/swagger';
 export class SettingUpdatePayload {
   @ApiProperty()
   @IsOptional()
-  value: any;
+    value: any;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 }

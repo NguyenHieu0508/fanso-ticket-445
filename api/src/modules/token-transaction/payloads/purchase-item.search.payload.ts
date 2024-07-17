@@ -6,53 +6,53 @@ export class PaymentTokenSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  source: string;
+    source: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sourceId: string;
+    sourceId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  targetId: string;
+    targetId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  type: string;
+    type: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  target: string;
+    target: string;
 
   @ApiProperty()
   @IsOptional()
-  fromDate: Date;
+    fromDate: Date;
 
   @ApiProperty()
   @IsOptional()
-  toDate: Date;
-
-  @ApiProperty()
-  @IsOptional()
-  @IsString()
-  shippingStatus: string;
+    toDate: Date;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  orderStatus: string;
+    shippingStatus: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+    orderStatus: string;
 }

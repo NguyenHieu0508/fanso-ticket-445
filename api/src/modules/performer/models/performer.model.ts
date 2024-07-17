@@ -35,6 +35,8 @@ export class PerformerModel extends Document {
 
   verifiedDocument: boolean;
 
+  submittedDocument: boolean;
+
   status: string;
 
   gender: string;
@@ -121,6 +123,8 @@ export class PerformerModel extends Document {
 
   googleConnected: boolean;
 
+  stripeConnected: boolean;
+
   publicChatPrice: number;
 
   balance: number;
@@ -154,4 +158,12 @@ export class PerformerModel extends Document {
   company: string;
 
   managerEmail: string;
+
+  managerPhoneNumber:string;
+
+  schoolName: string;
+
+  previousSchoolName :string;
+
+  invitationCode: string;
 }

@@ -7,6 +7,7 @@ import { FileModule } from '../file/file.module';
 import { BannerService, BannerSearchService } from './services';
 import { AdminBannerController } from './controllers/admin-banner.controller';
 import { BannerController } from './controllers/banner.controller';
+
 @Module({
   imports: [
     MongoDBModule,

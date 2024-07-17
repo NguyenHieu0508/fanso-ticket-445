@@ -30,11 +30,19 @@ const authSagas = [
         const userResp = yield userService.me();
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
-        if (!userResp?.data?.isPerformer) {
-          Router.push((!userResp.data.email || !userResp.data.username) ? '/user/account' : '/home');
-        }
         if (userResp?.data?.isPerformer) {
-          (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
+          // eslint-disable-next-line no-nested-ternary
+          !userResp?.data?.verifiedDocument
+            ? Router.push('/athlete/account?tab=verification')
+            : (!userResp.data.email || !userResp.data.username)
+              ? Router.push('/athlete/account')
+              : Router.push({
+                pathname: '/[profileId]',
+                query: { profileId: userResp.data.username || userResp.data._id }
+              }, `/${userResp.data.username || userResp.data._id}`);
+        }
+        if (!userResp?.data?.isPerformer) {
+          Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
       } catch (e) {
         const error = yield Promise.resolve(e);
@@ -54,7 +62,7 @@ const authSagas = [
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
         if (!userResp?.data?.isPerformer) {
-          Router.push((!userResp.data.email || !userResp.data.username) ? '/user/account' : '/home');
+          Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
         if (userResp?.data?.isPerformer) {
           (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);

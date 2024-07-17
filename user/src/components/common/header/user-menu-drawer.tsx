@@ -205,7 +205,7 @@ function UserMenuDrawer({
             >
               <BankOutlined />
               &nbsp;
-              Banking (to earn)
+              Banking
             </div>
           </Link>
           <Divider />
@@ -288,7 +288,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <DarkmodeSwitch />
+          {/* <DarkmodeSwitch /> */}
           <div aria-hidden className={style['menu-item']} onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;
@@ -378,7 +378,7 @@ function UserMenuDrawer({
             </div>
           </Link>
           <Divider />
-          <DarkmodeSwitch />
+          {/* <DarkmodeSwitch /> */}
           <div className={style['menu-item']} aria-hidden onClick={beforeLogout}>
             <LogoutOutlined />
             &nbsp;

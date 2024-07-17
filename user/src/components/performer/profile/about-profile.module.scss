@@ -1,4 +1,3 @@
-
 .about-block {
   :global .ant-collapse {
     &.ant-collapse-borderless {
@@ -15,6 +14,7 @@
     .ant-collapse-content {
       .ant-collapse-content-box {
         padding: 0 0 12px;
+
         @media (max-width: 550px) {
           margin-left: 0;
         }
@@ -40,9 +40,8 @@
   }
 
   .performer-info {
-    text-transform: capitalize;
     :global {
-      .ant-descriptions-row >td {
+      .ant-descriptions-row>td {
         padding-bottom: 5px !important;
       }
     }

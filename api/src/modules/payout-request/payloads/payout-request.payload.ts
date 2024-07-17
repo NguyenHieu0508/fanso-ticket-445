@@ -16,41 +16,41 @@ export class PayoutRequestCreatePayload {
   @IsNotEmpty()
   @IsString()
   @IsIn([SOURCE_TYPE.PERFORMER, SOURCE_TYPE.AGENT])
-  source: string;
+    source: string;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsNumber()
   @Min(1)
-  requestTokens: number;
+    requestTokens: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  requestNote: string;
+    requestNote: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  paymentAccountType?: string;
+    paymentAccountType?: string;
 }
 
 export class PayoutRequestPerformerUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  requestNote: string;
+    requestNote: string;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsNumber()
   @Min(1)
-  requestTokens: number;
+    requestTokens: number;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  paymentAccountType?: string;
+    paymentAccountType?: string;
 }
 
 export class PayoutRequestUpdatePayload {
@@ -58,41 +58,41 @@ export class PayoutRequestUpdatePayload {
   @IsNotEmpty()
   @IsString()
   @IsIn([STATUSES.PENDING, STATUSES.REJECTED, STATUSES.DONE, STATUSES.APPROVED])
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsOptional()
-  adminNote: string;
+    adminNote: string;
 }
 
 export class PayoutRequestSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsOptional()
   @IsString()
-  sourceId: string | Types.ObjectId;
+    sourceId: string | Types.ObjectId;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  paymentAccountType?: string;
+    paymentAccountType?: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  fromDate: Date;
+    fromDate: Date;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  toDate: Date;
+    toDate: Date;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-  source: string;
+    source: string;
 }

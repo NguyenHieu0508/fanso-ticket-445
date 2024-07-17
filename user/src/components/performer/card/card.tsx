@@ -66,9 +66,9 @@ export function PerformerCard({ performer, onFollow }: IProps) {
           alt="cover"
         />
       </Link>
-      {performer?.isFreeSubscription && (
+      {/* performer?.isFreeSubscription && (
         <span className={style['free-tag']}>Free</span>
-      )}
+      ) */}
       {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
       <FollowButton performer={performer} onFollow={onFollow} classes="follow-btn" />
       <Link

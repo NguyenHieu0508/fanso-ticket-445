@@ -5,5 +5,5 @@ export class ConversationUpdatePayload {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
-  name: string
+    name: string;
 }

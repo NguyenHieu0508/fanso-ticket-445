@@ -7,6 +7,10 @@ export class VideoService extends APIRequest {
     );
   }
 
+  searchEndpoint() {
+    return '/admin/performer-assets/videos/search';
+  }
+
   findById(id: string) {
     return this.get(`/admin/performer-assets/videos/${id}/view`);
   }

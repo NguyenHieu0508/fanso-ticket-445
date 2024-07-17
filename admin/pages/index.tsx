@@ -1,8 +1,8 @@
 import Head from 'next/head';
 import {
-  Row, Col, Statistic, Card, Layout
+  Row, Col, Statistic, Card
 } from 'antd';
-import { PureComponent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { utilsService } from '@services/utils.service';
 import {
   AreaChartOutlined, PieChartOutlined, BarChartOutlined,

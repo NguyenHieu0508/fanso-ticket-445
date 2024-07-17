@@ -7,7 +7,8 @@ import {
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper
+  EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper,
+  SearchRequest
 } from 'src/kernel';
 import { FileService, FILE_EVENT } from 'src/modules/file/services';
 import { SettingService } from 'src/modules/settings';
@@ -38,7 +39,9 @@ import {
 import {
   PerformerModel,
   PaymentGatewaySettingModel,
-  BankingModel
+  BankingModel,
+  SportModel,
+  SchoolModel
 } from '../models';
 import {
   PerformerCreatePayload,
@@ -52,7 +55,9 @@ import {
 import {
   PERFORMER_BANKING_SETTING_MODEL_PROVIDER,
   PERFORMER_MODEL_PROVIDER,
-  PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER
+  PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER,
+  SCHOOL_PROVIDER,
+  SPORT_PROVIDER
 } from '../providers';
 
 const defaultUserName = `creator-${randomString(8, '0123456789')}`;
@@ -78,6 +83,10 @@ export class PerformerService {
     private readonly subscriptionService: SubscriptionService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
+    @Inject(SCHOOL_PROVIDER)
+    private readonly schoolModel: Model<SchoolModel>,
+    @Inject(SPORT_PROVIDER)
+    private readonly sportModel: Model<SportModel>,
     private readonly queueEventService: QueueEventService,
     private readonly mailService: MailerService,
     @Inject(PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER)
@@ -512,6 +521,7 @@ export class PerformerService {
         if (emailCheck || countUserEmail) {
           throw new EmailExistedException();
         }
+        data.verifiedEmail = false;
       }
     }
     // check duplicated username
@@ -840,5 +850,70 @@ export class PerformerService {
     }
     if (query.performerId === `${user._id}`) return true;
     throw new ForbiddenException();
+  }
+
+  public async getSportsList(req : any): Promise<any> {
+    const query = {} as any;
+    if (req.gender) {
+      query.is_men = req.gender === 'men';
+      query.is_women = req.gender === 'women';
+    }
+    let sort = {
+      sport: 1
+    } as any;
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+    const [data, total] = await Promise.all([
+      this.sportModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.sportModel.countDocuments(query)
+    ]);
+    return {
+      data: data.map((item) => item),
+      total
+    };
+  }
+
+  public async schoolSearch(req : SearchRequest): Promise<any> {
+    // TO DO filter something
+    const query = {} as any;
+    let sort = {
+      displayName: 1
+    } as any;
+    if (req.q) {
+      const regexp = new RegExp(
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
+        'i'
+      );
+      const searchValue = { $regex: regexp };
+      query.$or = [
+        { displayName: searchValue }
+      ];
+    }
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+    const [data, total] = await Promise.all([
+      this.schoolModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.schoolModel.countDocuments(query)
+    ]);
+    return {
+      data: data.map((item) => item),
+      total
+    };
   }
 }

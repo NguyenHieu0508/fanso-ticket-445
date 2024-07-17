@@ -22,7 +22,7 @@ function UserAccountFormComponent() {
   const dispatch = useDispatch();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
-  const [submiting, setSubmiting] = useState(false);
+  const [submitting, setSubmiting] = useState(false);
   const countRef = useRef() as any;
 
   const onFinish = (data) => {
@@ -108,7 +108,6 @@ function UserAccountFormComponent() {
             <Input placeholder="mirana, invoker123, etc..." />
           </Form.Item>
         </Col>
-
         <Col xs={24} sm={12}>
           <Form.Item
             name="name"
@@ -206,8 +205,8 @@ function UserAccountFormComponent() {
                       <Button
                         type="primary"
                         onClick={() => verifyEmail()}
-                        disabled={submiting || (countTime && countTime < numCountdown + 1)}
-                        loading={submiting || (countTime && countTime < numCountdown + 1)}
+                        disabled={submitting || (countTime && countTime < numCountdown + 1)}
+                        loading={submitting || (countTime && countTime < numCountdown + 1)}
                       >
                         Click here to
                         {' '}

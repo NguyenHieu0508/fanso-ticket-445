@@ -1,13 +1,19 @@
 import { validateMessages } from '@lib/message';
+import { showError } from '@lib/utils';
 import {
-  Button, Col, Form, Input, Row, Select
+  Button, Col, Form, Input, Row, Select,
+  message
 } from 'antd';
 import {
   createRef, useEffect, useRef, useState
 } from 'react';
 import { COUNTRIES } from 'src/constants/countries';
 import { IPerformer } from 'src/interfaces';
-import { utilsService } from 'src/services';
+import { performerService, utilsService } from 'src/services';
+import {
+  updateUserSuccess
+} from 'src/redux/user/actions';
+import { useDispatch, useSelector } from 'react-redux';
 
 const { Option } = Select;
 const layout = {
@@ -15,20 +21,27 @@ const layout = {
   wrapperCol: { span: 24 }
 };
 
-interface IProps {
-  onFinish: Function;
-  user: IPerformer;
-  updating: boolean;
-}
-
-export function PerformerBankingForm({
-  onFinish,
-  user,
-  updating
-}: IProps) {
+export function PerformerBankingForm() {
+  const user: IPerformer = useSelector((state: any) => state.user.current);
   const [formRef] = Form.useForm();
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+  const [submiting, setsubmiting] = useState(false);
+  const dispatch = useDispatch();
+
+  const handleUpdateBanking = async (data) => {
+    try {
+      setsubmiting(true);
+      const info = { ...data, performerId: user._id };
+      const resp = await performerService.updateBanking(user._id, info);
+      dispatch(updateUserSuccess({ ...user, bankingInformation: resp.data }));
+      message.success('Banking account was updated successfully!');
+    } catch (e) {
+      showError(e);
+    } finally {
+      setsubmiting(false);
+    }
+  };
 
   const handleGetStates = async (countryCode: string) => {
     const resp = await utilsService.statesList(countryCode);
@@ -65,7 +78,7 @@ export function PerformerBankingForm({
     <Form
       {...layout}
       name="nest-messages"
-      onFinish={onFinish.bind(this)}
+      onFinish={handleUpdateBanking}
       validateMessages={validateMessages}
       initialValues={user?.bankingInformation}
       labelAlign="left"
@@ -192,8 +205,8 @@ export function PerformerBankingForm({
         <Button
           className="primary"
           htmlType="submit"
-          loading={updating}
-          disabled={updating}
+          loading={submiting}
+          disabled={submiting}
         >
           Save Changes
         </Button>

@@ -5,6 +5,10 @@ export class OrderService extends APIRequest {
     return this.get(this.buildUrl('/orders/search', payload));
   }
 
+  searchEndpoint() {
+    return '/orders/search';
+  }
+
   findById(id: string, headers?: any) {
     return this.get(`/orders/${id}`, headers);
   }

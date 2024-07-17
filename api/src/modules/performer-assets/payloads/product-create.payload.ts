@@ -10,37 +10,37 @@ import { PRODUCT_STATUS, PRODUCT_TYPE } from '../constants';
 export class ProductCreatePayload {
   @ApiProperty()
   @IsNotEmpty()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn([PRODUCT_STATUS.ACTIVE, PRODUCT_STATUS.INACTIVE])
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn([PRODUCT_TYPE.DIGITAL, PRODUCT_TYPE.PHYSICAL])
-  type: string;
+    type: string;
 
   @ApiProperty()
   // @IsNumber()
   @IsOptional()
-  price: number;
+    price: number;
 
   @ApiProperty()
   // @IsNumber()
   @IsOptional()
-  stock: number;
+    stock: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 }

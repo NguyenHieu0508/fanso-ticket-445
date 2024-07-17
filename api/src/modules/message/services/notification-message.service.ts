@@ -1,6 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Types } from 'mongoose';
-import { Model } from 'mongoose';
+import { Types, Model } from 'mongoose';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { NotificationMessageModel } from '../models';

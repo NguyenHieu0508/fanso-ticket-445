@@ -29,3 +29,4 @@ export * from './user.service';
 export * from './utils.service';
 export * from './video.service';
 export * from './file.service';
+export * from './stripe.service';

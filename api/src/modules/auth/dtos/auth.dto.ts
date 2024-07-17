@@ -5,7 +5,7 @@ export class AuthCreateDto {
 
   sourceId: Types.ObjectId;
 
-  type?= 'password';
+  type? = 'password';
 
   key?: string;
 

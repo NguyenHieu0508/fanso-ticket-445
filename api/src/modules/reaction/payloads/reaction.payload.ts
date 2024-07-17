@@ -14,7 +14,7 @@ export class ReactionCreatePayload {
     REACTION_TYPE.GALLERY,
     REACTION_TYPE.PRODUCT
   ])
-  objectType = REACTION_TYPE.VIDEO;
+    objectType = REACTION_TYPE.VIDEO;
 
   @IsString()
   @IsOptional()
@@ -23,9 +23,9 @@ export class ReactionCreatePayload {
     REACTION.FAVOURITE,
     REACTION.BOOKMARK
   ])
-  action: string;
+    action: string;
 
   @IsString()
   @IsNotEmpty()
-  objectId: string;
+    objectId: string;
 }

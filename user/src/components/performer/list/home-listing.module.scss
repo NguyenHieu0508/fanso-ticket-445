@@ -22,6 +22,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
+
       :global .ant-btn {
         background: none;
         outline: none;
@@ -30,22 +31,33 @@
         color: var(--colorGrey);
         padding: 0 8px;
         position: relative;
+
         .anticon {
           font-size: 22px;
+
           &.active {
             color: var(--colorPrimary);
             text-decoration: line-through;
           }
         }
+      }
+
+      .free_btn {
         .free-txt {
           font-size: 10px;
           position: absolute;
           top: 22px;
           left: 0;
           text-decoration: line-through;
+
           &.active {
             text-decoration: none;
           }
+        }
+
+
+        &.active {
+          color: var(--colorPrimary);
         }
       }
     }

@@ -1,6 +1,5 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { NextPageContext } from 'next/types';
 import { settingService } from '@services/setting.service';
 
 const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'));
@@ -21,7 +20,7 @@ function FanRegister({ loginPlaceholderImage }: P) {
 FanRegister.authenticate = false;
 FanRegister.layout = 'public';
 
-export const getServerSideProps = async (ctx: NextPageContext) => {
+export const getServerSideProps = async () => {
   const meta = await settingService.valueByKeys([
     'loginPlaceholderImage'
   ]);

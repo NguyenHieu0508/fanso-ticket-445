@@ -1,6 +1,5 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { Model } from 'mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { MENU_PROVIDER } from '../providers';
 import { MenuModel } from '../models';

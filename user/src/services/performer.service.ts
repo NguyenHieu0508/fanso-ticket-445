@@ -10,8 +10,16 @@ export class PerformerService extends APIRequest {
     return this.get(this.buildUrl('/performers/user/search', query));
   }
 
+  searchUrl() {
+    return '/performers/user/search';
+  }
+
   randomSearch(query?: { [key: string]: any }) {
     return this.get(this.buildUrl('/performers/search/random', query));
+  }
+
+  randomSearchUrl() {
+    return '/performers/search/random';
   }
 
   me(headers?: { [key: string]: string }): Promise<IResponse<IPerformer>> {
@@ -76,11 +84,15 @@ export class PerformerService extends APIRequest {
   }
 
   getListSchools(payload : any) {
-    return this.get(this.buildUrl('/onboarding/schools', payload));
+    return this.get(this.buildUrl('/performers/schools/list', payload));
   }
 
   getListTeams(payload : any) {
-    return this.get(this.buildUrl('/onboarding/teams', payload));
+    return this.get(this.buildUrl('/performers/sports/list', payload));
+  }
+
+  searchSchools(payload?: Record<string, any>) {
+    return this.get(this.buildUrl('/performers/schools/search', payload));
   }
 }
 

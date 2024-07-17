@@ -3,41 +3,20 @@ import {
   Button, Form, Input,
   message, Modal
 } from 'antd';
-import React, { useEffect, useState } from 'react';
-import { blockService, userService } from 'src/services';
+import { useState } from 'react';
+import { blockService } from 'src/services';
 import { showError } from '@lib/utils';
 import { SelectUserDropdown } from '@components/user';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { useRouter } from 'next/router';
 import style from './performer-block-user.module.scss';
 
 function PerformerBlockList() {
-  const limit = 10;
-  const [loading, setLoading] = useState(false);
   const [submiting, setsubmiting] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [userBlockedList, setUserBlockedList] = useState([]);
   const [totalBlockedUsers, setTotalBlockedUsers] = useState(0);
   const [openBlockModal, setOpenBlockModal] = useState(false);
   const [formRef] = Form.useForm();
-
-  const getBlockList = async () => {
-    try {
-      setLoading(true);
-      const resp = await blockService.getBlockListUsers({
-        limit,
-        offset: offset * limit
-      });
-      setUserBlockedList(resp.data.data);
-      setTotalBlockedUsers(resp.data.total);
-    } catch (e) {
-      showError(e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleTabChange = (data) => {
-    setOffset(data.current - 1);
-  };
 
   const handleUnblockUser = async (userId: string) => {
     if (!window.confirm('Are you sure to unblock this user?')) return;
@@ -45,10 +24,12 @@ function PerformerBlockList() {
       setsubmiting(true);
       blockService.unBlockUser(userId);
       message.success('Unblocked successfully');
-      setUserBlockedList(userBlockedList.filter((u) => u.targetId !== userId));
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const err = await e;
-      message.error(err?.message || 'An error occurred. Please try again later');
+      showError(e);
     } finally {
       setsubmiting(false);
     }
@@ -60,20 +41,36 @@ function PerformerBlockList() {
       setsubmiting(true);
       await blockService.blockUser({ targetId, target: 'user', reason });
       message.success('User profile is blocked successfully');
-      getBlockList();
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const error = await Promise.resolve(e);
-      message.error(error?.message || 'An error occurred, please try again later');
+      showError(e);
     } finally {
       setsubmiting(false);
       setOpenBlockModal(false);
     }
   };
 
-  useEffect(() => {
-    getBlockList();
-  }, [offset]);
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
+  const {
+    data, error, isLoading, handleTableChange
+  } = useClientFetch(buildUrl(blockService.performerBlockUrl(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
+  }
   return (
     <>
       <div className={style['block-user']}>
@@ -83,11 +80,11 @@ function PerformerBlockList() {
       </div>
       <div className="users-blocked-list">
         <UsersBlockList
-          items={userBlockedList}
-          searching={loading}
+          items={data?.data || []}
+          searching={isLoading}
           total={totalBlockedUsers}
-          onPaginationChange={(data) => handleTabChange(data)}
-          pageSize={limit}
+          onPaginationChange={handleTableChange}
+          pageSize={Number(pageSize)}
           submiting={submiting}
           unblockUser={(userId) => handleUnblockUser(userId)}
         />
@@ -104,7 +101,7 @@ function PerformerBlockList() {
         <Form
           form={formRef}
           name="blockForm"
-          onFinish={(data) => handleBlockUser(data)}
+          onFinish={(t) => handleBlockUser(t)}
           initialValues={{ reason: '' }}
           labelCol={{ span: 24 }}
           wrapperCol={{ span: 24 }}

@@ -12,32 +12,32 @@ export class GalleryCreatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(['active', 'inactive'])
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  price: number;
+    price: number;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isSale: boolean;
+    isSale: boolean;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @IsOptional()
-  performerId: string;
+    performerId: string;
 }

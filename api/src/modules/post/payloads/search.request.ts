@@ -3,13 +3,13 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class AdminSearch extends SearchRequest {
   @ApiProperty()
-  status?: string;
+    status?: string;
 
   @ApiProperty()
-  type = 'post';
+    type = 'post';
 }
 
 export class UserSearch extends SearchRequest {
   @ApiProperty()
-  type = 'post';
+    type = 'post';
 }

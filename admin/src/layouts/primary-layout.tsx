@@ -1,7 +1,6 @@
 import { FloatButton } from 'antd';
 import { connect } from 'react-redux';
 import { updateUIValue, loadUIValue } from 'src/redux/ui/actions';
-import Sider from '@components/common/layout/sider';
 import { IUIConfig } from 'src/interfaces/ui-config';
 import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
@@ -16,7 +15,10 @@ import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { IUser } from 'src/interfaces';
 import classnames from 'classnames';
+import dynamic from 'next/dynamic';
 import style from './primary-layout.module.scss';
+
+const Sider = dynamic(() => import('@components/common/layout/sider'), { ssr: false, loading: () => <div style={{ width: 256 }} className="skeleton-loading" /> });
 
 interface DefaultProps extends IUIConfig {
   children: any;
@@ -35,13 +37,17 @@ function PrimaryLayout({
     handleUpdateUI({ collapsed });
   };
 
+  const onRouterChangComplete = () => {
+    setTimeout(() => setRouterChange(false), 500);
+  };
+
   useEffect(() => {
     handleLoadUI();
-    Router.events.on('routeChangeStart', async () => setRouterChange(true));
-    Router.events.on('routeChangeComplete', async () => setRouterChange(false));
+    Router.events.on('routeChangeStart', () => setRouterChange(true));
+    Router.events.on('routeChangeComplete', onRouterChangComplete);
     return () => {
-      Router.events.off('routeChangeStart', async () => setRouterChange(true));
-      Router.events.off('routeChangeComplete', async () => setRouterChange(false));
+      Router.events.off('routeChangeStart', () => setRouterChange(true));
+      Router.events.off('routeChangeComplete', onRouterChangComplete);
     };
   }, []);
 

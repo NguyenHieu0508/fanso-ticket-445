@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 import {
   Injectable, Inject, forwardRef, BadRequestException, HttpException
 } from '@nestjs/common';
@@ -13,8 +14,19 @@ import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
+import { PAYOUT_REQUEST_MODEL_PROVIDER } from 'src/modules/payout-request/providers/payout-request.provider';
+import { PayoutRequestModel } from 'src/modules/payout-request/models/payout-request.model';
+import { merge } from 'lodash';
+import {
+  PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
+} from 'src/modules/payout-request/constants';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { MailerService } from 'src/modules/mailer';
+import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { PaymentTransactionModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import {
@@ -24,6 +36,7 @@ import {
   TRANSACTION_SUCCESS_CHANNEL
 } from '../constants';
 import { PaymentDto } from '../dtos';
+import { StripeService } from './stripe.service';
 
 @Injectable()
 export class WebhooksPaymentService {
@@ -34,10 +47,16 @@ export class WebhooksPaymentService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(PAYOUT_REQUEST_MODEL_PROVIDER)
+    private readonly payoutRequestModel: Model<PayoutRequestModel>,
+    private readonly mailService: MailerService,
     @Inject(PAYMENT_TRANSACTION_MODEL_PROVIDER)
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService
+
   ) { }
 
   public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
@@ -173,6 +192,13 @@ export class WebhooksPaymentService {
     if (existedTransaction) {
       existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
+      await this.queueEventService.publish(
+        new QueueEvent({
+          channel: TRANSACTION_SUCCESS_CHANNEL,
+          eventName: EVENT.CREATED,
+          data: existedTransaction
+        })
+      );
       await existedTransaction.save();
     }
     return { success: true };
@@ -223,7 +249,8 @@ export class WebhooksPaymentService {
               data: new PaymentDto(renewalTransaction)
             })
           );
-          return { success: true };
+          redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
+          break;
         }
         transaction.status = PAYMENT_STATUS.SUCCESS;
         await this.queueEventService.publish(
@@ -242,6 +269,153 @@ export class WebhooksPaymentService {
 
     await transaction.save();
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
+    return { success: true };
+  }
+
+  public async stripePayoutWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data, account } = payload;
+    const responsePayout = data?.object;
+    const request = await this.payoutRequestModel.findOne({ payoutId: responsePayout.id });
+    const connectedAccount = await this.stripeService.getConnectAccountByAccountId(account);
+
+    switch (type) {
+      case 'payout.created':
+      {
+        if (request) {
+          return { ok: true };
+        }
+        const payoutData = {
+          ...responsePayout,
+          status: STATUSES.PENDING,
+          source: SOURCE_TYPE.PERFORMER,
+          sourceId: connectedAccount.sourceId,
+          paymentAccountType: 'stripe',
+          requestTokens: responsePayout.amount / 100,
+          tokenConversionRate: SettingService.getValueByKey(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1,
+          payoutId: responsePayout.id,
+          updatedAt: new Date(),
+          createdAt: new Date()
+        } as PayoutRequestModel;
+        await this.payoutRequestModel.create(payoutData);
+        break;
+      }
+      case 'payout.paid':
+        {
+          if (!request) {
+            throw new EntityNotFoundException();
+          }
+          const oldStatus = request.status;
+          merge(request, responsePayout);
+          request.updatedAt = new Date();
+          request.status = STATUSES.DONE;
+          await request.save();
+          await this.queueEventService.publish(new QueueEvent({
+            channel: PAYOUT_REQUEST_CHANEL,
+            eventName: PAYOUT_REQUEST_EVENT.UPDATED,
+            data: {
+              request,
+              oldStatus
+            }
+          }));
+        }
+        break;
+      default: break;
+    }
+    return { success: true };
+  }
+
+  public async stripeIdentityWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data } = payload;
+    const response = data?.object;
+    const { metadata } = response;
+    const user = await this.performerService.findById(metadata.user_id);
+    const oldVerifiedDocument = user.verifiedDocument;
+
+    switch (type) {
+      case 'identity.verification_session.created':
+      {
+        if (response) {
+          return { ok: true };
+        }
+        break;
+      }
+      case 'identity.verification_session.requires_input':
+      {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false });
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: VERIFY_DOCUMENT_STATUS_CHANNEL,
+            eventName: EVENT.REJECTED,
+            data: {
+              ...new PerformerDto(user)
+            }
+          })
+        );
+        break;
+      }
+      case 'identity.verification_session.verified':
+      {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true });
+        const newPerformer = await this.performerService.findById(metadata.user_id);
+        if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
+          await this.queueEventService.publish(
+            new QueueEvent({
+              channel: PERFORMER_UPDATE_STATUS_CHANNEL,
+              eventName: EVENT.UPDATED,
+              data: {
+                ...new PerformerDto(newPerformer),
+                oldVerifiedDocument
+              }
+            })
+          );
+        }
+        break;
+      }
+      case 'identity.verification_session.processing':
+      {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true });
+        break;
+      }
+      default: break;
+    }
+    return { success: true };
+  }
+
+  public async stripeAccountWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data, account } = payload;
+    const response = data?.object;
+    const { payouts_enabled, details_submitted } = response;
+    const { disabled_reason } = response.requirements;
+
+    switch (type) {
+      case 'account.updated':
+      {
+        if (disabled_reason?.includes('rejected')) {
+          await this.stripeService.updateOne({
+            accountId: account
+          }, {
+            status: 'rejected'
+          });
+          break;
+        }
+        if (payouts_enabled && details_submitted) {
+          await this.stripeService.updateOne({
+            accountId: account
+          }, {
+            status: 'active'
+          });
+          break;
+        }
+        break;
+      }
+      default: break;
+    }
     return { success: true };
   }
 }

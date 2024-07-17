@@ -8,14 +8,14 @@ export class EmailTemplateUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  subject: string;
+    subject: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  content: string;
+    content: string;
 
   @ApiProperty()
   @IsString()
-  layout: string;
+    layout: string;
 }

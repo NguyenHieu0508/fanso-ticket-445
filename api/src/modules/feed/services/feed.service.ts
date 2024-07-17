@@ -210,6 +210,9 @@ export class FeedService {
     const fromSourceId = user.roles && user.roles.includes('admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
     const performer = await this.performerService.findById(fromSourceId);
     if (!performer) throw new EntityNotFoundException();
+    if (!performer.verifiedDocument) {
+      throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
+    }
     const data = { ...payload } as any;
     data.slug = `post-${new Date().getTime()}`;
     const slugCheck = await this.feedModel.countDocuments({

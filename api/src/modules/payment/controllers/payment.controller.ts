@@ -16,13 +16,16 @@ import { UserDto } from 'src/modules/user/dtos';
 import { OrderService } from 'src/modules/order/services';
 import { PurchaseTokenPayload, SubscribePerformerPayload } from '../payloads';
 import { PaymentService } from '../services/payment.service';
+import { StripeService } from '../services/stripe.service';
 
 @Injectable()
 @Controller('payment')
 export class PaymentController {
   constructor(
     private readonly paymentService: PaymentService,
-    private readonly orderService: OrderService
+    private readonly orderService: OrderService,
+    private readonly stripeService: StripeService
+
   ) {}
 
   @Post('/subscribe/performers')

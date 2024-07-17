@@ -1,5 +1,26 @@
 .register-box {
   min-height: 80vh;
+  max-width: 600px;
+  margin: 0 auto;
+
+  :global .ant-select-selection-placeholder {
+    color: darkgray !important;
+  }
+
+  .item {
+    &:hover {
+      background-color: #e6f7ff;
+    }
+
+    &.active {
+      background-color: cyan;
+      color: #000;
+    }
+
+    :global .ant-list-item-meta-title {
+      font-size: 13px;
+    }
+  }
 
   .logo {
     text-align: center;
@@ -32,8 +53,7 @@
   .form-button {
     width: 400px;
     max-width: 100%;
-    background-image: linear-gradient(0deg, var(--colorPrimary), var(--colorPrimaryLight));
-    border-color: var(--colorPrimaryLight);
+    background-color: var(--colorPrimary);
     color: #fff;
     height: 48px;
     font-size: 16px;
@@ -100,11 +120,18 @@
     }
   }
 
+  :global .ant-select-disabled {
+    background: lightgrey;
+  }
+
   .upload-grp {
     :global .ant-form-item .ant-form-item-explain {
       color: var(--colorBlack)
     }
   }
+
+
+
 }
 
 .model-photo-verification {

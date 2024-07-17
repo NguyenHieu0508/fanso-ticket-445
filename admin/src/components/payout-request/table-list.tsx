@@ -7,6 +7,7 @@ import {
 import { formatDate } from '@lib/date';
 import { IPayoutRequest } from 'src/interfaces';
 import Link from 'next/link';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   dataSource: any[];
@@ -72,6 +73,8 @@ export function RequestPayoutTable(props: IProps) {
             return <Tag color="#656fde">Stripe</Tag>;
           case 'paypal':
             return <Tag color="#25397c">Paypal</Tag>;
+          case 'banking':
+            return <Tag color="red">Banking</Tag>;
           default:
             break;
         }
@@ -127,7 +130,11 @@ export function RequestPayoutTable(props: IProps) {
       columns={columns as any}
       rowKey={rowKey}
       loading={loading}
-      pagination={pagination}
+      pagination={{
+        ...pagination,
+        position: ['bottomCenter'],
+        simple: isMobile
+      }}
       onChange={onChange.bind(this)}
     />
   );

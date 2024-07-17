@@ -198,7 +198,7 @@ export class SelfUpdatePayload {
     team: string;
 
   @ApiProperty()
-  @IsNumber()
+  @IsString()
   @IsOptional()
     phoneNumber: string;
 
@@ -246,6 +246,16 @@ export class SelfUpdatePayload {
   @IsString()
   @IsOptional()
     managerEmail: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    managerPhoneNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    invitationCode: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

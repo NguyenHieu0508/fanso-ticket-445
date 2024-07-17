@@ -9,7 +9,7 @@ import {
   CategoryService, CategorySearchService, PerformerService, PerformerSearchService, OnboardingService
 } from './services';
 import {
-  CategoryController, AdminCategoryController, AdminPerformerController, PerformerController, OnboardingController
+  CategoryController, AdminCategoryController, AdminPerformerController, PerformerController
 } from './controllers';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -18,7 +18,8 @@ import { ReactionModule } from '../reaction/reaction.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { BlockModule } from '../block/block.module';
 import {
-  PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener, CategoryDeletedListener
+  PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener,
+  CategoryDeletedListener, PerformerSubscriptionStatsListener
 } from './listeners';
 import { FollowModule } from '../follow/follow.module';
 
@@ -49,14 +50,14 @@ import { FollowModule } from '../follow/follow.module';
     PerformerAssetsListener,
     PerformerConnectedListener,
     UpdatePerformerStatusListener,
-    CategoryDeletedListener
+    CategoryDeletedListener,
+    PerformerSubscriptionStatsListener
   ],
   controllers: [
     CategoryController,
     AdminCategoryController,
     AdminPerformerController,
-    PerformerController,
-    OnboardingController
+    PerformerController
   ],
   exports: [
     ...performerProviders,
@@ -64,4 +65,4 @@ import { FollowModule } from '../follow/follow.module';
     PerformerSearchService
   ]
 })
-export class PerformerModule {}
+export class PerformerModule { }

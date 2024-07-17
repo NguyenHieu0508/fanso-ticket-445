@@ -1,5 +1,6 @@
 import {
   Avatar,
+  PaginationProps,
   Table, Tag
 } from 'antd';
 import {
@@ -14,7 +15,7 @@ interface IProps {
   dataSource: any;
   rowKey: string;
   loading: boolean;
-  pagination: {};
+  pagination: PaginationProps;
   onChange: Function;
   deleteFeed: Function;
 }
@@ -172,7 +173,11 @@ export function TableListFeed(props: IProps) {
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{ ...pagination, simple: isMobile }}
+      pagination={{
+        ...pagination,
+        position: ['bottomCenter'],
+        simple: isMobile
+      }}
       onChange={onChange.bind(this)}
     />
   );

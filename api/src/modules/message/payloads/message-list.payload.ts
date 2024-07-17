@@ -7,5 +7,5 @@ export class MessageListRequest extends SearchRequest {
   @IsString()
   @IsMongoId()
   @IsOptional()
-  conversationId: string;
+    conversationId: string;
 }

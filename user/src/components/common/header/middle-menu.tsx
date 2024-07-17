@@ -76,7 +76,8 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
             <>
               <li className={classNames({ [style.active]: router.pathname === '/home' })}>
                 <Link href="/home">
-                  <HomeIcon />
+                  {/* <HomeIcon /> */}
+                  <img src='/booster-logo.png' className={style.homeImg} />
                 </Link>
               </li>
               {currentUser?.isPerformer ? (

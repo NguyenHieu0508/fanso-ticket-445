@@ -1,99 +1,65 @@
 import { SearchFilter } from '@components/common/search-filter';
 import { TableListProduct } from '@components/product/table-list-product';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+import { showError } from '@lib/utils';
 import { productService } from '@services/product.service';
 import {
   Button, Col, message, Row
 } from 'antd';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { isMobile } from 'react-device-detect';
+import { useRouter } from 'next/router';
+
+const statuses = [
+  {
+    key: '',
+    text: 'All'
+  },
+  {
+    key: 'active',
+    text: 'Active'
+  },
+  {
+    key: 'inactive',
+    text: 'Inactive'
+  }
+];
 
 function PerformerProductsList() {
-  const [list, setList] = useState([] as any);
-  const [searching, setSearching] = useState(false);
-  const [pagination, setPagination] = useState({
-    pageSize: 10,
-    current: 1,
-    total: 0
-  });
-  const [limit] = useState(10);
-  const [sort, setSort] = useState('desc');
-  const [sortBy, setSortBy] = useState('updatedAt');
-  const [filter, setFilter] = useState({});
-
-  const search = async () => {
-    try {
-      setSearching(true);
-      const resp = await productService.search({
-        ...filter,
-        limit,
-        offset: (pagination.current - 1) * limit,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total,
-        pageSize: limit
-      });
-    } catch (e) {
-      message.error('An error occurred, please try again!');
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  useEffect(() => {
-    search();
-  }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
-
-  const handleTableChange = (pag, filters, sorter) => {
-    const pager = { ...pagination };
-    pager.current = pag.current;
-    setPagination(pager);
-    setSortBy(sorter.field || 'updatedAt');
-    // eslint-disable-next-line no-nested-ternary
-    setSort(sorter.order
-      ? sorter.order === 'descend'
-        ? 'desc'
-        : 'asc'
-      : 'desc');
-  };
-
-  const handleFilter = (values) => {
-    setFilter({ ...filter, ...values });
-  };
+  const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
   const deleteProduct = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this product?')) {
-      return false;
+      return;
     }
     try {
       await productService.delete(id);
-      message.success('Deleted successfully');
-      await search();
+      message.success('Post deleted successfully');
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
-      const err = (await Promise.resolve(e)) || {};
-      message.error(err.message || 'An error occurred, please try again!');
+      showError(e);
     }
-    return true;
   };
 
-  const statuses = [
-    {
-      key: '',
-      text: 'All'
-    },
-    {
-      key: 'active',
-      text: 'Active'
-    },
-    {
-      key: 'inactive',
-      text: 'Inactive'
-    }
-  ];
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(productService.performerSearchUrl(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
+
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -123,11 +89,13 @@ function PerformerProductsList() {
       </div>
       <div className="table-responsive">
         <TableListProduct
-          dataSource={list}
+          dataSource={data?.data || []}
           rowKey="_id"
-          loading={searching}
+          loading={isLoading}
           pagination={{
-            ...pagination, position: ['bottomCenter'], showSizeChanger: false, simple: isMobile
+            total: data?.total || 0,
+            pageSize: Number(pageSize),
+            current: Number(current)
           }}
           onChange={handleTableChange}
           deleteProduct={deleteProduct}

@@ -1,149 +1,212 @@
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
-  Button, Col, Form, Input, message,
+  Button, Col, Form, Input,
   Row, Select,
   Radio,
   Space,
-  Divider
+  List,
+  Divider,
+  Skeleton
 } from 'antd';
 import {
-  InstagramOutlined, TikTokOutlined, XOutlined
+  InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
 } from '@ant-design/icons';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
 import type { RadioChangeEvent } from 'antd';
 import classNames from 'classnames';
 import { performerService } from '@services/performer.service';
+import { login } from '@redux/auth/actions';
+import { utilsService } from '@services/utils.service';
+import { IPerformer } from '@interfaces/performer';
+import InfiniteScroll from 'react-infinite-scroll-component';
+import { debounce } from 'lodash';
 import style from './model-register-form.module.scss';
 
 const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
-  siteName: state.settings.siteName
+  siteName: state.settings.siteName,
+  currentUser: state.user.current
 });
 
-const connector = connect(mapStatesToProps);
+const mapDispatchToProps = {
+  handleLogin: login
+};
+
+const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
+  currentUser :IPerformer;
+  handleLogin : Function;
 }
 
 const educationOptions = [
   { label: 'College', value: 'College' },
   { label: 'High School', value: 'High School' },
-  { label: 'Other', value: '' }
+  { label: 'Other', value: 'Other' }
 ];
 
 const teamOptions = [
   { label: 'All Teams', value: '' },
-  { label: 'Men\'s', value: 'Men' },
-  { label: 'Women\'s', value: 'Women' }
+  { label: 'Men\'s', value: 'men' },
+  { label: 'Women\'s', value: 'women' }
 ];
 
+const otherCollege = [{
+  id: 'other',
+  displayName: 'Other/Not listed',
+  nickName: '',
+  mascot: '',
+  abbreviation: '',
+  city: '',
+  state: '',
+  country: '',
+  fullName: 'Other/Not listed',
+  division: '',
+  color1: '',
+  color2: ''
+}];
+
 function ModelRegisterForm({
-  siteName
+  currentUser,
+  handleLogin
 }: P) {
-  const router = useRouter();
-  const idFile = useRef(null);
-  const documentFile = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [educationType, setEducationType] = useState('College');
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
+  const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Teams');
   const [teamTabName, setTeamTabName] = useState('All Teams');
-  const [schools, setSchools] = useState([]);
-  const [teams, setTeams] = useState([]);
-  const [teamType, setTeamType] = useState('');
-  const [schoolType, setSchoolType] = useState('College');
+  const [schools, setSchools] = useState({ data: [], total: 0 });
+  const [teams, setTeams] = useState({ data: [], total: 0 });
+  const [states, setState] = useState([]);
+  const [showSchoolName, setShowSchoolName] = useState(false);
+  const [showSelectSchool, setShowSelectSchool] = useState(true);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [educationPage, setEducationPage] = useState(1);
+  const [teamPage, setTeamPage] = useState(1);
+  const [limit] = useState(99);
+  const [q, setQ] = useState('');
+  const [sortBy, setSortBy] = useState('displayName');
+  const [sort, setSort] = useState('asc');
 
-  const getSchoolsList = async () => {
+  const [formRef] = Form.useForm();
+
+  const getSchoolsList = async (more = false, refresh = false) => {
     try {
-      const resp = await performerService.getListSchools({ type: schoolType });
+      const newPage = more ? educationPage + 1 : educationPage;
+      setLoading(true);
+      const { data: resp } = await performerService.getListSchools({
+        limit,
+        offset: refresh ? 0 : (newPage) * limit,
+        q,
+        sort,
+        sortBy
+      });
       if (resp) {
-        setSchools(resp.data);
+        !more ? setSchools({ data: resp.data, total: resp.total }) : setSchools({ data: schools.data.concat(resp.data), total: resp.total });
+      }
+      setEducationPage(refresh ? 0 : newPage);
+    } catch (error) {
+      showError(error || 'Something went wrong! Please try again');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = debounce(async (value: string) => {
+    setQ(value);
+  }, 500);
+
+  const getTeamsList = async (more = false, refresh = false) => {
+    try {
+      const newPage = more ? teamPage + 1 : teamPage;
+      const { data: resp } = await performerService.getListTeams({
+        gender: teamType,
+        limit,
+        offset: refresh ? 0 : (newPage) * limit
+      });
+      if (resp) {
+        setTeams({ data: !more ? resp.data : teams.data.concat(resp.data), total: resp.total });
       }
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
     }
   };
 
-  const getTeamsList = async () => {
-    try {
-      const resp = await performerService.getListTeams({ type: teamType });
-      if (resp) {
-        setTeams(resp.data);
-      }
-    } catch (error) {
-      showError(error || 'Something went wrong! Please try again');
+  const handleGetStates = async (countryCode) => {
+    const resp = await utilsService.statesList(countryCode);
+    setState(resp.data);
+    const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
+    if (eState) {
+      formRef.setFieldsValue({ state: eState });
     }
+  };
+
+  const handleSelectEducation = async (item) => {
+    await formRef.setFieldsValue({ education: item.id });
+    setShowSchoolName(item.id === 'other');
+    setSelectedItem(item);
   };
 
   useEffect(() => {
-    getTeamsList();
+    handleGetStates('US');
+  }, []);
+
+  useEffect(() => {
+    getSchoolsList(false, true);
+  }, [q]);
+
+  useEffect(() => {
+    getTeamsList(false, true);
   }, [teamType]);
 
-  useEffect(() => {
-    getSchoolsList();
-  }, [schoolType]);
-
-  const onFileReaded = (file: File, type: string) => {
-    if (file && type === 'idFile') {
-      // this.idVerificationFile = file;
-      idFile.current = file;
-    }
-    if (file && type === 'documentFile') {
-      // this.documentVerificationFile = file;
-      documentFile.current = file;
-    }
+  const handleLoadMore = (type : string) => {
+    type === 'school' && getSchoolsList(true, false);
   };
 
   const register = async (values: any) => {
     try {
       const data = values;
-      setLoading(true);
+      setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
-
-      message.success(
-        <div className="text-center">
-          <h4>{`Thank you for applying to be a ${siteName || 'Fanso'} athlete!`}</h4>
-          <p>
-            {respData?.message
-              || 'Your application will be processed within 24 to 48 hours, most times sooner. You will get an email notification sent to your email address with the status update.'}
-          </p>
-        </div>,
-        15
-      );
-      router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+      if (respData) {
+        handleLogin({ password: data.password, username: data.username });
+      }
     } catch (e) {
       showError(e);
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
     switch (type) {
       case 'education':
-      { setEducationTabValue(value);
+      {
+        setEducationType(value);
+        setEducationTabValue(value);
         const tabName = educationOptions.filter((s) => s.value === value);
         setEducationTabName(tabName[0].label);
-        setSchoolType(value);
+        setShowSchoolName(value === 'High School');
+        setShowSelectSchool(value === 'College');
         break;
       }
       case 'team':
-      { setTeamTabValue(value);
+      {
+        setTeamType(value);
+        setTeamTabValue(value);
         const tabName = teamOptions.filter((s) => s.value === value);
         setTeamTabName(tabName[0].label);
-        setTeamType(value);
         break;
       }
       default:
@@ -167,6 +230,7 @@ function ModelRegisterForm({
           }}
           onFinish={register}
           scrollToFirstError
+          form={formRef}
         >
           <Row>
             <Col span={24}>
@@ -175,18 +239,78 @@ function ModelRegisterForm({
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
+                    {showSelectSchool && (
                     <Form.Item name="education" rules={[{ required: true }]}>
-                      <Select
-                        style={{ width: '100%' }}
-                        placeholder={`Select ${educationTabName}`}
-                      >
-                        {schools.map((s : any) => (
-                          <Select.Option key={s.Id} value={s.Id}>
-                            {s.Name || s.Id}
-                          </Select.Option>
-                        ))}
-                      </Select>
+                      {educationType !== 'College' ? (
+                        <Select
+                          style={{ width: '100%' }}
+                          placeholder={`Select ${educationTabName}`}
+                          onChange={handleSelectEducation}
+                        >
+
+                          {otherCollege.concat(schools.data).map((s : any) => (
+                            <Select.Option key={s.id} value={s.id}>
+                              {s.displayName || s.fullName}
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      ) : (
+                        <>
+                          <Select
+                            value={q || undefined}
+                            showSearch
+                            filterOption={false}
+                            listHeight={400}
+                            className={classNames(style['search-box'])}
+                            placeholder="Search"
+                            onSearch={(e) => handleSearch(e)}
+                            open={false}
+                            defaultActiveFirstOption={false}
+                            autoClearSearchValue={false}
+                            suffixIcon={<SearchOutlined />}
+                          />
+                          <div
+                            id="scrollableDiv"
+                            style={{
+                              height: 300,
+                              overflow: 'scroll',
+                              padding: '0 16px',
+                              border: '1px solid rgba(140, 140, 140, 0.35)'
+                            }}
+                          >
+                            <InfiniteScroll
+                              dataLength={schools?.data.length}
+                              next={() => handleLoadMore('school')}
+                              hasMore={schools?.data.length < schools.total}
+                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
+                              scrollableTarget="scrollableDiv"
+                            >
+                              <List
+                                loading={loading}
+                                dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
+                                renderItem={(item:any) => (
+                                  <List.Item
+                                    className={
+                                    classNames(
+                                      style.item,
+                                      { [style.active]: item?.id === selectedItem?.id }
+                                    )
+                                  }
+                                    key={item.id}
+                                    onClick={() => handleSelectEducation(item)}
+                                  >
+                                    <List.Item.Meta
+                                      title={<span>{item.displayName || item.fullName}</span>}
+                                    />
+                                  </List.Item>
+                                )}
+                              />
+                            </InfiniteScroll>
+                          </div>
+                        </>
+                      )}
                     </Form.Item>
+                    ) }
                   </Space>
                 </Col>
                 <Divider>Sport</Divider>
@@ -198,9 +322,9 @@ function ModelRegisterForm({
                         style={{ width: '100%' }}
                         placeholder={`Select ${teamTabName}`}
                       >
-                        {teams.map((s : any) => (
-                          <Select.Option key={s.sport} value={s.sport}>
-                            {s.sport}
+                        {teams.data.map((s : any) => (
+                          <Select.Option key={s._id} value={s.slug}>
+                            {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                           </Select.Option>
                         ))}
                       </Select>
@@ -296,33 +420,6 @@ function ModelRegisterForm({
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item name="country" rules={[{ required: true }]}>
-                    <Select showSearch optionFilterProp="label">
-                      {COUNTRIES.map((c) => (
-                        <Option value={c.code} key={c.code} label={c.name}>
-                          <img alt="country_flag" src={c.flag} width="25px" />
-                          {' '}
-                          {c.name}
-                        </Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="phoneNumber"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true },
-                      {
-                        // eslint-disable-next-line prefer-regex-literals
-                        pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                        message: 'Please enter valid phone number format eg +86 800 555 1234'
-                      }]}
-                  >
-                    <Input placeholder="Phone Number" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
                   <Form.Item
                     name="password"
                     validateTrigger={['onChange', 'onBlur']}
@@ -363,6 +460,72 @@ function ModelRegisterForm({
                   </Form.Item>
                 </Col>
                 <Col span={12}>
+                  <Form.Item name="country" rules={[{ required: true }]}>
+                    <Select
+                      showSearch
+                      optionFilterProp="label"
+                      onChange={(val: string) => handleGetStates(val)}
+
+                    >
+                      {COUNTRIES.map((c) => (
+                        <Option value={c.code} key={c.code} label={c.name}>
+                          <img alt="country_flag" src={c.flag} width="25px" />
+                          {' '}
+                          {c.name}
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="state">
+                    <Select
+                      disabled={formRef.getFieldValue('country') !== 'US'}
+                      placeholder="State"
+                      optionFilterProp="label"
+                      showSearch
+                    >
+                      {states.map((state) => (
+                        <Option value={state} label={state} key={state}>
+                          {state}
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="city"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="City" />
+                  </Form.Item>
+                </Col>
+                {showSchoolName && (
+                <Col span={12}>
+                  <Form.Item
+                    name="schoolName"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="School Name" />
+                  </Form.Item>
+                </Col>
+                )}
+                <Col span={12}>
+                  <Form.Item
+                    name="phoneNumber"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+                        // eslint-disable-next-line prefer-regex-literals
+                        pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                        message: 'Please enter valid phone number format eg +86 800 555 1234'
+                      }]}
+                  >
+                    <Input placeholder="Phone Number" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
                   <Form.Item
                     name="position"
                     validateTrigger={['onChange', 'onBlur']}
@@ -378,6 +541,16 @@ function ModelRegisterForm({
                     <Input placeholder="Jersey # (optional)" />
                   </Form.Item>
                 </Col>
+                {educationType === 'College' && (
+                <Col span={12}>
+                  <Form.Item
+                    name="previousSchoolName"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="Previous High School" />
+                  </Form.Item>
+                </Col>
+                )}
                 <Divider>Socials (all optional)</Divider>
                 <Col span={12}>
                   <Form.Item
@@ -463,97 +636,6 @@ function ModelRegisterForm({
                     <Input placeholder="Invilation Code" />
                   </Form.Item>
                 </Col>
-                {/* <Col span={12}>
-                  <Form.Item
-                    name="username"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      { required: true, message: 'Please input your username!' },
-                      {
-
-                        pattern: /^[a-z0-9]+$/g,
-                        message: 'Username must contain only lowercase alphanumerics only!'
-                      },
-                      { min: 3, message: 'username must containt at least 3 characters' }
-                    ]}
-                  >
-                    <Input placeholder="Username" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="username"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      { required: true, message: 'Please input your username!' },
-                      {
-
-                        pattern: /^[a-z0-9]+$/g,
-                        message: 'Username must contain only lowercase alphanumerics only!'
-                      },
-                      { min: 3, message: 'username must containt at least 3 characters' }
-                    ]}
-                  >
-                    <Input placeholder="Username" />
-                  </Form.Item>
-                </Col> */}
-                {/* <Col span={12}>
-                  <Form.Item
-                    name="dateOfBirth"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
-                        required: true,
-                        message: 'Select your date of birth'
-                      }
-                    ]}
-                  >
-                    <DatePicker
-                      placeholder="Date of Birth (MM/DD/YY)"
-                      format="MM/DD/YY"
-                      disabledDate={(currentDate) => currentDate > dayjs().subtract(18, 'year').startOf('day') && currentDate < dayjs().subtract(100, 'year').startOf('day')}
-                    />
-                  </Form.Item>
-                </Col> */}
-
-                {/* <Col span={12}>
-                  <Form.Item
-                    name="gender"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: true, message: 'Please select your gender' }]}
-                  >
-                    <Select>
-                      <Option value="male" key="male">
-                        Male
-                      </Option>
-                      <Option value="female" key="female">
-                        Female
-                      </Option>
-                      <Option value="transgender" key="trans">
-                        Trans
-                      </Option>
-                    </Select>
-                  </Form.Item>
-                </Col> */}
-
-                {/* {categories.length > 0 && (
-                  <Col span={24}>
-                    <Form.Item
-                      name="categoryIds"
-                      validateTrigger={['onChange', 'onBlur']}
-                      rules={[{ required: true, message: 'Please select your categories' }]}
-                    >
-                      <Select showSearch mode="multiple" placeholder="Select your categories">
-                        {categories.map((s) => (
-                          <Select.Option key={s._id} value={s._id}>
-                            {s.name}
-                          </Select.Option>
-                        ))}
-                      </Select>
-                    </Form.Item>
-                  </Col>
-                )} */}
-
               </Row>
             </Col>
           </Row>
@@ -561,8 +643,8 @@ function ModelRegisterForm({
             <Button
               type="primary"
               htmlType="submit"
-              disabled={loading}
-              loading={loading}
+              disabled={submitting}
+              loading={submitting}
               className={style['form-button']}
             >
               CREATE YOUR ACCOUNT
@@ -582,7 +664,7 @@ function ModelRegisterForm({
             <Link href="/page/privacy-policy" target="_blank">
               Privacy Policy
             </Link>
-            , and confirm that you are at least 18 years old.
+            .
           </p>
           <p>
             Have an account already?

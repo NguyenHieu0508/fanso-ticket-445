@@ -91,7 +91,7 @@ function ScrollListFeed({
         <div className={style['fixed-scroll']}>
           <Alert
             className="text-center"
-            message="No post was found"
+            message="No posts were found"
             type="info"
           />
         </div>

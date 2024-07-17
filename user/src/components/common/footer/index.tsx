@@ -19,12 +19,9 @@ const connector = connect(mapStates);
 export type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type IProps = {
-  customId?: string;
 } & PropsFromRedux;
 
 function Footer({
-  customId = '',
-  siteName,
   user = null,
   menus = []
 }: IProps) {
@@ -71,7 +68,7 @@ function Footer({
         </li>
         <li key="model" className={router.pathname === '/athlete' ? 'active' : ''}>
           <Link href="/athlete">
-            Athlete
+            Athletes
           </Link>
         </li>
         <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>
@@ -95,7 +92,7 @@ function Footer({
       className={classNames(
         style['main-footer']
       )}
-      id={customId || 'main-footer'}
+      id="main-footer"
     >
       <div className="main-container">
         {renderMenus()}
@@ -105,9 +102,5 @@ function Footer({
     </div>
   );
 }
-
-Footer.defaultProps = {
-  customId: ''
-};
 
 export default connector(Footer);

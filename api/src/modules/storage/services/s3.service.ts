@@ -15,6 +15,8 @@ import {
 } from '../interfaces';
 import { S3ObjectCannelACL } from '../contants';
 
+require('aws-sdk/lib/maintenance_mode_message').suppress = true;
+
 export class S3Service {
   static listObjects(
     params: AWS.S3.ListObjectsRequest,

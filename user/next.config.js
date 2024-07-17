@@ -43,6 +43,7 @@ const nextConfig = {
   optimizeFonts: true,
   poweredByHeader: false,
   swcMinify: true,
+  transpilePackages: ['antd', '@ant-design', 'rc-util', 'rc-pagination', 'rc-picker', 'rc-notification', 'rc-tooltip', 'rc-tree', 'rc-table'],
   serverRuntimeConfig: {
     // Will only be available on the server side
     API_ENDPOINT: process.env.API_SERVER_ENDPOINT || process.env.API_ENDPOINT

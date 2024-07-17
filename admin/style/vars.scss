@@ -33,3 +33,13 @@
   --colorGray: #484848;
   --colorBackground: #171717;
 }
+
+@keyframes skeleton-loading {
+  0% {
+    background-color: hsl(0, 0%, 96.9%);
+  }
+
+  100% {
+    background-color: hsl(0, 0%, 80%);
+  }
+}

@@ -43,15 +43,19 @@ export class PerformerDto {
 
   verifiedDocument: boolean;
 
+  submittedDocument :boolean;
+
   isFeatured: boolean;
 
   twitterConnected: boolean;
 
   googleConnected: boolean;
 
-  avatar?: string;
+  stripeConnected: boolean;
 
-  cover?: string;
+  avatar: string;
+
+  cover: string;
 
   gender: string;
 
@@ -176,6 +180,14 @@ export class PerformerDto {
 
   managerEmail: string;
 
+  managerPhoneNumber : string;
+
+  schoolName: string;
+
+  previousSchoolName :string;
+
+  invitationCode: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -231,8 +243,10 @@ export class PerformerDto {
         'verifiedEmail',
         'verifiedAccount',
         'verifiedDocument',
+        'submittedDocument',
         'twitterConnected',
         'googleConnected',
+        'stripeConnected',
         'isOnline',
         'welcomeVideoId',
         'welcomeVideoPath',
@@ -260,7 +274,11 @@ export class PerformerDto {
         'personalWeb',
         'managerName',
         'company',
-        'managerEmail'
+        'managerEmail',
+        'managerPhoneNumber',
+        'schoolName',
+        'previousSchoolName',
+        'invitationCode'
       ])
     );
   }
@@ -301,7 +319,23 @@ export class PerformerDto {
       sexualOrientation: this.sexualOrientation,
       isPerformer: true,
       isFollowed: this.isFollowed,
-      isFeatured: this.isFeatured
+      isFeatured: this.isFeatured,
+      phoneNumber: this.phoneNumber,
+      team: this.team,
+      education: this.education,
+      position: this.position,
+      jersey: this.jersey,
+      instagram: this.instagram,
+      tiktok: this.tiktok,
+      twitter: this.twitter,
+      personalWeb: this.personalWeb,
+      managerName: this.managerName,
+      company: this.company,
+      managerEmail: this.managerEmail,
+      managerPhoneNumber: this.managerPhoneNumber,
+      schoolName: this.schoolName,
+      previousSchoolName: this.previousSchoolName,
+      invitationCode: this.invitationCode
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -311,6 +345,7 @@ export class PerformerDto {
       googleConnected: this.googleConnected,
       verifiedEmail: this.verifiedEmail,
       verifiedDocument: this.verifiedDocument,
+      submittedDocument: this.submittedDocument,
       email: this.email,
       phone: this.phone,
       phoneCode: this.phoneCode,
@@ -329,6 +364,7 @@ export class PerformerDto {
       bankingInformation: this.bankingInformation,
       welcomeVideoId: this.welcomeVideoId,
       paypalSetting: this.paypalSetting,
+      stripeConnected: this.stripeConnected,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
@@ -421,6 +457,7 @@ export class PerformerDto {
       welcomeVideoPath: FileDto.getPublicUrl(this.welcomeVideoPath),
       activateWelcomeVideo: this.activateWelcomeVideo,
       verifiedAccount: this.verifiedAccount,
+      submittedDocument: this.submittedDocument,
       isBookMarked: this.isBookMarked,
       isSubscribed: this.isSubscribed,
       lastStreamingTime: this.lastStreamingTime,
@@ -441,7 +478,10 @@ export class PerformerDto {
       twitter: this.twitter,
       managerName: this.managerName,
       company: this.company,
-      managerEmail: this.managerEmail
+      managerEmail: this.managerEmail,
+      schoolName: this.schoolName,
+      previousSchoolName: this.previousSchoolName,
+      stripeConnected: this.stripeConnected
     } as any;
   }
 }

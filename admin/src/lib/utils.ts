@@ -74,23 +74,6 @@ export function queryAncestors(array, current, parentId, id = 'id') {
   return result;
 }
 
-export function getResponseError(data: any) {
-  if (!data) {
-    return '';
-  }
-
-  if (Array.isArray(data.message)) {
-    const item = data.message[0];
-    if (!item.constraints) {
-      return data.error || 'Bad request!';
-    }
-    return Object.values(item.constraints)[0];
-  }
-
-  // TODO - parse for langauge or others
-  return typeof data.message === 'string' ? data.message : 'Bad request!';
-}
-
 export function validateUsername(text: string) {
   return /^[a-z0-9]+$/.test(text);
 }

@@ -1,5 +1,5 @@
 import CommentWrapper from '@components/comment/comment-wrapper';
-import PerformerAvatar from '@components/performer/performer-avatar';
+import PerformerAvatar from '@components/performer/common/performer-avatar';
 import { IPerformer } from '@interfaces/performer';
 import { IVideo } from '@interfaces/video';
 import { Tabs } from 'antd';

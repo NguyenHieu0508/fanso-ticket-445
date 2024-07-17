@@ -1,5 +1,4 @@
 import Head from 'next/head';
-import { useEffect, useState } from 'react';
 import { message } from 'antd';
 import Page from '@components/common/layout/page';
 import { feedService } from '@services/feed.service';
@@ -8,89 +7,52 @@ import { TableListFeed } from '@components/feed/table-list';
 import { BreadcrumbComponent } from '@components/common';
 import { showError } from '@lib/message';
 import { useRouter } from 'next/router';
-import { usePagination, useSearch } from '@lib/request';
-import { isMobile } from 'react-device-detect';
+import { useClientFetch } from '@lib/request';
+import { buildUrl } from '@lib/string';
+
+const types = [
+  { key: '', text: 'All Posts' },
+  { key: 'video', text: 'Video' },
+  { key: 'photo', text: 'Photo' },
+  { key: 'text', text: 'Text' },
+  { key: 'scheduled-streaming', text: 'Scheduled streaming' }
+];
 
 function Feeds() {
-  const limit = 10;
-  const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
-  const { query, setFieldsValue } = useSearch(limit);
-  const [searching, setSearching] = useState(false);
-  const [list, setList] = useState([]);
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sort, setSort] = useState('desc');
   const router = useRouter();
+  const {
+    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+  } = router.query;
 
-  const search = async () => {
-    try {
-      setSearching(true);
-      const resp = await feedService.search({
-        ...query,
-        limit,
-        offset: (pagination.current - 1) * pagination.pageSize,
-        sort,
-        sortBy
-      });
-      setList(resp.data.data);
-      setPagination({
-        ...pagination,
-        total: resp.data.total
-      });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setSearching(false);
-    }
-  };
+  const {
+    data, error, isLoading, handleFilter, handleTableChange
+  } = useClientFetch(buildUrl(feedService.searchEndpoint(), {
+    ...router.query,
+    sort,
+    sortBy,
+    limit: pageSize,
+    offset: (Number(current) - 1) * Number(pageSize)
+  }));
 
-  useEffect(() => {
-    search();
-  }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
-
-  const handleTableChange = async (page, filters, sorter) => {
-    const pager = { ...page };
-    pager.current = page.current;
-    setPagination(page);
-    if (sorter) {
-      setSortBy(sorter.field || 'createdAt');
-      // eslint-disable-next-line no-nested-ternary
-      setSort(sorter.order ? sorter.order === 'descend' ? 'desc' : 'asc' : 'desc');
-    }
-  };
-
-  const handleFilter = async (values) => {
-    setFieldsValue(values);
-  };
-
-  const deleteFeed = async (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('All earnings related to this post will be refunded. Are you sure to remove it?')) {
       return;
     }
     try {
       await feedService.delete(id);
       message.success('Post deleted successfully');
-      search();
+      router.replace({
+        pathname: router.pathname,
+        query: router.query
+      });
     } catch (e) {
       showError(e);
     }
   };
 
-  useEffect(() => {
-    if (router?.query?.performerId || router?.query?.galleryId) {
-      setFieldsValue({
-        performerId: router?.query?.performerId || '',
-        galleryId: router?.query?.galleryId || ''
-      });
-    }
-  }, [JSON.stringify(router.query)]);
-
-  const type = !router?.query?.type ? [
-    { key: '', text: 'All Posts' },
-    { key: 'video', text: 'Video' },
-    { key: 'photo', text: 'Photo' },
-    { key: 'text', text: 'Text' },
-    { key: 'scheduled-streaming', text: 'Scheduled streaming' }
-  ] : [];
+  if (error) {
+    showError(error);
+  }
 
   return (
     <>
@@ -102,7 +64,7 @@ function Feeds() {
         <SearchFilter
           onSubmit={handleFilter}
           dateRange
-          type={type}
+          type={types}
           searchWithPerformer
           performerId={`${router?.query?.performerId || ''}`}
           defaultType={`${router?.query?.type || ''}`}
@@ -110,17 +72,16 @@ function Feeds() {
         <div style={{ marginBottom: '20px' }} />
         <div className="table-responsive">
           <TableListFeed
-            dataSource={list}
+            dataSource={data?.data || []}
             rowKey="_id"
-            loading={searching}
+            loading={isLoading}
             pagination={{
-              ...pagination,
-              position: ['bottomCenter'],
-              showSizeChanger: false,
-              simple: isMobile
+              current: Number(current),
+              total: data?.total || 0,
+              pageSize: Number(pageSize)
             }}
             onChange={handleTableChange}
-            deleteFeed={deleteFeed}
+            deleteFeed={handleDelete}
           />
         </div>
       </Page>

@@ -5,7 +5,7 @@ import {
   PerformerSchema,
   BankingSettingSchema,
   SchoolSchema,
-  TeamSchema
+  SportSchema
 } from '../schemas';
 import { PaymentGatewaySettingSchema } from '../schemas/payment-gateway-setting.schema';
 
@@ -13,7 +13,7 @@ export const PERFORMER_MODEL_PROVIDER = 'PERFORMER_MODEL';
 export const PERFORMER_CATEGORY_MODEL_PROVIDER = 'PERFORMER_CATEGORY_MODEL';
 export const PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER = 'PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER';
 export const PERFORMER_BANKING_SETTING_MODEL_PROVIDER = 'PERFORMER_BANKING_SETTING_MODEL_PROVIDER';
-export const TEAM_PROVIDER = 'TEAM_PROVIDER';
+export const SPORT_PROVIDER = 'SPORT_PROVIDER';
 export const SCHOOL_PROVIDER = 'SCHOOL_PROVIDER';
 
 export const performerProviders = [
@@ -41,8 +41,8 @@ export const performerProviders = [
     inject: [MONGO_DB_PROVIDER]
   },
   {
-    provide: TEAM_PROVIDER,
-    useFactory: (connection: Connection) => connection.model('Team', TeamSchema),
+    provide: SPORT_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('Sport', SportSchema),
     inject: [MONGO_DB_PROVIDER]
   },
   {

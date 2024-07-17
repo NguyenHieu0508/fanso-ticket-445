@@ -132,7 +132,8 @@ export abstract class APIRequest {
     } = {
       onProgress() { },
       method: 'POST'
-    }
+    },
+    pauseButton = null
   ) {
     const baseApiEndpoint = this.getBaseApiEndpoint();
     const uploadUrl = isUrl(url) ? url : `${baseApiEndpoint}${url}`;
@@ -182,6 +183,12 @@ export abstract class APIRequest {
       const token: any = cookie.get(TOKEN);
       req.setRequestHeader('Authorization', token || '');
       req.send(formData);
+      if (pauseButton) {
+        pauseButton.addEventListener('click', () => {
+          req.abort();
+          reject();
+        });
+      }
     });
   }
 }

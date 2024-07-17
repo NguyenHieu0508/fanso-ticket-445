@@ -46,8 +46,6 @@ import { CCBillService } from './ccbill.service';
 import { StripeService } from './stripe.service';
 import { PaymentDto } from '../dtos';
 
-const ccbillCancelUrl = 'https://datalink.ccbill.com/utils/subscriptionManagement.cgi';
-
 @Injectable()
 export class PaymentService {
   constructor(
@@ -126,13 +124,15 @@ export class PaymentService {
       ],
       couponInfo,
       status: paymentGateway === 'stripe' ? PAYMENT_STATUS.PENDING : PAYMENT_STATUS.CREATED,
-      paymentResponseInfo: null
+      paymentResponseInfo: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
   }
 
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto, order: OrderModel) {
     const {
-      type, performerId
+      type, performerId, cardId
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
@@ -178,19 +178,33 @@ export class PaymentService {
       });
     }
     if (paymentGateway === 'stripe') {
-      return this.stripeService.subscription({
-        amount: order.totalPrice,
-        transactionId: transaction._id.toString(),
-        type: order.type,
-        performerId: order?.performerId?.toString() || '',
-        userId: order?.userId?.toString() || '',
-        name: 'tt',
-        email: user.email,
-        recurring: {
-          interval: 'month',
-          interval_count: order.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 1 : 12
-        }
-      });
+      if (!cardId) {
+        throw new HttpException('Please add a payment card', 422);
+      }
+      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
+      if (plan) {
+        transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
+        transaction.paymentResponseInfo = plan;
+        transaction.invoiceId = plan.latest_invoice as any;
+        await this.subscriptionService.updateSubscriptionId(new PaymentDto(transaction), plan.id);
+      }
+      if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
+        await this.queueEventService.publish(
+          new QueueEvent({
+            channel: TRANSACTION_SUCCESS_CHANNEL,
+            eventName: EVENT.CREATED,
+            data: new PaymentDto(transaction)
+          })
+        );
+        await this.socketUserService.emitToUsers(
+          transaction.sourceId,
+          'payment_status_callback',
+          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
+        );
+      }
+      await transaction.save();
+      return new PaymentDto(transaction).toResponse();
     }
 
     throw new MissingConfigPaymentException();
@@ -217,6 +231,8 @@ export class PaymentService {
     paymentTransaction.paymentResponseInfo = null;
     paymentTransaction.status = PAYMENT_STATUS.CREATED;
     paymentTransaction.couponInfo = couponInfo;
+    paymentTransaction.createdAt = new Date();
+    paymentTransaction.updatedAt = new Date();
     await paymentTransaction.save();
     return paymentTransaction;
   }
@@ -316,6 +332,7 @@ export class PaymentService {
     if (!ccbillClientAccNo || !ccbillDatalinkUsername || !ccbillDatalinkPassword) {
       throw new MissingConfigPaymentException();
     }
+    const ccbillCancelUrl = 'https://datalink.ccbill.com/utils/subscriptionManagement.cgi';
     const resp = await axios.get(`${ccbillCancelUrl}?subscriptionId=${subscriptionId}&username=${ccbillDatalinkUsername}&password=${ccbillDatalinkPassword}&action=cancelSubscription&clientAccnum=${ccbillClientAccNo}`);
     // TODO tracking data response
     if (resp?.data && resp?.data.includes('"results"\n"1"\n')) {

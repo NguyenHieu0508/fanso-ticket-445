@@ -1,6 +1,6 @@
 :root {
-  --colorPrimaryLight: #42b1e8;
-  --colorPrimary: #42b1e8;
+  --colorPrimaryLight: #abdfff;
+  --colorPrimary: #005aa0;
   --colorSecondary: #ff0066;
   --colorOrange: #ffa75c;
   --colorLight: #ccf1ff;
@@ -15,6 +15,10 @@
   --colorGray: #ccc;
   --colorLightGrey: #ddd;
   --colorLightBlue: #eeeeee;
+  --colorOffWhite: #f7efe4;
+  --colorGrey50: #f7f7f7;
+  --colorGreyBorder: #f0f1f2;
+  --navHeight: 61px;
 }
 
 [data-theme='dark'] {

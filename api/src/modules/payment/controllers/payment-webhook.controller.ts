@@ -9,8 +9,6 @@ import {
   Body,
   Query,
   ForbiddenException,
-  Req,
-  Response,
   UseGuards
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
@@ -71,13 +69,30 @@ export class PaymentWebhookController {
   @Post('/stripe/callhook')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async stripeCallhook(
-    @Req() req: any,
-    @Response() res: any
-  ): Promise<any> {
-    await this.paymentService.stripeSuccessWebhook(req);
-    res.setHeader('content-type', 'text/plain');
-    res.send('OK');
+  async stripePaymentCallhook(
+    @Body() payload: Record<string, string>
+  ): Promise<DataResponse<any>> {
+    const { type } = payload; // event type
+    if (!type.includes('account') && !type.includes('payment_intent') && !type.includes('customer.subscription') && !type.includes('payout') && !(type.includes('identity'))) {
+      return DataResponse.ok(false);
+    }
+    let info;
+    if (type.includes('account')) {
+      info = await this.webhooksPaymentService.stripeAccountWebhook(payload);
+    }
+    if (type.includes('customer.subscription')) {
+      info = await this.webhooksPaymentService.stripeSubscriptionWebhook(payload);
+    }
+    if (type.includes('payment_intent')) {
+      info = await this.webhooksPaymentService.stripePaymentWebhook(payload);
+    }
+    if (type.includes('payout')) {
+      info = await this.webhooksPaymentService.stripePayoutWebhook(payload);
+    }
+    if (type.includes('identity')) {
+      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
+    }
+    return DataResponse.ok(info);
   }
 
   @Post('/stripe/confirm-intent')

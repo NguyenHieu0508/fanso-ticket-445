@@ -1,59 +1,41 @@
-import { skeletonLoading } from '@lib/loading';
-import { showError } from '@lib/utils';
-import { performerService } from '@services/index';
-import { message, Tabs } from 'antd';
+import { ISettings } from '@interfaces/setting';
+import { Tabs } from 'antd';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useState } from 'react';
-import { connect } from 'react-redux';
-import {
-  IPerformer
-} from 'src/interfaces';
-import {
-  updateUserSuccess
-} from 'src/redux/user/actions';
+import { useSelector } from 'react-redux';
 
-const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'), { ssr: false, loading: skeletonLoading });
-const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'), { ssr: false, loading: skeletonLoading });
+const StripeConnectForm = dynamic(() => import('@components/stripe-connect/connect-form'));
+const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'));
+const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'));
 
-interface IProps {
-  user: IPerformer;
-  updateUserSuccess: Function;
-}
-function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProps) {
-  const [submiting, setsubmiting] = useState(false);
-
-  const handleUpdatePaypal = async (data) => {
-    try {
-      setsubmiting(true);
-      const payload = { key: 'paypal', value: data, performerId: user._id };
-      const resp = await performerService.updatePaymentGateway(user._id, payload);
-      onUpdateSuccess({ ...user, paypalSetting: resp.data });
-      message.success('Paypal account was updated successfully!');
-    } catch (e) {
-      showError(e);
-    } finally {
-      setsubmiting(false);
-    }
-  };
-
-  const handleUpdateBanking = async (data) => {
-    try {
-      setsubmiting(true);
-      const info = { ...data, performerId: user._id };
-      const resp = await performerService.updateBanking(user._id, info);
-      onUpdateSuccess({ ...user, bankingInformation: resp.data });
-      message.success('Banking account was updated successfully!');
-    } catch (e) {
-      showError(e);
-    } finally {
-      setsubmiting(false);
-    }
-  };
+function BankingSettingsTabs() {
+  const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
 
   return (
     <Tabs>
+      {paymentGateway === 'stripe' && (
       <Tabs.TabPane
+        tab={(
+          <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+            <Image
+              src="/banking-ico.png"
+              alt="stripe-icon"
+              height={40}
+              width={50}
+              quality={30}
+              priority
+              style={{ height: 40, width: 'auto' }}
+            />
+            &nbsp;
+            Stripe Connect
+          </div>
+        )}
+        key="stripe"
+      >
+        <StripeConnectForm />
+      </Tabs.TabPane>
+      )}
+      {/* <Tabs.TabPane
         tab={(
           <div style={{ display: 'inline-flex', alignItems: 'center' }}>
             <Image
@@ -69,13 +51,10 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
             Bank Transfer
           </div>
         )}
+        disabled
         key="banking"
       >
-        <PerformerBankingForm
-          onFinish={(data) => handleUpdateBanking(data)}
-          updating={submiting}
-          user={user}
-        />
+        <PerformerBankingForm />
       </Tabs.TabPane>
       <Tabs.TabPane
         tab={(
@@ -89,22 +68,13 @@ function BankingSettingsTabs({ user, updateUserSuccess: onUpdateSuccess }: IProp
             style={{ height: 40, width: 'auto' }}
           />
         )}
+        disabled
         key="paypal"
       >
-        <PerformerPaypalForm
-          onFinish={(data) => handleUpdatePaypal(data)}
-          updating={submiting}
-          user={user}
-        />
-      </Tabs.TabPane>
+        <PerformerPaypalForm />
+      </Tabs.TabPane> */}
     </Tabs>
   );
 }
 
-const mapStates = (state: any) => ({
-  user: state.user.current
-});
-
-const mapDispatch = { updateUserSuccess };
-
-export default connect(mapStates, mapDispatch)(BankingSettingsTabs);
+export default BankingSettingsTabs;

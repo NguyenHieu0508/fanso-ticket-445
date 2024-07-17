@@ -78,6 +78,10 @@ const performerSchema = new mongoose.Schema({
     default: false,
     index: true
   },
+  submittedDocument: {
+    type: Boolean,
+    default: false
+  },
   gender: {
     type: String
   },
@@ -226,13 +230,17 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  stripeConnected: {
+    type: Boolean,
+    default: false
+  },
   balance: {
     type: Number,
     default: 0
   },
   commissionPercentage: {
     type: Number,
-    default: 0.1
+    default: 0
   },
   isFeatured: {
     type: Boolean,
@@ -249,6 +257,9 @@ const performerSchema = new mongoose.Schema({
     type: String
   },
   jersey: {
+    type: String
+  },
+  position: {
     type: String
   },
   instagram: {
@@ -270,6 +281,18 @@ const performerSchema = new mongoose.Schema({
     type: String
   },
   managerEmail: {
+    type: String
+  },
+  managerPhoneNumber: {
+    type: String
+  },
+  schoolName: {
+    type: String
+  },
+  previousSchoolName: {
+    type: String
+  },
+  invitationCode: {
     type: String
   }
 

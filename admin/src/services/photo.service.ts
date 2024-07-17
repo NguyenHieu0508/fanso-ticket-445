@@ -23,6 +23,10 @@ export class PhotoService extends APIRequest {
     );
   }
 
+  searchEndpoint() {
+    return '/admin/performer-assets/photos/search';
+  }
+
   findById(id: string, headers?: any) {
     return this.get(`/admin/performer-assets/photos/${id}/view`, headers);
   }

@@ -1,7 +1,7 @@
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import {
-  Button, Table, Tag, Tooltip
+  Button, PaginationProps, Table, Tag, Tooltip
 } from 'antd';
 import Link from 'next/link';
 
@@ -12,7 +12,7 @@ interface IProps {
   dataSource: [];
   rowKey: string;
   loading: boolean;
-  pagination: {};
+  pagination: PaginationProps;
   onChange: Function;
   onDelete: Function;
 }

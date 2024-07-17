@@ -8,55 +8,55 @@ export class PostUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  authorId: string;
+    authorId: string;
 
   @ApiProperty()
   @IsString()
-  type = 'post';
+    type = 'post';
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  slug: string;
+    slug: string;
 
   @IsNumber()
   @IsOptional()
-  ordering: number;
+    ordering: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  content: string;
+    content: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  shortDescription: string;
+    shortDescription: string;
 
   @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  categoryIds: string[] = [];
+    categoryIds: string[] = [];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(['draft', 'published'])
-  status;
+    status;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  image: string;
+    image: string;
 
   @ApiProperty()
   @IsOptional()
   @ValidateNested()
-  meta?: PostMetaPayload[];
+    meta?: PostMetaPayload[];
 }

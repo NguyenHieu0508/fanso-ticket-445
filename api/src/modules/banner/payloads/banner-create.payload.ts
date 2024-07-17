@@ -7,27 +7,27 @@ import { BANNER_POSITION } from '../constants';
 export class BannerCreatePayload {
   @ApiProperty()
   @IsOptional()
-  title: string;
+    title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  description: string;
+    description: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  link: string;
+    link: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(['active', 'inactive'])
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(BANNER_POSITION)
-  position: string;
+    position: string;
 }

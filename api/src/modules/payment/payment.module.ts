@@ -23,6 +23,7 @@ import { TransactionMailerListener, UpdateUserBalanceListener, SettingsUpdatedLi
 import { UserModule } from '../user/user.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SocketModule } from '../socket/socket.module';
+import { PayoutRequestModule } from '../payout-request/payout.module';
 
 @Module({
   imports: [
@@ -37,7 +38,8 @@ import { SocketModule } from '../socket/socket.module';
     forwardRef(() => MailerModule),
     forwardRef(() => SubscriptionModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => OrderModule)
+    forwardRef(() => OrderModule),
+    forwardRef(() => PayoutRequestModule)
   ],
   providers: [
     ...paymentProviders,
@@ -63,7 +65,8 @@ import { SocketModule } from '../socket/socket.module';
   exports: [
     ...paymentProviders,
     PaymentService,
-    PaymentSearchService
+    PaymentSearchService,
+    StripeService
   ]
 })
 

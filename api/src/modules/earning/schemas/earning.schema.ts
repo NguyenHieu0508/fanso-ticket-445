@@ -55,3 +55,16 @@ export const EarningSchema = new mongoose.Schema({
     default: true
   }
 });
+
+EarningSchema.index({
+  performerId: 1,
+  type: 1,
+  isToken: 1
+});
+
+EarningSchema.index({
+  performerId: 1,
+  type: 1,
+  isToken: 1,
+  createdAt: -1
+});

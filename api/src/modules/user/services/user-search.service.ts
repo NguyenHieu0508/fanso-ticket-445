@@ -1,7 +1,6 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel/common';
-import { PerformerBlockService } from 'src/modules/block/services';
 import { UserModel } from '../models';
 import { USER_MODEL_PROVIDER } from '../providers';
 import { UserDto } from '../dtos';
@@ -11,8 +10,6 @@ import { ROLE_ADMIN, STATUS_ACTIVE } from '../constants';
 @Injectable()
 export class UserSearchService {
   constructor(
-    @Inject(forwardRef(() => PerformerBlockService))
-    private readonly performerBlockService: PerformerBlockService,
     @Inject(USER_MODEL_PROVIDER)
     private readonly userModel: Model<UserModel>
   ) { }
