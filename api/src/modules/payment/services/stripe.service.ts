@@ -325,12 +325,15 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
 
-  public async createConnectAccount(user: UserDto) {
+  public async createConnectAccount(user: PerformerDto) {
     try {
       const stripe = this.getCredentials();
       // create a connected account for model
       const account = await stripe.accounts.create({
         type: 'express',
+        email: user.email,
+        country: 'US',
+        business_type: 'individual',
         capabilities: {
           transfers: { requested: true },
           card_payments: { requested: true }
@@ -388,7 +391,7 @@ export class StripeService {
     }
   }
 
-  public async retrieveConnectAccount(user: UserDto) {
+  public async retrieveConnectAccount(user: PerformerDto) {
     try {
       const stripe = this.getCredentials();
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({

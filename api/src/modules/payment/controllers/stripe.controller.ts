@@ -14,6 +14,7 @@ import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { StripeService } from '../services';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 
@@ -42,7 +43,7 @@ export class StripeController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   async create(
-    @CurrentUser() user: UserDto
+    @CurrentUser() user: PerformerDto
   ): Promise<DataResponse<any>> {
     const info = await this.stripeService.createConnectAccount(user);
     return DataResponse.ok(info);
@@ -53,7 +54,7 @@ export class StripeController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   async myAccount(
-    @CurrentUser() user: UserDto
+    @CurrentUser() user: PerformerDto
   ) {
     const resp = await this.stripeService.retrieveConnectAccount(user);
     return DataResponse.ok(resp);

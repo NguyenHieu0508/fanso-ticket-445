@@ -321,6 +321,7 @@ function ModelRegisterForm({
                       <Select
                         style={{ width: '100%' }}
                         placeholder={`Select ${teamTabName}`}
+                        onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                       >
                         {teams.data.map((s : any) => (
                           <Select.Option key={s._id} value={s.slug}>
@@ -377,7 +378,7 @@ function ModelRegisterForm({
                       },
                       {
                         min: 3,
-                        message: 'Display name must containt at least 3 characters'
+                        message: 'Display name must contain at least 3 characters'
                       }
                     ]}
                   >
@@ -395,7 +396,7 @@ function ModelRegisterForm({
                         pattern: /^[a-z0-9]+$/g,
                         message: 'Username must contain only lowercase alphanumerics only!'
                       },
-                      { min: 3, message: 'username must containt at least 3 characters' }
+                      { min: 3, message: 'username must contain at least 3 characters' }
                     ]}
                   >
                     <Input placeholder="Username" />
@@ -597,7 +598,7 @@ function ModelRegisterForm({
                       },
                       {
                         min: 3,
-                        message: 'Name must containt at least 3 characters'
+                        message: 'Name must contain at least 3 characters'
                       }
                     ]}
                   >
@@ -633,7 +634,7 @@ function ModelRegisterForm({
                     name="invilationCode"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Invilation Code" />
+                    <Input placeholder="Invitation Code" />
                   </Form.Item>
                 </Col>
               </Row>

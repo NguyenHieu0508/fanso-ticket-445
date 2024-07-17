@@ -22,7 +22,7 @@ function UserAccountFormComponent() {
   const dispatch = useDispatch();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
-  const [submitting, setSubmiting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const countRef = useRef() as any;
 
   const onFinish = (data) => {
@@ -35,7 +35,7 @@ function UserAccountFormComponent() {
 
   const verifyEmail = async () => {
     try {
-      setSubmiting(true);
+      setSubmitting(true);
       const resp = await authService.verifyEmail({
         sourceType: 'user',
         source: user
@@ -45,7 +45,7 @@ function UserAccountFormComponent() {
     } catch (e) {
       showError(e);
     } finally {
-      setSubmiting(false);
+      setSubmitting(false);
     }
   };
 
@@ -102,7 +102,7 @@ function UserAccountFormComponent() {
                 pattern: /^[a-zA-Z0-9]+$/g,
                 message: 'Username must contain lowercase alphanumerics only'
               },
-              { min: 3, message: 'Username must containt at least 3 characters' }
+              { min: 3, message: 'Username must contain at least 3 characters' }
             ]}
           >
             <Input placeholder="mirana, invoker123, etc..." />
@@ -121,7 +121,7 @@ function UserAccountFormComponent() {
               },
               {
                 min: 3,
-                message: 'Display name must containt at least 3 characters'
+                message: 'Display name must contain at least 3 characters'
               }
             ]}
           >

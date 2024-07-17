@@ -5,8 +5,8 @@ import Image from 'next/image';
 import { useSelector } from 'react-redux';
 
 const StripeConnectForm = dynamic(() => import('@components/stripe-connect/connect-form'));
-const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'));
-const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'));
+// const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'));
+// const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'));
 
 function BankingSettingsTabs() {
   const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
