@@ -25,7 +25,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
     try {
       setRequesting(true);
       const resp = (await authService.register(values)).data;
-      message.success(resp?.message || 'Sign up success!', 10);
+      message.success(resp?.message || 'Sign up successful.', 10);
       router.push({
         pathname: '/auth/login',
         href: '/'
@@ -59,7 +59,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
         <div className={`${style['content-right']}`}>
           <div className={style.title}>Booster Sign Up</div>
           <p className="text-center">
-            <small>Sign up to interact with your athletes!</small>
+            <small>Sign up to interact with your favorite athletes.</small>
           </p>
           <SocialLoginGroup />
           <div className={style['register-form']}>
@@ -74,10 +74,10 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                 name="firstName"
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[
-                  { required: true, message: 'Please input your name!' },
+                  { required: true, message: 'Please input your name.' },
                   {
                     pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
-                    message: 'First name can not contain number and special character'
+                    message: 'First name can not contain numbers or special characters'
                   }
                 ]}
               >
@@ -90,7 +90,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   { required: true, message: 'Please input your name!' },
                   {
                     pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
-                    message: 'Last name can not contain number and special character'
+                    message: 'Last name can not contain numbers or special characters'
                   }
                 ]}
               >
@@ -100,7 +100,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                 name="username"
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[
-                  { required: true, message: 'Please input your username!' },
+                  { required: true, message: 'Please input your username.' },
                   {
                     pattern: /^[a-z0-9]+$/g,
                     message: 'Username must contain lowercase alphanumerics only'
@@ -116,11 +116,11 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                 rules={[
                   {
                     type: 'email',
-                    message: 'Invalid email address!'
+                    message: 'Invalid email address.'
                   },
                   {
                     required: true,
-                    message: 'Please input your email address!'
+                    message: 'Please input your email address.'
                   }
                 ]}
               >
@@ -133,9 +133,9 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
                   {
                     pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                     message:
-                      'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                      'Password must have a minimum of 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                   },
-                  { required: true, message: 'Please enter your password!' }
+                  { required: true, message: 'Please enter your password.' }
                 ]}
               >
                 <Input.Password placeholder="Password" />
