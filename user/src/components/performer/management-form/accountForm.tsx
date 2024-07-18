@@ -501,6 +501,20 @@ export function PerformerAccountForm({
             <Input placeholder="Jersey # (optional)" />
           </Form.Item>
         </Col>
+        <Col span={12}>
+          <Form.Item
+            name="phoneNumber"
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[
+              {
+                // eslint-disable-next-line prefer-regex-literals
+                pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                message: 'Please enter valid phone number format eg +86 800 555 1234'
+              }]}
+          >
+            <Input placeholder="Phone Number" />
+          </Form.Item>
+        </Col>
         {/* <Col lg={24} md={24} xs={24}>
           <Form.Item name="address" label="Address">
             <Input />

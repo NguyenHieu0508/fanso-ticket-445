@@ -332,7 +332,7 @@ export class StripeService {
       const account = await stripe.accounts.create({
         type: 'express',
         email: user.email,
-        country: 'US',
+        country: user.country,
         business_type: 'individual',
         capabilities: {
           transfers: { requested: true },
