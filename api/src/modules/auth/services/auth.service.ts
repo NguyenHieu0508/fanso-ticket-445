@@ -231,7 +231,7 @@ export class AuthService {
   }
 
   public async sendIdentityEmail(source: any): Promise<void> {
-    const IdentityLink = new URL('/athlete/account?tab=verification', getConfig('app').baseUrl).href;
+    const IdentityLink = `${process.env.DOMAIN}/athlete/account?tab=verification`;
     const siteName = SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
     await this.mailService.send({
       to: source.email,
