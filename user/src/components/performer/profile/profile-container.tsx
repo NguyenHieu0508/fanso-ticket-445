@@ -151,7 +151,7 @@ function ProfileContainer({
           <Alert
             message={(
               <div>
-                Boosters listing your page will see these options to subscribe
+                boosters listing your page will see these options to subscribe
               </div>
          )}
             type="warning"

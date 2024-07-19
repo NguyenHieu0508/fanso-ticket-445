@@ -50,7 +50,7 @@ export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
               label="Duration (days)"
               extra={(
                 <p className="black-color">
-                  Booster can try
+                  boosters can try
                   <b>
                     {' '}
                     {freeSubscriptionDuration}

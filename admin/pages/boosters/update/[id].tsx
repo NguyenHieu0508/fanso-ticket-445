@@ -74,7 +74,7 @@ function UserUpdate({ id }: IProps) {
   return (
     <>
       <Head>
-        <title>Booster update</title>
+        <title>booster update</title>
       </Head>
       <Page>
         {fetching ? (

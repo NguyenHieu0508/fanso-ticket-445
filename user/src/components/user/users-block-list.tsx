@@ -26,7 +26,7 @@ function UsersBlockList({
 }: IProps) {
   const columns = [
     {
-      title: 'Booster',
+      title: 'booster',
       dataIndex: 'targetInfo',
       key: 'targetInfo',
       render: (targetInfo: any) => (

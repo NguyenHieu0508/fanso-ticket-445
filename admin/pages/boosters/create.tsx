@@ -50,7 +50,7 @@ function UserCreate() {
   return (
     <>
       <Head>
-        <title>New Booster</title>
+        <title>New booster</title>
       </Head>
       <Page>
         <AccountForm
