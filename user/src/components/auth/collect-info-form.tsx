@@ -224,7 +224,7 @@ function CollectInfoForm({
           </Row>
           {/* <div className="text-center">
             <p>
-              Booster can text me information about Booster
+              booster can text me information about booster
               {' '}
               <Link href="/page/terms-of-service" target="_blank">
                 Terms of Service

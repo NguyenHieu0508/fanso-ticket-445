@@ -152,10 +152,10 @@ export function AccountForm({
                 //   pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
                 //   message: 'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
                 // },
-                { required: true, message: 'Please enter your password!' }
+                { required: true, message: 'Please enter your password.' }
               ]}
             >
-              <Input.Password placeholder="Booster password" />
+              <Input.Password placeholder="booster password" />
             </Form.Item>
           </Col>,
           <Col xs={12} md={12}>
@@ -163,7 +163,7 @@ export function AccountForm({
               name="rePassword"
               label="Confirm password"
               rules={[
-                { required: true, message: 'Please confirm your password!' }
+                { required: true, message: 'Please confirm your password.' }
               ]}
             >
               <Input.Password placeholder="Confirm user password" />
@@ -174,7 +174,7 @@ export function AccountForm({
           <Form.Item name="roles" label="Roles" rules={[{ required: true }]}>
             <Select mode="multiple">
               <Select.Option key="user" value="user">
-                Booster
+                booster
               </Select.Option>
               <Select.Option key="admin" value="admin">
                 Admin
@@ -195,7 +195,7 @@ export function AccountForm({
           </Form.Item>
         </Col>
         <Col xs={12} md={12}>
-          <Form.Item name="verifiedEmail" label="Verified Email" valuePropName="checked" help="Turn on if email account verified">
+          <Form.Item name="verifiedEmail" label="Verified Email" valuePropName="checked" help="Is email account verified?">
             <Switch />
           </Form.Item>
         </Col>

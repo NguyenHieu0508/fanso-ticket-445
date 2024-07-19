@@ -57,7 +57,7 @@ function PaymentTableList({
       }
     },
     {
-      title: 'Booster',
+      title: 'booster',
       dataIndex: 'sourceInfo',
       key: 'user',
       render(sourceInfo) {

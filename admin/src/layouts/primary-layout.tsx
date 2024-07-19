@@ -150,7 +150,7 @@ function PrimaryLayout({
     },
     {
       id: 'accounts',
-      name: 'Boosters',
+      name: 'boosters',
       icon: <UserOutlined />,
       children: [
         {
