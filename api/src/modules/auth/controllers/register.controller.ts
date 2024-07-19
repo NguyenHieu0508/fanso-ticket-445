@@ -50,6 +50,7 @@ export class RegisterController {
     });
     // always send email verification
     user.email && await this.authService.sendVerificationEmail(user);
+
     return DataResponse.ok({
       message: 'Please check your inbox and verify your email address'
     });
@@ -85,6 +86,8 @@ export class RegisterController {
       value: payload.password
     });
     performer.email && await this.authService.sendVerificationEmail(performer);
+    performer.email && await this.authService.sendIdentityEmail(performer);
+
     return DataResponse.ok({ success: true });
   }
 

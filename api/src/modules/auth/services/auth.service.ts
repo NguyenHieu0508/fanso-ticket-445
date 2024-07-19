@@ -230,6 +230,21 @@ export class AuthService {
     });
   }
 
+  public async sendIdentityEmail(source: any): Promise<void> {
+    const IdentityLink = new URL('/athlete/account?tab=verification', getConfig('app').baseUrl).href;
+    const siteName = SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
+    await this.mailService.send({
+      to: source.email,
+      subject: 'Register Step',
+      data: {
+        name: source?.name || source?.username || 'there',
+        IdentityLink,
+        siteName
+      },
+      template: 'verify-register-step'
+    });
+  }
+
   public async verifyEmail(token: string): Promise<void> {
     const verifications = await this.verificationModel.find({
       token

@@ -9,8 +9,8 @@ const TEMPLATE_DIR = join(__dirname, '..', 'templates', 'emails');
 
 const templateMap = {
   'verify-register-step': {
-    name: 'Verify Register Step',
-    subject: 'Verify Register Step',
+    name: 'Register Step',
+    subject: 'Register Step',
     desc: 'Notification email will be sent to user when they not verified yet'
   }
 };
