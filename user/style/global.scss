@@ -49,6 +49,11 @@
     background-color: var(--colorGrey50);
   }
 
+  .landing-content {
+    min-height: 80vh;
+    padding: 10px 0 0;
+  }
+
   .ant-collapse-header-text,
   .ant-select-selection-item {
     display: flex;

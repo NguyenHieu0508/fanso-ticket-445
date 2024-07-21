@@ -1,0 +1,85 @@
+import Link from "next/link";
+import style from "./landing.module.scss";
+
+function Home() {
+  return (
+    <div className="main-container">
+      <div className={style["homepage"]}>
+        <div className={style["hero"]}>
+          <div>
+            <img className={style["img-hero"]} src="/home/home-hero.png" />
+          </div>
+          <div className={style["hero-right"]}>
+            <div className={style["hero-text"]}>
+              The first social platform
+              <br />
+              that connects donors directly
+              <br />
+              to student-athletes
+            </div>
+            <div className={style["hero-btns"]}>
+              <div>
+                <Link href={"/auth/athlete-register"}>
+                  <button className={style["button"]}>Athletes</button>
+                </Link>
+              </div>
+              <div>
+                <Link href={"/auth/booster-register"}>
+                  <button className={style["button"]}>Boosters</button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={style["athlete"]}>
+          <div className={style["img-athlete-wrap"]}>
+            <img
+              className={style["img-athlete"]}
+              src="/home/home-athlete.png"
+            />
+          </div>
+          <div className={style["athlete-text"]}>
+            <h4>Be the CEO of your own brand</h4>
+            <ul>
+              <li>Earn money directly from donors and fans</li>
+              <li>Share on-the-field journeys and off-the-field stories</li>
+              <li>Build your audience —&gt; Improve visibility</li>
+              <li>Engage fans through exclusive content</li>
+              <li>Connect with other athletes</li>
+              <li>No barrier to join; no minimum deliverables required</li>
+            </ul>
+            <div className={style["athlete-button-wrap"]}>
+              <Link href={"/auth/athlete-register"}>
+                <button className={style["button"]}>Join as an Athlete</button>
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className={style["booster"]}>
+          <div>
+            <img className={style["img-booster"]} src="/home/home-fans.png" />
+          </div>
+          <div className={style["booster-text"]}>
+            <h4>Engage your favorite student-athletes</h4>
+            <ul>
+              <li>Support your school by supporting your favorite players</li>
+              <li>Access exclusive content</li>
+              <li>Be part of the journey on the field</li>
+              <li>Get to know the athletes off the field</li>
+              <li>Transparency —&gt; know where your $ is going</li>
+            </ul>
+            <div className={style["booster-btns"]}>
+              <Link href={"/auth/booster-register"}>
+                <button className={style["button"]}>Join as a Booster</button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+Home.layout = "landing";
+Home.authenticate = false;
+
+export default Home;
