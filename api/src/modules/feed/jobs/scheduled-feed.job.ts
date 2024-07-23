@@ -3,9 +3,12 @@ import {
 } from '@nestjs/common';
 import { Model } from 'mongoose';
 import {
-  AgendaService, QueueEventService, QueueEvent
+  AgendaService, QueueEventService,
+  QueueService
 } from 'src/kernel';
 import { EVENT, STATUS } from 'src/kernel/constants';
+import { Job } from 'bullmq';
+import { DBLoggerService } from 'src/modules/logger';
 import { FeedDto } from '../dtos';
 import {
   PERFORMER_FEED_CHANNEL, SCHEDULE_FEED_AGENDA
@@ -13,35 +16,52 @@ import {
 import { FeedModel } from '../models';
 import { FEED_PROVIDER } from '../providers';
 
+/**
+ * schedule time, need this flag to check in case
+ */
+const SCHEDULE_JOB_REPEAT_PATTERN = '*/10 * * * *'; // run job every 10m
+
 @Injectable()
 export class ScheduledFeedAgendaJob {
   constructor(
     @Inject(FEED_PROVIDER)
     private readonly feedModel: Model<FeedModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly agenda: AgendaService
+    private readonly queueService: QueueService,
+    private readonly agenda: AgendaService,
+    private readonly logger: DBLoggerService
   ) {
     this.defineJobs();
   }
 
-  private async defineJobs() {
-    const collection = (this.agenda as any)._collection;
-    await collection.deleteMany({
-      name: {
-        $in: [
-          SCHEDULE_FEED_AGENDA
-        ]
-      }
+  private async addJobQueue() {
+    await this.queueService.add(SCHEDULE_FEED_AGENDA, SCHEDULE_FEED_AGENDA, {
+      jobOptions: {
+        repeat: {
+          pattern: SCHEDULE_JOB_REPEAT_PATTERN
+        },
+        jobId: SCHEDULE_FEED_AGENDA,
+        removeOnComplete: true,
+        removeOnFail: true
+      },
+      jobUnique: true
     });
-    // schedule feed
-    this.agenda.define(SCHEDULE_FEED_AGENDA, {}, this.scheduleFeed.bind(this));
-    this.agenda.schedule('10 seconds from now', SCHEDULE_FEED_AGENDA, {});
   }
 
-  private async scheduleFeed(job: any, done: any) {
-    job.schedule('5 minutes', { skipImmediate: true });
-    await job.save();
+  private async defineJobs() {
+    await this.addJobQueue();
+    this.queueService.processWorker(SCHEDULE_FEED_AGENDA, this.scheduleFeed.bind(this));
+  }
+
+  private async scheduleFeed(job: Job, done: any) {
+    // job.schedule('5 minutes', { skipImmediate: true });
+    // await job.save();
     try {
+      if (!this.queueService.isInActiveQueueJob(job)) return;
+      const {
+        repeat
+      } = job.opts;
+      if (repeat.jobId !== SCHEDULE_FEED_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
       const feeds = await this.feedModel.find({
         isSchedule: true,
         scheduleAt: { $lte: new Date() }
@@ -61,7 +81,8 @@ export class ScheduledFeedAgendaJob {
         );
         const oldStatus = feed.status;
         return this.queueEventService.publish(
-          new QueueEvent({
+          PERFORMER_FEED_CHANNEL,
+          {
             channel: PERFORMER_FEED_CHANNEL,
             eventName: EVENT.UPDATED,
             data: {
@@ -69,12 +90,11 @@ export class ScheduledFeedAgendaJob {
               status: STATUS.ACTIVE,
               oldStatus
             }
-          })
+          }
         );
       }, Promise.resolve());
-    } catch {
-      job.schedule('10 seconds', { skipImmediate: true });
-      await job.save();
+    } catch (e) {
+      this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
     } finally {
       typeof done === 'function' && done();
     }

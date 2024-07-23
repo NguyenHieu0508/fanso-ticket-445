@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { TOKEN_TRANSACTION_SUCCESS_CHANNEL, PURCHASE_ITEM_TYPE } from 'src/modules/token-transaction/constants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { REFUND_ORDER_CHANNEL } from 'src/modules/order/constants';
 import { OrderDto } from 'src/modules/order/dtos';
+import { PURCHASE_ITEM_TYPE, TOKEN_TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/token-transaction/constants';
 import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
-import { ProductService } from '../services';
 import { PRODUCT_TYPE } from '../constants';
+import { ProductService } from '../services';
 
 const UPDATE_STOCK_TOPIC = 'UPDATE_STOCK_TOPIC';
 
@@ -28,7 +29,7 @@ export class StockProductListener {
     );
   }
 
-  private async handleRefundedOrder(event: QueueEvent) {
+  private async handleRefundedOrder({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return;
     }
@@ -39,7 +40,7 @@ export class StockProductListener {
     }
   }
 
-  private async handleStockProducts(event: QueueEvent) {
+  private async handleStockProducts({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return;
     }

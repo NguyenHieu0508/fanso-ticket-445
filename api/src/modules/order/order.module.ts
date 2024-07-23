@@ -1,4 +1,4 @@
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import {
   Module, forwardRef
 } from '@nestjs/common';
@@ -17,7 +17,7 @@ import { FileModule } from '../file/file.module';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
+
     forwardRef(() => AuthModule),
     forwardRef(() => UserModule),
     forwardRef(() => PerformerModule),

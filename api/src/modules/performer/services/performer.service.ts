@@ -1,56 +1,61 @@
 /* eslint-disable no-param-reassign */
 import {
-  Injectable,
+  HttpException,
   Inject,
-  forwardRef,
-  HttpException
+  Injectable,
+  forwardRef
 } from '@nestjs/common';
+import { omit } from 'lodash';
+import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, StringHelper,
-  SearchRequest
+  EntityNotFoundException, ForbiddenException,
+  QueueEventService,
+  SearchRequest,
+  StringHelper
 } from 'src/kernel';
-import { FileService, FILE_EVENT } from 'src/modules/file/services';
+import { EVENT, STATUS } from 'src/kernel/constants';
+import { isObjectId, randomString, toObjectId } from 'src/kernel/helpers/string.helper';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { AuthService } from 'src/modules/auth/services';
+import { PerformerBlockService } from 'src/modules/block/services';
+import { FileDto } from 'src/modules/file';
+import { REF_TYPE } from 'src/modules/file/constants';
+import { FILE_EVENT, FileService } from 'src/modules/file/services';
+import { FollowService } from 'src/modules/follow/services/follow.service';
+import { MailerService } from 'src/modules/mailer';
+import {
+  DELETE_PERFORMER_CHANNEL, PERFORMER_STATUSES,
+  PERFORMER_UPDATE_STATUS_CHANNEL
+} from 'src/modules/performer/constants';
+import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
+import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { Storage } from 'src/modules/storage/contants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
-import { FileDto } from 'src/modules/file';
-import { AuthService } from 'src/modules/auth/services';
-import { EVENT, STATUS } from 'src/kernel/constants';
-import { REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
-import { REF_TYPE } from 'src/modules/file/constants';
-import {
-  PERFORMER_UPDATE_STATUS_CHANNEL, DELETE_PERFORMER_CHANNEL, PERFORMER_STATUSES
-} from 'src/modules/performer/constants';
-import { MailerService } from 'src/modules/mailer';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
-import { PerformerBlockService } from 'src/modules/block/services';
-import { isObjectId, toObjectId, randomString } from 'src/kernel/helpers/string.helper';
-import { Storage } from 'src/modules/storage/contants';
-import { FollowService } from 'src/modules/follow/services/follow.service';
-import * as moment from 'moment';
-import { omit } from 'lodash';
 import { PerformerDto } from '../dtos';
 import {
-  UsernameExistedException, EmailExistedException
+  EmailExistedException,
+  UsernameExistedException
 } from '../exceptions';
 import {
-  PerformerModel,
-  PaymentGatewaySettingModel,
   BankingModel,
-  SportModel,
-  SchoolModel
+  PaymentGatewaySettingModel,
+  PerformerModel,
+  SchoolModel,
+  SportModel
 } from '../models';
 import {
-  PerformerCreatePayload,
-  PerformerUpdatePayload,
-  PerformerRegisterPayload,
-  SelfUpdatePayload,
-  PaymentGatewaySettingPayload,
+  BankingSettingPayload,
   CommissionSettingPayload,
-  BankingSettingPayload
+  PaymentGatewaySettingPayload,
+  PerformerCreatePayload,
+  PerformerRegisterPayload,
+  PerformerUpdatePayload,
+  SelfUpdatePayload
 } from '../payloads';
 import {
   PERFORMER_BANKING_SETTING_MODEL_PROVIDER,
@@ -101,7 +106,7 @@ export class PerformerService {
     );
   }
 
-  public async handleWelcomeVideoFile(event: QueueEvent) {
+  public async handleWelcomeVideoFile({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName } = event;
     if (eventName !== FILE_EVENT.VIDEO_PROCESSED) {
       return;
@@ -295,11 +300,11 @@ export class PerformerService {
     const performer = await this.performerModel.findById(id);
     if (!performer) throw new EntityNotFoundException();
     await this.performerModel.deleteOne({ _id: id });
-    await this.queueEventService.publish(new QueueEvent({
+    await this.queueEventService.publish(DELETE_PERFORMER_CHANNEL, {
       channel: DELETE_PERFORMER_CHANNEL,
       eventName: EVENT.DELETED,
       data: new PerformerDto(performer).toResponse()
-    }));
+    });
     return { deleted: true };
   }
 
@@ -472,14 +477,15 @@ export class PerformerService {
     // fire event that updated performer status
     if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
       await this.queueEventService.publish(
-        new QueueEvent({
+        PERFORMER_UPDATE_STATUS_CHANNEL,
+        {
           channel: PERFORMER_UPDATE_STATUS_CHANNEL,
           eventName: EVENT.UPDATED,
           data: {
             ...new PerformerDto(newPerformer),
             oldVerifiedDocument
           }
-        })
+        }
       );
     }
     if (newPerformer.email && performer.email !== newPerformer.email) {

@@ -10,6 +10,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { MailerService } from 'src/modules/mailer';
+import { ObjectId } from 'mongodb';
 import { FollowModel } from '../models/follow.model';
 import { FOLLOW_MODEL_PROVIDER } from '../providers';
 import {
@@ -40,6 +41,11 @@ export class FollowService {
 
   public async find(query) {
     return this.followModel.find(query);
+  }
+
+  public async findByFollowingId(followingId: string | ObjectId): Promise<FollowDto[]> {
+    const items = await this.followModel.find({ followingId }).lean();
+    return items.map((item) => new FollowDto(item));
   }
 
   public async create(

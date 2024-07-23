@@ -1,10 +1,11 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { TRANSACTION_SUCCESS_CHANNEL, PAYMENT_STATUS, PAYMENT_TYPE } from 'src/modules/payment/constants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { MailerService } from 'src/modules/mailer';
+import { PAYMENT_STATUS, PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { MailerService } from 'src/modules/mailer';
 import { UserService } from 'src/modules/user/services';
 import { CouponService } from '../services/coupon.service';
 
@@ -26,7 +27,7 @@ export class UpdateCouponUsesListener {
     );
   }
 
-  public async handleUpdateCoupon(event: QueueEvent) {
+  public async handleUpdateCoupon({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return;
     }

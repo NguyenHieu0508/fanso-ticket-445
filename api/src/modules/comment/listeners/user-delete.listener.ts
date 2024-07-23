@@ -1,17 +1,18 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { flattenDeep, uniq } from 'lodash';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { UserDto } from 'src/modules/user/dtos';
-import { DELETE_PERFORMER_CHANNEL } from 'src/modules/performer/constants';
-import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { FeedService } from 'src/modules/feed/services';
 import { GalleryService, VideoService } from 'src/modules/performer-assets/services';
-import { flattenDeep, uniq } from 'lodash';
-import { CommentModel } from '../models/comment.model';
-import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
+import { DELETE_PERFORMER_CHANNEL } from 'src/modules/performer/constants';
+import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
+import { UserDto } from 'src/modules/user/dtos';
 import { COMMENT_CHANNEL } from '../contants';
 import { CommentDto } from '../dtos/comment.dto';
+import { CommentModel } from '../models/comment.model';
+import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 
 const DELETE_PERFORMER_COMMENT_TOPIC = 'DELETE_PERFORMER_COMMENT_TOPIC';
 const DELETE_USER_COMMENT_TOPIC = 'DELETE_USER_COMMENT_TOPIC';
@@ -41,7 +42,7 @@ export class DeleteUserListener {
     );
   }
 
-  private async handleDeletePerformer(event: QueueEvent): Promise<void> {
+  private async handleDeletePerformer({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const performer = event.data as UserDto;
     await this.commentModel.deleteMany({
@@ -65,7 +66,7 @@ export class DeleteUserListener {
     });
   }
 
-  private async handleDeleteUser(event: QueueEvent): Promise<void> {
+  private async handleDeleteUser({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as UserDto;
     const comments = await this.commentModel.find({ createdBy: user._id });
@@ -73,11 +74,12 @@ export class DeleteUserListener {
       await cb;
       await this.commentModel.deleteOne({ _id: comment._id });
       await this.queueEventService.publish(
-        new QueueEvent({
+        COMMENT_CHANNEL,
+        {
           channel: COMMENT_CHANNEL,
           eventName: EVENT.DELETED,
           data: new CommentDto(comment)
-        })
+        }
       );
       return Promise.resolve();
     }, Promise.resolve());

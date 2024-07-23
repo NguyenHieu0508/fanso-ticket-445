@@ -1,12 +1,13 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { REACTION_CHANNEL, REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
-import { EVENT } from 'src/kernel/constants';
-import { PerformerService } from 'src/modules/performer/services';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
+import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer';
-import { UserService } from 'src/modules/user/services';
+import { PerformerService } from 'src/modules/performer/services';
+import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { ReactionDto } from 'src/modules/reaction/dtos/reaction.dto';
+import { UserService } from 'src/modules/user/services';
 import { FeedModel } from '../models/feed.model';
 import { FEED_PROVIDER } from '../providers';
 
@@ -31,7 +32,7 @@ export class ReactionFeedListener {
     );
   }
 
-  public async handleReactFeed(event: QueueEvent) {
+  public async handleReactFeed({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

@@ -1,37 +1,44 @@
 import { HttpException, Inject, Injectable } from '@nestjs/common';
-import { EntityNotFoundException, QueueService, StringHelper } from 'src/kernel';
-import { createTransport } from 'nodemailer';
-import { SettingService } from 'src/modules/settings';
 import { existsSync, readFileSync } from 'fs';
-import { join } from 'path';
-import { render } from 'mustache';
-import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { Model } from 'mongoose';
+import { render } from 'mustache';
+import { createTransport } from 'nodemailer';
+import { join } from 'path';
+import {
+  EntityNotFoundException, QueueEventService, QueueService, StringHelper
+} from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { DBLoggerService } from 'src/modules/logger';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { IMail } from '../interfaces';
-import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
 import { EmailTemplateModel } from '../models/email-template.model';
+import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
 import { EMAIL_TEMPLATE_PROVIDER } from '../providers';
 
 const TEMPLATE_DIR = join(process.env.TEMPLATE_DIR, 'emails');
+const MAILER_CHANNEL = 'MAILER_CHANNEL';
+
 @Injectable()
 export class MailerService {
   private mailerQueue;
 
   constructor(
     private readonly queueService: QueueService,
+    private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
     @Inject(EMAIL_TEMPLATE_PROVIDER)
-    private readonly EmailTemplate: Model<EmailTemplateModel>
+    private readonly EmailTemplate: Model<EmailTemplateModel>,
+    private readonly logger: DBLoggerService
+
   ) {
     this.init();
   }
 
   private async init() {
-    this.mailerQueue = this.queueService.createInstance('MAILER_QUEUE');
-    this.mailerQueue.process(
-      process.env.MAILER_CONCURRENCY || 1,
-      this.process.bind(this)
-    );
+    await this.queueEventService.subscribe(MAILER_CHANNEL, 'SEND_MAIL', this.process.bind(this), {
+      concurrency: parseInt(process.env.MAILER_CONCURRENCY, 10) || 2
+    });
   }
 
   private async getTransport() {
@@ -64,10 +71,12 @@ export class MailerService {
     return readFileSync(layoutFile, 'utf8');
   }
 
-  private async process(job: any, done: Function) {
+  private async process({ data: eventData }: QueueEvent<IMail>) {
     try {
       const transport = await this.getTransport();
-      const data = job.data as IMail;
+      const { eventName } = eventData;
+      if (!['send'].includes(eventName)) return;
+      const { data } = eventData;
       let { html } = data;
       let layout = '[[BODY]]';
       let subject = '';
@@ -114,14 +123,15 @@ export class MailerService {
       });
     } catch (e) {
       // eslint-disable-next-line no-console
-      console.log('mail_error', e);
-    } finally {
-      done();
+      this.logger.error(e.stack || e, { context: 'send-mail' });
     }
   }
 
-  public async send(email: IMail) {
-    await this.mailerQueue.createJob(email).save();
+  public async send(data: IMail) {
+    await this.queueEventService.publish(MAILER_CHANNEL, {
+      eventName: 'send',
+      data
+    });
   }
 
   public async verify() {

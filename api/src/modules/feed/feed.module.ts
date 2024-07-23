@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule, AgendaModule } from 'src/kernel';
+import { MongoDBModule, AgendaModule } from 'src/kernel';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';
 import { AuthModule } from '../auth/auth.module';
 import {
@@ -27,7 +27,6 @@ import { CommentModule } from '../comment/comment.module';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
     AgendaModule.register(),
     forwardRef(() => AuthModule),
     forwardRef(() => FileModule),

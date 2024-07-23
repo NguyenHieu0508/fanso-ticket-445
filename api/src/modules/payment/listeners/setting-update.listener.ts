@@ -1,6 +1,7 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { SETTING_CHANNEL, SETTING_KEYS } from 'src/modules/settings/constants';
 import { SettingDto } from 'src/modules/settings/dtos';
 import {
@@ -35,7 +36,7 @@ export class SettingsUpdatedListener {
     );
   }
 
-  private async subscribe(event: QueueEvent): Promise<void> {
+  private async subscribe({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     const { key, value, oldValue } = event.data as SettingDto;
     if (event.eventName !== 'update') return;
     if (![

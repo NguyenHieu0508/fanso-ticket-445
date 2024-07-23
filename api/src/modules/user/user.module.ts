@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { userProviders, userInfoProviders } from './providers';
 import {
   UserController,
@@ -18,7 +18,6 @@ import { SubscriptionModule } from '../subscription/subscription.module';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
     forwardRef(() => AuthModule),
     forwardRef(() => PerformerModule),
     forwardRef(() => FileModule),

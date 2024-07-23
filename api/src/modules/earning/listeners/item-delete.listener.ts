@@ -1,27 +1,28 @@
 /* eslint-disable no-await-in-loop */
-import { QueueEvent, QueueEventService } from 'src/kernel';
-import { Injectable, Inject } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 // import { PERFORMER_FEED_CHANNEL } from 'src/modules/feed/constants';
 // import { FeedDto } from 'src/modules/feed/dtos';
 import { Model, Types } from 'mongoose';
-import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { MailerService } from 'src/modules/mailer';
+import { ORDER_STATUS, REFUND_ORDER_CHANNEL } from 'src/modules/order/constants';
+import { OrderDto } from 'src/modules/order/dtos';
+import { OrderModel } from 'src/modules/order/models';
+import { ORDER_MODEL_PROVIDER } from 'src/modules/order/providers';
 import { PerformerModel } from 'src/modules/performer/models';
+import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import {
   PURCHASE_ITEM_STATUS
 } from 'src/modules/token-transaction/constants';
-import { PAYMENT_TOKEN_MODEL_PROVIDER } from 'src/modules/token-transaction/providers';
 import { TokenTransactionModel } from 'src/modules/token-transaction/models';
-import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { USER_MODEL_PROVIDER } from 'src/modules/user/providers';
+import { PAYMENT_TOKEN_MODEL_PROVIDER } from 'src/modules/token-transaction/providers';
 import { UserModel } from 'src/modules/user/models';
-import { ORDER_STATUS, REFUND_ORDER_CHANNEL } from 'src/modules/order/constants';
-import { OrderDto } from 'src/modules/order/dtos';
-import { ORDER_MODEL_PROVIDER } from 'src/modules/order/providers';
-import { OrderModel } from 'src/modules/order/models';
-import { SettingService } from 'src/modules/settings';
-import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { MailerService } from 'src/modules/mailer';
+import { USER_MODEL_PROVIDER } from 'src/modules/user/providers';
 import { EarningModel } from '../models/earning.model';
 import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 
@@ -54,7 +55,7 @@ export class HandleDeleteItemListener {
     );
   }
 
-  private async handleRefundOrder(event: QueueEvent) {
+  private async handleRefundOrder({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return;
     }

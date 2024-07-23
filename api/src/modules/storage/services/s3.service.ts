@@ -1,19 +1,20 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import * as AWS from 'aws-sdk';
-import { QueueEvent, QueueEventService, MulterHelper } from 'src/kernel';
+import { Body, Delete, ObjectCannedACL } from 'aws-sdk/clients/s3';
+import { StorageEngine } from 'multer';
+import * as multerS3 from 'multer-s3';
+import { join } from 'path';
+import { MulterHelper, QueueEventService } from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { SettingDto, SettingService } from 'src/modules/settings';
 import { SETTING_CHANNEL, SETTING_KEYS } from 'src/modules/settings/constants';
-import * as multerS3 from 'multer-s3';
-import { StorageEngine } from 'multer';
-import { join } from 'path';
-import { Body, ObjectCannedACL, Delete } from 'aws-sdk/clients/s3';
-import { ConfigService } from '@nestjs/config';
+import { S3ObjectCannelACL } from '../contants';
 import {
   MulterS3Options,
   MultiUploadMulterS3Options,
   S3ServiceConfigurationOptions
 } from '../interfaces';
-import { S3ObjectCannelACL } from '../contants';
 
 require('aws-sdk/lib/maintenance_mode_message').suppress = true;
 
@@ -111,7 +112,7 @@ export class S3ConfigurationService {
     this.update();
   }
 
-  private async subscribeChange(event: QueueEvent) {
+  private async subscribeChange({ data: event }: QueueEvent<Record<string, any>>) {
     const { value, key } = event.data as SettingDto;
     const options = S3ConfigurationService.s3ConfigurationOptions;
     switch (key) {

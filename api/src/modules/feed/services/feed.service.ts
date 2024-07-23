@@ -4,7 +4,7 @@ import {
 import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
-  QueueEventService, QueueEvent, ForbiddenException
+  QueueEventService, ForbiddenException
 } from 'src/kernel';
 import { flattenDeep, uniq } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
@@ -242,11 +242,12 @@ export class FeedService {
     });
     if (feed.status === STATUS.ACTIVE) {
       await this.queueEventService.publish(
-        new QueueEvent({
+        PERFORMER_FEED_CHANNEL,
+        {
           channel: PERFORMER_FEED_CHANNEL,
           eventName: EVENT.CREATED,
           data: new FeedDto(feed)
-        })
+        }
       );
     }
     // to get notification
@@ -311,7 +312,8 @@ export class FeedService {
     }
 
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_FEED_CHANNEL,
+      {
         channel: PERFORMER_FEED_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
@@ -319,7 +321,7 @@ export class FeedService {
           status: newFeed.status,
           oldStatus
         }
-      })
+      }
     );
     return { updated: true };
   }
@@ -340,11 +342,12 @@ export class FeedService {
     ]);
     await Promise.all(feed.fileIds.map((_id) => this.fileService.remove(_id)));
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_FEED_CHANNEL,
+      {
         channel: PERFORMER_FEED_CHANNEL,
         eventName: EVENT.DELETED,
         data: { ...new FeedDto(feed), user }
-      })
+      }
     );
     return { success: true };
   }
@@ -552,11 +555,12 @@ export class FeedService {
       fromSourceId: user._id
     });
     await this.queueEventService.publish(
-      new QueueEvent({
+      VOTE_FEED_CHANNEL,
+      {
         channel: VOTE_FEED_CHANNEL,
         eventName: EVENT.CREATED,
         data: newVote
-      })
+      }
     );
 
     return { voted: true };

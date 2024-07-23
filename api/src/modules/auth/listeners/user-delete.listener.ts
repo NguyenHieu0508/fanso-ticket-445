@@ -1,15 +1,22 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { DELETE_PERFORMER_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
 import {
-  AuthModel, VerificationModel, OAuthLoginModel, ForgotModel
+  AuthModel,
+  ForgotModel,
+  OAuthLoginModel,
+  VerificationModel
 } from '../models';
 import {
-  AUTH_MODEL_PROVIDER, VERIFICATION_MODEL_PROVIDER, OAUTH_LOGIN_MODEL_PROVIDER, FORGOT_MODEL_PROVIDER
+  AUTH_MODEL_PROVIDER,
+  FORGOT_MODEL_PROVIDER,
+  OAUTH_LOGIN_MODEL_PROVIDER,
+  VERIFICATION_MODEL_PROVIDER
 } from '../providers/auth.provider';
 
 const DELETE_USER_AUTH_TOPIC = 'DELETE_USER_AUTH_TOPIC';
@@ -40,7 +47,7 @@ export class DeleteUserListener {
     );
   }
 
-  private async handleDeleteUser(event: QueueEvent): Promise<void> {
+  private async handleDeleteUser({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as PerformerDto;
     await Promise.all([

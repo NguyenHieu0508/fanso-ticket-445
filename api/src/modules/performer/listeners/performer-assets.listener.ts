@@ -1,19 +1,20 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import {
-  PERFORMER_PHOTO_CHANNEL,
-  PERFORMER_PRODUCT_CHANNEL,
-  PERFORMER_COUNT_VIDEO_CHANNEL
-} from 'src/modules/performer-assets/services';
-import { Model, ObjectId } from 'mongoose';
-import { PHOTO_STATUS, VIDEO_STATUS, PRODUCT_STATUS } from 'src/modules/performer-assets/constants';
-import { EVENT } from 'src/kernel/constants';
-import { PERFORMER_FEED_CHANNEL } from 'src/modules/feed/constants';
-import { MailerService } from 'src/modules/mailer';
-import { FollowService } from 'src/modules/follow/services/follow.service';
-import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
-import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { flattenDeep } from 'lodash';
+import { Model, ObjectId } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
+import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { PERFORMER_FEED_CHANNEL } from 'src/modules/feed/constants';
+import { FollowService } from 'src/modules/follow/services/follow.service';
+import { MailerService } from 'src/modules/mailer';
+import { PHOTO_STATUS, PRODUCT_STATUS, VIDEO_STATUS } from 'src/modules/performer-assets/constants';
+import {
+  PERFORMER_COUNT_VIDEO_CHANNEL,
+  PERFORMER_PHOTO_CHANNEL,
+  PERFORMER_PRODUCT_CHANNEL
+} from 'src/modules/performer-assets/services';
+import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { UserService } from 'src/modules/user/services';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
@@ -62,7 +63,7 @@ export class PerformerAssetsListener {
     );
   }
 
-  public async handlePhotoCount(event: QueueEvent) {
+  public async handlePhotoCount({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName } = event;
     if (![EVENT.CREATED, EVENT.DELETED, EVENT.UPDATED].includes(eventName)) {
       return;
@@ -103,7 +104,7 @@ export class PerformerAssetsListener {
     }
   }
 
-  public async handleVideoCount(event: QueueEvent) {
+  public async handleVideoCount({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName } = event;
     if (![EVENT.CREATED, EVENT.DELETED, EVENT.UPDATED].includes(eventName)) {
       return;
@@ -153,7 +154,7 @@ export class PerformerAssetsListener {
     }
   }
 
-  public async handleProductCount(event: QueueEvent) {
+  public async handleProductCount({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName } = event;
     if (![EVENT.CREATED, EVENT.DELETED, EVENT.UPDATED].includes(eventName)) {
       return;
@@ -215,7 +216,7 @@ export class PerformerAssetsListener {
     }
   }
 
-  public async handleFeedCount(event: QueueEvent) {
+  public async handleFeedCount({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName } = event;
     if (![EVENT.CREATED, EVENT.UPDATED, EVENT.DELETED].includes(eventName)) {
       return;

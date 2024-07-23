@@ -11,7 +11,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { Cluster } from './cluster';
 import { AppModule } from './app.module';
 import { renderFile } from './kernel/helpers/view.helper';
-import { HttpExceptionLogFilter } from './kernel/logger/http-exception-log.filter';
+import { HttpExceptionLogFilter } from './modules/logger/http-exception-log.filter';
 import { RedisIoAdapter } from './modules/socket/redis-io.adapter';
 
 async function bootstrap() {

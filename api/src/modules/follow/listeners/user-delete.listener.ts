@@ -1,12 +1,13 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { DELETE_PERFORMER_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
-import { FOLLOW_MODEL_PROVIDER } from '../providers';
 import { FollowModel } from '../models/follow.model';
+import { FOLLOW_MODEL_PROVIDER } from '../providers';
 
 const DELETE_PERFORMER_FOLLOW_TOPIC = 'DELETE_PERFORMER_FOLLOW_TOPIC';
 const DELETE_USER_FOLLOW_TOPIC = 'DELETE_USER_FOLLOW_TOPIC';
@@ -30,7 +31,7 @@ export class DeletePerformerFollowListener {
     );
   }
 
-  private async handleDeletePerformer(event: QueueEvent): Promise<void> {
+  private async handleDeletePerformer({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const performer = event.data as PerformerDto;
     await this.followModel.deleteMany({
@@ -38,7 +39,7 @@ export class DeletePerformerFollowListener {
     });
   }
 
-  private async handleDeleteUser(event: QueueEvent): Promise<void> {
+  private async handleDeleteUser({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as PerformerDto;
     await this.followModel.deleteMany({

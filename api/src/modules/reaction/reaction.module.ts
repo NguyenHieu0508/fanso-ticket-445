@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { FeedModule } from 'src/modules/feed/feed.module';
 import { ReactionController } from './controllers/reaction.controller';
 import { ReactionService } from './services/reaction.service';
@@ -14,7 +14,7 @@ import { FollowModule } from '../follow/follow.module';
 
 @Module({
   imports: [
-    QueueModule.forRoot(),
+
     MongoDBModule,
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),

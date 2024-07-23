@@ -1,11 +1,11 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { COMMENT_CHANNEL, OBJECT_TYPE } from 'src/modules/comment/contants';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { COMMENT_CHANNEL, OBJECT_TYPE } from 'src/modules/comment/contants';
 import { CommentService } from 'src/modules/comment/services/comment.service';
-import { CommentDto } from 'src/modules/comment/dtos/comment.dto';
-import { VideoService } from '../services/video.service';
 import { GalleryService, ProductService } from '../services';
+import { VideoService } from '../services/video.service';
 
 const COMMENT_ASSETS_TOPIC = 'COMMENT_ASSETS_TOPIC';
 
@@ -26,7 +26,7 @@ export class CommentAssetsListener {
     );
   }
 
-  public async handleComment(event: QueueEvent) {
+  public async handleComment({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }
@@ -52,11 +52,12 @@ export class CommentAssetsListener {
     if (objectType === OBJECT_TYPE.COMMENT) {
       const comment = await this.commentService.findById(objectId);
       if (comment) {
-        await this.handleComment(new QueueEvent({
+        await this.handleComment({
           channel: COMMENT_CHANNEL,
           eventName: event.eventName,
-          data: new CommentDto(comment)
-        }));
+          // TODO - it is incorrect, need to recheck and restructure
+          data: comment
+        });
       }
     }
   }

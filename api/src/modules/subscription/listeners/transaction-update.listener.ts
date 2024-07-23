@@ -1,6 +1,6 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { QueueEventService, QueueEvent } from 'src/kernel';
+import { QueueEventService } from 'src/kernel';
 import {
   TRANSACTION_SUCCESS_CHANNEL, PAYMENT_TYPE, PAYMENT_STATUS
 } from 'src/modules/payment/constants';
@@ -9,6 +9,7 @@ import * as moment from 'moment';
 import { PaymentDto } from 'src/modules/payment/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserService } from 'src/modules/user/services';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { SubscriptionModel } from '../models/subscription.model';
 import { SUBSCRIPTION_MODEL_PROVIDER } from '../providers/subscription.provider';
 import { SubscriptionDto } from '../dtos/subscription.dto';
@@ -37,8 +38,9 @@ export class TransactionSubscriptionListener {
   }
 
   public async handleListenSubscription(
-    event: QueueEvent
+    { data: event }: QueueEvent<Record<string, any>>
   ): Promise<SubscriptionDto> {
+    console.log('Event :', event.data);
     if (![EVENT.CREATED].includes(event.eventName)) return;
     const transaction = event.data as PaymentDto;
     if (transaction.status !== PAYMENT_STATUS.SUCCESS) return;
@@ -119,10 +121,13 @@ export class TransactionSubscriptionListener {
       this.performerService.updateSubscriptionStat(newSubscription.performerId, 1),
       this.userService.updateStats(newSubscription.userId, { 'stats.totalSubscriptions': 1 })
     ]);
-    await this.queueEventService.publish(new QueueEvent({
-      channel: NEW_SUBSCRIPTION_CHANNEL,
-      eventName: EVENT.CREATED,
-      data: new SubscriptionDto(newSubscription)
-    }));
+    await this.queueEventService.publish(
+      NEW_SUBSCRIPTION_CHANNEL,
+      {
+        channel: NEW_SUBSCRIPTION_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: new SubscriptionDto(newSubscription)
+      }
+    );
   }
 }

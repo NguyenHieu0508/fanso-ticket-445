@@ -1,13 +1,12 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { RedisModule } from '@liaoliaots/nestjs-redis';
-import { QueueModule, AgendaModule } from 'src/kernel';
+import { AgendaModule } from 'src/kernel';
 import { SocketUserService } from './services/socket-user.service';
 import { WsUserConnectedGateway } from './gateways/user-connected.gateway';
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
-    QueueModule,
     AgendaModule.register(),
     RedisModule.forRoot({
       closeClient: true,

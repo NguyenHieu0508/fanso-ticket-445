@@ -1,35 +1,38 @@
 import {
-  Injectable, Inject, forwardRef, HttpException
+  HttpException,
+  Inject,
+  Injectable,
+  forwardRef
 } from '@nestjs/common';
+import { merge } from 'lodash';
+import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
 import {
-  QueueEventService,
-  QueueEvent,
   EntityNotFoundException,
   ForbiddenException,
+  QueueEventService,
   StringHelper
 } from 'src/kernel';
-import { FileDto } from 'src/modules/file';
-import { FileService, FILE_EVENT } from 'src/modules/file/services';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
-import { PerformerService } from 'src/modules/performer/services';
-import { merge } from 'lodash';
-import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
-import { TokenTransactionService } from 'src/modules/token-transaction/services';
-import { PurchaseItemType } from 'src/modules/token-transaction/constants';
 import { EVENT } from 'src/kernel/constants';
-import { REF_TYPE } from 'src/modules/file/constants';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { UserDto } from 'src/modules/user/dtos';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { FileDto } from 'src/modules/file';
+import { REF_TYPE } from 'src/modules/file/constants';
+import { FILE_EVENT, FileService } from 'src/modules/file/services';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { PerformerService } from 'src/modules/performer/services';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
+import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { Storage } from 'src/modules/storage/contants';
-import * as moment from 'moment';
-import { VideoUpdatePayload } from '../payloads';
-import { VideoDto, IVideoResponse } from '../dtos';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { PurchaseItemType } from 'src/modules/token-transaction/constants';
+import { TokenTransactionService } from 'src/modules/token-transaction/services';
+import { UserDto } from 'src/modules/user/dtos';
 import { DELETED_ASSETS_CHANNEL, VIDEO_STATUS } from '../constants';
-import { VideoCreatePayload } from '../payloads/video-create.payload';
+import { IVideoResponse, VideoDto } from '../dtos';
 import { VideoModel } from '../models';
+import { VideoUpdatePayload } from '../payloads';
+import { VideoCreatePayload } from '../payloads/video-create.payload';
 import { PERFORMER_VIDEO_MODEL_PROVIDER } from '../providers';
 
 export const PERFORMER_VIDEO_CHANNEL = 'PERFORMER_VIDEO_CHANNEL';
@@ -94,7 +97,7 @@ export class VideoService {
     };
   }
 
-  public async handleTeaserProcessed(event: QueueEvent) {
+  public async handleTeaserProcessed({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName, data } = event;
     if (eventName !== FILE_EVENT.VIDEO_PROCESSED) {
       return;
@@ -112,7 +115,7 @@ export class VideoService {
     await video.save();
   }
 
-  public async handleFileProcessed(event: QueueEvent) {
+  public async handleFileProcessed({ data: event }: QueueEvent<Record<string, any>>) {
     const { eventName } = event;
     if (eventName !== FILE_EVENT.VIDEO_PROCESSED) {
       return;
@@ -137,14 +140,15 @@ export class VideoService {
 
     // update new status?
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_COUNT_VIDEO_CHANNEL,
+      {
         channel: PERFORMER_COUNT_VIDEO_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
           ...new VideoDto(video),
           oldStatus
         }
-      })
+      }
     );
   }
 
@@ -219,11 +223,12 @@ export class VideoService {
     ]);
     if (model.status === VIDEO_STATUS.ACTIVE) {
       await this.queueEventService.publish(
-        new QueueEvent({
+        PERFORMER_COUNT_VIDEO_CHANNEL,
+        {
           channel: PERFORMER_COUNT_VIDEO_CHANNEL,
           eventName: EVENT.CREATED,
           data: new VideoDto(model)
-        })
+        }
       );
     }
     // covert video file
@@ -426,14 +431,15 @@ export class VideoService {
       ]);
     }
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_COUNT_VIDEO_CHANNEL,
+      {
         channel: PERFORMER_COUNT_VIDEO_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
           ...dto,
           oldStatus
         }
-      })
+      }
     );
 
     return dto;
@@ -449,18 +455,20 @@ export class VideoService {
     video.teaserId && (await this.fileService.remove(video.teaserId));
     video.thumbnailId && (await this.fileService.remove(video.fileId));
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_COUNT_VIDEO_CHANNEL,
+      {
         channel: PERFORMER_COUNT_VIDEO_CHANNEL,
         eventName: EVENT.DELETED,
         data: { ...new VideoDto(video), user }
-      })
+      }
     );
     await this.queueEventService.publish(
-      new QueueEvent({
+      DELETED_ASSETS_CHANNEL,
+      {
         channel: DELETED_ASSETS_CHANNEL,
         eventName: EVENT.DELETED,
         data: new VideoDto(video)
-      })
+      }
     );
     return true;
   }

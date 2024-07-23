@@ -1,6 +1,7 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { PERFORMER_SOCKET_CONNECTED_CHANNEL, USER_SOCKET_EVENT } from 'src/modules/socket/constants';
 import { OFFLINE } from 'src/modules/stream/constant';
 import { PerformerModel } from '../models';
@@ -22,7 +23,7 @@ export class PerformerConnectedListener {
     );
   }
 
-  private async handleOnlineOffline(event: QueueEvent): Promise<void> {
+  private async handleOnlineOffline({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     const { source, sourceId } = event.data;
     if (source !== 'performer') {
       return;

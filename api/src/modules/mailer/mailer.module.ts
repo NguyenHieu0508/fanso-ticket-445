@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { AuthModule } from '../auth/auth.module';
 import { SettingModule } from '../settings/setting.module';
 import { MailerService } from './services';
@@ -9,9 +9,9 @@ import { emailTemplateProviders } from './providers';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
     forwardRef(() => AuthModule),
     forwardRef(() => SettingModule)
+
   ],
   providers: [MailerService, ...emailTemplateProviders],
   controllers: [MailerController],

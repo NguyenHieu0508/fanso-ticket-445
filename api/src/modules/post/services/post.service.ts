@@ -1,24 +1,24 @@
 import {
-  Injectable,
   Inject,
+  Injectable,
   NotFoundException
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  StringHelper,
   EntityNotFoundException,
   QueueEventService,
-  QueueEvent
+  StringHelper
 } from 'src/kernel';
-import { UserDto } from 'src/modules/user/dtos';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { FileDto, FileResponseDto } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
-import { FileResponseDto, FileDto } from 'src/modules/file';
+import { UserDto } from 'src/modules/user/dtos';
+import { CATEGORY_EVENTS, POST_CATEGORY_CHANNEL } from '../constants';
 import { PostDto } from '../dtos';
+import { PostMetaModel, PostModel } from '../models';
 import { PostCreatePayload, PostUpdatePayload } from '../payloads';
-import { PostModel, PostMetaModel } from '../models';
-import { POST_MODEL_PROVIDER, POST_META_MODEL_PROVIDER } from '../providers';
-import { POST_CATEGORY_CHANNEL, CATEGORY_EVENTS } from '../constants';
+import { POST_META_MODEL_PROVIDER, POST_MODEL_PROVIDER } from '../providers';
 
 @Injectable()
 export class PostService {
@@ -199,7 +199,7 @@ export class PostService {
     return dto;
   }
 
-  private async categoryChangeUpdater(event: QueueEvent) {
+  private async categoryChangeUpdater({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== CATEGORY_EVENTS.DELETED) {
       return;
     }

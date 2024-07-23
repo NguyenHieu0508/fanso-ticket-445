@@ -10,7 +10,7 @@ import {
   ProductService
 } from 'src/modules/performer-assets/services';
 import {
-  EntityNotFoundException, QueueEvent, QueueEventService,
+  EntityNotFoundException, QueueEventService,
   StringHelper
 } from 'src/kernel';
 import { Model, Types } from 'mongoose';
@@ -179,11 +179,12 @@ export class OrderService {
     }
     if (data.deliveryStatus === ORDER_STATUS.REFUNDED) {
       await this.queueEventService.publish(
-        new QueueEvent({
+        REFUND_ORDER_CHANNEL,
+        {
           channel: REFUND_ORDER_CHANNEL,
           eventName: EVENT.CREATED,
           data: new OrderDto(order)
-        })
+        }
       );
       user?.email && await this.mailService.send({
         subject: 'Order Refunded',

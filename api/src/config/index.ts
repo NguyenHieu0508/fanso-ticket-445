@@ -4,6 +4,7 @@ import * as email from './email';
 import * as image from './image';
 import * as s3 from './s3';
 import * as agora from './agora';
+import * as queue from './queue';
 
 export default () => ({
   app,
@@ -11,5 +12,6 @@ export default () => ({
   email,
   image,
   s3,
-  agora
+  agora,
+  queue
 });

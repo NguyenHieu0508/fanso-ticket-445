@@ -4,8 +4,7 @@ import {
 } from '@nestjs/common';
 import {
   EntityNotFoundException,
-  QueueEventService,
-  QueueEvent
+  QueueEventService
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { Model } from 'mongoose';
@@ -78,11 +77,12 @@ export class WebhooksPaymentService {
     transaction.updatedAt = new Date();
     await transaction.save();
     await this.queueEventService.publish(
-      new QueueEvent({
+      TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new PaymentDto(transaction)
-      })
+      }
     );
     const redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
@@ -101,11 +101,12 @@ export class WebhooksPaymentService {
     const transaction = await this.createCCbillRenewalSubscriptionPaymentTransaction(subscription, payload);
 
     await this.queueEventService.publish(
-      new QueueEvent({
+      TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new PaymentDto(transaction)
-      })
+      }
     );
     return { ok: true };
   }
@@ -193,11 +194,12 @@ export class WebhooksPaymentService {
       existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
       await this.queueEventService.publish(
-        new QueueEvent({
+        TRANSACTION_SUCCESS_CHANNEL,
+        {
           channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
           data: existedTransaction
-        })
+        }
       );
       await existedTransaction.save();
     }
@@ -243,22 +245,24 @@ export class WebhooksPaymentService {
           const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;
           const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
           await this.queueEventService.publish(
-            new QueueEvent({
+            TRANSACTION_SUCCESS_CHANNEL,
+            {
               channel: TRANSACTION_SUCCESS_CHANNEL,
               eventName: EVENT.CREATED,
               data: new PaymentDto(renewalTransaction)
-            })
+            }
           );
           redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
           break;
         }
         transaction.status = PAYMENT_STATUS.SUCCESS;
         await this.queueEventService.publish(
-          new QueueEvent({
+          TRANSACTION_SUCCESS_CHANNEL,
+          {
             channel: TRANSACTION_SUCCESS_CHANNEL,
             eventName: EVENT.CREATED,
             data: new PaymentDto(transaction)
-          })
+          }
         );
         redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
         break;
@@ -311,14 +315,17 @@ export class WebhooksPaymentService {
           request.updatedAt = new Date();
           request.status = STATUSES.DONE;
           await request.save();
-          await this.queueEventService.publish(new QueueEvent({
-            channel: PAYOUT_REQUEST_CHANEL,
-            eventName: PAYOUT_REQUEST_EVENT.UPDATED,
-            data: {
-              request,
-              oldStatus
+          await this.queueEventService.publish(
+            PAYOUT_REQUEST_CHANEL,
+            {
+              channel: PAYOUT_REQUEST_CHANEL,
+              eventName: PAYOUT_REQUEST_EVENT.UPDATED,
+              data: {
+                request,
+                oldStatus
+              }
             }
-          }));
+          );
         }
         break;
       default: break;
@@ -347,13 +354,14 @@ export class WebhooksPaymentService {
       {
         await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false });
         await this.queueEventService.publish(
-          new QueueEvent({
+          VERIFY_DOCUMENT_STATUS_CHANNEL,
+          {
             channel: VERIFY_DOCUMENT_STATUS_CHANNEL,
             eventName: EVENT.REJECTED,
             data: {
               ...new PerformerDto(user)
             }
-          })
+          }
         );
         break;
       }
@@ -363,14 +371,15 @@ export class WebhooksPaymentService {
         const newPerformer = await this.performerService.findById(metadata.user_id);
         if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
           await this.queueEventService.publish(
-            new QueueEvent({
+            PERFORMER_UPDATE_STATUS_CHANNEL,
+            {
               channel: PERFORMER_UPDATE_STATUS_CHANNEL,
               eventName: EVENT.UPDATED,
               data: {
                 ...new PerformerDto(newPerformer),
                 oldVerifiedDocument
               }
-            })
+            }
           );
         }
         break;

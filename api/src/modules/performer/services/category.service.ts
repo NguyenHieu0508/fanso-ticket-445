@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  StringHelper, EntityNotFoundException, QueueEventService, QueueEvent
+  StringHelper, EntityNotFoundException, QueueEventService
 } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { EVENT } from 'src/kernel/constants';
@@ -95,11 +95,14 @@ export class CategoryService {
       throw new EntityNotFoundException();
     }
     await this.categoryModel.deleteOne({ _id: id });
-    await this.queueEventService.publish(new QueueEvent({
-      channel: DELETE_CATEGORY_CHANNEL,
-      eventName: EVENT.DELETED,
-      data: new PerformerCategoryDto(category)
-    }));
+    await this.queueEventService.publish(
+      DELETE_CATEGORY_CHANNEL,
+      {
+        channel: DELETE_CATEGORY_CHANNEL,
+        eventName: EVENT.DELETED,
+        data: new PerformerCategoryDto(category)
+      }
+    );
     // TODO - log user activity
   }
 }

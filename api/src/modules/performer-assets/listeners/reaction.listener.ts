@@ -1,11 +1,12 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { REACTION_CHANNEL, REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer';
 import { PerformerService } from 'src/modules/performer/services';
-import { UserService } from 'src/modules/user/services';
+import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { ReactionDto } from 'src/modules/reaction/dtos/reaction.dto';
+import { UserService } from 'src/modules/user/services';
 import { GalleryService, ProductService } from '../services';
 import { VideoService } from '../services/video.service';
 
@@ -30,7 +31,7 @@ export class ReactionAssetsListener {
     );
   }
 
-  public async handleReaction(event: QueueEvent) {
+  public async handleReaction({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

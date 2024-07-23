@@ -1,13 +1,12 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
-import { PageableData, QueueEventService, QueueEvent } from 'src/kernel';
+import { PageableData, QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import {
   VideoService, GalleryService, ProductService, VideoSearchService
 } from 'src/modules/performer-assets/services';
 import { FeedService } from 'src/modules/feed/services';
 import { uniq } from 'lodash';
-import { PerformerDto } from 'src/modules/performer/dtos';
 import { FeedDto } from 'src/modules/feed/dtos';
 import {
   ProductDto
@@ -79,11 +78,12 @@ export class ReactionService {
     reaction.updatedAt = new Date();
     const newreaction = await this.reactionModel.create(reaction);
     await this.queueEventService.publish(
-      new QueueEvent({
+      REACTION_CHANNEL,
+      {
         channel: REACTION_CHANNEL,
         eventName: EVENT.CREATED,
         data: new ReactionDto(newreaction)
-      })
+      }
     );
     return newreaction;
   }
@@ -100,11 +100,12 @@ export class ReactionService {
     }
     await this.reactionModel.deleteOne({ _id: reaction._id });
     await this.queueEventService.publish(
-      new QueueEvent({
+      REACTION_CHANNEL,
+      {
         channel: REACTION_CHANNEL,
         eventName: EVENT.DELETED,
         data: new ReactionDto(reaction)
-      })
+      }
     );
     return true;
   }

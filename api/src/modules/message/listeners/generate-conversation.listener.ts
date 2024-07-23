@@ -1,13 +1,14 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { NEW_SUBSCRIPTION_CHANNEL } from 'src/modules/subscription/constants';
 import { SubscriptionDto } from 'src/modules/subscription/dtos/subscription.dto';
-import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { CONVERSATION_TYPE } from '../constants';
 import { ConversationModel } from '../models';
 import { CONVERSATION_MODEL_PROVIDER } from '../providers';
-import { CONVERSATION_TYPE } from '../constants';
 
 const NEW_CONVERSATION_TOPIC = 'NEW_CONVERSATION_TOPIC';
 
@@ -25,7 +26,7 @@ export class NewSubscriptionListener {
     );
   }
 
-  private async handleData(event: QueueEvent): Promise<void> {
+  private async handleData({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.CREATED) return;
     const subscription = event.data as SubscriptionDto;
     let conversation = await this.conversationModel

@@ -1,14 +1,15 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { UserDto } from 'src/modules/user/dtos';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { FileService } from 'src/modules/file/services';
 import { DELETE_PERFORMER_CHANNEL } from 'src/modules/performer/constants';
-import { ConversationModel, MessageModel, NotificationMessageModel } from '../models';
-import { CONVERSATION_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER, MESSAGE_MODEL_PROVIDER } from '../providers';
+import { DELETE_USER_CHANNEL } from 'src/modules/user/constants';
+import { UserDto } from 'src/modules/user/dtos';
 import { CONVERSATION_TYPE } from '../constants';
+import { ConversationModel, MessageModel, NotificationMessageModel } from '../models';
+import { CONVERSATION_MODEL_PROVIDER, MESSAGE_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
 
 const DELETE_USER_MESSAGE_TOPIC = 'DELETE_USER_MESSAGE_TOPIC';
 const DELETE_PERFORMER_MESSAGE_TOPIC = 'DELETE_PERFORMER_MESSAGE_TOPIC';
@@ -37,7 +38,7 @@ export class DeleteUserMessageListener {
     );
   }
 
-  private async handleDeleteData(event: QueueEvent): Promise<void> {
+  private async handleDeleteData({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as UserDto;
     const conversations = await this.conversationModel.find({

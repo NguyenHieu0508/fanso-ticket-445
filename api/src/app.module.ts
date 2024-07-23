@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
+import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
@@ -31,10 +32,14 @@ import { BlockModule } from './modules/block/block.module';
 import { ReportModule } from './modules/report/report.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { FollowModule } from './modules/follow/follow.module';
+import { DBLoggerModule } from './modules/logger';
 import configuration from './config';
+import { CoreQueueModule } from './kernel';
+import { DBLoggerModule2 } from './modules/logger/db-logger.module2';
 
 @Module({
   imports: [
+    MongooseModule.forRoot(process.env.MONGO_URI),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration]
@@ -42,6 +47,19 @@ import configuration from './config';
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public')
     }),
+    CoreQueueModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => {
+        const queue = configService.get('queue');
+        return {
+          redisConfig: queue.REDIS_QUEUE_CONFIG,
+          useRedisCluster: queue.REDIS_QUEUE_USE_CLUSTER_MODE
+        };
+      },
+      inject: [ConfigService]
+    }),
+    DBLoggerModule,
+    DBLoggerModule2,
     StorageModule.forRoot(),
     AuthModule,
     UserModule,
@@ -68,7 +86,8 @@ import configuration from './config';
     OrderModule,
     BlockModule,
     ReportModule,
-    FollowModule
+    FollowModule,
+    DBLoggerModule
   ],
   controllers: [AppController],
   providers: [AppService]

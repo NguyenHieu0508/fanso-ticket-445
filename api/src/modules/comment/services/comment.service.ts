@@ -1,25 +1,27 @@
 /* eslint-disable no-param-reassign */
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, ForbiddenException, QueueEventService, QueueEvent, PageableData
+  EntityNotFoundException, ForbiddenException,
+  PageableData,
+  QueueEventService
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { FeedService } from 'src/modules/feed/services';
 import { MailerService } from 'src/modules/mailer';
 import { VideoService } from 'src/modules/performer-assets/services';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { ReactionService } from 'src/modules/reaction/services/reaction.service';
+import { PerformerService } from '../../performer/services';
+import { UserDto } from '../../user/dtos';
+import { UserService } from '../../user/services';
+import { COMMENT_CHANNEL, OBJECT_TYPE } from '../contants';
+import { CommentDto } from '../dtos/comment.dto';
 import { CommentModel } from '../models/comment.model';
-import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 import {
   CommentCreatePayload, CommentEditPayload, CommentSearchRequestPayload
 } from '../payloads';
-import { UserDto } from '../../user/dtos';
-import { CommentDto } from '../dtos/comment.dto';
-import { UserService } from '../../user/services';
-import { PerformerService } from '../../performer/services';
-import { COMMENT_CHANNEL, OBJECT_TYPE } from '../contants';
+import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 
 @Injectable()
 export class CommentService {
@@ -78,11 +80,12 @@ export class CommentService {
 
     const newComment = await this.commentModel.create(comment);
     await this.queueEventService.publish(
-      new QueueEvent({
+      COMMENT_CHANNEL,
+      {
         channel: COMMENT_CHANNEL,
         eventName: EVENT.CREATED,
         data: new CommentDto(newComment)
-      })
+      }
     );
     const [performerInfo, userInfo, performer] = await Promise.all([
       this.performerService.findById(user._id),
@@ -142,11 +145,12 @@ export class CommentService {
     }
     await this.commentModel.deleteOne({ _id: id });
     await this.queueEventService.publish(
-      new QueueEvent({
+      COMMENT_CHANNEL,
+      {
         channel: COMMENT_CHANNEL,
         eventName: EVENT.DELETED,
         data: new CommentDto(comment)
-      })
+      }
     );
     return comment;
   }

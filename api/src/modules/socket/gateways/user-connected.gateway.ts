@@ -75,18 +75,24 @@ implements OnGatewayConnection, OnGatewayDisconnect {
     // eslint-disable-next-line no-param-reassign
     client.authUser = pick(decodeded, ['source', 'sourceId', 'authId']);
     if (decodeded.source === 'user') {
-      await this.queueEventService.publish({
-        channel: USER_SOCKET_CONNECTED_CHANNEL,
-        eventName: USER_SOCKET_EVENT.CONNECTED,
-        data: client.authUser
-      });
+      await this.queueEventService.publish(
+        USER_SOCKET_CONNECTED_CHANNEL,
+        {
+          channel: USER_SOCKET_CONNECTED_CHANNEL,
+          eventName: USER_SOCKET_EVENT.CONNECTED,
+          data: client.authUser
+        }
+      );
     }
     if (decodeded.source === 'performer') {
-      await this.queueEventService.publish({
-        channel: PERFORMER_SOCKET_CONNECTED_CHANNEL,
-        eventName: USER_SOCKET_EVENT.CONNECTED,
-        data: client.authUser
-      });
+      await this.queueEventService.publish(
+        PERFORMER_SOCKET_CONNECTED_CHANNEL,
+        {
+          channel: PERFORMER_SOCKET_CONNECTED_CHANNEL,
+          eventName: USER_SOCKET_EVENT.CONNECTED,
+          data: client.authUser
+        }
+      );
     }
   }
 
@@ -110,30 +116,42 @@ implements OnGatewayConnection, OnGatewayDisconnect {
     client.authUser = pick(decodeded, ['source', 'sourceId', 'authId']);
     if (decodeded.source === 'user') {
       await Promise.all([
-        this.queueEventService.publish({
-          channel: USER_SOCKET_CONNECTED_CHANNEL,
-          eventName: USER_SOCKET_EVENT.DISCONNECTED,
-          data: client.authUser
-        }),
-        this.queueEventService.publish({
-          channel: MEMBER_LIVE_STREAM_CHANNEL,
-          eventName: LIVE_STREAM_EVENT_NAME.DISCONNECTED,
-          data: decodeded.sourceId
-        })
+        this.queueEventService.publish(
+          USER_SOCKET_CONNECTED_CHANNEL,
+          {
+            channel: USER_SOCKET_CONNECTED_CHANNEL,
+            eventName: USER_SOCKET_EVENT.DISCONNECTED,
+            data: client.authUser
+          }
+        ),
+        this.queueEventService.publish(
+          MEMBER_LIVE_STREAM_CHANNEL,
+          {
+            channel: MEMBER_LIVE_STREAM_CHANNEL,
+            eventName: LIVE_STREAM_EVENT_NAME.DISCONNECTED,
+            data: decodeded.sourceId
+          }
+        )
       ]);
     }
     if (decodeded.source === 'performer') {
       await Promise.all([
-        this.queueEventService.publish({
-          channel: PERFORMER_SOCKET_CONNECTED_CHANNEL,
-          eventName: USER_SOCKET_EVENT.DISCONNECTED,
-          data: client.authUser
-        }),
-        this.queueEventService.publish({
-          channel: MODEL_LIVE_STREAM_CHANNEL,
-          eventName: LIVE_STREAM_EVENT_NAME.DISCONNECTED,
-          data: decodeded.sourceId
-        })
+        this.queueEventService.publish(
+          PERFORMER_SOCKET_CONNECTED_CHANNEL,
+          {
+            channel: PERFORMER_SOCKET_CONNECTED_CHANNEL,
+            eventName: USER_SOCKET_EVENT.DISCONNECTED,
+            data: client.authUser
+          }
+        ),
+        this.queueEventService.publish(
+          MODEL_LIVE_STREAM_CHANNEL,
+          {
+            channel: MODEL_LIVE_STREAM_CHANNEL,
+            eventName: LIVE_STREAM_EVENT_NAME.DISCONNECTED,
+            data: decodeded.sourceId
+          }
+        )
       ]);
     }
   }

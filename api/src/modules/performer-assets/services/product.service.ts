@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, QueueEventService, QueueEvent, StringHelper
+  EntityNotFoundException, QueueEventService, StringHelper
 } from 'src/kernel';
 import { FileDto } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
@@ -95,11 +95,12 @@ export class ProductService {
     const dto = new ProductDto(product);
 
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_PRODUCT_CHANNEL,
+      {
         channel: PERFORMER_PRODUCT_CHANNEL,
         eventName: EVENT.CREATED,
         data: dto
-      })
+      }
     );
     return dto;
   }
@@ -156,14 +157,15 @@ export class ProductService {
 
     const dto = new ProductDto(product);
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_PRODUCT_CHANNEL,
+      {
         channel: PERFORMER_PRODUCT_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
           ...dto,
           oldStatus
         }
-      })
+      }
     );
     return dto;
   }
@@ -178,18 +180,20 @@ export class ProductService {
     product.imageId && (await this.fileService.remove(product.imageId));
 
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_PRODUCT_CHANNEL,
+      {
         channel: PERFORMER_PRODUCT_CHANNEL,
         eventName: EVENT.DELETED,
         data: { ...new ProductDto(product), user }
-      })
+      }
     );
     await this.queueEventService.publish(
-      new QueueEvent({
+      DELETED_ASSETS_CHANNEL,
+      {
         channel: DELETED_ASSETS_CHANNEL,
         eventName: EVENT.DELETED,
         data: new ProductDto(product)
-      })
+      }
     );
     return true;
   }

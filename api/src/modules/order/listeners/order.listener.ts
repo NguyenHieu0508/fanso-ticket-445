@@ -1,27 +1,29 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import {
-  TOKEN_TRANSACTION_SUCCESS_CHANNEL, PURCHASE_ITEM_TYPE,
-  PURCHASE_ITEM_STATUS
-} from 'src/modules/token-transaction/constants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { ProductService } from 'src/modules/performer-assets/services';
-import { PRODUCT_TYPE } from 'src/modules/performer-assets/constants';
-import { MailerService } from 'src/modules/mailer';
-import { UserService } from 'src/modules/user/services';
-import { PerformerService } from 'src/modules/performer/services';
-import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
-import { PerformerDto } from 'src/modules/performer/dtos';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { AuthService } from 'src/modules/auth/services';
-import { UserModel } from 'src/modules/user/models';
-import { FileService } from 'src/modules/file/services';
 import { FileDto } from 'src/modules/file';
+import { FileService } from 'src/modules/file/services';
+import { MailerService } from 'src/modules/mailer';
+import { PRODUCT_TYPE } from 'src/modules/performer-assets/constants';
 import { ProductModel } from 'src/modules/performer-assets/models';
+import { ProductService } from 'src/modules/performer-assets/services';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { PerformerService } from 'src/modules/performer/services';
+import {
+  PURCHASE_ITEM_STATUS,
+  PURCHASE_ITEM_TYPE,
+  TOKEN_TRANSACTION_SUCCESS_CHANNEL
+} from 'src/modules/token-transaction/constants';
+import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
+import { UserModel } from 'src/modules/user/models';
+import { UserService } from 'src/modules/user/services';
 import { ORDER_STATUS } from '../constants';
+import { OrderDto } from '../dtos';
 import { OrderModel, ShippingAddressModel } from '../models';
 import { ORDER_MODEL_PROVIDER, SHIPPING_ADDRESS_MODEL_PROVIDER } from '../providers';
-import { OrderDto } from '../dtos';
 
 const ORDER_TOPIC = 'ORDER_TOPIC';
 
@@ -50,7 +52,7 @@ export class OrderListener {
   }
 
   public async handleListen(
-    event: QueueEvent
+    { data: event }: QueueEvent<Record<string, any>>
   ): Promise<OrderDto> {
     if (event.eventName !== EVENT.CREATED) {
       return;

@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { AuthModule } from '../auth/auth.module';
 import { postProviders } from './providers';
 import { PostService, CategoryService, PostSearchService } from './services';
@@ -14,7 +14,7 @@ import { FileModule } from '../file/file.module';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
+
     // inject user module because we request guard from auth, need to check and fix dependencies if not needed later
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),

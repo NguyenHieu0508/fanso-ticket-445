@@ -5,8 +5,7 @@ import {
 import { Model, Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
 import {
-  EntityNotFoundException, StringHelper, QueueEventService,
-  QueueEvent
+  EntityNotFoundException, StringHelper, QueueEventService
 } from 'src/kernel';
 import { EVENT, STATUS } from 'src/kernel/constants';
 import { AuthService } from 'src/modules/auth/services';
@@ -379,11 +378,11 @@ export class UserService {
     const user = await this.userModel.findById(id);
     if (!user) throw new EntityNotFoundException();
     await this.userModel.deleteOne({ _id: id });
-    await this.queueEventService.publish(new QueueEvent({
+    await this.queueEventService.publish(DELETE_USER_CHANNEL, {
       channel: DELETE_USER_CHANNEL,
       eventName: EVENT.DELETED,
       data: new UserDto(user)
-    }));
+    });
     return { deleted: true };
   }
 }

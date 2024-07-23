@@ -1,50 +1,53 @@
 /* eslint-disable camelcase */
 /* eslint-disable no-nested-ternary */
 import {
-  Injectable, Inject, forwardRef, HttpException, ForbiddenException
+  ForbiddenException,
+  HttpException,
+  Inject,
+  Injectable,
+  forwardRef
 } from '@nestjs/common';
-import { CouponDto } from 'src/modules/coupon/dtos';
+import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
-  QueueEventService,
-  QueueEvent
+  QueueEventService
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { Model, Types } from 'mongoose';
+import { CouponDto } from 'src/modules/coupon/dtos';
 
-import { CouponService } from 'src/modules/coupon/services';
-import { SettingService } from 'src/modules/settings';
-import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { PerformerService } from 'src/modules/performer/services';
-import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
-import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import axios from 'axios';
-import { UserDto } from 'src/modules/user/dtos';
-import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { UserService } from 'src/modules/user/services';
-import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
+import { CouponService } from 'src/modules/coupon/services';
 import { MailerService } from 'src/modules/mailer';
 import { OrderModel } from 'src/modules/order/models';
 import { OrderService, ShippingAddressService } from 'src/modules/order/services';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { PerformerService } from 'src/modules/performer/services';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
+import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
+import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { UserDto } from 'src/modules/user/dtos';
+import { UserService } from 'src/modules/user/services';
 
-import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
+import {
+  PAYMENT_STATUS,
+  PAYMENT_TARGET_TYPE,
+  PAYMENT_TYPE,
+  TRANSACTION_SUCCESS_CHANNEL
+} from '../constants';
+import { PaymentDto } from '../dtos';
+import {
+  MissingConfigPaymentException
+} from '../exceptions';
 import { PaymentTransactionModel } from '../models';
 import {
   PurchaseTokenPayload, SubscribePerformerPayload
 } from '../payloads';
-import {
-  PAYMENT_STATUS,
-  PAYMENT_TYPE,
-  PAYMENT_TARGET_TYPE,
-  TRANSACTION_SUCCESS_CHANNEL
-} from '../constants';
-import {
-  MissingConfigPaymentException
-} from '../exceptions';
+import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import { CCBillService } from './ccbill.service';
 import { StripeService } from './stripe.service';
-import { PaymentDto } from '../dtos';
 
 @Injectable()
 export class PaymentService {
@@ -154,11 +157,12 @@ export class PaymentService {
         transaction.status = PAYMENT_STATUS.SUCCESS;
         await transaction.save();
         await this.queueEventService.publish(
-          new QueueEvent({
+          TRANSACTION_SUCCESS_CHANNEL,
+          {
             channel: TRANSACTION_SUCCESS_CHANNEL,
             eventName: EVENT.CREATED,
             data: new PaymentDto(transaction)
-          })
+          }
         );
         await this.socketUserService.emitToUsers(
           transaction.sourceId,
@@ -191,11 +195,12 @@ export class PaymentService {
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
         transaction.status = PAYMENT_STATUS.SUCCESS;
         await this.queueEventService.publish(
-          new QueueEvent({
+          TRANSACTION_SUCCESS_CHANNEL,
+          {
             channel: TRANSACTION_SUCCESS_CHANNEL,
             eventName: EVENT.CREATED,
             data: new PaymentDto(transaction)
-          })
+          }
         );
         await this.socketUserService.emitToUsers(
           transaction.sourceId,
@@ -514,11 +519,12 @@ export class PaymentService {
       });
 
       await this.queueEventService.publish(
-        new QueueEvent({
+        TRANSACTION_SUCCESS_CHANNEL,
+        {
           channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
           data: newTransaction
-        })
+        }
       );
       return;
     }
@@ -534,11 +540,12 @@ export class PaymentService {
     transaction.updatedAt = new Date();
     await transaction.save();
     await this.queueEventService.publish(
-      new QueueEvent({
+      TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: transaction
-      })
+      }
     );
   }
 
@@ -559,11 +566,12 @@ export class PaymentService {
       transaction.paymentResponseInfo = info;
       await transaction.save();
       await this.queueEventService.publish(
-        new QueueEvent({
+        TRANSACTION_SUCCESS_CHANNEL,
+        {
           channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
           data: transaction
-        })
+        }
       );
       return { ok: true };
     }

@@ -1,76 +1,122 @@
-import { QueueEvent } from 'src/kernel/events';
-import { QueueEventServiceAbstract } from './queue-event-abstract.service';
-import { QueueService } from './queue.service';
+import { createHash } from 'crypto';
 
-// queue service base on redis / bee-queue
-// support for subscribers in multiple instances, but just one subscribe will receive message
-// by using bee-queue
-// simplify by using redis among system instead of rabitMQ for normal cases
-// idea is build a queue message like Kafka but use redis
-export class QueueEventService extends QueueEventServiceAbstract {
+import { Inject, Injectable } from '@nestjs/common';
+import { Processor, Queue, Worker } from 'bullmq';
+
+import {
+  CORE_QUEUE_MESSAGE_REDIS_CONNECTION,
+  IRedisQueueParams,
+  QUEUE_SUBSCRIBE_CHANNELS_SET,
+  QUEUE_SUBSCRIBE_CHANNELS_TOPICS_PREFIX,
+  QueueEvent
+} from './constants';
+import { QueueWorkerHolderSingleton } from './queue-workers-holder';
+
+@Injectable()
+export class QueueEventService {
+  private _queues = {} as Record<string, Queue>;
+
+  private _workers = [] as Array<string>;
+
+  constructor(
+    @Inject(CORE_QUEUE_MESSAGE_REDIS_CONNECTION) private readonly redisQueueParams: IRedisQueueParams
+  ) { }
+
+  private async getTopicsByChannel(channel: string) {
+    const key = `${QUEUE_SUBSCRIBE_CHANNELS_TOPICS_PREFIX}${channel}`;
+    const { redisQueueConnection } = this.redisQueueParams;
+    const topics = await redisQueueConnection.smembers(key);
+    return topics.map((t) => `${channel}_${t}`);
+  }
+
+  private async setChannelTopic(channel: string, topic: string) {
+    const { redisQueueConnection } = this.redisQueueParams;
+    // create channel if not exist
+    await redisQueueConnection.sadd(QUEUE_SUBSCRIBE_CHANNELS_SET, channel);
+
+    // add topic to that channel if not exist
+    const key = `${QUEUE_SUBSCRIBE_CHANNELS_TOPICS_PREFIX}${channel}`;
+    await redisQueueConnection.sadd(key, topic);
+  }
+
   /**
-  * channel with topic
-  * {
-  *    channel: {
-  *       topic: [BeeQueue instance]
-  *    }
-  * }
-  */
-  private queueInstances = {} as any;
-
-  constructor(private queueService: QueueService) {
-    super();
+   * hash md5 and get first 5 characters as new prefix
+   * @param str
+   * @returns
+   */
+  private shortenPrefix(str: string, len = 5) {
+    return createHash('md5').update(str).digest('hex').substring(0, len);
   }
 
-  // all instance will subscribe same channel such as USER_UPDATED
-  // will notify to all topic
-  private getQueueInstance(channel: string, topic: string) {
-    if (!this.queueInstances[channel]) {
-      this.queueInstances[channel] = {};
-    }
-    if (!this.queueInstances[channel][topic]) {
-      this.queueInstances[channel][topic] = this.queueService.createInstance(
-        `${channel}_${topic}`
-      );
-    }
+  /**
+   * create new Queue
+   * @param name
+   * @returns
+   */
+  public createQueue(name: string) {
+    if (this._queues[name]) return this._queues[name];
 
-    return this.queueInstances[channel][topic];
-  }
-
-  public subscribe(
-    channel: string,
-    topic: string,
-    handler: Function
-  ): Promise<void> {
-    // 1 topic can create once
-    if (this.queueInstances[channel] && this.queueInstances[channel][topic]) {
-      // eslint-disable-next-line no-console
-      console.warn(`Cannot add same listener to same topic in ${channel}. Please create new topic name`);
-      return;
-    }
-    const queue = this.getQueueInstance(channel, topic);
-    // process([concurrency], (job, done) =>)
-    queue.process(5, async (job: any, done: any) => {
-      // TODO - define for other config like retry
-      // or add log, etc...
-      await handler(job.data);
-      typeof done === 'function' && done();
+    const { redisQueueConnection } = this.redisQueueParams;
+    const queue = new Queue(name, {
+      defaultJobOptions: {
+        removeOnComplete: true,
+        removeOnFail: {
+          // fail will be removed after 1h
+          age: 3600,
+          count: 10 // max 10 jobs
+        }
+      },
+      connection: redisQueueConnection,
+      // https://docs.bullmq.io/bull/patterns/redis-cluster
+      prefix: `{${this.shortenPrefix(name)}}`
     });
+
+    this._queues[name] = queue;
+    return queue;
   }
 
-  async publish(event: QueueEvent): Promise<void> {
-    if (!this.queueInstances[event.channel]) {
+  /**
+   *
+   * @param channel
+   * @param data
+   * @param jobName
+   * @returns
+   */
+  async publish(channel: string, data: QueueEvent<any>, jobName = ''): Promise<void> {
+    const topics = await this.getTopicsByChannel(channel);
+    if (!topics.length) {
       // eslint-disable-next-line no-console
-      console.warn(`No subscriber for channel ${event.channel}`);
+      console.info(`No subscribers in queue message channel ${channel}!`);
       return;
     }
 
-    Promise.all(
-      Object.keys(this.queueInstances[event.channel]).map((topic: string) =>
-        // TODO - add event config for retries, then save log, etc...
-        // eslint-disable-next-line implicit-arrow-linebreak
-        this.queueInstances[event.channel][topic].createJob(event)
-          .save())
-    );
+    await Promise.all(topics.map((queueName) => {
+      const channelQueue = this.createQueue(queueName);
+      return channelQueue.add(jobName || data.eventName, data);
+    }));
+  }
+
+  async subscribe(channel: string, topic: string, handler: Processor<any, any, string>, options = {} as Record<string, any>) {
+    // TODO - recheck and define if we need to create, define topic / channel list manually
+    // avoid key is deleted
+
+    await this.setChannelTopic(channel, topic);
+    const { redisQueueConnection } = this.redisQueueParams;
+
+    const workerName = `${channel}_${topic}`;
+    if (!this._workers.includes(workerName)) {
+      this._workers.push(workerName);
+      const worker = new Worker(workerName, handler, {
+        ...(options || {}),
+        autorun: false,
+        connection: redisQueueConnection,
+        // https://docs.bullmq.io/bull/patterns/redis-cluster
+        prefix: `{${this.shortenPrefix(workerName)}}`
+      });
+      worker.run();
+
+      // add placeholder
+      QueueWorkerHolderSingleton.addToList(worker);
+    }
   }
 }

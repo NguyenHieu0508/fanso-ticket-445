@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { AuthModule } from '../auth/auth.module';
 import { bannerProviders } from './providers';
 import { UserModule } from '../user/user.module';
@@ -11,7 +11,6 @@ import { BannerController } from './controllers/banner.controller';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
     forwardRef(() => FileModule)

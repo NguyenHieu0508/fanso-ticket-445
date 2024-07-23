@@ -1,18 +1,19 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { TOKEN_TRANSACTION_SUCCESS_CHANNEL, PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
+import { PaymentDto } from 'src/modules/payment/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
+import { PURCHASE_ITEM_STATUS, TOKEN_TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/token-transaction/constants';
 import { UserService } from 'src/modules/user/services';
-import { PaymentDto } from 'src/modules/payment/dtos';
-import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
-import { EarningDto } from '../dtos/earning.dto';
-import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
-import { EarningModel } from '../models/earning.model';
 import { SETTING_KEYS } from '../../settings/constants';
+import { EarningDto } from '../dtos/earning.dto';
+import { EarningModel } from '../models/earning.model';
+import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 
 const EARNING_TOKEN_TOPIC = 'EARNING_TOKEN_TOPIC';
 const EARNING_MONEY_TOPIC = 'EARNING_MONEY_TOPIC';
@@ -42,7 +43,7 @@ export class TransactionEarningListener {
   }
 
   public async handleListenEarningToken(
-    event: QueueEvent
+    { data: event }: QueueEvent<Record<string, any>>
   ): Promise<EarningDto> {
     if (event.eventName !== EVENT.CREATED) {
       return;
@@ -84,7 +85,7 @@ export class TransactionEarningListener {
   }
 
   public async handleListenEarningMoney(
-    event: QueueEvent
+    { data: event }: QueueEvent<Record<string, any>>
   ): Promise<EarningDto> {
     if (event.eventName !== EVENT.CREATED) {
       return;

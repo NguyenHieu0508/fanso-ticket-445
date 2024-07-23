@@ -1,29 +1,38 @@
 /* eslint-disable camelcase */
 import {
-  Injectable, Inject, forwardRef, HttpException
+  HttpException,
+  Inject,
+  Injectable,
+  forwardRef
 } from '@nestjs/common';
-import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import {
-  QueueEventService, QueueEvent, getConfig, EntityNotFoundException
-} from 'src/kernel';
-import {
-  writeFileSync, unlinkSync, existsSync, createReadStream, readFileSync
+  createReadStream,
+  existsSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync
 } from 'fs';
+import * as jwt from 'jsonwebtoken';
+import { Model, Types } from 'mongoose';
+import { join } from 'path';
+import {
+  EntityNotFoundException,
+  QueueEventService, getConfig
+} from 'src/kernel';
+import { formatFileName } from 'src/kernel/helpers/multer.helper';
+import { toPosixPath } from 'src/kernel/helpers/string.helper';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { S3Service, S3StorageService } from 'src/modules/storage/services';
-import { formatFileName } from 'src/kernel/helpers/multer.helper';
-import { join } from 'path';
-import * as jwt from 'jsonwebtoken';
-import { toPosixPath } from 'src/kernel/helpers/string.helper';
-import { FILE_MODEL_PROVIDER } from '../providers';
-import { FileModel } from '../models';
-import { IMulterUploadedFile } from '../lib/multer/multer.utils';
 import { FileDto } from '../dtos';
 import { IFileUploadOptions } from '../lib';
+import { IMulterUploadedFile } from '../lib/multer/multer.utils';
+import { FileModel } from '../models';
+import { FILE_MODEL_PROVIDER } from '../providers';
+import { AudioFileService } from './audio.service';
 import { ImageService } from './image.service';
 import { VideoFileService } from './video.service';
-import { AudioFileService } from './audio.service';
 
 const VIDEO_QUEUE_CHANNEL = 'VIDEO_PROCESS';
 const AUDIO_QUEUE_CHANNEL = 'AUDIO_PROCESS';
@@ -370,19 +379,20 @@ export class FileService {
       return false;
     }
     await this.queueEventService.publish(
-      new QueueEvent({
+      VIDEO_QUEUE_CHANNEL,
+      {
         channel: VIDEO_QUEUE_CHANNEL,
         eventName: 'processVideo',
         data: {
           file: new FileDto(file),
           options
         }
-      })
+      }
     );
     return true;
   }
 
-  private async _processVideo(event: QueueEvent) {
+  private async _processVideo({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== 'processVideo') {
       return;
     }
@@ -504,14 +514,15 @@ export class FileService {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
         await this.queueEventService.publish(
-          new QueueEvent({
+          options.publishChannel,
+          {
             channel: options.publishChannel,
             eventName: FILE_EVENT.VIDEO_PROCESSED,
             data: {
               meta: options.meta,
               fileId: fileData._id
             }
-          })
+          }
         );
       }
     }
@@ -535,19 +546,20 @@ export class FileService {
       return false;
     }
     await this.queueEventService.publish(
-      new QueueEvent({
+      AUDIO_QUEUE_CHANNEL,
+      {
         channel: AUDIO_QUEUE_CHANNEL,
         eventName: 'processAudio',
         data: {
           file: new FileDto(file),
           options
         }
-      })
+      }
     );
     return true;
   }
 
-  private async _processAudio(event: QueueEvent) {
+  private async _processAudio({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== 'processAudio') {
       return;
     }
@@ -636,14 +648,15 @@ export class FileService {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
         await this.queueEventService.publish(
-          new QueueEvent({
+          options.publishChannel,
+          {
             channel: options.publishChannel,
             eventName: FILE_EVENT.AUDIO_PROCESSED,
             data: {
               meta: options.meta,
               fileId: fileData._id
             }
-          })
+          }
         );
       }
     }
@@ -671,19 +684,20 @@ export class FileService {
       return false;
     }
     await this.queueEventService.publish(
-      new QueueEvent({
+      PHOTO_QUEUE_CHANNEL,
+      {
         channel: PHOTO_QUEUE_CHANNEL,
         eventName: 'processPhoto',
         data: {
           file: new FileDto(file),
           options
         }
-      })
+      }
     );
     return true;
   }
 
-  private async _processPhoto(event: QueueEvent) {
+  private async _processPhoto({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== 'processPhoto') {
       return;
     }
@@ -802,14 +816,15 @@ export class FileService {
       // TODO - fire event to subscriber
       if (options.publishChannel) {
         await this.queueEventService.publish(
-          new QueueEvent({
+          options.publishChannel,
+          {
             channel: options.publishChannel,
             eventName: FILE_EVENT.PHOTO_PROCESSED,
             data: {
               meta: options.meta,
               fileId: fileData._id
             }
-          })
+          }
         );
       }
     }

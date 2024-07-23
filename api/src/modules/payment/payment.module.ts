@@ -1,9 +1,9 @@
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import {
   Module, forwardRef, NestModule, MiddlewareConsumer
 } from '@nestjs/common';
 import { CouponModule } from 'src/modules/coupon/coupon.module';
-import { RequestLoggerMiddleware } from 'src/kernel/logger/request-log.middleware';
+import { RequestLoggerMiddleware } from 'src/modules/logger/request-log.middleware';
 import { OrderModule } from 'src/modules/order/order.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
@@ -28,7 +28,7 @@ import { PayoutRequestModule } from '../payout-request/payout.module';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
+
     SocketModule,
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),

@@ -1,11 +1,9 @@
 import { Module, DynamicModule } from '@nestjs/common';
-import { QueueModule } from 'src/kernel';
 import { SettingModule } from '../settings/setting.module';
 import { S3StorageService, S3ConfigurationService } from './services';
 
 @Module({
   imports: [
-    QueueModule.forRoot(),
     SettingModule
   ],
   providers: [

@@ -1,17 +1,18 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import {
-  EntityNotFoundException, QueueEvent, QueueEventService, StringHelper
-} from 'src/kernel';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
+import {
+  EntityNotFoundException, QueueEventService, StringHelper
+} from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { FileService } from 'src/modules/file/services';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { StreamService } from 'src/modules/stream/services';
-import { FileService } from 'src/modules/file/services';
 import {
   DELETE_MESSAGE_CHANNEL, MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL
 } from '../constants';
 import { MessageDto } from '../dtos';
+import { ConversationModel, MessageModel, NotificationMessageModel } from '../models';
 import { CONVERSATION_MODEL_PROVIDER, MESSAGE_MODEL_PROVIDER, NOTIFICATION_MESSAGE_MODEL_PROVIDER } from '../providers';
-import { ConversationModel, NotificationMessageModel, MessageModel } from '../models';
 
 const MESSAGE_NOTIFY = 'MESSAGE_NOTIFY';
 const MESSAGE_STREAM_NOTIFY = 'MESSAGE_STREAM_NOTIFY';
@@ -50,7 +51,7 @@ export class MessageListener {
     );
   }
 
-  private async handleMessage(event: QueueEvent): Promise<void> {
+  private async handleMessage({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (![MESSAGE_EVENT.CREATED, MESSAGE_EVENT.DELETED].includes(event.eventName)) return;
     const message = event.data as MessageDto;
 
@@ -89,7 +90,7 @@ export class MessageListener {
     });
   }
 
-  public async handleDeleteMessage(event: QueueEvent) {
+  public async handleDeleteMessage({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== MESSAGE_EVENT.DELETED) return;
     const { messageId } = event.data;
     const message = await this.messageModel.findById(messageId);
@@ -152,7 +153,7 @@ export class MessageListener {
     await this.socketUserService.emitToUsers(recipientId, 'message_deleted', message);
   }
 
-  private async handleStreamMessage(event: QueueEvent): Promise<void> {
+  private async handleStreamMessage({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (![MESSAGE_EVENT.CREATED, MESSAGE_EVENT.DELETED].includes(event.eventName)) return;
     const { message, conversation } = event.data;
     const roomName = this.streamService.getRoomName(conversation._id, conversation.type);

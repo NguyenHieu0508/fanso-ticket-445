@@ -4,8 +4,7 @@ import {
 } from '@nestjs/common';
 import {
   EntityNotFoundException,
-  QueueEventService,
-  QueueEvent
+  QueueEventService
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { Model, Types } from 'mongoose';
@@ -132,14 +131,15 @@ export class TokenTransactionService {
 
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
-      new QueueEvent({
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: {
           ...new TokenTransactionDto(transaction),
           ...{ shippingInfo: payload }
         }
-      })
+      }
     );
 
     return transaction;
@@ -197,11 +197,12 @@ export class TokenTransactionService {
     );
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
-      new QueueEvent({
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
-      })
+      }
     );
     await this.socketUserService.emitToUsers(
       transaction.sourceId,
@@ -255,11 +256,12 @@ export class TokenTransactionService {
     const transaction = await this.createPaymentTokenVideo(video, user);
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
-      new QueueEvent({
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
-      })
+      }
     );
     await this.socketUserService.emitToUsers(
       transaction.sourceId,
@@ -306,11 +308,12 @@ export class TokenTransactionService {
     );
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
-      new QueueEvent({
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
-      })
+      }
     );
 
     await this.socketUserService.emitToUsers(
@@ -403,11 +406,12 @@ export class TokenTransactionService {
     paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
     await paymentTransaction.save();
     await this.queueEventService.publish(
-      new QueueEvent({
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(paymentTransaction)
-      })
+      }
     );
     if (conversationId && streamType) {
       // send notification to room chat
@@ -440,11 +444,12 @@ export class TokenTransactionService {
     );
     // TODO - earning listener, order listener
     await this.queueEventService.publish(
-      new QueueEvent({
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
         channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new TokenTransactionDto(transaction)
-      })
+      }
     );
     await this.socketUserService.emitToUsers(
       transaction.sourceId,

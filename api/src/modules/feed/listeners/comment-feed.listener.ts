@@ -1,7 +1,8 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { COMMENT_CHANNEL, OBJECT_TYPE } from 'src/modules/comment/contants';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { COMMENT_CHANNEL, OBJECT_TYPE } from 'src/modules/comment/contants';
 import { CommentService } from 'src/modules/comment/services/comment.service';
 import { FeedService } from '../services/feed.service';
 
@@ -22,7 +23,7 @@ export class CommentFeedListener {
     );
   }
 
-  public async handleCommentFeed(event: QueueEvent) {
+  public async handleCommentFeed({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

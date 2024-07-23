@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  StringHelper, EntityNotFoundException, QueueEventService, QueueEvent
+  StringHelper, EntityNotFoundException, QueueEventService
 } from 'src/kernel';
 import { UserDto } from 'src/modules/user/dtos';
 import { CategoryModel } from '../models';
@@ -103,11 +103,14 @@ export class CategoryService {
       throw new EntityNotFoundException();
     }
     await this.categoryModel.deleteOne({ _id: id });
-    await this.queueEventService.publish(new QueueEvent({
-      channel: POST_CATEGORY_CHANNEL,
-      eventName: CATEGORY_EVENTS.DELETED,
-      data: category.toObject()
-    }));
+    await this.queueEventService.publish(
+      POST_CATEGORY_CHANNEL,
+      {
+        channel: POST_CATEGORY_CHANNEL,
+        eventName: CATEGORY_EVENTS.DELETED,
+        data: category.toObject()
+      }
+    );
     // TODO - fire event for category, then related data will be deleted?
     // remove sub categories
     if (category.parentId) {

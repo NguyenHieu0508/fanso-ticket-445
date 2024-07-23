@@ -13,7 +13,6 @@ import { UserService } from 'src/modules/user/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { flatten, uniq } from 'lodash';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { STREAM_EVENT } from 'src/modules/stream/gateways';
 import {
   MessageModel, IRecipient
 } from '../models';
@@ -113,11 +112,14 @@ export class MessageService {
       };
     });
 
-    await this.queueEventService.publish({
-      channel: MESSAGE_CHANNEL,
-      eventName: MESSAGE_EVENT.CREATED,
-      data: dto
-    });
+    await this.queueEventService.publish(
+      MESSAGE_CHANNEL,
+      {
+        channel: MESSAGE_CHANNEL,
+        eventName: MESSAGE_EVENT.CREATED,
+        data: dto
+      }
+    );
     return dto;
   }
 
@@ -193,18 +195,24 @@ export class MessageService {
       const channel = (conversation.type === CONVERSATION_TYPE.PRIVATE) ? MESSAGE_CHANNEL : MESSAGE_PRIVATE_STREAM_CHANNEL;
       const data = (conversation.type === CONVERSATION_TYPE.PRIVATE) ? message : { message, conversation };
       await Promise.all([
-        this.queueEventService.publish({
-          channel,
-          eventName: MESSAGE_EVENT.DELETED,
-          data
-        }),
-        this.queueEventService.publish({
-          channel: DELETE_MESSAGE_CHANNEL,
-          eventName: MESSAGE_EVENT.DELETED,
-          data: {
-            messageId: message._id
+        this.queueEventService.publish(
+          MESSAGE_EVENT.DELETED,
+          {
+            channel,
+            eventName: MESSAGE_EVENT.DELETED,
+            data
           }
-        })
+        ),
+        this.queueEventService.publish(
+          DELETE_MESSAGE_CHANNEL,
+          {
+            channel: DELETE_MESSAGE_CHANNEL,
+            eventName: MESSAGE_EVENT.DELETED,
+            data: {
+              messageId: message._id
+            }
+          }
+        )
       ]);
     }
     return message;
@@ -277,11 +285,14 @@ export class MessageService {
     });
     const dto = new MessageDto(message);
     dto.senderInfo = user;
-    await this.queueEventService.publish({
-      channel: MESSAGE_PRIVATE_STREAM_CHANNEL,
-      eventName: MESSAGE_EVENT.CREATED,
-      data: { message: dto, conversation }
-    });
+    await this.queueEventService.publish(
+      MESSAGE_PRIVATE_STREAM_CHANNEL,
+      {
+        channel: MESSAGE_PRIVATE_STREAM_CHANNEL,
+        eventName: MESSAGE_EVENT.CREATED,
+        data: { message: dto, conversation }
+      }
+    );
     return dto;
   }
 

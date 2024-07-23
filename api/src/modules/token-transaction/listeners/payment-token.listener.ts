@@ -1,17 +1,18 @@
-import { QueueEvent, QueueEventService } from 'src/kernel';
-import { Injectable, forwardRef, Inject } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
+import { EVENT } from 'src/kernel/constants';
+import { MailerService } from 'src/modules/mailer';
 import {
   PerformerService
 } from 'src/modules/performer/services';
-import { EVENT } from 'src/kernel/constants';
-import { MailerService } from 'src/modules/mailer';
 // import { SettingService } from 'src/modules/settings/services';
-import { UserService } from 'src/modules/user/services';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { SettingService } from 'src/modules/settings';
+import { UserService } from 'src/modules/user/services';
 import {
-  TOKEN_TRANSACTION_SUCCESS_CHANNEL,
   PURCHASE_ITEM_STATUS,
-  PURCHASE_ITEM_TYPE
+  PURCHASE_ITEM_TYPE,
+  TOKEN_TRANSACTION_SUCCESS_CHANNEL
 } from '../constants';
 import { TokenTransactionDto } from '../dtos';
 
@@ -34,7 +35,7 @@ export class PaymentTokenListener {
     );
   }
 
-  public async handleMailerTransaction(event: QueueEvent) {
+  public async handleMailerTransaction({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

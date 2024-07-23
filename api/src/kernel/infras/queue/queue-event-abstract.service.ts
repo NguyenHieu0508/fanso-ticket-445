@@ -1,4 +1,4 @@
-import { QueueEvent } from 'src/kernel/events';
+import { QueueEvent } from './constants';
 
 export abstract class QueueEventServiceAbstract {
   abstract subscribe(
@@ -7,5 +7,5 @@ export abstract class QueueEventServiceAbstract {
     handler: Function
   ): Promise<void>;
 
-  abstract publish(event: QueueEvent): Promise<void>;
+  abstract publish({ data }: QueueEvent<Record<string, any>>): Promise<void>;
 }

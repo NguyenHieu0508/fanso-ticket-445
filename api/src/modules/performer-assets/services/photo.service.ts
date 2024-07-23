@@ -1,28 +1,34 @@
 import {
-  Injectable, Inject, forwardRef, HttpException
+  HttpException,
+  Inject,
+  Injectable,
+  forwardRef
 } from '@nestjs/common';
+import { merge } from 'lodash';
 import { Model, Types } from 'mongoose';
 import {
-  QueueEventService, QueueEvent, EntityNotFoundException, ForbiddenException, getConfig
+  EntityNotFoundException, ForbiddenException,
+  QueueEventService,
+  getConfig
 } from 'src/kernel';
-import { FileDto } from 'src/modules/file';
-import { FileService, FILE_EVENT } from 'src/modules/file/services';
-import { merge } from 'lodash';
-import { PerformerService } from 'src/modules/performer/services';
 import { EVENT } from 'src/kernel/constants';
-import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { FileDto } from 'src/modules/file';
 import { REF_TYPE } from 'src/modules/file/constants';
-import { TokenTransactionService } from 'src/modules/token-transaction/services';
-import { PurchaseItemType } from 'src/modules/token-transaction/constants';
-import { UserDto } from 'src/modules/user/dtos';
-import { Storage } from 'src/modules/storage/contants';
+import { FILE_EVENT, FileService } from 'src/modules/file/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { PerformerService } from 'src/modules/performer/services';
+import { Storage } from 'src/modules/storage/contants';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { PurchaseItemType } from 'src/modules/token-transaction/constants';
+import { TokenTransactionService } from 'src/modules/token-transaction/services';
+import { UserDto } from 'src/modules/user/dtos';
 import { PHOTO_STATUS } from '../constants';
-import { PhotoDto, GalleryDto } from '../dtos';
-import { PhotoCreatePayload, PhotoUpdatePayload } from '../payloads';
-import { GalleryService } from './gallery.service';
+import { GalleryDto, PhotoDto } from '../dtos';
 import { PhotoModel } from '../models';
+import { PhotoCreatePayload, PhotoUpdatePayload } from '../payloads';
 import { PERFORMER_PHOTO_MODEL_PROVIDER } from '../providers';
+import { GalleryService } from './gallery.service';
 
 export const PERFORMER_PHOTO_CHANNEL = 'PERFORMER_PHOTO_CHANNEL';
 const PHOTO_CONVERT_CHANNEL = 'PHOTO_CONVERT_CHANNEL';
@@ -53,7 +59,7 @@ export class PhotoService {
     );
   }
 
-  public async handleFileProcessed(event: QueueEvent) {
+  public async handleFileProcessed({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== FILE_EVENT.PHOTO_PROCESSED) return;
 
     const { photoId } = event.data.meta;
@@ -128,11 +134,12 @@ export class PhotoService {
 
     const dto = new PhotoDto(photo);
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_PHOTO_CHANNEL,
+      {
         channel: PERFORMER_PHOTO_CHANNEL,
         eventName: EVENT.CREATED,
         data: dto
-      })
+      }
     );
 
     return dto;
@@ -155,14 +162,15 @@ export class PhotoService {
     await photo.save();
     const dto = new PhotoDto(photo);
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_PHOTO_CHANNEL,
+      {
         channel: PERFORMER_PHOTO_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
           ...dto,
           oldStatus
         }
-      })
+      }
     );
 
     return dto;
@@ -232,11 +240,12 @@ export class PhotoService {
     await this.fileService.remove(photo.fileId);
     photo.galleryId && await this.galleryService.updatePhotoStats(photo.galleryId, -1);
     await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_PHOTO_CHANNEL,
+      {
         channel: PERFORMER_PHOTO_CHANNEL,
         eventName: EVENT.DELETED,
         data: dto
-      })
+      }
     );
 
     return true;
@@ -249,11 +258,12 @@ export class PhotoService {
         await lp;
         await this.photoModel.deleteOne({ _id: photo._id });
         await this.queueEventService.publish(
-          new QueueEvent({
+          PERFORMER_PHOTO_CHANNEL,
+          {
             channel: PERFORMER_PHOTO_CHANNEL,
             eventName: EVENT.DELETED,
             data: new PhotoDto(photo)
-          })
+          }
         );
         await this.fileService.remove(photo.fileId);
         return Promise.resolve();

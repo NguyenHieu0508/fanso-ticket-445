@@ -6,7 +6,6 @@ export * from './exceptions';
 export * from './common';
 export * from './models';
 export * from './helpers';
-export * from './events';
 
 export function getConfig(configName = 'app') {
   // eslint-disable-next-line global-require

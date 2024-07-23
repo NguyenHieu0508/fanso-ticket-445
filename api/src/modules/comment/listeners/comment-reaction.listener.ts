@@ -1,11 +1,12 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { REACTION_CHANNEL, REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
-import { EVENT } from 'src/kernel/constants';
-import { PerformerService } from 'src/modules/performer/services';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
+import { QueueEventService } from 'src/kernel';
+import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { PerformerService } from 'src/modules/performer/services';
+import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { CommentModel } from '../models/comment.model';
+import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 
 const REACTION_COMMENT_TOPIC = 'REACTION_COMMENT_TOPIC';
 
@@ -25,7 +26,7 @@ export class ReactionCommentListener {
     );
   }
 
-  public async handleReactComment(event: QueueEvent) {
+  public async handleReactComment({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

@@ -6,7 +6,6 @@ import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException,
   PageableData,
-  QueueEvent,
   QueueEventService,
   StringHelper
 } from 'src/kernel';
@@ -527,11 +526,12 @@ export class GalleryService {
     await this.galleryModel.deleteOne({ _id: gallery._id });
     await this.photoService.deleteByGallery(gallery._id);
     await this.queueEventService.publish(
-      new QueueEvent({
+      DELETED_ASSETS_CHANNEL,
+      {
         channel: DELETED_ASSETS_CHANNEL,
         eventName: EVENT.DELETED,
         data: new GalleryDto(gallery)
-      })
+      }
     );
     return true;
   }

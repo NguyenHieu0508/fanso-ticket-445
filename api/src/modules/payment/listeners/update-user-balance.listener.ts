@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
 import { UserService } from 'src/modules/user/services';
 import { PAYMENT_STATUS } from '../constants';
 
@@ -20,7 +21,7 @@ export class UpdateUserBalanceListener {
     );
   }
 
-  public async handleUpdateUser(event: QueueEvent) {
+  public async handleUpdateUser({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

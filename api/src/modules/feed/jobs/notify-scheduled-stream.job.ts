@@ -1,10 +1,12 @@
 /* eslint-disable no-param-reassign */
 import {
-  Injectable, Inject, forwardRef
+  Injectable, Inject, forwardRef,
+  OnModuleInit
 } from '@nestjs/common';
 import { Model } from 'mongoose';
 import {
-  AgendaService
+  AgendaService,
+  QueueService
 } from 'src/kernel';
 import { MailerService } from 'src/modules/mailer';
 import { UserService } from 'src/modules/user/services';
@@ -13,14 +15,18 @@ import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { uniq } from 'lodash';
 import moment = require('moment');
+import { Job } from 'bullmq';
+import { DBLoggerService } from 'src/modules/logger';
 import { SCHEDULED_STREAM_NOTIFICATION_PROVIDER } from '../providers';
 import { ScheduledStreamNotificationModel } from '../models';
 import {
   SCHEDULED_STREAM_NOTIFICATION_AGENDA
 } from '../constants';
 
+const SCHEDULE_JOB_REPEAT_PATTERN = '*/10 * * * *'; // run job every 10m
+
 @Injectable()
-export class ScheduledStreamNofificationAgendaJob {
+export class ScheduledStreamNofificationAgendaJob implements OnModuleInit {
   constructor(
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService,
@@ -32,30 +38,46 @@ export class ScheduledStreamNofificationAgendaJob {
     private readonly userService: UserService,
     @Inject(SCHEDULED_STREAM_NOTIFICATION_PROVIDER)
     private readonly scheduledStreamNotificationModel: Model<ScheduledStreamNotificationModel>,
+    private readonly queueService: QueueService,
     private readonly mailerService: MailerService,
-    private readonly agenda: AgendaService
+    private readonly agenda: AgendaService,
+    private readonly logger: DBLoggerService
+
   ) {
+  }
+
+  onModuleInit() {
     this.defineJobs();
   }
 
-  private async defineJobs() {
-    const collection = (this.agenda as any)._collection;
-    await collection.deleteMany({
-      name: {
-        $in: [
-          SCHEDULED_STREAM_NOTIFICATION_AGENDA
-        ]
-      }
+  private async addJobQueue() {
+    await this.queueService.add(SCHEDULED_STREAM_NOTIFICATION_AGENDA, SCHEDULED_STREAM_NOTIFICATION_AGENDA, {
+      jobOptions: {
+        repeat: {
+          pattern: SCHEDULE_JOB_REPEAT_PATTERN
+        },
+        jobId: SCHEDULED_STREAM_NOTIFICATION_AGENDA,
+        removeOnComplete: true,
+        removeOnFail: true
+      },
+      jobUnique: true
     });
-    // schedule feed
-    this.agenda.define(SCHEDULED_STREAM_NOTIFICATION_AGENDA, {}, this.handleMailer.bind(this));
-    this.agenda.schedule('10 seconds from now', SCHEDULED_STREAM_NOTIFICATION_AGENDA, {});
   }
 
-  private async handleMailer(job: any, done: any) {
-    job.schedule('5 minutes', { skipImmediate: true });
-    await job.save();
+  private async defineJobs() {
+    await this.addJobQueue();
+    this.queueService.processWorker(SCHEDULED_STREAM_NOTIFICATION_AGENDA, this.handleMailer.bind(this));
+  }
+
+  private async handleMailer(job: Job) {
     try {
+      // compare with the same pattern, because if we change repeat patter, there are 2 jobs will be created and executed.
+      if (!this.queueService.isInActiveQueueJob(job)) return;
+      const {
+        repeat
+      } = job.opts;
+      if (repeat.jobId !== SCHEDULED_STREAM_NOTIFICATION_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
+
       const notifications = await this.scheduledStreamNotificationModel.find({
         notified: false,
         scheduledAt: {
@@ -72,9 +94,7 @@ export class ScheduledStreamNofificationAgendaJob {
           this.subscriptionService.findSubscriptionList({
             performerId: notification.performerId
           }),
-          this.followService.find({
-            followingId: notification.performerId
-          })
+          this.followService.findByFollowingId(notification.performerId)
         ]);
         const suids = subs.map((s) => `${s.userId}`);
         const fuids = follows.map((s) => `${s.followerId}`);
@@ -107,13 +127,13 @@ export class ScheduledStreamNofificationAgendaJob {
           });
         }, Promise.resolve());
         // email
-        notification.notified = true;
-        notification.updatedAt = new Date();
+        notification.set('notified', true);
+        notification.set('updatedAt', new Date());
         await notification.save();
         return Promise.resolve();
       }, Promise.resolve());
-    } finally {
-      typeof done === 'function' && done();
+    } catch (e) {
+      this.logger.error(e.stack || e, { context: 'notify-scheduled-stream.job' });
     }
   }
 }

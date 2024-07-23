@@ -1,6 +1,7 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { COUNT_SUBSCRIPTION_STATS_CHANNEL, SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
 import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
@@ -25,7 +26,7 @@ export class UserSubscriptionStatsListener {
     );
   }
 
-  private async handler(event: QueueEvent): Promise<void> {
+  private async handler({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     const { userId } = event.data as SubscriptionModel;
     const subscriptions = await this.subscriptionService.findSubscriptionList({
       userId,

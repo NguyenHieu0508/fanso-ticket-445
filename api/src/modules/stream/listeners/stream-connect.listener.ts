@@ -1,16 +1,17 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { PerformerService } from 'src/modules/performer/services';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import {
+  LIVE_STREAM_EVENT_NAME,
   MEMBER_LIVE_STREAM_CHANNEL,
-  MODEL_LIVE_STREAM_CHANNEL,
-  LIVE_STREAM_EVENT_NAME
+  MODEL_LIVE_STREAM_CHANNEL
 } from 'src/modules/stream/constant';
-import { PerformerService } from 'src/modules/performer/services';
 import { UserService } from 'src/modules/user/services';
-import { STREAM_MODEL_PROVIDER } from '../providers/stream.provider';
 import { StreamModel } from '../models';
+import { STREAM_MODEL_PROVIDER } from '../providers/stream.provider';
 
 const USER_LIVE_STREAM_DISCONNECTED = 'USER_LIVE_STREAM_CONNECTED';
 const MODEL_LIVE_STREAM_DISCONNECTED = 'MODEL_LIVE_STREAM_CONNECTED';
@@ -39,7 +40,7 @@ export class StreamConnectListener {
     );
   }
 
-  async userDisconnectHandler(event: QueueEvent) {
+  async userDisconnectHandler({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== LIVE_STREAM_EVENT_NAME.DISCONNECTED) {
       return;
     }
@@ -77,7 +78,7 @@ export class StreamConnectListener {
     );
   }
 
-  async modelDisconnectHandler(event: QueueEvent) {
+  async modelDisconnectHandler({ data: event }: QueueEvent<Record<string, any>>) {
     if (event.eventName !== LIVE_STREAM_EVENT_NAME.DISCONNECTED) {
       return;
     }

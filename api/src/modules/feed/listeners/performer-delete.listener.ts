@@ -1,12 +1,13 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT, STATUS } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { DELETE_PERFORMER_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { PERFORMER_FEED_CHANNEL } from '../constants';
 import { FeedModel } from '../models';
 import { FEED_PROVIDER } from '../providers';
-import { PERFORMER_FEED_CHANNEL } from '../constants';
 
 const DELETE_PERFORMER_FEED_TOPIC = 'DELETE_PERFORMER_FEED_TOPIC';
 
@@ -24,7 +25,7 @@ export class DeletePerformerFeedListener {
     );
   }
 
-  private async handleDeleteData(event: QueueEvent): Promise<void> {
+  private async handleDeleteData({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const user = event.data as PerformerDto;
     const count = await this.feedModel.countDocuments({
@@ -35,11 +36,12 @@ export class DeletePerformerFeedListener {
       fromSourceId: user._id
     }, { status: STATUS.INACTIVE });
     count && await this.queueEventService.publish(
-      new QueueEvent({
+      PERFORMER_FEED_CHANNEL,
+      {
         channel: PERFORMER_FEED_CHANNEL,
         eventName: EVENT.DELETED,
         data: { fromSourceId: user._id, count: -count }
-      })
+      }
     );
   }
 }

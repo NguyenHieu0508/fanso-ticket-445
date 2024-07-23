@@ -1,10 +1,11 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { QueueEvent, QueueEventService } from 'src/kernel';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { DELETED_ASSETS_CHANNEL } from 'src/modules/performer-assets/constants';
-import { REPORT_MODEL_PROVIDER } from '../providers';
 import { ReportModel } from '../models/report.model';
+import { REPORT_MODEL_PROVIDER } from '../providers';
 
 const DELETE_ASSETS_REPORT_TOPIC = 'DELETE_ASSETS_REPORT_TOPIC';
 
@@ -22,7 +23,7 @@ export class DeleteAssetsListener {
     );
   }
 
-  private async handleDeleteData(event: QueueEvent): Promise<void> {
+  private async handleDeleteData({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
     if (event.eventName !== EVENT.DELETED) return;
     const { _id } = event.data;
     await this.reportModel.deleteMany({

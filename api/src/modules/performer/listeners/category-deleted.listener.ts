@@ -1,9 +1,10 @@
-import { Injectable, forwardRef, Inject } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { DELETE_CATEGORY_CHANNEL } from 'src/modules/performer/constants';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
-import { PerformerService } from '../services';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { DELETE_CATEGORY_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerCategoryDto } from '../dtos';
+import { PerformerService } from '../services';
 
 const DELETE_CATEGORY_TOPIC = 'DELETE_CATEGORY_TOPIC';
 
@@ -21,7 +22,7 @@ export class CategoryDeletedListener {
     );
   }
 
-  public async handler(event: QueueEvent) {
+  public async handler({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.DELETED].includes(event.eventName)) {
       return;
     }

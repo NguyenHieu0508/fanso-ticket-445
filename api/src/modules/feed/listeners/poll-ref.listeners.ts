@@ -1,13 +1,14 @@
-import { Injectable, Inject, forwardRef } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { MailerService } from 'src/modules/mailer';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserService } from 'src/modules/user/services';
-import { MailerService } from 'src/modules/mailer';
 import { PERFORMER_FEED_CHANNEL, POLL_TARGET_SOURCE, VOTE_FEED_CHANNEL } from '../constants';
-import { POLL_PROVIDER } from '../providers';
 import { PollModel, VoteModel } from '../models';
+import { POLL_PROVIDER } from '../providers';
 import { FeedService } from '../services';
 
 const POLL_FEED_TOPIC = 'POLL_FEED_TOPIC';
@@ -39,7 +40,7 @@ export class PollFeedListener {
     );
   }
 
-  public async handleRefPoll(event: QueueEvent) {
+  public async handleRefPoll({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return;
     }
@@ -50,7 +51,7 @@ export class PollFeedListener {
     }
   }
 
-  public async handleVotePoll(event: QueueEvent) {
+  public async handleVotePoll({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

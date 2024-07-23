@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -18,7 +18,6 @@ import { StreamModule } from '../stream/stream.module';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
     SocketModule,
     forwardRef(() => UserModule),
     forwardRef(() => PerformerModule),

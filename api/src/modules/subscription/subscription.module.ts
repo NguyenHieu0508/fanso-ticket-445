@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { AgendaModule, MongoDBModule, QueueModule } from 'src/kernel';
+import { AgendaModule, MongoDBModule } from 'src/kernel';
 import { SubscriptionController } from './controllers/subscription.controller';
 import { SubscriptionService } from './services/subscription.service';
 import { subscriptionProviders } from './providers/subscription.provider';
@@ -13,7 +13,7 @@ import { CountSubscriptionStatsJob } from './jobs/count-subscription-stats.job';
 @Module({
   imports: [
     MongoDBModule,
-    QueueModule.forRoot(),
+
     AgendaModule.register(),
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),

@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { COMMENT_CHANNEL, OBJECT_TYPE } from 'src/modules/comment/contants';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { COMMENT_CHANNEL, OBJECT_TYPE } from 'src/modules/comment/contants';
 import { CommentService } from '../services/comment.service';
 
 const REPLY_COMMENT_CHANNEL = 'REPLY_COMMENT_CHANNEL';
@@ -19,7 +20,7 @@ export class ReplyCommentListener {
     );
   }
 
-  public async handleReplyComment(event: QueueEvent) {
+  public async handleReplyComment({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.CREATED, EVENT.DELETED].includes(event.eventName)) {
       return;
     }

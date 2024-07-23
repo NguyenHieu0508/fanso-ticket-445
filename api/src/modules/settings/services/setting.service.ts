@@ -1,6 +1,6 @@
 import { Injectable, Inject, HttpException } from '@nestjs/common';
 import { Model } from 'mongoose';
-import { EntityNotFoundException, QueueEventService, QueueEvent } from 'src/kernel';
+import { EntityNotFoundException, QueueEventService } from 'src/kernel';
 import { PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
 import { PerformerModel } from 'src/modules/performer/models';
 import { SettingModel } from '../models';
@@ -29,11 +29,14 @@ export class SettingService {
   }
 
   private async publishChange(setting: SettingDto) {
-    await this.queueEventService.publish(new QueueEvent({
-      channel: SETTING_CHANNEL,
-      eventName: 'update',
-      data: new SettingDto(setting)
-    }));
+    await this.queueEventService.publish(
+      SETTING_CHANNEL,
+      {
+        channel: SETTING_CHANNEL,
+        eventName: 'update',
+        data: new SettingDto(setting)
+      }
+    );
   }
 
   private async subscribeChange() {

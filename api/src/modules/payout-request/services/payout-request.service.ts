@@ -9,8 +9,7 @@ import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import {
   EntityNotFoundException,
-  QueueEventService,
-  QueueEvent
+  QueueEventService
 } from 'src/kernel';
 import { merge, uniq } from 'lodash';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
@@ -347,14 +346,17 @@ export class PayoutRequestService {
     request.updatedAt = new Date();
     await request.save();
 
-    await this.queueEventService.publish(new QueueEvent({
-      channel: PAYOUT_REQUEST_CHANEL,
-      eventName: PAYOUT_REQUEST_EVENT.UPDATED,
-      data: {
-        request,
-        oldStatus
+    await this.queueEventService.publish(
+      PAYOUT_REQUEST_CHANEL,
+      {
+        channel: PAYOUT_REQUEST_CHANEL,
+        eventName: PAYOUT_REQUEST_EVENT.UPDATED,
+        data: {
+          request,
+          oldStatus
+        }
       }
-    }));
+    );
     return request;
   }
 
@@ -373,14 +375,17 @@ export class PayoutRequestService {
 
       const oldStatus = request.status;
 
-      await this.queueEventService.publish(new QueueEvent({
-        channel: PAYOUT_REQUEST_CHANEL,
-        eventName: PAYOUT_REQUEST_EVENT.UPDATED,
-        data: {
-          request,
-          oldStatus
+      await this.queueEventService.publish(
+        PAYOUT_REQUEST_CHANEL,
+        {
+          channel: PAYOUT_REQUEST_CHANEL,
+          eventName: PAYOUT_REQUEST_EVENT.UPDATED,
+          data: {
+            request,
+            oldStatus
+          }
         }
-      }));
+      );
     }
     return request;
   }

@@ -1,7 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import * as https from 'https';
-import { MongoDBModule, QueueModule } from 'src/kernel';
+import { MongoDBModule } from 'src/kernel';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';
 import { assetsProviders } from './providers/stream.provider';
 import { PerformerModule } from '../performer/performer.module';
@@ -31,7 +31,7 @@ const agent = new https.Agent({
       maxRedirects: 5,
       httpsAgent: agent
     }),
-    QueueModule.forRoot(),
+
     forwardRef(() => UserModule),
     forwardRef(() => SubscriptionModule),
     forwardRef(() => MessageModule),

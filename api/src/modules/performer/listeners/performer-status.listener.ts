@@ -1,8 +1,9 @@
-import { Injectable, forwardRef, Inject } from '@nestjs/common';
-import { QueueEventService, QueueEvent } from 'src/kernel';
-import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
+import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer/services';
+import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
 
 const PERFORMER_STATUS_TOPIC = 'PERFORMER_STATUS_TOPIC';
 const VERIFY_DOCUMENT_STATUS_TOPIC = 'VERIFY_DOCUMENT_STATUS_TOPIC';
@@ -26,7 +27,7 @@ export class UpdatePerformerStatusListener {
     );
   }
 
-  public async handleUpdateStatus(event: QueueEvent) {
+  public async handleUpdateStatus({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.UPDATED].includes(event.eventName)) {
       return;
     }
@@ -46,7 +47,7 @@ export class UpdatePerformerStatusListener {
     }
   }
 
-  public async handleSendMail(event: QueueEvent) {
+  public async handleSendMail({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.REJECTED].includes(event.eventName)) {
       return;
     }
