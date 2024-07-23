@@ -14,7 +14,7 @@ interface IProps {
 export function TableListPaymentTransaction(props: IProps) {
   const columns = [
     {
-      title: 'Booster',
+      title: 'booster',
       dataIndex: 'sourceInfo',
       key: 'sourceInfo',
       render(sourceInfo) {

@@ -32,7 +32,7 @@ function OrderTableList({
       }
     },
     {
-      title: 'Booster',
+      title: 'booster',
       dataIndex: 'userInfo',
       key: 'userInfo',
       render(userInfo) {

@@ -114,7 +114,7 @@ export default function StripeConnectForm() {
         type="warning"
         message={(
           <div>
-            If you don’t have  identity documents--contact Booster and we’ll help! Email
+            If you don’t have  identity documents--contact booster and we’ll help! Email
             {' '}
             <a href="mailto:identity@booster.club">identity@booster.club.</a>
             {' '}

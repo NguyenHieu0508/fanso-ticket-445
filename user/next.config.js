@@ -35,7 +35,7 @@ const nextConfig = {
       afterFiles: [{
         // default landing page is login page
         source: '/',
-        destination: '/booster/index.html'
+        destination: '/landing'
 
       }]
     };

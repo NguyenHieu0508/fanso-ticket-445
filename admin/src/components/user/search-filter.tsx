@@ -36,7 +36,7 @@ export class SearchFilter extends PureComponent<IProps> {
           >
             <Select.Option value="">All Roles</Select.Option>
             <Select.Option value="admin">Admin</Select.Option>
-            <Select.Option value="user">Booster</Select.Option>
+            <Select.Option value="user">booster</Select.Option>
           </Select>
         </Col>
         <Col md={5} xs={12}>

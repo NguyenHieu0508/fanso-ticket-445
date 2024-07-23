@@ -34,7 +34,7 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
       }
       layout="vertical"
     >
-      <Form.Item name="subscriptionType" label="Type" rules={[{ required: true, message: 'Please select type!' }]}>
+      <Form.Item name="subscriptionType" label="Type" rules={[{ required: true, message: 'Please select the type.' }]}>
         <Select>
           <Select.Option key="free" value="free">
             Free
@@ -49,22 +49,22 @@ export function FormSubscription({ onFinish, submiting }: IProps) {
       </Form.Item>
       <Form.Item
         name="userId"
-        label="Booster"
-        rules={[{ required: true, message: 'Please select a user!' }]}
+        label="booster"
+        rules={[{ required: true, message: 'Please select a user.' }]}
       >
         <SelectUserDropdown onSelect={(val) => setFormVal('userId', val)} />
       </Form.Item>
       <Form.Item
         name="performerId"
         label="Athlete"
-        rules={[{ required: true, message: 'Please select a athlete!' }]}
+        rules={[{ required: true, message: 'Please select an athlete.' }]}
       >
         <SelectPerformerDropdown onSelect={(val) => setFormVal('performerId', val)} />
       </Form.Item>
       <Form.Item
         name="expiredAt"
-        label="Expiry Date"
-        rules={[{ required: true, message: 'Please input select the expiry date!' }]}
+        label="Expiration Date"
+        rules={[{ required: true, message: 'Please input select the expiration date.' }]}
       >
         <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" disabledDate={(current) => current < dayjs().endOf('day')} />
       </Form.Item>

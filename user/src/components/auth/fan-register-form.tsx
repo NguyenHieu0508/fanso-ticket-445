@@ -57,7 +57,7 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
           />
         </div>
         <div className={`${style['content-right']}`}>
-          <div className={style.title}>Booster Sign Up</div>
+          <div className={style.title}>booster Sign Up</div>
           <p className="text-center">
             <small>Sign up to interact with your favorite athletes.</small>
           </p>
