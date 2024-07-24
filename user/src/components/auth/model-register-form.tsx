@@ -7,7 +7,9 @@ import {
   Space,
   List,
   Divider,
-  Skeleton
+  Skeleton,
+  Checkbox,
+  message
 } from 'antd';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
@@ -97,8 +99,12 @@ function ModelRegisterForm({
   const [q, setQ] = useState('');
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
-
+  const [isAgreed, setIsAgreed] = useState(false);
   const [formRef] = Form.useForm();
+
+  const handleCheckboxChange = (e) => {
+    setIsAgreed(e.target.checked);
+  };
 
   const getSchoolsList = async (more = false, refresh = false) => {
     try {
@@ -175,6 +181,9 @@ function ModelRegisterForm({
 
   const register = async (values: any) => {
     try {
+      if (!isAgreed) {
+        return message.error('You must agree to all terms in order to register.');
+      }
       const data = values;
       setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
@@ -187,6 +196,7 @@ function ModelRegisterForm({
     } finally {
       setSubmitting(false);
     }
+    return true;
   };
 
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
@@ -640,6 +650,22 @@ function ModelRegisterForm({
               </Row>
             </Col>
           </Row>
+          <Checkbox checked={isAgreed} onChange={handleCheckboxChange}>
+            <p>
+              I agree to comply with our payment provider
+              &nbsp;
+              <Link href="https://stripe.com/legal/restricted-businesses" target="_blank">
+                {/* eslint-disable-next-line react/no-unescaped-entities */}
+                Stripe's Prohibited and Restricted Businesses policy
+              </Link>
+              {' '}
+              with the
+              &nbsp;
+              <Link href="https://stripe.com/legal/ssa" target="_blank">
+                Stripe Services Agreement
+              </Link>
+            </p>
+          </Checkbox>
           <Form.Item style={{ textAlign: 'center' }}>
             <Button
               type="primary"
