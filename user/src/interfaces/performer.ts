@@ -78,6 +78,39 @@ export interface IPerformer {
   isFollowed: boolean;
   isFeatured: boolean;
   usedFreeSubscription: boolean;
+
+  team: string;
+
+  education: string;
+
+  phoneNumber: string;
+
+  position: string;
+
+  jersey: string;
+
+  instagram: string;
+
+  tiktok: string;
+
+  twitter: string;
+
+  personalWeb: string;
+
+  managerName: string;
+
+  company: string;
+
+  managerEmail: string;
+
+  managerPhoneNumber : string;
+
+  schoolName: string;
+
+  previousSchoolName :string;
+
+  invitationCode: string;
+
 }
 
 export interface IBanking {

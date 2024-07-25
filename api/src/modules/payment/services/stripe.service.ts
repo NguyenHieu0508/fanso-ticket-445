@@ -1,22 +1,24 @@
 import {
-  Injectable, Inject, HttpException,
+  HttpException,
+  Inject,
+  Injectable,
   forwardRef
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
+import { PayoutRequestDto } from 'src/modules/payout-request/dtos/payout-request.dto';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
-import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { PayoutRequestDto } from 'src/modules/payout-request/dtos/payout-request.dto';
 import moment = require('moment');
-import { PerformerService } from 'src/modules/performer/services';
-import { SUBSCRIPTION_PLAN_MODEL_PROVIDER, STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER } from '../providers';
-import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
-import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import { PAYMENT_TYPE } from '../constants';
+import { PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel } from '../models';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
+import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
+import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER } from '../providers';
 import { CustomerCardService } from './customer-card.service';
 
 interface SubcriptionCreate {
@@ -38,6 +40,8 @@ export class StripeService {
   constructor(
     @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
     private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
+    @Inject(STRIPE_IDENTITY_MODEL_PROVIDER)
+    private readonly stripeIdentityModel: Model<StripeIdentityModel>,
     @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
     private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>,
     @Inject(forwardRef(() => CustomerCardService))
@@ -334,6 +338,14 @@ export class StripeService {
         email: user.email,
         country: user.country,
         business_type: 'individual',
+        individual: {
+          phone: user.phone,
+          last_name: user.lastName,
+          first_name: user.firstName
+        },
+        business_profile: {
+          url: `${process.env.DOMAIN}/${user.username}`
+        },
         capabilities: {
           transfers: { requested: true },
           card_payments: { requested: true }
@@ -483,6 +495,30 @@ export class StripeService {
       return clientSecret;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Get verification session error, please try again later', 400);
+    }
+  }
+
+  public async createIdentityInfo(payload: any) {
+    const { object } = payload;
+    try {
+      const existsIdentity = await this.stripeIdentityModel.findOne({
+        sourceId: object?.metadata?.user_id
+      });
+      if (existsIdentity) {
+        return existsIdentity;
+      }
+      return await this.stripeIdentityModel.create({
+        source: 'performer',
+        sourceId: object?.metadata?.user_id,
+        identityId: object.id,
+        metaData: object.metadata,
+        url: object.url,
+        status: object.status,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
     }
   }
 }

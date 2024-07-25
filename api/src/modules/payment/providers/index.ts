@@ -1,8 +1,12 @@
 import { Connection } from 'mongoose';
 import { MONGO_DB_PROVIDER } from 'src/kernel';
 import {
-  PaymentTransactionSchema, PaymentCardSchema, SubscriptionPlanSchema, PaymentCustomerSchema,
-  StripeConnectAccountSchema
+  PaymentCardSchema,
+  PaymentCustomerSchema,
+  PaymentTransactionSchema,
+  StripeConnectAccountSchema,
+  StripeIdentitySchema,
+  SubscriptionPlanSchema
 } from '../schemas';
 
 export const PAYMENT_TRANSACTION_MODEL_PROVIDER = 'PAYMENT_TRANSACTION_MODEL_PROVIDER';
@@ -10,6 +14,7 @@ export const SUBSCRIPTION_PLAN_MODEL_PROVIDER = 'SUBSCRIPTION_PLAN_MODEL_PROVIDE
 export const PAYMENT_CUSTOMER_MODEL_PROVIDER = 'PAYMENT_CUSTOMER_MODEL_PROVIDER';
 export const PAYMENT_CARD_MODEL_PROVIDER = 'PAYMENT_CARD_MODEL_PROVIDER';
 export const STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER = 'STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER';
+export const STRIPE_IDENTITY_MODEL_PROVIDER = 'STRIPE_IDENTITY_MODEL_PROVIDER';
 
 export const paymentProviders = [
   {
@@ -35,6 +40,11 @@ export const paymentProviders = [
   {
     provide: STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER,
     useFactory: (connection: Connection) => connection.model('StripeConnectAccounts', StripeConnectAccountSchema),
+    inject: [MONGO_DB_PROVIDER]
+  },
+  {
+    provide: STRIPE_IDENTITY_MODEL_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('StripeIdentities', StripeIdentitySchema),
     inject: [MONGO_DB_PROVIDER]
   }
 ];

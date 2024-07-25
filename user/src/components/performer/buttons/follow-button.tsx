@@ -21,7 +21,6 @@ function FollowButton({ performer, onFollow, classes }: P) {
   const user = useSelector((state: any) => state.user.current) as IUser;
 
   const handleFollow = async () => {
-    if (user.isPerformer) return;
     if (!user._id) {
       message.error('Please log in or register!');
       return;
@@ -42,7 +41,6 @@ function FollowButton({ performer, onFollow, classes }: P) {
 
   return (
     <Button
-      disabled={!!user?.isPerformer}
       onClick={handleFollow}
       className={classNames(classes, style['follow-btn'], {
         active: isFollowed

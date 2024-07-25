@@ -3,7 +3,6 @@ import { Collapse, Descriptions } from 'antd';
 import { IPerformer } from 'src/interfaces';
 import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
-import { ImageWithFallback } from '@components/common';
 import style from './about-profile.module.scss';
 
 type IProps = {
@@ -32,26 +31,37 @@ export function AboutPerformer({
     return result;
   };
 
+  // const stringReplace = (str: string) => {
+  //   if (!str) return '';
+  //   const stringArray = str.split('-');
+  //   const result = stringArray.map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  //   return result;
+  // };
+
   const renderCountry = () => {
     if (!country) return 'BIOGRAPHY';
 
     return (
-      <>
-        {country && (
-          <ImageWithFallback
-            options={{
-              width: 50,
-              height: 50,
-              sizes: '10vw',
-              style: { height: 20, width: 'auto' }
-            }}
-            alt="flag"
-            src={country.flag}
-          />
-        )}
-        &nbsp;
-        {country.name || ''}
-      </>
+      <div>
+        <p
+          className={style.bio}
+            // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio || 'No bio yet...') }}
+        />
+        {/* <p> */}
+        <Descriptions className={style['performer-info']}>
+          {(performer.firstName) && <Descriptions.Item label="First Name">{performer.firstName}</Descriptions.Item>}
+          {(performer.lastName) && <Descriptions.Item label="Last Name">{performer.lastName}</Descriptions.Item>}
+        </Descriptions>
+        <Descriptions className={style['performer-info']}>
+          {(performer.education) && (
+          <Descriptions.Item label="School">
+            {performer.education.charAt(0).toUpperCase() + performer.education.slice(1)}
+          </Descriptions.Item>
+          )}
+          {(performer.team) && <Descriptions.Item label="Sport">{performer.team.charAt(0).toUpperCase() + performer.team.slice(1)}</Descriptions.Item>}
+        </Descriptions>
+      </div>
     );
   };
 
@@ -65,29 +75,18 @@ export function AboutPerformer({
           header={renderCountry()}
           key="1"
         >
-          <div
-            className={style.bio}
-            // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio || 'No bio yet...') }}
-          />
           <Descriptions className={style['performer-info']}>
-            {performer.gender && (
-              <Descriptions.Item label="Gender">
-                {performer.gender}
-              </Descriptions.Item>
-            )}
-            {/* {performer.sexualOrientation && <Descriptions.Item label="Sexual orientation">{performer.sexualOrientation}</Descriptions.Item>} */}
-            {performer.dateOfBirth && <Descriptions.Item label="Date of Birth">{formatDate(performer.dateOfBirth, 'MM/DD/YY')}</Descriptions.Item>}
-            {/* {performer.bodyType && <Descriptions.Item label="Body Type">{performer.bodyType}</Descriptions.Item>} */}
+            {performer.position && <Descriptions.Item label="Position">{performer.position}</Descriptions.Item>}
+            {performer.jersey && <Descriptions.Item label="Jersey">{performer.jersey}</Descriptions.Item>}
             {performer.state && <Descriptions.Item label="State">{performer.state}</Descriptions.Item>}
             {performer.city && <Descriptions.Item label="City">{performer.city}</Descriptions.Item>}
-            {/* {performer.height && <Descriptions.Item label="Height">{performer.height}</Descriptions.Item>} */}
-            {/* {performer.weight && <Descriptions.Item label="Weight">{performer.weight}</Descriptions.Item>} */}
-            {/* {performer.eyes && <Descriptions.Item label="Eye color">{performer.eyes}</Descriptions.Item>} */}
-            {/* {performer.ethnicity && <Descriptions.Item label="Ethnicity">{performer.ethnicity}</Descriptions.Item>} */}
-            {/* {performer.hair && <Descriptions.Item label="Hair color">{performer.hair}</Descriptions.Item>} */}
-            {/* {performer.butt && <Descriptions.Item label="Butt size">{performer.butt}</Descriptions.Item>} */}
+            {performer.previousSchoolName && <Descriptions.Item label="Previous School Name">{performer.previousSchoolName}</Descriptions.Item>}
+            {performer.instagram && <Descriptions.Item label="Instagram">{performer.instagram}</Descriptions.Item>}
+            {performer.tiktok && <Descriptions.Item label="TikTok">{performer.tiktok}</Descriptions.Item>}
+            {performer.twitter && <Descriptions.Item label="Twitter/X">{performer.twitter}</Descriptions.Item>}
+            {performer.personalWeb && <Descriptions.Item label="Website">{performer.personalWeb}</Descriptions.Item>}
           </Descriptions>
+
         </Collapse.Panel>
       </Collapse>
     </div>

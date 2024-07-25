@@ -346,6 +346,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.created':
       {
         if (response) {
+          this.stripeService.createIdentityInfo(data);
           return { ok: true };
         }
         break;

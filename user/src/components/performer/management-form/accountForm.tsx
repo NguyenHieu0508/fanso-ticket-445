@@ -222,7 +222,7 @@ export function PerformerAccountForm({
               >
                 {teams.data.map((s : any) => (
                   <Select.Option key={s._id} value={s.slug}>
-                    {s.sport}
+                    {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                   </Select.Option>
                 ))}
               </Select>

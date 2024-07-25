@@ -481,6 +481,7 @@ export class PerformerDto {
       managerEmail: this.managerEmail,
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
+      personalWeb: this.personalWeb,
       stripeConnected: this.stripeConnected
     } as any;
   }
