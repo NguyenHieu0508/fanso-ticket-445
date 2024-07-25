@@ -7,7 +7,7 @@ function Home() {
       <div className={style["homepage"]}>
         <div className={style["hero"]}>
           <div>
-            <img className={style["img-hero"]} src="/home/home-hero.png" />
+            <img className={style["img-hero"]} src="/home/home-logo.png" />
           </div>
           <div className={style["hero-right"]}>
             <div className={style["hero-text"]}>
@@ -63,6 +63,7 @@ function Home() {
             <h4>Engage your favorite student-athletes</h4>
             <ul>
               <li>Support your school by supporting your favorite players</li>
+              <li>Donate directly to student-athletes</li>
               <li>Access exclusive content</li>
               <li>Be part of the journey on the field</li>
               <li>Get to know the athletes off the field</li>
