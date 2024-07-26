@@ -110,29 +110,6 @@ export default function StripeConnectForm() {
         )}
       />
       )}
-      <Alert
-        type="warning"
-        message={(
-          <div>
-            If you don’t have  identity documents--contact booster and we’ll help! Email
-            {' '}
-            <a href="mailto:identity@booster.club">identity@booster.club.</a>
-            {' '}
-          </div>
-      )}
-      />
-      {(connectAccount?.status === 'rejected' && !fetching) && (
-      <Alert
-        type="warning"
-        message={(
-          <div>
-            Sorry, we know many students don’t yet have identity documents.  Please contact us and we’ll get it fixed right away!  Email
-            {' '}
-            <a href="mailto:identity@booster.club">identity@booster.club.</a>
-          </div>
-      )}
-      />
-      )}
     </div>
   );
 }

@@ -82,6 +82,9 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  verifyDocumentStatus: {
+    type: String
+  },
   gender: {
     type: String
   },

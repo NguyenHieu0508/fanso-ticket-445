@@ -338,7 +338,7 @@ export class WebhooksPaymentService {
   ): Promise<any> {
     const { type, data } = payload;
     const response = data?.object;
-    const { metadata } = response;
+    const { metadata,status,last_error } = response;
     const user = await this.performerService.findById(metadata.user_id);
     const oldVerifiedDocument = user.verifiedDocument;
 
@@ -346,6 +346,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.created':
       {
         if (response) {
+        await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus :status});
           this.stripeService.createIdentityInfo(data);
           return { ok: true };
         }
@@ -353,7 +354,10 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.requires_input':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false });
+        if(last_error){
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false ,verifyDocumentStatus :"rejected" });
+
+        }
         await this.queueEventService.publish(
           VERIFY_DOCUMENT_STATUS_CHANNEL,
           {
@@ -368,7 +372,7 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.verified':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true });
+        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true,verifyDocumentStatus :status });
         const newPerformer = await this.performerService.findById(metadata.user_id);
         if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
           await this.queueEventService.publish(
@@ -387,7 +391,7 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.processing':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true });
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true ,verifyDocumentStatus :status});
         break;
       }
       default: break;

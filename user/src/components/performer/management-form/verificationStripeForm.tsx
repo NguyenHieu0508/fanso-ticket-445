@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
-import { Button, message } from 'antd';
+import { Alert, Button, message } from 'antd';
 import { connect, useDispatch } from 'react-redux';
 import { ISettings } from '@interfaces/setting';
 import { stripeService } from '@services/stripe.service';
@@ -108,7 +108,35 @@ function VerificationStripeForm({ settings, currentUser } : Props) {
   }
 
   return (
-    <VerifyButton stripePromise={stripePromise} user={currentUser} />
+    <>
+      <VerifyButton stripePromise={stripePromise} user={currentUser} />
+      <br />
+      {(!currentUser?.verifyDocumentStatus) && (
+      <Alert
+        type="warning"
+        message={(
+          <div>
+            If you don’t have  identity documents--contact booster and we’ll help! Email
+            {' '}
+            <a href="mailto:identity@booster.club">identity@booster.club.</a>
+            {' '}
+          </div>
+  )}
+      />
+      )}
+      {(currentUser?.verifyDocumentStatus === 'rejected') && (
+      <Alert
+        type="warning"
+        message={(
+          <div>
+            Sorry, we know many students don’t yet have identity documents.  Please contact us and we’ll get it fixed right away!  Email
+            {' '}
+            <a href="mailto:identity@booster.club">identity@booster.club.</a>
+          </div>
+  )}
+      />
+      )}
+    </>
   );
 }
 

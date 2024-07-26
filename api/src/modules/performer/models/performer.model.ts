@@ -37,6 +37,8 @@ export class PerformerModel extends Document {
 
   submittedDocument: boolean;
 
+  verifyDocumentStatus : string;
+
   status: string;
 
   gender: string;
