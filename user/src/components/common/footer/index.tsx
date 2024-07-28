@@ -39,7 +39,7 @@ function Footer({
       return (
         <ul>
           <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
-            <Link href="/">
+            <Link href="/auth/login">
               Log in
             </Link>
           </li>

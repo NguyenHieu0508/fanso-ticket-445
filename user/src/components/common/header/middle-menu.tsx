@@ -112,7 +112,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
               </li>
               <div className={style['header-right-nologin']}>
                 <li key="login" className={['/auth/login'].includes(router.pathname) ? 'active' : ''}>
-                  <Link href="/">
+                  <Link href="/auth/login">
                     Log In
                   </Link>
                 </li>
