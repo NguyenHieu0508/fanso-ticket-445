@@ -22,6 +22,7 @@ import {
   CategoryDeletedListener, PerformerSubscriptionStatsListener
 } from './listeners';
 import { FollowModule } from '../follow/follow.module';
+import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
@@ -38,7 +39,9 @@ import { FollowModule } from '../follow/follow.module';
     forwardRef(() => SettingModule),
     forwardRef(() => ReactionModule),
     forwardRef(() => BlockModule),
-    forwardRef(() => FollowModule)
+    forwardRef(() => FollowModule),
+    forwardRef(() => PaymentModule)
+
   ],
   providers: [
     ...performerProviders,

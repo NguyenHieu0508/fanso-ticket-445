@@ -32,6 +32,8 @@ import {
   FileUploadInterceptor, FileUploaded, FileDto
 } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
+import { StripeService } from 'src/modules/payment/services';
+
 import { CountryService } from 'src/modules/utils/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
@@ -59,7 +61,9 @@ export class PerformerController {
     @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     private readonly performerService: PerformerService,
-    private readonly performerSearchService: PerformerSearchService
+    private readonly performerSearchService: PerformerSearchService,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService
 
   ) {}
 
@@ -178,6 +182,32 @@ export class PerformerController {
     @Request() req: any
   ): Promise<any> {
     await this.performerService.updateDocument(currentUser._id, file, type);
+    return DataResponse.ok({
+      ...file,
+      url: `${file.getUrl(true)}?performerId=${currentUser._id}&token=${req.jwToken}`
+    });
+  }
+
+  @Post('/stripe-documents/upload/:type')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(
+    FileUploadInterceptor('performer-document', 'file', {
+      destination: getConfig('file').documentDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.AuthenticatedRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadStripeDocument(
+    @CurrentUser() currentUser: PerformerDto,
+    @FileUploaded() file: FileDto,
+    @Param('type') type: any,
+    @Request() req: any
+  ): Promise<any> {
+    await this.stripeService.updateStripeDocument(currentUser._id, file, type);
     return DataResponse.ok({
       ...file,
       url: `${file.getUrl(true)}?performerId=${currentUser._id}&token=${req.jwToken}`

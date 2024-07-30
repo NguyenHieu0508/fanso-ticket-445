@@ -14,6 +14,8 @@ import { SubscriptionModel } from 'src/modules/subscription/models/subscription.
 import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
 import moment = require('moment');
+import { EntityNotFoundException } from 'src/kernel';
+import { FileDto } from 'src/modules/file';
 import { PAYMENT_TYPE } from '../constants';
 import { PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel } from '../models';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
@@ -344,11 +346,19 @@ export class StripeService {
           first_name: user.firstName
         },
         business_profile: {
-          url: `${process.env.DOMAIN}/${user.username}`
+          url: user.personalWeb
         },
         capabilities: {
           transfers: { requested: true },
           card_payments: { requested: true }
+        },
+        settings: {
+          payments: {
+            statement_descriptor: `${process.env.DOMAIN.toUpperCase()}`
+          },
+          payouts: {
+            statement_descriptor: `${process.env.DOMAIN.toUpperCase()}`
+          }
         }
       });
       let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
@@ -520,5 +530,39 @@ export class StripeService {
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
     }
+  }
+
+  public async updateStripeDocument(performerId: string | Types.ObjectId, file: FileDto, type: string) {
+    const performer = await this.performerService.findById(performerId);
+    if (!performer) throw new EntityNotFoundException();
+    const data = type === 'idVerificationId' ? {
+      idVerificationId: file._id
+    } : {
+      documentVerificationId: file._id
+    };
+    await this.performerService.updateOne(
+      { _id: performerId },
+      data
+    );
+    // await this.fileService.addRef(file._id, {
+    //   itemId: toObjectId(performerId),
+    //   itemType: REF_TYPE.PERFORMER
+    // });
+    const stripe = this.getCredentials();
+
+    const fileUpload = await stripe.files.create({
+      purpose: 'identity_document',
+      file: { ...file, data: file.path }
+    }, {
+      stripeAccount: '{{CONNECTED_ACCOUNT_ID}}'
+    });
+
+    // if (type === 'idVerificationId' && performer.idVerificationId && `${performer.idVerificationId}` !== `${file._id}`) {
+    //   await this.fileService.remove(performer.idVerificationId);
+    // }
+    // if (type === 'documentVerificationId' && performer.documentVerificationId && `${performer.documentVerificationId}` !== `${file._id}`) {
+    //   await this.fileService.remove(performer.documentVerificationId);
+    // }
+    return fileUpload;
   }
 }

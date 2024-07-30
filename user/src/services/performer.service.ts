@@ -50,6 +50,11 @@ export class PerformerService extends APIRequest {
     return new URL('/performers/documents/upload', endpoint).href;
   }
 
+  getStripeDocumentUploadUrl() {
+    const endpoint = this.getBaseApiEndpoint();
+    return new URL('/performers/stripe-documents/upload', endpoint).href;
+  }
+
   updateMe(id: string, payload: any) {
     let password: '';
     if (payload.password) {

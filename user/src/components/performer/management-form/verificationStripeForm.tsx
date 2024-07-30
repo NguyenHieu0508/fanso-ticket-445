@@ -7,7 +7,11 @@ import { stripeService } from '@services/stripe.service';
 import { showError } from '@lib/utils';
 import { IPerformer } from '@interfaces/performer';
 import { updateCurrentUser } from '@redux/user/actions';
+import { skeletonLoading } from '@lib/loading';
+import dynamic from 'next/dynamic';
 import style from './verificationForm.module.scss';
+
+const VerificationForm = dynamic(() => import('@components/performer/management-form/verificationForm'), { ssr: false, loading: skeletonLoading });
 
 interface IProps {
   stripePromise: any;
@@ -109,6 +113,7 @@ function VerificationStripeForm({ settings, currentUser } : Props) {
 
   return (
     <>
+      <VerificationForm user={currentUser} />
       <VerifyButton stripePromise={stripePromise} user={currentUser} />
       <br />
       {(!currentUser?.verifyDocumentStatus) && (
