@@ -1,5 +1,6 @@
 import { authService } from '@services/auth.service';
 import { message } from 'antd';
+import getConfig from 'next/config';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 
@@ -45,4 +46,25 @@ export function getThumbnail(item, defaultThumb = '/leaf.jpg') {
     || (item?.teaser && item?.teaser?.thumbnails && item?.teaser?.thumbnails[0])
     || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0])
     || defaultThumb;
+}
+
+export function checkFileSize(size: number, type = 'image') {
+  const { publicRuntimeConfig } = getConfig();
+  const fileSize = size / 1024 / 1024;
+  let valid = true;
+  let maxSize = publicRuntimeConfig.MAX_SIZE_FILE;
+  switch (type) {
+    case 'image': maxSize = publicRuntimeConfig.MAX_SIZE_IMAGE;
+      break;
+    case 'video': maxSize = publicRuntimeConfig.MAX_SIZE_VIDEO;
+      break;
+    case 'teaser': maxSize = publicRuntimeConfig.MAX_SIZE_TEASER;
+      break;
+    default: maxSize = publicRuntimeConfig.MAX_SIZE_FILE;
+  }
+  valid = fileSize < maxSize;
+  if (!valid) {
+    message.error(`File is too large please provide a file ${maxSize}MB or below`);
+  }
+  return valid;
 }

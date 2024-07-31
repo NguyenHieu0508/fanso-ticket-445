@@ -68,7 +68,7 @@ export class FollowService {
     const [performer] = await Promise.all([
       this.performerService.findById(follow.followingId),
       this.performerService.updateStats(followingId, { 'stats.followers': 1 }),
-      this.userService.updateStats(user._id, { 'stats.following': 1 })
+      user.isPerformer ? this.performerService.updateStats(user._id, { 'stats.following': 1 }) : this.userService.updateStats(user._id, { 'stats.following': 1 })
     ]);
 
     performer?.email && await this.mailerService.send({

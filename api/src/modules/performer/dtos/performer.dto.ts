@@ -190,6 +190,8 @@ export class PerformerDto {
 
   invitationCode: string;
 
+  idNumber: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -281,7 +283,8 @@ export class PerformerDto {
         'managerPhoneNumber',
         'schoolName',
         'previousSchoolName',
-        'invitationCode'
+        'invitationCode',
+        'idNumber'
       ])
     );
   }
@@ -339,6 +342,7 @@ export class PerformerDto {
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
       invitationCode: this.invitationCode
+
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -369,6 +373,7 @@ export class PerformerDto {
       welcomeVideoId: this.welcomeVideoId,
       paypalSetting: this.paypalSetting,
       stripeConnected: this.stripeConnected,
+      idNumber: this.idNumber,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

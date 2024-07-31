@@ -344,47 +344,6 @@ export function PerformerAccountForm({
             <Input disabled={user.googleConnected} />
           </Form.Item>
         </Col>
-        {/* <Col md={12} xs={24}>
-          <Form.Item
-            name="gender"
-            label="Gender"
-            rules={[
-              { required: true, message: 'Please select your gender!' }]}
-          >
-            <Select>
-              {bodyInfo?.genders?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col> */}
-        {/* <Col md={12} xs={24}>
-          <Form.Item name="categoryIds" label="Categories">
-            <Select showSearch mode="multiple">
-              {categories?.map((s) => (
-                <Select.Option key={s._id} value={s._id}>
-                  {s.name}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col> */}
-        {/* <Col md={12} xs={24}>
-          <Form.Item
-            name="sexualOrientation"
-            label="Sexual orientation"
-          >
-            <Select>
-              {bodyInfo?.sexualOrientations?.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col> */}
         <Col md={12} xs={24}>
           <Form.Item
             name="country"
@@ -405,21 +364,6 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        {/* <Col md={12} xs={24}>
-          <Form.Item
-            label="Date of Birth"
-            name="dateOfBirth"
-            validateTrigger={['onChange', 'onBlur']}
-            rules={[
-              {
-                required: true,
-                message: 'Select your date of birth'
-              }
-            ]}
-          >
-            <CustomDateSelect onChange={onDateSeleted} date={user.dateOfBirth && moment(user.dateOfBirth).format('YYYY-MM-DD')} />
-          </Form.Item>
-        </Col> */}
         <Col span={24}>
           <Form.Item
             name="bio"
@@ -515,93 +459,17 @@ export function PerformerAccountForm({
             <Input placeholder="Phone Number" />
           </Form.Item>
         </Col>
-        {/* <Col lg={24} md={24} xs={24}>
-          <Form.Item name="address" label="Address">
-            <Input />
-          </Form.Item>
-        </Col> */}
-        {/* <Col md={12} xs={24}>
-          <Form.Item name="zipcode" label="Zip Code">
-            <Input />
-          </Form.Item>
-        </Col> */}
-        {/* <Col md={12} xs={24}>
-          <Form.Item name="ethnicity" label="Ethnicity">
-            <Select>
-              {bodyInfo?.ethnicities?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
+        <Col span={12}>
+          <Form.Item
+            name="idNumber"
+            rules={[
+              { required: true, message: 'Please enter your ID number!' },
+              { pattern: /^[0-9]+$/, message: 'ID number must be a number!' }
+            ]}
+          >
+            <Input placeholder="Enter your ID number" />
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="height" label="Height">
-            <Select showSearch>
-              {bodyInfo?.heights?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="weight" label="Weight">
-            <Select showSearch>
-              {bodyInfo?.weights?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="bodyType" label="Body Type">
-            <Select>
-              {bodyInfo?.bodyTypes?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="eyes" label="Eye color">
-            <Select>
-              {bodyInfo?.eyes?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="hair" label="Hair color">
-            <Select>
-              {bodyInfo?.hairs?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="butt" label="Butt size">
-            <Select>
-              {bodyInfo?.butts?.map((s) => (
-                <Select.Option key={s.value} value={s.text}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col> */}
         <Divider>Socials (all optional)</Divider>
         <Col span={12}>
           <Form.Item

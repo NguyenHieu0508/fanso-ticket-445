@@ -297,6 +297,9 @@ const performerSchema = new mongoose.Schema({
   },
   invitationCode: {
     type: String
+  },
+  idNumber: {
+    type: String
   }
 
 });

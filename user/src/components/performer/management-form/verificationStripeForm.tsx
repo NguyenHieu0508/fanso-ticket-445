@@ -113,7 +113,6 @@ function VerificationStripeForm({ settings, currentUser } : Props) {
 
   return (
     <>
-      {/* <VerificationForm user={currentUser} /> */}
       <VerifyButton stripePromise={stripePromise} user={currentUser} />
       <br />
       {(!currentUser?.verifyDocumentStatus) && (

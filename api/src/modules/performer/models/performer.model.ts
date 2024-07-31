@@ -168,4 +168,6 @@ export class PerformerModel extends Document {
   previousSchoolName :string;
 
   invitationCode: string;
+
+  idNumber: string;
 }

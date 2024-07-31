@@ -14,8 +14,6 @@ import { SubscriptionModel } from 'src/modules/subscription/models/subscription.
 import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
 import moment = require('moment');
-import { EntityNotFoundException } from 'src/kernel';
-import { FileDto } from 'src/modules/file';
 import { PAYMENT_TYPE } from '../constants';
 import { PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel } from '../models';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
@@ -343,7 +341,8 @@ export class StripeService {
         individual: {
           phone: user.phone,
           last_name: user.lastName,
-          first_name: user.firstName
+          first_name: user.firstName,
+          id_number: user.idNumber
         },
         business_profile: {
           url: user.personalWeb
@@ -532,37 +531,44 @@ export class StripeService {
     }
   }
 
-  public async updateStripeDocument(performerId: string | Types.ObjectId, file: FileDto, type: string) {
-    const performer = await this.performerService.findById(performerId);
-    if (!performer) throw new EntityNotFoundException();
-    const data = type === 'idVerificationId' ? {
-      idVerificationId: file._id
-    } : {
-      documentVerificationId: file._id
-    };
-    await this.performerService.updateOne(
-      { _id: performerId },
-      data
-    );
-    // await this.fileService.addRef(file._id, {
-    //   itemId: toObjectId(performerId),
-    //   itemType: REF_TYPE.PERFORMER
-    // });
-    const stripe = this.getCredentials();
+  // public async updateStripeDocument(performerId: string | Types.ObjectId, file: FileDto, type: string) {
+  //   const performer = await this.performerService.findById(performerId);
+  //   if (!performer) throw new EntityNotFoundException();
+  //   const data = type === 'idVerificationId' ? {
+  //     idVerificationId: file._id
+  //   } : {
+  //     documentVerificationId: file._id
+  //   };
+  //   await this.performerService.updateOne(
+  //     { _id: performerId },
+  //     data
+  //   );
+  //   const stripe = this.getCredentials();
 
-    const fileUpload = await stripe.files.create({
-      purpose: 'identity_document',
-      file: { ...file, data: file.path }
-    }, {
-      stripeAccount: '{{CONNECTED_ACCOUNT_ID}}'
-    });
-
-    // if (type === 'idVerificationId' && performer.idVerificationId && `${performer.idVerificationId}` !== `${file._id}`) {
-    //   await this.fileService.remove(performer.idVerificationId);
-    // }
-    // if (type === 'documentVerificationId' && performer.documentVerificationId && `${performer.documentVerificationId}` !== `${file._id}`) {
-    //   await this.fileService.remove(performer.documentVerificationId);
-    // }
-    return fileUpload;
-  }
+  //   const fileUpload = await stripe.files.create({
+  //     purpose: 'identity_document',
+  //     file: {
+  //       data: fs.readFileSync(file.absolutePath),
+  //       name: file.name,
+  //       type: 'application/octet-stream'
+  //     }
+  //   }, {
+  //     stripeAccount: 'acct_1PiTN22aorV5hEiJ'
+  //   });
+  //   const person = await stripe.accounts.update(
+  //     'acct_1PiTN22aorV5hEiJ',
+  //     {
+  //       individual: {
+  //         verification: {
+  //           document: type === 'idVerificationId' ? {
+  //             front: fileUpload.id
+  //           } : {
+  //             back: fileUpload.id
+  //           }
+  //         }
+  //       }
+  //     }
+  //   );
+  //   return fileUpload;
+  // }
 }

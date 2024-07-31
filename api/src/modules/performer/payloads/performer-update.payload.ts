@@ -256,6 +256,11 @@ export class SelfUpdatePayload {
   @IsString()
   @IsOptional()
     invitationCode: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    idNumber: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

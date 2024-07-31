@@ -21,4 +21,10 @@ export const convertBlobUrlToFile = async (blobUrl: string, fileName: string) =>
   return new File([blob], `${fileName}.${blob.type.split('/')[1]}`, { type: blob.type });
 };
 
+export function getBase64(img, callback) {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+}
+
 export const nextImageLoader = (({ src, width, quality }) => `${src}?w=${width}&q=${quality || 75}`);

@@ -3,13 +3,13 @@ import { message, Upload } from 'antd';
 import getConfig from 'next/config';
 import { useEffect, useState } from 'react';
 
-function beforeUpload(file, uploadImmediately = true) {
+function beforeUpload(file) {
   const { publicRuntimeConfig: config } = getConfig();
   const isLt5M = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
   if (!isLt5M) {
     message.error(`Image is too large please provide an image ${config.MAX_SIZE_IMAGE || 5}MB or below`);
   }
-  return uploadImmediately;
+  return isLt5M;
 }
 
 interface IState {
@@ -61,7 +61,7 @@ export function ImageUpload({
       className="avatar-uploader"
       showUploadList={false}
       action={uploadUrl}
-      beforeUpload={(file) => beforeUpload(file, typeof uploadImmediately === 'boolean' ? uploadImmediately : true)}
+      beforeUpload={(file) => beforeUpload(file)}
       onChange={handleChange}
       headers={headers}
     >
