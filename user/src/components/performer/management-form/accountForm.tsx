@@ -459,7 +459,7 @@ export function PerformerAccountForm({
             <Input placeholder="Phone Number" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        {/* <Col span={12}>
           <Form.Item
             name="idNumber"
             rules={[
@@ -469,7 +469,7 @@ export function PerformerAccountForm({
           >
             <Input placeholder="Enter your ID number" />
           </Form.Item>
-        </Col>
+        </Col> */}
         <Divider>Socials (all optional)</Divider>
         <Col span={12}>
           <Form.Item
