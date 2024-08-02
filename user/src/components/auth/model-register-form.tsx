@@ -512,17 +512,6 @@ function ModelRegisterForm({
                     <Input placeholder="City" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="idNumber"
-                    rules={[
-                      { required: true, message: 'Please enter your ID number!' },
-                      { pattern: /^[0-9]+$/, message: 'ID number must be a number!' }
-                    ]}
-                  >
-                    <Input placeholder="Enter your ID number" />
-                  </Form.Item>
-                </Col>
                 {showSchoolName && (
                 <Col span={12}>
                   <Form.Item

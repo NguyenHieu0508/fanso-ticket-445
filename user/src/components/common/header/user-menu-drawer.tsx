@@ -242,17 +242,6 @@ function UserMenuDrawer({
               My Products
             </div>
           </Link>
-          <Link href="/athlete/my-gallery">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/my-gallery'
-              })}
-            >
-              <PictureOutlined />
-              &nbsp;
-              My Galleries
-            </div>
-          </Link>
           <Divider />
           <Link href={{ pathname: '/athlete/my-order' }}>
             <div

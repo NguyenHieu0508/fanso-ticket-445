@@ -1,15 +1,16 @@
 import { loginSuccess } from '@redux/auth/actions';
 import { updateCurrentUser } from '@redux/user/actions';
-import { settingService } from '@services/index';
+import { authService, settingService, userService } from '@services/index';
 import { Button } from 'antd';
 import classNames from 'classnames';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 
 import { NextPageContext } from 'next/types';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import Image from 'next/image';
+import Router from 'next/router';
 import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -33,6 +34,22 @@ function Register({
   modelBenefit,
   userBenefit
 }: IProps) {
+  const handleLoggedInRedirect = async () => {
+    const token = authService.getToken();
+    if (!token) return;
+    try {
+      const user = await userService.me({
+        Authorization: token || ''
+      });
+      Router.push('/home');
+    } catch (e) {
+      authService.removeToken();
+    }
+  };
+
+  useEffect(() => {
+    handleLoggedInRedirect();
+  }, []);
   const [loginAs, setLoginAs] = useState('user');
 
   const handleSwitch = (value) => {
