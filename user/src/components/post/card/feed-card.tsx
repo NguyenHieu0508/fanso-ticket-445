@@ -63,7 +63,7 @@ function FeedCard({
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price);
 
-  if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
+  if ((`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
     canView = false;
   }
   return (

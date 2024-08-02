@@ -341,8 +341,8 @@ export class StripeService {
         individual: {
           phone: user.phone,
           last_name: user.lastName,
-          first_name: user.firstName,
-          id_number: user.idNumber
+          first_name: user.firstName
+          // id_number: user.idNumber
         },
         business_profile: {
           url: user.personalWeb

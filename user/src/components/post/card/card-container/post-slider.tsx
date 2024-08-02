@@ -17,6 +17,7 @@ interface IProps {
 
 export default function FeedSlider({ feed }: IProps) {
   const defaultWidth = isMobile ? (window && window?.innerWidth) || 350 : 720;
+
   const { showPopup } = useViewPopup();
   if (!feed?.files || !feed.files.length) return null;
   return (
