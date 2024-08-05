@@ -170,4 +170,6 @@ export class PerformerModel extends Document {
   invitationCode: string;
 
   idNumber: string;
+
+  hideAccount: boolean;
 }

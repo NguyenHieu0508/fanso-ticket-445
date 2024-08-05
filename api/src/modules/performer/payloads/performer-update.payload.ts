@@ -298,4 +298,9 @@ export class PerformerUpdatePayload extends SelfUpdatePayload {
   @IsNumber()
   @IsOptional()
     balance: number;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    hideAccount: boolean;
 }

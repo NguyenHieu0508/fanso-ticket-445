@@ -300,6 +300,11 @@ const performerSchema = new mongoose.Schema({
   },
   idNumber: {
     type: String
+  },
+  hideAccount: {
+    type: Boolean,
+    default: false,
+    index: true
   }
 
 });

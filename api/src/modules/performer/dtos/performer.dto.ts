@@ -192,6 +192,8 @@ export class PerformerDto {
 
   idNumber: string;
 
+  hideAccount : boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -284,7 +286,8 @@ export class PerformerDto {
         'schoolName',
         'previousSchoolName',
         'invitationCode',
-        'idNumber'
+        'idNumber',
+        'hideAccount'
       ])
     );
   }
@@ -374,6 +377,7 @@ export class PerformerDto {
       paypalSetting: this.paypalSetting,
       stripeConnected: this.stripeConnected,
       idNumber: this.idNumber,
+      hideAccount: this.hideAccount,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

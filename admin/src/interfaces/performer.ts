@@ -76,6 +76,7 @@ export interface IPerformer {
   ccbillSetting: any;
   paypalSetting: any;
   isFeatured: boolean;
+  hideAccount: boolean;
 }
 
 export interface IBankingSetting {

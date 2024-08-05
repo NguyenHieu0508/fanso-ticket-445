@@ -105,7 +105,8 @@ export class PerformerSearchService {
   ): Promise<PageableData<any>> {
     const query = {
       status: PERFORMER_STATUSES.ACTIVE,
-      verifiedDocument: true
+      verifiedDocument: true,
+      hideAccount: false
     } as any;
     if (req.q) {
       const regexp = new RegExp(
@@ -276,7 +277,8 @@ export class PerformerSearchService {
   public async randomSearch(req: PerformerSearchPayload, user: UserDto): Promise<any> {
     const query = {
       status: PERFORMER_STATUSES.ACTIVE,
-      verifiedDocument: true
+      verifiedDocument: true,
+      hideAccount: false
     } as any;
     if (req.gender) {
       query.gender = req.gender;

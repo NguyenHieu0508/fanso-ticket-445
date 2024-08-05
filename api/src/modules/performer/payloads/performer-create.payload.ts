@@ -291,4 +291,9 @@ export class PerformerCreatePayload extends PerformerRegisterPayload {
   @IsNumber()
   @IsOptional()
     balance: number;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    hideAccount: boolean;
 }

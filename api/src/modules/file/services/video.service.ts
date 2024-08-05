@@ -72,7 +72,8 @@ export class VideoFileService {
         folder: options.toFolder,
         filename: `${new Date().getTime()}-screenshot-%s.jpg`,
         count: options.count || 3,
-        size: options.size || '500x500'
+        timestamps: ['0%'],
+        size: options.size
       }));
   }
 }

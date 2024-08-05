@@ -427,6 +427,11 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Enter the zipcode" />
             </Form.Item>
           </Col>
+          <Col xs={24} md={24}>
+            <Form.Item name="hideAccount" valuePropName="checked">
+              <Checkbox>Hide Account</Checkbox>
+            </Form.Item>
+          </Col>
           {/* <Divider>Mensurement</Divider> */}
           {/* <Col xs={12} md={12}>
             <Form.Item name="ethnicity" label="Ethnicity">
