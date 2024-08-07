@@ -37,11 +37,16 @@ export function AboutPerformer({
       </Descriptions>
       <Descriptions className={style['performer-info']}>
         <Descriptions.Item>
-          {performer.education.displayName}
-          {' '}
-          {performer.education.nickName}
-          -
-          {performer.team.sport}
+          {performer.education && (
+          <>
+            {' '}
+            {performer.education.displayName}
+            {' '}
+            {performer.education.nickName}
+            -
+          </>
+          )}
+          {!!performer.team && performer.team.sport}
         </Descriptions.Item>
       </Descriptions>
     </div>
