@@ -1,8 +1,9 @@
-import { formatDate } from '@lib/date';
 import { Collapse, Descriptions } from 'antd';
 import { IPerformer } from 'src/interfaces';
-import { COUNTRIES } from 'src/constants/countries';
 import classNames from 'classnames';
+import {
+  InstagramOutlined, TikTokOutlined, XOutlined
+} from '@ant-design/icons';
 import style from './about-profile.module.scss';
 
 type IProps = {
@@ -14,8 +15,6 @@ export function AboutPerformer({
   performer, defaultActiveKey
 }: IProps) {
   if (!performer) return null;
-  const country = performer?.country && COUNTRIES.find((c) => c.code === performer.country);
-
   const replaceURLs = (str: string) => {
     if (!str) return 'No bio yet';
 
@@ -31,39 +30,22 @@ export function AboutPerformer({
     return result;
   };
 
-  // const stringReplace = (str: string) => {
-  //   if (!str) return '';
-  //   const stringArray = str.split('-');
-  //   const result = stringArray.map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  //   return result;
-  // };
-
-  const renderCountry = () => {
-    if (!country) return 'BIOGRAPHY';
-
-    return (
-      <div>
-        <p
-          className={style.bio}
-            // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio || 'No bio yet...') }}
-        />
-        {/* <p> */}
-        <Descriptions className={style['performer-info']}>
-          {(performer.firstName) && <Descriptions.Item label="First Name">{performer.firstName}</Descriptions.Item>}
-          {(performer.lastName) && <Descriptions.Item label="Last Name">{performer.lastName}</Descriptions.Item>}
-        </Descriptions>
-        <Descriptions className={style['performer-info']}>
-          {(performer.education) && (
-          <Descriptions.Item label="School">
-            {performer.education.charAt(0).toUpperCase() + performer.education.slice(1)}
-          </Descriptions.Item>
-          )}
-          {(performer.team) && <Descriptions.Item label="Sport">{performer.team.charAt(0).toUpperCase() + performer.team.slice(1)}</Descriptions.Item>}
-        </Descriptions>
-      </div>
-    );
-  };
+  const renderHeader = () => (
+    <div>
+      <Descriptions className={style['performer-info']}>
+        <Descriptions.Item>{`${performer.firstName} ${performer.lastName}`}</Descriptions.Item>
+      </Descriptions>
+      <Descriptions className={style['performer-info']}>
+        <Descriptions.Item>
+          {performer.education.displayName}
+          {' '}
+          {performer.education.nickName}
+          -
+          {performer.team.sport}
+        </Descriptions.Item>
+      </Descriptions>
+    </div>
+  );
 
   return (
     <div className={classNames(
@@ -72,21 +54,83 @@ export function AboutPerformer({
     >
       <Collapse defaultActiveKey={defaultActiveKey} bordered={false} accordion>
         <Collapse.Panel
-          header={renderCountry()}
+          header={renderHeader()}
           key="1"
         >
           <Descriptions className={style['performer-info']}>
-            {performer.position && <Descriptions.Item label="Position">{performer.position}</Descriptions.Item>}
-            {performer.jersey && <Descriptions.Item label="Jersey">{performer.jersey}</Descriptions.Item>}
-            {performer.state && <Descriptions.Item label="State">{performer.state}</Descriptions.Item>}
-            {performer.city && <Descriptions.Item label="City">{performer.city}</Descriptions.Item>}
-            {performer.previousSchoolName && <Descriptions.Item label="Previous School Name">{performer.previousSchoolName}</Descriptions.Item>}
-            {performer.instagram && <Descriptions.Item label="Instagram">{performer.instagram}</Descriptions.Item>}
-            {performer.tiktok && <Descriptions.Item label="TikTok">{performer.tiktok}</Descriptions.Item>}
-            {performer.twitter && <Descriptions.Item label="Twitter/X">{performer.twitter}</Descriptions.Item>}
-            {performer.personalWeb && <Descriptions.Item label="Website">{performer.personalWeb}</Descriptions.Item>}
+            <Descriptions.Item span={3}>
+              <p
+                className={style.bio}
+            // eslint-disable-next-line react/no-danger
+                dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio || 'No bio yet...') }}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item span={3}>
+              {performer.state
+            && (
+            <>
+              {performer.state}
+              ,
+              &nbsp;
+            </>
+            )}
+              {performer.city}
+              &nbsp;
+              { performer.country !== 'US'
+             && (
+             <>
+               {' '}
+               {performer.country}
+             </>
+             )}
+            </Descriptions.Item>
+            {!!performer.jersey && (
+            <Descriptions.Item span={3}>
+              {performer.jersey}
+              &nbsp;
+              -
+              &nbsp;
+              {performer.position}
+            </Descriptions.Item>
+            )}
+            {!!performer.previousSchoolName && <Descriptions.Item label="Previously" span={3}>{performer.previousSchoolName}</Descriptions.Item>}
+            {performer.instagram && (
+            <Descriptions.Item>
+              <InstagramOutlined />
+              &nbsp;
+              <a href={`https://instagram.com/${performer.instagram}`} target="_blank" rel="noopener noreferrer">
+                {performer.instagram}
+              </a>
+            </Descriptions.Item>
+            )}
+            {performer.tiktok && (
+            <Descriptions.Item>
+              <TikTokOutlined />
+              &nbsp;
+              <a href={`https://www.tiktok.com/${performer.tiktok}`} target="_blank" rel="noopener noreferrer">
+                {performer.tiktok}
+              </a>
+            </Descriptions.Item>
+            )}
+            {performer.twitter && (
+            <Descriptions.Item>
+              <XOutlined />
+              &nbsp;
+              <a href={`https://x.com/${performer.twitter}`} target="_blank" rel="noopener noreferrer">
+                {' '}
+                {performer.twitter}
+              </a>
+            </Descriptions.Item>
+            )}
+            {performer.personalWeb && (
+            <Descriptions.Item>
+              <a href={`https://${performer.personalWeb}`} target="_blank" rel="noopener noreferrer">
+                {' '}
+                {performer.personalWeb}
+              </a>
+            </Descriptions.Item>
+            )}
           </Descriptions>
-
         </Collapse.Panel>
       </Collapse>
     </div>

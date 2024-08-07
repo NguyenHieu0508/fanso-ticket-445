@@ -185,12 +185,14 @@ export class PerformerService {
       isBookMarked = await this.reactionService.findOneQuery({
         objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOKMARK
       });
-      const [subscription, following] = await Promise.all([
+      const [subscription, following, schoolInfo, sportInfo] = await Promise.all([
         this.subscriptionService.findOneSubscription({
           performerId: model._id,
           userId: user._id
         }),
-        this.followService.findOne({ followerId: user._id, followingId: model._id })
+        this.followService.findOne({ followerId: user._id, followingId: model._id }),
+        this.findSchoolById(model.education),
+        this.findSportBySlug(model.team)
       ]);
       if (subscription) {
         isSubscribed = moment().isBefore(subscription.expiredAt);
@@ -200,6 +202,8 @@ export class PerformerService {
       }
       isFollowed = following;
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
+      dto.education = schoolInfo;
+      dto.team = sportInfo;
     }
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
@@ -253,11 +257,13 @@ export class PerformerService {
       performer.idVerificationId && this.fileService.findById(performer.idVerificationId),
       performer.welcomeVideoId && this.fileService.findById(performer.welcomeVideoId)
     ]);
-    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting] = await Promise.all([
+    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting, sportInfo, schoolInfo] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
       this.getBankInfo(performer._id),
-      this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' })
+      this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' }),
+      this.findSportBySlug(performer.team),
+      this.findSchoolById(performer.education)
     ]);
 
     // TODO - update kernel for file dto
@@ -292,6 +298,8 @@ export class PerformerService {
     dto.blockCountries = blockCountries;
     dto.bankingInformation = bankingInformation;
     dto.ccbillSetting = ccbillSetting;
+    dto.education = schoolInfo;
+    dto.team = sportInfo;
     return dto;
   }
 
@@ -388,6 +396,10 @@ export class PerformerService {
     }
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
+    }
+
+    if (data.tiktok) {
+      data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
     }
     data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
     data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
@@ -549,6 +561,9 @@ export class PerformerService {
     }
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
+    }
+    if (data.tiktok) {
+      data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(id);
@@ -888,7 +903,6 @@ export class PerformerService {
   }
 
   public async schoolSearch(req : SearchRequest): Promise<any> {
-    // TO DO filter something
     const query = {} as any;
     let sort = {
       displayName: 1
@@ -921,5 +935,15 @@ export class PerformerService {
       data: data.map((item) => item),
       total
     };
+  }
+
+  public async findSchoolById(id : string): Promise<any> {
+    const school = await this.schoolModel.findOne({ id });
+    return school;
+  }
+
+  public async findSportBySlug(slug : string): Promise<any> {
+    const sport = await this.sportModel.findOne({ slug });
+    return sport;
   }
 }

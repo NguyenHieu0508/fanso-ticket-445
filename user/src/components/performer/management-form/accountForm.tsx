@@ -136,10 +136,12 @@ export function PerformerAccountForm({
 
   const submit = (data: any) => {
     const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
+    const education = (user.education && user.education.id) || '';
 
     dispatch(updatePerformer({
       ...user,
       ...data,
+      education,
       dateOfBirth
     }));
   };
@@ -160,10 +162,6 @@ export function PerformerAccountForm({
     }
   };
 
-  const onDateSeleted = (data: any) => {
-    setSelectedDate(moment(data).format('MM-DD-YY'));
-  };
-
   useEffect(() => {
     getTeamsList(false, true);
   }, [teamType]);
@@ -178,7 +176,8 @@ export function PerformerAccountForm({
       validateMessages={validateMessages}
       initialValues={{
         ...user,
-        dateOfBirth: (user.dateOfBirth && dayjs(user.dateOfBirth)) || ''
+        dateOfBirth: (user.dateOfBirth && dayjs(user.dateOfBirth)) || '',
+        team: (user.team && user.team.slug)
       }}
       scrollToFirstError
       className="account-form"
@@ -459,17 +458,6 @@ export function PerformerAccountForm({
             <Input placeholder="Phone Number" />
           </Form.Item>
         </Col>
-        {/* <Col span={12}>
-          <Form.Item
-            name="idNumber"
-            rules={[
-              { required: true, message: 'Please enter your ID number!' },
-              { pattern: /^[0-9]+$/, message: 'ID number must be a number!' }
-            ]}
-          >
-            <Input placeholder="Enter your ID number" />
-          </Form.Item>
-        </Col> */}
         <Divider>Socials (all optional)</Divider>
         <Col span={12}>
           <Form.Item

@@ -34,4 +34,8 @@ export class SchoolModel extends Document {
   altName2: string;
 
   altName3: string;
+
+  createdAt: Date;
+
+  updatedAt: Date;
 }

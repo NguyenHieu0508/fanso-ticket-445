@@ -35,11 +35,13 @@
     font-size: 14px;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed var(--colorGray);
-    ;
+    // border-bottom: 1px dashed var(--colorGray);
+    color: black;
   }
 
   .performer-info {
+    font-weight: 500;
+
     :global {
       .ant-descriptions-row>td {
         padding-bottom: 5px !important;

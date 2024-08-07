@@ -80,9 +80,9 @@ export interface IPerformer {
   isFeatured: boolean;
   usedFreeSubscription: boolean;
 
-  team: string;
+  team: any;
 
-  education: string;
+  education: any;
 
   phoneNumber: string;
 
@@ -142,4 +142,54 @@ export interface IBlockCountries {
 export interface IBlockedByPerformer {
   userId: string;
   description: string;
+}
+
+export interface ISchool {
+  id: string;
+
+    displayName: string;
+
+    nickName: string;
+
+    mascot: string;
+
+    abbreviation: string;
+
+    city: string;
+
+    state: string;
+
+    country: string;
+
+    fullName: string;
+
+    division: string;
+
+    conference: string;
+
+    color1: string;
+
+    color2: string;
+
+    color3: string;
+
+    altName1: string;
+
+    altName2: string;
+
+    altName3: string;
+}
+
+export interface ISport {
+  gender?: string;
+
+  sport?: string;
+
+  slug: string;
+
+  is_men: string;
+
+  is_women: string;
+
+  season: string;
 }

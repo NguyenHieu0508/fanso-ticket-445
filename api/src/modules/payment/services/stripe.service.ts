@@ -342,10 +342,10 @@ export class StripeService {
           phone: user.phone,
           last_name: user.lastName,
           first_name: user.firstName
-          // id_number: user.idNumber
         },
         business_profile: {
-          url: user.personalWeb
+          url: user.personalWeb,
+          name: `${process.env.DOMAIN.toUpperCase()}`
         },
         capabilities: {
           transfers: { requested: true },
