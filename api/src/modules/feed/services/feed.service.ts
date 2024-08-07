@@ -19,7 +19,6 @@ import { TokenTransactionSearchService, TokenTransactionService } from 'src/modu
 import { UserDto } from 'src/modules/user/dtos';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
-import { Storage } from 'src/modules/storage/contants';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { BlockService } from 'src/modules/block/services';
 import { FeedDto, PollDto } from '../dtos';
@@ -149,25 +148,10 @@ export class FeedService {
         feed.isSubscribed = true;
         feed.isBought = true;
       }
-      let canView = (feed.isSale && feed.isBought) || (!feed.isSale && feed.isSubscribed) || (feed.isSale && !feed.price);
-      if (feed.isSchedule && moment(feed.scheduleAt).isBefore(new Date())) {
-        canView = false;
-      }
+      feed.setFiles(feedFiles, {
+        token: jwToken
+      });
 
-      if (feedFiles.length) {
-        feed.files = feedFiles.map((file) => {
-          // track server s3 or local, assign jwtoken if local
-          let fileUrl = file.getUrl(canView);
-          if (file.server !== Storage.S3) {
-            fileUrl = `${fileUrl}?feedId=${feed._id}&token=${jwToken}`;
-          }
-          return {
-            ...file.toResponse(),
-            thumbnails: file.getThumbnails(),
-            url: fileUrl
-          };
-        });
-      }
       if (feed.thumbnailId) {
         const thumbnail = files.find((file) => file._id.toString() === feed.thumbnailId.toString());
         feed.thumbnail = thumbnail && {

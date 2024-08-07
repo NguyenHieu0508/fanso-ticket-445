@@ -1,6 +1,8 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { FileDto } from 'src/modules/file';
+import moment = require('moment');
 
 export class FeedDto {
   _id: Types.ObjectId;
@@ -114,5 +116,33 @@ export class FeedDto {
         'isFollowed'
       ])
     );
+  }
+
+  setFiles(files: FileDto[], options?: Record<string, any>) {
+    if (!files?.length) return;
+
+    const { token = '' } = options || {};
+
+    this.files = files.map((file) => {
+      let fileUrl = null;
+      let canView = (this.isSale && this.isBought) || (!this.isSale && this.isSubscribed) || (this.isSale && !this.price);
+      if (this.isSchedule && moment(this.scheduleAt).isBefore(new Date())) {
+        canView = false;
+      }
+      if (canView) {
+        fileUrl = file.getUrl();
+      }
+      if (canView && token) {
+        const urlParser = new URL(fileUrl);
+        urlParser.searchParams.append('feedId', this._id.toString());
+        urlParser.searchParams.append('token', token);
+        fileUrl = urlParser.href;
+      }
+      return {
+        ...file.toResponse(),
+        thumbnails: (file.thumbnails || []).map((thumb) => FileDto.getPublicUrl(thumb.path)),
+        url: fileUrl
+      };
+    });
   }
 }
