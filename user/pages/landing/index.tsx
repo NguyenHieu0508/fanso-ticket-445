@@ -97,7 +97,25 @@ function Home() {
             </div>
           </div>
         </div>
+        <div className={style["home-social"]}>
+        <div>
+          <a href="https://www.instagram.com/booster.platform" target="_blank">
+            <img src="/home/home-ig.png" width="50" height="50" />
+          </a>
+        </div>
+        <div>
+          <a href="https://x.com/boosterplatform" target="_blank">
+            <img src="/home/home-x.png" width="50" height="50" />
+          </a>
+        </div>
+        <div>
+          <a href="https://www.tiktok.com/@boosterplatform" target="_blank">
+            <img src="/home/home-tiktok.png" width="50" height="50" />
+          </a>
+        </div>
       </div>
+      </div>
+
     </div>
   );
 }
