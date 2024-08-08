@@ -1,5 +1,5 @@
 import { Collapse, Descriptions } from 'antd';
-import { IPerformer } from 'src/interfaces';
+import { IPerformer, IUser } from 'src/interfaces';
 import classNames from 'classnames';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
@@ -9,15 +9,15 @@ import style from './about-profile.module.scss';
 type IProps = {
   performer: IPerformer;
   defaultActiveKey?: any;
+  user?: IUser;
 }
 
 export function AboutPerformer({
-  performer, defaultActiveKey
+  performer, defaultActiveKey, user
 }: IProps) {
   if (!performer) return null;
   const replaceURLs = (str: string) => {
     if (!str) return 'No bio yet';
-
     const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
     const result = str.replace(urlRegex, (url: string) => {
       let hyperlink = url;
@@ -33,10 +33,10 @@ export function AboutPerformer({
   const renderHeader = () => (
     <div>
       <Descriptions className={style['performer-info']}>
-        <Descriptions.Item>{`${performer.firstName} ${performer.lastName}`}</Descriptions.Item>
-      </Descriptions>
-      <Descriptions className={style['performer-info']}>
         <Descriptions.Item>
+          {`${performer.firstName} ${performer.lastName}`}
+          {' '}
+          {(performer.education || performer.team) && '('}
           {performer.education && (
           <>
             {' '}
@@ -47,6 +47,7 @@ export function AboutPerformer({
           </>
           )}
           {!!performer.team && performer.team.sport}
+          {(performer.education || performer.team) && ')'}
         </Descriptions.Item>
       </Descriptions>
     </div>
@@ -67,7 +68,7 @@ export function AboutPerformer({
               <p
                 className={style.bio}
             // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio || 'No bio yet...') }}
+                dangerouslySetInnerHTML={{ __html: (user._id === performer._id || performer.bio) ? replaceURLs(performer.bio || 'No bio yet...') : '' }}
               />
             </Descriptions.Item>
             <Descriptions.Item span={3}>
@@ -143,7 +144,8 @@ export function AboutPerformer({
 }
 
 AboutPerformer.defaultProps = {
-  defaultActiveKey: null
+  defaultActiveKey: null,
+  user: null
 };
 
 export default AboutPerformer;

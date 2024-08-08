@@ -110,10 +110,15 @@ function PerformerUpdate({
       if (data.status === 'pending-email-confirmation') {
         newData = omit(data, ['status']);
       }
+      const education = (performer.education && performer.education.id);
+      const team = (performer.team && performer.team.slug);
+
       setUpdating(true);
       const updated = await performerService.update(id, {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
-        ...newData
+        ...newData,
+        education,
+        team
       });
       setPerformer(updated.data);
       message.success('Updated successfully');

@@ -77,6 +77,8 @@ export interface IPerformer {
   paypalSetting: any;
   isFeatured: boolean;
   hideAccount: boolean;
+  team: any;
+  education: any;
 }
 
 export interface IBankingSetting {

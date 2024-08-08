@@ -130,7 +130,7 @@ export class FeedDto {
         canView = false;
       }
       if (canView) {
-        fileUrl = file.getUrl();
+        fileUrl = FileDto.getPublicUrl(file.path);
       }
       if (canView && token) {
         const urlParser = new URL(fileUrl);

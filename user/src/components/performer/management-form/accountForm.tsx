@@ -136,7 +136,7 @@ export function PerformerAccountForm({
 
   const submit = (data: any) => {
     const dateOfBirth = moment(selectedDate, 'MM-DD-YY');
-    const education = (user.education && user.education.id) || '';
+    const education = (user.education && user.education.id);
 
     dispatch(updatePerformer({
       ...user,

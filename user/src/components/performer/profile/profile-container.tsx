@@ -115,7 +115,7 @@ function ProfileContainer({
             </div>
             <UserActionsGroup performer={performer} />
           </div>
-          <AboutPerformer defaultActiveKey={['1']} performer={performer} />
+          <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {(currentUser?._id?.toString() === performer?._id.toString() && !performer.stripeConnected) && (
             <Alert
               message={(
