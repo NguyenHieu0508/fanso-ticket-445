@@ -185,7 +185,7 @@ export class PerformerService {
       isBookMarked = await this.reactionService.findOneQuery({
         objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOKMARK
       });
-      const [subscription, following, schoolInfo, sportInfo] = await Promise.all([
+      const [subscription, following] = await Promise.all([
         this.subscriptionService.findOneSubscription({
           performerId: model._id,
           userId: user._id
@@ -202,9 +202,13 @@ export class PerformerService {
       }
       isFollowed = following;
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
-      dto.education = schoolInfo;
-      dto.team = sportInfo;
     }
+    const [schoolInfo, sportInfo] = await Promise.all([
+      this.findSchoolById(model.education),
+      this.findSportBySlug(model.team)
+    ]);
+    dto.education = schoolInfo;
+    dto.team = sportInfo;
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;

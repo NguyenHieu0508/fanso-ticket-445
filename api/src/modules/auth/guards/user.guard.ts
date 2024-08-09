@@ -13,7 +13,9 @@ export class LoadUser implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const token = request.headers.authorization || request.query.Authorization;
-    if (!token || token === 'null') return true;
+    if (!token || token === 'null' || token === 'undefined') {
+      return true;
+    }
 
     const decodded = await this.authService.verifySession(token);
     if (!decodded) {

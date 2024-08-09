@@ -205,20 +205,21 @@ export class PerformerSearchService {
     ]);
     const items = data.map((item) => new PerformerDto(item).toSearchResponse());
     let follows = [];
-    let schools = [];
-    let teams = [];
+
+    const schoolIds = data.map((d) => d.education);
+    const teamIds = data.map((d) => d.team);
+    const [schools, teams] = await Promise.all([
+      await this.performerService.findSchoolByIds(schoolIds),
+      await this.performerService.findSportBySlugs(teamIds)
+    ]);
     if (user) {
       const performerIds = data.map((d) => d._id);
-      const schoolIds = data.map((d) => d.education);
-      const teamIds = data.map((d) => d.team);
-
       follows = await this.followService.find({
         followerId: user._id,
         followingId: { $in: performerIds }
       });
-      schools = await this.performerService.findSchoolByIds(schoolIds);
-      teams = await this.performerService.findSportBySlugs(teamIds);
     }
+
     items.forEach((performer) => {
       const followed = follows.find((f) => `${f.followingId}` === `${performer._id}`);
       const school = schools.find((s) => s.id === performer.education);
