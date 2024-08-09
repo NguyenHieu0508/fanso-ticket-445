@@ -59,21 +59,25 @@ function PerformerGridCard({ performer, user }: IProps) {
         )}
       </div>
       <div className={style['grid-card-txt']}>
-        <div className={classNames(style['model-name'])}>
-
-          <h3>{performer?.name || performer?.username || 'N/A'}</h3>
-          {country && (
-            <ImageWithFallback
-              alt="performer-country"
-              src={country.flag}
-              options={{
-                className: style['model-country']
-              }}
-            />
-          )}
-          {performer?.verifiedAccount && <TickIcon />}
-          &nbsp;
-          {performer?.isFeatured && <StarFilled />}
+        <div className={classNames(style['model-info'])}>
+          <h3 className={classNames(style['model-name'])}>
+            {performer?.isFeatured && <StarFilled />}
+            &nbsp;
+            {`${performer.firstName} ${performer.lastName}`}
+            &nbsp;
+            {(performer.education || performer.team) && '('}
+            {performer.education && (
+              <>
+                {' '}
+                {performer.education.displayName}
+                {' '}
+                {performer.education.nickName}
+                -
+              </>
+            )}
+            {!!performer.team && performer.team.sport}
+            {(performer.education || performer.team) && ')'}
+          </h3>
         </div>
         <div className={style['card-stat']}>
           <span>
@@ -81,15 +85,15 @@ function PerformerGridCard({ performer, user }: IProps) {
             {' '}
             <StarOutlined />
           </span>
-          {performer?.dateOfBirth && (
+          {performer?.verifiedAccount && (
             <span>
-              {dobToAge(performer?.dateOfBirth)}
+              <TickIcon />
             </span>
           )}
         </div>
       </div>
       <div>
-        {/* {performer?.isFeatured && <div className={style['featured-tag']}>Featured</div>} */}
+
         {!user?.isPerformer && (
           <FollowButton performer={performer} classes={style['follow-btn']} />
         )}

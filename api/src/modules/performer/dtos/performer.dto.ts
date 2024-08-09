@@ -460,6 +460,8 @@ export class PerformerDto {
       cover: FileDto.getPublicUrl(this.coverPath),
       country: this.country,
       username: this.username,
+      firstName: this.firstName,
+      lastName: this.lastName,
       gender: this.gender,
       stats: this.stats,
       score: this.score,
@@ -471,7 +473,9 @@ export class PerformerDto {
       streamingStatus: this.streamingStatus,
       isFollowed: this.isFollowed,
       dateOfBirth: this.dateOfBirth,
-      isFeatured: this.isFeatured
+      isFeatured: this.isFeatured,
+      team: this.team,
+      education: this.education
     } as any;
   }
 

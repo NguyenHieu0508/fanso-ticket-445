@@ -209,7 +209,7 @@
     }
   }
 
-  .model-name {
+  .model-info {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -219,16 +219,16 @@
     text-align: center;
     width: 100%;
 
-    h3 {
+    .model-name {
       margin: 0;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
       overflow: hidden;
       display: inline-block;
       vertical-align: middle;
-      max-width: calc(100% - 77px);
+      max-width: calc(100% - 20px);
     }
 
     @media screen and (max-width: 550px) {

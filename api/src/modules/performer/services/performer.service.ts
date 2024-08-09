@@ -937,6 +937,16 @@ export class PerformerService {
     };
   }
 
+  public async findSchoolByIds(ids : string[]): Promise<any> {
+    const school = await this.schoolModel.find({ id: { $in: ids } });
+    return school;
+  }
+
+  public async findSportBySlugs(slugs : string[]): Promise<any> {
+    const sport = await this.sportModel.find({ slug: { $in: slugs } });
+    return sport;
+  }
+
   public async findSchoolById(id : string): Promise<any> {
     const school = await this.schoolModel.findOne({ id });
     return school;

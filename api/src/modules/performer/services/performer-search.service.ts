@@ -9,12 +9,15 @@ import { PERFORMER_MODEL_PROVIDER } from '../providers';
 import { PerformerDto } from '../dtos';
 import { PerformerSearchPayload } from '../payloads';
 import { PERFORMER_STATUSES } from '../constants';
+import { PerformerService } from './performer.service';
 
 @Injectable()
 export class PerformerSearchService {
   constructor(
     @Inject(forwardRef(() => FollowService))
     private readonly followService: FollowService,
+    @Inject(forwardRef(() => PerformerService))
+    private readonly performerService: PerformerService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>
   ) { }
@@ -202,17 +205,30 @@ export class PerformerSearchService {
     ]);
     const items = data.map((item) => new PerformerDto(item).toSearchResponse());
     let follows = [];
+    let schools = [];
+    let teams = [];
     if (user) {
       const performerIds = data.map((d) => d._id);
+      const schoolIds = data.map((d) => d.education);
+      const teamIds = data.map((d) => d.team);
+
       follows = await this.followService.find({
         followerId: user._id,
         followingId: { $in: performerIds }
       });
+      schools = await this.performerService.findSchoolByIds(schoolIds);
+      teams = await this.performerService.findSportBySlugs(teamIds);
     }
     items.forEach((performer) => {
       const followed = follows.find((f) => `${f.followingId}` === `${performer._id}`);
+      const school = schools.find((s) => s.id === performer.education);
+      const team = teams.find((t) => t.slug === performer.team);
       // eslint-disable-next-line no-param-reassign
       performer.isFollowed = !!followed;
+      // eslint-disable-next-line no-param-reassign
+      performer.education = school;
+      // eslint-disable-next-line no-param-reassign
+      performer.team = team;
     });
     return {
       data: items,
