@@ -36,6 +36,7 @@ function Home() {
               that connects donors directly
               <br />
               to student-athletes
+              <div><Link className={style['mission']} href={'/our-mission'} target="_blank">Our Mission</Link></div>
             </div>
             <div className={style['hero-btns']}>
               <div>
