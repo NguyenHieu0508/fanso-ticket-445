@@ -36,6 +36,7 @@ function Home() {
               that connects donors directly
               <br />
               to student-athletes
+              <div><Link className={style['mission']} href={'/our-mission'} target="_blank">Our Mission</Link></div>
             </div>
             <div className={style['hero-btns']}>
               <div>
@@ -64,7 +65,7 @@ function Home() {
             <ul>
               <li>Earn money directly from donors and fans</li>
               <li>Share on-the-field journeys and off-the-field stories</li>
-              <li>Build your audience —&gt; Improve visibility</li>
+              <li>Build your audience &rarr; Improve visibility</li>
               <li>Engage fans through exclusive content</li>
               <li>Connect with other athletes</li>
               <li>No barrier to join; no minimum deliverables required</li>
@@ -88,7 +89,7 @@ function Home() {
               <li>Access exclusive content</li>
               <li>Be part of the journey on the field</li>
               <li>Get to know the athletes off the field</li>
-              <li>Transparency —&gt; know where your $ is going</li>
+              <li>Transparency &rarr; know where your $ is going</li>
             </ul>
             <div className={style['booster-btns']}>
               <Link href="/auth/booster-register">
@@ -96,6 +97,9 @@ function Home() {
               </Link>
             </div>
           </div>
+        </div>
+        <div className={style["featured-container"]}>
+          <Link className={style["featured"]} href='/athlete?isFeatured=true'>Featured Athletes</Link>
         </div>
         <div className={style["home-social"]}>
         <div>
