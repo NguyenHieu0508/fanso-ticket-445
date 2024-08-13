@@ -98,6 +98,9 @@ function Home() {
             </div>
           </div>
         </div>
+        <div className={style["featured-container"]}>
+          <Link className={style["featured"]} href='/athlete?isFeatured=true'>Featured Athletes</Link>
+        </div>
         <div className={style["home-social"]}>
         <div>
           <a href="https://www.instagram.com/booster.platform" target="_blank">

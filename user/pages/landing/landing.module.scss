@@ -38,11 +38,14 @@
       }
     }
     .mission {
-      display: block;
+      display: inline-block;
       margin-top: 10px;
-      text-decoration: underline;
+      padding: 2px 6px;
       font-size: 14px;
-      font-weight: normal;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 4px;
+      border: 2px solid var(--colorPrimary);
       color: var(--colorPrimary)
     }
   .athlete {
@@ -74,6 +77,20 @@
     .booster-btns {
         text-align: center;
         margin: 20px
+    }
+  }
+  .featured-container {
+    text-align: center;
+    
+    .featured {
+      font-size: 16px;
+      color: var(--colorPrimary);
+      padding: 2px 6px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 4px;
+      border: 2px solid var(--colorPrimary);
+
     }
   }
   .img-hero {

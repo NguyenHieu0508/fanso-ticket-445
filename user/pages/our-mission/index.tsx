@@ -39,9 +39,7 @@ function OurMission() {
       </div>
       <div className={style["main-body"]}>
         <h3>
-          We believe direct-donor payments
-          <br />
-          are the future of NIL
+          We believe direct-donor payments are the future of NIL
         </h3>
         <p>
           As a true players-first platform, our mission is to empower athletes
