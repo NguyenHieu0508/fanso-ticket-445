@@ -17,7 +17,7 @@ export function AboutPerformer({
 }: IProps) {
   if (!performer) return null;
   const replaceURLs = (str: string) => {
-    if (!str) return 'No bio yet';
+    if (!str || str === '<p><br></p>') return 'No bio yet';
     const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
     const result = str.replace(urlRegex, (url: string) => {
       let hyperlink = url;

@@ -171,8 +171,9 @@ export class PerformerSearchService {
       query._id = { $nin: perIds };
     }
     let sort = {
-      isOnline: -1,
-      createdAt: -1
+      isFeatured: -1,
+      avatarId: -1,
+      isOnline: -1
     } as any;
     if (req.sort && req.sortBy) {
       sort = {

@@ -60,7 +60,7 @@ function WYSISWYG({ placeholder, onChange, content }: IProps) {
 
 WYSISWYG.defaultProps = {
   placeholder: 'Description..',
-  content: ''
+  content: null
 };
 
 export default WYSISWYG;

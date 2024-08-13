@@ -19,7 +19,7 @@ const PerformerAdvancedFilter = dynamic(() => import('@components/performer/comm
 function Performers() {
   const router = useRouter();
   const {
-    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 12
+    sort = '', sortBy = '', current = 1, pageSize = 12
   } = router.query;
 
   const {
