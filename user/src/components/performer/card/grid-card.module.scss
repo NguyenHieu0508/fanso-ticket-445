@@ -26,6 +26,14 @@
 
   &-img {
 
+    max-width: 100%;
+    height: fit-content;
+
+    a {
+      display: flex;
+      height: fit-content;
+    }
+
     @media screen and (max-width: 550px) {
       padding-top: 0;
       width: 70px;
@@ -41,6 +49,9 @@
   }
 
   &-txt {
+    height: fit-content;
+    display: flex;
+
     @media screen and (max-width: 550px) {
       width: calc(100% - 143px);
       padding-left: 10px;
@@ -186,7 +197,7 @@
     display: flex;
     justify-content: space-between;
     position: absolute;
-    bottom: 35px;
+    bottom: 53px;
     left: 0;
     width: calc(100% - 10px);
     padding: 5px;
@@ -210,25 +221,34 @@
   }
 
   .model-info {
+    display: flex;
     position: absolute;
     bottom: 0;
     left: 0;
     color: #fff;
     background-color: var(--colorPrimary);
-    padding: 6px;
     text-align: center;
+    justify-content: center;
     width: 100%;
 
     .model-name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
       margin: 0;
+      padding: 2px;
       font-size: 13px;
       font-weight: 600;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-      display: inline-block;
       vertical-align: middle;
       max-width: calc(100% - 20px);
+
+      p,
+      h3 {
+        min-height: 25px;
+        margin: 0;
+      }
     }
 
     @media screen and (max-width: 550px) {

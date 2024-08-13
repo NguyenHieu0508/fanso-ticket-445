@@ -57,28 +57,6 @@ function PerformerGridCard({ performer, user }: IProps) {
             <span>Live</span>
           </span>
         )}
-      </div>
-      <div className={style['grid-card-txt']}>
-        <div className={classNames(style['model-info'])}>
-          <h3 className={classNames(style['model-name'])}>
-            {performer?.isFeatured && <StarFilled />}
-            &nbsp;
-            {`${performer.firstName} ${performer.lastName}`}
-            &nbsp;
-            {(performer.education || performer.team) && '('}
-            {performer.education && (
-              <>
-                {' '}
-                {performer.education.displayName}
-                {' '}
-                {performer.education.nickName}
-                -
-              </>
-            )}
-            {!!performer.team && performer.team.sport}
-            {(performer.education || performer.team) && ')'}
-          </h3>
-        </div>
         <div className={style['card-stat']}>
           <span>
             {shortenLargeNumber(performer?.score || 0)}
@@ -91,6 +69,29 @@ function PerformerGridCard({ performer, user }: IProps) {
             </span>
           )}
         </div>
+      </div>
+      <div className={style['grid-card-txt']}>
+        <div className={classNames(style['model-info'])}>
+          <div className={classNames(style['model-name'])}>
+            <h3>
+              {' '}
+              {`${performer.firstName} ${performer.lastName}`}
+            </h3>
+            <p>
+              {performer.education && (
+              <>
+                {' '}
+                {performer.education.displayName}
+                {' '}
+                {performer.education.nickName}
+                -
+              </>
+              )}
+              {!!performer.team && performer.team.sport}
+            </p>
+          </div>
+        </div>
+
       </div>
       <div>
 
