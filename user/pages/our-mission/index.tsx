@@ -22,7 +22,7 @@ function OurMission() {
           <div className={style["noun"]}>noun</div>
           <ol className={style["definition"]}>
             <li>
-              a person or thing that booster, especially an energetic and
+              a person or thing that boosts, especially an energetic and
               enthusiastic supporter
             </li>
             <li>
@@ -44,18 +44,18 @@ function OurMission() {
         <p>
           As a true players-first platform, our mission is to empower athletes
           through direct fan support, ensuring inclusivity across every sport,
-          school, and gender
+          school, and gender.
         </p>
         <h3>
-          No barrier to entry.
+          No barrier to entry
           <br />
-          No minimum deliverables.
+          No minimum deliverables
         </h3>
         <p>
-          We're revolutionizing fan-athlete engagement and connectivity and
-          supporting overlooked athletes and sports while providing
+          We're revolutionizing fan-athlete engagement and connectivity,
+          supporting all athletes and sports while providing
           unprecedented transparency for donors. Our innovative approach
-          trnsforms the NIL landscpe, making fan support more impactful and
+          transforms the NIL landscape, making fan support more impactful and
           accessible for athletes at all levels.
         </p>
       </div>
