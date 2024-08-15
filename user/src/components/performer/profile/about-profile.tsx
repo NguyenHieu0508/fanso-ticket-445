@@ -72,10 +72,10 @@ export function AboutPerformer({
               />
             </Descriptions.Item>
             <Descriptions.Item span={3}>
-              {performer.city
+              {performer.city}
+              {performer.state && performer.city
             && (
             <>
-              {performer.city}
               ,
               &nbsp;
             </>
