@@ -33,7 +33,7 @@ function ConfirmSubscriptionPerformerForm() {
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
 
   const [submiting, setsubmiting] = useState(false);
-  const [cardId, setCardId] = useState('');
+  const [cardId, setCardId] = useState(null);
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
   const router = useRouter();
@@ -184,7 +184,7 @@ function ConfirmSubscriptionPerformerForm() {
               {paymentGateway === 'stripe' && <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />}
               <Button
                 className="primary"
-                disabled={submiting}
+                disabled={submiting || !cardId}
                 loading={submiting}
                 onClick={() => subscribe()}
               >

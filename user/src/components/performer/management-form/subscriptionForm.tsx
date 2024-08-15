@@ -30,9 +30,14 @@ export function PerformerSubscriptionForm({
   } = useSelector((state: any) => state.settings) as ISettings;
 
   const submit = (data: any) => {
+    const education = (user.education && user.education.id);
+    const team = (user.team && user.team.slug);
+
     dispatch(updatePerformer({
       ...user,
-      ...data
+      ...data,
+      team,
+      education
     }));
   };
 

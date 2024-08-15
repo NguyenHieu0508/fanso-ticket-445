@@ -36,6 +36,7 @@ export function CardSelector({ onSelect, defaultValue, active }: P) {
       style={{ width: '100%', marginBottom: 10 }}
     >
       {!cards.length && <div className="text-center"><Link href="/booster/cards">Add a payment card now.</Link></div>}
+      {cards.length && <div className="text-center"><Link href="/booster/cards">Add New Card</Link></div>}
       {cards.map((c) => (
         <Select.Option key={c._id} value={c.token}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>

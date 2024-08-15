@@ -141,11 +141,11 @@ const performerSchema = new mongoose.Schema({
   },
   monthlyPrice: {
     type: Number,
-    default: 2.95
+    default: 5
   },
   yearlyPrice: {
     type: Number,
-    default: 2.95
+    default: 20
   },
   publicChatPrice: {
     type: Number,
