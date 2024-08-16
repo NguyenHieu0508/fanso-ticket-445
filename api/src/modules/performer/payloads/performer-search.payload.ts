@@ -126,4 +126,14 @@ export class PerformerSearchPayload extends SearchRequest {
   @IsString({ each: true })
   @IsOptional()
     categoryIds: string[];
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    education: string;
+
+  @ApiProperty()
+   @IsString()
+   @IsOptional()
+    team: string;
 }

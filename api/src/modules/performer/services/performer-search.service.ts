@@ -119,18 +119,21 @@ export class PerformerSearchService {
       const searchValue = { $regex: regexp };
       query.$or = [
         { name: searchValue },
-        { username: searchValue }
+        { username: searchValue },
+        { firstName: searchValue },
+        { lastName: searchValue }
       ];
     }
     if (req.performerIds) {
       query._id = { $in: req.performerIds };
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
-      'height', 'weight', 'eyes', 'butt', 'sexualOrientation'].forEach((f) => {
+      'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'team', 'education'].forEach((f) => {
       if (req[f]) {
         query[f] = req[f];
       }
     });
+
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
         $gte: moment(req.fromAge).startOf('day').toDate(),
