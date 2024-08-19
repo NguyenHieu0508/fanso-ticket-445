@@ -39,26 +39,6 @@ function PerformerAdvancedFilter({
 }: IProps) {
   const [showMore, setShowMore] = useState(false);
   const [categories, setCategories] = useState<IPerformerCategory[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [educationType, setEducationType] = useState('College');
-  const [educationTabValue, setEducationTabValue] = useState('College');
-  const [educationTabName, setEducationTabName] = useState('College');
-  const [teamType, setTeamType] = useState('');
-  const [teamTabValue, setTeamTabValue] = useState('All Teams');
-  const [teamTabName, setTeamTabName] = useState('All Teams');
-  const [schools, setSchools] = useState({ data: [], total: 0 });
-  const [teams, setTeams] = useState({ data: [], total: 0 });
-  const [states, setState] = useState([]);
-  const [showSchoolName, setShowSchoolName] = useState(false);
-  const [showSelectSchool, setShowSelectSchool] = useState(true);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [educationPage, setEducationPage] = useState(1);
-  const [teamPage, setTeamPage] = useState(1);
-  const [limit] = useState(99);
-  const [q, setQ] = useState('');
-  const [sortBy, setSortBy] = useState('displayName');
-  const [sort, setSort] = useState('asc');
 
   const handleSubmit = debounce((changedVal, allVal) => {
     const submitData = { ...allVal };
@@ -73,60 +53,6 @@ function PerformerAdvancedFilter({
     ]);
     setCategories(categoriesResp.data.data);
   };
-
-  const getSchoolsList = async (more = false, refresh = false) => {
-    try {
-      const newPage = more ? educationPage + 1 : educationPage;
-      setLoading(true);
-      const { data: resp } = await performerService.getListSchools({
-        limit,
-        offset: refresh ? 0 : (newPage) * limit,
-        q,
-        sort,
-        sortBy
-      });
-      if (resp) {
-        !more ? setSchools({ data: resp.data, total: resp.total }) : setSchools({ data: schools.data.concat(resp.data), total: resp.total });
-      }
-      setEducationPage(refresh ? 0 : newPage);
-    } catch (error) {
-      showError(error || 'Something went wrong! Please try again');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSearch = debounce(async (value: string) => {
-    setQ(value);
-  }, 500);
-
-  const getTeamsList = async (more = false, refresh = false) => {
-    try {
-      const newPage = more ? teamPage + 1 : teamPage;
-      const { data: resp } = await performerService.getListTeams({
-        gender: teamType,
-        limit,
-        offset: refresh ? 0 : (newPage) * limit
-      });
-      if (resp) {
-        setTeams({ data: !more ? resp.data : teams.data.concat(resp.data), total: resp.total });
-      }
-    } catch (error) {
-      showError(error || 'Something went wrong! Please try again');
-    }
-  };
-
-  const handleLoadMore = (type : string) => {
-    type === 'school' && getSchoolsList(true, false);
-  };
-
-  useEffect(() => {
-    getSchoolsList(false, true);
-  }, [q]);
-
-  useEffect(() => {
-    getTeamsList(false, true);
-  }, [teamType]);
 
   useEffect(() => {
     getData();
@@ -248,42 +174,6 @@ function PerformerAdvancedFilter({
                 />
                 &nbsp;
                 {c.name}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
-        <Form.Item className={style['filter-item']} name="team">
-          <Select
-            style={{ width: '100%' }}
-            placeholder="Sport"
-            defaultValue=""
-            showSearch
-            optionFilterProp="label"
-          >
-            <Select.Option key="All" label="" value="">
-              All sports
-            </Select.Option>
-            {teams.data.map((s) => (
-              <Select.Option key={s._id} value={s.slug}>
-                {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
-        <Form.Item className={style['filter-item']} name="education">
-          <Select
-            style={{ width: '100%' }}
-            placeholder="School"
-            defaultValue=""
-            showSearch
-            optionFilterProp="label"
-          >
-            <Select.Option key="All" label="" value="">
-              All schools
-            </Select.Option>
-            {otherCollege.concat(schools.data).map((s : any) => (
-              <Select.Option key={s.id} value={s.id}>
-                {s.displayName || s.fullName}
               </Select.Option>
             ))}
           </Select>
