@@ -15,7 +15,9 @@ exports.COLLECTION = {
   OAUTH_SOCIALS_LOGIN: 'oauthSocialslogin',
   USER_SUBSCRIPTIONS: 'usersubscriptions',
   MESSAGES: 'messages',
-  CONVERSATIONS: 'conversations'
+  CONVERSATIONS: 'conversations',
+  SPORTS: 'sports',
+  SCHOOLS: 'schools'
 };
 
 exports.DB = mongoose.connection;

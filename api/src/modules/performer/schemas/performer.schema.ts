@@ -305,6 +305,9 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
     index: true
+  },
+  searchField: {
+    type: String
   }
 
 });

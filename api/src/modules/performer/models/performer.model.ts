@@ -172,4 +172,6 @@ export class PerformerModel extends Document {
   idNumber: string;
 
   hideAccount: boolean;
+
+  searchField: string;
 }

@@ -353,6 +353,12 @@ export class PerformerService {
       data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
 
+    if (data.education || data.team) {
+      const school = await this.findSchoolById(data.education);
+      const sport = await this.findSportBySlug(data.team);
+      data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
+    }
+
     data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
     data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
     data.durationFreeSubscriptionDays = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) || 1;
@@ -389,12 +395,6 @@ export class PerformerService {
       throw new EmailExistedException();
     }
 
-    // if (payload.avatarId) {
-    //   const avatar = await this.fileService.findById(payload.avatarId);
-    //   if (avatar) {
-    //     data.avatarPath = avatar.path;
-    //   }
-    // }
     data.username = data.username ? data.username.trim().toLowerCase() : defaultUserName;
     data.email = data.email.toLowerCase();
     if (!data.name) {
@@ -406,6 +406,12 @@ export class PerformerService {
 
     if (data.tiktok) {
       data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
+    }
+
+    if (data.education || data.team) {
+      const school = await this.findSchoolById(data.education);
+      const sport = await this.findSportBySlug(data.team);
+      data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
     data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
     data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
@@ -492,6 +498,12 @@ export class PerformerService {
     if (data.dateOfBirth) {
       data.dateOfBirth = new Date(data.dateOfBirth);
     }
+
+    if (data.education || data.team) {
+      const school = await this.findSchoolById(data.education);
+      const sport = await this.findSportBySlug(data.team);
+      data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
+    }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(performer._id);
     const oldVerifiedDocument = performer.verifiedDocument;
@@ -573,6 +585,12 @@ export class PerformerService {
     }
     if (data.tiktok) {
       data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
+    }
+
+    if (data.education || data.team) {
+      const school = await this.findSchoolById(data.education);
+      const sport = await this.findSportBySlug(data.team);
+      data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(id);

@@ -107,9 +107,9 @@ export class PerformerSearchService {
     user: UserDto
   ): Promise<PageableData<any>> {
     const query = {
-      status: PERFORMER_STATUSES.ACTIVE,
-      verifiedDocument: true,
-      hideAccount: false
+      // status: PERFORMER_STATUSES.ACTIVE,
+      // verifiedDocument: true,
+      // hideAccount: false
     } as any;
     if (req.q) {
       const regexp = new RegExp(
@@ -121,7 +121,8 @@ export class PerformerSearchService {
         { name: searchValue },
         { username: searchValue },
         { firstName: searchValue },
-        { lastName: searchValue }
+        { lastName: searchValue },
+        { searchField: searchValue }
       ];
     }
     if (req.performerIds) {
