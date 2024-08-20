@@ -174,4 +174,8 @@ export class PerformerModel extends Document {
   hideAccount: boolean;
 
   searchField: string;
+
+  stripeAccountId: string;
+
+  isAutoFollow: boolean;
 }

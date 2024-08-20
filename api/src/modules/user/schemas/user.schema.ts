@@ -88,6 +88,10 @@ export const userSchema = new mongoose.Schema({
   twitterConnected: {
     type: Boolean,
     default: false
+  },
+  isAutoFollow: {
+    type: Boolean,
+    default: false
   }
 });
 

@@ -240,6 +240,8 @@ export class PerformerDto {
 
   hideAccount : boolean;
 
+  stripeAccountId : string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -333,7 +335,8 @@ export class PerformerDto {
         'previousSchoolName',
         'invitationCode',
         'idNumber',
-        'hideAccount'
+        'hideAccount',
+        'stripeAccountId'
       ])
     );
   }
@@ -424,6 +427,7 @@ export class PerformerDto {
       stripeConnected: this.stripeConnected,
       idNumber: this.idNumber,
       hideAccount: this.hideAccount,
+      stripeAccountId: this.stripeAccountId,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

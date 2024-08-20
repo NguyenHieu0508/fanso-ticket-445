@@ -130,6 +130,10 @@ export default function Performers() {
       dataIndex: 'email'
     },
     {
+      title: 'Stripe Id',
+      dataIndex: 'stripeAccountId'
+    },
+    {
       title: 'Featured',
       dataIndex: 'isFeatured',
       render(isFeatured) {

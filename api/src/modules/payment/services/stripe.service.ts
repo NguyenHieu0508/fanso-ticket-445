@@ -336,7 +336,7 @@ export class StripeService {
       const account = await stripe.accounts.create({
         type: 'express',
         email: user.email,
-        country: user.country,
+        country: user.country === 'UK' ? 'GB' : user.country,
         business_type: 'individual',
         individual: {
           phone: user.phone,
@@ -372,6 +372,8 @@ export class StripeService {
       }
       stripeConnectAccount.accountId = account.id;
       await stripeConnectAccount.save();
+
+      await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
       // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,

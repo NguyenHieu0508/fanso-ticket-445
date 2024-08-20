@@ -17,7 +17,9 @@ exports.COLLECTION = {
   MESSAGES: 'messages',
   CONVERSATIONS: 'conversations',
   SPORTS: 'sports',
-  SCHOOLS: 'schools'
+  SCHOOLS: 'schools',
+  STRIPECONNECTACCOUNTS: 'stripeconnectaccounts'
+
 };
 
 exports.DB = mongoose.connection;

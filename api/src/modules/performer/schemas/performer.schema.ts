@@ -308,8 +308,14 @@ const performerSchema = new mongoose.Schema({
   },
   searchField: {
     type: String
+  },
+  stripeAccountId: {
+    type: String
+  },
+  isAutoFollow: {
+    type: Boolean,
+    default: false
   }
-
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

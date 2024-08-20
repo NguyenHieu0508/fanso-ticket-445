@@ -133,7 +133,11 @@ export class PerformerSearchPayload extends SearchRequest {
     education: string;
 
   @ApiProperty()
-   @IsString()
-   @IsOptional()
+  @IsString()
+  @IsOptional()
     team: string;
+
+  @ApiProperty()
+  @IsOptional()
+    stripeAccountId: string;
 }

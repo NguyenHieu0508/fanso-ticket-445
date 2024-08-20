@@ -85,6 +85,17 @@ export class PerformerSearchService {
         [req.sortBy]: req.sort
       };
     }
+
+    if (req.stripeAccountId) {
+      const regexp = new RegExp(
+        req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
+        'i'
+      );
+      const searchValue = { $regex: regexp };
+      query.$or = [
+        { stripeAccountId: searchValue }
+      ];
+    }
     const [data, total] = await Promise.all([
       this.performerModel
         .find(query)

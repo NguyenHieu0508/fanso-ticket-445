@@ -48,9 +48,9 @@ export class SettingsUpdatedListener {
     }
     if (`${value}` === `${oldValue}`) return;
 
-    await this.paymentCardModel.deleteMany({ paymentGateway: 'stripe' });
-    await this.paymentCustomerModel.deleteMany({});
-    await this.subscriptionPlanModel.deleteMany({});
-    await this.stripeConnectAccountModel.deleteMany({});
+    // await this.paymentCardModel.deleteMany({ paymentGateway: 'stripe' });
+    // await this.paymentCustomerModel.deleteMany({});
+    // await this.subscriptionPlanModel.deleteMany({});
+    // await this.stripeConnectAccountModel.deleteMany({});
   }
 }
