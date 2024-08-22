@@ -176,9 +176,22 @@ export class FollowService {
     });
     AUTO_FOLLOW_NEW_USER.forEach(async (acc) => {
       if (type === 'performer') {
-        const followAccount = await this.performerService.find({ username: acc.username.toString() });
-        this.create(user._id.toString(), new UserDto(followAccount), type);
+        const followAccount = acc.source === 'performer' ? await this.performerService.find({ username: acc.username.toString() }) : await this.userService.find({ username: acc.username.toString() });
+        followAccount.forEach(async (f) => {
+          this.create(user._id.toString(), new UserDto(f), type);
+        });
       }
+    });
+
+    const all = await this.performerService.find({
+    });
+    const performers = all.map((d) => new UserDto(d));
+    performers.forEach(async (ath: UserDto) => {
+      const followAccount = await this.performerService.find({ username: 'booster' });
+      followAccount.forEach(async (f) => {
+        const dto = new PerformerDto(f);
+        this.create(dto._id.toString(), ath, 'performer');
+      });
     });
 
     return true;
