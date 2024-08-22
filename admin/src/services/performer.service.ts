@@ -84,6 +84,18 @@ export class PerformerService extends APIRequest {
   removeToAutoFollow(id: string) {
     return this.del(`/admin/performers/${id}/auto-follow`);
   }
+
+  getListSchools(payload : any) {
+    return this.get(this.buildUrl('/performers/schools/list', payload));
+  }
+
+  getListTeams(payload : any) {
+    return this.get(this.buildUrl('/performers/sports/list', payload));
+  }
+
+  searchSchools(payload?: Record<string, any>) {
+    return this.get(this.buildUrl('/performers/schools/search', payload));
+  }
 }
 
 export const performerService = new PerformerService();

@@ -183,17 +183,6 @@ export class FollowService {
       }
     });
 
-    const all = await this.performerService.find({
-    });
-    const performers = all.map((d) => new UserDto(d));
-    performers.forEach(async (ath: UserDto) => {
-      const followAccount = await this.performerService.find({ username: 'booster' });
-      followAccount.forEach(async (f) => {
-        const dto = new PerformerDto(f);
-        this.create(dto._id.toString(), ath, 'performer');
-      });
-    });
-
     return true;
   }
 }
