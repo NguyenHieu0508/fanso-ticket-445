@@ -12,6 +12,7 @@ import { AdminPasswordController } from './controllers/admin-password.controller
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
 import { DeleteUserListener } from './listeners';
+import { FollowModule } from '../follow/follow.module';
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { DeleteUserListener } from './listeners';
     forwardRef(() => PerformerModule),
     forwardRef(() => UserModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => FileModule)
+    forwardRef(() => FileModule),
+    forwardRef(() => FollowModule)
   ],
   providers: [
     ...authProviders,

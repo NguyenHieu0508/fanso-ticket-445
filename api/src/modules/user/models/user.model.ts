@@ -47,8 +47,6 @@ export class UserModel extends Document {
 
   googleConnected: boolean;
 
-  isAutoFollow: boolean;
-
   stats: {
     totalSubscriptions: number;
     following: number;

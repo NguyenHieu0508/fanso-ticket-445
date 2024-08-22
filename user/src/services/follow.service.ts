@@ -1,12 +1,12 @@
 import { APIRequest } from './api-request';
 
 class FollowService extends APIRequest {
-  create(id: string) {
-    return this.post(`/follows/${id}`);
+  create(id: string, type : string) {
+    return this.post(`/follows/${id}/${type}`);
   }
 
-  delete(id: string) {
-    return this.del(`/follows/${id}`);
+  delete(id: string, type : string) {
+    return this.del(`/follows/${id}/${type}`);
   }
 
   getFollowers(req) {

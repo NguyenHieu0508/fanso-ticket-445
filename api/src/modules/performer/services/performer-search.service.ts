@@ -61,6 +61,13 @@ export class PerformerSearchService {
     if (req.isFeatured) {
       query.isFeatured = req.isFeatured === 'true';
     }
+    if (req.isPerformerAutoFollow) {
+      query.isPerformerAutoFollow = req.isPerformerAutoFollow === 'true';
+    }
+
+    if (req.isUserAutoFollow) {
+      query.isUserAutoFollow = req.isUserAutoFollow === 'true';
+    }
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
         $gte: new Date(req.fromAge),

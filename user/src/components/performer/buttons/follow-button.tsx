@@ -27,10 +27,10 @@ function FollowButton({ performer, onFollow, classes }: P) {
     }
     try {
       if (!isFollowed) {
-        await followService.create(performer._id);
+        await followService.create(performer._id, user.isPerformer ? 'performer' : 'user');
         setIsFollowed(true);
       } else {
-        await followService.delete(performer._id);
+        await followService.delete(performer._id, user.isPerformer ? 'performer' : 'user');
         setIsFollowed(false);
       }
       onFollow && onFollow(!isFollowed);

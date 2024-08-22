@@ -3,7 +3,9 @@ import {
   EditOutlined, FireOutlined,
   PictureOutlined,
   SkinOutlined,
-  VideoCameraOutlined
+  VideoCameraOutlined,
+  UsergroupAddOutlined,
+  UsergroupDeleteOutlined
 } from '@ant-design/icons';
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
@@ -17,6 +19,7 @@ import {
   Tag,
   message
 } from 'antd';
+import { omit } from 'lodash';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -83,11 +86,42 @@ export default function Performers() {
     }
   };
 
+  const handleAthleteAutoFollow = async (performer, isPerformerAutoFollow) => {
+    try {
+      await performerService.update(performer._id, {
+        ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
+        isPerformerAutoFollow
+      });
+      isPerformerAutoFollow ? message.success('Added to auto-follow') : message.success('Removed to auto-follow');
+      search();
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occured, please try again later');
+    }
+  };
+
+  const handleBoosterAutoFollow = async (performer, isUserAutoFollow) => {
+    try {
+      await performerService.update(performer._id, {
+        ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
+        isUserAutoFollow
+      });
+      isUserAutoFollow ? message.success('Added to auto-follow') : message.success('Removed to auto-follow');
+      search();
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occured, please try again later');
+    }
+  };
+
   useEffect(() => {
     setFilter({ status: router?.query?.status || '', verifiedDocument: router?.query?.verifiedDocument || '' });
   }, [JSON.stringify(router.query)]);
 
   const onDelete = handleDelete;
+  const onBoosterAutoFollow = handleBoosterAutoFollow;
+  const onAthleteAutoFollow = handleAthleteAutoFollow;
+
   const columns = [
     {
       title: 'Avatar',
@@ -241,6 +275,45 @@ export default function Performers() {
                     {' '}
                     Delete
                   </a>
+                )
+              },
+              {
+                key: 'athlete-auto-follow',
+                name: 'Athlete-Auto-Follow',
+                children: (
+                  record?.isPerformerAutoFollow ? (
+                    <a aria-hidden onClick={() => onAthleteAutoFollow(record, false)}>
+                      <UsergroupDeleteOutlined />
+                      {' '}
+                      Remove from athlete auto-follow
+                    </a>
+                  ) : (
+                    <a aria-hidden onClick={() => onAthleteAutoFollow(record, true)}>
+                      <UsergroupAddOutlined />
+                      {' '}
+                      Add to athlete auto-follow
+                    </a>
+                  )
+                )
+              },
+
+              {
+                key: 'auto-follow',
+                name: 'Auto-Follow',
+                children: (
+                  record?.isUserAutoFollow ? (
+                    <a aria-hidden onClick={() => onBoosterAutoFollow(record, false)}>
+                      <UsergroupDeleteOutlined />
+                      {' '}
+                      Remove from booster auto-follow
+                    </a>
+                  ) : (
+                    <a aria-hidden onClick={() => onBoosterAutoFollow(record, true)}>
+                      <UsergroupAddOutlined />
+                      {' '}
+                      Add to booster auto-follow
+                    </a>
+                  )
                 )
               },
               {

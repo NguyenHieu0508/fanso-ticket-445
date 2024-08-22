@@ -183,6 +183,7 @@ function Users({ status, verifiedEmail }: IProps) {
                   </a>
                 )
               }
+
             ]}
           />
         );

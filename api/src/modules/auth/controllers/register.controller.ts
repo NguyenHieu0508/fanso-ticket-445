@@ -19,6 +19,8 @@ import { DataResponse } from 'src/kernel';
 import { Response } from 'express';
 import { UserRegisterPayload } from 'src/modules/user/payloads';
 import { PerformerRegisterPayload } from 'src/modules/performer/payloads';
+import { FollowService } from 'src/modules/follow/services/follow.service';
+import { UserDto } from 'src/modules/user/dtos';
 import { EmailVerificationPayload } from '../payloads';
 import { AuthService } from '../services';
 
@@ -31,7 +33,9 @@ export class RegisterController {
     private readonly fileService: FileService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    @Inject(forwardRef(() => FollowService))
+    private readonly followService: FollowService
   ) { }
 
   @Post('users/register')
@@ -50,6 +54,7 @@ export class RegisterController {
     });
     // always send email verification
     user.email && await this.authService.sendVerificationEmail(user);
+    user && await this.followService.autoFollow('user', new UserDto(user));
 
     return DataResponse.ok({
       message: 'Please check your inbox and verify your email address'
@@ -87,6 +92,7 @@ export class RegisterController {
     });
     performer.email && await this.authService.sendVerificationEmail(performer);
     performer.email && await this.authService.sendIdentityEmail(performer);
+    performer && await this.followService.autoFollow('performer', new UserDto(performer));
 
     return DataResponse.ok({ success: true });
   }

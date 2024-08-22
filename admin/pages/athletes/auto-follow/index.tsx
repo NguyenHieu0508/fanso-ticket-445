@@ -8,7 +8,6 @@ import {
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
 import { SearchFilter } from '@components/performer/search-filter';
-import { formatDate } from '@lib/date';
 import { showError } from '@lib/message';
 import { performerService } from '@services/performer.service';
 import {
@@ -17,6 +16,7 @@ import {
   Tag,
   message
 } from 'antd';
+import { omit } from 'lodash';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -24,7 +24,7 @@ import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { IPerformer } from 'src/interfaces';
 
-export default function Performers() {
+export default function AutoFollowPerformers() {
   const router = useRouter();
 
   const [pagination, setPagination] = useState({} as any);
@@ -42,7 +42,7 @@ export default function Performers() {
         limit,
         offset: (pagination.current - 1) * limit,
         ...filter,
-        autoFollow: true,
+        isPerformerAutoFollow: true,
         sort,
         sortBy
       });
@@ -73,10 +73,13 @@ export default function Performers() {
     search();
   }, [filter, sortBy, sort, pagination.current]);
 
-  const handleDelete = async (performer) => {
-    if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this athlete'}`)) return;
+  const handleRemove = async (performer, isPerformerAutoFollow) => {
     try {
-      await performerService.delete(performer._id);
+      await performerService.update(performer._id, {
+        ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
+        isPerformerAutoFollow
+      });
+      message.success('Removed to auto-follow');
       search();
     } catch (e) {
       const err = await e;
@@ -88,7 +91,7 @@ export default function Performers() {
     setFilter({ status: router?.query?.status || '', verifiedDocument: router?.query?.verifiedDocument || '' });
   }, [JSON.stringify(router.query)]);
 
-  const onDelete = handleDelete;
+  const onRemove = handleRemove;
   const columns = [
     {
       title: 'Avatar',
@@ -169,10 +172,10 @@ export default function Performers() {
                 key: 'remove',
                 name: 'Remove',
                 children: (
-                  <a aria-hidden onClick={() => onDelete(record)}>
+                  <a aria-hidden onClick={() => onRemove(record, false)}>
                     <DeleteOutlined />
                     {' '}
-                    Delete
+                    Remove
                   </a>
                 )
               }

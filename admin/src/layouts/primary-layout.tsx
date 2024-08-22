@@ -162,6 +162,11 @@ function PrimaryLayout({
           name: 'Create new',
           id: 'boosters-create',
           route: '/boosters/create'
+        },
+        {
+          name: 'Auto Follow',
+          id: 'auto-follow-users',
+          route: '/boosters/auto-follow'
         }
       ]
     },
@@ -179,6 +184,11 @@ function PrimaryLayout({
           name: 'Create new',
           id: 'create-performers',
           route: '/athletes/create'
+        },
+        {
+          name: 'Auto Follow',
+          id: 'auto-follow-performers',
+          route: '/athletes/auto-follow'
         }
       ]
     },

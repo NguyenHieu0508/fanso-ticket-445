@@ -140,4 +140,14 @@ export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsOptional()
     stripeAccountId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    isUserAutoFollow: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    isPerformerAutoFollow: string;
 }

@@ -28,15 +28,17 @@ export class FollowController {
     private readonly followService: FollowService
   ) {}
 
-  @Post('/:followingId')
+  @Post('/:followingId/:type')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @CurrentUser() user: UserDto,
-    @Param('followingId') id: string
+    @Param('followingId') id: string,
+    @Param('type') type: string
+
   ): Promise<DataResponse<FollowDto>> {
-    const data = await this.followService.create(id, user);
+    const data = await this.followService.create(id, user, type);
     return DataResponse.ok(data);
   }
 

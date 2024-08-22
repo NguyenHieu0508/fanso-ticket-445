@@ -303,4 +303,14 @@ export class PerformerUpdatePayload extends SelfUpdatePayload {
   @IsBoolean()
   @IsOptional()
     hideAccount: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    isUserAutoFollow: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    isPerformerAutoFollow: boolean;
 }

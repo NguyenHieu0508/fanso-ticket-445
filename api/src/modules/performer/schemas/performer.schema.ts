@@ -312,7 +312,11 @@ const performerSchema = new mongoose.Schema({
   stripeAccountId: {
     type: String
   },
-  isAutoFollow: {
+  isUserAutoFollow: {
+    type: Boolean,
+    default: false
+  },
+  isPerformerAutoFollow: {
     type: Boolean,
     default: false
   }

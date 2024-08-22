@@ -18,6 +18,7 @@ import {
 } from '../payloads';
 import { FollowDto } from '../dtos/follow.dto';
 import { PerformerService } from '../../performer/services';
+import { AUTO_FOLLOW_NEW_USER } from '../constants';
 
 @Injectable()
 export class FollowService {
@@ -50,7 +51,8 @@ export class FollowService {
 
   public async create(
     followingId: string,
-    user: UserDto
+    user: UserDto,
+    type?: string
   ): Promise<FollowDto> {
     let follow = await this.followModel.findOne({
       followerId: user._id,
@@ -68,7 +70,7 @@ export class FollowService {
     const [performer] = await Promise.all([
       this.performerService.findById(follow.followingId),
       this.performerService.updateStats(followingId, { 'stats.followers': 1 }),
-      user.isPerformer ? this.performerService.updateStats(user._id, { 'stats.following': 1 }) : this.userService.updateStats(user._id, { 'stats.following': 1 })
+      type === 'performer' ? this.performerService.updateStats(user._id, { 'stats.following': 1 }) : this.userService.updateStats(user._id, { 'stats.following': 1 })
     ]);
 
     performer?.email && await this.mailerService.send({
@@ -157,5 +159,28 @@ export class FollowService {
       data: follows,
       total
     };
+  }
+
+  public async autoFollow(type: string, user: UserDto) {
+    const data = type === 'user' ? await this.performerService.find({
+      isUserAutoFollow: true
+    })
+      : await this.performerService.find({
+        isPerformerAutoFollow: true
+      });
+    const boosterAccount = await this.performerService.findByUsername('booster');
+    this.create(boosterAccount._id.toString(), user, type);
+    const athletes = type === 'user' ? data.map((d) => new UserDto(d)) : data.map((d) => new PerformerDto(d));
+    athletes.forEach((ath: PerformerDto | UserDto) => {
+      this.create(ath._id.toString(), user, type);
+    });
+    AUTO_FOLLOW_NEW_USER.forEach(async (acc) => {
+      if (type === 'performer') {
+        const followAccount = await this.performerService.find({ username: acc.username.toString() });
+        this.create(user._id.toString(), new UserDto(followAccount), type);
+      }
+    });
+
+    return true;
   }
 }

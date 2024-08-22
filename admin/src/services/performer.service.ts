@@ -76,6 +76,14 @@ export class PerformerService extends APIRequest {
   updateBankingSetting(id: string, payload: any) {
     return this.put(`/admin/performers/${id}/banking-settings`, payload);
   }
+
+  addToAutoFollow(id: string) {
+    return this.post(`/admin/performers/${id}/auto-follow`);
+  }
+
+  removeToAutoFollow(id: string) {
+    return this.del(`/admin/performers/${id}/auto-follow`);
+  }
 }
 
 export const performerService = new PerformerService();

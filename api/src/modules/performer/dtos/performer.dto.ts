@@ -242,6 +242,10 @@ export class PerformerDto {
 
   stripeAccountId : string;
 
+  isUserAutoFollow : boolean;
+
+  isPerformerAutoFollow : boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -336,7 +340,9 @@ export class PerformerDto {
         'invitationCode',
         'idNumber',
         'hideAccount',
-        'stripeAccountId'
+        'stripeAccountId',
+        'isUserAutoFollow',
+        'isPerformerAutoFollow'
       ])
     );
   }
@@ -428,6 +434,8 @@ export class PerformerDto {
       idNumber: this.idNumber,
       hideAccount: this.hideAccount,
       stripeAccountId: this.stripeAccountId,
+      isUserAutoFollow: this.isUserAutoFollow,
+      isPerformerAutoFollow: this.isPerformerAutoFollow,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

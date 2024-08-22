@@ -177,5 +177,7 @@ export class PerformerModel extends Document {
 
   stripeAccountId: string;
 
-  isAutoFollow: boolean;
+  isUserAutoFollow: boolean;
+
+  isPerformerAutoFollow: boolean;
 }
