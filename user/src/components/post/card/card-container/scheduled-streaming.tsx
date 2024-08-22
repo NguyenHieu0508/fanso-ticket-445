@@ -23,17 +23,16 @@ export default function ScheduledStreamingContent({ feed }: P) {
   const dispatch = useDispatch();
 
   const handleFollow = async () => {
-    if (user.isPerformer) return;
     if (!user._id) {
       message.error('Please log in or register!');
       return;
     }
     try {
       if (!isFollowed) {
-        await followService.create(feed.fromSourceId);
+        await followService.create(feed.fromSourceId, user.isPerformer ? 'performer' : 'user');
         dispatch(addFollowId(feed.fromSourceId));
       } else {
-        await followService.delete(feed.fromSourceId);
+        await followService.delete(feed.fromSourceId, user.isPerformer ? 'performer' : 'user');
         dispatch(removeFollowId(feed.fromSourceId));
       }
     } catch (e) {
