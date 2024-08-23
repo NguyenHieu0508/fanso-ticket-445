@@ -47,7 +47,7 @@ interface IProps {
 }
 
 const teamOptions = [
-  { label: 'All Teams', value: '' },
+  { label: 'All Sports', value: '' },
   { label: 'Men\'s', value: 'men' },
   { label: 'Women\'s', value: 'women' }
 ];
@@ -68,8 +68,8 @@ export function PerformerAccountForm({
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [teamType, setTeamType] = useState('');
-  const [teamTabValue, setTeamTabValue] = useState('All Teams');
-  const [teamTabName, setTeamTabName] = useState('All Teams');
+  const [teamTabValue, setTeamTabValue] = useState('All Sports');
+  const [teamTabName, setTeamTabName] = useState('All Sports');
   const [teams, setTeams] = useState({ data: [], total: 0 });
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
@@ -217,7 +217,7 @@ export function PerformerAccountForm({
             <Form.Item name="team" rules={[{ required: true }]}>
               <Select
                 style={{ width: '100%' }}
-                placeholder={`Select ${teamTabName}`}
+                placeholder="Select Sports"
               >
                 {teams.data.map((s : any) => (
                   <Select.Option key={s._id} value={s.slug}>

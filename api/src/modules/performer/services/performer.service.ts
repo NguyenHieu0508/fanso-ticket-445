@@ -504,6 +504,7 @@ export class PerformerService {
       const sport = await this.findSportBySlug(data.team);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
+
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(performer._id);
     const oldVerifiedDocument = performer.verifiedDocument;

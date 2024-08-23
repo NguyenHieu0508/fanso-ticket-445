@@ -116,9 +116,7 @@ function PerformerUpdate({
       setUpdating(true);
       const updated = await performerService.update(id, {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
-        ...newData,
-        education,
-        team
+        ...newData
       });
       setPerformer(updated.data);
       message.success('Updated successfully');

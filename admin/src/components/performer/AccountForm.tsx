@@ -1,4 +1,4 @@
-import { PureComponent } from 'react';
+import { PureComponent, createRef } from 'react';
 import {
   Form,
   Input,
@@ -13,7 +13,11 @@ import {
   Checkbox,
   Progress,
   Modal,
-  Divider
+  Divider,
+  Radio,
+  Space,
+  FormInstance,
+  RadioChangeEvent
 } from 'antd';
 import {
   IPerformer,
@@ -30,7 +34,7 @@ import Router from 'next/router';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
-import { validateMessages } from '@lib/message';
+import { showError, validateMessages } from '@lib/message';
 import {
   COUNTRIES
 } from 'src/constants';
@@ -59,6 +63,33 @@ interface IProps {
   categories: IPerformerCategory[];
 }
 
+const educationOptions = [
+  { label: 'College', value: 'College' },
+  { label: 'High School', value: 'High School' },
+  { label: 'Other', value: 'Other' }
+];
+
+const teamOptions = [
+  { label: 'All Sports', value: '' },
+  { label: 'Men\'s', value: 'men' },
+  { label: 'Women\'s', value: 'women' }
+];
+
+const otherCollege = [{
+  id: 'other',
+  displayName: 'Other/Not listed',
+  nickName: '',
+  mascot: '',
+  abbreviation: '',
+  city: '',
+  state: '',
+  country: '',
+  fullName: 'Other/Not listed',
+  division: '',
+  color1: '',
+  color2: ''
+}];
+
 export class AccountForm extends PureComponent<IProps> {
   _bio = '';
 
@@ -69,10 +100,32 @@ export class AccountForm extends PureComponent<IProps> {
     previewVideoName: '',
     isShowPreview: false,
     coverUrl: '',
-    selectedDate: ''
+    selectedDate: '',
+    educationType: 'College',
+    educationTabValue: 'College',
+    educationTabName: 'College',
+    teamType: '',
+    teamTabValue: 'All Sports',
+    teamTabName: 'All Sports',
+    schools: { data: [], total: 0 },
+    teams: { data: [], total: 0 },
+    showSchoolName: false,
+    showSelectSchool: true,
+    educationPage: 1,
+    teamPage: 1,
+    limit: 99,
+    q: '',
+    sortBy: 'displayName',
+    sort: 'asc',
+    loading: false
   };
 
+  formRef: any;
+
   componentDidMount() {
+    if (!this.formRef) this.formRef = createRef();
+    this.getSchoolsList(false, true);
+    this.getTeamsList(false, true);
     const { performer } = this.props;
     if (performer) {
       this._bio = performer.bio;
@@ -83,6 +136,96 @@ export class AccountForm extends PureComponent<IProps> {
       });
     }
   }
+
+  async getSchoolsList(more = false, refresh = false) {
+    try {
+      const {
+        educationPage, limit, q, sort, sortBy, schools
+      } = this.state;
+      const newPage = more ? educationPage + 1 : educationPage;
+      this.setState({ loading: true });
+      const { data: resp } = await performerService.getListSchools({
+        limit,
+        offset: refresh ? 0 : newPage * limit,
+        q,
+        sort,
+        sortBy
+      });
+      if (resp && resp.data) {
+        this.setState({
+          schools: {
+            data: !more ? resp.data : schools.data.concat(resp.data),
+            total: resp.total
+          },
+          educationPage: refresh ? 0 : newPage
+        });
+      }
+    } catch (error) {
+      showError(error.message || 'Something went wrong! Please try again');
+    } finally {
+      this.setState({ loading: false });
+    }
+  }
+
+  async getTeamsList(more = false, refresh = false) {
+    try {
+      const {
+        teamPage, teamType, limit, teams
+      } = this.state;
+      const newPage = more ? teamPage + 1 : teamPage;
+      const { data: resp } = await performerService.getListTeams({
+        gender: teamType,
+        limit,
+        offset: refresh ? 0 : newPage * limit
+      });
+
+      if (resp) {
+        this.setState({
+          teams: {
+            data: !more ? resp.data : teams.data.concat(resp.data),
+            total: resp.total
+          },
+          teamPage: refresh ? 0 : newPage
+        });
+      }
+    } catch (error) {
+      showError(error.message || 'Something went wrong! Please try again');
+    }
+  }
+
+  radioTabChange = async ({ target: { value } }: RadioChangeEvent, type) => {
+    switch (type) {
+      case 'education':
+        this.setState({
+          educationType: value,
+          educationTabValue: value,
+          educationTabName: educationOptions.find((s) => s.value === value)?.label,
+          showSchoolName: value === 'High School',
+          showSelectSchool: value === 'College'
+        });
+        break;
+      case 'team':
+        await this.setState({
+          teamType: value,
+          teamTabValue: value,
+          teamTabName: teamOptions.find((s) => s.value === value)?.label
+        });
+        this.getTeamsList(false, true);
+        break;
+      default:
+        return false;
+    }
+    return true;
+  };
+
+  handleSelectEducation = async (item) => {
+    this.setState({ showSchoolName: item.id === 'other' });
+  };
+
+  handleLoadMore = (type : string) => {
+    type === 'school' && this.getSchoolsList(true, false);
+    type === 'sport' && this.getTeamsList(true, false);
+  };
 
   handleVideoChange = (info: any) => {
     info.file
@@ -121,6 +264,15 @@ export class AccountForm extends PureComponent<IProps> {
     this.setState({ selectedDate: moment(data).format('MM-DD-YY') });
   };
 
+  handlePopupScroll = (type, e) => {
+    const { loading } = this.state;
+    if (loading) return;
+    const { target } = e;
+    if (target.scrollTop + target.offsetHeight === target.scrollHeight) {
+      this.handleLoadMore(type);
+    }
+  };
+
   render() {
     const {
       performer,
@@ -136,7 +288,17 @@ export class AccountForm extends PureComponent<IProps> {
       previewVideoUrl,
       isShowPreview,
       coverUrl,
-      selectedDate
+      selectedDate,
+      educationType,
+      educationTabValue,
+      educationTabName,
+      teamTabValue,
+      teamTabName,
+      schools,
+      teams,
+      showSelectSchool,
+      showSchoolName,
+      loading
     } = this.state;
     const uploadHeaders = {
       authorization: authService.getToken()
@@ -160,13 +322,13 @@ export class AccountForm extends PureComponent<IProps> {
           performer
             ? {
               ...performer,
-              dateOfBirth: dayjs(performer?.dateOfBirth || '')
+              dateOfBirth: dayjs(performer?.dateOfBirth || ''),
+              team: (performer.team && performer.team.slug),
+              education: (performer.education && performer.education.id)
             }
             : {
               country: 'US',
               status: 'active',
-              gender: 'male',
-              sexualOrientation: 'straight',
               languages: ['en'],
               dateOfBirth: '',
               verifiedEmail: false,
@@ -210,6 +372,53 @@ export class AccountForm extends PureComponent<IProps> {
                 />
               </div>
             </div>
+          </Col>
+          <Divider>School</Divider>
+          <Col span={24} style={{ textAlign: 'center' }}>
+            <Space direction="vertical">
+              <Radio.Group options={educationOptions} onChange={(val) => this.radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
+              {showSelectSchool && (
+              <Form.Item name="education" rules={[{ required: true }]}>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder={`Select ${educationTabName}`}
+                  onChange={this.handleSelectEducation}
+                  loading={loading}
+                  // className={classNames(style['search-box'])}
+                  onPopupScroll={this.handlePopupScroll.bind(this, 'school')}
+                  onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
+                >
+
+                  {otherCollege.concat(schools.data).map((s : any) => (
+                    <Select.Option key={s.id} value={s.id}>
+                      {s.displayName || s.fullName}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+              ) }
+            </Space>
+          </Col>
+          <Divider>Sport</Divider>
+          <Col span={24} style={{ textAlign: 'center' }}>
+            <Space direction="vertical">
+              <Radio.Group options={teamOptions} onChange={(val) => this.radioTabChange(val, 'team')} value={teamTabValue} name={teamTabName} optionType="button" />
+              <Form.Item name="team" rules={[{ required: true }]}>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="Select Sport"
+                  loading={loading}
+                  onPopupScroll={this.handlePopupScroll.bind(this, 'sport')}
+                  onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
+                >
+                  {teams.data.map((s : any) => (
+                    <Select.Option key={s._id} value={s.slug}>
+                      {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Space>
           </Col>
           <Col xs={12} md={12}>
             <Form.Item
@@ -319,28 +528,6 @@ export class AccountForm extends PureComponent<IProps> {
               <InputNumber min={0} style={{ width: '100%' }} disabled />
             </Form.Item>
           </Col>
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="gender" label="Gender">
-              <Select>
-                {GENDERS.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col xs={12} md={12}>
-            <Form.Item name="sexualOrientation" label="Sexual orientation">
-              <Select>
-                {SEXUAL_ORIENTATIONS.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
           <Col xs={12} md={12}>
             <Form.Item
               name="phone"
@@ -427,106 +614,33 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Enter the zipcode" />
             </Form.Item>
           </Col>
+          {showSchoolName && (
+          <Col span={12}>
+            <Form.Item
+              name="schoolName"
+              validateTrigger={['onChange', 'onBlur']}
+              label="School Name"
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          )}
+          {educationType === 'College' && (
+          <Col span={12}>
+            <Form.Item
+              name="previousSchoolName"
+              label="Previous High School"
+              validateTrigger={['onChange', 'onBlur']}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          )}
           <Col xs={24} md={24}>
             <Form.Item name="hideAccount" valuePropName="checked">
               <Checkbox>Hide Account</Checkbox>
             </Form.Item>
           </Col>
-          {/* <Divider>Mensurement</Divider> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="ethnicity" label="Ethnicity">
-              <Select>
-                {ETHNICITIES.map((s) => (
-                  <Select.Option key={s.value} value={s.value}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="bodyType" label="Body Type">
-              <Select>
-                {BODY_TYPES.map((s) => (
-                  <Select.Option key={s.value} value={s.text}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="height" label="Height">
-              <Select showSearch>
-                {HEIGHTS.map((s) => (
-                  <Select.Option key={s.value} value={s.text}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="weight" label="Weight">
-              <Select showSearch>
-                {WEIGHTS.map((s) => (
-                  <Select.Option key={s.value} value={s.text}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="eyes" label="Eyes">
-              <Select>
-                {EYES.map((s) => (
-                  <Select.Option key={s.value} value={s.text}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="hair" label="Hair color">
-              <Select>
-                {HAIRS.map((s) => (
-                  <Select.Option key={s.value} value={s.text}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Col xs={12} md={12}>
-            <Form.Item name="butt" label="Butt size">
-              <Select>
-                {BUTTS.map((s) => (
-                  <Select.Option key={s.value} value={s.text}>
-                    {s.text}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col> */}
-          {/* <Form.Item
-          name="languages"
-          label="Languages"
-          rules={[
-            {
-              type: 'array'
-            }
-          ]}
-        >
-          <Select mode="multiple">
-            {languages.map((l) => (
-              <Select.Option key={l.code} value={l.code}>
-                {l.name}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item> */}
           <Divider>Advanced</Divider>
           <Col xs={12} md={6}>
             <Form.Item

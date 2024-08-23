@@ -55,7 +55,7 @@ const educationOptions = [
 ];
 
 const teamOptions = [
-  { label: 'All Teams', value: '' },
+  { label: 'All Sports', value: '' },
   { label: 'Men\'s', value: 'men' },
   { label: 'Women\'s', value: 'women' }
 ];
@@ -85,8 +85,8 @@ function ModelRegisterForm({
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
   const [teamType, setTeamType] = useState('');
-  const [teamTabValue, setTeamTabValue] = useState('All Teams');
-  const [teamTabName, setTeamTabName] = useState('All Teams');
+  const [teamTabValue, setTeamTabValue] = useState('All Sports');
+  const [teamTabName, setTeamTabName] = useState('All Sports');
   const [schools, setSchools] = useState({ data: [], total: 0 });
   const [teams, setTeams] = useState({ data: [], total: 0 });
   const [states, setState] = useState([]);
@@ -330,7 +330,7 @@ function ModelRegisterForm({
                     <Form.Item name="team" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
-                        placeholder={`Select ${teamTabName}`}
+                        placeholder="Select Sport"
                         onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                       >
                         {teams.data.map((s : any) => (
