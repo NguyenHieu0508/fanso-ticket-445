@@ -1,9 +1,5 @@
 import {
-  DeleteOutlined,
-  EditOutlined, FireOutlined,
-  PictureOutlined,
-  SkinOutlined,
-  VideoCameraOutlined
+  DeleteOutlined
 } from '@ant-design/icons';
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
@@ -79,7 +75,7 @@ export default function AutoFollowPerformers() {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
         isPerformerAutoFollow
       });
-      message.success('Removed to auto-follow');
+      message.success('Removed from athlete auto-follow');
       search();
     } catch (e) {
       const err = await e;

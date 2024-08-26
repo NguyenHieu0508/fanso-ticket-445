@@ -46,6 +46,8 @@ export class UserDto {
 
   isPerformer?: boolean;
 
+  autoFollowNewPerformer : boolean;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -74,6 +76,7 @@ export class UserDto {
         'twitterConnected',
         'googleConnected',
         'isPerformer',
+        'autoFollowNewPerformer',
         'createdAt',
         'updatedAt'
       ])
@@ -110,7 +113,8 @@ export class UserDto {
       gender: this.gender,
       balance: this.balance,
       roles: this.roles,
-      verifiedEmail: this.verifiedEmail
+      verifiedEmail: this.verifiedEmail,
+      autoFollowNewPerformer: this.autoFollowNewPerformer
     } as any;
 
     if (isAdmin) {

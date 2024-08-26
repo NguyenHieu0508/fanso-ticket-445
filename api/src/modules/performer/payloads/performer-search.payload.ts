@@ -150,4 +150,9 @@ export class PerformerSearchPayload extends SearchRequest {
   @IsString()
   @IsOptional()
     isPerformerAutoFollow: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    autoFollowNewPerformer: string;
 }

@@ -27,4 +27,9 @@ export class UserSearchRequestPayload extends SearchRequest {
   @IsString()
   @IsOptional()
     verifiedEmail: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    autoFollowNewPerformer: string;
 }

@@ -51,4 +51,6 @@ export class UserModel extends Document {
     totalSubscriptions: number;
     following: number;
   };
+
+  autoFollowNewPerformer : boolean;
 }

@@ -180,4 +180,6 @@ export class PerformerModel extends Document {
   isUserAutoFollow: boolean;
 
   isPerformerAutoFollow: boolean;
+
+  autoFollowNewPerformer: boolean;
 }

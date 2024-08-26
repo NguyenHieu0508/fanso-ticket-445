@@ -7,7 +7,7 @@ import {
 } from 'antd';
 import Page from '@components/common/layout/page';
 import {
-  EditOutlined, DeleteOutlined
+  EditOutlined, DeleteOutlined, UsergroupDeleteOutlined, UsergroupAddOutlined
 } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
@@ -90,6 +90,22 @@ function Users({ status, verifiedEmail }: IProps) {
     }
   };
 
+  const handleAutoFollowNewPerformer = async (user, autoFollowNewPerformer) => {
+    try {
+      await userService.update(user._id, {
+        ...user,
+        autoFollowNewPerformer
+      });
+      autoFollowNewPerformer ? message.success('Added to auto-follow') : message.success('Removed to auto-follow');
+      search();
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occured, please try again later');
+    }
+  };
+
+  const onAutoFollowNewPerformer = handleAutoFollowNewPerformer;
+
   useEffect(() => {
     search();
   }, [JSON.stringify(query), JSON.stringify(pagination), sortBy, sort]);
@@ -155,6 +171,25 @@ function Users({ status, verifiedEmail }: IProps) {
         return (
           <DropdownAction
             menuOptions={[
+              {
+                key: 'auto-follow-athlete',
+                name: 'Auto-Follow-Athlete',
+                children: (
+                  record?.autoFollowNewPerformer ? (
+                    <a aria-hidden onClick={() => onAutoFollowNewPerformer(record, false)}>
+                      <UsergroupDeleteOutlined />
+                      {' '}
+                      Remove from auto-follow new athlete
+                    </a>
+                  ) : (
+                    <a aria-hidden onClick={() => onAutoFollowNewPerformer(record, true)}>
+                      <UsergroupAddOutlined />
+                      {' '}
+                      Add to auto-follow new athlete
+                    </a>
+                  )
+                )
+              },
               {
                 key: 'update',
                 name: 'Update',

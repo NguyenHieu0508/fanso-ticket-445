@@ -79,7 +79,7 @@ export default function AutoFollowPerformers() {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
         isUserAutoFollow
       });
-      message.success('Removed to auto-follow');
+      message.success('Removed from booster auto-follow');
       search();
     } catch (e) {
       const err = await e;

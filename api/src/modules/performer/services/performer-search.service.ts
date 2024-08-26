@@ -64,10 +64,13 @@ export class PerformerSearchService {
     if (req.isPerformerAutoFollow) {
       query.isPerformerAutoFollow = req.isPerformerAutoFollow === 'true';
     }
-
     if (req.isUserAutoFollow) {
       query.isUserAutoFollow = req.isUserAutoFollow === 'true';
     }
+    if (req.autoFollowNewPerformer) {
+      query.autoFollowNewPerformer = req.autoFollowNewPerformer === 'true';
+    }
+
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
         $gte: new Date(req.fromAge),

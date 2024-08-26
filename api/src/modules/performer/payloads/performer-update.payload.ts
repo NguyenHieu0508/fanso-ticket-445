@@ -313,4 +313,9 @@ export class PerformerUpdatePayload extends SelfUpdatePayload {
   @IsBoolean()
   @IsOptional()
     isPerformerAutoFollow: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    autoFollowNewPerformer: boolean;
 }

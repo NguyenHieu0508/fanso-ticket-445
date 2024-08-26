@@ -42,6 +42,9 @@ export class UserSearchService {
     if (req.status) {
       query.status = req.status;
     }
+    if (req.autoFollowNewPerformer) {
+      query.autoFollowNewPerformer = req.autoFollowNewPerformer === 'true';
+    }
     let sort = {};
     if (req.sort && req.sortBy) {
       sort = {

@@ -92,6 +92,10 @@ export const userSchema = new mongoose.Schema({
   isAutoFollow: {
     type: Boolean,
     default: false
+  },
+  autoFollowNewPerformer: {
+    type: Boolean,
+    default: false
   }
 });
 

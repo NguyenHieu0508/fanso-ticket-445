@@ -86,13 +86,27 @@ export default function Performers() {
     }
   };
 
-  const handleAthleteAutoFollow = async (performer, isPerformerAutoFollow) => {
+  const handlePerformerAutoFollow = async (performer, isPerformerAutoFollow) => {
     try {
       await performerService.update(performer._id, {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
         isPerformerAutoFollow
       });
-      isPerformerAutoFollow ? message.success('Added to auto-follow') : message.success('Removed to auto-follow');
+      isPerformerAutoFollow ? message.success('Added to athlete auto-follow') : message.success('Removed from athlete auto-follow');
+      search();
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occured, please try again later');
+    }
+  };
+
+  const handleAutoFollowNewPerformer = async (performer, autoFollowNewPerformer) => {
+    try {
+      await performerService.update(performer._id, {
+        ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
+        autoFollowNewPerformer
+      });
+      autoFollowNewPerformer ? message.success('Added to auto-follow new athlete') : message.success('Removed from auto-follow new athlete');
       search();
     } catch (e) {
       const err = await e;
@@ -106,7 +120,7 @@ export default function Performers() {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
         isUserAutoFollow
       });
-      isUserAutoFollow ? message.success('Added to auto-follow') : message.success('Removed to auto-follow');
+      isUserAutoFollow ? message.success('Added to booster auto-follow') : message.success('Removed from booster auto-follow');
       search();
     } catch (e) {
       const err = await e;
@@ -120,7 +134,8 @@ export default function Performers() {
 
   const onDelete = handleDelete;
   const onBoosterAutoFollow = handleBoosterAutoFollow;
-  const onAthleteAutoFollow = handleAthleteAutoFollow;
+  const onAthleteAutoFollow = handlePerformerAutoFollow;
+  const onAutoFollowNewPerformer = handleAutoFollowNewPerformer;
 
   const columns = [
     {
@@ -296,10 +311,9 @@ export default function Performers() {
                   )
                 )
               },
-
               {
-                key: 'auto-follow',
-                name: 'Auto-Follow',
+                key: 'booster-auto-follow',
+                name: 'Booster-Auto-Follow',
                 children: (
                   record?.isUserAutoFollow ? (
                     <a aria-hidden onClick={() => onBoosterAutoFollow(record, false)}>
@@ -312,6 +326,25 @@ export default function Performers() {
                       <UsergroupAddOutlined />
                       {' '}
                       Add to booster auto-follow
+                    </a>
+                  )
+                )
+              },
+              {
+                key: 'auto-follow-athlete',
+                name: 'Auto-Follow-Athlete',
+                children: (
+                  record?.autoFollowNewPerformer ? (
+                    <a aria-hidden onClick={() => onAutoFollowNewPerformer(record, false)}>
+                      <UsergroupDeleteOutlined />
+                      {' '}
+                      Remove from auto-follow new athlete
+                    </a>
+                  ) : (
+                    <a aria-hidden onClick={() => onAutoFollowNewPerformer(record, true)}>
+                      <UsergroupAddOutlined />
+                      {' '}
+                      Add to auto-follow new athlete
                     </a>
                   )
                 )

@@ -21,6 +21,7 @@ import { Roles } from 'src/modules/auth/decorators';
 import { PageableData } from 'src/kernel/common';
 import { DataResponse } from 'src/kernel';
 import { AuthService } from 'src/modules/auth/services';
+import { FollowService } from 'src/modules/follow/services/follow.service';
 import {
   UserSearchRequestPayload,
   UserCreatePayload,
@@ -37,7 +38,9 @@ export class AdminUserController {
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
     private readonly userService: UserService,
-    private readonly userSearchService: UserSearchService
+    private readonly userSearchService: UserSearchService,
+    @Inject(forwardRef(() => FollowService))
+    private readonly followService: FollowService
 
   ) {}
 
@@ -60,6 +63,7 @@ export class AdminUserController {
     @Body() payload: UserCreatePayload
   ): Promise<DataResponse<UserDto>> {
     const user = await this.userService.create(payload);
+    user && await this.followService.autoFollow('user', new UserDto(user));
 
     if (payload.password) {
       // generate auth if have pw, otherwise will create random and send to user email?

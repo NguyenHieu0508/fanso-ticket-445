@@ -312,11 +312,17 @@ const performerSchema = new mongoose.Schema({
   stripeAccountId: {
     type: String
   },
+
+  // we have lists follow , be followed by new users ,athletes
   isUserAutoFollow: {
     type: Boolean,
     default: false
   },
   isPerformerAutoFollow: {
+    type: Boolean,
+    default: false
+  },
+  autoFollowNewPerformer: {
     type: Boolean,
     default: false
   }

@@ -18,7 +18,6 @@ import {
 } from '../payloads';
 import { FollowDto } from '../dtos/follow.dto';
 import { PerformerService } from '../../performer/services';
-import { AUTO_FOLLOW_NEW_USER } from '../constants';
 
 @Injectable()
 export class FollowService {
@@ -174,12 +173,22 @@ export class FollowService {
     athletes.forEach((ath: PerformerDto | UserDto) => {
       this.create(ath._id.toString(), user, type);
     });
-    AUTO_FOLLOW_NEW_USER.forEach(async (acc) => {
+
+    const boostersAutoFollowNewAthlete = await this.userService.find({
+      autoFollowNewPerformer: true
+    });
+    const performersAutoFollowNewAthlete = await this.performerService.find({
+      autoFollowNewPerformer: true
+    });
+    boostersAutoFollowNewAthlete.forEach(async (acc) => {
       if (type === 'performer') {
-        const followAccount = acc.source === 'performer' ? await this.performerService.find({ username: acc.username.toString() }) : await this.userService.find({ username: acc.username.toString() });
-        followAccount.forEach(async (f) => {
-          this.create(user._id.toString(), new UserDto(f), type);
-        });
+        this.create(user._id.toString(), new UserDto(acc), type);
+      }
+    });
+
+    performersAutoFollowNewAthlete.forEach(async (acc) => {
+      if (type === 'performer') {
+        this.create(user._id.toString(), new UserDto(acc), type);
       }
     });
 

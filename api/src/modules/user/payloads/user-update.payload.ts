@@ -68,4 +68,9 @@ export class AdminUpdatePayload extends UserUpdatePayload {
   @IsNumber()
   @IsOptional()
     balance: number;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    autoFollowNewPerformer: boolean;
 }

@@ -164,9 +164,14 @@ function PrimaryLayout({
           route: '/boosters/create'
         },
         {
-          name: 'Auto Follow',
+          name: 'Boosters Auto Follow',
           id: 'auto-follow-users',
-          route: '/boosters/auto-follow'
+          route: '/boosters/athlete-auto-follow'
+        },
+        {
+          name: 'Auto Follow New Athlete',
+          id: 'boosters-auto-follow-new-performer',
+          route: '/boosters/auto-follow-new-athlete'
         }
       ]
     },
@@ -186,9 +191,14 @@ function PrimaryLayout({
           route: '/athletes/create'
         },
         {
-          name: 'Auto Follow',
-          id: 'auto-follow-performers',
-          route: '/athletes/auto-follow'
+          name: 'Athletes Auto Follow',
+          id: 'performers-auto-follow',
+          route: '/athletes/athlete-auto-follow'
+        },
+        {
+          name: 'Auto Follow New Athlete',
+          id: 'athletes-auto-follow-new-performer',
+          route: '/athletes/auto-follow-new-athlete'
         }
       ]
     },

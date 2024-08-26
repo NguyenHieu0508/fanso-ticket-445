@@ -14,6 +14,7 @@ import { UserConnectedListener, UserSubscriptionStatsListener } from './listener
 import { PerformerModule } from '../performer/performer.module';
 import { BlockModule } from '../block/block.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
+import { FollowModule } from '../follow/follow.module';
 
 @Module({
   imports: [
@@ -22,7 +23,9 @@ import { SubscriptionModule } from '../subscription/subscription.module';
     forwardRef(() => PerformerModule),
     forwardRef(() => FileModule),
     forwardRef(() => BlockModule),
-    forwardRef(() => SubscriptionModule)
+    forwardRef(() => SubscriptionModule),
+    forwardRef(() => FollowModule)
+
   ],
   providers: [
     ...userProviders,

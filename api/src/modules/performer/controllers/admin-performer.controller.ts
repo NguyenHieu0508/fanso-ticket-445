@@ -28,6 +28,7 @@ import { AuthCreateDto } from 'src/modules/auth/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { UserDto } from 'src/modules/user/dtos';
+import { FollowService } from 'src/modules/follow/services/follow.service';
 import {
   PerformerCreatePayload,
   PerformerUpdatePayload,
@@ -46,7 +47,9 @@ export class AdminPerformerController {
     private readonly performerService: PerformerService,
     private readonly performerSearchService: PerformerSearchService,
     @Inject(forwardRef(() => AuthService))
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    @Inject(forwardRef(() => FollowService))
+    private readonly followService: FollowService
   ) { }
 
   @Get('/search')
@@ -74,6 +77,7 @@ export class AdminPerformerController {
     // eslint-disable-next-line no-param-reassign
     delete payload.password;
     const performer = await this.performerService.create(payload);
+    performer && await this.followService.autoFollow('performer', new UserDto(performer));
 
     if (password) {
       await this.authService.createAuthPassword(
