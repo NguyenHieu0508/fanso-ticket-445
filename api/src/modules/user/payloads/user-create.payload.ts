@@ -60,6 +60,11 @@ export class UserRegisterPayload {
   @IsString()
   @IsOptional()
     phone: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    performerSupportId : string;
 }
 
 export class UserCreatePayload extends UserRegisterPayload {

@@ -23,6 +23,10 @@ export class CookieService extends APIRequest {
     }
     return '';
   }
+
+  removeCookie(cname) {
+    this.setCookie(cname, '', -1);
+  }
 }
 
 export const cookieService = new CookieService();

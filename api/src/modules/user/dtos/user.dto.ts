@@ -48,6 +48,8 @@ export class UserDto {
 
   autoFollowNewPerformer : boolean;
 
+  performerSupportId: Types.ObjectId;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -77,6 +79,7 @@ export class UserDto {
         'googleConnected',
         'isPerformer',
         'autoFollowNewPerformer',
+        'performerSupportId',
         'createdAt',
         'updatedAt'
       ])
@@ -114,7 +117,8 @@ export class UserDto {
       balance: this.balance,
       roles: this.roles,
       verifiedEmail: this.verifiedEmail,
-      autoFollowNewPerformer: this.autoFollowNewPerformer
+      autoFollowNewPerformer: this.autoFollowNewPerformer,
+      performerSupportId : this.performerSupportId
     } as any;
 
     if (isAdmin) {

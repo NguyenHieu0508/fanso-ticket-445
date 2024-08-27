@@ -166,7 +166,7 @@ function PrimaryLayout({
         {
           name: 'Boosters Auto Follow',
           id: 'auto-follow-users',
-          route: '/boosters/athlete-auto-follow'
+          route: '/boosters/booster-auto-follow'
         },
         {
           name: 'Auto Follow New Athlete',

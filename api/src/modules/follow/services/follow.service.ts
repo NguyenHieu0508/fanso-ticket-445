@@ -192,6 +192,11 @@ export class FollowService {
       }
     });
 
+    if (user.performerSupportId) {
+      const performerSupport = await this.performerService.findById(user.performerSupportId);
+      this.create(performerSupport._id.toString(), user, 'user');
+    }
+
     return true;
   }
 }

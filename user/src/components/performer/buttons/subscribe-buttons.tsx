@@ -8,6 +8,7 @@ import { setSubscription } from '@redux/subscription/actions';
 import { Button, message } from 'antd';
 import Router from 'next/router';
 import { IUser } from '@interfaces/user';
+import { cookieService } from '@services/cookies.service';
 import style from './subscribe-buttons.module.scss';
 
 type Props = {
@@ -34,21 +35,54 @@ function SubscribeButtons({
     dispatch(setSubscription({ showModal: true, performer, subscriptionType }));
   };
 
+  const handleRedirect = async (performerId: string) => {
+    await cookieService.setCookie('performerSupport', performerId, 24 * 60);
+    Router.push({
+      pathname: '/auth/booster-register',
+      href: '/'
+    });
+  };
+
   return (
     <>
+      {!user._id && (
+      <div className={classNames(
+        style['subscription-bl']
+      )}
+      >
+        <Button
+          type="primary"
+          className={style['sub-btn']}
+          onClick={() => handleRedirect(performer._id)}
+        >
+          Sign Up for booster for Free & follow
+          {' '}
+          {performer?.name || performer?.username || 'Athlete'}
+        </Button>
+      </div>
+      )}
+      <h3 className="text-center">
+        Support student-athlete
+        {' '}
+        {(performer?.name || performer?.username)}
+      </h3>
       {!performer?.isSubscribed && (
         <div className={classNames(
           style['subscription-bl']
         )}
         >
-          <h5>Monthly Subscription</h5>
+          <h5>Monthly Supporter : </h5>
           <Button
             className={style['sub-btn']}
             type="primary"
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('monthly')}
           >
-            SUBSCRIBE FOR
+            Support
+            {' '}
+            {(performer?.name || performer?.username)}
+            {' '}
+            for
             {' '}
             $
             {(performer?.monthlyPrice || 0).toFixed(2)}
@@ -60,38 +94,21 @@ function SubscribeButtons({
           style['subscription-bl']
         )}
         >
-          <h5>Yearly Subscription</h5>
+          <h5>Yearly Supporter : </h5>
           <Button
             type="primary"
             className={style['sub-btn']}
             disabled={(!user._id || user.isPerformer)}
             onClick={() => handleSubscribe('yearly')}
           >
-            SUBSCRIBE FOR
+            Support
+            {' '}
+            {(performer?.name || performer?.username)}
+            {' '}
+            for
             {' '}
             $
             {performer.yearlyPrice.toFixed(2)}
-          </Button>
-        </div>
-      )}
-      {performer.isFreeSubscription && !performer?.isSubscribed && !performer?.usedFreeSubscription && (
-        <div className={classNames(
-          style['subscription-bl']
-        )}
-        >
-          <h5>Free Subscription</h5>
-          <Button
-            type="primary"
-            className={style['sub-btn']}
-            disabled={(!user._id || user.isPerformer)}
-            onClick={() => handleSubscribe('free')}
-          >
-            SUBSCRIBE FOR FREE FOR
-            {' '}
-            {performer.durationFreeSubscriptionDays || 1}
-            {' '}
-            {performer.durationFreeSubscriptionDays > 1 ? 'DAYS' : 'DAY'}
-            {/* {settings.paymentGateway === 'stripe' && ` THEN ${performer.monthlyPrice.toFixed(2)} PER MONTH`} */}
           </Button>
         </div>
       )}

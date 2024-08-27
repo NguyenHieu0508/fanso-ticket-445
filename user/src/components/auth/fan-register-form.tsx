@@ -10,21 +10,23 @@ import { useState } from 'react';
 
 import Image from 'next/image';
 import classNames from 'classnames';
+import { IPerformer } from '@interfaces/performer';
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 type P = {
   loginPlaceholderImage: string;
+  performerSupport :IPerformer
 }
 
-function FanRegisterForm({ loginPlaceholderImage }: P) {
+function FanRegisterForm({ loginPlaceholderImage, performerSupport }: P) {
   const [requesting, setRequesting] = useState(false);
   const router = useRouter();
 
   const onRegister = async (values) => {
     try {
       setRequesting(true);
-      const resp = (await authService.register(values)).data;
+      const resp = (await authService.register({ ...values, performerSupportId: performerSupport?._id })).data;
       message.success(resp?.message || 'Sign up successful.', 10);
       router.push({
         pathname: '/auth/login',
@@ -48,13 +50,34 @@ function FanRegisterForm({ loginPlaceholderImage }: P) {
       </p>
       <div className={classNames(style['register-box'])}>
         <div className={`${style['content-left']}`}>
-          <Image
-            alt="welcome-placeholder"
-            fill
-            quality={70}
-            sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
-            src={loginPlaceholderImage || '/auth-img.png'}
-          />
+          {
+            performerSupport
+              ? (
+                <div className={style['performer-container']}>
+                  <h4>Sign up to follow</h4>
+                  <h3>{(performerSupport?.name || performerSupport?.username)}</h3>
+                  <Image
+                    alt="welcome-placeholder"
+                    quality={70}
+                    width={100}
+                    height={100}
+                    objectFit="fit-content"
+                    sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+                    src={performerSupport.avatar || '/auth-img.png'}
+                  />
+                  <h4>and hundreds of other student-athlete</h4>
+                </div>
+
+              ) : (
+                <Image
+                  alt="welcome-placeholder"
+                  fill
+                  quality={70}
+                  sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+                  src={loginPlaceholderImage || '/auth-img.png'}
+                />
+              )
+            }
         </div>
         <div className={`${style['content-right']}`}>
           <div className={style.title}>booster Sign Up</div>

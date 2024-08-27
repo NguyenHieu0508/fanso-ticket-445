@@ -96,7 +96,9 @@ export const userSchema = new mongoose.Schema({
   autoFollowNewPerformer: {
     type: Boolean,
     default: false
-  }
+  },
+  performerSupportId: Types.ObjectId
+
 });
 
 export const UserSchema = userSchema;

@@ -53,4 +53,6 @@ export class UserModel extends Document {
   };
 
   autoFollowNewPerformer : boolean;
+
+  performerSupportId : Types.ObjectId;
 }
