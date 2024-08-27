@@ -63,7 +63,7 @@ function FanRegisterForm({ loginPlaceholderImage, performerSupport }: P) {
                     height={100}
                     objectFit="fit-content"
                     sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
-                    src={performerSupport.avatar || '/auth-img.png'}
+                    src={performerSupport.avatar || '/no-avatar.jpg'}
                   />
                   <h4>and hundreds of other student-athlete</h4>
                 </div>
