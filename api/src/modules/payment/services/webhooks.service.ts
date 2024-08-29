@@ -338,7 +338,7 @@ export class WebhooksPaymentService {
   ): Promise<any> {
     const { type, data } = payload;
     const response = data?.object;
-    const { metadata,status,last_error } = response;
+    const { metadata, status, last_error } = response;
     const user = await this.performerService.findById(metadata.user_id);
     const oldVerifiedDocument = user.verifiedDocument;
 
@@ -346,7 +346,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.created':
       {
         if (response) {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus :status});
+          await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status });
           this.stripeService.createIdentityInfo(data);
           return { ok: true };
         }
@@ -354,9 +354,8 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.requires_input':
       {
-        if(last_error){
-        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false ,verifyDocumentStatus :"rejected" });
-
+        if (last_error) {
+          await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false, verifyDocumentStatus: 'rejected' });
         }
         await this.queueEventService.publish(
           VERIFY_DOCUMENT_STATUS_CHANNEL,
@@ -372,7 +371,7 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.verified':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true,verifyDocumentStatus :status });
+        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true, verifyDocumentStatus: status });
         const newPerformer = await this.performerService.findById(metadata.user_id);
         if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
           await this.queueEventService.publish(
@@ -391,7 +390,7 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.processing':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true ,verifyDocumentStatus :status});
+        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true, verifyDocumentStatus: status });
         break;
       }
       default: break;
@@ -406,10 +405,17 @@ export class WebhooksPaymentService {
     const response = data?.object;
     const { payouts_enabled, details_submitted } = response;
     const { disabled_reason } = response.requirements;
+    console.log('stripeAccountWebhook :', type);
 
     switch (type) {
       case 'account.updated':
       {
+        if (account.requirements && account.requirements.currently_due.length > 0) {
+          const newRequirements = account.requirements.currently_due;
+          console.log(`Account ID: ${account.id} has new requirements: ${newRequirements}`);
+
+          // Process the new requirements (e.g., notify the user, update your database, etc.)
+        }
         if (disabled_reason?.includes('rejected')) {
           await this.stripeService.updateOne({
             accountId: account
