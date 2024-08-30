@@ -4,4 +4,4 @@ export * from './payment-transaction.schema';
 export * from './stripe-connect-account.schema';
 export * from './stripe-identity.schema';
 export * from './subscription-plan.schema';
-
+export * from './stripe-webhook-log.schema';

@@ -19,7 +19,9 @@ import {
   CancelSubscriptionController, PaymentWebhookController,
   StripeController, PaymentCardController
 } from './controllers';
-import { TransactionMailerListener, UpdateUserBalanceListener, SettingsUpdatedListener } from './listeners';
+import {
+  TransactionMailerListener, UpdateUserBalanceListener, SettingsUpdatedListener, StripeRequirementListener
+} from './listeners';
 import { UserModule } from '../user/user.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SocketModule } from '../socket/socket.module';
@@ -50,6 +52,7 @@ import { PayoutRequestModule } from '../payout-request/payout.module';
     TransactionMailerListener,
     UpdateUserBalanceListener,
     SettingsUpdatedListener,
+    StripeRequirementListener,
     CustomerCardService,
     WebhooksPaymentService
   ],

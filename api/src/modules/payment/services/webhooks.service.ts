@@ -16,6 +16,8 @@ import { UserService } from 'src/modules/user/services';
 import { SubscriptionModel } from 'src/modules/subscription/models/subscription.model';
 import { PAYOUT_REQUEST_MODEL_PROVIDER } from 'src/modules/payout-request/providers/payout-request.provider';
 import { PayoutRequestModel } from 'src/modules/payout-request/models/payout-request.model';
+import { StripeWebhookLogModel } from 'src/modules/payment/models/stripe-webhook-log.model';
+
 import { merge } from 'lodash';
 import {
   PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
@@ -27,12 +29,13 @@ import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PaymentTransactionModel } from '../models';
-import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
+import { PAYMENT_TRANSACTION_MODEL_PROVIDER, STRIPE_WEBHOOK_LOG_MODEL_PROVIDER } from '../providers';
 import {
   PAYMENT_STATUS,
   PAYMENT_TARGET_TYPE,
   PAYMENT_TYPE,
-  TRANSACTION_SUCCESS_CHANNEL
+  TRANSACTION_SUCCESS_CHANNEL,
+  NEW_STRIPE_REQUIREMENT_CHANNEL
 } from '../constants';
 import { PaymentDto } from '../dtos';
 import { StripeService } from './stripe.service';
@@ -54,7 +57,9 @@ export class WebhooksPaymentService {
     private readonly queueEventService: QueueEventService,
     private readonly socketUserService: SocketUserService,
     @Inject(forwardRef(() => StripeService))
-    private readonly stripeService: StripeService
+    private readonly stripeService: StripeService,
+    @Inject(STRIPE_WEBHOOK_LOG_MODEL_PROVIDER)
+    private readonly WebhookLogModel: Model<StripeWebhookLogModel>
 
   ) { }
 
@@ -405,14 +410,28 @@ export class WebhooksPaymentService {
     const response = data?.object;
     const { payouts_enabled, details_submitted } = response;
     const { disabled_reason } = response.requirements;
-    console.log('stripeAccountWebhook :', type);
+    // console.log('stripeAccountWebhook :', response.requirements);
+    const connectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
     switch (type) {
       case 'account.updated':
       {
-        if (account.requirements && account.requirements.currently_due.length > 0) {
-          const newRequirements = account.requirements.currently_due;
-          console.log(`Account ID: ${account.id} has new requirements: ${newRequirements}`);
+        if (response.requirements && response.requirements.currently_due.length > 0) {
+          const newRequirements = response.requirements.currently_due;
+          if (connectAccount) {
+            const performer = await this.performerService.findById(connectAccount.sourceId);
+            await this.queueEventService.publish(
+              NEW_STRIPE_REQUIREMENT_CHANNEL,
+              {
+                channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
+                eventName: EVENT.CREATED,
+                data: {
+                  performer,
+                  newRequirements
+                }
+              }
+            );
+          }
 
           // Process the new requirements (e.g., notify the user, update your database, etc.)
         }
@@ -437,5 +456,11 @@ export class WebhooksPaymentService {
       default: break;
     }
     return { success: true };
+  }
+
+  public async stripeWebhookLog(payload: any) {
+    return this.WebhookLogModel.create({
+      ...payload
+    });
   }
 }

@@ -6,6 +6,7 @@ import {
   PaymentTransactionSchema,
   StripeConnectAccountSchema,
   StripeIdentitySchema,
+  StripeWebhookLogSchema,
   SubscriptionPlanSchema
 } from '../schemas';
 
@@ -15,6 +16,7 @@ export const PAYMENT_CUSTOMER_MODEL_PROVIDER = 'PAYMENT_CUSTOMER_MODEL_PROVIDER'
 export const PAYMENT_CARD_MODEL_PROVIDER = 'PAYMENT_CARD_MODEL_PROVIDER';
 export const STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER = 'STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER';
 export const STRIPE_IDENTITY_MODEL_PROVIDER = 'STRIPE_IDENTITY_MODEL_PROVIDER';
+export const STRIPE_WEBHOOK_LOG_MODEL_PROVIDER = 'STRIPE_WEBHOOK_LOG_MODEL_PROVIDER';
 
 export const paymentProviders = [
   {
@@ -45,6 +47,11 @@ export const paymentProviders = [
   {
     provide: STRIPE_IDENTITY_MODEL_PROVIDER,
     useFactory: (connection: Connection) => connection.model('StripeIdentities', StripeIdentitySchema),
+    inject: [MONGO_DB_PROVIDER]
+  },
+  {
+    provide: STRIPE_WEBHOOK_LOG_MODEL_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('StripeWebhookLog', StripeWebhookLogSchema),
     inject: [MONGO_DB_PROVIDER]
   }
 ];

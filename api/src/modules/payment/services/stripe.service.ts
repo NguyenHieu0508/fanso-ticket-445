@@ -345,7 +345,7 @@ export class StripeService {
         },
         business_profile: {
           url: user.personalWeb,
-          name: `${process.env.DOMAIN.toUpperCase()}`
+          name: user.name
         },
         capabilities: {
           transfers: { requested: true },
@@ -353,10 +353,10 @@ export class StripeService {
         },
         settings: {
           payments: {
-            statement_descriptor: `${process.env.DOMAIN.toUpperCase()}`
+            statement_descriptor: user.name
           },
           payouts: {
-            statement_descriptor: `${process.env.DOMAIN.toUpperCase()}`
+            statement_descriptor: user.name
           }
         }
       });
@@ -405,6 +405,24 @@ export class StripeService {
               edit_payout_schedule: true,
               external_account_collection: true
             }
+          },
+          account_onboarding: {
+            enabled: true,
+            features: {
+              external_account_collection: true
+            }
+          },
+          payments: {
+            enabled: true
+          },
+          account_management: {
+            enabled: true,
+            features: { external_account_collection: true }
+          },
+          // payment_method_settings: { enabled: true },
+          notification_banner: {
+            enabled: true,
+            features: { external_account_collection: true }
           }
         }
       });
