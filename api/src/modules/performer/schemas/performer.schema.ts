@@ -325,7 +325,13 @@ const performerSchema = new mongoose.Schema({
   autoFollowNewPerformer: {
     type: Boolean,
     default: false
-  }
+  },
+  stripeCurrentlyDue: [
+    {
+      type: String,
+      _id: false
+    }
+  ]
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

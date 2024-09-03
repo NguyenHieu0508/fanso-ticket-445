@@ -344,8 +344,8 @@ export class StripeService {
           first_name: user.firstName
         },
         business_profile: {
-          url: user.personalWeb,
-          name: user.name
+          url: process.env.DOMAIN,
+          name: `${user.firstName} ${user.lastName}`
         },
         capabilities: {
           transfers: { requested: true },
@@ -353,10 +353,10 @@ export class StripeService {
         },
         settings: {
           payments: {
-            statement_descriptor: user.name
+            statement_descriptor: `BOOSTER ${user.firstName} ${user.lastName}`
           },
           payouts: {
-            statement_descriptor: user.name
+            statement_descriptor: `BOOSTER ${user.firstName} ${user.lastName}`
           }
         }
       });

@@ -13,6 +13,8 @@ export class StripeWebhookLogModel extends Document {
 
   created : string;
 
+  type : string;
+
   createdAt: Date;
 
   updatedAt: Date;

@@ -182,4 +182,6 @@ export class PerformerModel extends Document {
   isPerformerAutoFollow: boolean;
 
   autoFollowNewPerformer: boolean;
+
+  stripeCurrentlyDue: string[];
 }

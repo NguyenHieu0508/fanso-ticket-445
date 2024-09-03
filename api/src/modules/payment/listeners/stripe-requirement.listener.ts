@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { NEW_STRIPE_REQUIREMENT_CHANNEL } from 'src/modules/payment/constants';
+import { PerformerService } from 'src/modules/performer/services';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 
 const STRIPE_REQUIREMENT_TOPIC = 'STRIPE_REQUIREMENT_TOPIC';
@@ -10,6 +11,8 @@ const STRIPE_REQUIREMENT_TOPIC = 'STRIPE_REQUIREMENT_TOPIC';
 @Injectable()
 export class StripeRequirementListener {
   constructor(
+    @Inject(forwardRef(() => PerformerService))
+    private readonly performerService: PerformerService,
     private readonly queueEventService: QueueEventService,
     private readonly socketUserService: SocketUserService
   ) {
@@ -28,18 +31,16 @@ export class StripeRequirementListener {
       performer,
       newRequirements
     } = event.data;
-    // console.log('Update user :', newRequirements, performer);
     await this.socketUserService.emitToUsers(performer._id, 'new_stripe_requirement_chanel', {
       newRequirements
     });
-    // user && adminEmail && await this.mailerService.send({
-    //   subject: 'Coupon Used',
-    //   to: adminEmail,
-    //   data: {
-    //     userName: user?.name || user?.username,
-    //     transactionId: (transaction._id.toString()).slice(16, 24)
-    //   },
-    //   template: 'admin-coupon-used'
-    // });
+    this.performerService.updateOne(
+      {
+        _id: performer._id
+      },
+      {
+        stripeCurrentlyDue: newRequirements
+      }
+    );
   }
 }

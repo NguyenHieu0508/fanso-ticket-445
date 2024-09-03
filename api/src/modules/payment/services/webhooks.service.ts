@@ -409,14 +409,13 @@ export class WebhooksPaymentService {
     const { type, data, account } = payload;
     const response = data?.object;
     const { payouts_enabled, details_submitted } = response;
-    const { disabled_reason } = response.requirements;
-    // console.log('stripeAccountWebhook :', response.requirements);
     const connectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
     switch (type) {
       case 'account.updated':
       {
-        if (response.requirements && response.requirements.currently_due.length > 0) {
+        const { disabled_reason } = response.requirements;
+        if (response.requirements && response.requirements?.currently_due.length > 0) {
           const newRequirements = response.requirements.currently_due;
           if (connectAccount) {
             const performer = await this.performerService.findById(connectAccount.sourceId);
@@ -432,8 +431,6 @@ export class WebhooksPaymentService {
               }
             );
           }
-
-          // Process the new requirements (e.g., notify the user, update your database, etc.)
         }
         if (disabled_reason?.includes('rejected')) {
           await this.stripeService.updateOne({

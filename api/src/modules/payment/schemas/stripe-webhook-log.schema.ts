@@ -20,6 +20,9 @@ export const StripeWebhookLogSchema = new Schema({
   api_version: {
     type: String
   },
+  type: {
+    type: String
+  },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

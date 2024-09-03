@@ -248,6 +248,8 @@ export class PerformerDto {
 
   autoFollowNewPerformer: boolean;
 
+  stripeCurrentlyDue : string[];
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -345,7 +347,8 @@ export class PerformerDto {
         'stripeAccountId',
         'isUserAutoFollow',
         'isPerformerAutoFollow',
-        'autoFollowNewPerformer'
+        'autoFollowNewPerformer',
+        'stripeCurrentlyDue'
       ])
     );
   }
@@ -402,7 +405,8 @@ export class PerformerDto {
       managerPhoneNumber: this.managerPhoneNumber,
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
-      invitationCode: this.invitationCode
+      invitationCode: this.invitationCode,
+      stripeCurrentlyDue: this.stripeCurrentlyDue
 
     };
     const privateInfo = {
@@ -562,7 +566,8 @@ export class PerformerDto {
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
       personalWeb: this.personalWeb,
-      stripeConnected: this.stripeConnected
+      stripeConnected: this.stripeConnected,
+      stripeCurrentlyDue: this.stripeCurrentlyDue
     } as any;
   }
 }
