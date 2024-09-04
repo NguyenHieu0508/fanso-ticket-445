@@ -419,6 +419,11 @@ export class WebhooksPaymentService {
           const newRequirements = response.requirements.currently_due;
           if (connectAccount) {
             const performer = await this.performerService.findById(connectAccount.sourceId);
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              status: 'restricted'
+            });
             await this.queueEventService.publish(
               NEW_STRIPE_REQUIREMENT_CHANNEL,
               {
@@ -432,7 +437,7 @@ export class WebhooksPaymentService {
             );
           }
         }
-        if (disabled_reason?.includes('rejected')) {
+        if (disabled_reason?.includes('rejected') || (response.requirements && response.requirements?.past_due.length > 0)) {
           await this.stripeService.updateOne({
             accountId: account
           }, {

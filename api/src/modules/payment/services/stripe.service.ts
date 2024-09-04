@@ -550,45 +550,4 @@ export class StripeService {
       throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
     }
   }
-
-  // public async updateStripeDocument(performerId: string | Types.ObjectId, file: FileDto, type: string) {
-  //   const performer = await this.performerService.findById(performerId);
-  //   if (!performer) throw new EntityNotFoundException();
-  //   const data = type === 'idVerificationId' ? {
-  //     idVerificationId: file._id
-  //   } : {
-  //     documentVerificationId: file._id
-  //   };
-  //   await this.performerService.updateOne(
-  //     { _id: performerId },
-  //     data
-  //   );
-  //   const stripe = this.getCredentials();
-
-  //   const fileUpload = await stripe.files.create({
-  //     purpose: 'identity_document',
-  //     file: {
-  //       data: fs.readFileSync(file.absolutePath),
-  //       name: file.name,
-  //       type: 'application/octet-stream'
-  //     }
-  //   }, {
-  //     stripeAccount: 'acct_1PiTN22aorV5hEiJ'
-  //   });
-  //   const person = await stripe.accounts.update(
-  //     'acct_1PiTN22aorV5hEiJ',
-  //     {
-  //       individual: {
-  //         verification: {
-  //           document: type === 'idVerificationId' ? {
-  //             front: fileUpload.id
-  //           } : {
-  //             back: fileUpload.id
-  //           }
-  //         }
-  //       }
-  //     }
-  //   );
-  //   return fileUpload;
-  // }
 }

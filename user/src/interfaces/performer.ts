@@ -112,7 +112,7 @@ export interface IPerformer {
 
   invitationCode: string;
 
-  stripeCurrentlyDue : string[];
+  stripeRequireCurrentlyDue : string[];
 
 }
 

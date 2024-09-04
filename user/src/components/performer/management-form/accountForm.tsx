@@ -23,7 +23,6 @@ import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import dynamic from 'next/dynamic';
-import { CustomDateSelect } from '@components/common/dropdown-date';
 import moment from 'moment';
 import { showError } from '@lib/utils';
 import style from './accountFrom.module.scss';
