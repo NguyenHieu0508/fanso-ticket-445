@@ -55,7 +55,7 @@ export class StripeService {
   private getCredentials() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     const stripe = new Stripe(secretKey, {
-      apiVersion: '2024-04-10'
+      apiVersion: '2024-06-20'
     });
     return stripe;
   }
@@ -261,7 +261,7 @@ export class StripeService {
     try {
       const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
       const stripe = new Stripe(secretKey, {
-        apiVersion: '2024-04-10'
+        apiVersion: '2024-06-20'
       });
       const price = await stripe.prices.create({
         currency: 'usd',
@@ -305,7 +305,7 @@ export class StripeService {
     const key = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_PRIVATE_KEY);
 
     const stripe = new Stripe(key, {
-      apiVersion: '2024-04-10'
+      apiVersion: '2024-06-20'
     });
 
     return stripe.paymentIntents.retrieve(clientIntentSecret);
@@ -314,7 +314,7 @@ export class StripeService {
   public async searchProduct(productId: string) {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
     const stripe = new Stripe(secretKey, {
-      apiVersion: '2024-04-10'
+      apiVersion: '2024-06-20'
     });
     const product = await stripe.products.retrieve(productId);
     return product;
