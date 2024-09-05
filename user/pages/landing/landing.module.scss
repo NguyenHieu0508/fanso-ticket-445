@@ -6,7 +6,7 @@
 }
 
 .homepage {
-    color: var(--colorPrimary);
+    color: var(--colorPrimaryText);
     font-size: 14px;
     h4 {
         font-size: 18px;
@@ -43,13 +43,13 @@
       font-weight: bold;
       text-transform: uppercase;
       border-radius: 4px;
-      border: 2px solid var(--colorPrimary);
-      color: var(--colorPrimary)
+      border: 2px solid var(--colorPrimaryText);
+      color: var(--colorPrimaryText)
     }
   .athlete {
     margin: 40px -10px;
     padding: 0 30px 0 30px;
-    background-color: #f8f8f8;
+    background-color:var(--colorGrey50);
     position: relative;
     
     .img-athlete-wrap {
@@ -127,7 +127,7 @@
       text-align: left;
       &::before {
         content:"";
-        background-color:#f8f8f8;
+        background-color: var(--colorGrey50);
         position: absolute;
         height: 100%;
         width: 4000px;
