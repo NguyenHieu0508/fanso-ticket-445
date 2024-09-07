@@ -34,13 +34,5 @@ export class StripeRequirementListener {
     await this.socketUserService.emitToUsers(performer._id, 'new_stripe_requirement_chanel', {
       newRequirements
     });
-    this.performerService.updateOne(
-      {
-        _id: performer._id
-      },
-      {
-        stripeCurrentlyDue: newRequirements
-      }
-    );
   }
 }

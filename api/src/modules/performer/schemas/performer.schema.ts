@@ -331,6 +331,13 @@ const performerSchema = new mongoose.Schema({
       type: String,
       _id: false
     }
+  ],
+  stripeRiskReview: [
+    {
+      type: String,
+      _id: false
+
+    }
   ]
 });
 

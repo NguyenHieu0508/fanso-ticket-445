@@ -15,6 +15,8 @@ import { skeletonLoading } from '@lib/loading';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
 import { IUser } from '@interfaces/user';
 import Link from 'next/link';
+import { stripeService } from '@services/stripe.service';
+import { useState, useEffect } from 'react';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -39,6 +41,19 @@ function ProfileContainer({
   if (!performer) return null;
   const router = useRouter();
 
+  const [fetching, setFetching] = useState(false);
+  const [connectUrl, setConnectUrl] = useState('');
+
+  const getAccount = async () => {
+    try {
+      setFetching(true);
+      const loginLink = await stripeService.loginLink();
+      setConnectUrl(loginLink.data.url);
+    } finally {
+      setFetching(false);
+    }
+  };
+
   const items = [
     {
       key: 'post',
@@ -61,7 +76,9 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
-
+  useEffect(() => {
+    getAccount();
+  }, []);
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
@@ -137,6 +154,23 @@ function ProfileContainer({
             />
           )}
           {currentUser?._id?.toString() !== performer?._id.toString() && <SubscribeButtons performer={performer} />}
+          {currentUser?._id?.toString() === performer?._id.toString() && performer.stripeCurrentlyDue?.length > 0 && (
+          <Alert
+            type="warning"
+            message={(
+              <div className="text-center">
+                This account have stripe requirements in current due.
+                {' '}
+                <br />
+                Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
+                {' '}
+                <a href={connectUrl} rel="noreferrer">
+                  Log in your stripe dashboard
+                </a>
+              </div>
+  )}
+          />
+          )}
         </div>
         <div className={style['model-content']}>
           <Tabs

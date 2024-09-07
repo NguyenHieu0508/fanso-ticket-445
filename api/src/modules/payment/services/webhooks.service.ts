@@ -414,16 +414,43 @@ export class WebhooksPaymentService {
     switch (type) {
       case 'account.updated':
       {
-        const { disabled_reason } = response.requirements;
-        if (response.requirements && response.requirements?.currently_due.length > 0) {
-          const newRequirements = response.requirements.currently_due;
-          if (connectAccount) {
-            const performer = await this.performerService.findById(connectAccount.sourceId);
+        if (response.requirements && connectAccount) {
+          const { disabled_reason, requirement_description } = response.requirements;
+          const currentRequirements = response.requirements.currently_due;
+          const pastRequirements = response.requirements.past_due;
+          const performer = await this.performerService.findById(connectAccount.sourceId);
+          if (disabled_reason?.includes('rejected')) {
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              status: 'rejected'
+            });
+            await this.performerService.updateOne(
+              {
+                _id: performer._id
+              },
+              {
+                stripeCurrentlyDue: null
+              }
+            );
+            break;
+          }
+          await this.performerService.updateOne(
+            {
+              _id: performer._id
+            },
+            {
+              stripeCurrentlyDue: currentRequirements,
+              stripeRiskReview: requirement_description
+            }
+          );
+          (currentRequirements?.length > 0 || pastRequirements?.length > 0) && (
             await this.stripeService.updateOne({
               accountId: account
             }, {
               status: 'restricted'
-            });
+            }));
+          currentRequirements?.length > 0 && (
             await this.queueEventService.publish(
               NEW_STRIPE_REQUIREMENT_CHANNEL,
               {
@@ -431,19 +458,10 @@ export class WebhooksPaymentService {
                 eventName: EVENT.CREATED,
                 data: {
                   performer,
-                  newRequirements
+                  currentRequirements
                 }
               }
-            );
-          }
-        }
-        if (disabled_reason?.includes('rejected') || (response.requirements && response.requirements?.past_due.length > 0)) {
-          await this.stripeService.updateOne({
-            accountId: account
-          }, {
-            status: 'rejected'
-          });
-          break;
+            ));
         }
         if (payouts_enabled && details_submitted) {
           await this.stripeService.updateOne({

@@ -158,7 +158,6 @@ export class PerformerController {
     if (!performer || performer.status !== PERFORMER_STATUSES.ACTIVE) {
       throw new HttpException('This account is suspended', 403);
     }
-
     return DataResponse.ok(performer.toPublicDetailsResponse());
   }
 
