@@ -51,7 +51,8 @@ export class FollowService {
   public async create(
     followingId: string,
     user: UserDto,
-    type?: string
+    type?: string,
+    autoFollow = false
   ): Promise<FollowDto> {
     let follow = await this.followModel.findOne({
       followerId: user._id,
@@ -72,7 +73,7 @@ export class FollowService {
       type === 'performer' ? this.performerService.updateStats(user._id, { 'stats.following': 1 }) : this.userService.updateStats(user._id, { 'stats.following': 1 })
     ]);
 
-    performer?.email && await this.mailerService.send({
+    !autoFollow && performer?.email && await this.mailerService.send({
       subject: 'User follow/unfollow',
       to: performer?.email,
       data: {
@@ -168,10 +169,10 @@ export class FollowService {
         isPerformerAutoFollow: true
       });
     const boosterAccount = await this.performerService.findByUsername('booster');
-    this.create(boosterAccount._id.toString(), user, type);
+    this.create(boosterAccount._id.toString(), user, type, true);
     const athletes = type === 'user' ? data.map((d) => new UserDto(d)) : data.map((d) => new PerformerDto(d));
     athletes.forEach((ath: PerformerDto | UserDto) => {
-      this.create(ath._id.toString(), user, type);
+      this.create(ath._id.toString(), user, type, true);
     });
 
     const boostersAutoFollowNewAthlete = await this.userService.find({
@@ -182,19 +183,19 @@ export class FollowService {
     });
     boostersAutoFollowNewAthlete.forEach(async (acc) => {
       if (type === 'performer') {
-        this.create(user._id.toString(), new UserDto(acc), type);
+        this.create(user._id.toString(), new UserDto(acc), type, true);
       }
     });
 
     performersAutoFollowNewAthlete.forEach(async (acc) => {
       if (type === 'performer') {
-        this.create(user._id.toString(), new UserDto(acc), type);
+        this.create(user._id.toString(), new UserDto(acc), type, true);
       }
     });
 
     if (user.performerSupportId) {
       const performerSupport = await this.performerService.findById(user.performerSupportId);
-      this.create(performerSupport._id.toString(), user, 'user');
+      this.create(performerSupport._id.toString(), user, 'user', true);
     }
 
     return true;

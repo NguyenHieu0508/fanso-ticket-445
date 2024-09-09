@@ -444,32 +444,33 @@ export class WebhooksPaymentService {
               stripeRiskReview: requirement_description
             }
           );
-          (currentRequirements?.length > 0 || pastRequirements?.length > 0) && (
+          if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
             await this.stripeService.updateOne({
               accountId: account
             }, {
               status: 'restricted'
-            }));
-          currentRequirements?.length > 0 && (
-            await this.queueEventService.publish(
-              NEW_STRIPE_REQUIREMENT_CHANNEL,
-              {
-                channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
-                eventName: EVENT.CREATED,
-                data: {
-                  performer,
-                  currentRequirements
+            });
+            currentRequirements?.length > 0 && (
+              await this.queueEventService.publish(
+                NEW_STRIPE_REQUIREMENT_CHANNEL,
+                {
+                  channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
+                  eventName: EVENT.CREATED,
+                  data: {
+                    performer,
+                    currentRequirements,
+                    currentRiskReview: requirement_description
+                  }
                 }
-              }
-            ));
-        }
-        if (payouts_enabled && details_submitted) {
-          await this.stripeService.updateOne({
-            accountId: account
-          }, {
-            status: 'active'
-          });
-          break;
+              ));
+          } else if (payouts_enabled && details_submitted) {
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              status: 'active'
+            });
+            break;
+          }
         }
         break;
       }

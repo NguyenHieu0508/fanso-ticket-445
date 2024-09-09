@@ -4,6 +4,7 @@
       background-color: transparent;
     }
 
+
     .ant-collapse-header {
       padding: 12px 0;
       margin-top: 10px;
@@ -41,6 +42,40 @@
 
   .performer-info {
     font-weight: 500;
+
+    .custom-instagram-link {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+
+      .custom-instagram-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        img {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          object-fit: cover;
+        }
+
+        .custom-instagram-info {
+          display: flex;
+          flex-direction: column;
+
+          .custom-instagram-username {
+            font-weight: bold;
+          }
+
+          .custom-instagram-stats {
+            font-size: 12px;
+            color: #666;
+          }
+        }
+      }
+    }
 
     :global {
       .ant-descriptions-row>td {

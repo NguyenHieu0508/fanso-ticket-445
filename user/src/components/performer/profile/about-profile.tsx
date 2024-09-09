@@ -104,8 +104,15 @@ export function AboutPerformer({
             <Descriptions.Item>
               <InstagramOutlined />
               &nbsp;
-              <a href={`https://instagram.com/${performer.instagram}`} target="_blank" rel="noopener noreferrer">
+              {/* <a href={`https://instagram.com/${performer.instagram}`} target="_blank" rel="noopener noreferrer nofollow" className="atlaskit-smart-link">
                 {performer.instagram}
+              </a> */}
+              <a href={`https://instagram.com/${performer.instagram}`} target="_blank" rel="noopener noreferrer nofollow" className={style['custom-instagram-link']}>
+                <div className={style['custom-instagram-card']}>
+                  <div className={style['custom-instagram-info']}>
+                    <div className={style['custom-instagram-username']}>{performer.instagram}</div>
+                  </div>
+                </div>
               </a>
             </Descriptions.Item>
             )}
