@@ -20,6 +20,7 @@ import { SubscriptionPlanModel } from '../models/subscription-plan.model';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER } from '../providers';
 import { CustomerCardService } from './customer-card.service';
+import { StringHelper } from 'src/kernel';
 
 interface SubcriptionCreate {
   amount: number;
@@ -332,6 +333,7 @@ export class StripeService {
   public async createConnectAccount(user: PerformerDto) {
     try {
       const stripe = this.getCredentials();
+      const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
       // create a connected account for model
       const account = await stripe.accounts.create({
         type: 'express',
@@ -353,10 +355,10 @@ export class StripeService {
         },
         settings: {
           payments: {
-            statement_descriptor: `BOOSTER ${user.firstName} ${user.lastName}`
+            statement_descriptor: statementDescriptor
           },
           payouts: {
-            statement_descriptor: `BOOSTER ${user.firstName} ${user.lastName}`
+            statement_descriptor: statementDescriptor
           }
         }
       });
