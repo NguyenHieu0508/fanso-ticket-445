@@ -89,6 +89,11 @@ export class PaymentWebhookController {
     if (type.includes('identity')) {
       info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
     }
+    // TODO need check more details
+    if (type.includes('issuing_authorization')) {
+      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
+    }
+    // store log webhooks
     await this.webhooksPaymentService.stripeWebhookLog(payload);
     return DataResponse.ok(info);
   }

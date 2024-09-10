@@ -183,6 +183,20 @@ export default function Performers() {
       dataIndex: 'stripeAccountId'
     },
     {
+      title: 'Stripe Dashboard',
+      dataIndex: 'stripeAccountId',
+      render(accountId: string, record: IPerformer) {
+        if (accountId) {
+          return (
+            <a href={`https://dashboard.stripe.com/connect/accounts/${accountId}/activity`}>
+              Dashboard
+            </a>
+          );
+        }
+        return null;
+      }
+    },
+    {
       title: 'Featured',
       dataIndex: 'isFeatured',
       render(isFeatured) {
