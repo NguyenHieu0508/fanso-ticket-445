@@ -103,15 +103,25 @@ export function AboutPerformer({
             {performer.instagram && (
             <Descriptions.Item>
               <InstagramOutlined />
-              &nbsp;
-              {/* <a href={`https://instagram.com/${performer.instagram}`} target="_blank" rel="noopener noreferrer nofollow" className="atlaskit-smart-link">
-                {performer.instagram}
-              </a> */}
-              <a href={`https://instagram.com/${performer.instagram}`} target="_blank" rel="noopener noreferrer nofollow" className={style['custom-instagram-link']}>
-                <div className={style['custom-instagram-card']}>
-                  <div className={style['custom-instagram-info']}>
-                    <div className={style['custom-instagram-username']}>{performer.instagram}</div>
-                  </div>
+              {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+              <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer nofollow" className="atlaskit-smart-link">
+                <div className="js-react-root">
+                  <span className="loader-wrapper">
+                    <span>
+                      <span aria-expanded="false" aria-haspopup="true" data-testid="hover-card-trigger-wrapper">
+                        <a href={`https://www.instagram.com/${performer.instagram}`} role="button" data-testid="inline-card-resolved-view" className="css-118vsk3">
+                          <span data-testid="inline-card-icon-and-title" className="css-1cwva94">
+                            <span className="smart-link-title-wrapper css-0">
+                              &nbsp;
+                              Instagram (@
+                              {performer.instagram}
+                              )
+                            </span>
+                          </span>
+                        </a>
+                      </span>
+                    </span>
+                  </span>
                 </div>
               </a>
             </Descriptions.Item>
@@ -137,8 +147,9 @@ export function AboutPerformer({
             )}
             {performer.personalWeb && (
             <Descriptions.Item>
+              Website :
               <a href={`https://${performer.personalWeb}`} target="_blank" rel="noopener noreferrer">
-                {' '}
+              &nbsp;
                 {performer.personalWeb}
               </a>
             </Descriptions.Item>

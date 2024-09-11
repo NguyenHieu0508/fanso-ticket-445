@@ -14,13 +14,13 @@ import { SubscriptionModel } from 'src/modules/subscription/models/subscription.
 import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
 import moment = require('moment');
+import { StringHelper } from 'src/kernel';
 import { PAYMENT_TYPE } from '../constants';
 import { PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel } from '../models';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER } from '../providers';
 import { CustomerCardService } from './customer-card.service';
-import { StringHelper } from 'src/kernel';
 
 interface SubcriptionCreate {
   amount: number;
