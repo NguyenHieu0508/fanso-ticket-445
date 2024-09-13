@@ -52,6 +52,7 @@ export interface IPerformer {
   verifiedAccount: boolean;
   verifiedEmail: boolean;
   verifiedDocument: boolean;
+  verifiedStripe : boolean;
   submittedDocument:boolean;
   verifyDocumentStatus :string
   twitterConnected: boolean;

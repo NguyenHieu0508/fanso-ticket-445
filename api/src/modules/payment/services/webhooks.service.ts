@@ -418,6 +418,7 @@ export class WebhooksPaymentService {
           const { disabled_reason, requirement_description } = response.requirements;
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
+          const eventuallyRequirements = response.requirements.eventually_due;
           const performer = await this.performerService.findById(connectAccount.sourceId);
           if (disabled_reason?.includes('rejected')) {
             await this.stripeService.updateOne({
@@ -434,6 +435,25 @@ export class WebhooksPaymentService {
               }
             );
             break;
+          }
+          if (!eventuallyRequirements.includes('individual.id_number') && !pastRequirements.includes('individual.id_number') && !currentRequirements.includes('individual.id_number')) {
+            await this.performerService.updateOne(
+              {
+                _id: performer._id
+              },
+              {
+                verifiedStripe: true
+              }
+            );
+          } else {
+            await this.performerService.updateOne(
+              {
+                _id: performer._id
+              },
+              {
+                verifiedStripe: false
+              }
+            );
           }
           await this.performerService.updateOne(
             {

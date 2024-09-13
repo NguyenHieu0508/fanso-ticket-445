@@ -35,6 +35,8 @@ export class PerformerModel extends Document {
 
   verifiedDocument: boolean;
 
+  verifiedStripe : boolean;
+
   submittedDocument: boolean;
 
   verifyDocumentStatus : string;

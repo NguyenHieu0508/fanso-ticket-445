@@ -11,6 +11,7 @@ export interface IUser {
   isOnline: number;
   verifiedEmail: boolean;
   verifiedAccount: boolean;
+  verifiedStripe:boolean;
   twitterConnected: boolean;
   googleConnected: boolean;
   cover: string;

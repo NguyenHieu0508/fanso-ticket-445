@@ -5,6 +5,10 @@ export class StripeService extends APIRequest {
     return this.post('/stripe/accounts');
   }
 
+  reconnectStripeAccount() {
+    return this.post('/stripe/accounts/reconnect');
+  }
+
   getStripeSessionAccount() {
     return this.get('/stripe/accounts/session');
   }

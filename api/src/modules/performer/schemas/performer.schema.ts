@@ -78,6 +78,10 @@ const performerSchema = new mongoose.Schema({
     default: false,
     index: true
   },
+  verifiedStripe: {
+    type: Boolean,
+    default: false
+  },
   submittedDocument: {
     type: Boolean,
     default: false

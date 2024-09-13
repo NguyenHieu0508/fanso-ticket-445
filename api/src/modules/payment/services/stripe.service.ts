@@ -330,8 +330,17 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
 
+  public async reConnectAccount(user: PerformerDto): Promise<any> {
+    const stripeConnectAccount = await this.getConnectAccount(user._id);
+    if (stripeConnectAccount) {
+      await this.stripeConnectAccountModel.deleteMany({ accountId: stripeConnectAccount.accountId });
+    }
+    this.createConnectAccount(user);
+  }
+
   public async createConnectAccount(user: PerformerDto) {
     try {
+      // this.updateIdentityDocument({}, user);
       const stripe = this.getCredentials();
       const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
       // create a connected account for model
@@ -516,14 +525,20 @@ export class StripeService {
   public async getVerificationSession(user: UserDto) {
     try {
       const stripe = this.getCredentials();
-      const verificationSession = await stripe.identity.verificationSessions.create({
-        type: 'document',
-        metadata: {
-          user_id: user._id.toString()
-        }
-      });
-      const clientSecret = verificationSession.client_secret;
-      return clientSecret;
+      const stripeConnectAccount = await this.getConnectAccount(user._id);
+      if (stripeConnectAccount) {
+        const verificationSession = await stripe.identity.verificationSessions.create({
+          type: 'document',
+          client_reference_id: stripeConnectAccount.accountId,
+          metadata: {
+            user_id: user._id.toString(),
+            accountId: stripeConnectAccount.accountId
+          }
+        });
+        const clientSecret = verificationSession.client_secret;
+        return clientSecret;
+      }
+      throw new HttpException('Please connect to Stripe with your account', 404);
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Get verification session error, please try again later', 400);
     }
@@ -552,4 +567,32 @@ export class StripeService {
       throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
     }
   }
+
+  // public async updateIdentityDocument(payload: any, user: PerformerDto) {
+  //   try {
+  //     const stripeConnectAccount = await this.getConnectAccount(user._id);
+  //     if (stripeConnectAccount) {
+  //       const { object } = payload;
+  //       const stripe = this.getCredentials();
+  //       // console.log(user);
+  //       console.log('Data :', readFileSync('/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg'));
+
+  //       const file = await stripe.files.create({
+  //         purpose: 'identity_document',
+  //         file: {
+  //           data: readFileSync('/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg'),
+  //           name: 'file_name.jpg',
+  //           type: 'application/octet-stream'
+  //         }
+  //       }, {
+  //         stripeAccount: stripeConnectAccount.accountId
+  //       });
+  //       console.log(file);
+  //     }
+  //   } catch (e) {
+  //     throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
+  //   } finally {
+  //     return true;
+  //   }
+  // }
 }

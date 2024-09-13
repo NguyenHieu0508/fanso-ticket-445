@@ -53,6 +53,7 @@ function Header() {
       >
         <div className="main-container">
           <MiddleMenu />
+
         </div>
       </div>
     </>

@@ -49,6 +49,17 @@ export class StripeController {
     return DataResponse.ok(info);
   }
 
+  @Post('accounts/reconnect')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  async reconnect(
+    @CurrentUser() user: PerformerDto
+  ): Promise<DataResponse<any>> {
+    const info = await this.stripeService.reConnectAccount(user);
+    return DataResponse.ok(info);
+  }
+
   @Get('accounts/me')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)

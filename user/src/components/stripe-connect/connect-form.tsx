@@ -1,3 +1,4 @@
+import { IUser } from '@interfaces/user';
 import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
 import {
@@ -6,12 +7,14 @@ import {
   Result
 } from 'antd';
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 export default function StripeConnectForm() {
   const [fetching, setFetching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
   const [connectAccount, setConnectAccount] = useState(null);
   const [connectUrl, setConnectUrl] = useState('');
+  const user: IUser = useSelector((state: any) => state.user.current);
 
   const getAccount = async () => {
     try {
@@ -27,10 +30,10 @@ export default function StripeConnectForm() {
     }
   };
 
-  const onConnect = async () => {
+  const onConnect = async (reconnect = false) => {
     try {
       setSubmiting(true);
-      const resp = (await stripeService.connectStripeAccount()).data;
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount()).data : (await stripeService.connectStripeAccount()).data;
       if (resp.url) {
         window.location.href = resp.url;
       }
@@ -48,6 +51,19 @@ export default function StripeConnectForm() {
 
   return (
     <div className="stripe-connect-form">
+      {!user.verifiedStripe && (
+      <Alert
+        type="warning"
+        message={(
+          <div className="text-center">
+            Your identity is not verified with Stripe.
+            {' '}
+            <br />
+            Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
+          </div>
+  )}
+      />
+      )}
       <h4>The Stripe connect account will be used to automatically payouts. You can also save your Banking or PayPal account to request manual payouts</h4>
       {((connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted) || (connectAccount?.accountId && (connectAccount?.status === 'restricted' || connectAccount?.status === 'active'))) && (
         <Result
@@ -64,7 +80,7 @@ export default function StripeConnectForm() {
               className="secondary"
               disabled={submiting}
               loading={submiting}
-              onClick={onConnect}
+              onClick={() => onConnect(true)}
             >
               Reconnect by another account
             </Button>
@@ -87,7 +103,7 @@ export default function StripeConnectForm() {
             className="secondary"
             disabled={submiting}
             loading={submiting}
-            onClick={onConnect}
+            onClick={() => onConnect(true)}
           >
             Reconnect
           </Button>
@@ -103,7 +119,7 @@ export default function StripeConnectForm() {
             className="secondary"
             disabled={submiting}
             loading={submiting}
-            onClick={onConnect}
+            onClick={() => onConnect(false)}
           >
             Connect with Stripe
           </Button>
