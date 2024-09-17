@@ -1,37 +1,35 @@
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
-  Button, Form, Input, message
+  Button, Form, Input
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { useState } from 'react';
-
 import Image from 'next/image';
 import classNames from 'classnames';
 import { IPerformer } from '@interfaces/performer';
+import { login } from '@redux/auth/actions';
+import { connect } from 'react-redux';
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 type P = {
   loginPlaceholderImage: string;
-  performerSupport :IPerformer
+  performerSupport :IPerformer;
+  handleLogin : Function;
 }
 
-function FanRegisterForm({ loginPlaceholderImage, performerSupport }: P) {
+function FanRegisterForm({ loginPlaceholderImage, performerSupport, handleLogin }: P) {
   const [requesting, setRequesting] = useState(false);
-  const router = useRouter();
-
   const onRegister = async (values) => {
     try {
       setRequesting(true);
+      const data = values;
       const resp = (await authService.register({ ...values, performerSupportId: performerSupport?._id })).data;
-      message.success(resp?.message || 'Sign up successful.', 10);
-      router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+      if (resp) {
+        handleLogin({ password: data.password, username: data.username });
+      }
       setRequesting(false);
     } catch (e) {
       showError(e);
@@ -211,4 +209,10 @@ function FanRegisterForm({ loginPlaceholderImage, performerSupport }: P) {
   );
 }
 
-export default FanRegisterForm;
+const mapState = (state: any) => ({
+});
+const mapDispatch = {
+  handleLogin: login
+};
+
+export default connect(mapState, mapDispatch)(FanRegisterForm);

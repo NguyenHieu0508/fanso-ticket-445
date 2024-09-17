@@ -13,7 +13,7 @@ function PostTab({
   performer
 }: Props) {
   const [total, setTotal] = useState(0);
-  const [isGrid, setGrid] = useState(false);
+  const [isGrid, setGrid] = useState(true);
   const [filters, setFilters] = useState({ performerId: performer._id });
 
   const handleFilter = (values) => {
