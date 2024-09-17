@@ -18,4 +18,6 @@ export interface IUser {
   dateOfBirth: Date;
   balance: number;
   stats: any;
+  stripeInfo : any
+
 }

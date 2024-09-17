@@ -335,7 +335,7 @@ export class StripeService {
     if (stripeConnectAccount) {
       await this.stripeConnectAccountModel.deleteMany({ accountId: stripeConnectAccount.accountId });
     }
-    this.createConnectAccount(user);
+    return this.createConnectAccount(user);
   }
 
   public async createConnectAccount(user: PerformerDto) {
@@ -353,6 +353,7 @@ export class StripeService {
           phone: user.phone,
           last_name: user.lastName,
           first_name: user.firstName
+
         },
         business_profile: {
           url: process.env.DOMAIN,
@@ -486,6 +487,7 @@ export class StripeService {
 
   public async getExpressLoginLink(user: UserDto) {
     try {
+      // this.updateIdentityDocument({}, user);
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
         sourceId: user._id
       });
@@ -568,26 +570,71 @@ export class StripeService {
     }
   }
 
-  // public async updateIdentityDocument(payload: any, user: PerformerDto) {
+  // public async updateIdentityDocument(payload: any, user: any) {
   //   try {
   //     const stripeConnectAccount = await this.getConnectAccount(user._id);
   //     if (stripeConnectAccount) {
-  //       const { object } = payload;
   //       const stripe = this.getCredentials();
   //       // console.log(user);
-  //       console.log('Data :', readFileSync('/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg'));
+  //       const filePath = '/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg';
+  //       console.log(`File exists: ${user.username}`);
+  //       console.log(`stripeConnectAccount: ${stripeConnectAccount}`);
+
+  //       // console.log('Data :', readFileSync('/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg'));
+  //       // Check if the file exists
+  //       const { publicDir } = getConfig('file');
+  //       const filePublic = `${publicDir}/documents/vs_1PyIf1FGGjur2Jqh2eJVLRh7_front_auto_capture_user_upload.jpg`;
+  //       // console.log(`File exists at path: ${publicDir}`);
+  //       console.log(`File exists: ${existsSync(filePublic)}`);
+
+  //       if (!existsSync(filePublic)) {
+  //         throw new Error(`File does not exist at path: ${filePublic}`);
+  //       }
+  //       console.log('File exists at path:', readFileSync(`${publicDir}/documents/vs_1PyIf1FGGjur2Jqh2eJVLRh7_front_auto_capture_user_upload.jpg`));
 
   //       const file = await stripe.files.create({
   //         purpose: 'identity_document',
   //         file: {
-  //           data: readFileSync('/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg'),
-  //           name: 'file_name.jpg',
+  //           data: readFileSync(`${publicDir}/documents/vs_1PyIf1FGGjur2Jqh2eJVLRh7_front_auto_capture_user_upload.jpg`),
+  //           name: 'NEWFILE.jpg',
   //           type: 'application/octet-stream'
   //         }
   //       }, {
   //         stripeAccount: stripeConnectAccount.accountId
   //       });
-  //       console.log(file);
+  //       console.log('File : ', file);
+  //       // const front =   individual: {
+  //       //   verification: {
+  //       //     document: {
+  //       //       front: file.id
+  //       //     }
+  //       //   }
+  //       // }
+  //       const data = {
+  //         individual: {
+  //           verification: {
+  //             document: {
+  //               front: file.id
+  //             }
+  //           }
+  //         }
+  //       };
+  //       console.log(data.individual.verification.document);
+  //       const updatedAccount = await stripe.accounts.update(stripeConnectAccount.accountId, {
+  //         individual: {
+  //           verification: {
+  //             document: {
+  //               front: file.id
+  //             }
+  //           }
+  //         }
+  //       });
+
+  //       // const account = await stripe.accounts.update(
+  //       //   stripeConnectAccount.accountId,
+  //       //   data
+  //       // );
+  //       console.log('Account : ', updatedAccount);
   //     }
   //   } catch (e) {
   //     throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);

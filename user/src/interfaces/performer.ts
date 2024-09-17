@@ -115,6 +115,8 @@ export interface IPerformer {
 
   stripeCurrentlyDue : string[];
 
+  stripeInfo : any
+
 }
 
 export interface IBanking {

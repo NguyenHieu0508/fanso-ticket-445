@@ -1,6 +1,6 @@
 import {
   ArrowLeftOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
-  StarOutlined
+  StarOutlined, WarningOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
@@ -17,6 +17,7 @@ import { IUser } from '@interfaces/user';
 import Link from 'next/link';
 import { stripeService } from '@services/stripe.service';
 import { useState, useEffect } from 'react';
+import { showError } from '@lib/utils';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -40,6 +41,7 @@ function ProfileContainer({
 }: IProps) {
   if (!performer) return null;
   const router = useRouter();
+  const [submiting, setSubmiting] = useState(false);
 
   const [fetching, setFetching] = useState(false);
   const [connectUrl, setConnectUrl] = useState('');
@@ -51,6 +53,20 @@ function ProfileContainer({
       setConnectUrl(loginLink.data.url);
     } finally {
       setFetching(false);
+    }
+  };
+
+  const onConnect = async (reconnect = false) => {
+    try {
+      setSubmiting(true);
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount()).data : (await stripeService.connectStripeAccount()).data;
+      if (resp.url) {
+        window.location.href = resp.url;
+      }
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSubmiting(true);
     }
   };
 
@@ -82,6 +98,34 @@ function ProfileContainer({
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
+        {(currentUser?._id?.toString() === performer?._id.toString() && currentUser?.stripeInfo?.status === 'rejected') && (
+        <Alert
+          message={(
+            <div className="text-center">
+              <div className="alert-content">
+                <div className="alert-title">
+                  Your Stripe account has been rejected
+                </div>
+                <div className="alert-description">
+                  Re-authorize with Stripe to avoid an interruption in service.
+                </div>
+              </div>
+              <div className="alert-action">
+                <Button
+                  className="secondary"
+                  disabled={submiting}
+                  loading={submiting}
+                  onClick={() => onConnect(true)}
+                >
+                  Re-authorize with Stripe
+                </Button>
+              </div>
+            </div>
+    )}
+          type="warning"
+          closable
+        />
+        )}
 
         <div className={style['top-profile']}>
           <Image

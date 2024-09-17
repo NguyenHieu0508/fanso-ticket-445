@@ -250,6 +250,8 @@ export class PerformerDto {
 
   autoFollowNewPerformer: boolean;
 
+  stripeInfo : any;
+
   stripeCurrentlyDue : string[];
 
   stripeRiskReview: string[];
@@ -353,6 +355,7 @@ export class PerformerDto {
         'isUserAutoFollow',
         'isPerformerAutoFollow',
         'autoFollowNewPerformer',
+        'stripeInfo',
         'stripeCurrentlyDue',
         'stripeRiskReview'
       ])
@@ -451,6 +454,7 @@ export class PerformerDto {
       isUserAutoFollow: this.isUserAutoFollow,
       isPerformerAutoFollow: this.isPerformerAutoFollow,
       autoFollowNewPerformer: this.autoFollowNewPerformer,
+      stripeInfo: this.stripeInfo,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
@@ -576,7 +580,8 @@ export class PerformerDto {
       personalWeb: this.personalWeb,
       stripeConnected: this.stripeConnected,
       stripeCurrentlyDue: this.stripeCurrentlyDue,
-      stripeRiskReview: this.stripeRiskReview
+      stripeRiskReview: this.stripeRiskReview,
+      stripeInfo: this.stripeInfo
     } as any;
   }
 }

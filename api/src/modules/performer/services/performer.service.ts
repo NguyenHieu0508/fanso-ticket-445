@@ -36,6 +36,7 @@ import { Storage } from 'src/modules/storage/contants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
+import { StripeService } from 'src/modules/payment/services';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -86,6 +87,8 @@ export class PerformerService {
     private readonly fileService: FileService,
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
     @Inject(SCHOOL_PROVIDER)
@@ -261,13 +264,14 @@ export class PerformerService {
       performer.idVerificationId && this.fileService.findById(performer.idVerificationId),
       performer.welcomeVideoId && this.fileService.findById(performer.welcomeVideoId)
     ]);
-    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting, sportInfo, schoolInfo] = await Promise.all([
+    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting, sportInfo, schoolInfo, stripeInfo] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
       this.getBankInfo(performer._id),
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' }),
       this.findSportBySlug(performer.team),
-      this.findSchoolById(performer.education)
+      this.findSchoolById(performer.education),
+      this.stripeService.getConnectAccount(performer._id)
     ]);
 
     // TODO - update kernel for file dto
@@ -299,6 +303,7 @@ export class PerformerService {
       };
     }
     dto.paypalSetting = paypalSetting;
+    dto.stripeInfo = stripeInfo;
     dto.blockCountries = blockCountries;
     dto.bankingInformation = bankingInformation;
     dto.ccbillSetting = ccbillSetting;
