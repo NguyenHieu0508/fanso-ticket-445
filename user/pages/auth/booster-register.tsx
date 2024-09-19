@@ -37,10 +37,9 @@ function FanRegister({ loginPlaceholderImage }: P) {
       const performer = (await performerService.findOne(performerId)).data as IPerformer;
       if (performer) {
         setPerformerSupport(performer);
-        cookieService.removeCookie('performerSupport');
       }
     } catch (e) {
-      authService.removeToken();
+      setPerformerSupport(null);
     }
   };
 

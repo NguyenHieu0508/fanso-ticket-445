@@ -13,10 +13,11 @@ import style from './subscribe-buttons.module.scss';
 
 type Props = {
   performer: IPerformer;
+  feedId? : string
 };
 
 function SubscribeButtons({
-  performer
+  performer, feedId
 }: Props) {
   if (!performer) return null;
   const user: IUser = useSelector((state: any) => state.user.current);
@@ -35,8 +36,10 @@ function SubscribeButtons({
     dispatch(setSubscription({ showModal: true, performer, subscriptionType }));
   };
 
-  const handleRedirect = async (performerId: string) => {
-    await cookieService.setCookie('performerSupport', performerId, 24 * 60);
+  const handleRedirect = async (performerId: string, postId : string) => {
+    performerId && await cookieService.setCookie('performerSupport', performerId, 60);
+    postId && await cookieService.setCookie('refPostId', postId, 60);
+
     Router.push({
       pathname: '/auth/booster-register',
       href: '/'
@@ -53,11 +56,15 @@ function SubscribeButtons({
         <Button
           type="primary"
           className={style['sub-btn']}
-          onClick={() => handleRedirect(performer._id)}
+          onClick={() => handleRedirect(performer._id, feedId)}
         >
-          Sign Up for booster for Free & follow
-          {' '}
-          {performer?.name || performer?.username || 'Athlete'}
+          <div>
+            Sign Up for booster for Free
+            <br />
+            & follow
+            {' '}
+            {performer?.name || performer?.username || 'Athlete'}
+          </div>
         </Button>
       </div>
       )}
@@ -89,31 +96,12 @@ function SubscribeButtons({
           </Button>
         </div>
       )}
-      {!performer.isSubscribed && (
-        <div className={classNames(
-          style['subscription-bl']
-        )}
-        >
-          <h5>Yearly Supporter : </h5>
-          <Button
-            type="primary"
-            className={style['sub-btn']}
-            disabled={(!user._id || user.isPerformer)}
-            onClick={() => handleSubscribe('yearly')}
-          >
-            Support
-            {' '}
-            {(performer?.name || performer?.username)}
-            {' '}
-            for
-            {' '}
-            $
-            {performer.yearlyPrice.toFixed(2)}
-          </Button>
-        </div>
-      )}
     </>
   );
 }
+
+SubscribeButtons.defaultProps = {
+  feedId: null
+};
 
 export default SubscribeButtons;

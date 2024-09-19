@@ -107,7 +107,7 @@ function PurchaseFeedForm(props: IProps) {
             <h2>
               Subscribe to unlock
             </h2>
-            <SubscribeButtons performer={feed.performer} />
+            <SubscribeButtons feedId={feed._id} performer={feed.performer} />
           </div>
         )}
       </div>

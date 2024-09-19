@@ -67,9 +67,12 @@ function FeedCard({
     canView = false;
   }
   return (
-    <div className={classNames(
-      style['feed-card']
-    )}
+    <div
+      className={classNames(
+        style['feed-card']
+      )}
+      id={`post-${feed._id}`}
+      key={feed._id}
     >
       <div className={style['feed-top']}>
         <Link href={{ pathname: '/[profileId]', query: { profileId: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>

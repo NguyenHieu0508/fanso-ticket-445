@@ -4,13 +4,13 @@ import { feedService } from '@services/feed.service';
 import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
-
 import { reactionService } from '@services/reaction.service';
 import dynamic from 'next/dynamic';
-import style from './scroll-list.module.scss';
+import FeedCard from '../card/feed-card';
 
-const FeedCard = dynamic(() => import('../card/feed-card'));
-const FeedGridCard = dynamic(() => import('../card/grid-card'));
+import FeedGridCard from '../card/grid-card';
+
+import style from './scroll-list.module.scss';
 
 interface IProps {
   query: any; // todo - defind interface
@@ -28,6 +28,7 @@ function ScrollListFeed({
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);
+  const [scrollIntoView, setScrollIntoView] = useState(true);
   const offset = useRef<number>(0);
 
   const getItems = async (more = false) => {
@@ -62,6 +63,19 @@ function ScrollListFeed({
     getItems();
   }, [JSON.stringify(query)]);
 
+  useEffect(() => {
+    // Get the hash from the URL (e.g., #post-3)
+    const { hash } = window.location;
+    if (hash) {
+      const element = document.querySelector(hash);
+      if (element && scrollIntoView) {
+        // Scroll to the element if found
+        element.scrollIntoView({ behavior: 'smooth' });
+        setScrollIntoView(false);
+      }
+    }
+  }, [items]);
+
   return (
     <InfiniteScroll
       dataLength={items.length}
@@ -72,12 +86,16 @@ function ScrollListFeed({
       }}
       endMessage={null}
       scrollThreshold={0.7}
-    // scrollableTarget="primaryLayout"
     >
       <div className={isGrid ? style['grid-view'] : style['fixed-scroll']}>
         {items?.map((item: any) => {
           if (isGrid) {
-            return <FeedGridCard feed={item} key={item._id} />;
+            return (
+              <FeedGridCard
+                feed={item}
+                key={item._id}
+              />
+            );
           }
           return (
             <FeedCard

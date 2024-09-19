@@ -4,9 +4,12 @@ import { flatten } from 'lodash';
 import Router from 'next/router';
 import { put } from 'redux-saga/effects';
 import {
-  ILogin
+  ILogin,
+  IPerformer
 } from 'src/interfaces';
-import { authService, userService } from 'src/services';
+import {
+  authService, cookieService, performerService, userService
+} from 'src/services';
 
 import { updateCurrentUser } from '../user/actions';
 import {
@@ -24,12 +27,17 @@ const authSagas = [
     * worker(data: any) {
       try {
         const payload = data.payload as ILogin;
+        // booster register to can view a post
+        const refPostId = cookieService.getCookie('refPostId');
+        const performerId = cookieService.getCookie('performerSupport');
+
         const resp = (yield authService.login(payload)).data;
         // store token, update store and redirect to dashboard page
         yield authService.setToken(resp.token, payload?.remember);
         const userResp = yield userService.me();
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
+
         if (userResp?.data?.isPerformer) {
           // eslint-disable-next-line no-nested-ternary
           !userResp?.data?.verifiedDocument
@@ -42,6 +50,15 @@ const authSagas = [
               }, `/${userResp.data.username || userResp.data._id}`);
         }
         if (!userResp?.data?.isPerformer) {
+          const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
+          if (refPostId && performer) {
+            cookieService.removeCookie('performerSupport');
+            cookieService.removeCookie('refPostId');
+            Router.push({
+              pathname: `/[profileId]#post-${refPostId}`,
+              query: { profileId: performer.username || performer._id }
+            }, `/${performer.username || performer._id}#post-${refPostId}`);
+          }
           Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
       } catch (e) {

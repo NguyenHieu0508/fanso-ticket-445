@@ -40,7 +40,6 @@ export class TransactionSubscriptionListener {
   public async handleListenSubscription(
     { data: event }: QueueEvent<Record<string, any>>
   ): Promise<SubscriptionDto> {
-    console.log('Event :', event.data);
     if (![EVENT.CREATED].includes(event.eventName)) return;
     const transaction = event.data as PaymentDto;
     if (transaction.status !== PAYMENT_STATUS.SUCCESS) return;

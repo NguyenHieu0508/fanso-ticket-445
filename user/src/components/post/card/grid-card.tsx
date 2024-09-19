@@ -39,6 +39,7 @@ function FeedGridCard({ feed }: IProps) {
       aria-hidden
       onClick={() => Router.push({ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }, `/post/${feed.slug || feed._id}`)}
       className={style['feed-grid-card']}
+      id={`post-${feed._id}`}
       key={feed._id}
     >
       <Tooltip title={feed.text || ''}>
