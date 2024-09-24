@@ -18,11 +18,11 @@ type P = {
   loginPlaceholderImage: string;
   performerSupport :IPerformer;
   handleLogin : Function;
-  isModal : boolean;
+  isModal? : boolean;
 }
 
 function FanRegisterForm({
-  loginPlaceholderImage, performerSupport, handleLogin, isModal
+  loginPlaceholderImage, performerSupport, handleLogin, isModal = false
 }: P) {
   const [requesting, setRequesting] = useState(false);
   const onRegister = async (values) => {
@@ -211,6 +211,9 @@ function FanRegisterForm({
 
   );
 }
+FanRegisterForm.defaultProps = {
+  isModal: false
+};
 
 const mapState = (state: any) => ({
 });
