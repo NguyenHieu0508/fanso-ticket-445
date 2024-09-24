@@ -1,12 +1,13 @@
 import {
   ArrowLeftOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
-  StarOutlined, WarningOutlined
+  StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
   Button, Image, Tabs,
-  Alert
+  Alert,
+  Modal
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -42,7 +43,6 @@ function ProfileContainer({
   if (!performer) return null;
   const router = useRouter();
   const [submiting, setSubmiting] = useState(false);
-
   const [fetching, setFetching] = useState(false);
   const [connectUrl, setConnectUrl] = useState('');
 
@@ -243,5 +243,4 @@ function ProfileContainer({
     </div>
   );
 }
-
 export default ProfileContainer;

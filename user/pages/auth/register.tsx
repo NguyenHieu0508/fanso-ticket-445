@@ -67,6 +67,8 @@ function Register({
           <div className={`${style['content-left']}`}>
             <Image
               fill
+              priority
+              fetchPriority="high"
               quality={70}
               alt="placeholder-image"
               sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"

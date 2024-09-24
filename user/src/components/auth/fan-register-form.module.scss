@@ -10,6 +10,10 @@
     min-height: 75vh;
     position: relative;
 
+    &.modal {
+      display: none;
+    }
+
     .performer-container {
       width: 300px;
       /* Adjust the width as needed */
@@ -36,6 +40,13 @@
   .content-right {
     padding: 20px 30px;
     width: 50%;
+
+    &.modal {
+      padding: 0;
+      width: 100%;
+    }
+
+
 
     .logo {
       text-align: center;

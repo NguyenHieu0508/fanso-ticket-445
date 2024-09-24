@@ -18,9 +18,12 @@ type P = {
   loginPlaceholderImage: string;
   performerSupport :IPerformer;
   handleLogin : Function;
+  isModal : boolean;
 }
 
-function FanRegisterForm({ loginPlaceholderImage, performerSupport, handleLogin }: P) {
+function FanRegisterForm({
+  loginPlaceholderImage, performerSupport, handleLogin, isModal
+}: P) {
   const [requesting, setRequesting] = useState(false);
   const onRegister = async (values) => {
     try {
@@ -47,7 +50,7 @@ function FanRegisterForm({ loginPlaceholderImage, performerSupport, handleLogin 
         </small>
       </p>
       <div className={classNames(style['register-box'])}>
-        <div className={`${style['content-left']}`}>
+        <div className={classNames(style['content-left'], { [style.modal]: isModal })}>
           {
             performerSupport
               ? (
@@ -77,7 +80,7 @@ function FanRegisterForm({ loginPlaceholderImage, performerSupport, handleLogin 
               )
             }
         </div>
-        <div className={`${style['content-right']}`}>
+        <div className={classNames(style['content-right'], { [style.modal]: isModal })}>
           <div className={style.title}>booster Sign Up</div>
           <p className="text-center">
             <small>Sign up to interact with your favorite athletes.</small>

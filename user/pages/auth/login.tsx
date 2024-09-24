@@ -63,6 +63,7 @@ function Login({
               alt="welcome-placeholder"
               fill
               priority
+              fetchPriority="high"
               quality={70}
               sizes="(max-width: 768px) 100vw, (max-width: 2100px) 40vw"
               src={loginPlaceholderImage || '/auth-img.png'}

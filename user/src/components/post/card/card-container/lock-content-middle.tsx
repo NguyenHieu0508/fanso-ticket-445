@@ -7,11 +7,15 @@ import { IFeed } from '@interfaces/feed';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';
 import { getThumbnail } from '@lib/utils';
-import { Button } from 'antd';
+import { Button, Modal, message } from 'antd';
 import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
+import AuthForm from '@components/auth/auth-form';
+import FanRegisterForm from '@components/auth/fan-register-form';
+import LoginForm from '@components/auth/login-form';
+import { cookieService } from '@services/cookies.service';
 import style from './lock-content-middle.module.scss';
 
 const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'), { ssr: false });
@@ -25,12 +29,28 @@ function LockContentMiddle({
   feed
 }: Props) {
   const [isHovered, setHover] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
   const thumbUrl = getThumbnail(feed);
   const images = feed.files?.filter((f) => f.type === 'feed-photo') || [];
   const videos = feed.files?.filter((f) => f.type === 'feed-video') || [];
+
+  const handleAuthForm = async (type) => {
+    try {
+      feed.performer._id && await cookieService.setCookie('performerSupport', feed.performer._id, 60);
+      feed._id && await cookieService.setCookie('refPostId', feed._id, 60);
+      type === 'login' && setShowLoginModal(true);
+      type === 'register' && setShowRegisterModal(true);
+      setShowAuthModal(false);
+    } catch (error) {
+      message.error('Something went wrong please try again');
+    }
+  };
 
   return (
     <div className={style['lock-content']}>
@@ -50,7 +70,7 @@ function LockContentMiddle({
             disabled={user.isPerformer}
             className="secondary"
             type="primary"
-            onClick={() => setShowModal(true)}
+            onClick={() => { user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
           >
             Subscribe to unlock
           </Button>
@@ -62,7 +82,7 @@ function LockContentMiddle({
             disabled={user.isPerformer}
             className="secondary"
             type="primary"
-            onClick={() => setShowModal(true)}
+            onClick={() => { user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
           >
             Pay
             &nbsp;
@@ -114,7 +134,50 @@ function LockContentMiddle({
           </span>
         </div>
       )}
-      {showModal && <ConfirmPurchase feed={feed} open={showModal} onClose={() => setShowModal(false)} />}
+      {showRegisterModal && (
+      <Modal
+        key="register_form"
+        width={600}
+        centered
+        title={null}
+        open={showRegisterModal}
+        footer={null}
+        onCancel={() => setShowRegisterModal(false)}
+      >
+        <FanRegisterForm
+          loginPlaceholderImage={null}
+          performerSupport={feed.performer}
+          isModal
+        />
+      </Modal>
+      )}
+      {showLoginModal && (
+      <Modal
+        key="login_form"
+        width={600}
+        centered
+        title={null}
+        open={showLoginModal}
+        footer={null}
+        onCancel={() => setShowLoginModal(false)}
+      >
+        <LoginForm />
+      </Modal>
+      )}
+      {showAuthModal && (
+      <Modal
+        key="auth_form"
+        width={600}
+        centered
+        title={null}
+        open={showAuthModal}
+        footer={null}
+        onCancel={() => setShowAuthModal(false)}
+      >
+        <AuthForm onLogin={() => { handleAuthForm('login'); }} onRegister={() => { handleAuthForm('register'); }} />
+      </Modal>
+      ) }
+      {showPurchaseModal && <ConfirmPurchase feed={feed} open={showPurchaseModal} onClose={() => setShowPurchaseModal(false)} />}
     </div>
   );
 }

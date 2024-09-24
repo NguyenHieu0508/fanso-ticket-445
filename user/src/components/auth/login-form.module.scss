@@ -2,6 +2,13 @@
   max-width: 400px;
   margin: auto;
 
+  .title {
+    margin-top: 30px;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+  }
+
   .form-button {
     width: 100%;
     background-color: var(--colorPrimary);

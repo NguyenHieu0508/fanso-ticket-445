@@ -20,8 +20,6 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
-// TODO - refactor me
-
 function LoginForm({
   loginAuth,
   siteName,
@@ -29,6 +27,7 @@ function LoginForm({
 }: PropsFromRedux) {
   return (
     <div className={style['login-form']}>
+      <div className={style.title}>booster Log In</div>
       <Form
         name="normal_login"
         initialValues={{ remember: true }}
