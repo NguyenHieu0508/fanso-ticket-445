@@ -21,7 +21,7 @@ export function SocialLoginGroup() {
         />
       </GoogleOAuthProvider>
       )}
-      <Divider>Or</Divider>
+      {/* <Divider>Or</Divider> */}
     </div>
   );
 }

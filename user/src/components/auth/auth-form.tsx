@@ -26,7 +26,7 @@ function AuthForm({ onLogin, onRegister } :IProps) {
 
   return (
     <div className={style['auth-form']}>
-      <div className={style.title}>booster Sign Up</div>
+      <div className={style.title}>Sign up to continue</div>
       <div className="info-body">
         <Button
           className="primary"

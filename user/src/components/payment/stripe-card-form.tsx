@@ -14,7 +14,7 @@ interface IProps {
   submiting: boolean;
 }
 
-export function StripeCardForm({
+export default function StripeCardForm({
   submit, submiting
 }: IProps) {
   const stripe = useStripe();

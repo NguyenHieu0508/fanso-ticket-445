@@ -27,7 +27,6 @@ function LoginForm({
 }: PropsFromRedux) {
   return (
     <div className={style['login-form']}>
-      <div className={style.title}>booster Log In</div>
       <Form
         name="normal_login"
         initialValues={{ remember: true }}
@@ -68,16 +67,10 @@ function LoginForm({
         </Button>
       </Form>
       <div className="text-center">
-        <p style={{ fontSize: 11 }}>
-          Visit
+        <p style={{ fontSize: 12 }}>
+          Need help logging in ?
           {' '}
-          <Link href="/page/help">Help Center</Link>
-          {' '}
-          for any help if you are not able to login with your existing
-          {' '}
-          {siteName || 'Fanso'}
-          {' '}
-          account
+          <Link href="/page/help">Visit the Help Center.</Link>
         </p>
         <Divider style={{ margin: '15px 0' }} />
         <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>
