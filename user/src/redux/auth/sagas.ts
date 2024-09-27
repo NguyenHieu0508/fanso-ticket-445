@@ -52,8 +52,6 @@ const authSagas = [
         if (!userResp?.data?.isPerformer) {
           const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
           if (refPostId && performer) {
-            cookieService.removeCookie('performerSupport');
-            cookieService.removeCookie('refPostId');
             Router.push({
               pathname: `/[profileId]#post-${refPostId}`,
               query: { profileId: performer.username || performer._id }

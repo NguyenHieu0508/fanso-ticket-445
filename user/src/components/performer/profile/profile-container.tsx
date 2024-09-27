@@ -7,7 +7,9 @@ import { IPerformer } from '@interfaces/performer';
 import {
   Button, Image, Tabs,
   Alert,
-  Modal
+  Modal,
+  Divider,
+  message
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -19,9 +21,18 @@ import Link from 'next/link';
 import { stripeService } from '@services/stripe.service';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
+import StripeCardForm from '@components/payment/stripe-card-form';
+import UnlockContent from '@components/post/unlock-content';
+import { connect } from 'react-redux';
+import { ISettings } from '@interfaces/setting';
+import { IPaymentCard } from '@interfaces/payment';
+import { paymentService } from '@services/payment.service';
+import { cookieService } from '@services/cookies.service';
+import OrderSubscription from '@components/subscription/order-subscription';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
+const SelectSubscription = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const GalleryTab = dynamic(() => import('./contents-tabs/gallery-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
 const ProductTab = dynamic(() => import('./contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
@@ -35,16 +46,40 @@ type IProps = {
   performer: IPerformer;
   currentUser : IUser;
   previousRoute: string;
+  settings:ISettings;
 };
 
 function ProfileContainer({
-  performer, previousRoute, currentUser
+  performer, previousRoute, currentUser, settings
 }: IProps) {
   if (!performer) return null;
   const router = useRouter();
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [connectUrl, setConnectUrl] = useState('');
+  const [showOrderSubscriptionModal, setShowOrderSubscriptionModal] = useState(false);
+  const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] = useState(false);
+  const [showAddCardModal, setShowAddCardModal] = useState(false);
+  const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
+  const [cards, setCards] = useState<IPaymentCard[]>([]);
+
+  const handleAddCard = async (payload: any) => {
+    if (cards.length >= 10) {
+      message.error('Cannot add more than 10 cards');
+      return;
+    }
+    try {
+      setSubmiting(true);
+      await paymentService.addCard(settings.paymentGateway, payload);
+      message.success('Payment card added successfully');
+      setConfirmSubscriptionModal(true);
+      getCards();
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSubmiting(false);
+    }
+  };
 
   const getAccount = async () => {
     try {
@@ -70,6 +105,21 @@ function ProfileContainer({
     }
   };
 
+  const getCards = async () => {
+    try {
+      setFetching(true);
+      const resp = await paymentService.getCards({
+        paymentGateway: settings.paymentGateway,
+        limit: 10
+      });
+      setCards(resp.data.data);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
+
   const items = [
     {
       key: 'post',
@@ -92,9 +142,24 @@ function ProfileContainer({
       children: <ProductTab performer={performer} />
     }
   ];
+
   useEffect(() => {
-    getAccount();
-  }, []);
+    const fetchData = async () => {
+      const refPostId = cookieService.getCookie('refPostId');
+      const performerId = cookieService.getCookie('performerSupport');
+      if (performerId && performerId === performer._id) {
+        setConfirmSubscriptionModal(true);
+        cookieService.removeCookie('performerSupport');
+        cookieService.removeCookie('refPostId');
+      }
+    };
+    if (currentUser && currentUser._id) {
+      fetchData();
+      getAccount();
+      getCards();
+    }
+  }, [currentUser]);
+
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
@@ -126,7 +191,6 @@ function ProfileContainer({
           closable
         />
         )}
-
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -239,8 +303,59 @@ function ProfileContainer({
         </div>
         )}
       </div>
+      {showConfirmSubscriptionModal && (
+        <SelectSubscription
+          onCancelConfirmSubscription={() => setConfirmSubscriptionModal(false)}
+          performer={performer}
+          showModal={showConfirmSubscriptionModal}
+          onHandleAddCard={() => setShowAddCardModal(true)}
+          onHandleOrder={() => setShowOrderSubscriptionModal(true)}
+        />
+      ) }
+      {showUnlockContentModal && (
+      <Modal
+        key="unlock_form"
+        width={600}
+        centered
+        title={null}
+        open={showUnlockContentModal}
+        footer={null}
+        onCancel={() => setShowUnlockContentModal(false)}
+      >
+        <UnlockContent performer={performer} />
+      </Modal>
+      ) }
+      {showAddCardModal && (
+      <Modal
+        key="card_form"
+        width={600}
+        centered
+        title={null}
+        open={showAddCardModal}
+        footer={null}
+        onCancel={() => setShowAddCardModal(false)}
+      >
+        {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
+        <>
+          {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
+          <>
+            <div className={style['card-form']}>
+              <StripeCardForm submit={handleAddCard} submiting={submiting} />
+            </div>
+            <Divider>You can add up to 10 cards.</Divider>
+          </>
+          )}
+        </>
+      </Modal>
+      ) }
+      <OrderSubscription isModal={showOrderSubscriptionModal} />
       {!!performer && <ModalWelcomeVideo performer={performer} />}
     </div>
   );
 }
-export default ProfileContainer;
+const mapState = (state: any) => ({
+  settings: state.settings
+});
+const mapDispatch = {};
+
+export default connect(mapState, mapDispatch)(ProfileContainer);

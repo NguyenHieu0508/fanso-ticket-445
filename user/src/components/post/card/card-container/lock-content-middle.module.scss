@@ -8,6 +8,13 @@
   border-radius: 5px;
   overflow: hidden;
 
+  .title {
+    margin-top: 30px;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+  }
+
   .feed-bg {
     position: absolute;
     top: 0;

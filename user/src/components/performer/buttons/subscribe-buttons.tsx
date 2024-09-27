@@ -96,6 +96,29 @@ function SubscribeButtons({
           </Button>
         </div>
       )}
+      {!performer.isSubscribed && (
+        <div className={classNames(
+          style['subscription-bl']
+        )}
+        >
+          <h5>Yearly Supporter : </h5>
+          <Button
+            type="primary"
+            className={style['sub-btn']}
+            disabled={(!user._id || user.isPerformer)}
+            onClick={() => handleSubscribe('yearly')}
+          >
+            Support
+            {' '}
+            {(performer?.name || performer?.username)}
+            {' '}
+            for
+            {' '}
+            $
+            {performer.yearlyPrice.toFixed(2)}
+          </Button>
+        </div>
+      )}
     </>
   );
 }

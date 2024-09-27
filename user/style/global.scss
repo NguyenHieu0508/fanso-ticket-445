@@ -565,6 +565,10 @@
       align-items: center;
       justify-content: center;
 
+      &.modal {
+        width: 100%;
+      }
+
       .ant-avatar {
         width: 120px;
         height: 120px;

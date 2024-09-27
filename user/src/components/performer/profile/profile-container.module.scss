@@ -1,4 +1,17 @@
 .performer-profile {
+
+  .sub-btn {
+    width: 100%;
+    height: 45px;
+    background: var(--colorPrimaryLight);
+    border: none;
+    padding: 5px 15px;
+    color: var(--colorWhite);
+    font-weight: 600;
+    border-radius: 5px;
+    outline: none;
+  }
+
   .top-profile {
     height: 230px;
     position: relative;

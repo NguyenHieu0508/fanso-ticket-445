@@ -4,36 +4,49 @@ import {
   VideoCameraOutlined
 } from '@ant-design/icons';
 import { IFeed } from '@interfaces/feed';
-import { useSelector } from 'react-redux';
-import { useState } from 'react';
-import { getThumbnail } from '@lib/utils';
-import { Button, Modal, message } from 'antd';
+import { connect, useSelector } from 'react-redux';
+import { useEffect, useState } from 'react';
+import { getThumbnail, showError } from '@lib/utils';
+import {
+  Button, Divider, Modal, message
+} from 'antd';
 import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
-import AuthForm from '@components/auth/auth-form';
-import FanRegisterForm from '@components/auth/fan-register-form';
-import LoginForm from '@components/auth/login-form';
 import { cookieService } from '@services/cookies.service';
+import { ISettings } from '@interfaces/setting';
+import { paymentService } from '@services/payment.service';
+import { IPaymentCard } from '@interfaces/payment';
 import style from './lock-content-middle.module.scss';
+
+const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false });
+const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
+const LoginForm = dynamic(() => import('@components/auth/login-form'), { ssr: false });
+const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'), { ssr: false });
+const AuthForm = dynamic(() => import('@components/auth/auth-form'), { ssr: false });
+const OrderSubscription = dynamic(() => import('@components/subscription/order-subscription'), { ssr: false });
+const SubscribeButtons = dynamic(() => (import('@components/performer/buttons/subscribe-buttons')), { ssr: false });
+const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/confirm-subscription'), { ssr: false });
 
 const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'), { ssr: false });
 const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'), { ssr: false });
 
 type Props = {
   feed: IFeed;
+  settings: ISettings;
+
 };
 
 function LockContentMiddle({
-  feed
+  feed,
+  settings
 }: Props) {
   const [isHovered, setHover] = useState(false);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
-
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
   const thumbUrl = getThumbnail(feed);
@@ -161,6 +174,7 @@ function LockContentMiddle({
         footer={null}
         onCancel={() => setShowLoginModal(false)}
       >
+        <h2 className="text-center">booster Log In</h2>
         <LoginForm />
       </Modal>
       )}
@@ -177,9 +191,15 @@ function LockContentMiddle({
         <AuthForm onLogin={() => { handleAuthForm('login'); }} onRegister={() => { handleAuthForm('register'); }} />
       </Modal>
       ) }
+      {/* <OrderSubscription /> */}
       {showPurchaseModal && <ConfirmPurchase feed={feed} open={showPurchaseModal} onClose={() => setShowPurchaseModal(false)} />}
     </div>
   );
 }
 
-export default LockContentMiddle;
+const mapState = (state: any) => ({
+  settings: state.settings
+});
+const mapDispatch = {};
+
+export default connect(mapState, mapDispatch)(LockContentMiddle);

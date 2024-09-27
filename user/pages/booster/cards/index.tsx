@@ -1,5 +1,5 @@
 import { CreditCardOutlined } from '@ant-design/icons';
-import { PaymentCard, StripeCardForm } from '@components/payment';
+import { PaymentCard } from '@components/payment';
 import { showError } from '@lib/utils';
 import { paymentService } from '@services/index';
 import {
@@ -15,6 +15,7 @@ import {
 } from 'src/interfaces';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
+import StripeCardForm from '@components/payment/stripe-card-form';
 import style from './style.module.scss';
 
 interface IProps {

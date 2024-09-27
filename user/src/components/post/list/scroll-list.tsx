@@ -5,7 +5,7 @@ import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { reactionService } from '@services/reaction.service';
-import dynamic from 'next/dynamic';
+import { isMobile } from 'react-device-detect';
 import FeedCard from '../card/feed-card';
 
 import FeedGridCard from '../card/grid-card';

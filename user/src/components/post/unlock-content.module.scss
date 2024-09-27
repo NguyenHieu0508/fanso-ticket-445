@@ -1,0 +1,45 @@
+.unlockCard {
+  max-width: 300px;
+  margin: 0 auto;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.username {
+  margin-top: 10px;
+}
+
+.username h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.username a {
+  color: #1890ff;
+  text-decoration: none;
+}
+
+.unlockIcon {
+  margin-top: 20px;
+}
+
+.unlockIcon img {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+}
+
+.unlockIcon p {
+  font-size: 1rem;
+  font-weight: 500;
+}

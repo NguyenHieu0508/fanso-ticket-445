@@ -27,7 +27,7 @@ interface IProps {
   showModal: boolean;
 }
 
-function ConfirmSubscriptionPerformerForm() {
+function SelectSubscription() {
   const { subscriptionType, performer, showModal }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
@@ -200,4 +200,4 @@ function ConfirmSubscriptionPerformerForm() {
   );
 }
 
-export default ConfirmSubscriptionPerformerForm;
+export default SelectSubscription;
