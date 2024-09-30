@@ -9,8 +9,6 @@ import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
 import getConfig from 'next/config';
-import { connect } from 'react-redux';
-import { IUser } from '@interfaces/user';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -18,13 +16,12 @@ const ProfileContainer = dynamic(() => import('@components/performer/profile/pro
 
 type IProps = {
   performer: IPerformer;
-  currentUser : IUser;
   previousRoute: string;
   error: IError;
 };
 
 function Profile({
-  performer, previousRoute, error, currentUser
+  performer, previousRoute, error
 }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);
@@ -59,7 +56,6 @@ function Profile({
       />
       <ProfileContainer
         performer={performer}
-        currentUser={currentUser}
         previousRoute={previousRoute}
       />
     </>
@@ -92,8 +88,4 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   }
 };
 
-const mapStates = (state) => ({
-  currentUser: { ...state.user.current }
-});
-
-export default connect(mapStates)(Profile);
+export default Profile;

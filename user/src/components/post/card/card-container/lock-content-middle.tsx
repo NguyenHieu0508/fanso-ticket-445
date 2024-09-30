@@ -150,7 +150,7 @@ function LockContentMiddle({
       {showRegisterModal && (
       <Modal
         key="register_form"
-        width={600}
+        width={500}
         centered
         title={null}
         open={showRegisterModal}
@@ -167,7 +167,7 @@ function LockContentMiddle({
       {showLoginModal && (
       <Modal
         key="login_form"
-        width={600}
+        width={500}
         centered
         title={null}
         open={showLoginModal}
@@ -181,7 +181,7 @@ function LockContentMiddle({
       {showAuthModal && (
       <Modal
         key="auth_form"
-        width={600}
+        width={500}
         centered
         title={null}
         open={showAuthModal}

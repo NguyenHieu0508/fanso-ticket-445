@@ -589,6 +589,12 @@
         height: 60px;
         width: auto;
       }
+
+      .total-due {
+        display: flex;
+        width: 50%;
+        justify-content: space-between;
+      }
     }
 
     .right-col {
@@ -691,6 +697,10 @@
       .right-col {
         width: 100%;
         padding: 10px 0;
+
+        .total-due {
+          width: 100%;
+        }
       }
     }
   }

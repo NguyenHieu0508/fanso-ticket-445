@@ -6,6 +6,7 @@ import { setSubscription } from './actions';
 
 const initialState = {
   showModal: false,
+  showOrderModal: false,
   performer: {},
   subscriptionType: 'monthly'
 };

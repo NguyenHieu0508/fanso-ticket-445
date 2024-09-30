@@ -23,8 +23,7 @@ import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
 import StripeCardForm from '@components/payment/stripe-card-form';
 import UnlockContent from '@components/post/unlock-content';
-import { connect } from 'react-redux';
-import { ISettings } from '@interfaces/setting';
+import { connect, useSelector } from 'react-redux';
 import { IPaymentCard } from '@interfaces/payment';
 import { paymentService } from '@services/payment.service';
 import { cookieService } from '@services/cookies.service';
@@ -44,15 +43,16 @@ const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: 
 
 type IProps = {
   performer: IPerformer;
-  currentUser : IUser;
   previousRoute: string;
-  settings:ISettings;
 };
 
 function ProfileContainer({
-  performer, previousRoute, currentUser, settings
+  performer, previousRoute
 }: IProps) {
   if (!performer) return null;
+
+  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const settings = useSelector((state:any) => state.settings);
   const router = useRouter();
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -144,16 +144,16 @@ function ProfileContainer({
   ];
 
   useEffect(() => {
+    setConfirmSubscriptionModal(true);
     const fetchData = async () => {
       const refPostId = cookieService.getCookie('refPostId');
       const performerId = cookieService.getCookie('performerSupport');
       if (performerId && performerId === performer._id) {
-        setConfirmSubscriptionModal(true);
         cookieService.removeCookie('performerSupport');
         cookieService.removeCookie('refPostId');
       }
     };
-    if (currentUser && currentUser._id) {
+    if (currentUser && currentUser._id && !currentUser?.isPerformer) {
       fetchData();
       getAccount();
       getCards();
@@ -315,7 +315,7 @@ function ProfileContainer({
       {showUnlockContentModal && (
       <Modal
         key="unlock_form"
-        width={600}
+        width={500}
         centered
         title={null}
         open={showUnlockContentModal}
@@ -328,7 +328,7 @@ function ProfileContainer({
       {showAddCardModal && (
       <Modal
         key="card_form"
-        width={600}
+        width={500}
         centered
         title={null}
         open={showAddCardModal}
@@ -353,9 +353,5 @@ function ProfileContainer({
     </div>
   );
 }
-const mapState = (state: any) => ({
-  settings: state.settings
-});
-const mapDispatch = {};
 
-export default connect(mapState, mapDispatch)(ProfileContainer);
+export default ProfileContainer;

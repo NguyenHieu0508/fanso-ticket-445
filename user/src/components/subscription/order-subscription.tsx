@@ -2,7 +2,7 @@
 
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Button, Select, Avatar,
+  Button, Avatar,
   Modal,
   message
 } from 'antd';
@@ -16,19 +16,17 @@ import { ITransaction } from '@interfaces/payment';
 import { ISettings } from '@interfaces/setting';
 import { useStripe } from '@stripe/react-stripe-js';
 import { SocketContext } from 'src/socket';
-import classNames from 'classnames';
 import { CardSelector } from '@components/payment';
 import { IUser } from '@interfaces/user';
 import { showError } from '@lib/utils';
 import { paymentService } from '@services/payment.service';
-import styles from './order-subscription.module.scss';
-
-const { Option } = Select;
+import { getOrdinalIndicator } from '@lib/date';
+import moment from 'moment';
 
 type Props = {
   subscriptionType : string;
   performer : IPerformer;
-  showModal : boolean;
+  showOrderModal : boolean;
 };
 
 type IProps = {
@@ -37,7 +35,7 @@ type IProps = {
 
 function OrderSubscription({ isModal = false } : IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
-  const { subscriptionType, performer, showModal }: Props = useSelector((state: any) => state.subscription);
+  const { subscriptionType, performer, showOrderModal }: Props = useSelector((state: any) => state.subscription);
   const [submiting, setsubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
   const dispatch = useDispatch();
@@ -60,9 +58,11 @@ function OrderSubscription({ isModal = false } : IProps) {
       }
       if (paymentGateway === 'stripe') {
         if (!cardId) {
-          message.error('Please add a payment card');
-          dispatch(setSubscription({ showModal: false, performerId: '' }));
-          Router.push('/booster/cards');
+          message.error({
+            key: 'err-payment-card',
+            content: 'Please add a payment card'
+          });
+          return;
         }
       }
       setsubmiting(true);
@@ -109,16 +109,16 @@ function OrderSubscription({ isModal = false } : IProps) {
 
   return (
     <>
-      {showModal && (
+      {showOrderModal && (
       <Modal
         key="subscribe_performer"
         className="subscription-modal"
-        width={600}
+        width={500}
         centered
         title={null}
-        open={showModal}
+        open={showOrderModal}
         footer={null}
-        onCancel={() => dispatch(setSubscription({ showModal: false }))}
+        onCancel={() => dispatch(setSubscription({ showOrderModal: false }))}
       >
         <div className="confirm-purchase-form">
           <div className={isModal ? 'left-col' : 'left-col modal'}>
@@ -132,38 +132,59 @@ function OrderSubscription({ isModal = false } : IProps) {
               @
               {performer?.username || 'n/a'}
             </div>
-            <div className={styles.orderSummary}>
-              <h4>Order summary</h4>
-              <div className={styles.totalDue}>
-                {subscriptionType === 'monthly' && (
-                <h3>
-                  <span className="price">
-                    You’ll pay $
+            <h2 className="text-center">Order summary</h2>
+            {subscriptionType === 'monthly' && (
+              <>
+                <div className="total-due">
+                  <h3 className="price">
+                    Total due today
+                  </h3>
+                  <h3 className="price">
+                    $
                     {(performer?.monthlyPrice || 0).toFixed(2)}
-                  </span>
+                  </h3>
+                </div>
+                <h5 className="text-center">
+                  You'll pay
+                  $
+                  {(performer?.monthlyPrice || 0).toFixed(2)}
                   {' '}
-                  monthly on the 6th.
-                </h3>
-                )}
-                {subscriptionType === 'yearly' && (
-                <h3>
-                  <span className="price">
-                    You’ll pay $
-                    {(performer?.yearlyPrice || 0).toFixed(2)}
-                  </span>
+                  monthly on the
                   {' '}
-                  monthly on the 6th.
+                  {new Date().getDate()}
+                  {getOrdinalIndicator(new Date().getDate())}
+                </h5>
+              </>
+            )}
+            {subscriptionType === 'yearly' && (
+            <>
+              <div className="total-due">
+                <h3 className="price">
+                  Total due today
                 </h3>
-                )}
+                <h3 className="price">
+                  $
+                  {(performer?.yearlyPrice || 0).toFixed(2)}
+                </h3>
               </div>
-              {paymentGateway === 'stripe' && <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />}
-              <Button type="primary" onClick={subscribe} block className={styles.subscribeButton}>
-                Subscribe Now
-              </Button>
-              <p className={styles.confirmText}>
-                Please confirm your purchase by clicking the “Subscribe Now” button.
-              </p>
-            </div>
+              <h5 className="text-center">
+                You'll pay
+                $
+                {(performer?.yearlyPrice || 0).toFixed(2)}
+                {' '}
+                yearly on
+                {' '}
+                {moment().format('MMMM')}
+              </h5>
+            </>
+            )}
+            {paymentGateway === 'stripe' && <CardSelector active={showOrderModal} onSelect={(id: string) => setCardId(id)} />}
+            <Button type="primary" onClick={subscribe} block>
+              Subscribe Now
+            </Button>
+            <p>
+              Please confirm your purchase by clicking the “Subscribe Now” button.
+            </p>
           </div>
         </div>
       </Modal>

@@ -105,7 +105,7 @@ function SelectSubscription() {
         <Modal
           key="subscribe_performer"
           className="subscription-modal"
-          width={600}
+          width={500}
           centered
           maskClosable={false}
           title={null}

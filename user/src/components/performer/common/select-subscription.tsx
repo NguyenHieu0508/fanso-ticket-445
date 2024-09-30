@@ -47,7 +47,7 @@ function ConfirmSubscriptionPerformerForm({
   const handleSubscribe = (type: string) => {
     if (!user._id) {
       message.error('Please log in or register!');
-      dispatch(setSubscription({ showModal: false, performerId: '' }));
+      dispatch(setSubscription({ showOrderModal: false, performerId: '' }));
       Router.push({
         pathname: '/auth/login',
         href: '/'
@@ -57,11 +57,11 @@ function ConfirmSubscriptionPerformerForm({
     if (paymentGateway === 'stripe') {
       if (!cards.length) {
         message.error('Please add a payment card');
-        dispatch(setSubscription({ showModal: false, performerId: '' }));
+        dispatch(setSubscription({ showOrderModal: false, performerId: '' }));
         onHandleAddCard();
       }
     }
-    dispatch(setSubscription({ showModal: true, performer, subscriptionType: type }));
+    dispatch(setSubscription({ showOrderModal: true, performer, subscriptionType: type }));
     onCancelConfirmSubscription();
   };
 
@@ -92,7 +92,7 @@ function ConfirmSubscriptionPerformerForm({
         <Modal
           key="subscribe_performer"
           className="subscription-modal"
-          width={600}
+          width={500}
           centered
           title={null}
           open={showModal}
@@ -114,74 +114,51 @@ function ConfirmSubscriptionPerformerForm({
               <img className="lock-icon" src="/lock-icon.png" alt="lock" />
             </div>
             <div className="right-col">
+              <h2 className="text-center" style={{ marginBottom: '1em' }}>
+                Choose your subscription
+              </h2>
               {!performer?.isSubscribed && (
               <div className={classNames(
                 style['subscription-bl']
               )}
               >
+                <h5>Monthly Supporter : </h5>
                 <Button
                   className={style['sub-btn']}
                   type="primary"
                   disabled={(!user._id || user.isPerformer)}
                   onClick={() => handleSubscribe('monthly')}
                 >
-                  Support
-                  {' '}
-                  {(performer?.name || performer?.username)}
-                  {' '}
-                  for
+                  Unlock for
                   {' '}
                   $
                   {(performer?.monthlyPrice || 0).toFixed(2)}
-                </Button>
-                <Button
-                  className={style['sub-btn']}
-                  type="primary"
-                  disabled={(!user._id || user.isPerformer)}
-                  onClick={() => handleSubscribe('monthly')}
-                >
-                  Support
                   {' '}
-                  {(performer?.name || performer?.username)}
-                  {' '}
-                  for
-                  {' '}
-                  $
-                  {(performer?.monthlyPrice || 0).toFixed(2)}
+                  per month
                 </Button>
               </div>
               )}
-              {/* <h2>
-                Subscribe
-                {' '}
-                <span className="username">{`@${performer?.username}` || 'the athlete'}</span>
-              </h2>
-              {subscriptionType === 'monthly' && (
-                <h3>
-                  <span className="price">{(performer?.monthlyPrice || 0).toFixed(2)}</span>
-                  {' '}
-                  USD/month
-                </h3>
+              {!performer.isSubscribed && (
+              <div className={classNames(
+                style['subscription-bl']
               )}
-              {subscriptionType === 'yearly' && (
-                <h3>
-                  <span className="price">{(performer?.yearlyPrice || 0).toFixed(2)}</span>
+              >
+                <h5>Yearly Supporter : </h5>
+                <Button
+                  type="primary"
+                  className={style['sub-btn']}
+                  disabled={(!user._id || user.isPerformer)}
+                  onClick={() => handleSubscribe('yearly')}
+                >
+                  Unlock for
                   {' '}
-                  USD/year
-                </h3>
+                  $
+                  {(performer?.yearlyPrice || 0).toFixed(2)}
+                  {' '}
+                  per year
+                </Button>
+              </div>
               )}
-              {subscriptionType === 'free' && (
-                <h3>
-                  <span className="price">FREE</span>
-                  {' '}
-                  for
-                  {' '}
-                  {performer?.durationFreeSubscriptionDays}
-                  {' '}
-                  day
-                  {performer?.durationFreeSubscriptionDays > 1 ? 's' : ''}
-                </h3>
-              )} */}
               <ul className="check-list">
                 <li>
                   <CheckSquareOutlined />
