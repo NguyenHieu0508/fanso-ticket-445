@@ -181,7 +181,7 @@ function LockContentMiddle({
       {showAuthModal && (
       <Modal
         key="auth_form"
-        width={500}
+        width={450}
         centered
         title={null}
         open={showAuthModal}

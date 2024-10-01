@@ -2,11 +2,9 @@
 
 import React, { useContext, useEffect, useState } from 'react';
 import {
-  Button, Avatar,
-  Modal,
+  Button,
   message
 } from 'antd';
-import { TickIcon } from 'src/icons';
 import { IPerformer } from '@interfaces/performer';
 import { useDispatch, useSelector } from 'react-redux';
 import Loader from '@components/common/base/loader';
@@ -30,10 +28,10 @@ type Props = {
 };
 
 type IProps = {
-  isModal:boolean
+  handleUnlock:Function
 }
 
-function OrderSubscription({ isModal = false } : IProps) {
+function OrderSubscription({ handleUnlock } : IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
   const { subscriptionType, performer, showOrderModal }: Props = useSelector((state: any) => state.subscription);
   const [submiting, setsubmiting] = useState(false);
@@ -49,7 +47,7 @@ function OrderSubscription({ isModal = false } : IProps) {
     try {
       if (!user._id) {
         message.error('Please log in or register!');
-        dispatch(setSubscription({ showModal: false, performerId: '' }));
+        dispatch(setSubscription({ showModal: false, showOrderModal: false, performerId: '' }));
         Router.push({
           pathname: '/auth/login',
           href: '/'
@@ -78,11 +76,12 @@ function OrderSubscription({ isModal = false } : IProps) {
       );
       if (['ccbill', 'verotel'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
       if (paymentGateway === 'stripe' && subscriptionType !== 'free') {
-        window.location.href = 'booster/payment-history';
+        dispatch(setSubscription({ showOrderModal: false }));
+        handleUnlock();
       }
     } catch (e) {
       showError(e);
-      dispatch(setSubscription({ showModal: false, performerId: '' }));
+      dispatch(setSubscription({ showOrderModal: false, showModal: false, performerId: '' }));
       setsubmiting(false);
     }
   };
@@ -94,9 +93,9 @@ function OrderSubscription({ isModal = false } : IProps) {
   };
 
   useEffect(() => {
-    router.events.on('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
+    router.events.on('routeChangeStart', () => dispatch(setSubscription({ showModal: false, showOrderModal: false })));
     return () => {
-      router.events.off('routeChangeStart', () => dispatch(setSubscription({ showModal: false })));
+      router.events.off('routeChangeStart', () => dispatch(setSubscription({ showModal: false, showOrderModal: false })));
     };
   }, []);
 
@@ -109,86 +108,59 @@ function OrderSubscription({ isModal = false } : IProps) {
 
   return (
     <>
-      {showOrderModal && (
-      <Modal
-        key="subscribe_performer"
-        className="subscription-modal"
-        width={500}
-        centered
-        title={null}
-        open={showOrderModal}
-        footer={null}
-        onCancel={() => dispatch(setSubscription({ showOrderModal: false }))}
-      >
-        <div className="confirm-purchase-form">
-          <div className={isModal ? 'left-col' : 'left-col modal'}>
-            <Avatar src={performer?.avatar || '/no-avatar.jpg'} />
-            <div className="p-name">
-              {performer?.name || 'N/A'}
-              {' '}
-              {performer?.verifiedAccount && <TickIcon className="primary-color" />}
-            </div>
-            <div className="p-username">
-              @
-              {performer?.username || 'n/a'}
-            </div>
-            <h2 className="text-center">Order summary</h2>
-            {subscriptionType === 'monthly' && (
-              <>
-                <div className="total-due">
-                  <h3 className="price">
-                    Total due today
-                  </h3>
-                  <h3 className="price">
-                    $
-                    {(performer?.monthlyPrice || 0).toFixed(2)}
-                  </h3>
-                </div>
-                <h5 className="text-center">
-                  You'll pay
-                  $
-                  {(performer?.monthlyPrice || 0).toFixed(2)}
-                  {' '}
-                  monthly on the
-                  {' '}
-                  {new Date().getDate()}
-                  {getOrdinalIndicator(new Date().getDate())}
-                </h5>
-              </>
-            )}
-            {subscriptionType === 'yearly' && (
-            <>
-              <div className="total-due">
-                <h3 className="price">
-                  Total due today
-                </h3>
-                <h3 className="price">
-                  $
-                  {(performer?.yearlyPrice || 0).toFixed(2)}
-                </h3>
-              </div>
-              <h5 className="text-center">
-                You'll pay
-                $
-                {(performer?.yearlyPrice || 0).toFixed(2)}
-                {' '}
-                yearly on
-                {' '}
-                {moment().format('MMMM')}
-              </h5>
-            </>
-            )}
-            {paymentGateway === 'stripe' && <CardSelector active={showOrderModal} onSelect={(id: string) => setCardId(id)} />}
-            <Button type="primary" onClick={subscribe} block>
-              Subscribe Now
-            </Button>
-            <p>
-              Please confirm your purchase by clicking the “Subscribe Now” button.
-            </p>
-          </div>
+      <h2 className="text-center">Order summary</h2>
+      {subscriptionType === 'monthly' && (
+      <>
+        <div className="total-due">
+          <h3 className="price">
+            Total due today
+          </h3>
+          <h3 className="price">
+            $
+            {(performer?.monthlyPrice || 0).toFixed(2)}
+          </h3>
         </div>
-      </Modal>
+        <h5 className="text-center">
+          You'll pay
+          $
+          {(performer?.monthlyPrice || 0).toFixed(2)}
+          {' '}
+          monthly on the
+          {' '}
+          {new Date().getDate()}
+          {getOrdinalIndicator(new Date().getDate())}
+        </h5>
+      </>
       )}
+      {subscriptionType === 'yearly' && (
+      <>
+        <div className="total-due">
+          <h3 className="price">
+            Total due today
+          </h3>
+          <h3 className="price">
+            $
+            {(performer?.yearlyPrice || 0).toFixed(2)}
+          </h3>
+        </div>
+        <h5 className="text-center">
+          You'll pay
+          $
+          {(performer?.yearlyPrice || 0).toFixed(2)}
+          {' '}
+          yearly on
+          {' '}
+          {moment().format('MMMM')}
+        </h5>
+      </>
+      )}
+      {paymentGateway === 'stripe' && <CardSelector active={showOrderModal} onSelect={(id: string) => setCardId(id)} />}
+      <Button type="primary" onClick={subscribe} block>
+        Subscribe Now
+      </Button>
+      <p className="text-center">
+        Please confirm your purchase by clicking the “Subscribe Now” button.
+      </p>
       <Loader active={submiting} customText="Your payment is processing, it might take 15 seconds to 1 min." />
     </>
   );

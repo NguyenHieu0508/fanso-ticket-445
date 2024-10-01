@@ -9,7 +9,8 @@ import {
   Alert,
   Modal,
   Divider,
-  message
+  message,
+  Spin
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -23,11 +24,16 @@ import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
 import StripeCardForm from '@components/payment/stripe-card-form';
 import UnlockContent from '@components/post/unlock-content';
-import { connect, useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { IPaymentCard } from '@interfaces/payment';
 import { paymentService } from '@services/payment.service';
 import { cookieService } from '@services/cookies.service';
 import OrderSubscription from '@components/subscription/order-subscription';
+import SubscriptionProvider from '@components/subscription/subscription-provider';
+
+import { setSubscription } from '@redux/subscription/actions';
+import moment from 'moment';
+import { getOrdinalIndicator } from '@lib/date';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -46,6 +52,11 @@ type IProps = {
   previousRoute: string;
 };
 
+type Props = {
+  showOrderModal: boolean;
+  subscriptionType : string;
+};
+
 function ProfileContainer({
   performer, previousRoute
 }: IProps) {
@@ -53,11 +64,12 @@ function ProfileContainer({
 
   const currentUser = useSelector((state:any) => state.user.current) as IUser;
   const settings = useSelector((state:any) => state.settings);
+  const { showOrderModal, subscriptionType }: Props = useSelector((state: any) => state.subscription);
   const router = useRouter();
+  const dispatch = useDispatch();
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [connectUrl, setConnectUrl] = useState('');
-  const [showOrderSubscriptionModal, setShowOrderSubscriptionModal] = useState(false);
   const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] = useState(false);
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
@@ -71,9 +83,9 @@ function ProfileContainer({
     try {
       setSubmiting(true);
       await paymentService.addCard(settings.paymentGateway, payload);
-      message.success('Payment card added successfully');
-      setConfirmSubscriptionModal(true);
       getCards();
+      message.success('Payment card added successfully');
+      setShowAddCardModal(false);
     } catch (e) {
       showError(e);
     } finally {
@@ -144,11 +156,12 @@ function ProfileContainer({
   ];
 
   useEffect(() => {
+    setConfirmSubscriptionModal(true);
+
     const fetchData = async () => {
       const refPostId = cookieService.getCookie('refPostId');
       const performerId = cookieService.getCookie('performerSupport');
       if (performerId && performerId === performer._id) {
-        setConfirmSubscriptionModal(true);
         cookieService.removeCookie('performerSupport');
         cookieService.removeCookie('refPostId');
       }
@@ -304,13 +317,23 @@ function ProfileContainer({
         )}
       </div>
       {showConfirmSubscriptionModal && (
-        <SelectSubscription
-          onCancelConfirmSubscription={() => setConfirmSubscriptionModal(false)}
-          performer={performer}
-          showModal={showConfirmSubscriptionModal}
-          onHandleAddCard={() => setShowAddCardModal(true)}
-          onHandleOrder={() => setShowOrderSubscriptionModal(true)}
-        />
+        <Modal
+          key="select_form"
+          width={500}
+          centered
+          title={null}
+          open={showConfirmSubscriptionModal}
+          footer={null}
+          onCancel={() => setConfirmSubscriptionModal(false)}
+        >
+          <SubscriptionProvider performer={performer}>
+            <SelectSubscription
+              onCancelConfirmSubscription={() => setConfirmSubscriptionModal(false)}
+              performer={performer}
+              onHandleAddCard={() => setShowAddCardModal(true)}
+            />
+          </SubscriptionProvider>
+        </Modal>
       ) }
       {showUnlockContentModal && (
       <Modal
@@ -322,7 +345,9 @@ function ProfileContainer({
         footer={null}
         onCancel={() => setShowUnlockContentModal(false)}
       >
-        <UnlockContent performer={performer} />
+        <SubscriptionProvider performer={performer}>
+          <UnlockContent performer={performer} />
+        </SubscriptionProvider>
       </Modal>
       ) }
       {showAddCardModal && (
@@ -338,18 +363,80 @@ function ProfileContainer({
         {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
         <>
           {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
-          <>
+          <SubscriptionProvider performer={performer}>
+            <h2 className="text-center">Add your card</h2>
+            {subscriptionType === 'monthly' && (
+            <>
+              <div className="total-due">
+                <h3 className="price">
+                  Total due today
+                </h3>
+                <h3 className="price">
+                  $
+                  {(performer?.monthlyPrice || 0).toFixed(2)}
+                </h3>
+              </div>
+              <div className="due-day">
+                You'll pay
+                $
+                {(performer?.monthlyPrice || 0).toFixed(2)}
+                {' '}
+                monthly on the
+                {' '}
+                {new Date().getDate()}
+                {getOrdinalIndicator(new Date().getDate())}
+              </div>
+            </>
+            )}
+            {subscriptionType === 'yearly' && (
+            <>
+              <div className="total-due">
+                <h3 className="price">
+                  Total due today
+                </h3>
+                <h3 className="price">
+                  $
+                  {(performer?.yearlyPrice || 0).toFixed(2)}
+                </h3>
+              </div>
+              <div className="due-day">
+                You'll pay
+                $
+                {(performer?.yearlyPrice || 0).toFixed(2)}
+                {' '}
+                yearly on
+                {' '}
+                {moment().format('MMMM')}
+              </div>
+            </>
+            )}
             <div className={style['card-form']}>
               <StripeCardForm submit={handleAddCard} submiting={submiting} />
             </div>
             <Divider>You can add up to 10 cards.</Divider>
-          </>
+          </SubscriptionProvider>
           )}
         </>
       </Modal>
       ) }
-      <OrderSubscription isModal={showOrderSubscriptionModal} />
+      {(!!cards?.length && showOrderModal)
+       && (
+       <Modal
+         key="order_form"
+         width={500}
+         centered
+         title={null}
+         open={showOrderModal}
+         footer={null}
+         onCancel={() => dispatch(setSubscription({ showOrderModal: false, performerId: '' }))}
+       >
+         <SubscriptionProvider performer={performer}>
+           <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
+         </SubscriptionProvider>
+       </Modal>
+       )}
       {!!performer && <ModalWelcomeVideo performer={performer} />}
+      {fetching && <div className="text-center"><Spin /></div>}
     </div>
   );
 }

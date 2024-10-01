@@ -181,7 +181,7 @@ function FanRegisterForm({
                 By signing up you agree to our
                 {' '}
                 <Link href="/page/terms-of-service" target="_blank">
-                  Terms of Service
+                  Terms
                 </Link>
                 {' '}
                 and
@@ -192,7 +192,7 @@ function FanRegisterForm({
                 .
               </p>
               <p>
-                Have an account already?
+                Already have an account?
                 &nbsp;
                 <Link href="/auth/login">
                   Log in here.
