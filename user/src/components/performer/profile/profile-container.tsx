@@ -156,12 +156,11 @@ function ProfileContainer({
   ];
 
   useEffect(() => {
-    setConfirmSubscriptionModal(true);
-
     const fetchData = async () => {
       const refPostId = cookieService.getCookie('refPostId');
       const performerId = cookieService.getCookie('performerSupport');
       if (performerId && performerId === performer._id) {
+        setConfirmSubscriptionModal(true);
         cookieService.removeCookie('performerSupport');
         cookieService.removeCookie('refPostId');
       }

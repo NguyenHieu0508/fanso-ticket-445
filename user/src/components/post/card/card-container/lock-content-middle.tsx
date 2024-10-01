@@ -5,8 +5,8 @@ import {
 } from '@ant-design/icons';
 import { IFeed } from '@interfaces/feed';
 import { connect, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
-import { getThumbnail, showError } from '@lib/utils';
+import { useState } from 'react';
+import { getThumbnail } from '@lib/utils';
 import {
   Button, Divider, Modal, message
 } from 'antd';
@@ -16,31 +16,21 @@ import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { cookieService } from '@services/cookies.service';
 import { ISettings } from '@interfaces/setting';
-import { paymentService } from '@services/payment.service';
-import { IPaymentCard } from '@interfaces/payment';
 import style from './lock-content-middle.module.scss';
 
-const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false });
-const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 const LoginForm = dynamic(() => import('@components/auth/login-form'), { ssr: false });
 const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'), { ssr: false });
 const AuthForm = dynamic(() => import('@components/auth/auth-form'), { ssr: false });
-const OrderSubscription = dynamic(() => import('@components/subscription/order-subscription'), { ssr: false });
-const SubscribeButtons = dynamic(() => (import('@components/performer/buttons/subscribe-buttons')), { ssr: false });
-const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/confirm-subscription'), { ssr: false });
 
 const ViewTeaserBtn = dynamic(() => import('./view-teaser-btn'), { ssr: false });
 const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'), { ssr: false });
 
 type Props = {
   feed: IFeed;
-  settings: ISettings;
-
 };
 
 function LockContentMiddle({
-  feed,
-  settings
+  feed
 }: Props) {
   const [isHovered, setHover] = useState(false);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
@@ -147,7 +137,6 @@ function LockContentMiddle({
           </span>
         </div>
       )}
-      {showRegisterModal && (
       <Modal
         key="register_form"
         width={500}
@@ -163,8 +152,6 @@ function LockContentMiddle({
           isModal
         />
       </Modal>
-      )}
-      {showLoginModal && (
       <Modal
         key="login_form"
         width={500}
@@ -177,8 +164,6 @@ function LockContentMiddle({
         <h2 className="text-center">booster Log In</h2>
         <LoginForm />
       </Modal>
-      )}
-      {showAuthModal && (
       <Modal
         key="auth_form"
         width={450}
@@ -190,8 +175,6 @@ function LockContentMiddle({
       >
         <AuthForm onLogin={() => { handleAuthForm('login'); }} onRegister={() => { handleAuthForm('register'); }} />
       </Modal>
-      ) }
-      {/* <OrderSubscription /> */}
       {showPurchaseModal && <ConfirmPurchase feed={feed} open={showPurchaseModal} onClose={() => setShowPurchaseModal(false)} />}
     </div>
   );
