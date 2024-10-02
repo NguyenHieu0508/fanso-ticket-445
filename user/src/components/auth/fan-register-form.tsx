@@ -107,7 +107,7 @@ function FanRegisterForm({
                   }
                 ]}
               >
-                <Input placeholder="First name" />
+                <Input placeholder="First name" autoCapitalize="none" />
               </Form.Item>
               <Form.Item
                 name="lastName"
@@ -120,7 +120,7 @@ function FanRegisterForm({
                   }
                 ]}
               >
-                <Input placeholder="Last name" />
+                <Input placeholder="Last name" autoCapitalize="none" />
               </Form.Item>
               <Form.Item
                 name="username"
@@ -134,7 +134,7 @@ function FanRegisterForm({
                   { min: 3, message: 'Username must containt at least 3 characters' }
                 ]}
               >
-                <Input placeholder="User name: jonh123, smith,..." />
+                <Input placeholder="User name: jonh123, smith,..." autoCapitalize="none" />
               </Form.Item>
               <Form.Item
                 name="email"
@@ -150,7 +150,7 @@ function FanRegisterForm({
                   }
                 ]}
               >
-                <Input placeholder="Email address" />
+                <Input placeholder="Email address" autoCapitalize="none" />
               </Form.Item>
               <Form.Item
                 name="password"
@@ -164,7 +164,7 @@ function FanRegisterForm({
                   { required: true, message: 'Please enter your password.' }
                 ]}
               >
-                <Input.Password placeholder="Password" />
+                <Input.Password placeholder="Password" autoCapitalize="none" />
               </Form.Item>
               <Button
                 type="primary"

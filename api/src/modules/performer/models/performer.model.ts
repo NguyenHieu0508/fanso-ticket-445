@@ -96,6 +96,7 @@ export class PerformerModel extends Document {
     totalFeeds: number;
     totalStreamTime: number;
     followers: number;
+    following: number;
   };
 
   // score custom from other info like likes, subscribes, views....

@@ -356,7 +356,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="First name" />
+                    <Input placeholder="First name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -372,7 +372,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Last name" />
+                    <Input placeholder="Last name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -392,7 +392,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Display name" />
+                    <Input placeholder="Display name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -409,7 +409,7 @@ function ModelRegisterForm({
                       { min: 3, message: 'username must contain at least 3 characters' }
                     ]}
                   >
-                    <Input placeholder="Username" />
+                    <Input placeholder="Username" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={24}>
@@ -427,7 +427,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input className={style['register-input']} placeholder="Email address" />
+                    <Input className={style['register-input']} placeholder="Email address" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -444,7 +444,7 @@ function ModelRegisterForm({
                       { required: true, message: 'Please input your password!' }
                     ]}
                   >
-                    <Input.Password placeholder="Password" />
+                    <Input.Password placeholder="Password" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -467,7 +467,7 @@ function ModelRegisterForm({
                       })
                     ]}
                   >
-                    <Input.Password placeholder="Confirm password" />
+                    <Input.Password placeholder="Confirm password" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -509,7 +509,7 @@ function ModelRegisterForm({
                     name="city"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="City" />
+                    <Input placeholder="City" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 {showSchoolName && (
@@ -518,7 +518,7 @@ function ModelRegisterForm({
                     name="schoolName"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="School Name" />
+                    <Input placeholder="School Name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 )}
@@ -533,7 +533,7 @@ function ModelRegisterForm({
                         message: 'Please enter valid phone number format eg +86 800 555 1234'
                       }]}
                   >
-                    <Input placeholder="Phone Number" />
+                    <Input placeholder="Phone Number" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -541,7 +541,7 @@ function ModelRegisterForm({
                     name="position"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Position (optional)" />
+                    <Input placeholder="Position (optional)" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -549,7 +549,7 @@ function ModelRegisterForm({
                     name="jersey"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Jersey # (optional)" />
+                    <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 {educationType === 'College' && (
@@ -558,7 +558,7 @@ function ModelRegisterForm({
                     name="previousSchoolName"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Previous High School" />
+                    <Input placeholder="Previous High School" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 )}
@@ -568,7 +568,7 @@ function ModelRegisterForm({
                     name="instagram"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -576,7 +576,7 @@ function ModelRegisterForm({
                     name="tiktok"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -584,7 +584,7 @@ function ModelRegisterForm({
                     name="twitter"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<XOutlined />} placeholder="Twitter" />
+                    <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -592,7 +592,7 @@ function ModelRegisterForm({
                     name="personalWeb"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore="https://" placeholder="Web" />
+                    <Input addonBefore="https://" placeholder="Web" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Divider>Agent/Manager Info (all optional)</Divider>
@@ -612,7 +612,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Name" />
+                    <Input placeholder="Name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -620,7 +620,7 @@ function ModelRegisterForm({
                     name="company"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input className={style['register-input']} placeholder="Company" />
+                    <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -628,7 +628,7 @@ function ModelRegisterForm({
                     name="managerEmail"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input className={style['register-input']} placeholder="Email" />
+                    <Input className={style['register-input']} placeholder="Email" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -636,7 +636,7 @@ function ModelRegisterForm({
                     name="managerPhoneNumber"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Phone" />
+                    <Input placeholder="Phone" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -644,7 +644,7 @@ function ModelRegisterForm({
                     name="invilationCode"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Invitation Code" />
+                    <Input placeholder="Invitation Code" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
               </Row>

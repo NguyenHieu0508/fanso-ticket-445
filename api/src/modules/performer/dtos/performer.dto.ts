@@ -113,6 +113,7 @@ export class PerformerDto {
     totalProducts: number;
     totalFeeds: number;
     followers: number;
+    following: number;
     totalStreamTime: number;
   };
 

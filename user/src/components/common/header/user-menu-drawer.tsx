@@ -1,7 +1,7 @@
 import {
   BankOutlined, BlockOutlined, BookOutlined, CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
-  NotificationOutlined, PictureOutlined, PlusCircleOutlined, ShoppingCartOutlined,
+  NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
 import { shortenLargeNumber } from '@lib/number';
@@ -133,6 +133,22 @@ function UserMenuDrawer({
                 {shortenLargeNumber(currentUser.stats?.totalSubscriptions || 0)}
               </Link>
             )}
+          </div>
+          <div className={style['sub-info']}>
+            <div>
+              {!!currentUser.isPerformer && (
+              <Link href="/athlete/my-subscriber" className={style['user-balance']}>
+                Follower
+                &nbsp;
+                {shortenLargeNumber(currentUser.stats?.followers || 0)}
+              </Link>
+              ) }
+            </div>
+            <Link href="/athlete/my-subscriber" className={style['user-balance']}>
+              Following
+              &nbsp;
+              {shortenLargeNumber(currentUser.stats?.following || 0)}
+            </Link>
           </div>
         </>
       )}
