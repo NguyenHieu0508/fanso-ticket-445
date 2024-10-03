@@ -38,41 +38,41 @@
 
   .sub-info {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
+    flex-direction: row-reverse;
     align-items: center;
     margin: 10px 0;
     font-size: 12px;
 
-    a {
+    .user-balance {
       color: var(--colorDarkGrey);
 
-      &.user-balance {
-        display: inline-flex;
-        align-items: center;
-        font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      min-width: 150px;
+
+      svg {
+        height: 25px;
+        width: auto;
+      }
+
+
+      :global .anticon {
+        font-size: 18px;
 
         svg {
-          height: 25px;
-          width: auto;
+          height: unset;
         }
+      }
 
+      :global .anticon-plus-circle {
+        color: var(--colorPrimary);
+        margin: 0 5px;
+        font-size: 18px;
 
-        :global .anticon {
-          font-size: 18px;
-
-          svg {
-            height: unset;
-          }
-        }
-
-        :global .anticon-plus-circle {
-          color: var(--colorPrimary);
-          margin: 0 5px;
-          font-size: 18px;
-
-          svg {
-            height: unset;
-          }
+        svg {
+          height: unset;
         }
       }
     }

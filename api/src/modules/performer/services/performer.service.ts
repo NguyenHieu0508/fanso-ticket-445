@@ -240,6 +240,13 @@ export class PerformerService {
     return new PerformerDto(model);
   }
 
+  public async findHiddenAccount(): Promise<string[]> {
+    const performerIds = await this.performerModel.find({
+      hideAccount: true
+    }).select('_id').lean();
+    return performerIds.map((performer) => performer._id.toString());
+  }
+
   public async findByIds(ids: any[]): Promise<PerformerDto[]> {
     const performers = await this.performerModel
       .find({

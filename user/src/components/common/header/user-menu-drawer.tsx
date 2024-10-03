@@ -2,8 +2,10 @@ import {
   BankOutlined, BlockOutlined, BookOutlined, CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
-  ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined
+  ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined, TeamOutlined,
+  UserAddOutlined
 } from '@ant-design/icons';
+
 import { shortenLargeNumber } from '@lib/number';
 import { logout } from '@redux/auth/actions';
 import {
@@ -113,7 +115,7 @@ function UserMenuDrawer({
               <WalletIcon />
               &nbsp;
               $
-              {(currentUser.balance || 0).toFixed(2)}
+              {shortenLargeNumber((currentUser.balance || 0).toFixed(2))}
               {!currentUser.isPerformer && <PlusCircleOutlined />}
             </a>
             {currentUser.isPerformer ? (
@@ -135,20 +137,22 @@ function UserMenuDrawer({
             )}
           </div>
           <div className={style['sub-info']}>
-            <div>
-              {!!currentUser.isPerformer && (
-              <Link href="/athlete/my-subscriber" className={style['user-balance']}>
-                Follower
-                &nbsp;
-                {shortenLargeNumber(currentUser.stats?.followers || 0)}
-              </Link>
-              ) }
+            {currentUser.isPerformer && (
+            <div className={style['user-balance']}>
+              <UserAddOutlined />
+              &nbsp;
+              Follower
+              &nbsp;
+              {shortenLargeNumber(currentUser.stats?.followers || 0)}
             </div>
-            <Link href="/athlete/my-subscriber" className={style['user-balance']}>
+            ) }
+            <div className={style['user-balance']}>
+              <TeamOutlined />
+              &nbsp;
               Following
               &nbsp;
               {shortenLargeNumber(currentUser.stats?.following || 0)}
-            </Link>
+            </div>
           </div>
         </>
       )}

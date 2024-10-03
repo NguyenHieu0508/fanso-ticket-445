@@ -167,7 +167,7 @@ export class PaymentService {
         await this.socketUserService.emitToUsers(
           transaction.sourceId,
           'payment_status_callback',
-          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
+          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}` }
         );
         return new PaymentDto(transaction).toResponse();
       }
@@ -205,7 +205,7 @@ export class PaymentService {
         await this.socketUserService.emitToUsers(
           transaction.sourceId,
           'payment_status_callback',
-          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}` }
+          { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}` }
         );
       }
       await transaction.save();

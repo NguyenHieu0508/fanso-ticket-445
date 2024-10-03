@@ -68,11 +68,13 @@ function SubscribeButtons({
         </Button>
       </div>
       )}
+      {!performer?.isSubscribed && (
       <h3 className="text-center">
         Support student-athlete
         {' '}
         {(performer?.name || performer?.username)}
       </h3>
+      )}
       {!performer?.isSubscribed && (
         <div className={classNames(
           style['subscription-bl']

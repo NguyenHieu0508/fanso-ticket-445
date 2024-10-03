@@ -183,10 +183,11 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
   // use static field in the component
   const { noredirect, authenticate, onlyPerformer } = Component as any;
   const { token } = nextCookie(ctx);
-  // load user if needed
-  if (token) {
+  if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
+  else if (token) {
+    // load user if needed
     await loadUser(token, store, ctx);
-  } else if (authenticate) await auth(ctx, store, noredirect, onlyPerformer);
+  }
 
   // Wait for all page actions to dispatch
   const pageProps = {

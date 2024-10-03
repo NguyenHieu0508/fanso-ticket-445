@@ -292,7 +292,7 @@ export class StripeService {
           }
         ],
         mode: 'subscription',
-        success_url: `${process.env.USER_URL}/payment/success`,
+        success_url: `${process.env.USER_URL}/payment/success&performerId=${performerId}`,
         cancel_url: `${process.env.USER_URL}/payment/cancel`
       });
 

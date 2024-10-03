@@ -89,7 +89,7 @@ export class WebhooksPaymentService {
         data: new PaymentDto(transaction)
       }
     );
-    const redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
+    const redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
     redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
     return { ok: true };
   }
@@ -257,7 +257,7 @@ export class WebhooksPaymentService {
               data: new PaymentDto(renewalTransaction)
             }
           );
-          redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
+          redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
           break;
         }
         transaction.status = PAYMENT_STATUS.SUCCESS;
@@ -269,7 +269,7 @@ export class WebhooksPaymentService {
             data: new PaymentDto(transaction)
           }
         );
-        redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}`;
+        redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;
       default: break;
     }
