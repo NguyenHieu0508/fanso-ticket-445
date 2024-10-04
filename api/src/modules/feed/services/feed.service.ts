@@ -181,7 +181,7 @@ export class FeedService {
 
   public async findOne(id: string, user: UserDto, jwToken: string): Promise<FeedDto> {
     const hideAccounts = await this.performerService.findHiddenAccounts();
-    const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((pid) => pid.toString() !== user._id.toString()) : [];
+    const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((pid) => pid.toString() !== user?._id.toString()) : [];
     const query = isObjectId(id) ? { _id: id, fromSourceId: { $nin: hideAccountIds } } : { slug: id, fromSourceId: { $nin: hideAccountIds } };
     const feed = await this.feedModel.findOne(query);
     if (!feed) {
@@ -397,7 +397,7 @@ export class FeedService {
 
     // check hidden account
     const hideAccounts = await this.performerService.findHiddenAccounts();
-    const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((id) => id.toString() !== user._id.toString()) : [];
+    const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((id) => id.toString() !== user?._id.toString()) : [];
 
     // check performer block user
     if (user && !user.isPerformer && !req.performerId) {
@@ -418,7 +418,9 @@ export class FeedService {
       const folPerIds = follows.map((s) => `${s.followingId}`);
       const performerIds = uniq(subPerIds.concat(folPerIds));
       query.fromSourceId = { $in: performerIds, $nin: hideAccountIds };
-      if ((user && user.isPerformer)) delete query.fromSourceId;
+      if ((user && user.isPerformer)) {
+        query.fromSourceId = { $nin: hideAccountIds };
+      }
     }
 
     if (req.performerId) {
