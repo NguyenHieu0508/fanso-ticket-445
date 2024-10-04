@@ -180,7 +180,9 @@ export class FeedService {
   }
 
   public async findOne(id: string, user: UserDto, jwToken: string): Promise<FeedDto> {
-    const query = isObjectId(id) ? { _id: id } : { slug: id };
+    const hideAccounts = await this.performerService.findHiddenAccounts();
+    const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((pid) => pid.toString() !== user._id.toString()) : [];
+    const query = isObjectId(id) ? { _id: id, fromSourceId: { $nin: hideAccountIds } } : { slug: id, fromSourceId: { $nin: hideAccountIds } };
     const feed = await this.feedModel.findOne(query);
     if (!feed) {
       throw new EntityNotFoundException();
@@ -393,11 +395,15 @@ export class FeedService {
       status: STATUS.ACTIVE
     } as any;
 
+    // check hidden account
+    const hideAccounts = await this.performerService.findHiddenAccounts();
+    const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((id) => id.toString() !== user._id.toString()) : [];
+
     // check performer block user
     if (user && !user.isPerformer && !req.performerId) {
       const blocks = await this.blockService.userSearch(user._id);
       const performerIds = blocks?.length > 0 ? blocks.map((b) => b.sourceId) : [];
-      query.fromSourceId = { $nin: performerIds };
+      query.fromSourceId = { $nin: performerIds.concat(hideAccountIds) };
     }
 
     if (req.isHome === 'true') {
@@ -411,7 +417,7 @@ export class FeedService {
       const subPerIds = subscriptions.map((s) => `${s.performerId}`);
       const folPerIds = follows.map((s) => `${s.followingId}`);
       const performerIds = uniq(subPerIds.concat(folPerIds));
-      query.fromSourceId = { $in: performerIds };
+      query.fromSourceId = { $in: performerIds, $nin: hideAccountIds };
       if ((user && user.isPerformer)) delete query.fromSourceId;
     }
 

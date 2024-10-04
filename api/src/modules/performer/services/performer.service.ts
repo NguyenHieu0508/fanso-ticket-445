@@ -163,8 +163,9 @@ export class PerformerService {
     user?: UserDto
   ): Promise<PerformerDto> {
     const query = !isObjectId(username) ? {
-      username: username.trim()
-    } : { _id: username };
+      username: username.trim(),
+      hideAccount: false
+    } : { _id: username, hideAccount: false };
     const model = await this.performerModel.findOne(query).lean();
     if (!model) throw new EntityNotFoundException();
     let isBlocked = false;
@@ -240,11 +241,11 @@ export class PerformerService {
     return new PerformerDto(model);
   }
 
-  public async findHiddenAccount(): Promise<string[]> {
-    const performerIds = await this.performerModel.find({
+  public async findHiddenAccounts() {
+    const hideAccounts = await this.performerModel.find({
       hideAccount: true
-    }).select('_id').lean();
-    return performerIds.map((performer) => performer._id.toString());
+    });
+    return hideAccounts;
   }
 
   public async findByIds(ids: any[]): Promise<PerformerDto[]> {

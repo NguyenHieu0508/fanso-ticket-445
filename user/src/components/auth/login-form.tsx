@@ -37,14 +37,14 @@ function LoginForm({
           validateTrigger={['onChange', 'onBlur']}
           rules={[{ required: true, message: 'Email/Username is missing' }]}
         >
-          <Input className={style['login-input']} disabled={loginAuth.requesting} placeholder="Email or Username" />
+          <Input className={style['login-input']} disabled={loginAuth.requesting} placeholder="Email or Username" autoCapitalize="none" />
         </Form.Item>
         <Form.Item
           name="password"
           validateTrigger={['onChange', 'onBlur']}
           rules={[{ required: true, message: 'Please enter your password!' }]}
         >
-          <Input.Password className={style['login-input']} disabled={loginAuth.requesting} placeholder="Password" />
+          <Input.Password className={style['login-input']} disabled={loginAuth.requesting} placeholder="Password" autoCapitalize="none" />
         </Form.Item>
         <p style={{ padding: '0 20px' }}>
           <Link
