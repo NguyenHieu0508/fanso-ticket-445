@@ -18,6 +18,7 @@ const schema = new Schema({
   meta: Schema.Types.Mixed,
   streamId: Types.ObjectId,
   performerId: Types.ObjectId,
+  createdBy: String,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

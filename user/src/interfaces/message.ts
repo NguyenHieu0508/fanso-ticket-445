@@ -32,6 +32,8 @@ export interface IConversation {
   performerId: string;
 
   streamId: string;
+
+  createdBy: string;
 }
 
 export interface IMessage {

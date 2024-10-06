@@ -162,14 +162,14 @@ export function MessageList({
               {fetching && <div className="text-center" style={{ margin: '30px 0' }}><Spin /></div>}
               {renderMessages()}
               {!fetching && !items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
-              {/* {!conversation.isSubscribed && (
+              {(!conversation.isSubscribed && conversation.createdBy !== 'performer') && (
               <Link href={{ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
                 <div className={style['sub-text']}>Please subscribe to this athlete to start the conversation!</div>
               </Link>
-              )} */}
+              )}
               {conversation.isBlocked && <div className={style['sub-text']}>This athlete has blocked you!</div>}
             </div>
-            <Compose disabled={conversation.isBlocked} conversation={conversation} />
+            <Compose disabled={conversation.isBlocked || (!conversation.isSubscribed && conversation.createdBy !== 'performer')} conversation={conversation} />
           </>
         )
         : <p className="text-center" style={{ margin: '30px 0' }}>Click on conversation to start</p>}

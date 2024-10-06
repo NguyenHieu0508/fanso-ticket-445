@@ -19,6 +19,8 @@ export class ConversationDto {
 
   meta: any;
 
+  createdBy?: string;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -54,7 +56,8 @@ export class ConversationDto {
         'isSubscribed',
         'isBlocked',
         'streamId',
-        'performerId'
+        'performerId',
+        'createdBy'
       ])
     );
   }

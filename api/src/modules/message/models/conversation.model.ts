@@ -17,6 +17,8 @@ export class ConversationModel extends Document {
 
   meta?: any;
 
+  createdBy?: string;
+
   createdAt?: Date;
 
   updatedAt?: Date;

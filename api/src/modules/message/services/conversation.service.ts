@@ -95,6 +95,7 @@ export class ConversationService {
       conversation = await this.conversationModel.create({
         type: CONVERSATION_TYPE.PRIVATE,
         recipients: [sender, receiver],
+        createdBy: sender.source,
         createdAt: new Date(),
         updatedAt: new Date()
       });
