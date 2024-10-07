@@ -570,6 +570,30 @@ export class StripeService {
     }
   }
 
+  public async listAllConnectedAccounts() {
+    let hasMore = true;
+    let startingAfter = 'acct_1Q6Lg1FKtQ8doN1f';
+    const completeAccounts = [];
+    const stripe = this.getCredentials();
+
+    while (hasMore) {
+      const accounts = await stripe.accounts.list({
+        limit: 100, // maximum is 100
+        starting_after: startingAfter
+      });
+
+      // Check if the account has no pending requirements
+      completeAccounts.push(accounts);
+
+      hasMore = accounts.has_more;
+      if (hasMore) {
+        startingAfter = accounts.data[accounts.data.length - 1].id;
+      }
+    }
+
+    return completeAccounts;
+  }
+
   // public async updateIdentityDocument(payload: any, user: any) {
   //   try {
   //     const stripeConnectAccount = await this.getConnectAccount(user._id);

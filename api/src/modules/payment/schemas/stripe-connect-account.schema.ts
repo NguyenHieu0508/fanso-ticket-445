@@ -29,7 +29,7 @@ export const StripeConnectAccountSchema = new Schema({
   },
   status: {
     type: String,
-    default: 'pending'
+    default: 'rejected'
   },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }

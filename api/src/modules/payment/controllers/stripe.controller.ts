@@ -8,21 +8,33 @@ import {
   Body,
   ValidationPipe,
   UsePipes,
-  Get
+  Get,
+  Inject,
+  forwardRef
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { StripeService } from '../services';
+import { Model } from 'mongoose';
+import { PerformerService } from 'src/modules/performer/services';
+import { StripeService, WebhooksPaymentService } from '../services';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
+import { StripeConnectAccountModel } from '../models';
+import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER } from '../providers';
 
 @Injectable()
 @Controller('stripe')
 export class StripeController {
   constructor(
-    private readonly stripeService: StripeService
+    private readonly stripeService: StripeService,
+    @Inject(forwardRef(() => PerformerService))
+    private readonly performerService: PerformerService,
+    @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
+    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
+    private readonly webhooksPaymentService: WebhooksPaymentService
+
   ) {}
 
   @Post('/cards')
@@ -68,6 +80,34 @@ export class StripeController {
     @CurrentUser() user: PerformerDto
   ) {
     const resp = await this.stripeService.retrieveConnectAccount(user);
+    return DataResponse.ok(resp);
+  }
+
+  @Get('accounts')
+  @HttpCode(HttpStatus.OK)
+  async getAllAccounts() {
+    const resp = await this.stripeService.listAllConnectedAccounts();
+    resp.forEach((re) => {
+      if (re?.data?.length) {
+        re.data.map(async (acc) => {
+          const per = await this.performerService.findByEmail(acc.email);
+          if (per) {
+            let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({ accountId: acc.id });
+            if (!stripeConnectAccount) {
+              // eslint-disable-next-line new-cap
+              stripeConnectAccount = new this.stripeConnectAccountModel({
+                source: 'performer',
+                sourceId: per._id
+              });
+            }
+            stripeConnectAccount.accountId = acc.id;
+            await stripeConnectAccount.save();
+            // console.log('perfor :', per._id);
+            await this.webhooksPaymentService.updateAccountWebhook(acc, per);
+          }
+        });
+      }
+    });
     return DataResponse.ok(resp);
   }
 

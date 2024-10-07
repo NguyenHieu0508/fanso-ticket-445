@@ -351,7 +351,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.created':
       {
         if (response) {
-          await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status });
+          await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status, updatedAt: new Date() });
           this.stripeService.createIdentityInfo(data);
           return { ok: true };
         }
@@ -360,7 +360,9 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.requires_input':
       {
         if (last_error) {
-          await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: false, verifyDocumentStatus: 'rejected' });
+          await this.performerService.updateOne({ _id: user._id }, {
+            ...user, submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
+          });
         }
         await this.queueEventService.publish(
           VERIFY_DOCUMENT_STATUS_CHANNEL,
@@ -376,7 +378,9 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.verified':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, verifiedDocument: true, verifyDocumentStatus: status });
+        await this.performerService.updateOne({ _id: user._id }, {
+          ...user, verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+        });
         const newPerformer = await this.performerService.findById(metadata.user_id);
         if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
           await this.queueEventService.publish(
@@ -395,7 +399,9 @@ export class WebhooksPaymentService {
       }
       case 'identity.verification_session.processing':
       {
-        await this.performerService.updateOne({ _id: user._id }, { ...user, submittedDocument: true, verifyDocumentStatus: status });
+        await this.performerService.updateOne({ _id: user._id }, {
+          ...user, submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+        });
         break;
       }
       default: break;
@@ -431,7 +437,8 @@ export class WebhooksPaymentService {
                 _id: performer._id
               },
               {
-                stripeCurrentlyDue: null
+                stripeCurrentlyDue: null,
+                updatedAt: new Date()
               }
             );
             break;
@@ -442,7 +449,8 @@ export class WebhooksPaymentService {
                 _id: performer._id
               },
               {
-                verifiedStripe: true
+                verifiedStripe: true,
+                updatedAt: new Date()
               }
             );
           } else {
@@ -451,7 +459,8 @@ export class WebhooksPaymentService {
                 _id: performer._id
               },
               {
-                verifiedStripe: false
+                verifiedStripe: false,
+                updatedAt: new Date()
               }
             );
           }
@@ -461,7 +470,8 @@ export class WebhooksPaymentService {
             },
             {
               stripeCurrentlyDue: currentRequirements,
-              stripeRiskReview: requirement_description
+              stripeRiskReview: requirement_description,
+              updatedAt: new Date()
             }
           );
           if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
@@ -496,6 +506,98 @@ export class WebhooksPaymentService {
       }
       default: break;
     }
+    return { success: true };
+  }
+
+  public async updateAccountWebhook(
+    response: Record<string, any>,
+    performer
+  ): Promise<any> {
+    const { payouts_enabled, details_submitted } = response;
+    // console.log('performer : ', performer._id);
+
+    if (response.requirements) {
+      const { disabled_reason, requirement_description } = response.requirements;
+      const currentRequirements = response.requirements.currently_due;
+      const pastRequirements = response.requirements.past_due;
+      const eventuallyRequirements = response.requirements.eventually_due;
+      if (disabled_reason?.includes('rejected')) {
+        await this.stripeService.updateOne({
+          accountId: response.id
+        }, {
+          status: 'rejected'
+        });
+        await this.performerService.updateOne(
+          {
+            _id: performer._id
+          },
+          {
+            stripeCurrentlyDue: null,
+            updatedAt: new Date()
+          }
+        );
+        return { success: true };
+      }
+      if (!eventuallyRequirements.includes('individual.id_number') && !pastRequirements.includes('individual.id_number') && !currentRequirements.includes('individual.id_number')) {
+        await this.performerService.updateOne(
+          {
+            _id: performer._id
+          },
+          {
+            verifiedStripe: true,
+            updatedAt: new Date()
+          }
+        );
+      } else {
+        await this.performerService.updateOne(
+          {
+            _id: performer._id
+          },
+          {
+            verifiedStripe: false,
+            updatedAt: new Date()
+          }
+        );
+      }
+      await this.performerService.updateOne(
+        {
+          _id: performer._id
+        },
+        {
+          stripeCurrentlyDue: currentRequirements,
+          stripeRiskReview: requirement_description,
+          updatedAt: new Date()
+        }
+      );
+      if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
+        await this.stripeService.updateOne({
+          accountId: response.id
+        }, {
+          status: 'restricted'
+        });
+        currentRequirements?.length > 0 && (
+          await this.queueEventService.publish(
+            NEW_STRIPE_REQUIREMENT_CHANNEL,
+            {
+              channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
+              eventName: EVENT.CREATED,
+              data: {
+                performer,
+                currentRequirements,
+                currentRiskReview: requirement_description
+              }
+            }
+          ));
+      } else if (payouts_enabled && details_submitted) {
+        await this.stripeService.updateOne({
+          accountId: response.id
+        }, {
+          status: 'active'
+        });
+        return { success: true };
+      }
+    }
+
     return { success: true };
   }
 
