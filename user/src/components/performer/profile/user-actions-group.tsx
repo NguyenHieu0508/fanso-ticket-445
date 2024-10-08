@@ -1,6 +1,7 @@
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button
+  Button,
+  message
 } from 'antd';
 import { useRouter } from 'next/router';
 import { connect, ConnectedProps } from 'react-redux';
@@ -32,6 +33,19 @@ function UserActionsGroup({
 }: Props) {
   const router = useRouter();
 
+  const handleMessage = async () => {
+    if (!performer.isSubscribed) {
+      return message.warning('Please subscribe to start the conversation.');
+    }
+    return router.push({
+      pathname: '/messages',
+      query: {
+        toSource: 'performer',
+        toId: (performer._id) || ''
+      }
+    });
+  };
+
   return (
     <div className={classNames(
       style['actions-grp']
@@ -41,13 +55,7 @@ function UserActionsGroup({
       <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />
       <Button
         disabled={!user._id || user.isPerformer}
-        onClick={() => router.push({
-          pathname: '/messages',
-          query: {
-            toSource: 'performer',
-            toId: (performer._id) || ''
-          }
-        })}
+        onClick={() => handleMessage()}
       >
         <MessageIcon />
         <span className="show-mobile">Message</span>

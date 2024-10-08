@@ -1,5 +1,6 @@
 import {
-  Injectable, Inject, forwardRef, ForbiddenException
+  Injectable, Inject, forwardRef, ForbiddenException,
+  HttpException
 } from '@nestjs/common';
 import { EntityNotFoundException } from 'src/kernel';
 import { Model, Types } from 'mongoose';
@@ -73,6 +74,18 @@ export class ConversationService {
     sender: IRecipient,
     receiver: IRecipient
   ): Promise<ConversationDto> {
+    if (receiver.source === 'performer') {
+      const per = await this.performerService.findById(receiver.sourceId);
+      if (per) {
+        const subscribed = await this.subscriptionService.checkSubscribed(
+          per._id,
+          sender.sourceId
+        );
+        if (!subscribed) {
+          throw new HttpException('Please subscribe to start conversation with this athlete', 400);
+        }
+      }
+    }
     let conversation = await this.conversationModel
       .findOne({
         type: CONVERSATION_TYPE.PRIVATE,

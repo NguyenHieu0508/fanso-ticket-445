@@ -75,7 +75,8 @@ const conversationSagas = [
           yield put(loadMessages({ conversationId: conversation._id, limit: 25, offset: 0 }));
         }
       } catch (e) {
-        message.error('Error occurred, please try again later');
+        const error = yield e;
+        message.error(error?.message || 'Error occurred, please try again later');
       }
     }
   },
