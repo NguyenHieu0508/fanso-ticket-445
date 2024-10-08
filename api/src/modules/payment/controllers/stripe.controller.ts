@@ -83,34 +83,6 @@ export class StripeController {
     return DataResponse.ok(resp);
   }
 
-  @Get('accounts')
-  @HttpCode(HttpStatus.OK)
-  async getAllAccounts() {
-    const resp = await this.stripeService.listAllConnectedAccounts();
-    resp.forEach((re) => {
-      if (re?.data?.length) {
-        re.data.map(async (acc) => {
-          const per = await this.performerService.findByEmail(acc.email);
-          if (per) {
-            let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({ accountId: acc.id });
-            if (!stripeConnectAccount) {
-              // eslint-disable-next-line new-cap
-              stripeConnectAccount = new this.stripeConnectAccountModel({
-                source: 'performer',
-                sourceId: per._id
-              });
-            }
-            stripeConnectAccount.accountId = acc.id;
-            await stripeConnectAccount.save();
-            // console.log('perfor :', per._id);
-            await this.webhooksPaymentService.updateAccountWebhook(acc, per);
-          }
-        });
-      }
-    });
-    return DataResponse.ok(resp);
-  }
-
   @Get('accounts/me/login-link')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)

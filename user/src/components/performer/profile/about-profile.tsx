@@ -104,12 +104,12 @@ export function AboutPerformer({
             <Descriptions.Item>
               <InstagramOutlined />
               {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-              <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer nofollow" className="atlaskit-smart-link">
+              <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer noopener" className="atlaskit-smart-link">
                 <div className="js-react-root">
                   <span className="loader-wrapper">
                     <span>
                       <span aria-expanded="false" aria-haspopup="true" data-testid="hover-card-trigger-wrapper">
-                        <a href={`https://www.instagram.com/${performer.instagram}`} role="button" data-testid="inline-card-resolved-view" className="css-118vsk3">
+                        <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer noopener" role="button" data-testid="inline-card-resolved-view" className="css-118vsk3">
                           <span data-testid="inline-card-icon-and-title" className="css-1cwva94">
                             <span className="smart-link-title-wrapper css-0">
                               &nbsp;
