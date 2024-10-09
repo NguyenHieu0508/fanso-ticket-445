@@ -10,9 +10,12 @@ interface P {
   onSelect: Function;
   defaultValue?: string;
   active?: boolean;
+  addNewCard? : boolean;
 }
 
-export function CardSelector({ onSelect, defaultValue, active }: P) {
+export function CardSelector({
+  onSelect, defaultValue, active, addNewCard
+}: P) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const paymentGateway = useSelector((state: any) => state.settings.paymentGateway);
 
@@ -30,13 +33,12 @@ export function CardSelector({ onSelect, defaultValue, active }: P) {
 
   return (
     <Select
-      defaultValue={defaultValue}
       placeholder="Select a payment card"
       onChange={(val) => onSelect(val)}
       style={{ width: '100%', marginBottom: 10 }}
     >
       {!cards.length && <div className="text-center"><Link href="/booster/cards">Add a payment card now.</Link></div>}
-      {cards.length && <div className="text-center"><Link href="/booster/cards">Add New Card</Link></div>}
+      {(cards.length && addNewCard) && <div className="text-center"><Link href="/booster/cards">Add New Card</Link></div>}
       {cards.map((c) => (
         <Select.Option key={c._id} value={c.token}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
@@ -51,5 +53,6 @@ export function CardSelector({ onSelect, defaultValue, active }: P) {
 
 CardSelector.defaultProps = {
   defaultValue: '',
-  active: false
+  active: false,
+  addNewCard: true
 };

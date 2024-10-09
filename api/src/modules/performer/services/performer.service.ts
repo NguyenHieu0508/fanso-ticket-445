@@ -163,11 +163,10 @@ export class PerformerService {
     user?: UserDto
   ): Promise<PerformerDto> {
     const query = !isObjectId(username) ? {
-      username: username.trim(),
-      hideAccount: false
-    } : { _id: username, hideAccount: false };
+      username: username.trim()
+    } : { _id: username };
     const model = await this.performerModel.findOne(query).lean();
-    if (!model) throw new EntityNotFoundException();
+    if (!model || (model.hideAccount && model._id !== user._id)) throw new EntityNotFoundException();
     let isBlocked = false;
     if (countryCode && `${user?._id}` !== `${model._id}` && !user?.isPerformer) {
       isBlocked = await this.performerBlockService.checkBlockedCountryByIp(model._id, countryCode);

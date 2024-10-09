@@ -7,7 +7,7 @@ import { setSubscription } from '@redux/subscription/actions';
 import { paymentService } from '@services/payment.service';
 import { useStripe } from '@stripe/react-stripe-js';
 import {
-  Avatar, Button, message, Modal
+  Avatar, Button, Divider, message, Modal
 } from 'antd';
 import {
   useContext, useEffect, useState
@@ -15,11 +15,16 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import {
+  IPaymentCard,
   IPerformer, ISettings, ITransaction, IUser
 } from 'src/interfaces';
 import { SocketContext } from 'src/socket';
 import { showError } from '@lib/utils';
 import Router, { useRouter } from 'next/router';
+import style from 'antd/es/affix/style';
+import dynamic from 'next/dynamic';
+
+const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
 interface IProps {
   subscriptionType: string;
@@ -30,14 +35,48 @@ interface IProps {
 function SelectSubscription() {
   const { subscriptionType, performer, showModal }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const settings = useSelector((state:any) => state.settings);
+  const [fetching, setFetching] = useState(false);
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
-
-  const [submiting, setsubmiting] = useState(false);
+  const [submiting, setSubmiting] = useState(false);
+  const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [cardId, setCardId] = useState(null);
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const handleAddCard = async (payload: any) => {
+    if (cards.length >= 10) {
+      message.error('Cannot add more than 10 cards');
+      return;
+    }
+    try {
+      setSubmiting(true);
+      await paymentService.addCard(settings.paymentGateway, payload);
+      getCards();
+      message.success('Payment card added successfully');
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSubmiting(false);
+    }
+  };
+
+  const getCards = async () => {
+    try {
+      setFetching(true);
+      const resp = await paymentService.getCards({
+        paymentGateway: settings.paymentGateway,
+        limit: 10
+      });
+      setCards(resp.data.data);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
 
   const subscribe = async () => {
     try {
@@ -53,11 +92,10 @@ function SelectSubscription() {
       if (paymentGateway === 'stripe') {
         if (!cardId) {
           message.error('Please add a payment card');
-          dispatch(setSubscription({ showModal: false, performerId: '' }));
-          Router.push('/booster/cards');
+          return;
         }
       }
-      setsubmiting(true);
+      setSubmiting(true);
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType || 'monthly',
         performerId: performer._id,
@@ -75,7 +113,7 @@ function SelectSubscription() {
     } catch (e) {
       showError(e);
       dispatch(setSubscription({ showModal: false, performerId: '' }));
-      setsubmiting(false);
+      setSubmiting(false);
     }
   };
 
@@ -181,10 +219,19 @@ function SelectSubscription() {
                   Cancel your subscription at any time
                 </li>
               </ul>
-              {paymentGateway === 'stripe' && <CardSelector active={showModal} onSelect={(id: string) => setCardId(id)} />}
+              {showModal && (
+              <>
+                <div className={style['card-form']}>
+                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                </div>
+                <Divider>You can add up to 10 cards.</Divider>
+
+              </>
+              ) }
+              {paymentGateway === 'stripe' && <CardSelector addNewCard={false} active={showModal && !fetching} onSelect={(id: string) => setCardId(id)} />}
               <Button
                 className="primary"
-                disabled={submiting || !cardId}
+                disabled={submiting}
                 loading={submiting}
                 onClick={() => subscribe()}
               >

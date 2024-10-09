@@ -368,7 +368,10 @@ export class StripeService {
             statement_descriptor: statementDescriptor
           },
           payouts: {
-            statement_descriptor: statementDescriptor
+            statement_descriptor: statementDescriptor,
+            schedule: {
+              interval: 'manual'
+            }
           }
         }
       });

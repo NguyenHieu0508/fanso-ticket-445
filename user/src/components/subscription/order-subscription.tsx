@@ -3,6 +3,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Button,
+  Divider,
   message
 } from 'antd';
 import { IPerformer } from '@interfaces/performer';
@@ -10,7 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Loader from '@components/common/base/loader';
 import { setSubscription } from '@redux/subscription/actions';
 import Router, { useRouter } from 'next/router';
-import { ITransaction } from '@interfaces/payment';
+import { IPaymentCard, ITransaction } from '@interfaces/payment';
 import { ISettings } from '@interfaces/setting';
 import { useStripe } from '@stripe/react-stripe-js';
 import { SocketContext } from 'src/socket';
@@ -20,6 +21,10 @@ import { showError } from '@lib/utils';
 import { paymentService } from '@services/payment.service';
 import { getOrdinalIndicator } from '@lib/date';
 import moment from 'moment';
+import style from 'antd/es/affix/style';
+import dynamic from 'next/dynamic';
+
+const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
 type Props = {
   subscriptionType : string;
@@ -28,20 +33,54 @@ type Props = {
 };
 
 type IProps = {
-  handleUnlock:Function
+  handleUnlock:Function;
 }
 
 function OrderSubscription({ handleUnlock } : IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
   const { subscriptionType, performer, showOrderModal }: Props = useSelector((state: any) => state.subscription);
-  const [submiting, setsubmiting] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [submiting, setSubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
+  const [cards, setCards] = useState<IPaymentCard[]>([]);
   const dispatch = useDispatch();
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
-
+  const settings = useSelector((state:any) => state.settings);
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
   const router = useRouter();
+
+  const handleAddCard = async (payload: any) => {
+    if (cards.length >= 10) {
+      message.error('Cannot add more than 10 cards');
+      return;
+    }
+    try {
+      setSubmiting(true);
+      await paymentService.addCard(settings.paymentGateway, payload);
+      getCards();
+      message.success('Payment card added successfully');
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSubmiting(false);
+    }
+  };
+
+  const getCards = async () => {
+    try {
+      setFetching(true);
+      const resp = await paymentService.getCards({
+        paymentGateway: settings.paymentGateway,
+        limit: 10
+      });
+      setCards(resp.data.data);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
 
   const subscribe = async () => {
     try {
@@ -63,7 +102,7 @@ function OrderSubscription({ handleUnlock } : IProps) {
           return;
         }
       }
-      setsubmiting(true);
+      setSubmiting(true);
       const resp = await paymentService.subscribePerformer({
         type: subscriptionType || 'monthly',
         performerId: performer._id,
@@ -82,7 +121,7 @@ function OrderSubscription({ handleUnlock } : IProps) {
     } catch (e) {
       showError(e);
       dispatch(setSubscription({ showOrderModal: false, showModal: false, performerId: '' }));
-      setsubmiting(false);
+      setSubmiting(false);
     }
   };
 
@@ -154,7 +193,14 @@ function OrderSubscription({ handleUnlock } : IProps) {
         </h5>
       </>
       )}
-      {paymentGateway === 'stripe' && <CardSelector active={showOrderModal} onSelect={(id: string) => setCardId(id)} />}
+      <>
+        <div className={style['card-form']}>
+          <StripeCardForm submit={handleAddCard} submiting={submiting} />
+        </div>
+        <Divider>You can add up to 10 cards.</Divider>
+
+      </>
+      {paymentGateway === 'stripe' && <CardSelector active={showOrderModal && !fetching} onSelect={(id: string) => setCardId(id)} />}
       <Button type="primary" onClick={subscribe} block>
         Subscribe Now
       </Button>
