@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Button } from 'antd';
+import { Button, message } from 'antd';
 import { IUser } from '@interfaces/user';
 import style from './tip-btn.module.scss';
 

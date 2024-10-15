@@ -1,0 +1,23 @@
+export const MODAL_TYPE = {
+  SEND_TIP: 'send-tip',
+  PURCHASE_FEED: 'purchase-feed',
+  PURCHASE_MESSAGE: 'purchase-message',
+  SINGLE_SUBSCRIPTION: 'single-subscription',
+  SELECT_PLAN_SUBSCRIPTION: 'select-plan-subscription',
+  SEND_MESSAGE_WITH_TIP: 'send-message-with-tip',
+  REQUEST_CONTENT_MESSAGE: 'request-content-message',
+  ACCEPT_PRICE_REQUEST_CONTENT: 'accept-price-request-content',
+  MANAGE_SUBSCRIPTION: 'manage-subscription',
+  PERFORMER_MENU_TIP: 'performer-menu-tip',
+  PURCHASE_BULK_MESSAGE: 'purchase_bulk_message',
+  PAY_INIT_JOIN_STREAM: 'pay_init_join_stream',
+  PAY_PER_MINUTES_JOIN_STREAM: 'pay_per_minutes_join_stream',
+  TIP_STREAM: 'tip_stream',
+  SUBSCRIPTION_JOIN_STREAM: 'subscription_join_stream',
+  SELECTED_SUBSCRIPTION: 'selected_subscription',
+  SUBSCRIBE_CREATOR: 'subscribe-creator',
+  REACTIVATE_EXPIRED_SUBSCRIPTION: 'reactivate_expired_subscription',
+  UNLOCK_MESSAGE: 'unlock_message',
+  SUBSCRIBE_STREAMER_JOIN_STREAM: 'subscribe_streamer_join_stream',
+  ADD_PAYMENT_CARD: 'add_payment_card'
+};

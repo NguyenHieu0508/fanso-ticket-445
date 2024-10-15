@@ -12,7 +12,7 @@ import {
   Inject,
   forwardRef
 } from '@nestjs/common';
-import { RoleGuard } from 'src/modules/auth/guards';
+import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
@@ -20,7 +20,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { Model } from 'mongoose';
 import { PerformerService } from 'src/modules/performer/services';
 import { StripeService, WebhooksPaymentService } from '../services';
-import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
+import { AuthorizeCardPayload, StripeCheckoutSessionPayload } from '../payloads';
 import { StripeConnectAccountModel } from '../models';
 import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER } from '../providers';
 
@@ -114,5 +114,16 @@ export class StripeController {
   ) {
     const resp = await this.stripeService.getVerificationSession(user);
     return DataResponse.ok(resp);
+  }
+
+  @Post('/checkout-session/create')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async createCheckoutSessionSinglePayment(
+    @Body() payload: StripeCheckoutSessionPayload,
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.stripeService.createCheckoutSession(payload, user);
+    return DataResponse.ok(data);
   }
 }

@@ -30,4 +30,9 @@ export const PRODUCT_STATUS = {
   INACTIVE: 'inactive'
 };
 
+export const CHECKOUT_TYPE = {
+  POST: 'post',
+  TIP: 'tip'
+};
+
 export const DELETED_ASSETS_CHANNEL = 'DELETED_ASSETS_CHANNEL';

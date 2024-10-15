@@ -13,12 +13,14 @@ export const PAYMENT_TYPE = {
   TOKEN_PACKAGE: 'token_package',
   FREE_SUBSCRIPTION: 'free_subscription',
   MONTHLY_SUBSCRIPTION: 'monthly_subscription',
-  YEARLY_SUBSCRIPTION: 'yearly_subscription'
+  YEARLY_SUBSCRIPTION: 'yearly_subscription',
+  TIP: 'tip'
 };
 
 export const PAYMENT_TARGET_TYPE = {
   TOKEN_PACKAGE: 'token_package',
   PERFORMER: 'performer'
+
 };
 
 export const TRANSACTION_SUCCESS_CHANNEL = 'TRANSACTION_SUCCESS_CHANNEL';

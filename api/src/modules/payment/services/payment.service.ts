@@ -7,7 +7,7 @@ import {
   Injectable,
   forwardRef
 } from '@nestjs/common';
-import { Model, Types } from 'mongoose';
+import { Model, ObjectId, Types } from 'mongoose';
 import {
   EntityNotFoundException,
   QueueEventService
@@ -31,6 +31,8 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 
+import { getPersonName } from 'src/kernel/helpers/string.helper';
+import { SOURCE_TYPE } from 'src/modules/payout-request/constants';
 import {
   PAYMENT_STATUS,
   PAYMENT_TARGET_TYPE,
@@ -75,6 +77,11 @@ export class PaymentService {
 
   public async findById(id: string | Types.ObjectId) {
     const data = await this.TransactionModel.findById(id);
+    return data;
+  }
+
+  public async findOne(query: any): Promise<any> {
+    const data = await this.TransactionModel.findOne(query);
     return data;
   }
 
@@ -576,5 +583,44 @@ export class PaymentService {
       return { ok: true };
     }
     return { ok: false };
+  }
+
+  public async createCheckoutTransaction(
+    performer: PerformerDto,
+    user: UserDto,
+    paymentGateway: string,
+    paymentCardId: ObjectId,
+    totalPrice: number,
+    type: string
+  ) {
+    if (type === 'tip') {
+      return this.TransactionModel.create({
+        paymentGateway,
+        source: user?.isPerformer ? SOURCE_TYPE.PERFORMER : SOURCE_TYPE.USER,
+        sourceId: user._id,
+        target: PAYMENT_TARGET_TYPE.PERFORMER,
+        targetId: performer._id,
+        performerId: performer._id,
+        type: PAYMENT_TYPE.TIP,
+        originalPrice: totalPrice,
+        totalPrice,
+        products: [
+          {
+            price: totalPrice,
+            quantity: 1,
+            name: `${PAYMENT_TYPE.TIP} ${getPersonName(performer)}`,
+            description: `${PAYMENT_TYPE.TIP} ${getPersonName(performer)}`,
+            productId: performer._id,
+            productType: PAYMENT_TARGET_TYPE.PERFORMER,
+            performerId: performer._id
+          }
+        ],
+        couponInfo: null,
+        status: PAYMENT_STATUS.CREATED,
+        paymentResponseInfo: null,
+        paymentCardId
+      });
+    }
+    return 'success';
   }
 }

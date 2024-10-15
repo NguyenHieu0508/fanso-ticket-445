@@ -1,14 +1,15 @@
 import { IPerformer } from '@interfaces/performer';
 import { showError } from '@lib/utils';
 import { updateBalance } from '@redux/user/actions';
-import { tokenTransctionService } from '@services/token-transaction.service';
 import { message, Modal } from 'antd';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { connect, ConnectedProps, useSelector } from 'react-redux';
-
 import { IUser } from '@interfaces/user';
-import { IConversation } from '@interfaces/message';
+import { stripeService } from '@services/stripe.service';
+import { isMobile, isTablet } from 'react-device-detect';
+import { ISettings } from '@interfaces/setting';
+import { useStripe } from '@stripe/react-stripe-js';
 import style from './modal-tip.module.scss';
 import { TipPerformerForm } from './tip-form';
 
@@ -41,9 +42,44 @@ export function ModalTip({
   open = true,
   onClose = () => { }
 }: Props) {
+  const {
+    paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice
+  } = useSelector((state: any) => state.settings) as ISettings;
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
+
+  // checkout session
+  const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
+  const [checkoutSession, setCheckoutSession] = useState<any>(null);
+
+  const handleCreateCheckoutSessionSinglePayment = async (price : number) => {
+    try {
+      const payload: any = {
+        productType: 'tip',
+        performerId: performer._id,
+        amount: price * 100,
+        currencyCode: 'usd',
+        isMobile: isMobile || isTablet,
+        returnUrl: `${window.location.origin}${router?.asPath}`,
+        successUrl: `${window.location.origin}${router?.asPath}`
+      };
+      if (checkoutSession && checkoutSession?.id) {
+        payload.existCheckoutSessionId = checkoutSession.id;
+      }
+      setFetchingCreateCheckout(true);
+      const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
+      setCheckoutSession(respCheckout);
+      await stripe.redirectToCheckout({
+        sessionId: respCheckout.id
+      });
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetchingCreateCheckout(false);
+    }
+  };
 
   const sendTip = async (price: number) => {
     try {
@@ -56,21 +92,22 @@ export function ModalTip({
         return;
       }
       setLoading(true);
-      if (user.balance < price) {
-        message.error('You have an insufficient wallet balance. Please top up.');
-        router.push('/wallet');
-        return;
-      }
-      await tokenTransctionService.sendTip(performer._id, {
-        price,
-        conversationId,
-        sessionId,
-        streamType: 'stream_public'
-      });
-      message.success('Thank you for the tip');
-      hdUpdateBalance({
-        token: -price
-      });
+      handleCreateCheckoutSessionSinglePayment(price);
+      // if (user.balance < price) {
+      //   message.error('You have an insufficient wallet balance. Please top up.');
+      //   router.push('/wallet');
+      //   return;
+      // }
+      // await tokenTransctionService.sendTip(performer._id, {
+      //   price,
+      //   conversationId,
+      //   sessionId,
+      //   streamType: 'stream_public'
+      // });
+      // message.success('Thank you for the tip');
+      // hdUpdateBalance({
+      //   token: -price
+      // });
     } catch (e) {
       showError(e);
     } finally {

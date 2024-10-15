@@ -28,6 +28,10 @@ export class StripeService extends APIRequest {
   getVerificationSession() {
     return this.get('/stripe/verification-session');
   }
+
+  createStripeCheckoutSession(payload?: any) {
+    return this.post('/stripe/checkout-session/create', payload);
+  }
 }
 
 export const stripeService = new StripeService();

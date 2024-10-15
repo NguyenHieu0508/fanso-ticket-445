@@ -1,3 +1,5 @@
+import { isMobile, isTablet, isIOS } from 'react-device-detect';
+
 /* eslint-disable no-useless-escape */
 export function isUrl(url: string): boolean {
   const regex = /(http|https):\/\/(\w+:{0,1}\w*)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%!\-\/]))?/;
@@ -28,9 +30,9 @@ export function convertHtml(html: string) {
   const tempDivElement = document.createElement("div");
   // Set the HTML content with the given value
   tempDivElement.innerHTML = html;
-  // Retrieve the text property of the element 
+  // Retrieve the text property of the element
   return tempDivElement.textContent || tempDivElement.innerText || html;
-} 
+}
 
 function toUtf8(text) {
   let surrogate = encodeURIComponent(text);
@@ -126,3 +128,13 @@ export const  buildUrl = (baseUrl: string, params?: { [key: string]: any }) => {
     .join('&');
   return `${baseUrl}?${encodeURI(queryString)}`;
 }
+
+export const isIOSPWA = () => {
+  if (!isMobile && !isTablet && !isIOS) return false
+  const isInWebApp = window.matchMedia('(display-mode: standalone)').matches;
+  const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+  if (isInStandaloneMode || isInWebApp) {
+    return true;
+  }
+  return false;
+};

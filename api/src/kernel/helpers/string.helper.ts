@@ -339,3 +339,19 @@ export const toPosixPath = (str: string) => {
 
   return str.split(sep).join(posix.sep);
 }
+
+export const checkLengthTrimString = (str: string) => {
+  if (!str) return null;
+  if (str?.length && str?.trim()) {
+    return str;
+  }
+  return null;
+};
+
+export const getPersonName = (member: any) => {
+  if (!member) return 'N/A';
+  const memberName = checkLengthTrimString(member.name)
+  || checkLengthTrimString(member.username)
+  || 'N/A';
+  return memberName;
+};

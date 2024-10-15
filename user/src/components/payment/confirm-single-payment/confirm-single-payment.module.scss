@@ -1,0 +1,175 @@
+.popup-wrapper {
+  font-size: 16px;
+  z-index: 1000; // important popup light-box media z-index 999
+
+  :global {
+    .ant-drawer-content-wrapper {
+      display: flex;
+      justify-content: center;
+      box-shadow: none !important;
+      height: auto !important;
+      max-height: 100%;
+      overflow: auto !important;
+    }
+
+    .ant-drawer-content {
+      width: 400px;
+      background-color: var(--colorBackgroundPopup) !important;
+
+      @media (max-width: 870px) {
+        width: 100%;
+      }
+    }
+
+    .ant-drawer-header {
+      padding: 0 !important;
+    }
+
+    .ant-drawer-body {
+      padding: 0 !important;
+    }
+
+    .ant-divider-inner-text {
+      display: flex;
+      justify-content: center;
+    }
+
+    .ant-divider {
+      margin: 0;
+
+      &::before {
+        border-block-start: 1px solid var(--colorGray);
+      }
+
+      &::after {
+        border-block-start: 1px solid var(--colorGray);
+      }
+
+      .ant-divider-inner-text {
+        font-size: 14px;
+        color: var(--colorLightGray)
+      }
+    }
+
+    .ant-select {
+      margin: 0;
+      margin-bottom: 0 !important;
+      min-height: 44px;
+
+      .ant-select-selector {
+        border-radius: 10px !important;
+      }
+    }
+
+    .ant-select-arrow {
+      color: var(--colorBlack);
+    }
+
+    .ant-select-selector {
+      border-width: 0 !important;
+    }
+  }
+
+}
+
+.popup-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &.pb-safe {
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 0px));
+  }
+
+  .header {
+    display: grid;
+    grid-template-columns: 1fr max-content 1fr;
+    font-size: 18px;
+
+    &-left {
+      width: fit-content;
+      color: #306FD2;
+      text-align: center;
+      display: flex;
+      padding: 16px;
+      font-weight: 500;
+      align-items: center;
+    }
+
+    &-right {
+      width: fit-content;
+      color: #306FD2;
+      text-align: center;
+      display: flex;
+      padding: 16px;
+      font-weight: 500;
+      align-items: center;
+      cursor: pointer;
+    }
+  }
+
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px;
+
+    .billing-information {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+
+      .left {
+        min-width: 80px;
+        height: 80px;
+
+        img {
+          margin: 0 !important;
+        }
+      }
+
+      .right {
+        display: flex;
+        flex-direction: column;
+        font-size: 16px;
+        gap: 5px;
+      }
+    }
+
+    .title-form-selected-subscription {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 5px;
+
+      .dot {
+        display: flex;
+        margin: auto 3px;
+
+        span {
+          height: 4px;
+          width: 4px;
+          background-color: var(--colorBlack);
+          border-radius: 50%;
+          display: inline-block;
+        }
+      }
+
+      .free-message {
+        color: var(--colorPurple);
+
+        .limit {
+          gap: 5px;
+        }
+      }
+    }
+  }
+
+  .footer {
+    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px 40px;
+  }
+
+}

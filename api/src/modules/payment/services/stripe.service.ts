@@ -2,6 +2,7 @@ import {
   HttpException,
   Inject,
   Injectable,
+  NotFoundException,
   forwardRef
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
@@ -15,12 +16,17 @@ import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
 import moment = require('moment');
 import { StringHelper } from 'src/kernel';
+import { CHECKOUT_TYPE, PRODUCT_TYPE } from 'src/modules/performer-assets/constants';
+import { getPersonName } from 'src/kernel/helpers/string.helper';
 import { PAYMENT_TYPE } from '../constants';
 import { PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel } from '../models';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER } from '../providers';
 import { CustomerCardService } from './customer-card.service';
+import { StripeCheckoutSessionPayload } from '../payloads';
+import { MissingConfigPaymentException } from '../exceptions';
+import { PaymentService } from './payment.service';
 
 interface SubcriptionCreate {
   amount: number;
@@ -50,7 +56,9 @@ export class StripeService {
     @Inject(forwardRef(() => SettingService))
     private readonly settingService: SettingService,
     @Inject(forwardRef(() => PerformerService))
-    private readonly performerService: PerformerService
+    private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService
   ) { }
 
   private getCredentials() {
@@ -573,76 +581,83 @@ export class StripeService {
     }
   }
 
-  // public async updateIdentityDocument(payload: any, user: any) {
-  //   try {
-  //     const stripeConnectAccount = await this.getConnectAccount(user._id);
-  //     if (stripeConnectAccount) {
-  //       const stripe = this.getCredentials();
-  //       // console.log(user);
-  //       const filePath = '/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg';
-  //       console.log(`File exists: ${user.username}`);
-  //       console.log(`stripeConnectAccount: ${stripeConnectAccount}`);
+  public async createCheckoutSession(payload: StripeCheckoutSessionPayload, user: UserDto) {
+    try {
+      const {
+        amount, performerId, productType, existCheckoutSessionId, currencyCode, successUrl
+      } = payload;
+      const stripe = this.getCredentials();
+      const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
+      if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
+      const performer = await this.performerService.findById(performerId);
+      if (!performer) throw new NotFoundException('Creator was not found');
+      const performerDto = new PerformerDto(performer);
+      const customer = await this.retrieveCustomer(user);
+      if (!customer) throw new NotFoundException('Customer was not found');
 
-  //       // console.log('Data :', readFileSync('/documents/c0dy0-445203305_453262637312616_841699916698874938_n.jpg'));
-  //       // Check if the file exists
-  //       const { publicDir } = getConfig('file');
-  //       const filePublic = `${publicDir}/documents/vs_1PyIf1FGGjur2Jqh2eJVLRh7_front_auto_capture_user_upload.jpg`;
-  //       // console.log(`File exists at path: ${publicDir}`);
-  //       console.log(`File exists: ${existsSync(filePublic)}`);
+      const existCheckoutSession = await this.paymentService.findOne({ performerId: performer._id, status: 'pending' });
+      if (existCheckoutSession) return existCheckoutSession;
+      // const payloadTransaction: CheckoutSessionPayload = {
+      //   productType,
+      //   amount,
+      //   successUrl,
+      //   existCheckoutSessionId,
+      //   paymentGateway,
+      //   performerId,
+      //   currencyCode: currencyCode.toLowerCase(),
+      //   returnUrl: '',
+      //   isMobile: false
+      // };
 
-  //       if (!existsSync(filePublic)) {
-  //         throw new Error(`File does not exist at path: ${filePublic}`);
-  //       }
-  //       console.log('File exists at path:', readFileSync(`${publicDir}/documents/vs_1PyIf1FGGjur2Jqh2eJVLRh7_front_auto_capture_user_upload.jpg`));
-
-  //       const file = await stripe.files.create({
-  //         purpose: 'identity_document',
-  //         file: {
-  //           data: readFileSync(`${publicDir}/documents/vs_1PyIf1FGGjur2Jqh2eJVLRh7_front_auto_capture_user_upload.jpg`),
-  //           name: 'NEWFILE.jpg',
-  //           type: 'application/octet-stream'
-  //         }
-  //       }, {
-  //         stripeAccount: stripeConnectAccount.accountId
-  //       });
-  //       console.log('File : ', file);
-  //       // const front =   individual: {
-  //       //   verification: {
-  //       //     document: {
-  //       //       front: file.id
-  //       //     }
-  //       //   }
-  //       // }
-  //       const data = {
-  //         individual: {
-  //           verification: {
-  //             document: {
-  //               front: file.id
-  //             }
-  //           }
-  //         }
-  //       };
-  //       console.log(data.individual.verification.document);
-  //       const updatedAccount = await stripe.accounts.update(stripeConnectAccount.accountId, {
-  //         individual: {
-  //           verification: {
-  //             document: {
-  //               front: file.id
-  //             }
-  //           }
-  //         }
-  //       });
-
-  //       // const account = await stripe.accounts.update(
-  //       //   stripeConnectAccount.accountId,
-  //       //   data
-  //       // );
-  //       console.log('Account : ', updatedAccount);
-  //     }
-  //   } catch (e) {
-  //     throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
-  //   } finally {
-  //     return true;
-  //   }
-  // }
+      const stripeCheckoutPayload: any = {
+        ui_mode: 'hosted',
+        mode: 'payment',
+        payment_method_types: ['card'],
+        saved_payment_method_options: { payment_method_save: 'enabled' },
+        automatic_tax: { enabled: true }, // remove field show google_pay
+        customer: customer?.customerId,
+        customer_update: { address: 'auto' },
+        billing_address_collection: 'required',
+        line_items: [
+          {
+            price_data: {
+              currency: currencyCode === 'sek' ? 'sek' : 'usd',
+              product_data: {
+                name: 'Payment',
+                tax_code: 'txcd_10000000'
+              },
+              tax_behavior: 'exclusive'
+            },
+            quantity: 1
+          }
+        ],
+        payment_intent_data: {
+          metadata: {
+            payment_flow: 'checkout-session'
+          }
+        },
+        success_url: successUrl
+        // metadata: {
+        //   transactionId: transaction._id.toString()
+        // }
+      };
+      // TIP
+      if (productType === CHECKOUT_TYPE.TIP) {
+        stripeCheckoutPayload.line_items[0].price_data = {
+          currency: 'usd', // Currency of the tip
+          product_data: {
+            name: 'Tip' // Description of the payment (e.g., "Tip")
+          },
+          unit_amount: amount // Custom amount in cents (e.g., 500 = $5)
+        };
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for creator ${getPersonName(performerDto)} ${getPersonName(performerDto)} ${getPersonName(performerDto)}`;
+      }
+      const session = await stripe.checkout.sessions.create(
+        stripeCheckoutPayload
+      );
+      return session;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
+    }
+  }
 }
