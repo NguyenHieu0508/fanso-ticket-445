@@ -59,7 +59,7 @@ export function ModalTip({
       const payload: any = {
         productType: 'tip',
         performerId: performer._id,
-        amount: price * 100,
+        amount: price,
         currencyCode: 'usd',
         isMobile: isMobile || isTablet,
         returnUrl: `${window.location.origin}${router?.asPath}`,

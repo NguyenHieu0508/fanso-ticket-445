@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useSelector } from 'react-redux';
 
 const StripeConnectForm = dynamic(() => import('@components/stripe-connect/connect-form'));
-// const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'));
+const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'));
 // const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'));
 
 function BankingSettingsTabs() {
@@ -18,7 +18,7 @@ function BankingSettingsTabs() {
         tab={(
           <div style={{ display: 'inline-flex', alignItems: 'center' }}>
             <Image
-              src="/banking-ico.png"
+              src="/stripe-icon.jpeg"
               alt="stripe-icon"
               height={40}
               width={50}
@@ -35,7 +35,7 @@ function BankingSettingsTabs() {
         <StripeConnectForm />
       </Tabs.TabPane>
       )}
-      {/* <Tabs.TabPane
+      <Tabs.TabPane
         tab={(
           <div style={{ display: 'inline-flex', alignItems: 'center' }}>
             <Image
@@ -51,28 +51,10 @@ function BankingSettingsTabs() {
             Bank Transfer
           </div>
         )}
-        disabled
         key="banking"
       >
         <PerformerBankingForm />
       </Tabs.TabPane>
-      <Tabs.TabPane
-        tab={(
-          <Image
-            src="/paypal-ico.png"
-            alt="paypal-icon"
-            height={40}
-            width={50}
-            quality={30}
-            priority
-            style={{ height: 40, width: 'auto' }}
-          />
-        )}
-        disabled
-        key="paypal"
-      >
-        <PerformerPaypalForm />
-      </Tabs.TabPane> */}
     </Tabs>
   );
 }

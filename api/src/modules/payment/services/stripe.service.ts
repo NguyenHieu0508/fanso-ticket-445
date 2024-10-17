@@ -588,12 +588,14 @@ export class StripeService {
       } = payload;
       const stripe = this.getCredentials();
       const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
+
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const performer = await this.performerService.findById(performerId);
       if (!performer) throw new NotFoundException('Creator was not found');
       const performerDto = new PerformerDto(performer);
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
+      const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
 
       const existCheckoutSession = await this.paymentService.findOne({ performerId: performer._id, status: 'pending' });
       if (existCheckoutSession) return existCheckoutSession;
@@ -601,7 +603,6 @@ export class StripeService {
       //   productType,
       //   amount,
       //   successUrl,
-      //   existCheckoutSessionId,
       //   paymentGateway,
       //   performerId,
       //   currencyCode: currencyCode.toLowerCase(),
@@ -614,47 +615,42 @@ export class StripeService {
         mode: 'payment',
         payment_method_types: ['card'],
         saved_payment_method_options: { payment_method_save: 'enabled' },
-        automatic_tax: { enabled: true }, // remove field show google_pay
+        automatic_tax: { enabled: true },
         customer: customer?.customerId,
         customer_update: { address: 'auto' },
         billing_address_collection: 'required',
         line_items: [
           {
-            price_data: {
-              currency: currencyCode === 'sek' ? 'sek' : 'usd',
-              product_data: {
-                name: 'Payment',
-                tax_code: 'txcd_10000000'
-              },
-              tax_behavior: 'exclusive'
-            },
             quantity: 1
           }
         ],
         payment_intent_data: {
           metadata: {
             payment_flow: 'checkout-session'
+          },
+          transfer_data: {
+            destination: performer.stripeAccountId,
+            amount: amount * 100 - amount * 100 * commission
           }
         },
+
         success_url: successUrl
-        // metadata: {
-        //   transactionId: transaction._id.toString()
-        // }
       };
       // TIP
       if (productType === CHECKOUT_TYPE.TIP) {
         stripeCheckoutPayload.line_items[0].price_data = {
-          currency: 'usd', // Currency of the tip
+          currency: currencyCode || 'usd', // Currency of the tip
           product_data: {
             name: 'Tip' // Description of the payment (e.g., "Tip")
           },
-          unit_amount: amount // Custom amount in cents (e.g., 500 = $5)
+          unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
-        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for creator ${getPersonName(performerDto)} ${getPersonName(performerDto)} ${getPersonName(performerDto)}`;
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for athlete ${getPersonName(performerDto)} ${amount}$`;
       }
       const session = await stripe.checkout.sessions.create(
         stripeCheckoutPayload
       );
+      console.log('Sessions created :', session);
       return session;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);

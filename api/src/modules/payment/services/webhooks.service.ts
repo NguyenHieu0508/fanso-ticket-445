@@ -601,6 +601,39 @@ export class WebhooksPaymentService {
     return { success: true };
   }
 
+  public async checkoutSessionWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data } = payload;
+    const response = data?.object;
+    const { metadata, status } = response;
+    const user = await this.performerService.findById(metadata.user_id);
+
+    switch (type) {
+      case 'checkout.session.async_payment_failed':
+      {
+        if (response) {
+          return { ok: true };
+        }
+        break;
+      }
+      case 'checkout.session.async_payment_succeeded':
+      {
+        break;
+      }
+      case 'checkout.session.completed':
+      {
+        break;
+      }
+      case 'checkout.session.expired':
+      {
+        break;
+      }
+      default: break;
+    }
+    return { success: true };
+  }
+
   public async stripeWebhookLog(payload: any) {
     return this.WebhookLogModel.create({
       ...payload

@@ -13,9 +13,7 @@ import { connect } from 'react-redux';
 import dynamic from 'next/dynamic';
 import { IPerformer } from '@interfaces/performer';
 
-const StripePayoutForm = dynamic(() => import('@components/payout-request/stripe-payout-form'), {
-  ssr: false
-});
+const PayoutTabs = dynamic(() => import('@components/performer/tabs/payoutTabs'));
 
 interface IProps {
   valid: boolean
@@ -38,10 +36,7 @@ function PayoutRequestPage({ valid, settings, currentUser }: IProps) {
       <SeoMetaHead pageTitle="Payout Request" />
       <div className="main-container">
         <PageHeading title="Payout Request" icon={<NotificationOutlined />} />
-        <StripePayoutForm
-          publishableKey={settings.stripePublishableKey}
-          user={currentUser}
-        />
+        <PayoutTabs />
       </div>
     </>
   );

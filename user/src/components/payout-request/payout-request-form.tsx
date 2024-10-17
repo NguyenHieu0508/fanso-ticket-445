@@ -128,22 +128,10 @@ function PayoutRequestForm({
         )}
         <Form.Item label="Select payout method" name="paymentAccountType">
           <Select>
-            {paymentGateway === 'stripe' && (
-              <Select.Option value="stripe" key="stripe">
-                <img src="/stripe-icon.jpeg" width="30px" alt="stripe" />
-                {' '}
-                Stripe
-              </Select.Option>
-            )}
             <Select.Option value="banking" key="banking">
               <img src="/banking-ico.png" width="30px" alt="banking" />
               {' '}
               Banking
-            </Select.Option>
-            <Select.Option value="paypal" key="paypal">
-              <img src="/paypal-ico.png" width="30px" alt="paypal" />
-              {' '}
-              Paypal
             </Select.Option>
           </Select>
         </Form.Item>

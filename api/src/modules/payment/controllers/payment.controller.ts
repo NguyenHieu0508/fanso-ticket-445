@@ -14,7 +14,7 @@ import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { OrderService } from 'src/modules/order/services';
-import { PurchaseTokenPayload, SubscribePerformerPayload } from '../payloads';
+import { SubscribePerformerPayload } from '../payloads';
 import { PaymentService } from '../services/payment.service';
 import { StripeService } from '../services/stripe.service';
 
@@ -42,16 +42,16 @@ export class PaymentController {
     return DataResponse.ok(info);
   }
 
-  @Post('/wallet/top-up')
-  @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('user')
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async purchaseTokens(
-    @CurrentUser() user: UserDto,
-    @Body() payload: PurchaseTokenPayload
-  ): Promise<DataResponse<any>> {
-    const info = await this.paymentService.buyTokens(payload, user);
-    return DataResponse.ok(info);
-  }
+  // @Post('/wallet/top-up')
+  // @HttpCode(HttpStatus.OK)
+  // @UseGuards(RoleGuard)
+  // @Roles('user')
+  // @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  // async purchaseTokens(
+  //   @CurrentUser() user: UserDto,
+  //   @Body() payload: PurchaseTokenPayload
+  // ): Promise<DataResponse<any>> {
+  //   const info = await this.paymentService.buyTokens(payload, user);
+  //   return DataResponse.ok(info);
+  // }
 }
