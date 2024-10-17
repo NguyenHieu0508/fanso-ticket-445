@@ -7,6 +7,9 @@ import { RequestLoggerMiddleware } from 'src/modules/logger/request-log.middlewa
 import { OrderModule } from 'src/modules/order/order.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
+import { FeedModule } from '../feed/feed.module';
+import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
+
 import { paymentProviders } from './providers';
 import { SettingModule } from '../settings/setting.module';
 import { MailerModule } from '../mailer/mailer.module';
@@ -41,7 +44,9 @@ import { PayoutRequestModule } from '../payout-request/payout.module';
     forwardRef(() => SubscriptionModule),
     forwardRef(() => MailerModule),
     forwardRef(() => OrderModule),
-    forwardRef(() => PayoutRequestModule)
+    forwardRef(() => PayoutRequestModule),
+    forwardRef(() => FeedModule),
+    forwardRef(() => PerformerAssetsModule)
   ],
   providers: [
     ...paymentProviders,

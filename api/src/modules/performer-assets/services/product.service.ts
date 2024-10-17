@@ -43,8 +43,7 @@ export class ProductService {
   ) {}
 
   public async findByIds(ids: any) {
-    const productIds = uniq((ids as any).map((i) => i.toString()));
-
+    const productIds = uniq((ids.filter(Boolean) as any).map((i) => i.toString()));
     const products = await this.productModel
       .find({
         _id: {

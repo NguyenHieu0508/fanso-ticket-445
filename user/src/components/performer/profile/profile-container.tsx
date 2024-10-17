@@ -38,7 +38,6 @@ import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
 const SelectSubscription = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-const GalleryTab = dynamic(() => import('./contents-tabs/gallery-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
 const ProductTab = dynamic(() => import('./contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const VideoTab = dynamic(() => import('./contents-tabs/video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
@@ -142,11 +141,6 @@ function ProfileContainer({
       key: 'video',
       label: <VideoCameraOutlined />,
       children: <VideoTab performer={performer} />
-    },
-    {
-      key: 'photo',
-      label: <PictureOutlined />,
-      children: <GalleryTab performer={performer} />
     },
     {
       key: 'store',
@@ -296,7 +290,6 @@ function ProfileContainer({
           <Tabs
             defaultActiveKey="post"
             items={items}
-            size="large"
           />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString()

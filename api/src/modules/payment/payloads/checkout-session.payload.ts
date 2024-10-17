@@ -13,6 +13,11 @@ export class StripeCheckoutSessionPayload {
 
   @ApiProperty()
   @IsString()
+  @IsOptional()
+    productId: string;
+
+  @ApiProperty()
+  @IsString()
   @IsNotEmpty()
     performerId: string;
 

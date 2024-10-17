@@ -5,6 +5,7 @@ import {
   HttpException,
   Inject,
   Injectable,
+  NotFoundException,
   forwardRef
 } from '@nestjs/common';
 import { Model, ObjectId, Types } from 'mongoose';
@@ -33,6 +34,12 @@ import { UserService } from 'src/modules/user/services';
 
 import { getPersonName } from 'src/kernel/helpers/string.helper';
 import { SOURCE_TYPE } from 'src/modules/payout-request/constants';
+import { FeedDto } from 'src/modules/feed/dtos';
+import { ProductDto, VideoDto } from 'src/modules/performer-assets/dtos';
+
+import { CHECKOUT_TYPE } from 'src/modules/performer-assets/constants';
+import { FeedService } from 'src/modules/feed/services';
+import { ProductService, VideoService } from 'src/modules/performer-assets/services';
 import {
   PAYMENT_STATUS,
   PAYMENT_TARGET_TYPE,
@@ -62,6 +69,12 @@ export class PaymentService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => CouponService))
     private readonly couponService: CouponService,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => ProductService))
+    private readonly productService: ProductService,
+    @Inject(forwardRef(() => VideoService))
+    private readonly videoService: VideoService,
     @Inject(PAYMENT_TRANSACTION_MODEL_PROVIDER)
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly ccbillService: CCBillService,
@@ -622,5 +635,29 @@ export class PaymentService {
       });
     }
     return 'success';
+  }
+
+  public async findCheckoutProduct(productId : string, productType: string) {
+    let productInfo = null;
+    // Unlock POST
+    if (productType === CHECKOUT_TYPE.POST) {
+      const feed = await this.feedService.findById(productId);
+      if (!feed) throw new NotFoundException('Post was not found');
+      if (!feed?.isSale || !feed?.price) throw new HttpException('Post cannot be purchased', 400);
+      productInfo = new FeedDto(feed);
+    }
+    // Unlock Product
+    if (productType === CHECKOUT_TYPE.PRODUCT) {
+      const product = await this.productService.findById(productId);
+      if (!product) throw new NotFoundException('Product was not found');
+      productInfo = new ProductDto(product);
+    }
+    // Unlock Video
+    if (productType === CHECKOUT_TYPE.VIDEO) {
+      const video = await this.videoService.findById(productId);
+      if (!video) throw new NotFoundException('Video was not found');
+      productInfo = new VideoDto(video);
+    }
+    return productInfo;
   }
 }
