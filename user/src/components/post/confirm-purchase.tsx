@@ -1,14 +1,15 @@
 import { ImageWithFallback } from '@components/common';
-import { IFeed, IUser } from '@interfaces/index';
+import { IFeed, ISettings, IUser } from '@interfaces/index';
 import { showError } from '@lib/utils';
-import { updateBalance } from '@redux/user/actions';
-import { tokenTransctionService } from '@services/token-transaction.service';
+import { stripeService } from '@services/stripe.service';
+import { useStripe } from '@stripe/react-stripe-js';
 import {
-  Avatar, Button, Modal, message
+  Avatar, Button, Modal
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
 import { useState } from 'react';
+import { isMobile, isTablet } from 'react-device-detect';
 import { useDispatch, useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
@@ -28,18 +29,39 @@ function PurchaseFeedForm(props: IProps) {
   const [submiting, setSubmiting] = useState(false);
   const user = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
+  const [checkoutSession, setCheckoutSession] = useState<any>(null);
+  const {
+    paymentGateway, stripePublishableKey
+  } = useSelector((state: any) => state.settings) as ISettings;
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
+
+  // checkout session
+  const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
 
   const onPurchase = async () => {
     try {
       setSubmiting(true);
-      // current balance < feed.price -> show alert
-      if (user.balance < feed.price) {
-        message.error('You have an insufficient wallet balance. Please top up.');
-        Router.push('/wallet');
-        return;
+      setFetchingCreateCheckout(true);
+      const payload: any = {
+        refType: 'post',
+        refId: feed._id,
+        performerId: feed.performer._id,
+        amount: feed.price,
+        currencyCode: 'usd',
+        isMobile: isMobile || isTablet,
+        returnUrl: `${window.location.origin}${Router?.asPath}`,
+        successUrl: `${window.location.origin}${Router?.asPath}`
+      };
+      if (checkoutSession && checkoutSession?.id) {
+        payload.existCheckoutSessionId = checkoutSession.id;
       }
-      await tokenTransctionService.purchaseFeed(feed._id, {});
-      dispatch(updateBalance({ token: -feed.price }));
+      const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
+      setCheckoutSession(respCheckout);
+      await stripe.redirectToCheckout({
+        sessionId: respCheckout.id
+      });
+      setSubmiting(false);
+      setFetchingCreateCheckout(false);
     } catch (e) {
       showError(e);
     } finally {

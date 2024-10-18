@@ -607,7 +607,9 @@ export class WebhooksPaymentService {
     const { type, data } = payload;
     const response = data?.object;
     const { metadata, status } = response;
-    const user = await this.performerService.findById(metadata.user_id);
+    console.log('Webhook :', payload);
+
+    // const user = await this.performerService.findById(metadata.user_id);
 
     switch (type) {
       case 'checkout.session.async_payment_failed':

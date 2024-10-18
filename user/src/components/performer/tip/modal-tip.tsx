@@ -49,16 +49,25 @@ export function ModalTip({
   const router = useRouter();
   const user = useSelector((state: any) => state.user.current) as IUser;
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
-
   // checkout session
   const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
   const [checkoutSession, setCheckoutSession] = useState<any>(null);
 
-  const handleCreateCheckoutSessionSinglePayment = async (price : number) => {
+  const sendTip = async (price: number) => {
     try {
+      if (!loggedIn) {
+        message.error('Please login to do this action');
+        return;
+      }
+      if (price <= 0) {
+        message.error('Choose or Enter the tip Amount from the options');
+        return;
+      }
+      setLoading(true);
       const payload: any = {
         productType: 'tip',
         performerId: performer._id,
+        refType: 'tip',
         amount: price,
         currencyCode: 'usd',
         isMobile: isMobile || isTablet,
@@ -74,25 +83,7 @@ export function ModalTip({
       await stripe.redirectToCheckout({
         sessionId: respCheckout.id
       });
-    } catch (e) {
-      showError(e);
-    } finally {
-      setFetchingCreateCheckout(false);
-    }
-  };
-
-  const sendTip = async (price: number) => {
-    try {
-      if (!loggedIn) {
-        message.error('Please login to do this action');
-        return;
-      }
-      if (price <= 0) {
-        message.error('Choose or Enter the tip Amount from the options');
-        return;
-      }
-      setLoading(true);
-      handleCreateCheckoutSessionSinglePayment(price);
+      setLoading(false);
       // if (user.balance < price) {
       //   message.error('You have an insufficient wallet balance. Please top up.');
       //   router.push('/wallet');

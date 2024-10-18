@@ -32,7 +32,7 @@ export const PRODUCT_STATUS = {
 
 export const CHECKOUT_TYPE = {
   POST: 'post',
-  PRODUCT: 'post',
+  PRODUCT: 'product',
   VIDEO: 'video',
   TIP: 'tip'
 };

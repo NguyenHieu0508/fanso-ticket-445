@@ -15,9 +15,21 @@ import { SubscriptionModel } from 'src/modules/subscription/models/subscription.
 import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
 import moment = require('moment');
-import { StringHelper } from 'src/kernel';
-import { CHECKOUT_TYPE } from 'src/modules/performer-assets/constants';
+import { EntityNotFoundException, QueueEventService, StringHelper } from 'src/kernel';
+import { CHECKOUT_TYPE, PRODUCT_TYPE } from 'src/modules/performer-assets/constants';
 import { getPersonName } from 'src/kernel/helpers/string.helper';
+import { EVENT } from 'src/kernel/constants';
+import {
+  TOKEN_TRANSACTION_SUCCESS_CHANNEL
+} from 'src/modules/token-transaction/constants';
+import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
+import { OverProductStockException } from 'src/modules/token-transaction/exceptions';
+import { PurchaseProductsPayload, SendTipsPayload } from 'src/modules/token-transaction/payloads';
+import { FeedDto } from 'src/modules/feed/dtos';
+import { FeedService } from 'src/modules/feed/services';
+import { VideoService, ProductService } from 'src/modules/performer-assets/services';
+import { TokenTransactionService } from 'src/modules/token-transaction/services';
+import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { PAYMENT_TYPE } from '../constants';
 import { PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel } from '../models';
 import { SubscriptionPlanModel } from '../models/subscription-plan.model';
@@ -47,6 +59,8 @@ export class StripeService {
   constructor(
     @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
     private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
+    private readonly queueEventService: QueueEventService,
+    private readonly socketUserService: SocketUserService,
     @Inject(STRIPE_IDENTITY_MODEL_PROVIDER)
     private readonly stripeIdentityModel: Model<StripeIdentityModel>,
     @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
@@ -58,7 +72,15 @@ export class StripeService {
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => PaymentService))
-    private readonly paymentService: PaymentService
+    private readonly paymentService: PaymentService,
+    @Inject(forwardRef(() => VideoService))
+    private readonly videoService: VideoService,
+    @Inject(forwardRef(() => ProductService))
+    private readonly productService: ProductService,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => TokenTransactionService))
+    private readonly tokenTransactionService: TokenTransactionService
   ) { }
 
   private getCredentials() {
@@ -584,20 +606,25 @@ export class StripeService {
   public async createCheckoutSession(payload: StripeCheckoutSessionPayload, user: UserDto) {
     try {
       const {
-        amount, performerId, productType, productId, currencyCode, successUrl
+        amount, performerId, refType, refId, refInfo, currencyCode, successUrl
       } = payload;
-      const stripe = this.getCredentials();
-      const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
 
+      // refInfo - payload contain info about reference : product,tip,... payload
+
+      const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const performer = await this.performerService.findById(performerId);
       if (!performer) throw new NotFoundException('Creator was not found');
       const performerDto = new PerformerDto(performer);
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
-      const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
       const existCheckoutSession = await this.paymentService.findOne({ performerId: performer._id, status: 'pending' });
       if (existCheckoutSession) return existCheckoutSession;
+
+      const stripe = this.getCredentials();
+      const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
+
+      const transaction = await this.createCheckoutTransaction(performerId, refId, user, refInfo, refType);
 
       const stripeCheckoutPayload: any = {
         ui_mode: 'hosted',
@@ -620,17 +647,20 @@ export class StripeService {
           },
           transfer_data: {
             destination: performer.stripeAccountId,
-            amount: amount * 100 - amount * 100 * commission
+            amount: Math.round(amount * 100 - amount * 100 * commission)
           }
         },
-        success_url: successUrl
+        success_url: successUrl,
+        metaData: {
+          transactionId: transaction._id.toString()
+        }
       };
       // TIP
-      if (productType === CHECKOUT_TYPE.TIP) {
+      if (refType === CHECKOUT_TYPE.TIP) {
         stripeCheckoutPayload.line_items[0].price_data = {
           currency: currencyCode || 'usd', // Currency of the tip
           product_data: {
-            name: 'Tip' // Description of the payment (e.g., "Tip")
+            name: refType // Description of the payment (e.g., "Tip")
           },
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
@@ -638,19 +668,19 @@ export class StripeService {
       }
 
       // Post,Product,Video
-      if ([CHECKOUT_TYPE.POST, CHECKOUT_TYPE.PRODUCT, CHECKOUT_TYPE.VIDEO].includes(productType)) {
-        const productInfo = await this.paymentService.findCheckoutProduct(productId, productType);
+      if ([CHECKOUT_TYPE.POST, CHECKOUT_TYPE.PRODUCT, CHECKOUT_TYPE.VIDEO].includes(refType)) {
+        const productInfo = await this.paymentService.findCheckoutProduct(refId, refType);
         if (!productInfo) {
           throw new NotFoundException('Product was not found');
         }
         stripeCheckoutPayload.line_items[0].price_data = {
           currency: currencyCode || 'usd', // Currency of the tip
           product_data: {
-            name: productType// Description of the payment
+            name: refType// Description of the payment
           },
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
-        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${productType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${amount}$`;
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${amount}$`;
       }
       const session = await stripe.checkout.sessions.create(
         stripeCheckoutPayload
@@ -659,5 +689,153 @@ export class StripeService {
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
     }
+  }
+
+  public async createCheckoutTransaction(
+    performerId: string,
+    productId : string,
+    user: UserDto,
+    productInfoPayload: any,
+    type: string
+  ) {
+    let transaction = null;
+    switch (type) {
+      case CHECKOUT_TYPE.POST:
+        transaction = await this.purchasePostFeed(productId, user);
+        break;
+      case CHECKOUT_TYPE.PRODUCT:
+        transaction = await this.purchaseProduct(productId, user, productInfoPayload);
+        break;
+      case CHECKOUT_TYPE.VIDEO:
+        transaction = await this.purchaseVideo(productId, user);
+        break;
+      case CHECKOUT_TYPE.TIP:
+        transaction = await this.sendTips(user, performerId, productInfoPayload);
+        break;
+      default:
+        break;
+    }
+    return transaction;
+  }
+
+  public async purchaseProduct(
+    id: string,
+    user: UserDto,
+    payload: PurchaseProductsPayload
+  ) {
+    const product = await this.productService.findById(id);
+    if (!product) throw new EntityNotFoundException();
+    const quantity = payload.quantity || 1;
+    const totalPrice = quantity * product.price;
+    if (product.type === PRODUCT_TYPE.PHYSICAL && quantity > product.stock) {
+      throw new OverProductStockException();
+    }
+
+    const storeProducts = [
+      {
+        quantity,
+        price: totalPrice,
+        name: product.name,
+        description: `purchase product ${product.name} x${quantity}`,
+        productId: product._id,
+        productType: product.type,
+        performerId: product.performerId
+      }
+    ];
+    const transaction = await this.tokenTransactionService.createPaymentTokenProduct(
+      storeProducts,
+      totalPrice,
+      user
+    );
+    // TODO - earning listener, order listener
+    await this.queueEventService.publish(
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
+        channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: {
+          ...new TokenTransactionDto(transaction),
+          ...{ shippingInfo: payload }
+        }
+      }
+    );
+    return transaction;
+  }
+
+  public async purchaseVideo(id: string, user: UserDto) {
+    const video = await this.videoService.findById(id);
+    if (!video || (video && !video.isSale) || (video && !video.price)) {
+      throw new EntityNotFoundException();
+    }
+    const transaction = await this.tokenTransactionService.createPaymentTokenVideo(video, user);
+    // TODO - earning listener, order listener
+    await this.queueEventService.publish(
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
+        channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: new TokenTransactionDto(transaction)
+      }
+    );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: video }
+    );
+    return transaction;
+  }
+
+  public async sendTips(user: UserDto, performerId: string, payload: SendTipsPayload) {
+    const {
+      price
+    } = payload;
+    const performer = await this.performerService.findById(performerId);
+    if (!performer) {
+      throw new EntityNotFoundException();
+    }
+    if (!performer.verifiedDocument) {
+      throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
+    }
+
+    const minTipPrice = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_TIP_PRICE) || 1;
+    const maxTipPrice = SettingService.getValueByKey(SETTING_KEYS.MAXIMUM_TIP_PRICE) || 1000;
+    if (price < minTipPrice) {
+      throw new HttpException(`Minimum tip amount is $${minTipPrice}`, 422);
+    }
+    if (price > maxTipPrice) {
+      throw new HttpException(`Maximum tip amount is $${maxTipPrice}`, 422);
+    }
+    const transaction = await this.tokenTransactionService.createPaymentGift(
+      user,
+      performerId,
+      payload
+    );
+    return transaction;
+  }
+
+  public async purchasePostFeed(id: string | Types.ObjectId, user: UserDto) {
+    const feed = await this.feedService.findById(id);
+    if (!feed || (feed && !feed.price)) {
+      throw new EntityNotFoundException();
+    }
+    const transaction = await this.tokenTransactionService.createPaymentTokenFeed(
+      new FeedDto(feed),
+      user
+    );
+    // TODO - earning listener, order listener
+    await this.queueEventService.publish(
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
+        channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: new TokenTransactionDto(transaction)
+      }
+    );
+    await this.socketUserService.emitToUsers(
+      transaction.sourceId,
+      'token_transaction_success',
+      { item: new FeedDto(feed) }
+    );
+    return transaction;
   }
 }

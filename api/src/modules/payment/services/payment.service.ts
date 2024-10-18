@@ -645,18 +645,22 @@ export class PaymentService {
       if (!feed) throw new NotFoundException('Post was not found');
       if (!feed?.isSale || !feed?.price) throw new HttpException('Post cannot be purchased', 400);
       productInfo = new FeedDto(feed);
+      return productInfo;
     }
     // Unlock Product
     if (productType === CHECKOUT_TYPE.PRODUCT) {
       const product = await this.productService.findById(productId);
       if (!product) throw new NotFoundException('Product was not found');
       productInfo = new ProductDto(product);
+      return productInfo;
     }
     // Unlock Video
     if (productType === CHECKOUT_TYPE.VIDEO) {
       const video = await this.videoService.findById(productId);
       if (!video) throw new NotFoundException('Video was not found');
+      if (!video?.isSale || !video?.price) throw new HttpException('Video cannot be purchased', 400);
       productInfo = new VideoDto(video);
+      return productInfo;
     }
     return productInfo;
   }

@@ -35,7 +35,7 @@ export class PaymentTokenController {
   @Roles('user')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseProduct(
-    @CurrentUser() user: PerformerDto,
+    @CurrentUser() user: UserDto,
     @Param('productId') productId: string,
     @Body() payload: PurchaseProductsPayload
   ): Promise<DataResponse<any>> {
@@ -53,7 +53,7 @@ export class PaymentTokenController {
   @Roles('user')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchaseVideo(
-    @CurrentUser() user: PerformerDto,
+    @CurrentUser() user: UserDto,
     @Param('videoId') videoId: string
   ): Promise<DataResponse<any>> {
     const info = await this.tokenTransactionService.purchaseVideo(videoId, user);
@@ -79,7 +79,7 @@ export class PaymentTokenController {
   @Roles('user')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async purchasePostFeed(
-    @CurrentUser() user: PerformerDto,
+    @CurrentUser() user: UserDto,
     @Param('id') id: string
   ): Promise<DataResponse<any>> {
     const info = await this.tokenTransactionService.purchasePostFeed(id, user);

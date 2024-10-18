@@ -4,11 +4,16 @@ import {
 import { showError } from '@lib/utils';
 import { tokenTransctionService } from '@services/token-transaction.service';
 import { Button, Modal, message } from 'antd';
-import { useRouter } from 'next/router';
+import route, { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { IProduct } from '@interfaces/index';
+import { IProduct, ISettings } from '@interfaces/index';
 import { updateBalance } from '@redux/user/actions';
+import { stripeService } from '@services/stripe.service';
+import { useStripe } from '@stripe/react-stripe-js';
+import { isMobile, isTablet } from 'react-device-detect';
+import video from 'video.js';
+import price from '@components/common/price';
 import { PurchaseProductForm } from '../confirm-purchase';
 
 type Props = {
@@ -26,6 +31,14 @@ function PurchaseProductBtn({
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
   const dispatch = useDispatch();
+  const [checkoutSession, setCheckoutSession] = useState<any>(null);
+  const {
+    paymentGateway, stripePublishableKey
+  } = useSelector((state: any) => state.settings) as ISettings;
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
+
+  // checkout session
+  const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
 
   const onClick = () => {
     if (!loggedIn) {
@@ -57,14 +70,34 @@ function PurchaseProductBtn({
         return;
       }
       setRequesting(true);
-      const res = await tokenTransctionService.purchaseProduct(product._id, payload);
-      message.success('Payment success!');
-      router.push('/booster/orders');
+      const checkoutPayload: any = {
+        refType: 'product',
+        refId: product._id,
+        refInfo: { ...payload },
+        performerId: product.performer?._id,
+        amount: price,
+        currencyCode: 'usd',
+        isMobile: isMobile || isTablet,
+        returnUrl: `${window.location.origin}${route?.asPath}`,
+        successUrl: `${window.location.origin}${route?.asPath}`
+      };
+      if (checkoutSession && checkoutSession?.id) {
+        payload.existCheckoutSessionId = checkoutSession.id;
+      }
+      setFetchingCreateCheckout(true);
+      const respCheckout = (await stripeService.createStripeCheckoutSession(checkoutPayload)).data as any;
+      setCheckoutSession(respCheckout);
+      await stripe.redirectToCheckout({
+        sessionId: respCheckout.id
+      });
+      // const res = await tokenTransctionService.purchaseProduct(product._id, payload);
+      // message.success('Payment success!');
+      // router.push('/booster/orders');
       // TODO - update my logic
-      dispatch(updateBalance({ token: -product.price }));
-      onSuccess(res.data);
+      // dispatch(updateBalance({ token: -product.price }));
+      // onSuccess(res.data);
+      // setOpenModal(false);
       setRequesting(false);
-      setOpenModal(false);
     } catch (e) {
       showError(e);
       setRequesting(false);

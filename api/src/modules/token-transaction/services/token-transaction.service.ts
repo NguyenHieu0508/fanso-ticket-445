@@ -94,7 +94,7 @@ export class TokenTransactionService {
 
   public async purchaseProduct(
     id: string,
-    user: PerformerDto,
+    user: UserDto,
     payload: PurchaseProductsPayload
   ) {
     const product = await this.productService.findById(id);
@@ -148,7 +148,7 @@ export class TokenTransactionService {
   public async createPaymentTokenProduct(
     products: any[],
     totalPrice: number,
-    user: PerformerDto
+    user: UserDto
   ) {
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = totalPrice;
@@ -247,7 +247,7 @@ export class TokenTransactionService {
     return paymentTransaction.save();
   }
 
-  public async purchaseVideo(id: string, user: PerformerDto) {
+  public async purchaseVideo(id: string, user: UserDto) {
     const video = await this.videoService.findById(id);
     if (!video || (video && !video.isSale) || (video && !video.price)) {
       throw new EntityNotFoundException();
@@ -271,7 +271,7 @@ export class TokenTransactionService {
     return transaction;
   }
 
-  public async createPaymentTokenVideo(video: VideoDto, user: PerformerDto) {
+  public async createPaymentTokenVideo(video: VideoDto, user: UserDto) {
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = video.price;
     paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
@@ -354,7 +354,7 @@ export class TokenTransactionService {
 
   public async sendTips(user: UserDto, performerId: string, payload: SendTipsPayload) {
     const {
-      price, conversationId, streamType, sessionId
+      price
     } = payload;
     const performer = await this.performerService.findById(performerId);
     if (!performer) {
@@ -375,6 +375,73 @@ export class TokenTransactionService {
     if (price > maxTipPrice) {
       throw new HttpException(`Maximum tip amount is $${maxTipPrice}`, 422);
     }
+
+    const transaction = await this.createPaymentGift(
+      user,
+      performerId,
+      payload
+    );
+    // const paymentTransaction = new this.TokenPaymentModel();
+    // paymentTransaction.originalPrice = price;
+    // paymentTransaction.totalPrice = price;
+    // paymentTransaction.source = 'user';
+    // paymentTransaction.sourceId = user._id;
+    // paymentTransaction.target = conversationId && streamType
+    //   ? PURCHASE_ITEM_TARTGET_TYPE.STREAM
+    //   : PURCHASE_ITEM_TARTGET_TYPE.PERFORMER;
+    // paymentTransaction.targetId = performer._id;
+    // paymentTransaction.performerId = performer._id;
+    // paymentTransaction.sessionId = sessionId;
+    // paymentTransaction.type = conversationId && streamType
+    //   ? PURCHASE_ITEM_TYPE.STREAM_TIP
+    //   : PURCHASE_ITEM_TYPE.TIP;
+    // paymentTransaction.products = [
+    //   {
+    //     name: `Tip to ${performer.name || performer.username || performer._id}`,
+    //     description: `Tip $${price} to ${performer.name
+    //       || performer.username
+    //       || performer._id}`,
+    //     price,
+    //     productId: performer._id,
+    //     productType: PURCHASE_ITEM_TARTGET_TYPE.PERFORMER,
+    //     performerId: performer._id,
+    //     quantity: 1
+    //   }
+    // ];
+    // paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
+    // await paymentTransaction.save();
+    // await this.queueEventService.publish(
+    //   TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+    //   {
+    //     channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+    //     eventName: EVENT.CREATED,
+    //     data: new TokenTransactionDto(paymentTransaction)
+    //   }
+    // );
+    // if (conversationId && streamType) {
+    //   // send notification to room chat
+    //   await this.messageService.createStreamMessageFromConversation(
+    //     conversationId,
+    //     {
+    //       type: MESSAGE_TYPE.TIP,
+    //       text: `${user?.name || user?.username} tipped $${price.toFixed(2)}`,
+    //       fileIds: []
+    //     },
+    //     {
+    //       source: paymentTransaction.source,
+    //       sourceId: paymentTransaction.sourceId
+    //     },
+    //     user
+    //   );
+    // }
+    return transaction;
+  }
+
+  public async createPaymentGift(user: UserDto, performerId :string, payload: SendTipsPayload) {
+    const {
+      price, conversationId, streamType, sessionId
+    } = payload;
+    const performer = await this.performerService.findById(performerId);
 
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = price;
@@ -432,7 +499,7 @@ export class TokenTransactionService {
     return paymentTransaction;
   }
 
-  public async purchasePostFeed(id: string | Types.ObjectId, user: PerformerDto) {
+  public async purchasePostFeed(id: string | Types.ObjectId, user: UserDto) {
     const feed = await this.feedService.findById(id);
     if (!feed || (feed && !feed.price)) {
       throw new EntityNotFoundException();
@@ -459,7 +526,7 @@ export class TokenTransactionService {
     return transaction;
   }
 
-  public async createPaymentTokenFeed(feed: FeedDto, user: PerformerDto) {
+  public async createPaymentTokenFeed(feed: FeedDto, user: UserDto) {
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = feed.price;
     paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;

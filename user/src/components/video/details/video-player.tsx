@@ -11,6 +11,12 @@ import { showError } from '@lib/utils';
 import { ImageWithFallback } from '@components/common';
 import { updateBalance } from '@redux/user/actions';
 import { SocketContext } from 'src/socket';
+import { ISettings } from '@interfaces/setting';
+import { stripeService } from '@services/stripe.service';
+import { useStripe } from '@stripe/react-stripe-js';
+import route, { Router } from 'next/router';
+
+import { isMobile, isTablet } from 'react-device-detect';
 import style from './video-player.module.scss';
 
 const VideoSubscribeButtons = dynamic(() => import('@components/video/details/subscribe-button'));
@@ -32,25 +38,29 @@ function VideoDetailPlayer({
   const dispatch = useDispatch();
   const { socket } = useContext(SocketContext);
   const init = useRef(false);
+  const [checkoutSession, setCheckoutSession] = useState<any>(null);
+  const {
+    paymentGateway, stripePublishableKey
+  } = useSelector((state: any) => state.settings) as ISettings;
+  const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
+
+  // checkout session
+  const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
 
   const viewable = (!video.isSale && isSubscribed && !video.isSchedule) || (video.isSale && isBought && !video.isSchedule);
 
   const purchaseVideo = async () => {
     try {
-      // const { video, user, updateBalance: handleUpdateBalance } = this.props;
       if (!user._id) {
         message.error('Please log in!');
-        // Router.push({
-        //   pathname: '/auth/login',
-        //   href: '/'
-        // });
         return;
       }
       if (user.isPerformer) {
         return;
       }
       setRequesting(true);
-      await tokenTransctionService.purchaseVideo(video._id, {});
+      // await tokenTransctionService.purchaseVideo(video._id, {});
+      handleCreateCheckoutSessionSinglePayment(video.price);
       message.success('Video is unlocked!');
       dispatch(updateBalance({ token: -video.price }));
       setIsBought(true);
@@ -59,6 +69,34 @@ function VideoDetailPlayer({
     } catch (e) {
       showError(e);
       setRequesting(false);
+    }
+  };
+
+  const handleCreateCheckoutSessionSinglePayment = async (price : number) => {
+    try {
+      const payload: any = {
+        productType: 'video',
+        productId: video._id,
+        performerId: video.performer?._id,
+        amount: price,
+        currencyCode: 'usd',
+        isMobile: isMobile || isTablet,
+        returnUrl: `${window.location.origin}${route?.asPath}`,
+        successUrl: `${window.location.origin}${route?.asPath}`
+      };
+      if (checkoutSession && checkoutSession?.id) {
+        payload.existCheckoutSessionId = checkoutSession.id;
+      }
+      setFetchingCreateCheckout(true);
+      const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
+      setCheckoutSession(respCheckout);
+      await stripe.redirectToCheckout({
+        sessionId: respCheckout.id
+      });
+    } catch (e) {
+      showError(e);
+    } finally {
+      setFetchingCreateCheckout(false);
     }
   };
 
