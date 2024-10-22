@@ -1,6 +1,7 @@
 import { Connection } from 'mongoose';
 import { MONGO_DB_PROVIDER } from 'src/kernel';
 import {
+  CheckoutSessionSchema,
   PaymentCardSchema,
   PaymentCustomerSchema,
   PaymentTransactionSchema,
@@ -17,6 +18,7 @@ export const PAYMENT_CARD_MODEL_PROVIDER = 'PAYMENT_CARD_MODEL_PROVIDER';
 export const STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER = 'STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER';
 export const STRIPE_IDENTITY_MODEL_PROVIDER = 'STRIPE_IDENTITY_MODEL_PROVIDER';
 export const STRIPE_WEBHOOK_LOG_MODEL_PROVIDER = 'STRIPE_WEBHOOK_LOG_MODEL_PROVIDER';
+export const CHECKOUT_SESSION_MODEL_PROVIDER = 'CHECKOUT_SESSION_MODEL_PROVIDER';
 
 export const paymentProviders = [
   {
@@ -52,6 +54,11 @@ export const paymentProviders = [
   {
     provide: STRIPE_WEBHOOK_LOG_MODEL_PROVIDER,
     useFactory: (connection: Connection) => connection.model('StripeWebhookLog', StripeWebhookLogSchema),
+    inject: [MONGO_DB_PROVIDER]
+  },
+  {
+    provide: CHECKOUT_SESSION_MODEL_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('CheckoutSession', CheckoutSessionSchema),
     inject: [MONGO_DB_PROVIDER]
   }
 ];

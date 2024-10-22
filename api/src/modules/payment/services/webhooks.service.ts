@@ -214,7 +214,8 @@ export class WebhooksPaymentService {
   public async stripePaymentWebhook(payload: Record<string, any>) {
     const { type, data } = payload;
     if (type === 'payment_intent.created') return { ok: true };
-    const transactionId = data?.object?.metadata?.transactionId;
+    const metadata = data?.object?.metadata;
+    const { transactionId } = metadata;
     const invoiceId = data?.object?.invoice || data?.object?.id;
     if (!invoiceId && !transactionId) {
       throw new HttpException('Missing invoiceId or transactionId', 404);
@@ -246,17 +247,21 @@ export class WebhooksPaymentService {
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal
-        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;
-          const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
-          await this.queueEventService.publish(
-            TRANSACTION_SUCCESS_CHANNEL,
-            {
-              channel: TRANSACTION_SUCCESS_CHANNEL,
-              eventName: EVENT.CREATED,
-              data: new PaymentDto(renewalTransaction)
-            }
-          );
+        if (Object.values(PAYMENT_TYPE).includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
+          if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
+            const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;
+            const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
+            await this.queueEventService.publish(
+              TRANSACTION_SUCCESS_CHANNEL,
+              {
+                channel: TRANSACTION_SUCCESS_CHANNEL,
+                eventName: EVENT.CREATED,
+                data: new PaymentDto(renewalTransaction)
+              }
+            );
+          } else {
+            this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, type);
+          }
           redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
           break;
         }
@@ -514,8 +519,6 @@ export class WebhooksPaymentService {
     performer
   ): Promise<any> {
     const { payouts_enabled, details_submitted } = response;
-    // console.log('performer : ', performer._id);
-
     if (response.requirements) {
       const { disabled_reason, requirement_description } = response.requirements;
       const currentRequirements = response.requirements.currently_due;
@@ -597,7 +600,6 @@ export class WebhooksPaymentService {
         return { success: true };
       }
     }
-
     return { success: true };
   }
 
@@ -606,29 +608,29 @@ export class WebhooksPaymentService {
   ): Promise<any> {
     const { type, data } = payload;
     const response = data?.object;
-    const { metadata, status } = response;
-    console.log('Webhook :', payload);
-
-    // const user = await this.performerService.findById(metadata.user_id);
-
+    const checkoutSession = await this.stripeService.findCheckoutSessionById(response._id);
+    if (!checkoutSession) {
+      return { success: true };
+    }
+    // todo handle more update session
     switch (type) {
       case 'checkout.session.async_payment_failed':
       {
-        if (response) {
-          return { ok: true };
-        }
+        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
         break;
       }
       case 'checkout.session.async_payment_succeeded':
       {
-        break;
-      }
+        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
+        break; }
       case 'checkout.session.completed':
       {
+        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
         break;
       }
       case 'checkout.session.expired':
       {
+        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'expired', paymentStatus: response.payment_status });
         break;
       }
       default: break;

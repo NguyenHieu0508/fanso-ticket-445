@@ -8,13 +8,10 @@ import {
   IProduct
 } from 'src/interfaces';
 import dynamic from 'next/dynamic';
-
+import classNames from 'classnames';
 import BookmarkButton from '@components/action-buttons/bookmark-button';
 import PerformerAvatar from '@components/performer/common/performer-avatar';
 import Price from '@components/common/price';
-
-import classNames from 'classnames';
-import { useSelector } from 'react-redux';
 import style from './product-details-wrapper..module.scss';
 
 const PurchaseProductBtn = dynamic(() => import('./purchase-product-btn'));

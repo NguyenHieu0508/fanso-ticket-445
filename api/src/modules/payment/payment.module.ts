@@ -30,6 +30,7 @@ import { SubscriptionModule } from '../subscription/subscription.module';
 import { SocketModule } from '../socket/socket.module';
 import { PayoutRequestModule } from '../payout-request/payout.module';
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
+import { MessageModule } from '../message/message.module';
 
 @Module({
   imports: [
@@ -48,8 +49,8 @@ import { TokenTransactionModule } from '../token-transaction/token-transaction.m
     forwardRef(() => PayoutRequestModule),
     forwardRef(() => FeedModule),
     forwardRef(() => PerformerAssetsModule),
-    forwardRef(() => TokenTransactionModule)
-
+    forwardRef(() => TokenTransactionModule),
+    forwardRef(() => MessageModule)
   ],
   providers: [
     ...paymentProviders,

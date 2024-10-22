@@ -58,7 +58,7 @@ function PurchaseFeedForm(props: IProps) {
       const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({
-        sessionId: respCheckout.id
+        sessionId: respCheckout.sessionId
       });
       setSubmiting(false);
       setFetchingCreateCheckout(false);

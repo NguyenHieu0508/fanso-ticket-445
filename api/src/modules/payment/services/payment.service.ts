@@ -15,7 +15,6 @@ import {
 } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { CouponDto } from 'src/modules/coupon/dtos';
-
 import axios from 'axios';
 import { CouponService } from 'src/modules/coupon/services';
 import { MailerService } from 'src/modules/mailer';
@@ -31,15 +30,17 @@ import { SubscriptionModel } from 'src/modules/subscription/models/subscription.
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
-
-import { getPersonName } from 'src/kernel/helpers/string.helper';
+import { getPersonName, toObjectId } from 'src/kernel/helpers/string.helper';
 import { SOURCE_TYPE } from 'src/modules/payout-request/constants';
 import { FeedDto } from 'src/modules/feed/dtos';
 import { ProductDto, VideoDto } from 'src/modules/performer-assets/dtos';
-
 import { CHECKOUT_TYPE } from 'src/modules/performer-assets/constants';
 import { FeedService } from 'src/modules/feed/services';
 import { ProductService, VideoService } from 'src/modules/performer-assets/services';
+import {
+  PURCHASE_ITEM_TARGET_SOURCE, PURCHASE_ITEM_TARTGET_TYPE, PURCHASE_ITEM_TYPE, PURCHASE_ITEM_STATUS, TOKEN_TRANSACTION_SUCCESS_CHANNEL
+} from 'src/modules/token-transaction/constants';
+import { SendTipsPayload } from 'src/modules/token-transaction/payloads';
 import {
   PAYMENT_STATUS,
   PAYMENT_TARGET_TYPE,
@@ -663,5 +664,127 @@ export class PaymentService {
       return productInfo;
     }
     return productInfo;
+  }
+
+  public async createPaymentTokenFeed(feed: FeedDto, user: UserDto, status? : string) {
+    const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
+    const paymentTransaction = new this.TransactionModel();
+    paymentTransaction.paymentGateway = paymentGateway;
+    paymentTransaction.originalPrice = feed.price;
+    paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
+    paymentTransaction.sourceId = user._id;
+    paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.FEED;
+    paymentTransaction.targetId = toObjectId(feed._id);
+    paymentTransaction.performerId = toObjectId(feed.fromSourceId);
+    paymentTransaction.type = PURCHASE_ITEM_TYPE.FEED;
+    paymentTransaction.totalPrice = feed.price;
+    paymentTransaction.products = [
+      {
+        name: 'Purchase post feed',
+        description: feed.text,
+        price: feed.price,
+        productId: toObjectId(feed._id),
+        productType: PURCHASE_ITEM_TARTGET_TYPE.FEED,
+        performerId: toObjectId(feed.fromSourceId),
+        quantity: 1
+      }
+    ];
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
+    return paymentTransaction.save();
+  }
+
+  public async createPaymentGift(user: UserDto, performerId :string | Types.ObjectId, payload: SendTipsPayload, status? :string) {
+    const {
+      price, conversationId, streamType
+    } = payload;
+    const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
+    const performer = await this.performerService.findById(performerId);
+    const paymentTransaction = new this.TransactionModel();
+    paymentTransaction.paymentGateway = paymentGateway;
+    paymentTransaction.originalPrice = price;
+    paymentTransaction.totalPrice = price;
+    paymentTransaction.source = 'user';
+    paymentTransaction.sourceId = user._id;
+    paymentTransaction.target = conversationId && streamType
+      ? PURCHASE_ITEM_TARTGET_TYPE.STREAM
+      : PURCHASE_ITEM_TARTGET_TYPE.PERFORMER;
+    paymentTransaction.targetId = performer._id;
+    paymentTransaction.performerId = performer._id;
+    paymentTransaction.type = conversationId && streamType
+      ? PURCHASE_ITEM_TYPE.STREAM_TIP
+      : PURCHASE_ITEM_TYPE.TIP;
+    paymentTransaction.products = [
+      {
+        name: `Tip to ${performer.name || performer.username || performer._id}`,
+        description: `Tip $${price} to ${performer.name
+          || performer.username
+          || performer._id}`,
+        price,
+        productId: performer._id,
+        productType: PURCHASE_ITEM_TARTGET_TYPE.PERFORMER,
+        performerId: performer._id,
+        quantity: 1
+      }
+    ];
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
+    await paymentTransaction.save();
+    await this.queueEventService.publish(
+      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      {
+        channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: new PaymentDto(paymentTransaction)
+      }
+    );
+    return paymentTransaction;
+  }
+
+  public async createPaymentTokenVideo(video: VideoDto, user: UserDto, status ? :string) {
+    const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
+    const paymentTransaction = new this.TransactionModel();
+    paymentTransaction.paymentGateway = paymentGateway;
+    paymentTransaction.originalPrice = video.price;
+    paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
+    paymentTransaction.sourceId = user._id;
+    paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.VIDEO;
+    paymentTransaction.targetId = video._id;
+    paymentTransaction.performerId = video.performerId;
+    paymentTransaction.type = PURCHASE_ITEM_TYPE.VIDEO;
+    paymentTransaction.totalPrice = video.price;
+    paymentTransaction.products = [
+      {
+        name: video.title,
+        description: `purchase video ${video.title}`,
+        price: video.price,
+        productId: video._id,
+        productType: PURCHASE_ITEM_TARTGET_TYPE.VIDEO,
+        performerId: video.performerId,
+        quantity: 1
+      }
+    ];
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
+    return paymentTransaction.save();
+  }
+
+  public async createPaymentTokenProduct(
+    products: any[],
+    totalPrice: number,
+    user: UserDto,
+    status? : string
+  ) {
+    const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
+    const paymentTransaction = new this.TransactionModel();
+    paymentTransaction.paymentGateway = paymentGateway;
+    paymentTransaction.originalPrice = totalPrice;
+    paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
+    paymentTransaction.sourceId = user._id;
+    paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.PRODUCT;
+    paymentTransaction.targetId = products[0] && products[0].productId;
+    paymentTransaction.performerId = products[0] && products[0].performerId;
+    paymentTransaction.type = PURCHASE_ITEM_TYPE.PRODUCT;
+    paymentTransaction.totalPrice = totalPrice;
+    paymentTransaction.products = products;
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
+    return paymentTransaction.save();
   }
 }

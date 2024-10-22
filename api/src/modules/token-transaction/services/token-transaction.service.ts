@@ -148,7 +148,8 @@ export class TokenTransactionService {
   public async createPaymentTokenProduct(
     products: any[],
     totalPrice: number,
-    user: UserDto
+    user: UserDto,
+    status? : string
   ) {
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = totalPrice;
@@ -160,7 +161,7 @@ export class TokenTransactionService {
     paymentTransaction.type = PURCHASE_ITEM_TYPE.PRODUCT;
     paymentTransaction.totalPrice = totalPrice;
     paymentTransaction.products = products;
-    paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
     return paymentTransaction.save();
   }
 
@@ -271,7 +272,7 @@ export class TokenTransactionService {
     return transaction;
   }
 
-  public async createPaymentTokenVideo(video: VideoDto, user: UserDto) {
+  public async createPaymentTokenVideo(video: VideoDto, user: UserDto, status ? :string) {
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = video.price;
     paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
@@ -292,7 +293,7 @@ export class TokenTransactionService {
         quantity: 1
       }
     ];
-    paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
     return paymentTransaction.save();
   }
 
@@ -381,63 +382,10 @@ export class TokenTransactionService {
       performerId,
       payload
     );
-    // const paymentTransaction = new this.TokenPaymentModel();
-    // paymentTransaction.originalPrice = price;
-    // paymentTransaction.totalPrice = price;
-    // paymentTransaction.source = 'user';
-    // paymentTransaction.sourceId = user._id;
-    // paymentTransaction.target = conversationId && streamType
-    //   ? PURCHASE_ITEM_TARTGET_TYPE.STREAM
-    //   : PURCHASE_ITEM_TARTGET_TYPE.PERFORMER;
-    // paymentTransaction.targetId = performer._id;
-    // paymentTransaction.performerId = performer._id;
-    // paymentTransaction.sessionId = sessionId;
-    // paymentTransaction.type = conversationId && streamType
-    //   ? PURCHASE_ITEM_TYPE.STREAM_TIP
-    //   : PURCHASE_ITEM_TYPE.TIP;
-    // paymentTransaction.products = [
-    //   {
-    //     name: `Tip to ${performer.name || performer.username || performer._id}`,
-    //     description: `Tip $${price} to ${performer.name
-    //       || performer.username
-    //       || performer._id}`,
-    //     price,
-    //     productId: performer._id,
-    //     productType: PURCHASE_ITEM_TARTGET_TYPE.PERFORMER,
-    //     performerId: performer._id,
-    //     quantity: 1
-    //   }
-    // ];
-    // paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
-    // await paymentTransaction.save();
-    // await this.queueEventService.publish(
-    //   TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-    //   {
-    //     channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-    //     eventName: EVENT.CREATED,
-    //     data: new TokenTransactionDto(paymentTransaction)
-    //   }
-    // );
-    // if (conversationId && streamType) {
-    //   // send notification to room chat
-    //   await this.messageService.createStreamMessageFromConversation(
-    //     conversationId,
-    //     {
-    //       type: MESSAGE_TYPE.TIP,
-    //       text: `${user?.name || user?.username} tipped $${price.toFixed(2)}`,
-    //       fileIds: []
-    //     },
-    //     {
-    //       source: paymentTransaction.source,
-    //       sourceId: paymentTransaction.sourceId
-    //     },
-    //     user
-    //   );
-    // }
     return transaction;
   }
 
-  public async createPaymentGift(user: UserDto, performerId :string, payload: SendTipsPayload) {
+  public async createPaymentGift(user: UserDto, performerId :string, payload: SendTipsPayload, status? :string) {
     const {
       price, conversationId, streamType, sessionId
     } = payload;
@@ -470,7 +418,7 @@ export class TokenTransactionService {
         quantity: 1
       }
     ];
-    paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
     await paymentTransaction.save();
     await this.queueEventService.publish(
       TOKEN_TRANSACTION_SUCCESS_CHANNEL,
@@ -526,7 +474,7 @@ export class TokenTransactionService {
     return transaction;
   }
 
-  public async createPaymentTokenFeed(feed: FeedDto, user: UserDto) {
+  public async createPaymentTokenFeed(feed: FeedDto, user: UserDto, status? : string) {
     const paymentTransaction = new this.TokenPaymentModel();
     paymentTransaction.originalPrice = feed.price;
     paymentTransaction.source = PURCHASE_ITEM_TARGET_SOURCE.USER;
@@ -547,7 +495,7 @@ export class TokenTransactionService {
         quantity: 1
       }
     ];
-    paymentTransaction.status = PURCHASE_ITEM_STATUS.SUCCESS;
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
     return paymentTransaction.save();
   }
 

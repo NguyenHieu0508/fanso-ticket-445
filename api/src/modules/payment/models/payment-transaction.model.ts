@@ -7,7 +7,7 @@ export class PaymentProductModel {
 
   price: number;
 
-  extraInfo: any;
+  extraInfo?: any;
 
   productType: string;
 
@@ -16,8 +16,6 @@ export class PaymentProductModel {
   performerId: Types.ObjectId;
 
   quantity: number;
-
-  tokens: number;
 }
 
 export class PaymentTransactionModel extends Document {

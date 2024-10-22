@@ -99,7 +99,7 @@ export function PurchaseProductForm({
           form={formRef}
           {...layout}
           onFinish={(val) => {
-            val.quality = Math.round(val?.quantity || 1);
+            val.quantity = Math.round(val?.quantity || 1);
             onFinish(val);
           }}
           onFinishFailed={() => message.error('Please complete the required fields')}

@@ -81,7 +81,7 @@ export function ModalTip({
       const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({
-        sessionId: respCheckout.id
+        sessionId: respCheckout.sessionId
       });
       setLoading(false);
       // if (user.balance < price) {

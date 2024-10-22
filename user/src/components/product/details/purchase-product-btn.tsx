@@ -88,7 +88,7 @@ function PurchaseProductBtn({
       const respCheckout = (await stripeService.createStripeCheckoutSession(checkoutPayload)).data as any;
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({
-        sessionId: respCheckout.id
+        sessionId: respCheckout.sessionId
       });
       // const res = await tokenTransctionService.purchaseProduct(product._id, payload);
       // message.success('Payment success!');
