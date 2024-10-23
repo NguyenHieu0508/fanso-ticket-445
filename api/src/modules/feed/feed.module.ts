@@ -15,6 +15,8 @@ import {
 } from './listeners';
 import { FileModule } from '../file/file.module';
 import { PerformerModule } from '../performer/performer.module';
+import { PaymentModule } from '../payment/payment.module';
+
 import { ReactionModule } from '../reaction/reaction.module';
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
 import { FollowModule } from '../follow/follow.module';
@@ -38,7 +40,8 @@ import { CommentModule } from '../comment/comment.module';
     forwardRef(() => FollowModule),
     forwardRef(() => MailerModule),
     forwardRef(() => BlockModule),
-    forwardRef(() => CommentModule)
+    forwardRef(() => CommentModule),
+    forwardRef(() => PaymentModule)
   ],
   providers: [
     ...feedProviders,

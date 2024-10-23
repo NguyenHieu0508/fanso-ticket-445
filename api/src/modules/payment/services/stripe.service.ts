@@ -19,8 +19,7 @@ import { EntityNotFoundException, QueueEventService, StringHelper } from 'src/ke
 import { CHECKOUT_TYPE, PRODUCT_TYPE } from 'src/modules/performer-assets/constants';
 import { getPersonName } from 'src/kernel/helpers/string.helper';
 import {
-  PURCHASE_ITEM_STATUS,
-  TOKEN_TRANSACTION_SUCCESS_CHANNEL
+  PURCHASE_ITEM_STATUS
 } from 'src/modules/token-transaction/constants';
 import { OverProductStockException } from 'src/modules/token-transaction/exceptions';
 import { PurchaseProductsPayload, SendTipsPayload } from 'src/modules/token-transaction/payloads';
@@ -30,10 +29,9 @@ import { VideoService, ProductService } from 'src/modules/performer-assets/servi
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { EVENT } from 'src/kernel/constants';
 import { MESSAGE_TYPE } from 'src/modules/message/constants';
-import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
 import { MessageService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
-import { PAYMENT_TYPE } from '../constants';
+import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from '../constants';
 import {
   CheckoutSessionModel, PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel
 } from '../models';
@@ -47,6 +45,7 @@ import { StripeCheckoutSessionPayload } from '../payloads';
 import { MissingConfigPaymentException } from '../exceptions';
 import { PaymentService } from './payment.service';
 import { CheckoutSessionDto } from '../dtos/checkout-session.dto';
+import { PaymentDto } from '../dtos';
 
 interface SubcriptionCreate {
   amount: number;
@@ -667,7 +666,7 @@ export class StripeService {
             payment_flow: 'checkout-session',
             transactionId: transaction._id.toString(),
             refId,
-            refInfo
+            refInfo: JSON.stringify(refInfo)
           }
         },
         success_url: successUrl,
@@ -692,7 +691,7 @@ export class StripeService {
         stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for athlete ${getPersonName(performerDto)} ${amount}$`;
       }
       // Post,Product,Video
-      if ([CHECKOUT_TYPE.POST, CHECKOUT_TYPE.PRODUCT, CHECKOUT_TYPE.VIDEO].includes(refType)) {
+      if ([CHECKOUT_TYPE.FEED, CHECKOUT_TYPE.PRODUCT, CHECKOUT_TYPE.VIDEO].includes(refType)) {
         // info of post || product || video
         const productInfo = await this.paymentService.findCheckoutProduct(refId, refType);
         if (!productInfo) {
@@ -714,14 +713,11 @@ export class StripeService {
       const session = await stripe.checkout.sessions.create(
         stripeCheckoutPayload
       );
-
       // eslint-disable-next-line new-cap
       const checkSession = new this.checkoutSessionModel({
-        // ...session
         sourceId: user._id,
         targetId: performer._id,
         paymentGateway
-
       });
       checkSession.sessionId = session.id;
       checkSession.amountSubtotal = session.amount_subtotal;
@@ -748,21 +744,22 @@ export class StripeService {
     sourceId: string | Types.ObjectId,
     productId : string,
     productInfoPayload: any,
-    type: string
+    type: string,
+    transactionId? : string
   ) {
     let transaction = null;
     switch (type) {
-      case CHECKOUT_TYPE.POST:
-        transaction = await this.purchasePostFeed(productId, sourceId);
+      case CHECKOUT_TYPE.FEED:
+        transaction = await this.purchasePostFeed(productId, sourceId, transactionId);
         break;
       case CHECKOUT_TYPE.PRODUCT:
-        transaction = await this.purchaseProduct(productId, sourceId, productInfoPayload);
+        transaction = await this.purchaseProduct(productId, sourceId, productInfoPayload, transactionId);
         break;
       case CHECKOUT_TYPE.VIDEO:
-        transaction = await this.purchaseVideo(productId, sourceId);
+        transaction = await this.purchaseVideo(productId, sourceId, transactionId);
         break;
       case CHECKOUT_TYPE.TIP:
-        transaction = await this.sendTips(sourceId, performerId, productInfoPayload);
+        transaction = await this.sendTips(sourceId, performerId, productInfoPayload, transactionId);
         break;
       default:
         break;
@@ -781,13 +778,12 @@ export class StripeService {
     }
     const existTransaction = await this.paymentService.findById(transactionId);
     if (existTransaction) {
-      // TODO - earning listener, order listener
       await this.queueEventService.publish(
-        TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        TRANSACTION_SUCCESS_CHANNEL,
         {
-          channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+          channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
-          data: new TokenTransactionDto(existTransaction)
+          data: new PaymentDto(existTransaction)
         }
       );
       await this.socketUserService.emitToUsers(
@@ -812,27 +808,28 @@ export class StripeService {
     if (!user) {
       throw new EntityNotFoundException();
     }
-    const quantity = payload.quantity || 1;
-    const totalPrice = quantity * product.price;
-    if (product.type === PRODUCT_TYPE.PHYSICAL && quantity > product.stock) {
-      throw new OverProductStockException();
-    }
     const existTransaction = await this.paymentService.findById(transactionId);
     if (existTransaction) {
-      // TODO - earning listener, order listener
       await this.queueEventService.publish(
-        TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        TRANSACTION_SUCCESS_CHANNEL,
         {
-          channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+          channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
           data: {
-            ...new TokenTransactionDto(existTransaction),
+            ...new PaymentDto(existTransaction),
             ...{ shippingInfo: payload }
+
           }
         }
       );
       return existTransaction;
     }
+    const quantity = payload.quantity || 1;
+    const totalPrice = quantity * product.price;
+    if (product.type === PRODUCT_TYPE.PHYSICAL && quantity > product.stock) {
+      throw new OverProductStockException();
+    }
+
     const storeProducts = [
       {
         quantity,
@@ -844,7 +841,6 @@ export class StripeService {
         performerId: product.performerId
       }
     ];
-
     const transaction = await this.paymentService.createPaymentTokenProduct(
       storeProducts,
       totalPrice,
@@ -880,11 +876,11 @@ export class StripeService {
     const existTransaction = await this.paymentService.findById(transactionId);
     if (existTransaction) {
       await this.queueEventService.publish(
-        TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        TRANSACTION_SUCCESS_CHANNEL,
         {
-          channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+          channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
-          data: new TokenTransactionDto(existTransaction)
+          data: new PaymentDto(existTransaction)
         }
       );
       if (conversationId && streamType) {
@@ -925,13 +921,12 @@ export class StripeService {
     }
     const existTransaction = await this.paymentService.findById(transactionId);
     if (existTransaction) {
-      // TODO - earning listener, order listener
       await this.queueEventService.publish(
-        TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        TRANSACTION_SUCCESS_CHANNEL,
         {
-          channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+          channel: TRANSACTION_SUCCESS_CHANNEL,
           eventName: EVENT.CREATED,
-          data: new TokenTransactionDto(existTransaction)
+          data: new PaymentDto(existTransaction)
         }
       );
       await this.socketUserService.emitToUsers(

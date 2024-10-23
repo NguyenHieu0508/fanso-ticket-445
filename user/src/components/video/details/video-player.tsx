@@ -75,8 +75,8 @@ function VideoDetailPlayer({
   const handleCreateCheckoutSessionSinglePayment = async (price : number) => {
     try {
       const payload: any = {
-        productType: 'video',
-        productId: video._id,
+        refType: 'video',
+        refId: video._id,
         performerId: video.performer?._id,
         amount: price,
         currencyCode: 'usd',

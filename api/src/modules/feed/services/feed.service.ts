@@ -15,7 +15,7 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
-import { TokenTransactionSearchService, TokenTransactionService } from 'src/modules/token-transaction/services';
+import { PaymentSearchService, PaymentService } from 'src/modules/payment/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
@@ -42,10 +42,10 @@ export class FeedService {
     private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
-    @Inject(forwardRef(() => TokenTransactionSearchService))
-    private readonly tokenTransactionSearchService: TokenTransactionSearchService,
-    @Inject(forwardRef(() => TokenTransactionService))
-    private readonly paymentTokenService: TokenTransactionService,
+    @Inject(forwardRef(() => PaymentSearchService))
+    private readonly paymentSearchService: PaymentSearchService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService,
     @Inject(forwardRef(() => ReactionService))
     private readonly reactionService: ReactionService,
     @Inject(forwardRef(() => SubscriptionService))
@@ -113,7 +113,7 @@ export class FeedService {
         userId: user._id,
         performerId: { $in: performerIds }
       }) : [],
-      user && user._id ? this.tokenTransactionSearchService.findByQuery({
+      user && user._id ? this.paymentSearchService.findByQuery({
         sourceId: user._id,
         targetId: { $in: feedIds },
         target: PURCHASE_ITEM_TARTGET_TYPE.FEED,
@@ -501,7 +501,7 @@ export class FeedService {
         return true;
       }
       // check bought
-      const bought = await this.paymentTokenService.checkBought(feed, PurchaseItemType.FEED, user);
+      const bought = await this.paymentService.checkBought(feed, PurchaseItemType.FEED, user);
       if (!bought) {
         throw new ForbiddenException();
       }

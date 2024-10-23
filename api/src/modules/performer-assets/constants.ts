@@ -31,7 +31,7 @@ export const PRODUCT_STATUS = {
 };
 
 export const CHECKOUT_TYPE = {
-  POST: 'post',
+  FEED: 'feed',
   PRODUCT: 'product',
   VIDEO: 'video',
   TIP: 'tip'

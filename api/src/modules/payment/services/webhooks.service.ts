@@ -247,8 +247,8 @@ export class WebhooksPaymentService {
         break;
       case 'payment_intent.succeeded':
         // create new record for renewal
-        if (Object.values(PAYMENT_TYPE).includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
-          if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
+        if (Object.values(PAYMENT_TYPE).includes(transaction.type)) {
+          if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
             const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;
             const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
             await this.queueEventService.publish(
@@ -259,21 +259,16 @@ export class WebhooksPaymentService {
                 data: new PaymentDto(renewalTransaction)
               }
             );
-          } else {
-            this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, type);
+          }
+          if ([PAYMENT_TYPE.FEED, PAYMENT_TYPE.PRODUCT, PAYMENT_TYPE.TIP, PAYMENT_TYPE.VIDEO].includes(transaction.type)) {
+            transaction.status = PAYMENT_STATUS.SUCCESS;
+            transaction.updatedAt = new Date();
+            await transaction.save();
+            this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
           }
           redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
           break;
         }
-        transaction.status = PAYMENT_STATUS.SUCCESS;
-        await this.queueEventService.publish(
-          TRANSACTION_SUCCESS_CHANNEL,
-          {
-            channel: TRANSACTION_SUCCESS_CHANNEL,
-            eventName: EVENT.CREATED,
-            data: new PaymentDto(transaction)
-          }
-        );
         redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;
       default: break;

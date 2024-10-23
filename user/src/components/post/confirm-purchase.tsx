@@ -43,7 +43,7 @@ function PurchaseFeedForm(props: IProps) {
       setSubmiting(true);
       setFetchingCreateCheckout(true);
       const payload: any = {
-        refType: 'post',
+        refType: 'feed',
         refId: feed._id,
         performerId: feed.performer._id,
         amount: feed.price,

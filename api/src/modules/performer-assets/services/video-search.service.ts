@@ -11,6 +11,7 @@ import { STATUS } from 'src/kernel/constants';
 import { uniq } from 'lodash';
 import { PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
 import * as moment from 'moment';
+import { PaymentSearchService } from 'src/modules/payment/services';
 import { VideoDto } from '../dtos';
 import { VideoSearchRequest } from '../payloads';
 import { VideoModel } from '../models';
@@ -25,6 +26,8 @@ export class VideoSearchService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService,
+    @Inject(forwardRef(() => PaymentSearchService))
+    private readonly paymentSearchService: PaymentSearchService,
     @Inject(PERFORMER_VIDEO_MODEL_PROVIDER)
     private readonly videoModel: Model<VideoModel>,
     private readonly fileService: FileService
@@ -292,7 +295,7 @@ export class VideoSearchService {
         performerId: { $in: performerIds },
         expiredAt: { $gt: new Date() }
       }) : [],
-      user?._id ? this.tokenTransactionSearchService.findByQuery({
+      user?._id ? this.paymentSearchService.findByQuery({
         sourceId: user._id,
         targetId: { $in: videoIds },
         target: PURCHASE_ITEM_TARTGET_TYPE.VIDEO,

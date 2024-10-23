@@ -26,8 +26,8 @@ import { ReactionService } from 'src/modules/reaction/services/reaction.service'
 import { Storage } from 'src/modules/storage/contants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { PurchaseItemType } from 'src/modules/token-transaction/constants';
-import { TokenTransactionService } from 'src/modules/token-transaction/services';
 import { UserDto } from 'src/modules/user/dtos';
+import { PaymentService } from 'src/modules/payment/services';
 import { DELETED_ASSETS_CHANNEL, VIDEO_STATUS } from '../constants';
 import { IVideoResponse, VideoDto } from '../dtos';
 import { VideoModel } from '../models';
@@ -48,8 +48,8 @@ export class VideoService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => ReactionService))
     private readonly reactionService: ReactionService,
-    @Inject(forwardRef(() => TokenTransactionService))
-    private readonly tokenTransactionService: TokenTransactionService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService,
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService,
     @Inject(PERFORMER_VIDEO_MODEL_PROVIDER)
@@ -310,7 +310,7 @@ export class VideoService {
       }
     }
     if (dto.isSale) {
-      const bought = currentUser && await this.tokenTransactionService.checkBought(dto, PurchaseItemType.VIDEO, currentUser);
+      const bought = currentUser && await this.paymentService.checkBought(dto, PurchaseItemType.VIDEO, currentUser);
       dto.isBought = bought;
     }
     if ((currentUser && currentUser.roles && currentUser.roles.includes('admin')) || (currentUser && `${currentUser._id}` === `${dto.performerId}`)) {
@@ -557,7 +557,7 @@ export class VideoService {
     }
     if (video.isSale) {
       // check bought
-      const bought = await this.tokenTransactionService.checkBought(new VideoDto(video), PurchaseItemType.VIDEO, user);
+      const bought = await this.paymentService.checkBought(new VideoDto(video), PurchaseItemType.VIDEO, user);
       if (!bought) {
         throw new ForbiddenException();
       }

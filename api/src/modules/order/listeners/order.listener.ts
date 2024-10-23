@@ -14,12 +14,12 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import {
   PURCHASE_ITEM_STATUS,
-  PURCHASE_ITEM_TYPE,
-  TOKEN_TRANSACTION_SUCCESS_CHANNEL
+  PURCHASE_ITEM_TYPE
 } from 'src/modules/token-transaction/constants';
-import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
+import { PaymentDto } from 'src/modules/payment/dtos';
 import { UserModel } from 'src/modules/user/models';
 import { UserService } from 'src/modules/user/services';
+import { TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
 import { ORDER_STATUS } from '../constants';
 import { OrderDto } from '../dtos';
 import { OrderModel, ShippingAddressModel } from '../models';
@@ -45,7 +45,7 @@ export class OrderListener {
     private readonly fileService: FileService
   ) {
     this.queueEventService.subscribe(
-      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      TRANSACTION_SUCCESS_CHANNEL,
       ORDER_TOPIC,
       this.handleListen.bind(this)
     );
@@ -63,7 +63,7 @@ export class OrderListener {
     }
     const {
       shippingInfo, performerId, sourceId, totalPrice, products
-    } = transaction as TokenTransactionDto;
+    } = transaction as PaymentDto;
     const [performer, user, product] = await Promise.all([
       this.performerService.findById(performerId),
       this.userService.findById(sourceId),

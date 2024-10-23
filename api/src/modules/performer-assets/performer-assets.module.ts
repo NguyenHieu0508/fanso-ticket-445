@@ -31,6 +31,7 @@ import { ReactionAssetsListener, CommentAssetsListener, StockProductListener } f
 import { UserModule } from '../user/user.module';
 import { CommentModule } from '../comment/comment.module';
 import { ScheduleVideosAgendaJob } from './jobs';
+import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
@@ -45,7 +46,8 @@ import { ScheduleVideosAgendaJob } from './jobs';
     forwardRef(() => ReactionModule),
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => SubscriptionModule),
-    forwardRef(() => CommentModule)
+    forwardRef(() => CommentModule),
+    forwardRef(() => PaymentModule)
   ],
   providers: [
     ...assetsProviders,

@@ -38,7 +38,8 @@ import { CHECKOUT_TYPE } from 'src/modules/performer-assets/constants';
 import { FeedService } from 'src/modules/feed/services';
 import { ProductService, VideoService } from 'src/modules/performer-assets/services';
 import {
-  PURCHASE_ITEM_TARGET_SOURCE, PURCHASE_ITEM_TARTGET_TYPE, PURCHASE_ITEM_TYPE, PURCHASE_ITEM_STATUS, TOKEN_TRANSACTION_SUCCESS_CHANNEL
+  PURCHASE_ITEM_TARGET_SOURCE, PURCHASE_ITEM_TARTGET_TYPE, PURCHASE_ITEM_TYPE, PURCHASE_ITEM_STATUS,
+  PurchaseItemType
 } from 'src/modules/token-transaction/constants';
 import { SendTipsPayload } from 'src/modules/token-transaction/payloads';
 import {
@@ -154,6 +155,7 @@ export class PaymentService {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto, order: OrderModel) {
     const {
       type, performerId, cardId
@@ -641,7 +643,7 @@ export class PaymentService {
   public async findCheckoutProduct(productId : string, productType: string) {
     let productInfo = null;
     // Unlock POST
-    if (productType === CHECKOUT_TYPE.POST) {
+    if (productType === CHECKOUT_TYPE.FEED) {
       const feed = await this.feedService.findById(productId);
       if (!feed) throw new NotFoundException('Post was not found');
       if (!feed?.isSale || !feed?.price) throw new HttpException('Post cannot be purchased', 400);
@@ -729,9 +731,9 @@ export class PaymentService {
     paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
     await paymentTransaction.save();
     await this.queueEventService.publish(
-      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      TRANSACTION_SUCCESS_CHANNEL,
       {
-        channel: TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+        channel: TRANSACTION_SUCCESS_CHANNEL,
         eventName: EVENT.CREATED,
         data: new PaymentDto(paymentTransaction)
       }
@@ -786,5 +788,20 @@ export class PaymentService {
     paymentTransaction.products = products;
     paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
     return paymentTransaction.save();
+  }
+
+  public async checkBought(item: any, type: PurchaseItemType, user: UserDto) {
+    if (!user) return false;
+    if (
+      `${user._id}` === `${item.performerId}`
+      || `${user._id}` === `${item.fromSourceId}`
+    ) { return true; }
+    const transaction = await this.TransactionModel.findOne({
+      type,
+      targetId: item._id,
+      sourceId: user._id,
+      status: PURCHASE_ITEM_STATUS.SUCCESS
+    });
+    return !!transaction;
   }
 }

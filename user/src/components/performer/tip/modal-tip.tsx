@@ -36,7 +36,6 @@ type Props = {
 export function ModalTip({
   performer,
   loggedIn,
-  hdUpdateBalance,
   sessionId,
   conversationId,
   open = true,
@@ -49,7 +48,6 @@ export function ModalTip({
   const router = useRouter();
   const user = useSelector((state: any) => state.user.current) as IUser;
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
-  // checkout session
   const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
   const [checkoutSession, setCheckoutSession] = useState<any>(null);
 
@@ -65,9 +63,11 @@ export function ModalTip({
       }
       setLoading(true);
       const payload: any = {
-        productType: 'tip',
         performerId: performer._id,
         refType: 'tip',
+        refInfo: {
+          price
+        },
         amount: price,
         currencyCode: 'usd',
         isMobile: isMobile || isTablet,
@@ -84,21 +84,6 @@ export function ModalTip({
         sessionId: respCheckout.sessionId
       });
       setLoading(false);
-      // if (user.balance < price) {
-      //   message.error('You have an insufficient wallet balance. Please top up.');
-      //   router.push('/wallet');
-      //   return;
-      // }
-      // await tokenTransctionService.sendTip(performer._id, {
-      //   price,
-      //   conversationId,
-      //   sessionId,
-      //   streamType: 'stream_public'
-      // });
-      // message.success('Thank you for the tip');
-      // hdUpdateBalance({
-      //   token: -price
-      // });
     } catch (e) {
       showError(e);
     } finally {
@@ -123,7 +108,7 @@ export function ModalTip({
     >
       <TipPerformerForm
         performer={performer}
-        submiting={loading}
+        submiting={loading || fetchingCreateCheckout}
         onFinish={sendTip}
       />
     </Modal>

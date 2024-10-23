@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { ICouponResponse } from 'src/modules/coupon/dtos';
+import { DigitalProductResponse } from 'src/modules/token-transaction/dtos';
 
 export interface PaymentProduct {
   name?: string;
@@ -90,6 +91,10 @@ export class PaymentDto {
 
   couponInfo?: ICouponResponse;
 
+  digitalProducts: DigitalProductResponse[];
+
+  shippingInfo: any;
+
   status?: string;
 
   createdAt: Date;
@@ -119,6 +124,8 @@ export class PaymentDto {
           'totalPrice',
           'originalPrice',
           'couponInfo',
+          'digitalProducts',
+          'shippingInfo',
           'createdAt',
           'updatedAt'
         ])
@@ -141,6 +148,8 @@ export class PaymentDto {
       totalPrice: this.totalPrice,
       originalPrice: this.originalPrice,
       couponInfo: this.couponInfo,
+      digitalProducts: this.digitalProducts,
+      shippingInfo: this.shippingInfo,
       status: this.status,
       stripeClientSecret: this.stripeClientSecret,
       createdAt: this.createdAt,

@@ -8,14 +8,13 @@ import { PaymentDto } from 'src/modules/payment/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
-import { PURCHASE_ITEM_STATUS, TOKEN_TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/token-transaction/constants';
+import { PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
 import { UserService } from 'src/modules/user/services';
 import { SETTING_KEYS } from '../../settings/constants';
 import { EarningDto } from '../dtos/earning.dto';
 import { EarningModel } from '../models/earning.model';
 import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 
-const EARNING_TOKEN_TOPIC = 'EARNING_TOKEN_TOPIC';
 const EARNING_MONEY_TOPIC = 'EARNING_MONEY_TOPIC';
 
 @Injectable()
@@ -30,11 +29,11 @@ export class TransactionEarningListener {
     private readonly queueEventService: QueueEventService,
     private readonly socketUserService: SocketUserService
   ) {
-    this.queueEventService.subscribe(
-      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
-      EARNING_TOKEN_TOPIC,
-      this.handleListenEarningToken.bind(this)
-    );
+    // this.queueEventService.subscribe(
+    //   TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+    //   EARNING_TOKEN_TOPIC,
+    //   this.handleListenEarningToken.bind(this)
+    // );
     this.queueEventService.subscribe(
       TRANSACTION_SUCCESS_CHANNEL,
       EARNING_MONEY_TOPIC,
@@ -94,7 +93,7 @@ export class TransactionEarningListener {
     if (!transaction || transaction.status !== PURCHASE_ITEM_STATUS.SUCCESS || !transaction.totalPrice) {
       return;
     }
-    if (![PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
+    if (!Object.values(PAYMENT_TYPE).includes(transaction.type)) {
       return;
     }
     const [
@@ -123,7 +122,7 @@ export class TransactionEarningListener {
     newEarning.set('updatedAt', new Date());
     await newEarning.save();
     // update balance
-    await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);
+    // await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);
     await this.notifyPerformerBalance(newEarning.performerId, netPrice);
   }
 

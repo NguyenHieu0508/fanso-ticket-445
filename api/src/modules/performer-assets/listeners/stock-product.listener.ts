@@ -4,8 +4,9 @@ import { EVENT } from 'src/kernel/constants';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { REFUND_ORDER_CHANNEL } from 'src/modules/order/constants';
 import { OrderDto } from 'src/modules/order/dtos';
-import { PURCHASE_ITEM_TYPE, TOKEN_TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/token-transaction/constants';
+import { PURCHASE_ITEM_TYPE } from 'src/modules/token-transaction/constants';
 import { TokenTransactionDto } from 'src/modules/token-transaction/dtos';
+import { TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/constants';
 import { PRODUCT_TYPE } from '../constants';
 import { ProductService } from '../services';
 
@@ -18,7 +19,7 @@ export class StockProductListener {
     private readonly productService: ProductService
   ) {
     this.queueEventService.subscribe(
-      TOKEN_TRANSACTION_SUCCESS_CHANNEL,
+      TRANSACTION_SUCCESS_CHANNEL,
       UPDATE_STOCK_TOPIC,
       this.handleStockProducts.bind(this)
     );
