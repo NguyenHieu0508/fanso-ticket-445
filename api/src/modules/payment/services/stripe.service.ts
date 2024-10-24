@@ -658,7 +658,7 @@ export class StripeService {
         billing_address_collection: 'required',
         line_items: [
           {
-            quantity: 1
+            quantity: refInfo?.quantity || 1
           }
         ],
         payment_intent_data: {
@@ -706,9 +706,9 @@ export class StripeService {
         };
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: performer.stripeAccountId,
-          amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission)
+          amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1)
         };
-        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${productInfo.price}$`;
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${productInfo.price * (refInfo?.quantity || 1)}$`;
       }
       const session = await stripe.checkout.sessions.create(
         stripeCheckoutPayload

@@ -61,6 +61,10 @@ export class OrderListener {
     if (!transaction || transaction.status !== PURCHASE_ITEM_STATUS.SUCCESS || (transaction?.type !== PURCHASE_ITEM_TYPE.PRODUCT)) {
       return;
     }
+    const existsOrder = await this.orderModel.findOne({ transactionId: transaction._id });
+    if (existsOrder) {
+      return;
+    }
     const {
       shippingInfo, performerId, sourceId, totalPrice, products
     } = transaction as PaymentDto;

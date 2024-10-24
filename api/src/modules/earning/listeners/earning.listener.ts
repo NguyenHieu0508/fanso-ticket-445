@@ -96,6 +96,10 @@ export class TransactionEarningListener {
     if (!Object.values(PAYMENT_TYPE).includes(transaction.type)) {
       return;
     }
+    const existEarning = await this.PerformerEarningModel.findOne({ transactionId: transaction._id });
+    if (existEarning) {
+      return;
+    }
     const [
       settingCommission, performer
     ] = await Promise.all([
@@ -123,7 +127,7 @@ export class TransactionEarningListener {
     await newEarning.save();
     // update balance
     // await this.updateBalance(newEarning.grossPrice, netPrice, newEarning);
-    await this.notifyPerformerBalance(newEarning.performerId, netPrice);
+    // await this.notifyPerformerBalance(newEarning.performerId, netPrice);
   }
 
   private async updateBalance(userTokens: number, performerTokens: number, earning: EarningModel) {

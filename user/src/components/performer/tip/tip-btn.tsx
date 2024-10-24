@@ -27,8 +27,7 @@ export function TipPerformerButton({
   return (
     <>
       <Button
-        // disabled={!user?._id || user?.isPerformer}
-        disabled
+        disabled={!user?._id || user?.isPerformer}
         className={
           classNames(
             classes,

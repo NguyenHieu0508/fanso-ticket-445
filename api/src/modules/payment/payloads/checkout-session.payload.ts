@@ -1,8 +1,7 @@
 import {
   IsNotEmpty, IsString, IsOptional,
   IsBoolean,
-  IsNumber,
-  IsObject
+  IsNumber
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -18,9 +17,8 @@ export class StripeCheckoutSessionPayload {
     refId: string;
 
   @ApiProperty()
-  @IsObject()
   @IsOptional()
-    refInfo: object;
+    refInfo: any;
 
   @ApiProperty()
   @IsString()
