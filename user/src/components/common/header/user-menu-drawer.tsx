@@ -130,7 +130,7 @@ function UserMenuDrawer({
               <Link href="/booster/my-subscription" className={style['user-balance']}>
                 <HeartOutlined />
                 &nbsp;
-                Subscription
+                Subscriptions
                 &nbsp;
                 {shortenLargeNumber(currentUser.stats?.totalSubscriptions || 0)}
               </Link>
@@ -141,7 +141,7 @@ function UserMenuDrawer({
             <div className={style['user-balance']}>
               <UserAddOutlined />
               &nbsp;
-              Follower
+              Followers
               &nbsp;
               {shortenLargeNumber(currentUser.stats?.followers || 0)}
             </div>
