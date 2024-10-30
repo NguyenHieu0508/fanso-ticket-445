@@ -39,7 +39,6 @@ export function AboutPerformer({
           {(performer.education || performer.team) && '('}
           {performer.education && (
           <>
-            {' '}
             {performer.education.displayName}
             {' '}
             {performer.education.nickName}

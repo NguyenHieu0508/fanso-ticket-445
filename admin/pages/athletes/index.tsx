@@ -23,8 +23,10 @@ import { omit } from 'lodash';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import Dashboard from 'pages';
 import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
+import { AnyIfEmpty } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
 
 export default function Performers() {
@@ -177,6 +179,30 @@ export default function Performers() {
     {
       title: 'Email',
       dataIndex: 'email'
+    },
+    {
+      title: 'Team',
+      dataIndex: 'team',
+      render(team: any) {
+        if (team) {
+          return (
+            <p>{team.sport}</p>
+          );
+        }
+        return null;
+      }
+    },
+    {
+      title: 'School',
+      dataIndex: 'education',
+      render(education: any) {
+        if (education) {
+          return (
+            <p>{education.displayName}</p>
+          );
+        }
+        return null;
+      }
     },
     {
       title: 'Stripe Id',

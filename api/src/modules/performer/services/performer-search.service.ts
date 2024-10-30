@@ -115,7 +115,21 @@ export class PerformerSearchService {
         .skip(req.offset),
       this.performerModel.countDocuments(query)
     ]);
+    const schoolIds = data.map((d) => d.education);
+    const teamIds = data.map((d) => d.team);
+    const [schools, teams] = await Promise.all([
+      await this.performerService.findSchoolByIds(schoolIds),
+      await this.performerService.findSportBySlugs(teamIds)
+    ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true));
+    performers.forEach((performer) => {
+      const school = schools.find((s) => s.id === performer.education);
+      const team = teams.find((t) => t.slug === performer.team);
+      // eslint-disable-next-line no-param-reassign
+      performer.education = school;
+      // eslint-disable-next-line no-param-reassign
+      performer.team = team;
+    });
     return {
       data: performers,
       total

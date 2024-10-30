@@ -31,7 +31,7 @@ function PerformerUpdate({
   const [pwUpdating, setPwUpdating] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [fetching, setFetching] = useState(false);
-  const [performer, setPerformer] = useState({} as IPerformer);
+  const [performer, setPerformer] = useState(null as IPerformer);
   const [settingUpdating, setSettingUpdating] = useState(false);
 
   const getPerformer = async () => {
@@ -116,6 +116,8 @@ function PerformerUpdate({
       setUpdating(true);
       const updated = await performerService.update(id, {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
+        education,
+        team,
         ...newData
       });
       setPerformer(updated.data);
@@ -128,6 +130,10 @@ function PerformerUpdate({
       setUpdating(false);
     }
   };
+
+  if (fetching) {
+    return <Loader />;
+  }
 
   return (
     <>
@@ -142,8 +148,8 @@ function PerformerUpdate({
         ]}
       />
       <Page>
-        {fetching ? (
-          <Loader />
+        {!fetching && !performer ? (
+          <>No athlete found</>
         ) : (
           <Tabs defaultActiveKey="basic" tabPosition="top">
             <Tabs.TabPane tab={<span>Basic Settings</span>} key="basic">
@@ -186,7 +192,7 @@ function PerformerUpdate({
               <BankingForm
                 submitting={settingUpdating}
                 onFinish={updateBankingSetting}
-                bankingInformation={performer.bankingInformation || null}
+                bankingInformation={performer?.bankingInformation || null}
               />
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>Paypal</span>} key="paypal">
