@@ -4,8 +4,6 @@ import { stripeService } from '@services/stripe.service';
 import { loadConnectAndInitialize } from '@stripe/connect-js';
 import {
   ConnectComponentsProvider,
-  ConnectAccountOnboarding,
-  ConnectPayments,
   ConnectAccountManagement,
   ConnectNotificationBanner
 } from '@stripe/react-connect-js';
@@ -19,9 +17,10 @@ const TIMEOUT = 10000; // 10 seconds
 interface Props {
   publishableKey: string;
   performer : IPerformer
+  sessionType : string;
 }
 
-export default function StripeAccountOnboarding({ publishableKey, performer } : Props) {
+export default function StripeAccountOnboarding({ publishableKey, performer, sessionType } : Props) {
   const [stripeConnectInstance, setStripeConnectInstance] = useState<any>(null);
 
   useEffect(() => {
@@ -39,7 +38,7 @@ export default function StripeAccountOnboarding({ publishableKey, performer } : 
       // Fetch the AccountSession client secret
       if (performer.stripeConnected) {
         try {
-          const response = await stripeService.getStripeSessionAccount();
+          const response = await stripeService.getStripeSession({ type: sessionType });
           if (response) {
             const { client_secret: clientSecret } = response.data;
             return clientSecret;
@@ -66,7 +65,9 @@ export default function StripeAccountOnboarding({ publishableKey, performer } : 
   if (stripeConnectInstance) {
     return (
       <div className="container">
-        <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
+        <ConnectComponentsProvider
+          connectInstance={stripeConnectInstance}
+        >
           <ConnectAccountManagement />
           <ConnectNotificationBanner />
         </ConnectComponentsProvider>

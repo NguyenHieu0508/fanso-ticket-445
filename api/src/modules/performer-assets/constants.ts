@@ -36,5 +36,9 @@ export const CHECKOUT_TYPE = {
   VIDEO: 'video',
   TIP: 'tip'
 };
+export const STRIPE_SESSION_TYPE = {
+  TAX: 'tax',
+  PAYOUT: 'payout'
+};
 
 export const DELETED_ASSETS_CHANNEL = 'DELETED_ASSETS_CHANNEL';

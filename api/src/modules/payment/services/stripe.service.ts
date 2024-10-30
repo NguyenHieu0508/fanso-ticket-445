@@ -16,7 +16,7 @@ import { UserDto } from 'src/modules/user/dtos';
 import Stripe from 'stripe';
 import moment = require('moment');
 import { EntityNotFoundException, QueueEventService, StringHelper } from 'src/kernel';
-import { CHECKOUT_TYPE, PRODUCT_TYPE } from 'src/modules/performer-assets/constants';
+import { CHECKOUT_TYPE, PRODUCT_TYPE, STRIPE_SESSION_TYPE } from 'src/modules/performer-assets/constants';
 import { getPersonName } from 'src/kernel/helpers/string.helper';
 import {
   PURCHASE_ITEM_STATUS
@@ -233,6 +233,7 @@ export class StripeService {
       const plan = await stripe.subscriptions.create({
         customer: customer.customerId,
         default_payment_method: cardId,
+        automatic_tax: { enabled: true },
         items: [
           {
             price_data: {
@@ -324,6 +325,7 @@ export class StripeService {
 
       const session = await stripe.checkout.sessions.create({
         billing_address_collection: 'auto',
+        automatic_tax: { enabled: true },
         line_items: [
           {
             price: price.id,
@@ -590,6 +592,66 @@ export class StripeService {
     }
   }
 
+  public async createStripeSession(user: UserDto, sessionType : string) {
+    try {
+      const stripe = this.getCredentials();
+      const stripeConnectAccount = await this.getConnectAccount(user._id);
+      if (stripeConnectAccount) {
+        const stripeSessionPayload: any = {
+          account: stripeConnectAccount.accountId
+        };
+        if (sessionType.includes(STRIPE_SESSION_TYPE.TAX)) {
+          stripeSessionPayload.components = {
+            tax_settings: {
+              enabled: true
+            },
+            tax_registrations: {
+              enabled: true
+            }
+          };
+        }
+        if (sessionType === STRIPE_SESSION_TYPE.PAYOUT) {
+          stripeSessionPayload.components = {
+            payouts: {
+              enabled: true,
+              features: {
+                instant_payouts: true,
+                standard_payouts: true,
+                edit_payout_schedule: true,
+                external_account_collection: true
+              }
+            },
+            account_onboarding: {
+              enabled: true,
+              features: {
+                external_account_collection: true
+              }
+            },
+            payments: {
+              enabled: true
+            },
+            account_management: {
+              enabled: true,
+              features: { external_account_collection: true }
+            },
+            notification_banner: {
+              enabled: true,
+              features: { external_account_collection: true }
+            }
+          };
+        }
+
+        const accountSession = await stripe.accountSessions.create({
+          ...stripeSessionPayload
+        });
+        return accountSession;
+      }
+      throw new HttpException('Please connect to Stripe with your account', 404);
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Get session error, please try again later', 400);
+    }
+  }
+
   public async createIdentityInfo(payload: any) {
     const { object } = payload;
     try {
@@ -700,7 +762,7 @@ export class StripeService {
         stripeCheckoutPayload.line_items[0].price_data = {
           currency: currencyCode || 'usd', // Currency of the tip
           product_data: {
-            name: refType// Description of the payment
+            name: refType // Description of the payment
           },
           unit_amount: productInfo.price * 100 // Custom amount in cents (e.g., 500 = $5)
         };

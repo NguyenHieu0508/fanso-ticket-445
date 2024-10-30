@@ -195,6 +195,7 @@ export class WebhooksPaymentService {
     subscription.updatedAt = new Date();
     await subscription.save();
     const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
+
     if (existedTransaction) {
       existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
@@ -246,9 +247,9 @@ export class WebhooksPaymentService {
         transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
       case 'payment_intent.succeeded':
-        // create new record for renewal
-        if (Object.values(PAYMENT_TYPE).includes(transaction.type)) {
-          if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type) && transaction.status === PAYMENT_STATUS.SUCCESS) {
+        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
+          if (transaction.status === PAYMENT_STATUS.SUCCESS) {
+            // create new record for renewal
             const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;
             const renewalTransaction = await this.createRenewalSubscription(transaction, totalP, payload);
             await this.queueEventService.publish(
@@ -259,15 +260,23 @@ export class WebhooksPaymentService {
                 data: new PaymentDto(renewalTransaction)
               }
             );
-          }
-          if ([PAYMENT_TYPE.FEED, PAYMENT_TYPE.PRODUCT, PAYMENT_TYPE.TIP, PAYMENT_TYPE.VIDEO].includes(transaction.type)) {
+          } else {
             transaction.status = PAYMENT_STATUS.SUCCESS;
-            transaction.updatedAt = new Date();
-            await transaction.save();
-            this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
+            await this.queueEventService.publish(
+              TRANSACTION_SUCCESS_CHANNEL,
+              {
+                channel: TRANSACTION_SUCCESS_CHANNEL,
+                eventName: EVENT.CREATED,
+                data: new PaymentDto(transaction)
+              }
+            );
           }
-          redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
-          break;
+        }
+        if ([PAYMENT_TYPE.FEED, PAYMENT_TYPE.PRODUCT, PAYMENT_TYPE.TIP, PAYMENT_TYPE.VIDEO].includes(transaction.type)) {
+          transaction.status = PAYMENT_STATUS.SUCCESS;
+          transaction.updatedAt = new Date();
+          await transaction.save();
+          this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
         }
         redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;

@@ -1,8 +1,9 @@
 import { message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
-import { ConnectedProps, connect } from 'react-redux';
+import { ConnectedProps, connect, useSelector } from 'react-redux';
 import {
-  IPerformer
+  IPerformer,
+  ISettings
 } from 'src/interfaces';
 import {
   updateCurrentUserAvatar,
@@ -13,11 +14,13 @@ import Router from 'next/router';
 import dynamic from 'next/dynamic';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { skeletonLoading } from '@lib/loading';
+import { label } from 'yet-another-react-lightbox';
 import style from './tabs.module.scss';
 
 const PerformerAccountForm = dynamic(() => import('@components/performer/management-form/accountForm'));
 const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management-form/subscriptionForm'), { ssr: false, loading: skeletonLoading });
 const VerificationStripeForm = dynamic(() => import('@components/performer/management-form/verificationStripeForm'), { ssr: false, loading: skeletonLoading });
+const StripeSessionForm = dynamic(() => import('@components/stripe/stripe-session-form'));
 
 interface IProps {
   currentUser: IPerformer;
@@ -43,6 +46,8 @@ function AccountSettingsTabs({
   currentUser, categories, query
 }: IProps & PropsFromRedux) {
   const [activeKey, setActiveKey] = useState('basic');
+  const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
+  const settings: ISettings = useSelector((state: any) => state.settings);
   useEffect(() => {
     const { msg } = Router.query;
     if (msg) message.info(msg);
@@ -77,6 +82,15 @@ function AccountSettingsTabs({
       label: 'Pricing Settings',
       children: <PerformerSubscriptionForm
         user={currentUser}
+      />
+    },
+    {
+      key: 'tax-settings',
+      label: 'Tax Settings',
+      children: <StripeSessionForm
+        publishableKey={settings.stripePublishableKey}
+        user={currentUser}
+        sessionType="tax"
       />
     }
   ];

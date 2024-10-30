@@ -4,7 +4,9 @@ import { stripeService } from '@services/stripe.service';
 import { loadConnectAndInitialize } from '@stripe/connect-js';
 import {
   ConnectPayouts,
-  ConnectComponentsProvider
+  ConnectComponentsProvider,
+  ConnectTaxRegistrations,
+  ConnectTaxSettings
 } from '@stripe/react-connect-js';
 import { message } from 'antd';
 import Router, { useRouter } from 'next/router';
@@ -15,10 +17,11 @@ const TIMEOUT = 10000; // 10 seconds
 
 interface Props {
   publishableKey: string;
-  user : IPerformer
+  user : IPerformer;
+  sessionType : string;
 }
 
-export default function StripePayoutForm({ publishableKey, user } : Props) {
+export default function StripeSessionForm({ publishableKey, user, sessionType } : Props) {
   const [stripeConnectInstance, setStripeConnectInstance] = useState<any>(null);
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export default function StripePayoutForm({ publishableKey, user } : Props) {
       // Fetch the AccountSession client secret
       if (user.stripeConnected) {
         try {
-          const response = await stripeService.getStripeSessionAccount();
+          const response = await stripeService.getStripeSession({ type: sessionType });
           if (response) {
             const { client_secret: clientSecret } = response.data;
             return clientSecret;
@@ -60,11 +63,26 @@ export default function StripePayoutForm({ publishableKey, user } : Props) {
     };
   }, [publishableKey]);
 
+  const renderConnectComponent = () => {
+    switch (sessionType) {
+      case 'payout':
+        return (
+          <ConnectPayouts />
+        );
+      case 'tax-registrations':
+        return <ConnectTaxRegistrations />;
+      case 'tax-settings':
+        return <ConnectTaxSettings />;
+      default:
+        return <div />;
+    }
+  };
+
   if (stripeConnectInstance) {
     return (
       <div className="container">
         <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
-          <ConnectPayouts />
+          {renderConnectComponent()}
         </ConnectComponentsProvider>
       </div>
     );

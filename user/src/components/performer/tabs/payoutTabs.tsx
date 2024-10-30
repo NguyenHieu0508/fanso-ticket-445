@@ -1,4 +1,4 @@
-import StripeConnectForm from '@components/stripe-connect/connect-form';
+import StripeConnectForm from '@components/stripe/connect-form';
 import { ISettings } from '@interfaces/setting';
 import { Tabs } from 'antd';
 import dynamic from 'next/dynamic';
@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useSelector } from 'react-redux';
 import { IPerformer } from '@interfaces/performer';
 
-const StripePayoutForm = dynamic(() => import('@components/payout-request/stripe-request-form'));
+const StripeSessionForm = dynamic(() => import('@components/stripe/stripe-session-form'));
 const PerformerPayoutRequestList = dynamic(() => import('@components/performer/list/performer-payout-repuest-list'));
 
 function PayoutTabs() {
@@ -36,9 +36,10 @@ function PayoutTabs() {
         )}
         key="stripe"
       >
-        <StripePayoutForm
+        <StripeSessionForm
           publishableKey={settings.stripePublishableKey}
           user={currentUser}
+          sessionType="payout"
         />
       </Tabs.TabPane>
       )}

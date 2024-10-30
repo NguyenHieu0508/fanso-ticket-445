@@ -3,7 +3,7 @@ import {
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined, TeamOutlined,
-  UserAddOutlined
+  UserAddOutlined, PercentageOutlined
 } from '@ant-design/icons';
 
 import { shortenLargeNumber } from '@lib/number';
@@ -226,6 +226,17 @@ function UserMenuDrawer({
               <BankOutlined />
               &nbsp;
               Banking
+            </div>
+          </Link>
+          <Link href="/athlete/tax">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/athlete/tax'
+              })}
+            >
+              <PercentageOutlined />
+              &nbsp;
+              Tax Settings
             </div>
           </Link>
           <Divider />

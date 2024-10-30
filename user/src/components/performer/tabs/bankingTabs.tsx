@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useSelector } from 'react-redux';
 
-const StripeConnectForm = dynamic(() => import('@components/stripe-connect/connect-form'));
+const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
 const PerformerBankingForm = dynamic(() => import('@components/performer/management-form/banking-form'));
 // const PerformerPaypalForm = dynamic(() => import('@components/performer/management-form/paypalForm'));
 

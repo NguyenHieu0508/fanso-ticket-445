@@ -9,8 +9,8 @@ export class StripeService extends APIRequest {
     return this.post('/stripe/accounts/reconnect');
   }
 
-  getStripeSessionAccount() {
-    return this.get('/stripe/accounts/session');
+  getStripeSession(payload: any) {
+    return this.post('/stripe/session', payload);
   }
 
   retrieveStripeAccount() {

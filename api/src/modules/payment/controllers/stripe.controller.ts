@@ -94,15 +94,26 @@ export class StripeController {
     return DataResponse.ok(resp);
   }
 
-  @Get('accounts/session')
+  // @Get('accounts/session')
+  // @HttpCode(HttpStatus.OK)
+  // @UseGuards(RoleGuard)
+  // @Roles('performer')
+  // async accountSession(
+  //   @CurrentUser() user: UserDto
+  // ) {
+  //   const resp = await this.stripeService.getAccountSession(user);
+  //   return DataResponse.ok(resp);
+  // }
+
+  @Post('/session')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(RoleGuard)
-  @Roles('performer')
-  async accountSession(
+  @UseGuards(AuthGuard)
+  async createStripeSession(
+    @Body('type') type: string,
     @CurrentUser() user: UserDto
-  ) {
-    const resp = await this.stripeService.getAccountSession(user);
-    return DataResponse.ok(resp);
+  ): Promise<DataResponse<any>> {
+    const data = await this.stripeService.createStripeSession(user, type);
+    return DataResponse.ok(data);
   }
 
   @Get('verification-session')
