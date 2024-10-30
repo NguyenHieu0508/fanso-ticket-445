@@ -45,7 +45,7 @@ function FanRegisterForm({
       {!isModal && (
       <p className="text-center">
         <small>
-          Do not create an account on this page if you are a athlete . Athletes must create an account on
+          Do not create an account on this page if you are an athlete. Athletes must create an account on
           {' '}
           <a href="/auth/athlete-register">this link</a>
         </small>
@@ -134,7 +134,7 @@ function FanRegisterForm({
                   { min: 3, message: 'Username must containt at least 3 characters' }
                 ]}
               >
-                <Input placeholder="User name: jonh123, smith,..." autoCapitalize="none" />
+                <Input placeholder="User name (e.g., john123)" autoCapitalize="none" />
               </Form.Item>
               <Form.Item
                 name="email"
