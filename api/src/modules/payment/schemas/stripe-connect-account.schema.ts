@@ -24,6 +24,12 @@ export const StripeConnectAccountSchema = new Schema({
   accountToken: {
     type: String
   },
+  taxCode: {
+    type: String
+  },
+  taxHeadOffice: {
+    type: Schema.Types.Mixed
+  },
   metaData: {
     type: Schema.Types.Mixed
   },

@@ -99,6 +99,9 @@ export class PaymentWebhookController {
     if (type.includes('checkout.session')) {
       info = await this.webhooksPaymentService.checkoutSessionWebhook(payload);
     }
+    if (type.includes('tax.settings')) {
+      info = await this.webhooksPaymentService.handleTaxUpdateWebhook(payload);
+    }
 
     // store log webhooks
     await this.webhooksPaymentService.stripeWebhookLog(payload);

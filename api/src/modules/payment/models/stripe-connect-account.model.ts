@@ -12,6 +12,10 @@ export class StripeConnectAccountModel extends Document {
 
   metaData: any;
 
+  taxCode: string;
+
+  taxHeadOffice: any;
+
   payoutsEnabled: boolean;
 
   detailsSubmitted: boolean;

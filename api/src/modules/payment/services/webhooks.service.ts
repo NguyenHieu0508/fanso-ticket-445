@@ -642,6 +642,25 @@ export class WebhooksPaymentService {
     return { success: true };
   }
 
+  public async handleTaxUpdateWebhook(
+    payload: Record<string, any>
+  ): Promise<any> {
+    const { type, data, account } = payload;
+    const response = data?.object;
+    // todo handle more update tax
+    switch (type) {
+      case 'tax.settings.updated':
+      {
+        if (response) {
+          await this.stripeService.updateOne({ accountId: account }, { taxCode: response?.defaults?.tax_code, taxHeadOffice: response?.head_office });
+        }
+        break;
+      }
+      default: break;
+    }
+    return { success: true };
+  }
+
   public async stripeWebhookLog(payload: any) {
     return this.WebhookLogModel.create({
       ...payload
