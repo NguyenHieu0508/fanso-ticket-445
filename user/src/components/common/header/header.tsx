@@ -1,8 +1,10 @@
-import { updateBalance, updateCurrentUser, updatePerformer } from '@redux/user/actions';
+import { updateBalance, updatePerformer } from '@redux/user/actions';
 import { Event } from 'src/socket';
 import dynamic from 'next/dynamic';
 import { useSelector, useDispatch } from 'react-redux';
 import { IUser } from '@interfaces/user';
+import { PAYMENT_TYPE } from 'src/constants';
+import { cookieService } from '@services/cookies.service';
 import style from './header.module.scss';
 
 const MiddleMenu = dynamic(() => import('./middle-menu'));
@@ -17,9 +19,10 @@ function Header() {
     }
   };
 
-  const handlePaymentStatusCallback = ({ redirectUrl }) => {
+  const handlePaymentStatusCallback = ({ redirectUrl, transactionType }) => {
     if (redirectUrl) {
-      window.location.href = redirectUrl;
+      const subPostId = cookieService.getCookie('subPostId');
+      window.location.href = ([PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transactionType) && subPostId) ? `/post/${subPostId}?status=success` : redirectUrl;
     }
   };
 

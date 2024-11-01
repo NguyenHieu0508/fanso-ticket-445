@@ -30,10 +30,13 @@ interface IProps {
   subscriptionType: string;
   performer: IPerformer;
   showModal: boolean;
+  postId: string;
 }
 
 function SelectSubscription() {
-  const { subscriptionType, performer, showModal }: IProps = useSelector((state: any) => state.subscription);
+  const {
+    subscriptionType, performer, showModal, postId
+  }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
   const settings = useSelector((state:any) => state.settings);
   const [fetching, setFetching] = useState(false);
@@ -100,19 +103,20 @@ function SelectSubscription() {
         type: subscriptionType || 'monthly',
         performerId: performer._id,
         paymentGateway,
-        cardId
+        cardId,
+        successUrl: `/post/${postId}?status=SUCCESS`
       });
       message.info(
         'Redirecting to payment gateway, do not reload page at this time',
         30
       );
       if (['ccbill', 'verotel'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
-      if (paymentGateway === 'stripe' && subscriptionType !== 'free') {
-        window.location.href = 'booster/payment-history';
-      }
+      // if (paymentGateway === 'stripe' && subscriptionType !== 'free') {
+      //   window.location.href = 'booster/payment-history';
+      // }
     } catch (e) {
       showError(e);
-      dispatch(setSubscription({ showModal: false, performerId: '' }));
+      // dispatch(setSubscription({ showModal: false, performerId: '' }));
       setSubmiting(false);
     }
   };

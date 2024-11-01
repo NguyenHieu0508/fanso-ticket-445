@@ -1,5 +1,5 @@
 import {
-  ArrowLeftOutlined, FireOutlined, PictureOutlined, ShoppingOutlined, VideoCameraOutlined,
+  ArrowLeftOutlined, FireOutlined, ShoppingOutlined, VideoCameraOutlined,
   StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
@@ -23,7 +23,6 @@ import { stripeService } from '@services/stripe.service';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
 import StripeCardForm from '@components/payment/stripe-card-form';
-import UnlockContent from '@components/post/unlock-content';
 import { useDispatch, useSelector } from 'react-redux';
 import { IPaymentCard } from '@interfaces/payment';
 import { paymentService } from '@services/payment.service';
@@ -45,6 +44,7 @@ const SubscribeButtons = dynamic(() => import('../buttons/subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading: skeletonLoading });
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
+const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 
 type IProps = {
   performer: IPerformer;

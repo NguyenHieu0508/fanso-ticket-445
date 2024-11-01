@@ -158,7 +158,7 @@ export class PaymentService {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   public async subscribePerformer(payload: SubscribePerformerPayload, user: UserDto, order: OrderModel) {
     const {
-      type, performerId, cardId
+      type, performerId, cardId, successUrl
     } = payload;
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const performer = await this.performerService.findById(performerId);
@@ -208,7 +208,7 @@ export class PaymentService {
       if (!cardId) {
         throw new HttpException('Please add a payment card', 422);
       }
-      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId);
+      const plan = await this.stripeService.createSubscriptionPlan(transaction, performer, user, cardId, successUrl);
       if (plan) {
         transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_STATUS.SUCCESS : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;

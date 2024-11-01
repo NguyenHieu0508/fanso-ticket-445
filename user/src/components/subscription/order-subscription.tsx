@@ -30,6 +30,7 @@ type Props = {
   subscriptionType : string;
   performer : IPerformer;
   showOrderModal : boolean;
+  postId :string
 };
 
 type IProps = {
@@ -38,7 +39,9 @@ type IProps = {
 
 function OrderSubscription({ handleUnlock } : IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
-  const { subscriptionType, performer, showOrderModal }: Props = useSelector((state: any) => state.subscription);
+  const {
+    subscriptionType, performer, showOrderModal, postId
+  }: Props = useSelector((state: any) => state.subscription);
   const [fetching, setFetching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
   const [cardId, setCardId] = useState('');
@@ -107,20 +110,24 @@ function OrderSubscription({ handleUnlock } : IProps) {
         type: subscriptionType || 'monthly',
         performerId: performer._id,
         paymentGateway,
-        cardId
+        cardId,
+        successUrl: postId ? `/post/${postId}?status=SUCCESS` : null
       });
-      message.info(
-        'Redirecting to payment gateway, do not reload page at this time',
-        30
-      );
+      // message.info(
+      //   'Redirecting to payment gateway, do not reload page at this time',
+      //   30
+      // );
       if (['ccbill', 'verotel'].includes(paymentGateway) && subscriptionType !== 'free') { window.location.href = resp.data.paymentUrl; }
-      if (paymentGateway === 'stripe' && subscriptionType !== 'free') {
-        dispatch(setSubscription({ showOrderModal: false }));
-        handleUnlock();
-      }
+      // if (paymentGateway === 'stripe' && subscriptionType !== 'free') {
+      //   dispatch(setSubscription({ showOrderModal: false }));
+      //   handleUnlock();
+      // }
     } catch (e) {
       showError(e);
-      dispatch(setSubscription({ showOrderModal: false, showModal: false, performerId: '' }));
+    } finally {
+      // dispatch(setSubscription({
+      //   showOrderModal: false, showModal: false, performerId: null
+      // }));
       setSubmiting(false);
     }
   };

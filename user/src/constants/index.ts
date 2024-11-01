@@ -5,3 +5,4 @@ export * from './phone-code';
 export * from './settings';
 export * from './product';
 export * from './modal';
+export * from './payment';

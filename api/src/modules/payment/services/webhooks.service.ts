@@ -216,7 +216,7 @@ export class WebhooksPaymentService {
     const { type, data } = payload;
     if (type === 'payment_intent.created') return { ok: true };
     const metadata = data?.object?.metadata;
-    const { transactionId } = metadata;
+    const { transactionId, successUrl } = metadata;
     const invoiceId = data?.object?.invoice || data?.object?.id;
     if (!invoiceId && !transactionId) {
       throw new HttpException('Missing invoiceId or transactionId', 404);
@@ -278,7 +278,7 @@ export class WebhooksPaymentService {
           await transaction.save();
           this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
         }
-        redirectUrl = `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
+        redirectUrl = successUrl || `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;
       default: break;
     }
@@ -286,7 +286,7 @@ export class WebhooksPaymentService {
     transaction.updatedAt = new Date();
 
     await transaction.save();
-    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl });
+    redirectUrl && await this.socketUserService.emitToUsers(transaction.sourceId, 'payment_status_callback', { redirectUrl, transactionType: transaction.type });
     return { success: true };
   }
 

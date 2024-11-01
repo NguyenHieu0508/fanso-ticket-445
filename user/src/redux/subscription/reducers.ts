@@ -8,7 +8,8 @@ const initialState = {
   showModal: false,
   showOrderModal: false,
   performer: {},
-  subscriptionType: 'monthly'
+  subscriptionType: 'monthly',
+  postId: null
 };
 
 const reducers = [

@@ -23,7 +23,7 @@ function SubscribeButtons({
   const user: IUser = useSelector((state: any) => state.user.current);
   const dispatch = useDispatch();
 
-  const handleSubscribe = (subscriptionType: string) => {
+  const handleSubscribe = async (subscriptionType: string) => {
     if (!user._id) {
       message.error('Please log in or register!');
       dispatch(setSubscription({ showModal: false, performerId: '' }));
@@ -33,7 +33,10 @@ function SubscribeButtons({
       });
       return;
     }
-    dispatch(setSubscription({ showModal: true, performer, subscriptionType }));
+    dispatch(setSubscription({
+      showModal: true, performer, subscriptionType, postId: feedId
+    }));
+    feedId && await cookieService.setCookie('subPostId', feedId, 60);
   };
 
   const handleRedirect = async (performerId: string, postId : string) => {

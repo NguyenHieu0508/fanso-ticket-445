@@ -215,7 +215,7 @@ export class StripeService {
     }
   }
 
-  public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string) {
+  public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string, successUrl : string) {
     try {
       if (!performer.verifiedDocument) {
         throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
@@ -230,10 +230,15 @@ export class StripeService {
       const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
       // monthly subscription will be used once free trial end
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.monthlyPrice : transaction.totalPrice;
+
       const plan = await stripe.subscriptions.create({
         customer: customer.customerId,
         default_payment_method: cardId,
         automatic_tax: { enabled: true },
+        metadata: {
+          transactionId: transaction._id.toString(),
+          success_url: successUrl
+        },
         items: [
           {
             price_data: {
@@ -244,15 +249,16 @@ export class StripeService {
                 interval: 'month',
                 interval_count: transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 12 : 1
               }
+            },
+            metadata: {
+              transactionId: transaction._id.toString(),
+              success_url: successUrl
             }
           }
         ],
-        metadata: {
-          transactionId: transaction._id.toString()
-        },
         transfer_data: {
           destination: connectAccount.accountId,
-          amount_percent: 100 - commission * 100 // % percentage
+          amount_percent: 100 - commission * 100 // % percentage,
         },
         trial_period_days: transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.durationFreeSubscriptionDays : 0
       });

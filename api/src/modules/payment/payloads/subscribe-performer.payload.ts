@@ -25,4 +25,9 @@ export class SubscribePerformerPayload {
   @IsString()
   @IsOptional()
     paymentGateway: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    successUrl: string;
 }
