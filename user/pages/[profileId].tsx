@@ -31,6 +31,8 @@ function Profile({
       message.info(router.query.msg);
     }
     if (error || (router.query.message && router.query.statusCode)) {
+      console.log('error: ', error, 'query error :', router.query.message, 'status :', router.query.statusCode);
+
       setErr({
         statusCode: error?.statusCode || parseInt(`${router.query.statusCode || '404'}`, 10),
         message: (error?.message || router.query.message) as string

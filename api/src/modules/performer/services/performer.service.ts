@@ -166,7 +166,8 @@ export class PerformerService {
       username: username.trim()
     } : { _id: username };
     const model = await this.performerModel.findOne(query).lean();
-    if (!model || (model.hideAccount && model._id !== user._id)) throw new EntityNotFoundException();
+    if (!model || (model.hideAccount && model._id.toString() !== user._id.toString())) throw new EntityNotFoundException();
+
     let isBlocked = false;
     if (countryCode && `${user?._id}` !== `${model._id}` && !user?.isPerformer) {
       isBlocked = await this.performerBlockService.checkBlockedCountryByIp(model._id, countryCode);
@@ -175,6 +176,7 @@ export class PerformerService {
       }
     }
     const dto = new PerformerDto(model);
+
     let isBlockedByPerformer = false;
     let isBookMarked = null;
     let isSubscribed = null;
@@ -206,6 +208,7 @@ export class PerformerService {
       isFollowed = following;
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
+
     const [schoolInfo, sportInfo] = await Promise.all([
       this.findSchoolById(model.education),
       this.findSportBySlug(model.team)

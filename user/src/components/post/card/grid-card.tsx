@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 import { ImageWithFallback } from '@components/common';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
+import VideoPlayer from '@components/video/player/video-player';
 import style from './grid-card.module.scss';
 
 const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
@@ -34,6 +35,42 @@ function FeedGridCard({ feed }: IProps) {
   const thumbUrl = (canView ? ((feed?.thumbnail?.url) || (images && images[0] && images[0]?.url) || (videos && videos[0] && videos[0].thumbnails && videos[0].thumbnails[0]) || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0]))
     : getThumbnail(feed, '/leaf.jpg'));
 
+  const renderFeedElement = () => {
+    if (feed.type === 'text') {
+      return (
+        <div className={style['feed-text']}>
+          {feed.text}
+        </div>
+      );
+    }
+    if (feed.type === 'scheduled-streaming') {
+      return (
+        <ScheduledStreamingContent feed={feed} />
+      );
+    }
+    return (
+      <>
+        <ImageWithFallback
+          options={{
+            with: 750,
+            height: 750,
+            quality: 50,
+            sizes: '(max-width: 767px) 100vw, (min-width: 768px) 20vw',
+            style: { filter: !canView ? 'blur(20px)' : 'blur(0px)' }
+          }}
+          alt="post"
+          src={thumbUrl}
+          fallbackSrc="/leaf.jpg"
+        />
+        <div className={style['card-middle']}>
+          {canView ? <UnlockOutlined /> : <LockOutlined />}
+          {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
+          {(feed.isSale && !feed.isBought) && <Button type="link">Pay now to unlock</Button>}
+        </div>
+      </>
+    );
+  };
+
   return (
     <div
       aria-hidden
@@ -43,29 +80,7 @@ function FeedGridCard({ feed }: IProps) {
       key={feed._id}
     >
       <Tooltip title={feed.text || ''}>
-        {feed.type === 'scheduled-streaming' ? (
-          <ScheduledStreamingContent feed={feed} />
-        ) : (
-          <>
-            <ImageWithFallback
-              options={{
-                with: 750,
-                height: 750,
-                quality: 50,
-                sizes: '(max-width: 767px) 100vw, (min-width: 768px) 20vw',
-                style: { filter: !canView ? 'blur(20px)' : 'blur(0px)' }
-              }}
-              alt="post"
-              src={thumbUrl}
-              fallbackSrc="/leaf.jpg"
-            />
-            <div className={style['card-middle']}>
-              {canView ? <UnlockOutlined /> : <LockOutlined />}
-              {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
-              {(feed.isSale && !feed.isBought) && <Button type="link">Pay now to unlock</Button>}
-            </div>
-          </>
-        )}
+        {renderFeedElement()}
       </Tooltip>
       <div className={style['card-bottom']}>
         <div className={style.stats}>
