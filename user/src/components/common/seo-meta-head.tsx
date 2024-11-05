@@ -51,8 +51,8 @@ function SeoMetaHead({
       <meta property="og:image" itemProp="thumbnailUrl" content={imageUrl || logo || favicon || '/booster-logo.png'} />
       <meta property="og:image:secure_url" content={imageUrl || logo || favicon || '/booster-logo.png'} />
       <meta property="og:image:alt" content={`${item?.username || siteName} thumb`} />
-      <meta property="og:image:width" content="300" />
-      <meta property="og:image:height" content="354" />
+      <meta property="og:image:width" content="1920" />
+      <meta property="og:image:height" content="1080" />
       <meta property="og:image:type" content="image/jpeg" />
       {/* twitter */}
       <meta name="twitter:domain" content={publicRuntimeConfig.DOMAIN} />
@@ -61,6 +61,8 @@ function SeoMetaHead({
       {mTitle && <meta name="twitter:title" content={truncate(mTitle, { length: 70 })} />}
       {metaDescription && <meta name="twitter:description" content={metaDescription} />}
       <meta property="twitter:image" content={imageUrl || logo || favicon || '/booster-logo.png'} />
+      <meta property="twitter:image:width" content="1920" />
+      <meta property="twitter:image:height" content="1080" />
       {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
       {item?.username && <meta name="twitter:athlete" content={`@${item.username}`} />}
