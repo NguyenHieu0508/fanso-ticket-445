@@ -48,10 +48,10 @@ function SeoMetaHead({
       {/* {metaKeywords && <meta property="og:keywords" content={metaKeywords as string} />} */}
       {metaDescription && <meta property="og:description" itemProp="description" content={metaDescription} />}
       {mTitle && <meta property="og:title" itemProp="headline" content={mTitle} key="title" />}
-      <meta property="og:image" itemProp="thumbnailUrl" content={imageUrl || favicon || logo || '/favicon.ico'} />
-      <meta property="og:image:secure_url" content={imageUrl || favicon || logo || '/favicon.ico'} />
+      <meta property="og:image" itemProp="thumbnailUrl" content={imageUrl || logo || favicon || '/booster-logo.png'} />
+      <meta property="og:image:secure_url" content={imageUrl || logo || favicon || '/booster-logo.png'} />
       <meta property="og:image:alt" content={`${item?.username || siteName} thumb`} />
-      <meta property="og:image:width" content="800" />
+      <meta property="og:image:width" content="300" />
       <meta property="og:image:height" content="354" />
       <meta property="og:image:type" content="image/jpeg" />
       {/* twitter */}
@@ -60,7 +60,7 @@ function SeoMetaHead({
       {canonicalUrl && <meta name="twitter:url" content={canonicalUrl} />}
       {mTitle && <meta name="twitter:title" content={truncate(mTitle, { length: 70 })} />}
       {metaDescription && <meta name="twitter:description" content={metaDescription} />}
-      <meta property="twitter:image" content={imageUrl || favicon || logo || '/favicon.ico'} />
+      <meta property="twitter:image" content={imageUrl || logo || favicon || '/booster-logo.png'} />
       {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
       {item?.username && <meta name="twitter:athlete" content={`@${item.username}`} />}
