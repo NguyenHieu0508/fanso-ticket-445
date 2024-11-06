@@ -40,6 +40,8 @@ export class PaymentTransactionModel extends Document {
 
   originalPrice: number;
 
+  tax : number;
+
   products: PaymentProductModel[];
 
   paymentResponseInfo: any;

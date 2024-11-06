@@ -47,6 +47,8 @@ export class IPaymentResponse {
 
   originalPrice?: number;
 
+  tax? : number;
+
   couponInfo?: ICouponResponse;
 
   status?: string;
@@ -88,6 +90,8 @@ export class PaymentDto {
   totalPrice?: number;
 
   originalPrice?: number;
+
+  tax? : number;
 
   couponInfo?: ICouponResponse;
 

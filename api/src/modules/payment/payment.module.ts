@@ -29,6 +29,8 @@ import { UserModule } from '../user/user.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SocketModule } from '../socket/socket.module';
 import { PayoutRequestModule } from '../payout-request/payout.module';
+import { EarningModule } from '../earning/earning.module';
+
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
 import { MessageModule } from '../message/message.module';
 
@@ -50,7 +52,9 @@ import { MessageModule } from '../message/message.module';
     forwardRef(() => FeedModule),
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => TokenTransactionModule),
-    forwardRef(() => MessageModule)
+    forwardRef(() => MessageModule),
+    forwardRef(() => EarningModule)
+
   ],
   providers: [
     ...paymentProviders,

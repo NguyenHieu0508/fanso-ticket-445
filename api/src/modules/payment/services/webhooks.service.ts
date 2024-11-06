@@ -39,6 +39,7 @@ import {
 } from '../constants';
 import { PaymentDto } from '../dtos';
 import { StripeService } from './stripe.service';
+import { PaymentService } from './payment.service';
 
 @Injectable()
 export class WebhooksPaymentService {
@@ -49,6 +50,8 @@ export class WebhooksPaymentService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService,
     @Inject(PAYOUT_REQUEST_MODEL_PROVIDER)
     private readonly payoutRequestModel: Model<PayoutRequestModel>,
     private readonly mailService: MailerService,
@@ -219,7 +222,7 @@ export class WebhooksPaymentService {
     const { transactionId, successUrl } = metadata;
     const invoiceId = data?.object?.invoice || data?.object?.id;
     const paymentIntentId = data?.object?.id;
-    const accountId = data?.object?.transfer_data?.destination;
+    const amount = data?.object?.amount;
 
     if (!invoiceId && !transactionId) {
       throw new HttpException('Missing invoiceId or transactionId', 404);
@@ -281,7 +284,7 @@ export class WebhooksPaymentService {
           await transaction.save();
           this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
         }
-        this.stripeService.handleFeeSplit(paymentIntentId, accountId);
+        this.stripeService.handleFeeSplit(paymentIntentId, transaction._id, amount);
         redirectUrl = successUrl || `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;
       default: break;
@@ -616,10 +619,15 @@ export class WebhooksPaymentService {
   ): Promise<any> {
     const { type, data } = payload;
     const response = data?.object;
+    const stripeTax = response?.total_details?.amount_tax;
+    const transactionId = response?.metadata?.transactionId;
+    const transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
+
     const checkoutSession = await this.stripeService.findCheckoutSessionById(response._id);
-    if (!checkoutSession) {
+    if (!checkoutSession || !transaction) {
       return { success: true };
     }
+
     // todo handle more update session
     switch (type) {
       case 'checkout.session.async_payment_failed':
@@ -630,10 +638,14 @@ export class WebhooksPaymentService {
       case 'checkout.session.async_payment_succeeded':
       {
         await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
-        break; }
+        break;
+      }
       case 'checkout.session.completed':
       {
         await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
+        if (stripeTax > 0) {
+          await this.paymentService.updateOne({ _id: transactionId }, { tax: stripeTax / 100 });
+        }
         break;
       }
       case 'checkout.session.expired':

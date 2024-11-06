@@ -31,6 +31,7 @@ import { EVENT } from 'src/kernel/constants';
 import { MESSAGE_TYPE } from 'src/modules/message/constants';
 import { MessageService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
+import { EarningService } from 'src/modules/earning/services/earning.service';
 import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from '../constants';
 import {
   CheckoutSessionModel, PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel
@@ -91,7 +92,10 @@ export class StripeService {
     @Inject(forwardRef(() => MessageService))
     private readonly messageService: MessageService,
     @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => EarningService))
+    private readonly earningService: EarningService
+
   ) { }
 
   private getCredentials() {
@@ -682,8 +686,8 @@ export class StripeService {
     }
   }
 
-  public async findCheckoutSessionById(id: string | Types.ObjectId): Promise<any> {
-    const session = await this.checkoutSessionModel.findById(id);
+  public async findCheckoutSessionById(sessionId: string | Types.ObjectId): Promise<any> {
+    const session = await this.checkoutSessionModel.findOne({ sessionId });
     if (!session) return null;
     const sessionDto = new CheckoutSessionDto(session);
     return sessionDto.toResponse();
@@ -1014,7 +1018,7 @@ export class StripeService {
     return transaction;
   }
 
-  public async handleFeeSplit(paymentIntentId, connectedAccountId) {
+  public async handleFeeSplit(paymentIntentId, transactionId, amount) {
     // Retrieve the Payment Intent to get the charge ID
     const stripe = this.getCredentials();
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
@@ -1036,6 +1040,9 @@ export class StripeService {
       charge.transfer, // the transfer ID associated with the original charge
       { amount: halfStripeFee }
     );
+    this.paymentService.updateOne({ _id: transactionId }, { totalPrice: amount / 100 });
+    this.earningService.updateOne({ transactionId }, { $inc: { netPrice: -(halfStripeFee / 100) } });
+
     return `Stripe fee split successfully: Platform and Connected Account each cover ${halfStripeFee / 100}`;
   }
 }

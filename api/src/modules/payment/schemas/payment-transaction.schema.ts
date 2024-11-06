@@ -53,6 +53,10 @@ export const PaymentTransactionSchema = new Schema({
     type: Number,
     default: 0
   },
+  tax: {
+    type: Number,
+    default: 0
+  },
   paymentResponseInfo: {
     type: Schema.Types.Mixed
   },

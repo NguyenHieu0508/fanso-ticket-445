@@ -23,9 +23,10 @@ export class EarningService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => PaymentService))
+    private readonly paymentService: PaymentService,
     @Inject(EARNING_MODEL_PROVIDER)
-    private readonly earningModel: Model<EarningModel>,
-    private readonly paymentService: PaymentService
+    private readonly earningModel: Model<EarningModel>
   ) {}
 
   public async adminSearch(
@@ -99,6 +100,10 @@ export class EarningService {
       data: earnings,
       total
     };
+  }
+
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
+    return this.earningModel.updateOne(query, params, options);
   }
 
   public async search(

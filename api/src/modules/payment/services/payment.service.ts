@@ -100,6 +100,10 @@ export class PaymentService {
     return data;
   }
 
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
+    return this.TransactionModel.updateOne(query, params, options);
+  }
+
   private async getCCbillPaymentGatewaySettings() {
     const flexformId = SettingService.getValueByKey(SETTING_KEYS.CCBILL_FLEXFORM_ID);
     const singleSubAccountNumber = SettingService.getValueByKey(SETTING_KEYS.CCBILL_SINGLE_SUB_ACCOUNT_NUMBER);
