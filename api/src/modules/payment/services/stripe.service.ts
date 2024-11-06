@@ -756,6 +756,7 @@ export class StripeService {
           destination: performer.stripeAccountId,
           amount: Math.round(amount * 100 - amount * 100 * commission)
         };
+        // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);
         stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for athlete ${getPersonName(performerDto)} ${amount}$`;
       }
       // Post,Product,Video
@@ -776,6 +777,7 @@ export class StripeService {
           destination: performer.stripeAccountId,
           amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1)
         };
+        // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1);
         stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${productInfo.price * (refInfo?.quantity || 1)}$`;
       }
       const session = await stripe.checkout.sessions.create(
@@ -1010,5 +1012,30 @@ export class StripeService {
       PURCHASE_ITEM_STATUS.PENDING
     );
     return transaction;
+  }
+
+  public async handleFeeSplit(paymentIntentId, connectedAccountId) {
+    // Retrieve the Payment Intent to get the charge ID
+    const stripe = this.getCredentials();
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+
+    // List the charges associated with this PaymentIntent
+    const charges = await stripe.charges.list({
+      payment_intent: paymentIntent.id
+    });
+    const charge = charges.data[0] as any;
+
+    // Retrieve the balance transaction to get the exact Stripe fee
+    const balanceTransaction = await stripe.balanceTransactions.retrieve(
+      charge.balance_transaction
+    );
+    const stripeFee = balanceTransaction.fee; // Fee in cents
+    const halfStripeFee = Math.round(stripeFee / 2); // 50/50 split
+    // Transfer half of the fee amount from the connected account back to the platform
+    await stripe.transfers.createReversal(
+      charge.transfer, // the transfer ID associated with the original charge
+      { amount: halfStripeFee }
+    );
+    return `Stripe fee split successfully: Platform and Connected Account each cover ${halfStripeFee / 100}`;
   }
 }

@@ -218,6 +218,9 @@ export class WebhooksPaymentService {
     const metadata = data?.object?.metadata;
     const { transactionId, successUrl } = metadata;
     const invoiceId = data?.object?.invoice || data?.object?.id;
+    const paymentIntentId = data?.object?.id;
+    const accountId = data?.object?.transfer_data?.destination;
+
     if (!invoiceId && !transactionId) {
       throw new HttpException('Missing invoiceId or transactionId', 404);
     }
@@ -278,6 +281,7 @@ export class WebhooksPaymentService {
           await transaction.save();
           this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
         }
+        this.stripeService.handleFeeSplit(paymentIntentId, accountId);
         redirectUrl = successUrl || `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;
       default: break;
