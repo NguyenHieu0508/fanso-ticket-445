@@ -623,7 +623,7 @@ export class WebhooksPaymentService {
     const transactionId = response?.metadata?.transactionId;
     const transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
 
-    const checkoutSession = await this.stripeService.findCheckoutSessionById(response._id);
+    const checkoutSession = await this.stripeService.findCheckoutSessionById(response.id);
     if (!checkoutSession || !transaction) {
       return { success: true };
     }

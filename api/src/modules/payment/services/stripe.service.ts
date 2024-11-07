@@ -1018,22 +1018,53 @@ export class StripeService {
     return transaction;
   }
 
+  async getBalanceTransaction(chargeId, maxRetries = 5, delayMs = 5000) {
+    const stripe = this.getCredentials();
+
+    const retrieveCharge = async (attempt: number): Promise<any> => {
+      if (attempt >= maxRetries) {
+        return null;
+      }
+      const charge = await stripe.charges.retrieve(chargeId);
+      if (charge.balance_transaction) {
+        return charge.balance_transaction;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, delayMs);
+      });
+      return retrieveCharge(attempt + 1);
+    };
+
+    return retrieveCharge(0);
+  }
+
   public async handleFeeSplit(paymentIntentId, transactionId, amount) {
     // Retrieve the Payment Intent to get the charge ID
     const stripe = this.getCredentials();
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    let stripeFee = Math.round(amount * 0.029 + 30);
 
     // List the charges associated with this PaymentIntent
     const charges = await stripe.charges.list({
       payment_intent: paymentIntent.id
     });
-    const charge = charges.data[0] as any;
+      // Ensure there's at least one charge
+    if (!charges.data.length) {
+      throw new Error('No charges found for this PaymentIntent.');
+    }
+    const charge = charges.data[0] as any; // Assuming a single charge for this PaymentIntent
+
+    // Retrieve balance transaction with retries
+    const balanceTransactionId = await this.getBalanceTransaction(charge.id);
 
     // Retrieve the balance transaction to get the exact Stripe fee
     const balanceTransaction = await stripe.balanceTransactions.retrieve(
-      charge.balance_transaction
+      balanceTransactionId
     );
-    const stripeFee = balanceTransaction.fee; // Fee in cents
+    if (balanceTransaction) {
+      stripeFee = balanceTransaction.fee; // Fee in cents
+    }
+
     const halfStripeFee = Math.round(stripeFee / 2); // 50/50 split
     // Transfer half of the fee amount from the connected account back to the platform
     await stripe.transfers.createReversal(
