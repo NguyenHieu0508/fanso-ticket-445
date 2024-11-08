@@ -193,16 +193,18 @@ export class WebhooksPaymentService {
       throw new HttpException('Missing subscriptionId or transactionId', 404);
     }
     const subscription = await this.subscriptionService.findBySubscriptionId(subscriptionId);
+
     if (!subscription) throw new HttpException('Subscription was not found', 404);
     subscription.status = data?.object?.status !== 'active' ? SUBSCRIPTION_STATUS.DEACTIVATED : SUBSCRIPTION_STATUS.ACTIVE;
     subscription.updatedAt = new Date();
+
     await subscription.save();
     const existedTransaction = transactionId && await this.TransactionModel.findById(transactionId);
 
     if (existedTransaction) {
       existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
-      await this.queueEventService.publish(
+      subscription.status !== 'deactivated' && await this.queueEventService.publish(
         TRANSACTION_SUCCESS_CHANNEL,
         {
           channel: TRANSACTION_SUCCESS_CHANNEL,
