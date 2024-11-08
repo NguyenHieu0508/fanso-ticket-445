@@ -143,6 +143,14 @@ export class PerformerService {
     return new PerformerDto(model);
   }
 
+  public async findByStripeId(
+    id: string | Types.ObjectId
+  ): Promise<PerformerDto> {
+    const model = await this.performerModel.findOne({ stripeAccountId: id });
+    if (!model) return null;
+    return new PerformerDto(model);
+  }
+
   public async findOne(query) {
     const data = await this.performerModel.findOne(query);
     return data;

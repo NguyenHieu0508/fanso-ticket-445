@@ -62,7 +62,8 @@
 
       .name {
         text-overflow: ellipsis;
-        white-space: nowrap;
+        white-space: normal;
+        word-wrap: break-word;
         overflow: hidden;
         font-size: 12px;
         font-weight: 700;

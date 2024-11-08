@@ -756,6 +756,7 @@ export class StripeService {
           },
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
+
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: performer.stripeAccountId,
           amount: Math.round(amount * 100 - amount * 100 * commission)
@@ -1052,8 +1053,13 @@ export class StripeService {
     // Retrieve the Payment Intent to get the charge ID
     const stripe = this.getCredentials();
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    if (!paymentIntent) {
+      throw new Error('Payment Intent not found');
+    }
     let stripeFee = Math.round(amount * 0.029 + 30);
-    let charge = await this.getChargePaymentIntent(paymentIntent.id); // Assuming a single charge for this PaymentIntent
+    let charge = await this.getChargePaymentIntent(paymentIntent.id) as any; // Assuming a single charge for this PaymentIntent
+    const performer = await this.performerService.findByStripeId(charge.destination);
+    const commission = performer?.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
 
     // Retrieve balance transaction with retries
     const balanceTransactionId = await this.getBalanceTransaction(charge.id);
@@ -1068,7 +1074,7 @@ export class StripeService {
       }
     }
 
-    const halfStripeFee = Math.round(stripeFee / 2); // 50/50 split
+    const halfStripeFee = Math.round(stripeFee * (1 - commission));
     if (!charge.transfer) {
       charge = await this.getChargePaymentIntent(paymentIntent.id);
     }
