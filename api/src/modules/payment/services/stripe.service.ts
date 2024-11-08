@@ -1020,13 +1020,12 @@ export class StripeService {
 
   async getBalanceTransaction(chargeId, maxRetries = 5, delayMs = 5000) {
     const stripe = this.getCredentials();
-
     const retrieveCharge = async (attempt: number): Promise<any> => {
       if (attempt >= maxRetries) {
         return null;
       }
       const charge = await stripe.charges.retrieve(chargeId);
-      if (charge.balance_transaction) {
+      if (charge?.balance_transaction) {
         return charge.balance_transaction;
       }
       await new Promise((resolve) => {
@@ -1034,8 +1033,19 @@ export class StripeService {
       });
       return retrieveCharge(attempt + 1);
     };
-
     return retrieveCharge(0);
+  }
+
+  async getChargePaymentIntent(paymentIntentId) {
+    const stripe = this.getCredentials();
+    // List the charges associated with this PaymentIntent
+    const charges = await stripe.charges.list({
+      payment_intent: paymentIntentId
+    });
+    if (!charges.data.length) {
+      throw new Error('No charges found for this PaymentIntent.');
+    }
+    return charges.data[0];
   }
 
   public async handleFeeSplit(paymentIntentId, transactionId, amount) {
@@ -1043,32 +1053,29 @@ export class StripeService {
     const stripe = this.getCredentials();
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
     let stripeFee = Math.round(amount * 0.029 + 30);
-
-    // List the charges associated with this PaymentIntent
-    const charges = await stripe.charges.list({
-      payment_intent: paymentIntent.id
-    });
-      // Ensure there's at least one charge
-    if (!charges.data.length) {
-      throw new Error('No charges found for this PaymentIntent.');
-    }
-    const charge = charges.data[0] as any; // Assuming a single charge for this PaymentIntent
+    let charge = await this.getChargePaymentIntent(paymentIntent.id); // Assuming a single charge for this PaymentIntent
 
     // Retrieve balance transaction with retries
     const balanceTransactionId = await this.getBalanceTransaction(charge.id);
 
     // Retrieve the balance transaction to get the exact Stripe fee
-    const balanceTransaction = await stripe.balanceTransactions.retrieve(
-      balanceTransactionId
-    );
-    if (balanceTransaction) {
-      stripeFee = balanceTransaction.fee; // Fee in cents
+    if (balanceTransactionId) {
+      const balanceTransaction = await stripe.balanceTransactions.retrieve(
+        balanceTransactionId
+      );
+      if (balanceTransaction) {
+        stripeFee = balanceTransaction.fee; // Fee in cents
+      }
     }
 
     const halfStripeFee = Math.round(stripeFee / 2); // 50/50 split
+    if (!charge.transfer) {
+      charge = await this.getChargePaymentIntent(paymentIntent.id);
+    }
+
     // Transfer half of the fee amount from the connected account back to the platform
     await stripe.transfers.createReversal(
-      charge.transfer, // the transfer ID associated with the original charge
+      charge.transfer.toString(), // the transfer ID associated with the original charge
       { amount: halfStripeFee }
     );
     this.paymentService.updateOne({ _id: transactionId }, { totalPrice: amount / 100 });
