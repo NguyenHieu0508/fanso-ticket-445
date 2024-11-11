@@ -179,7 +179,7 @@ export function PerformerAccountForm({
         team: (user.team && user.team.slug)
       }}
       scrollToFirstError
-      className="account-form"
+      className={style['account-form']}
     >
       <div
         className={style['top-profile']}

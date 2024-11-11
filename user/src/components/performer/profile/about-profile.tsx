@@ -18,7 +18,8 @@ export function AboutPerformer({
   if (!performer) return null;
   const replaceURLs = (str: string) => {
     if (!str || str === '<p><br></p>') return 'No bio yet';
-    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
+    // Todo - need better regex
+    const urlRegex = /(?<!href=["']?)(((https?:\/\/)|(www\.))[^\s]+)/g;
     const result = str.replace(urlRegex, (url: string) => {
       let hyperlink = url;
       if (!hyperlink.match('^https?:\\/\\/')) {

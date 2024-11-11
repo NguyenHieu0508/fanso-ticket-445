@@ -12,8 +12,9 @@ interface IProps {
 function WYSISWYG({ placeholder, onChange, content }: IProps) {
   const [editorState, setEditorState] = useState<string>(content);
   const onEditorStateChange = (v: string) => {
-    setEditorState(v);
-    onChange && onChange(v);
+    const data = v.replace(/(<\/?\w+[^>]*>)(?=\S)/g, ' $1');
+    setEditorState(data);
+    onChange && onChange(data);
   };
 
   return (
