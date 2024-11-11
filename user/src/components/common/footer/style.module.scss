@@ -45,6 +45,10 @@
     border-top: 1px solid var(--colorLightGrey);
     padding-top: 10px;
 
+    figure {
+      background-color: var(--colorOffWhite);
+    }
+
     p,
     span {
       color: var(--colorGrey);
