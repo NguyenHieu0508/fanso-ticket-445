@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
+import { text } from 'stream/consumers';
 import style from './about-profile.module.scss';
 
 type IProps = {
@@ -19,15 +20,18 @@ export function AboutPerformer({
   const replaceURLs = (str: string) => {
     if (!str || str === '<p><br></p>') return 'No bio yet';
     // Todo - need better regex
-    const urlRegex = /(?<!href=["']?)(((https?:\/\/)|(www\.))[^\s]+)/g;
+    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
     const result = str.replace(urlRegex, (url: string) => {
-      let hyperlink = url;
-      if (!hyperlink.match('^https?:\\/\\/')) {
-        hyperlink = `http://${hyperlink}`;
+      const hrefPattern = new RegExp(`href=["']${url.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}`);
+      if (!hrefPattern.test(str)) {
+        let hyperlink = url;
+        if (!hyperlink.match('^https?:\\/\\/')) {
+          hyperlink = `http://${hyperlink}`;
+        }
+        return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
       }
-      return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+      return url;
     });
-
     return result;
   };
 
@@ -130,7 +134,7 @@ export function AboutPerformer({
             <Descriptions.Item>
               <TikTokOutlined />
               &nbsp;
-              <a href={`https://www.tiktok.com/${performer.tiktok}`} target="_blank" rel="noopener noreferrer">
+              <a href={`https://www.tiktok.com/${performer.tiktok.charAt(0) === '@' ? performer.tiktok : `@${performer.tiktok}`}`} target="_blank" rel="noopener noreferrer">
                 {performer.tiktok}
               </a>
             </Descriptions.Item>
