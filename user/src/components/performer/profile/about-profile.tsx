@@ -4,7 +4,6 @@ import classNames from 'classnames';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
-import { text } from 'stream/consumers';
 import style from './about-profile.module.scss';
 
 type IProps = {

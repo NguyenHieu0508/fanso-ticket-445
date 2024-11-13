@@ -238,7 +238,7 @@ export class StripeService {
       const plan = await stripe.subscriptions.create({
         customer: customer.customerId,
         default_payment_method: cardId,
-        automatic_tax: { enabled: true },
+        // automatic_tax: { enabled: true },
         metadata: {
           transactionId: transaction._id.toString(),
           success_url: successUrl

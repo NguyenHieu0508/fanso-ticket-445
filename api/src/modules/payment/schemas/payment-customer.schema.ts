@@ -22,6 +22,9 @@ export const PaymentCustomerSchema = new Schema({
   customerId: String,
   name: String,
   email: String,
+  address: Object,
+  currency: String,
+  shipping: Object,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 }, {

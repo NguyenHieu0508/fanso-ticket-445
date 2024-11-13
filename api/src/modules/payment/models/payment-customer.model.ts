@@ -15,6 +15,12 @@ export class PaymentCustomerModel extends Document {
 
   email: string;
 
+  address: Object;
+
+  currency: string;
+
+  shipping: Object;
+
   createdAt: Date;
 
   updatedAt: Date;
