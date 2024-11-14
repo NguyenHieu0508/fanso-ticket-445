@@ -1,0 +1,37 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Types } from 'mongoose';
+
+@Schema({ timestamps: true })
+export class Team extends Document {
+  @Prop({ required: true })
+    name: string;
+
+  @Prop()
+    description: string;
+
+  // Array of athlete ObjectIds for the roster
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
+    roster: Types.ObjectId[];
+
+  // Array of ObjectIds referencing user accounts who are team Owners
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }] })
+    owners: Types.ObjectId[];
+
+  // Optional reference for Player of the Week, linking to an Athlete
+  @Prop({ type: Types.ObjectId, ref: 'Athlete', default: null })
+    playerOfTheWeek: Types.ObjectId;
+
+  @Prop()
+    supportBoxText: string; // Optional support box content, e.g., "Support our team!"
+
+  @Prop()
+    subscriptionInfo: string; // Info on how to subscribe/support the team
+
+  @Prop()
+    avatarId: Types.ObjectId;
+
+  @Prop()
+    avatarPath: string;
+}
+
+export const TeamSchema = SchemaFactory.createForClass(Team);

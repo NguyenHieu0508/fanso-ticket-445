@@ -36,6 +36,7 @@ import { DBLoggerModule } from './modules/logger';
 import configuration from './config';
 import { CoreQueueModule } from './kernel';
 import { DBLoggerModule2 } from './modules/logger/db-logger.module2';
+import { TeamModule } from './modules/team/team.module';
 
 @Module({
   imports: [
@@ -87,7 +88,8 @@ import { DBLoggerModule2 } from './modules/logger/db-logger.module2';
     BlockModule,
     ReportModule,
     FollowModule,
-    DBLoggerModule
+    DBLoggerModule,
+    TeamModule
   ],
   controllers: [AppController],
   providers: [AppService]

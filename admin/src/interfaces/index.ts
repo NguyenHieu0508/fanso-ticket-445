@@ -23,3 +23,4 @@ export * from './reviews';
 export * from './message';
 export * from './payout';
 export * from './stream';
+export * from './team';
