@@ -19,10 +19,11 @@ type P = {
   performerSupport :IPerformer;
   handleLogin : Function;
   isModal? : boolean;
+  onClose? : Function;
 }
 
 function FanRegisterForm({
-  loginPlaceholderImage, performerSupport, handleLogin, isModal = false
+  loginPlaceholderImage, performerSupport, handleLogin, isModal = false, onClose = () => {}
 }: P) {
   const [requesting, setRequesting] = useState(false);
   const onRegister = async (values) => {
@@ -31,6 +32,7 @@ function FanRegisterForm({
       const data = values;
       const resp = (await authService.register({ ...values, performerSupportId: performerSupport?._id })).data;
       if (resp) {
+        onClose();
         handleLogin({ password: data.password, username: data.username });
       }
       setRequesting(false);
@@ -214,7 +216,8 @@ function FanRegisterForm({
   );
 }
 FanRegisterForm.defaultProps = {
-  isModal: false
+  isModal: false,
+  onClose: () => {}
 };
 
 const mapState = (state: any) => ({

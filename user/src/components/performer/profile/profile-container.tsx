@@ -36,7 +36,7 @@ import { getOrdinalIndicator } from '@lib/date';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
-const SelectSubscription = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+const ConfirmSubscriptionPerformerForm = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
 const ProductTab = dynamic(() => import('./contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const VideoTab = dynamic(() => import('./contents-tabs/video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
@@ -151,7 +151,6 @@ function ProfileContainer({
 
   useEffect(() => {
     const fetchData = async () => {
-      const refPostId = cookieService.getCookie('refPostId');
       const performerId = cookieService.getCookie('performerSupport');
       if (performerId && performerId === performer._id) {
         setConfirmSubscriptionModal(true);
@@ -319,7 +318,7 @@ function ProfileContainer({
           onCancel={() => setConfirmSubscriptionModal(false)}
         >
           <SubscriptionProvider performer={performer}>
-            <SelectSubscription
+            <ConfirmSubscriptionPerformerForm
               onCancelConfirmSubscription={() => setConfirmSubscriptionModal(false)}
               performer={performer}
               onHandleAddCard={() => setShowAddCardModal(true)}

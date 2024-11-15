@@ -5,6 +5,7 @@ import {
 import Link from 'next/link';
 import { connect, ConnectedProps } from 'react-redux';
 
+import { PropsFromRedux } from '@components/common/footer';
 import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -18,19 +19,25 @@ const mapDispatchToProps = {
 
 const connector = connect(mapStatesToProps, mapDispatchToProps);
 
-type PropsFromRedux = ConnectedProps<typeof connector>;
+type P = {
+  loginAuth : any
+  siteName: string;
+  handleLogin : Function;
+  onClose? : Function;
+}
 
 function LoginForm({
   loginAuth,
   siteName,
-  handleLogin
-}: PropsFromRedux) {
+  handleLogin,
+  onClose
+}: P) {
   return (
     <div className={style['login-form']}>
       <Form
         name="normal_login"
         initialValues={{ remember: true }}
-        onFinish={handleLogin}
+        onFinish={(data) => { handleLogin(data); onClose(); }}
       >
         <Form.Item
           name="username"
@@ -83,5 +90,9 @@ function LoginForm({
     </div>
   );
 }
+
+LoginForm.defaultProps = {
+  onClose: () => {}
+};
 
 export default connector(LoginForm);

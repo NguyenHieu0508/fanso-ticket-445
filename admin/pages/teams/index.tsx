@@ -27,7 +27,6 @@ function Teams() {
         sort,
         sortBy
       });
-      console.log('Data : ', resp.data);
       setList(resp.data.data);
       setPagination({
         ...pagination,

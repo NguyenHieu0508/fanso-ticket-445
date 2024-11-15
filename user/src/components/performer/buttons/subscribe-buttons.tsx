@@ -36,6 +36,8 @@ function SubscribeButtons({
     dispatch(setSubscription({
       showModal: true, performer, subscriptionType, postId: feedId
     }));
+    cookieService.removeCookie('refPostId');
+    cookieService.removeCookie('performerSupport');
     feedId && await cookieService.setCookie('subPostId', feedId, 60);
   };
 

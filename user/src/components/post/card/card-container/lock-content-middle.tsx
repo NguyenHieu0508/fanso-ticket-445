@@ -5,7 +5,7 @@ import {
 } from '@ant-design/icons';
 import { IFeed } from '@interfaces/feed';
 import { connect, useSelector } from 'react-redux';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getThumbnail } from '@lib/utils';
 import {
   Button, Divider, Modal, message
@@ -54,6 +54,18 @@ function LockContentMiddle({
       message.error('Something went wrong please try again');
     }
   };
+
+  useEffect(() => {
+    const refPostId = cookieService.getCookie('refPostId');
+    if (refPostId && user._id) {
+      !showPurchaseModal && setShowPurchaseModal(true);
+    }
+    return () => {
+      setShowRegisterModal(false);
+      setShowAuthModal(false);
+      setShowLoginModal(false);
+    };
+  }, [user]);
 
   return (
     <div className={style['lock-content']}>
@@ -150,6 +162,7 @@ function LockContentMiddle({
           loginPlaceholderImage={null}
           performerSupport={feed.performer}
           isModal
+          onClose={() => setShowRegisterModal(false)}
         />
       </Modal>
       <Modal
@@ -162,7 +175,9 @@ function LockContentMiddle({
         onCancel={() => setShowLoginModal(false)}
       >
         <h2 className="text-center">booster Log In</h2>
-        <LoginForm />
+        <LoginForm
+          onClose={() => setShowLoginModal(false)}
+        />
       </Modal>
       <Modal
         key="auth_form"

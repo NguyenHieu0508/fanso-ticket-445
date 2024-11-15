@@ -65,6 +65,21 @@ function FeedCard({
     }
   }, [router.query]);
 
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     const refPostId = cookieService.getCookie('refPostId');
+  //     const performerId = cookieService.getCookie('performerSupport');
+  //     if (performerId && performerId === performer._id) {
+  //       setConfirmSubscriptionModal(true);
+  //       cookieService.removeCookie('performerSupport');
+  //       cookieService.removeCookie('refPostId');
+  //     }
+  //   };
+  //   if (user && user._id && !user?.isPerformer) {
+  //     fetchData();
+  //   }
+  // }, [user]);
+
   useEffect(() => {
     if (!init.current && socket) {
       socket.on('token_transaction_success', onPaymentSuccess);

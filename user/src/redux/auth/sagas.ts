@@ -1,7 +1,7 @@
 import { createSagas } from '@lib/redux';
 import { message } from 'antd';
 import { flatten } from 'lodash';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { put } from 'redux-saga/effects';
 import {
   ILogin,
@@ -30,6 +30,7 @@ const authSagas = [
         // booster register to can view a post
         const refPostId = cookieService.getCookie('refPostId');
         const performerId = cookieService.getCookie('performerSupport');
+        const currentPath = Router.asPath; // Get the current path
 
         const resp = (yield authService.login(payload)).data;
         // store token, update store and redirect to dashboard page
@@ -51,13 +52,18 @@ const authSagas = [
         }
         if (!userResp?.data?.isPerformer) {
           const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
-          if (refPostId && performer) {
-            Router.push({
-              pathname: `/[profileId]#post-${refPostId}`,
+          if (refPostId) {
+            currentPath !== `/post/${refPostId}` && Router.push({
+              pathname: `/post/${refPostId}`,
+              query: { id: refPostId }
+            }, `/post/${refPostId}`);
+          } else {
+            performer && Router.push({
+              pathname: '/[profileId]',
               query: { profileId: performer.username || performer._id }
-            }, `/${performer.username || performer._id}#post-${refPostId}`);
+            }, `/${performer.username || performer._id}`);
+            !performer && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
           }
-          Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
       } catch (e) {
         const error = yield Promise.resolve(e);
