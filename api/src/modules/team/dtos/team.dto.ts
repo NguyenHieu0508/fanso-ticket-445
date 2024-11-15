@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
+import { PerformerDto } from 'src/modules/performer/dtos';
 
 export class TeamDto {
   _id: Types.ObjectId;
@@ -9,9 +10,11 @@ export class TeamDto {
 
   description?: string;
 
-  roster: Object;
+  memberIds: Types.ObjectId[];
 
-  owners: Object;
+  member: PerformerDto[];
+
+  owners: Types.ObjectId[];
 
   playerOfTheWeek?: Object;
 
@@ -35,7 +38,8 @@ export class TeamDto {
           '_id',
           'name',
           'description',
-          'roster',
+          'memberIds',
+          'member',
           'owners',
           'playerOfTheWeek',
           'supportBoxText',
@@ -53,7 +57,7 @@ export class TeamDto {
       _id: this._id,
       name: this.name,
       description: this.description,
-      roster: this.roster,
+      member: this.member,
       owners: this.owners,
       playerOfTheWeek: this.playerOfTheWeek,
       supportBoxText: this.supportBoxText,

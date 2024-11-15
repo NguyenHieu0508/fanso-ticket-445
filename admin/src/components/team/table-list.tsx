@@ -24,15 +24,15 @@ export function TableListTeam(props: IProps) {
       title: 'Description',
       dataIndex: 'description'
     },
-    {
-      title: 'Owners',
-      dataIndex: 'owners',
-      render(owners) {
-        return owners.map((owner: any) => (
-          <Tag key={owner._id}>{owner.name}</Tag>
-        ));
-      }
-    },
+    // {
+    //   title: 'Owners',
+    //   dataIndex: 'owners',
+    //   render(owners) {
+    //     return owners.map((owner: any) => (
+    //       <Tag key={owner._id}>{owner.name}</Tag>
+    //     ));
+    //   }
+    // },
     {
       title: 'Player of the Week',
       dataIndex: 'playerOfTheWeek',

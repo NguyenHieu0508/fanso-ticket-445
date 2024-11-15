@@ -3,7 +3,7 @@ import Page from '@components/common/layout/page';
 import { teamService } from '@services/team.service';
 import { ITeam } from 'src/interfaces';
 import { BreadcrumbComponent } from '@components/common';
-import { FormUploadTeam } from '@components/team/form-upload-team';
+import { FormTeam } from '@components/team/form-team';
 import { showError } from '@lib/message';
 import { message } from 'antd';
 import Router from 'next/router';
@@ -44,7 +44,7 @@ function TeamUpdate({ team }: IProps) {
         ]}
       />
       <Page>
-        <FormUploadTeam team={team} onFinish={submit} submitting={submitting} />
+        <FormTeam team={team} onFinish={submit} submitting={submitting} />
       </Page>
     </>
   );

@@ -11,10 +11,10 @@ export class Team extends Document {
 
   // Array of athlete ObjectIds for the roster
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
-    roster: Types.ObjectId[];
+    memberIds: Types.ObjectId[];
 
   // Array of ObjectIds referencing user accounts who are team Owners
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
     owners: Types.ObjectId[];
 
   // Optional reference for Player of the Week, linking to an Athlete
@@ -28,10 +28,13 @@ export class Team extends Document {
     subscriptionInfo: string; // Info on how to subscribe/support the team
 
   @Prop()
-    avatarId: Types.ObjectId;
+    posterId: Types.ObjectId;
 
   @Prop()
-    avatarPath: string;
+    posterPath: string;
+
+  @Prop()
+    subscriptionPrice: number;
 }
 
 export const TeamSchema = SchemaFactory.createForClass(Team);

@@ -40,7 +40,6 @@ export class TeamSearchService {
         .skip(req.offset),
       this.TeamModel.countDocuments(query)
     ]);
-
     const teams = data.map((v) => new TeamDto(v));
     // const [files] = await Promise.all([
     //   fileIds.length ? this.fileService.findByIds(fileIds) : []
@@ -59,7 +58,6 @@ export class TeamSearchService {
     //     };
     //   }
     // });
-
     return {
       data: teams,
       total

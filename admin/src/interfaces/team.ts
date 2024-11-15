@@ -6,13 +6,13 @@ export interface ITeam {
 
   description?: string;
 
-  roster: Object;
+  memberIds: string [];
 
-  owners: Object;
+  owners: string [];
 
   poster: any;
 
-  playerOfTheWeek?: Object;
+  playerOfTheWeek?: string;
 
   supportBoxText?: string;
 

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Page from '@components/common/layout/page';
 import { message } from 'antd';
 import { teamService } from '@services/team.service';
-import { FormUploadTeam } from '@components/team/form-upload-team';
+import { FormTeam } from '@components/team/form-team';
 import { BreadcrumbComponent } from '@components/common';
 import Router from 'next/router';
 
@@ -36,7 +36,7 @@ function TeamCreate() {
       </Head>
       <BreadcrumbComponent breadcrumbs={[{ title: 'Teams', href: '/teams' }, { title: 'Create new team' }]} />
       <Page>
-        <FormUploadTeam onFinish={submit} submitting={submitting} />
+        <FormTeam onFinish={submit} submitting={submitting} />
       </Page>
     </>
   );

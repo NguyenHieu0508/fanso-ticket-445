@@ -202,23 +202,23 @@ function PrimaryLayout({
         }
       ]
     },
-    // {
-    //   id: 'team',
-    //   name: 'Teams',
-    //   icon: <DollarOutlined />,
-    //   children: [
-    //     {
-    //       id: 'team-listing',
-    //       name: 'All teams',
-    //       route: '/teams'
-    //     },
-    //     {
-    //       name: 'Create new',
-    //       id: 'create-team',
-    //       route: '/teams/create'
-    //     }
-    //   ]
-    // },
+    {
+      id: 'team',
+      name: 'Teams',
+      icon: <DollarOutlined />,
+      children: [
+        {
+          id: 'team-listing',
+          name: 'All teams',
+          route: '/teams'
+        },
+        {
+          name: 'Create new',
+          id: 'create-team',
+          route: '/teams/create'
+        }
+      ]
+    },
     {
       id: 'category',
       name: 'Athlete Categories',

@@ -50,4 +50,18 @@ export class TeamService {
     if (!team) throw new NotFoundException('Team not found');
     return team;
   }
+
+  // Remove a team
+  async removeTeam(teamId: string): Promise<Team> {
+    const team = await this.TeamModel.findByIdAndDelete(teamId);
+    if (!team) throw new NotFoundException('Team not found');
+    return team;
+  }
+
+  // Update a team
+  async updateTeam(teamId: string, updateTeamDto: Partial<Team>): Promise<Team> {
+    const team = await this.TeamModel.findByIdAndUpdate(teamId, updateTeamDto, { new: true });
+    if (!team) throw new NotFoundException('Team not found');
+    return team;
+  }
 }
