@@ -7,5 +7,6 @@ export const REF_TYPE = {
   FEED: 'feed',
   MESSAGE: 'message',
   GIFT: 'gift',
-  USER: 'user'
+  USER: 'user',
+  TEAM: 'team'
 };

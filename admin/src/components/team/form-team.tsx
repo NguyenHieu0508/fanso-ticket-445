@@ -6,8 +6,6 @@ import {
   Avatar
 } from 'antd';
 import { ITeam } from 'src/interfaces';
-import { LoadingOutlined, UploadOutlined } from '@ant-design/icons';
-import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
 import {
   useEffect, useReducer, useRef, useState
@@ -15,11 +13,18 @@ import {
 import SelectPerformerDropdown from '@components/performer/common/select-performer-dropdown';
 import { performerService } from '@services/performer.service';
 import { debounce } from 'lodash';
+import { teamService } from '@services/team.service';
+import AvatarUpload from '@components/user/avatar-upload';
+import { CoverUpload } from '@components/user/cover-upload';
+import { authService } from '@services/auth.service';
+import style from './form-team.module.scss';
 
 interface IProps {
   team?: ITeam;
-  onFinish?: Function;
+  onBeforeUpload?: Function;
+  submit?: Function;
   submitting : boolean;
+
 }
 
 const layout = {
@@ -31,54 +36,22 @@ const validateMessages = {
   required: 'This field is required!'
 };
 
-export function FormTeam({ team = null, onFinish, submitting }: IProps) {
-  const [uploading, setUploading] = useState(false);
+export function FormTeam({
+  team = null, onBeforeUpload, submit, submitting
+}: IProps) {
+  const [loading, setLoading] = useState(false);
   const [firstLoadPerformer, setFirstLoadPerformer] = useState(false);
   const [performers, setPerformers] = useState([]);
   const [formRef] = Form.useForm();
-  const [_, forceUpdate] = useReducer((x) => x + 1, 0);
   const [uploadPercentage, setUploadPercentage] = useState(0);
-  const _team = useRef(null);
-
-  const onPreview = async (file) => {
-    let src = file.url;
-    if (!src) {
-      src = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file.originFileObj);
-        reader.onload = () => resolve(reader.result);
-      });
-    }
-
-    const image = new Image();
-    image.src = src;
-    const imgWindow = window.open(src);
-    imgWindow.document.write(image.outerHTML);
-  };
-
-  const beforeUpload = (file) => {
-    const { publicRuntimeConfig: config } = getConfig();
-    const isMaxSize = file.size / 1024 / 1024 < (config.MAX_SIZE_IMAGE || 5);
-    if (!isMaxSize) {
-      message.error(`Image must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
-      return false;
-    }
-    _team.current = file;
-    return true;
-  };
-
-  const handleChange = (info) => {
-    beforeUpload(info.file.originFileObj);
-  };
-
-  const onUploading = (file: any, resp: any) => {
-    // eslint-disable-next-line no-param-reassign
-    file.percent = resp.percentage;
-    forceUpdate();
+  const [posterUrl, setPosterUrl] = useState('');
+  const uploadHeaders = {
+    authorization: authService.getToken()
   };
 
   const getPerformers = debounce(async (q = '', performerIds = []) => {
     try {
+      setLoading(true);
       const resp = await (await performerService.search({ q, performerIds: performerIds || '', limit: 99 })).data;
       setPerformers(resp.data || []);
       setFirstLoadPerformer(true);
@@ -86,6 +59,8 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
       const err = await e;
       message.error(err?.message || 'Error occured');
       setFirstLoadPerformer(true);
+    } finally {
+      setLoading(false);
     }
   }, 500);
 
@@ -97,23 +72,57 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
 
   useEffect(() => {
     getPerformers();
+    team && setPosterUrl(team?.poster?.url);
   }, []);
 
   return (
     <Form
       {...layout}
       form={formRef}
-      onFinish={(data) => onFinish(data)}
+      onFinish={(data) => submit(data)}
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload-team"
       validateMessages={validateMessages}
       initialValues={
           team || ({
-            // ... initial values
           })
         }
     >
-      <Row gutter={[16, 16]}>
+      <Row>
+        <Col xs={24} md={24}>
+          <div
+            className={style['top-profile']}
+            style={{
+              position: 'relative',
+              marginBottom: 25,
+              backgroundImage: posterUrl
+                ? `url('${posterUrl}')`
+                : "url('/banner-image.jpg')"
+            }}
+          >
+            <div className={style['avatar-upload']}>
+              <AvatarUpload
+                options={{ fieldName: 'team-logo' }}
+                headers={uploadHeaders}
+                uploadUrl={team ? teamService.getLogoUploadUrl(team?._id) : ''}
+                onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'team-logo')}
+                image={team?.logo?.url || ''}
+              />
+            </div>
+            <div className={style['cover-upload']}>
+              <CoverUpload
+                options={{ fieldName: 'team-poster' }}
+                image={team?.poster || ''}
+                headers={uploadHeaders}
+                uploadUrl={team ? teamService.getPosterUploadUrl(team?._id) : ''}
+                onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'team-poster')}
+                onUploaded={({ base64 }) => {
+                  setPosterUrl(base64);
+                }}
+              />
+            </div>
+          </div>
+        </Col>
         <Col md={12} xs={24}>
           <Form.Item name="name" rules={[{ required: true, message: 'Please input name of team!' }]} label="Name">
             <Input />
@@ -133,7 +142,7 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
               placeholder="Search performers here"
               optionFilterProp="children"
               onSearch={getPerformers.bind(this)}
-              loading={uploading}
+              loading={loading}
             >
               {performers
                 && performers.length > 0
@@ -159,7 +168,7 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
               placeholder="Search performers here"
               optionFilterProp="children"
               onSearch={getPerformers.bind(this)}
-              loading={uploading}
+              loading={loading}
             >
               {performers
                 && performers.length > 0
@@ -175,12 +184,12 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
-          <Form.Item name="playerOfTheWeek" label="Player of the Week">
+          <Form.Item name="playerOfTheWeekId" label="Player of the Week">
             {firstLoadPerformer && (
             <SelectPerformerDropdown
-              onSelect={(val) => setFormVal('playerOfTheWeek', val)}
-              disabled={uploading}
-              defaultValue={team?.playerOfTheWeek || ''}
+              onSelect={(val) => setFormVal('playerOfTheWeekId', val)}
+              disabled={loading}
+              defaultValue={team?.playerOfTheWeekId || ''}
             />
             )}
           </Form.Item>
@@ -190,7 +199,6 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
             key="subscriptionPrice"
             name="subscriptionPrice"
             label="Monthly Subscription Price"
-            rules={[{ required: true }]}
           >
             <InputNumber min={1} />
           </Form.Item>
@@ -203,25 +211,6 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
         <Col md={24} xs={24}>
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col md={24} xs={24}>
-          <Form.Item label="Poster" help="Ratio dimension 4:1 (eg: 1600px:400px)">
-            {team ? <img src={team?.poster?.url || './team-image.jpg'} alt="poster" style={{ width: '100%' }} /> : (
-              <ImgCrop aspect={1600 / 400} cropShape="rect" quality={1} modalTitle="Edit poster" modalWidth={768}>
-                <Upload
-                  accept="image/*"
-                  listType="picture-card"
-                  showUploadList
-                  multiple={false}
-                  onChange={handleChange}
-                  onPreview={onPreview}
-                  disabled={submitting}
-                >
-                  {submitting ? <LoadingOutlined /> : <UploadOutlined />}
-                </Upload>
-              </ImgCrop>
-            )}
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
@@ -241,5 +230,6 @@ export function FormTeam({ team = null, onFinish, submitting }: IProps) {
 
 FormTeam.defaultProps = {
   team: null,
-  onFinish: null
+  onBeforeUpload: () => {},
+  submit: () => {}
 };

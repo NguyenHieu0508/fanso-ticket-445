@@ -1,7 +1,11 @@
+/* eslint-disable no-param-reassign */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { flattenDeep } from 'lodash';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
+import { FileService } from 'src/modules/file/services';
+import { PerformerService } from 'src/modules/performer/services';
 import { TeamDto } from 'src/modules/team/dtos';
 import { TeamSearchRequest } from 'src/modules/team/payloads';
 import { Team } from 'src/modules/team/schemas';
@@ -9,14 +13,35 @@ import { Team } from 'src/modules/team/schemas';
 @Injectable()
 export class TeamSearchService {
   constructor(
-    @InjectModel(Team.name) private TeamModel: Model<Team>
+    @InjectModel(Team.name) private TeamModel: Model<Team>,
+    private readonly fileService: FileService,
+    private readonly performerService: PerformerService
   ) {}
 
   // Fetch team by ID
-  async getTeamById(teamId: string): Promise<Team> {
-    const team = await this.TeamModel.findById(teamId).populate('roster owners playerOfTheWeek');
+  async getTeamById(teamId: string): Promise<TeamDto> {
+    const team = await this.TeamModel.findById(teamId);
     if (!team) throw new NotFoundException('Team not found');
-    return team;
+    const teamDto = new TeamDto(team);
+
+    const [poster, logo] = await Promise.all([
+      await this.fileService.findById(teamDto?.posterId),
+      await this.fileService.findById(teamDto?.logoId)
+    ]);
+
+    if (poster) {
+      teamDto.poster = {
+        url: poster.getUrl(),
+        mimeType: poster.mimeType
+      };
+    }
+    if (logo) {
+      teamDto.logo = {
+        url: logo.getUrl(),
+        mimeType: logo.mimeType
+      };
+    }
+    return teamDto;
   }
 
   public async search(
@@ -40,24 +65,37 @@ export class TeamSearchService {
         .skip(req.offset),
       this.TeamModel.countDocuments(query)
     ]);
+    const posterIds = flattenDeep([data.map((f) => [f.posterId])]);
+    const logoIds = flattenDeep([data.map((f) => [f.logoId])]);
+    const playerOfTheWeekIds = flattenDeep([data.map((f) => [f.playerOfTheWeekId])]);
+
     const teams = data.map((v) => new TeamDto(v));
-    // const [files] = await Promise.all([
-    //   fileIds.length ? this.fileService.findByIds(fileIds) : []
-    // ]);
-    // teams.forEach((v) => {
-    //   // TODO - should get picture (thumbnail if have?)
-    //   const file = files.find((f) => f._id.toString() === v.fileId.toString());
-    //   if (file) {
-    //     // eslint-disable-next-line no-param-reassign
-    //     v.photo = {
-    //       thumbnails: file.getThumbnails(),
-    //       url: file.getUrl(),
-    //       width: file.width,
-    //       height: file.height,
-    //       mimeType: file.mimeType
-    //     };
-    //   }
-    // });
+    const [posters, logos, playerOfTheWeeks] = await Promise.all([
+      posterIds.length ? this.fileService.findByIds(posterIds) : [],
+      logoIds.length ? this.fileService.findByIds(logoIds) : [],
+      playerOfTheWeekIds.length ? this.performerService.findByIds(playerOfTheWeekIds) : []
+    ]);
+
+    teams.forEach((t) => {
+      const poster = posters.find((f) => f._id.toString() === t.posterId.toString());
+      if (poster) {
+        t.poster = {
+          url: poster.getUrl(),
+          mimeType: poster.mimeType
+        };
+      }
+      const logo = logos.find((f) => f._id.toString() === t.logoId.toString());
+      if (logo) {
+        t.logo = {
+          url: logo.getUrl(),
+          mimeType: logo.mimeType
+        };
+      }
+      const player = playerOfTheWeeks.find((p) => p._id.toString() === t.playerOfTheWeekId.toString());
+      if (player) {
+        t.playerOfTheWeek = player.toPublicDetailsResponse();
+      }
+    });
     return {
       data: teams,
       total

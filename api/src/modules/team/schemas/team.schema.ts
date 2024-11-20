@@ -19,7 +19,7 @@ export class Team extends Document {
 
   // Optional reference for Player of the Week, linking to an Athlete
   @Prop({ type: Types.ObjectId, ref: 'Athlete', default: null })
-    playerOfTheWeek: Types.ObjectId;
+    playerOfTheWeekId: Types.ObjectId;
 
   @Prop()
     supportBoxText: string; // Optional support box content, e.g., "Support our team!"
@@ -34,7 +34,25 @@ export class Team extends Document {
     posterPath: string;
 
   @Prop()
+    logoId: Types.ObjectId;
+
+  @Prop()
+    logoPath: string;
+
+  @Prop()
     subscriptionPrice: number;
+
+  @Prop({
+    type: Date,
+    default: Date.now()
+  })
+    createdAt: Date;
+
+  @Prop({
+    type: Date,
+    default: Date.now()
+  })
+    updatedAt: Date;
 }
 
 export const TeamSchema = SchemaFactory.createForClass(Team);

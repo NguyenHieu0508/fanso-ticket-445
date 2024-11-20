@@ -2,7 +2,6 @@ import {
   Controller, Param, Body, Get, Put
 } from '@nestjs/common';
 import { TeamService } from '../services';
-import { Team } from '../schemas';
 
 @Controller('teams')
 export class TeamController {
@@ -13,8 +12,8 @@ export class TeamController {
     return this.teamService.findById(teamId);
   }
 
-@Put(':teamId')
-  async updateTeam(@Param('teamId') teamId: string, @Body() updateTeamDto: Partial<Team>) {
-    return this.teamService.updateTeam(teamId, updateTeamDto);
-  }
+// @Put(':teamId')
+//   async updateTeam(@Param('teamId') teamId: string, @Body() updateTeamDto: Partial<Team>) {
+//     return this.teamService.updateTeam(teamId, updateTeamDto);
+//   }
 }

@@ -23,10 +23,8 @@ import { omit } from 'lodash';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import Dashboard from 'pages';
 import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
-import { AnyIfEmpty } from 'react-redux';
 import { IPerformer } from 'src/interfaces';
 
 export default function Performers() {

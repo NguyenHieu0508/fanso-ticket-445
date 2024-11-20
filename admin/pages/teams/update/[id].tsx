@@ -4,33 +4,47 @@ import { teamService } from '@services/team.service';
 import { ITeam } from 'src/interfaces';
 import { BreadcrumbComponent } from '@components/common';
 import { FormTeam } from '@components/team/form-team';
-import { showError } from '@lib/message';
 import { message } from 'antd';
-import Router from 'next/router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface IProps {
   team: ITeam;
 }
 function TeamUpdate({ team }: IProps) {
   const [submitting, setSubmitting] = useState(false);
+  const _poster = useRef(null);
+  const _logo = useRef(null);
 
-  const submit = async (data: any) => {
-    if (!team) {
-      message.error('Please select a team!');
-      return;
+  const onBeforeUpload = async (file: File, field = 'team-logo') => {
+    if (field === 'team-logo') {
+      _logo.current = file;
     }
-    setSubmitting(true);
-    try {
-      team && await teamService.updateTeam(team._id, data);
-      message.success('Team has been uploaded');
-      Router.push('/teams');
-    } catch (e) {
-      showError(e);
-      setSubmitting(false);
+    if (field === 'team-poster') {
+      _poster.current = file;
     }
   };
 
+  const submit = async (data: any) => {
+    try {
+      setSubmitting(true);
+      const resp = await teamService.updateTeam(
+        team._id,
+        { ...data }
+      );
+      if (_logo.current) {
+        await teamService.uploadLogo(_logo.current, resp.data._id);
+      }
+      if (_poster.current) {
+        await teamService.uploadPoster(_poster.current, resp.data._id);
+      }
+      message.success('Updated successfully');
+    } catch (e) {
+      const err = (await Promise.resolve(e)) || {};
+      message.error(err.message || 'Something went wrong, please try again!');
+    } finally {
+      setSubmitting(false);
+    }
+  };
   return (
     <>
       <Head>
@@ -44,7 +58,7 @@ function TeamUpdate({ team }: IProps) {
         ]}
       />
       <Page>
-        <FormTeam team={team} onFinish={submit} submitting={submitting} />
+        <FormTeam onBeforeUpload={onBeforeUpload} submit={submit} team={team} submitting={submitting} />
       </Page>
     </>
   );

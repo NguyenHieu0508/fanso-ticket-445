@@ -2,12 +2,22 @@ import {
   Controller, Post, Param, Body, Get,
   Delete,
   Query,
-  Put
+  Put,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+  UseInterceptors,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
-import { DataResponse, PageableData } from 'src/kernel';
-import { TeamService, TeamSearchService } from '../services';
-import { CreateTeamPayload, TeamSearchRequest } from '../payloads';
+import { DataResponse, PageableData, getConfig } from 'src/kernel';
+import { Roles } from 'src/modules/auth';
+import { RoleGuard } from 'src/modules/auth/guards';
+import { FileDto, FileUploadInterceptor, FileUploaded } from 'src/modules/file';
+import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { TeamDto } from '../dtos';
+import { CreateTeamPayload, TeamSearchRequest } from '../payloads';
+import { TeamService, TeamSearchService } from '../services';
 
 @Controller('admin/team')
 export class AdminTeamController {
@@ -18,7 +28,13 @@ export class AdminTeamController {
   ) {}
 
   @Post()
-  async createTeam(@Body() payload : CreateTeamPayload) {
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async createTeam(
+    @Body() payload : CreateTeamPayload
+  ) {
     const data = await this.teamService.createTeam(payload);
     return DataResponse.ok(data);
   }
@@ -40,7 +56,7 @@ export class AdminTeamController {
 
   @Get('/:teamId/view')
   async getTeam(@Param('teamId') teamId: string) {
-    const data = await this.teamService.findById(teamId);
+    const data = await this.teamSearchService.getTeamById(teamId);
     return DataResponse.ok(data);
   }
 
@@ -50,9 +66,64 @@ export class AdminTeamController {
     return DataResponse.ok(data);
   }
 
-@Put('/:teamId')
-  async updateTeam(@Param('teamId') teamId: string, @Body()payload : CreateTeamPayload) {
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @Put('/:teamId')
+  async updateTeam(
+    @Param('teamId') teamId: string,
+    @Body()payload : CreateTeamPayload
+  ) {
     const data = await this.teamService.updateTeam(teamId, payload);
     return DataResponse.ok(data);
+  }
+
+  @Post('/:teamId/poster/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('flie', 'team-poster', {
+      destination: getConfig('file').teamPosterDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadPerformerPoster(
+    @FileUploaded() file: FileDto,
+    @Param('teamId') teamId: string
+  ): Promise<any> {
+    await this.teamService.updatePoster(teamId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/:teamId/logo/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('file', 'team-logo', {
+      destination: getConfig('file').teamLogoDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadPerformerLogo(
+    @FileUploaded() file: FileDto,
+    @Param('teamId') teamId: string
+  ): Promise<any> {
+    await this.teamService.updateLogo(teamId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
   }
 }

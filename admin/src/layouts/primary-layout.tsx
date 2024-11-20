@@ -6,7 +6,7 @@ import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
-  FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined
+  FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -205,7 +205,7 @@ function PrimaryLayout({
     {
       id: 'team',
       name: 'Teams',
-      icon: <DollarOutlined />,
+      icon: <TeamOutlined />,
       children: [
         {
           id: 'team-listing',

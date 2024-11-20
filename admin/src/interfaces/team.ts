@@ -12,7 +12,11 @@ export interface ITeam {
 
   poster: any;
 
-  playerOfTheWeek?: string;
+  logo: any;
+
+  playerOfTheWeek?: any;
+
+  playerOfTheWeekId: string;
 
   supportBoxText?: string;
 

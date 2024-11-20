@@ -1,4 +1,7 @@
+import getConfig from 'next/config';
 import { APIRequest } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
 
 export class TeamService extends APIRequest {
   uploadTeamLogo(file: File, payload: any, onProgress?: Function) {
@@ -19,6 +22,26 @@ export class TeamService extends APIRequest {
 
   createTeam(payload: any) {
     return this.post('/admin/team', payload);
+  }
+
+  getPosterUploadUrl(performerId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${performerId}/poster/upload`;
+  }
+
+  getLogoUploadUrl(performerId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${performerId}/logo/upload`;
+  }
+
+  uploadLogo(file: File, teamId: string) {
+    return this.upload(`/admin/team/${teamId}/logo/upload`, [
+      { file, fieldname: 'team-logo' }
+    ]);
+  }
+
+  uploadPoster(file: File, teamId: string) {
+    return this.upload(`/admin/team/${teamId}/poster/upload`, [
+      { file, fieldname: 'team-poster' }
+    ]);
   }
 
   searchTeams(query?: { [key: string]: any }) {

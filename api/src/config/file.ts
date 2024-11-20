@@ -4,6 +4,8 @@ export default {
   publicDir: join(__dirname, '..', '..', 'public'),
   avatarDir: join(__dirname, '..', '..', 'public', 'avatars'),
   coverDir: join(__dirname, '..', '..', 'public', 'covers'),
+  teamPosterDir: join(__dirname, '..', '..', 'public', 'teams-poster'),
+  teamLogoDir: join(__dirname, '..', '..', 'public', 'teams-logo'),
   settingDir: join(__dirname, '..', '..', 'public', 'settings'),
   imageDir: join(__dirname, '..', '..', 'public', 'images'), // common images here
   // protected dir

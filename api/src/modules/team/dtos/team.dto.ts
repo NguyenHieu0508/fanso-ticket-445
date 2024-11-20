@@ -1,6 +1,5 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
-import { FileDto } from 'src/modules/file';
 import { PerformerDto } from 'src/modules/performer/dtos';
 
 export class TeamDto {
@@ -16,15 +15,23 @@ export class TeamDto {
 
   owners: Types.ObjectId[];
 
+  playerOfTheWeekId: Types.ObjectId;
+
   playerOfTheWeek?: Object;
 
   supportBoxText?: string;
 
+  subscriptionPrice : number;
+
   subscriptionInfo?: string;
 
-  posterId: Types.ObjectId;
+  poster: Object;
 
-  posterPath: string;
+  posterId? : Types.ObjectId;
+
+  logo: Object;
+
+  logoId? : Types.ObjectId;
 
   createdAt: Date;
 
@@ -41,11 +48,15 @@ export class TeamDto {
           'memberIds',
           'member',
           'owners',
-          'playerOfTheWeek',
+          'playerOfTheWeekId',
           'supportBoxText',
+          'subscriptionPrice',
           'subscriptionInfo',
+          'poster',
           'posterId',
-          'posterPath',
+          'logo',
+          'logoId',
+          'playerOfTheWeek',
           'createdAt',
           'updatedAt'
         ])
@@ -61,8 +72,10 @@ export class TeamDto {
       owners: this.owners,
       playerOfTheWeek: this.playerOfTheWeek,
       supportBoxText: this.supportBoxText,
+      subscriptionPrice: this.subscriptionPrice,
       subscriptionInfo: this.subscriptionInfo,
-      poster: FileDto.getPublicUrl(this.posterPath),
+      poster: this.poster,
+      logo: this.logo,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

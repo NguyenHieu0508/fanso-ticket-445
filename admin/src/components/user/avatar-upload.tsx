@@ -21,6 +21,7 @@ interface IProps {
   headers?: any;
   onUploaded?: Function;
   onBeforeUpload?: Function;
+  options?: any;
 }
 
 export class AvatarUpload extends PureComponent<IProps, IState> {
@@ -87,12 +88,12 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
 
   render() {
     const { loading, imageUrl } = this.state;
-    const { headers, uploadUrl } = this.props;
+    const { headers, uploadUrl, options } = this.props;
     return (
       <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
         <Upload
           accept="image/*"
-          name="avatar"
+          name={options.fieldName || 'avatar'}
           listType="picture-card"
           className="avatar-uploader"
           showUploadList={false}

@@ -40,6 +40,7 @@ export function FileUploadInterceptor(
       next: CallHandler
     ): Promise<Observable<any>> {
       const ctx = context.switchToHttp();
+
       // todo - support other storage type?
       const { uploadDir } = this;
       const storage = multer.diskStorage({
@@ -63,6 +64,7 @@ export function FileUploadInterceptor(
           return cb(null, name);
         }
       });
+
       const upload = multer({
         storage
       }).single(fieldName);
@@ -88,6 +90,7 @@ export function FileUploadInterceptor(
         size: 15866
       } */
       const ctxRequest = ctx.getRequest();
+
       const fileContent = ctxRequest.file;
       // store media and overwrite multer file property in request
       // hook user uploader if user logged in?

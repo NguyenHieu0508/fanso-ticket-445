@@ -1,8 +1,11 @@
-import { Table, Tag, Image } from 'antd';
+import {
+  Table, Avatar
+} from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
+import { ITeam } from '@interfaces/team';
 
 interface IProps {
   dataSource: any;
@@ -17,27 +20,35 @@ export function TableListTeam(props: IProps) {
   const { deleteTeam } = props;
   const columns = [
     {
+      title: 'Logo',
+      dataIndex: 'logo',
+      render: (logo: any, record: ITeam) => (
+        <Link
+          href={{
+            pathname: '/teams/update/[id]',
+            query: { id: record._id }
+          }}
+          as={`/teams/update/${record._id}`}
+        >
+          <Avatar src={logo?.url || '/no-avatar.jpg'} />
+        </Link>
+      )
+    },
+    {
       title: 'Name',
       dataIndex: 'name'
     },
     {
-      title: 'Description',
-      dataIndex: 'description'
-    },
-    // {
-    //   title: 'Owners',
-    //   dataIndex: 'owners',
-    //   render(owners) {
-    //     return owners.map((owner: any) => (
-    //       <Tag key={owner._id}>{owner.name}</Tag>
-    //     ));
-    //   }
-    // },
-    {
       title: 'Player of the Week',
       dataIndex: 'playerOfTheWeek',
-      render(player) {
-        return player ? <Tag>{player.name}</Tag> : null;
+      render(athlete, record) {
+        return (
+          <>
+            <Avatar src={athlete?.avatar || '/no-avatar.jpg'} />
+            &nbsp;
+            {athlete?.name || athlete?.username || 'N/A'}
+          </>
+        );
       }
     },
     {

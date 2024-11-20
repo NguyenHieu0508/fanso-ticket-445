@@ -1,10 +1,7 @@
 import {
   IsNotEmpty,
   IsOptional,
-  IsString,
-  IsArray,
-  IsMongoId,
-  IsNumber
+  IsString
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -22,8 +19,6 @@ export class CreateTeamPayload {
     description?: string;
 
   @IsOptional()
-  @IsArray()
-  @IsMongoId({ each: true })
   @ApiProperty({
     description: 'Array of athlete IDs',
     type: [String],
@@ -32,8 +27,6 @@ export class CreateTeamPayload {
     memberIds?: Types.ObjectId[];
 
   @IsOptional()
-  @IsArray()
-  @IsMongoId({ each: true })
   @ApiProperty({
     description: 'Array of owner IDs',
     type: [String],
@@ -42,12 +35,11 @@ export class CreateTeamPayload {
     owners?: Types.ObjectId[];
 
   @IsOptional()
-  @IsMongoId()
   @ApiProperty({
     description: 'Athlete ID for Player of the Week',
     nullable: true
   })
-    playerOfTheWeek?: Types.ObjectId;
+    playerOfTheWeekId?: Types.ObjectId;
 
   @IsOptional()
   @IsString()
@@ -60,7 +52,6 @@ export class CreateTeamPayload {
     subscriptionInfo?: string;
 
   @IsOptional()
-  @IsNumber()
   @ApiProperty({ description: 'Subscription price', nullable: true })
     subscriptionPrice?: number;
 }
