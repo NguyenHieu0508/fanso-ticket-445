@@ -31,12 +31,12 @@ export function PerformerSubscriptionForm({
 
   const submit = (data: any) => {
     const education = (user.education && user.education.id);
-    const team = (user.team && user.team.slug);
+    const sport = (user.sport && user.sport.slug);
 
     dispatch(updatePerformer({
       ...user,
       ...data,
-      team,
+      sport,
       education
     }));
   };

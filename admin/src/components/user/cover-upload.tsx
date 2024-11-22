@@ -21,6 +21,8 @@ interface IProps {
   onUploaded?: Function;
   onBeforeUpload?: Function;
   options?: any;
+  title?: string;
+  modalTitle? : string;
 }
 
 export class CoverUpload extends PureComponent<IProps, IState> {
@@ -78,12 +80,14 @@ export class CoverUpload extends PureComponent<IProps, IState> {
 
   render() {
     const { loading } = this.state;
-    const { headers, uploadUrl, options } = this.props;
+    const {
+      headers, uploadUrl, options, title, modalTitle
+    } = this.props;
     return (
-      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={768}>
+      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle={modalTitle || 'Edit cover image'} modalWidth={768}>
         <Upload
           accept="image/*"
-          name={options.fieldName || 'file'}
+          name={options?.fieldName || 'file'}
           listType="picture-card"
           showUploadList={false}
           action={uploadUrl}
@@ -94,7 +98,7 @@ export class CoverUpload extends PureComponent<IProps, IState> {
         >
           {loading ? <LoadingOutlined /> : <EditOutlined />}
           {' '}
-          Edit cover
+          {title || 'Edit cover' }
         </Upload>
       </ImgCrop>
     );

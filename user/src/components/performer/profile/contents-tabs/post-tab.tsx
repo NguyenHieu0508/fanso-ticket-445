@@ -1,4 +1,5 @@
 import { IPerformer } from '@interfaces/performer';
+import { ITeam } from '@interfaces/team';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
@@ -6,18 +7,20 @@ const ScrollListFeed = dynamic(() => (import('@components/post/list/scroll-list'
 const FilterContentsBar = dynamic(() => (import('./search-bar')));
 
 type Props = {
-  performer: IPerformer
+  performer?: IPerformer;
+  team? : ITeam;
 };
 
 function PostTab({
-  performer
+  performer, team
 }: Props) {
   const [total, setTotal] = useState(0);
   const [isGrid, setGrid] = useState(true);
-  const [filters, setFilters] = useState({ performerId: performer._id });
+  const [filters, setFilters] = useState({ performerId: performer?._id || '', performerIds: team?.memberIds || [] });
 
   const handleFilter = (values) => {
-    setFilters({ ...values, performerId: performer._id });
+    performer && setFilters({ ...values, performerId: performer._id });
+    team && setFilters({ ...values, teamId: team._id });
   };
 
   return (
@@ -38,5 +41,11 @@ function PostTab({
     </>
   );
 }
+
+PostTab.defaultProps = {
+  performer: null,
+  team: null
+
+};
 
 export default PostTab;

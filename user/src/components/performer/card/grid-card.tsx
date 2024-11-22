@@ -87,7 +87,7 @@ function PerformerGridCard({ performer, user }: IProps) {
                 -
               </>
               )}
-              {!!performer.team && performer.team.sport}
+              {!!performer.sport && performer.sport.sport}
             </p>
           </div>
         </div>

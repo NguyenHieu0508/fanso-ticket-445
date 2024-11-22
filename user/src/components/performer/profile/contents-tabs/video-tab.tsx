@@ -1,4 +1,5 @@
 import { IPerformer } from '@interfaces/performer';
+import { ITeam } from '@interfaces/team';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
@@ -6,24 +7,28 @@ const ScrollListVideo = dynamic(() => (import('@components/video/scroll-list-ite
 const FilterContentsBar = dynamic(() => (import('./search-bar')), { ssr: false });
 
 type Props = {
-  performer: IPerformer
+  performer?: IPerformer;
+  team? : ITeam;
+
 };
 
 function VideoTab({
-  performer
+  performer,
+  team
 }: Props) {
   const initialFilter = {
     q: '',
     fromDate: '',
     toDate: '',
-    performerId: performer._id
+    performerId: performer?._id || '',
+    performerIds: team?.memberIds || []
   };
-  const [filter, setFilter] = useState(initialFilter);
+  const [filters, setFilters] = useState(initialFilter);
   const [total, setTotal] = useState(performer?.stats?.totalVideos || 0);
 
   const handleFilterSearch = (values) => {
-    const newFilters = { ...filter, ...values };
-    setFilter(newFilters);
+    performer && setFilters({ ...filters, ...values });
+    team && setFilters({ ...filters, ...values });
   };
 
   return (
@@ -37,11 +42,14 @@ function VideoTab({
         <FilterContentsBar tab="video" onFilter={handleFilterSearch} />
       </div>
       <ScrollListVideo
-        query={filter}
+        query={filters}
         getTotal={(t) => setTotal(t)}
       />
     </>
   );
 }
-
+VideoTab.defaultProps = {
+  team: null,
+  performer: null
+};
 export default VideoTab;

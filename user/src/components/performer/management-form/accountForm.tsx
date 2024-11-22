@@ -176,7 +176,7 @@ export function PerformerAccountForm({
       initialValues={{
         ...user,
         dateOfBirth: (user.dateOfBirth && dayjs(user.dateOfBirth)) || '',
-        team: (user.team && user.team.slug)
+        sport: (user.sport && user.sport.slug)
       }}
       scrollToFirstError
       className={style['account-form']}
@@ -212,8 +212,8 @@ export function PerformerAccountForm({
         <Divider>Sport</Divider>
         <Col span={24} style={{ textAlign: 'center' }}>
           <Space direction="vertical">
-            <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabName} optionType="button" />
-            <Form.Item name="team" rules={[{ required: true }]}>
+            <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+            <Form.Item name="sport" rules={[{ required: true }]}>
               <Select
                 style={{ width: '100%' }}
                 placeholder="Select Sports"

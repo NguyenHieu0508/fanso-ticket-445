@@ -37,6 +37,7 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { StripeService } from 'src/modules/payment/services';
+import { TeamService } from 'src/modules/team/services';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -89,6 +90,8 @@ export class PerformerService {
     private readonly subscriptionService: SubscriptionService,
     @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
     @Inject(SCHOOL_PROVIDER)
@@ -203,9 +206,8 @@ export class PerformerService {
           performerId: model._id,
           userId: user._id
         }),
-        this.followService.findOne({ followerId: user._id, followingId: model._id }),
-        this.findSchoolById(model.education),
-        this.findSportBySlug(model.team)
+        this.followService.findOne({ followerId: user._id, followingId: model._id })
+
       ]);
       if (subscription) {
         isSubscribed = moment().isBefore(subscription.expiredAt);
@@ -217,12 +219,15 @@ export class PerformerService {
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
 
-    const [schoolInfo, sportInfo] = await Promise.all([
+    const [schoolInfo, sportInfo, teams] = await Promise.all([
       this.findSchoolById(model.education),
-      this.findSportBySlug(model.team)
+      this.findSportBySlug(model.sport),
+      this.teamService.findByAthleteId(model._id)
+
     ]);
+    dto.teams = teams;
     dto.education = schoolInfo;
-    dto.team = sportInfo;
+    dto.sport = sportInfo;
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;
@@ -287,7 +292,7 @@ export class PerformerService {
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
       this.getBankInfo(performer._id),
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' }),
-      this.findSportBySlug(performer.team),
+      this.findSportBySlug(performer.sport),
       this.findSchoolById(performer.education),
       this.stripeService.getConnectAccount(performer._id)
     ]);
@@ -326,7 +331,7 @@ export class PerformerService {
     dto.bankingInformation = bankingInformation;
     dto.ccbillSetting = ccbillSetting;
     dto.education = schoolInfo;
-    dto.team = sportInfo;
+    dto.sport = sportInfo;
     return dto;
   }
 
@@ -376,9 +381,9 @@ export class PerformerService {
       data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
 
-    if (data.education || data.team) {
+    if (data.education || data.sport) {
       const school = await this.findSchoolById(data.education);
-      const sport = await this.findSportBySlug(data.team);
+      const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
 
@@ -431,9 +436,9 @@ export class PerformerService {
       data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
     }
 
-    if (data.education || data.team) {
+    if (data.education || data.sport) {
       const school = await this.findSchoolById(data.education);
-      const sport = await this.findSportBySlug(data.team);
+      const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
     data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
@@ -522,9 +527,9 @@ export class PerformerService {
       data.dateOfBirth = new Date(data.dateOfBirth);
     }
 
-    if (data.education || data.team) {
+    if (data.education || data.sport) {
       const school = await this.findSchoolById(data.education);
-      const sport = await this.findSportBySlug(data.team);
+      const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
 
@@ -611,9 +616,9 @@ export class PerformerService {
       data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
     }
 
-    if (data.education || data.team) {
+    if (data.education || data.sport) {
       const school = await this.findSchoolById(data.education);
-      const sport = await this.findSportBySlug(data.team);
+      const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
     await this.performerModel.updateOne({ _id: id }, data);
@@ -988,12 +993,12 @@ export class PerformerService {
     };
   }
 
-  public async findSchoolByIds(ids : string[]): Promise<any> {
+  public async findSchoolsByIds(ids : string[]): Promise<any> {
     const school = await this.schoolModel.find({ id: { $in: ids } });
     return school;
   }
 
-  public async findSportBySlugs(slugs : string[]): Promise<any> {
+  public async findSportsBySlugs(slugs : string[]): Promise<any> {
     const sport = await this.sportModel.find({ slug: { $in: slugs } });
     return sport;
   }

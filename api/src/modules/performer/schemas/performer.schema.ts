@@ -261,7 +261,7 @@ const performerSchema = new mongoose.Schema({
   education: {
     type: String
   },
-  team: {
+  sport: {
     type: String
   },
   phoneNumber: {

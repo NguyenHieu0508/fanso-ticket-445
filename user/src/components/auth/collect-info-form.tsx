@@ -113,7 +113,7 @@ function CollectInfoForm({
         setSchoolType(value);
         break;
       }
-      case 'team':
+      case 'sport':
       { setTeamTabValue(value);
         const tabName = teamOptions.filter((s) => s.value === value);
         setTeamTabName(tabName[0].label);

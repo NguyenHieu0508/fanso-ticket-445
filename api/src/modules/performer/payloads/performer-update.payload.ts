@@ -195,7 +195,7 @@ export class SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    team: string;
+    sport: string;
 
   @ApiProperty()
   @IsString()

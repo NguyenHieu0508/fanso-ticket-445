@@ -14,6 +14,7 @@ function TeamUpdate({ team }: IProps) {
   const [submitting, setSubmitting] = useState(false);
   const _poster = useRef(null);
   const _logo = useRef(null);
+  const _banner = useRef(null);
 
   const onBeforeUpload = async (file: File, field = 'team-logo') => {
     if (field === 'team-logo') {
@@ -21,6 +22,9 @@ function TeamUpdate({ team }: IProps) {
     }
     if (field === 'team-poster') {
       _poster.current = file;
+    }
+    if (field === 'team-banner-support') {
+      _banner.current = file;
     }
   };
 
@@ -36,6 +40,9 @@ function TeamUpdate({ team }: IProps) {
       }
       if (_poster.current) {
         await teamService.uploadPoster(_poster.current, resp.data._id);
+      }
+      if (_banner.current) {
+        await teamService.uploadBanner(_banner.current, resp.data._id);
       }
       message.success('Updated successfully');
     } catch (e) {

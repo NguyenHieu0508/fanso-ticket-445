@@ -204,7 +204,7 @@ export class AccountForm extends PureComponent<IProps> {
           showSelectSchool: value === 'College'
         });
         break;
-      case 'team':
+      case 'sport':
         await this.setState({
           teamType: value,
           teamTabValue: value,
@@ -323,7 +323,7 @@ export class AccountForm extends PureComponent<IProps> {
             ? {
               ...performer,
               dateOfBirth: dayjs(performer?.dateOfBirth || ''),
-              team: (performer.team && performer.team.slug),
+              sport: (performer.sport && performer.sport.slug),
               education: (performer.education && performer.education.id)
             }
             : {
@@ -402,8 +402,8 @@ export class AccountForm extends PureComponent<IProps> {
           <Divider>Sport</Divider>
           <Col span={24} style={{ textAlign: 'center' }}>
             <Space direction="vertical">
-              <Radio.Group options={teamOptions} onChange={(val) => this.radioTabChange(val, 'team')} value={teamTabValue} name={teamTabName} optionType="button" />
-              <Form.Item name="team" rules={[{ required: true }]}>
+              <Radio.Group options={teamOptions} onChange={(val) => this.radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+              <Form.Item name="sport" rules={[{ required: true }]}>
                 <Select
                   style={{ width: '100%' }}
                   placeholder="Select Sport"

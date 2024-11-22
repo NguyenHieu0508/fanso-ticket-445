@@ -33,6 +33,10 @@ export class TeamDto {
 
   logoId? : Types.ObjectId;
 
+  supportBanner: Object;
+
+  supportBannerId? : Types.ObjectId;
+
   createdAt: Date;
 
   updatedAt: Date;

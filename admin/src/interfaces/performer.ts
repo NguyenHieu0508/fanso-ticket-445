@@ -78,6 +78,7 @@ export interface IPerformer {
   isFeatured: boolean;
   hideAccount: boolean;
   team: any;
+  sport: any;
   education: any;
 }
 

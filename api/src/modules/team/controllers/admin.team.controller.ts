@@ -49,18 +49,27 @@ export class AdminTeamController {
   //   return this.teamService.removeAthleteFromRoster(teamId, athleteId);
   // }
   @Delete(':teamId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
   async removeTeam(@Param('teamId') teamId: string) {
     const data = await this.teamService.removeTeam(teamId);
     return DataResponse.ok(data);
   }
 
   @Get('/:teamId/view')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
   async getTeam(@Param('teamId') teamId: string) {
     const data = await this.teamSearchService.getTeamById(teamId);
     return DataResponse.ok(data);
   }
 
   @Get('/search')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
   async searchTeams(@Query() req: TeamSearchRequest): Promise<DataResponse<PageableData<TeamDto>>> {
     const data = await this.teamSearchService.search(req);
     return DataResponse.ok(data);
@@ -92,7 +101,7 @@ export class AdminTeamController {
     })
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async uploadPerformerPoster(
+  async uploadTeamPoster(
     @FileUploaded() file: FileDto,
     @Param('teamId') teamId: string
   ): Promise<any> {
@@ -116,7 +125,31 @@ export class AdminTeamController {
     })
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async uploadPerformerLogo(
+  async uploadTeamLogo(
+    @FileUploaded() file: FileDto,
+    @Param('teamId') teamId: string
+  ): Promise<any> {
+    await this.teamService.updateLogo(teamId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/:teamId/support-banner/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('file', 'team-banner-support', {
+      destination: getConfig('file').teamBannerSupportDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadTeamBannerSupport(
     @FileUploaded() file: FileDto,
     @Param('teamId') teamId: string
   ): Promise<any> {

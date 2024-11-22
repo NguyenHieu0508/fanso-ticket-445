@@ -1,8 +1,7 @@
 import {
-  ArrowLeftOutlined, FireOutlined, ShoppingOutlined, VideoCameraOutlined,
-  StarOutlined
+  ArrowLeftOutlined, UsergroupAddOutlined, ShoppingOutlined, VideoCameraOutlined
 } from '@ant-design/icons';
-import { IPerformer } from '@interfaces/performer';
+import { ITeam } from '@interfaces/team';
 import {
   Button, Image, Tabs,
   Modal,
@@ -12,7 +11,6 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import { TickIcon } from 'src/icons';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
 import { IUser } from '@interfaces/user';
 import { stripeService } from '@services/stripe.service';
@@ -28,7 +26,6 @@ import SubscriptionProvider from '@components/subscription/subscription-provider
 import { setSubscription } from '@redux/subscription/actions';
 import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
-import LiveButton from '@components/performer/buttons/live-button';
 import style from './team-container.module.scss';
 
 const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
@@ -39,10 +36,8 @@ const UserActionsGroup = dynamic(() => import('@components/performer/profile/use
 const ModalWelcomeVideo = dynamic(() => import('@components/performer/profile/modal-welcome-video'), { ssr: false });
 const SupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 
-const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-
 type IProps = {
-  performer: IPerformer;
+  team: ITeam;
   previousRoute: string;
 };
 
@@ -52,9 +47,9 @@ type Props = {
 };
 
 function TeamContainer({
-  performer, previousRoute
+  team, previousRoute
 }: IProps) {
-  if (!performer) return null;
+  if (!team) return null;
 
   const currentUser = useSelector((state:any) => state.user.current) as IUser;
   const settings = useSelector((state:any) => state.settings);
@@ -97,20 +92,6 @@ function TeamContainer({
     }
   };
 
-  const onConnect = async (reconnect = false) => {
-    try {
-      setSubmiting(true);
-      const resp = reconnect ? (await stripeService.reconnectStripeAccount()).data : (await stripeService.connectStripeAccount()).data;
-      if (resp.url) {
-        window.location.href = resp.url;
-      }
-    } catch (e) {
-      showError(e);
-    } finally {
-      setSubmiting(true);
-    }
-  };
-
   const getCards = async () => {
     try {
       setFetching(true);
@@ -129,27 +110,27 @@ function TeamContainer({
   const items = [
     {
       key: 'post',
-      label: <FireOutlined />,
-      children: <PostTab performer={performer} />
+      label: <UsergroupAddOutlined />,
+      children: <PostTab team={team} />
     },
     {
       key: 'video',
       label: <VideoCameraOutlined />,
-      children: <VideoTab performer={performer} />
+      children: <VideoTab team={team} />
     },
     {
       key: 'store',
       label: <ShoppingOutlined />,
-      children: <ProductTab performer={performer} />
+      children: <ProductTab team={team} />
     }
   ];
 
   useEffect(() => {
     const fetchData = async () => {
-      const performerId = cookieService.getCookie('performerSupport');
-      if (performerId && performerId === performer._id) {
+      const teamId = cookieService.getCookie('teamSupport');
+      if (teamId && teamId === team._id) {
         setConfirmSubscriptionModal(true);
-        cookieService.removeCookie('performerSupport');
+        cookieService.removeCookie('teamSupport');
         cookieService.removeCookie('refPostId');
       }
     };
@@ -167,8 +148,8 @@ function TeamContainer({
           <Image
             loading="lazy"
             fallback="/default-banner.jpeg"
-            src={performer.cover || '/default-banner.jpeg'}
-            alt="creator-cover"
+            src={team?.poster?.url || '/default-banner.jpeg'}
+            alt="creator-poster"
             sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
           />
           <div className={style['bg-2nd']} />
@@ -186,37 +167,26 @@ function TeamContainer({
             <div className={style['left-col']}>
               <div className={style['left-col-photo']}>
                 <Image
-                  fallback="/no-avatar.jpg"
+                  fallback="/no-logo.jpg"
                   loading="lazy"
-                  src={performer.avatar || '/no-avatar.jpg'}
-                  alt="creator-avatar"
+                  src={team?.logo?.url || '/no-logo.jpg'}
+                  alt="creator-logo"
                   sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
                 />
-                <LiveButton performer={performer} />
               </div>
               <div className={style['m-user-name']}>
                 <div className={style.name}>
-                  {performer.name || 'N/A'}
-                  &nbsp;
-                  {performer.verifiedAccount && (
-                    <TickIcon />
-                  )}
-                  &nbsp;
-                  {performer.isFeatured && <StarOutlined />}
-                </div>
-                <div className={style.username}>
-                  {`@${performer.username || 'n/a'}`}
+                  {team.name || 'N/A'}
                 </div>
               </div>
             </div>
-            <UserActionsGroup performer={performer} />
           </div>
           <div className={style.centerContent}>
             <div className={style.leftSection}>
-              <SupportBox />
+              <SupportBox price={team.subscriptionPrice} supportText={team.supportBoxText} />
             </div>
             <div className={style.rightSection}>
-              <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the  standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.</p>
+              <p>{team.description}</p>
             </div>
           </div>
         </div>
@@ -227,7 +197,7 @@ function TeamContainer({
           />
         </div>
       </div>
-      {showConfirmSubscriptionModal && (
+      {/* {showConfirmSubscriptionModal && (
         <Modal
           key="select_form"
           width={500}
@@ -237,16 +207,16 @@ function TeamContainer({
           footer={null}
           onCancel={() => setConfirmSubscriptionModal(false)}
         >
-          <SubscriptionProvider performer={performer}>
+          <SubscriptionProvider team={team}>
             <ConfirmSubscriptionPerformerForm
               onCancelConfirmSubscription={() => setConfirmSubscriptionModal(false)}
-              performer={performer}
+              team={team}
               onHandleAddCard={() => setShowAddCardModal(true)}
             />
           </SubscriptionProvider>
         </Modal>
-      ) }
-      {showUnlockContentModal && (
+      ) } */}
+      {/* {showUnlockContentModal && (
       <Modal
         key="unlock_form"
         width={500}
@@ -256,11 +226,11 @@ function TeamContainer({
         footer={null}
         onCancel={() => setShowUnlockContentModal(false)}
       >
-        <SubscriptionProvider performer={performer}>
-          <UnlockContent performer={performer} />
+        <SubscriptionProvider team={team}>
+          <UnlockContent team={team} />
         </SubscriptionProvider>
       </Modal>
-      ) }
+      ) } */}
       {showAddCardModal && (
       <Modal
         key="card_form"
@@ -274,7 +244,7 @@ function TeamContainer({
         {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
         <>
           {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
-          <SubscriptionProvider performer={performer}>
+          <SubscriptionProvider team={team}>
             <h2 className="text-center">Add your card</h2>
             {subscriptionType === 'monthly' && (
             <>
@@ -284,14 +254,14 @@ function TeamContainer({
                 </h3>
                 <h3 className="price">
                   $
-                  {(performer?.monthlyPrice || 0).toFixed(2)}
+                  {(team?.subscriptionPrice || 0).toFixed(2)}
                 </h3>
               </div>
               <div className="due-day">
                 {/* eslint-disable-next-line react/no-unescaped-entities */}
                 You'll pay
                 $
-                {(performer?.monthlyPrice || 0).toFixed(2)}
+                {(team?.subscriptionPrice || 0).toFixed(2)}
                 {' '}
                 monthly on the
                 {' '}
@@ -308,14 +278,14 @@ function TeamContainer({
                 </h3>
                 <h3 className="price">
                   $
-                  {(performer?.yearlyPrice || 0).toFixed(2)}
+                  {(team?.subscriptionPrice || 0).toFixed(2)}
                 </h3>
               </div>
               <div className="due-day">
                 {/* eslint-disable-next-line react/no-unescaped-entities */}
                 You'll pay
                 $
-                {(performer?.yearlyPrice || 0).toFixed(2)}
+                {(team?.subscriptionPrice || 0).toFixed(2)}
                 {' '}
                 yearly on
                 {' '}
@@ -341,14 +311,14 @@ function TeamContainer({
          title={null}
          open={showOrderModal}
          footer={null}
-         onCancel={() => dispatch(setSubscription({ showOrderModal: false, performerId: '' }))}
+         onCancel={() => dispatch(setSubscription({ showOrderModal: false, teamId: '' }))}
        >
-         <SubscriptionProvider performer={performer}>
+         <SubscriptionProvider team={team}>
            <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
          </SubscriptionProvider>
        </Modal>
        )}
-      {!!performer && <ModalWelcomeVideo performer={performer} />}
+      {/* {!!team && <ModalWelcomeVideo team={team} />} */}
       {fetching && <div className="text-center"><Spin /></div>}
     </div>
   );

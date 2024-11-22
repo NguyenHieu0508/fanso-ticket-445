@@ -423,6 +423,10 @@ export class FeedService {
       }
     }
 
+    if (req.performerIds) {
+      query.fromSourceId = { $in: req.performerIds };
+    }
+
     if (req.performerId) {
       query.fromSourceId = toObjectId(req.performerId);
     }

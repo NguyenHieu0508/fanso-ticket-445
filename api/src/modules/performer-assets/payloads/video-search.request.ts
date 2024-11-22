@@ -9,6 +9,10 @@ export class VideoSearchRequest extends SearchRequest {
     performerId: string;
 
   @ApiProperty()
+  @IsOptional()
+    performerIds: string[];
+
+  @ApiProperty()
   @IsString()
   @IsOptional()
     excludedId: string;

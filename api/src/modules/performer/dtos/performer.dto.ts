@@ -197,7 +197,7 @@ export class PerformerDto {
     altName3: string;
   };
 
-  team: {
+  sport: {
     gender?: string;
 
     sport?: string;
@@ -256,6 +256,8 @@ export class PerformerDto {
   stripeCurrentlyDue : string[];
 
   stripeRiskReview: string[];
+
+  teams : any;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -335,7 +337,7 @@ export class PerformerDto {
         'commissionPercentage',
         'isFeatured',
         'education',
-        'team',
+        'sport',
         'phoneNumber',
         'position',
         'jersey',
@@ -358,7 +360,8 @@ export class PerformerDto {
         'autoFollowNewPerformer',
         'stripeInfo',
         'stripeCurrentlyDue',
-        'stripeRiskReview'
+        'stripeRiskReview',
+        'teams'
       ])
     );
   }
@@ -401,7 +404,7 @@ export class PerformerDto {
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured,
       phoneNumber: this.phoneNumber,
-      team: this.team,
+      sport: this.sport,
       education: this.education,
       position: this.position,
       jersey: this.jersey,
@@ -417,7 +420,8 @@ export class PerformerDto {
       previousSchoolName: this.previousSchoolName,
       invitationCode: this.invitationCode,
       stripeCurrentlyDue: this.stripeCurrentlyDue,
-      stripeRiskReview: this.stripeRiskReview
+      stripeRiskReview: this.stripeRiskReview,
+      teams: this.teams
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -506,8 +510,9 @@ export class PerformerDto {
       isFollowed: this.isFollowed,
       dateOfBirth: this.dateOfBirth,
       isFeatured: this.isFeatured,
-      team: this.team,
-      education: this.education
+      sport: this.sport,
+      education: this.education,
+      teams: this.teams
     } as any;
   }
 
@@ -566,7 +571,7 @@ export class PerformerDto {
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured,
       education: this.education,
-      team: this.team,
+      sport: this.sport,
       phoneNumber: this.phoneNumber,
       position: this.position,
       jersey: this.jersey,
@@ -582,7 +587,8 @@ export class PerformerDto {
       stripeConnected: this.stripeConnected,
       stripeCurrentlyDue: this.stripeCurrentlyDue,
       stripeRiskReview: this.stripeRiskReview,
-      stripeInfo: this.stripeInfo
+      stripeInfo: this.stripeInfo,
+      teams: this.teams
     } as any;
   }
 }

@@ -7,21 +7,21 @@ import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
 import getConfig from 'next/config';
-import { IPerformer } from '@interfaces/performer';
-import { performerService } from '@services/performer.service';
+import { ITeam } from '@interfaces/team';
+import { teamService } from '@services/team.service';
 
 const { publicRuntimeConfig } = getConfig();
 
 const TeamContainer = dynamic(() => import('@components/team-page/team-container'));
 
 type IProps = {
-  performer: IPerformer;
+  team: ITeam;
   previousRoute: string;
   error: IError;
 };
 
 function Team({
-  performer, previousRoute, error
+  team, previousRoute, error
 }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);
@@ -51,11 +51,11 @@ function Team({
     <>
       <SeoMetaHead
         canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
-        item={performer}
-        imageUrl={performer?.avatar}
+        item={team}
+        imageUrl={team?.logo?.url}
       />
       <TeamContainer
-        performer={performer}
+        team={team}
         previousRoute={previousRoute}
       />
     </>
@@ -68,15 +68,14 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
-    const performer = await performerService.findOne(`${query.id}`, {
+    const team = await teamService.findOne(`${query.id}`, {
       Authorization: token || '',
       baseEndpoint: publicRuntimeConfig.API_ENDPOINT
     });
-    console.log('found performer :', performer);
     const previousRoute = ctx?.req?.headers?.referer || null;
     return {
       props: {
-        performer: performer?.data,
+        team: team?.data,
         previousRoute
       }
     };

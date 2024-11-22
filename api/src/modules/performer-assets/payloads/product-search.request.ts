@@ -19,6 +19,10 @@ export class ProductSearchRequest extends SearchRequest {
     excludedId: string;
 
   @ApiProperty()
+  @IsOptional()
+    performerIds: string[];
+
+  @ApiProperty()
   @IsString()
   @IsOptional()
     fromDate: string;

@@ -81,7 +81,7 @@ export interface IPerformer {
   isFeatured: boolean;
   usedFreeSubscription: boolean;
 
-  team: any;
+  sport: any;
 
   education: any;
 
@@ -117,6 +117,8 @@ export interface IPerformer {
 
   stripeInfo : any
 
+  team: any;
+
 }
 
 export interface IBanking {
@@ -150,7 +152,7 @@ export interface IBlockedByPerformer {
 }
 
 export interface ISchool {
-  id: string;
+    id: string;
 
     displayName: string;
 

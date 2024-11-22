@@ -135,7 +135,7 @@ export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    team: string;
+    sport: string;
 
   @ApiProperty()
   @IsOptional()

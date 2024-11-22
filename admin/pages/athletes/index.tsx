@@ -180,11 +180,11 @@ export default function Performers() {
     },
     {
       title: 'Team',
-      dataIndex: 'team',
-      render(team: any) {
-        if (team) {
+      dataIndex: 'sport',
+      render(sport: any) {
+        if (sport) {
           return (
-            <p>{team.sport}</p>
+            <p>{sport.sport}</p>
           );
         }
         return null;

@@ -211,7 +211,7 @@ function ModelRegisterForm({
         setShowSelectSchool(value === 'College');
         break;
       }
-      case 'team':
+      case 'sport':
       {
         setTeamType(value);
         setTeamTabValue(value);
@@ -326,8 +326,8 @@ function ModelRegisterForm({
                 <Divider>Sport</Divider>
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
-                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'team')} value={teamTabValue} name={teamTabName} optionType="button" />
-                    <Form.Item name="team" rules={[{ required: true }]}>
+                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+                    <Form.Item name="sport" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
                         placeholder="Select Sport"

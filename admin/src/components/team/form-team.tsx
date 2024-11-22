@@ -1,14 +1,13 @@
 import {
-  Form, Input, Select, Upload, Button, message, Progress,
+  Form, Input, Select, Button, message, Progress,
   Col,
   Row,
   InputNumber,
   Avatar
 } from 'antd';
 import { ITeam } from 'src/interfaces';
-import getConfig from 'next/config';
 import {
-  useEffect, useReducer, useRef, useState
+  useEffect, useState
 } from 'react';
 import SelectPerformerDropdown from '@components/performer/common/select-performer-dropdown';
 import { performerService } from '@services/performer.service';
@@ -45,6 +44,8 @@ export function FormTeam({
   const [formRef] = Form.useForm();
   const [uploadPercentage, setUploadPercentage] = useState(0);
   const [posterUrl, setPosterUrl] = useState('');
+  const [supportBannerUrl, setSupportBannerUrl] = useState('');
+
   const uploadHeaders = {
     authorization: authService.getToken()
   };
@@ -73,6 +74,7 @@ export function FormTeam({
   useEffect(() => {
     getPerformers();
     team && setPosterUrl(team?.poster?.url);
+    team && setPosterUrl(team?.supportBanner?.url);
   }, []);
 
   return (
@@ -111,8 +113,10 @@ export function FormTeam({
             </div>
             <div className={style['cover-upload']}>
               <CoverUpload
+                title="Edit Poster"
+                modalTitle="Edit poster image"
                 options={{ fieldName: 'team-poster' }}
-                image={team?.poster || ''}
+                image={team?.poster?.url || ''}
                 headers={uploadHeaders}
                 uploadUrl={team ? teamService.getPosterUploadUrl(team?._id) : ''}
                 onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'team-poster')}
@@ -213,6 +217,20 @@ export function FormTeam({
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>
+        <div className={style['cover-upload']}>
+          <CoverUpload
+            options={{ fieldName: 'team-banner-support' }}
+            title="Edit Support Banner"
+            modalTitle="Edit support banner image"
+            image={team?.supportBanner?.url || ''}
+            headers={uploadHeaders}
+            uploadUrl={team ? teamService.getBannerUploadUrl(team?._id) : ''}
+            onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'team-banner-support')}
+            onUploaded={({ base64 }) => {
+              setSupportBannerUrl(base64);
+            }}
+          />
+        </div>
         <Col md={24} xs={24}>
           {uploadPercentage ? <Progress percent={Math.round(uploadPercentage)} /> : null}
         </Col>

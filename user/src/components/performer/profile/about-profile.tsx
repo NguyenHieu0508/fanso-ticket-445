@@ -40,7 +40,7 @@ export function AboutPerformer({
         <Descriptions.Item>
           {`${performer.firstName} ${performer.lastName}`}
           {' '}
-          {(performer.education || performer.team) && '('}
+          {(performer.education || performer.sport) && '('}
           {performer.education && (
           <>
             {performer.education.displayName}
@@ -49,8 +49,8 @@ export function AboutPerformer({
             -
           </>
           )}
-          {!!performer.team && performer.team.sport}
-          {(performer.education || performer.team) && ')'}
+          {!!performer.sport && performer.sport.sport}
+          {(performer.education || performer.sport) && ')'}
         </Descriptions.Item>
       </Descriptions>
     </div>

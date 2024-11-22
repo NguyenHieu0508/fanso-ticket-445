@@ -1,15 +1,26 @@
 import {
-  Controller, Param, Body, Get, Put
+  Controller, Param, Get,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
+import { LoadUser } from 'src/modules/auth/guards';
+import { DataResponse } from 'src/kernel';
 import { TeamService } from '../services';
 
-@Controller('teams')
+@Controller('team')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
-  @Get(':teamId')
-  async getTeam(@Param('teamId') teamId: string) {
-    return this.teamService.findById(teamId);
+  @Get('/:name')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getTeam(@Param('name') name: string) {
+    const data = await this.teamService.findByName(name);
+    return DataResponse.ok(data);
   }
 
 // @Put(':teamId')

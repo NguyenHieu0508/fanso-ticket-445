@@ -93,7 +93,7 @@ export class AvatarUpload extends PureComponent<IProps, IState> {
       <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={768}>
         <Upload
           accept="image/*"
-          name={options.fieldName || 'avatar'}
+          name={options?.fieldName || 'avatar'}
           listType="picture-card"
           className="avatar-uploader"
           showUploadList={false}

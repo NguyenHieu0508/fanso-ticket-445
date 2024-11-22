@@ -7,7 +7,7 @@ import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException } from 'src/kernel';
 import { merge } from 'lodash';
-import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import { CreateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
@@ -30,6 +30,40 @@ export class TeamService {
   public async findByIds(ids: string[] | Types.ObjectId[]) {
     const data = await this.TeamModel.find({ _id: { $in: ids } });
     return data;
+  }
+
+  public async findByAthleteId(athleteId: string | Types.ObjectId) {
+    const data = await this.TeamModel.find({ memberIds: athleteId });
+    return data;
+  }
+
+  // Fetch team by ID
+  async findByName(name: string): Promise<TeamDto> {
+    const query = !isObjectId(name) ? {
+      name: name.trim()
+    } : { _id: name };
+    const team = await this.TeamModel.findOne(query).lean();
+    if (!team) throw new NotFoundException('Team not found');
+    const teamDto = new TeamDto(team);
+
+    const [poster, logo] = await Promise.all([
+      await this.fileService.findById(teamDto?.posterId),
+      await this.fileService.findById(teamDto?.logoId)
+    ]);
+
+    if (poster) {
+      teamDto.poster = {
+        url: poster.getUrl(),
+        mimeType: poster.mimeType
+      };
+    }
+    if (logo) {
+      teamDto.logo = {
+        url: logo.getUrl(),
+        mimeType: logo.mimeType
+      };
+    }
+    return teamDto;
   }
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
@@ -78,7 +112,7 @@ export class TeamService {
     merge(team, updateTeamPayload);
     team.updatedAt = new Date();
     await team.save();
-    const dto = new TeamDto(team);
+    const dto = new TeamDto(team.toObject());
     return dto;
   }
 

@@ -192,7 +192,7 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    team: string;
+    sport: string;
 
   @ApiProperty()
   @IsString()

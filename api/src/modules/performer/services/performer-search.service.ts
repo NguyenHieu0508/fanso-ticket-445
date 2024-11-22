@@ -116,19 +116,19 @@ export class PerformerSearchService {
       this.performerModel.countDocuments(query)
     ]);
     const schoolIds = data.map((d) => d.education);
-    const teamIds = data.map((d) => d.team);
-    const [schools, teams] = await Promise.all([
-      await this.performerService.findSchoolByIds(schoolIds),
-      await this.performerService.findSportBySlugs(teamIds)
+    const teamIds = data.map((d) => d.sport);
+    const [schools, sports] = await Promise.all([
+      await this.performerService.findSchoolsByIds(schoolIds),
+      await this.performerService.findSportsBySlugs(teamIds)
     ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true));
     performers.forEach((performer) => {
       const school = schools.find((s) => s.id === performer.education);
-      const team = teams.find((t) => t.slug === performer.team);
+      const sport = sports.find((t) => t.slug === performer.sport);
       // eslint-disable-next-line no-param-reassign
       performer.education = school;
       // eslint-disable-next-line no-param-reassign
-      performer.team = team;
+      performer.sport = sport;
     });
     return {
       data: performers,
@@ -164,7 +164,7 @@ export class PerformerSearchService {
       query._id = { $in: req.performerIds };
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
-      'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'team', 'education'].forEach((f) => {
+      'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'sport', 'education'].forEach((f) => {
       if (req[f]) {
         query[f] = req[f];
       }
@@ -247,10 +247,10 @@ export class PerformerSearchService {
     let follows = [];
 
     const schoolIds = data.map((d) => d.education);
-    const teamIds = data.map((d) => d.team);
-    const [schools, teams] = await Promise.all([
-      await this.performerService.findSchoolByIds(schoolIds),
-      await this.performerService.findSportBySlugs(teamIds)
+    const sportIds = data.map((d) => d.sport);
+    const [schools, sports] = await Promise.all([
+      await this.performerService.findSchoolsByIds(schoolIds),
+      await this.performerService.findSportsBySlugs(sportIds)
     ]);
     if (user) {
       const performerIds = data.map((d) => d._id);
@@ -263,13 +263,13 @@ export class PerformerSearchService {
     items.forEach((performer) => {
       const followed = follows.find((f) => `${f.followingId}` === `${performer._id}`);
       const school = schools.find((s) => s.id === performer.education);
-      const team = teams.find((t) => t.slug === performer.team);
+      const sport = sports.find((t) => t.slug === performer.sport);
       // eslint-disable-next-line no-param-reassign
       performer.isFollowed = !!followed;
       // eslint-disable-next-line no-param-reassign
       performer.education = school;
       // eslint-disable-next-line no-param-reassign
-      performer.team = team;
+      performer.sport = sport;
     });
     return {
       data: items,

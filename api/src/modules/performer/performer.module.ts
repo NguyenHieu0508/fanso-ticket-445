@@ -17,6 +17,8 @@ import { PerformerAssetsModule } from '../performer-assets/performer-assets.modu
 import { ReactionModule } from '../reaction/reaction.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { BlockModule } from '../block/block.module';
+import { TeamModule } from '../team/team.module';
+
 import {
   PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener,
   CategoryDeletedListener, PerformerSubscriptionStatsListener
@@ -40,7 +42,8 @@ import { PaymentModule } from '../payment/payment.module';
     forwardRef(() => ReactionModule),
     forwardRef(() => BlockModule),
     forwardRef(() => FollowModule),
-    forwardRef(() => PaymentModule)
+    forwardRef(() => PaymentModule),
+    forwardRef(() => TeamModule)
 
   ],
   providers: [

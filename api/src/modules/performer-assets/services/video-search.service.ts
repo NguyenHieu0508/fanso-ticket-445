@@ -254,6 +254,9 @@ export class VideoSearchService {
     if (req.performerId) query.performerId = req.performerId;
     if (req.isSale) query.isSale = req.isSale === 'true';
     if (req.excludedId) query._id = { $ne: req.excludedId };
+    if (req.performerIds) {
+      query.performerId = { $in: req.performerIds };
+    }
 
     let sort = {
       createdAt: -1

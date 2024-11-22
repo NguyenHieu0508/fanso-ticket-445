@@ -1,5 +1,7 @@
 /* eslint-disable no-param-reassign */
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Inject, Injectable, NotFoundException, forwardRef
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { flattenDeep } from 'lodash';
 import { Model } from 'mongoose';
@@ -15,12 +17,13 @@ export class TeamSearchService {
   constructor(
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     private readonly fileService: FileService,
+    @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService
   ) {}
 
   // Fetch team by ID
   async getTeamById(teamId: string): Promise<TeamDto> {
-    const team = await this.TeamModel.findById(teamId);
+    const team = await this.TeamModel.findById(teamId).lean();
     if (!team) throw new NotFoundException('Team not found');
     const teamDto = new TeamDto(team);
 

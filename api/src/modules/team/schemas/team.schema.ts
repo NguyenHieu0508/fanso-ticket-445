@@ -40,6 +40,12 @@ export class Team extends Document {
     logoPath: string;
 
   @Prop()
+    supportBannerId: Types.ObjectId;
+
+  @Prop()
+    supportBannerPath: string;
+
+  @Prop()
     subscriptionPrice: number;
 
   @Prop({

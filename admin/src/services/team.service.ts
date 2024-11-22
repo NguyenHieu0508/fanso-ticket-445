@@ -24,12 +24,16 @@ export class TeamService extends APIRequest {
     return this.post('/admin/team', payload);
   }
 
-  getPosterUploadUrl(performerId: string) {
-    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${performerId}/poster/upload`;
+  getPosterUploadUrl(teamId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${teamId}/poster/upload`;
   }
 
-  getLogoUploadUrl(performerId: string) {
-    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${performerId}/logo/upload`;
+  getLogoUploadUrl(teamId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${teamId}/logo/upload`;
+  }
+
+  getBannerUploadUrl(teamId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${teamId}/support-banner/upload`;
   }
 
   uploadLogo(file: File, teamId: string) {
@@ -41,6 +45,12 @@ export class TeamService extends APIRequest {
   uploadPoster(file: File, teamId: string) {
     return this.upload(`/admin/team/${teamId}/poster/upload`, [
       { file, fieldname: 'team-poster' }
+    ]);
+  }
+
+  uploadBanner(file: File, teamId: string) {
+    return this.upload(`/admin/team/${teamId}/support-banner/upload`, [
+      { file, fieldname: 'team-banner-support' }
     ]);
   }
 

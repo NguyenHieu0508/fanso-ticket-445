@@ -142,7 +142,7 @@ export class PerformerModel extends Document {
 
   education: string;
 
-  team: string;
+  sport: string;
 
   phoneNumber: string;
 

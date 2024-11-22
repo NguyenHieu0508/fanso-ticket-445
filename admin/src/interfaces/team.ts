@@ -14,6 +14,8 @@ export interface ITeam {
 
   logo: any;
 
+  supportBanner: any;
+
   playerOfTheWeek?: any;
 
   playerOfTheWeekId: string;

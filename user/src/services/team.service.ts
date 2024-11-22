@@ -1,0 +1,72 @@
+import getConfig from 'next/config';
+import { APIRequest } from './api-request';
+
+const { publicRuntimeConfig } = getConfig();
+
+export class TeamService extends APIRequest {
+  uploadTeamLogo(file: File, payload: any, onProgress?: Function) {
+    return this.upload(
+      '/team/logo/upload',
+      [
+        {
+          fieldname: 'logo',
+          file
+        }
+      ],
+      {
+        onProgress,
+        customData: payload
+      }
+    );
+  }
+
+  createTeam(payload: any) {
+    return this.post('/team', payload);
+  }
+
+  getPosterUploadUrl(performerId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/team/${performerId}/poster/upload`;
+  }
+
+  getLogoUploadUrl(performerId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/team/${performerId}/logo/upload`;
+  }
+
+  uploadLogo(file: File, teamId: string) {
+    return this.upload(`/team/${teamId}/logo/upload`, [
+      { file, fieldname: 'team-logo' }
+    ]);
+  }
+
+  uploadPoster(file: File, teamId: string) {
+    return this.upload(`/team/${teamId}/poster/upload`, [
+      { file, fieldname: 'team-poster' }
+    ]);
+  }
+
+  searchTeams(query?: { [key: string]: any }) {
+    return this.get(this.buildUrl('/team/search', query));
+  }
+
+  searchTeamsEndpoint() {
+    return '/team/search';
+  }
+
+  findTeamById(id: string) {
+    return this.get(`/team/${id}/view`);
+  }
+
+  findOne(id: string, headers?: { [key: string]: string }) {
+    return this.get(`/team/${id}`, headers);
+  }
+
+  updateTeam(id: string, payload: any) {
+    return this.put(`/team/${id}`, payload);
+  }
+
+  deleteTeam(id: string) {
+    return this.del(`/team/${id}`);
+  }
+}
+
+export const teamService = new TeamService();

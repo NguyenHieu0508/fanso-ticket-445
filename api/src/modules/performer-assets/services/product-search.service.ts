@@ -200,6 +200,10 @@ export class ProductSearchService {
     }
     if (req.performerId) query.performerId = req.performerId;
     if (req.excludedId) query._id = { $ne: req.excludedId };
+    if (req.performerIds) {
+      query.performerId = { $in: req.performerIds };
+    }
+
     let sort = {};
     if (req.sort && req.sortBy) {
       sort = {

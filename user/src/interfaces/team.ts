@@ -1,0 +1,38 @@
+import { IPerformer } from './performer';
+
+export interface ITeam {
+  _id: string;
+
+  name: string;
+
+  description?: string;
+
+  memberIds: string[];
+
+  member: IPerformer[];
+
+  owners: string[];
+
+  playerOfTheWeekId: string;
+
+  playerOfTheWeek?: any;
+
+  supportBoxText?: string;
+
+  subscriptionPrice : number;
+
+  subscriptionInfo?: string;
+
+  poster: any;
+
+  posterId? : string;
+
+  logo: any;
+
+  logoId? : string;
+
+  createdAt: Date;
+
+  updatedAt: Date;
+
+}
