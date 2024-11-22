@@ -1,9 +1,12 @@
-import { Collapse, Descriptions } from 'antd';
-import { IPerformer, IUser } from 'src/interfaces';
+import { Collapse, Descriptions, Image } from 'antd';
+import {
+  IPerformer, ITeam, IUser
+} from 'src/interfaces';
 import classNames from 'classnames';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
+import Link from 'next/link';
 import style from './about-profile.module.scss';
 
 type IProps = {
@@ -158,6 +161,18 @@ export function AboutPerformer({
             </Descriptions.Item>
             )}
           </Descriptions>
+          {!!performer.teams && performer.teams.length && (
+            <Descriptions.Item span={3}>
+              <h4>Teams</h4>
+              {performer.teams.map((team : ITeam) => (
+                <div key={`${team._id}`}>
+                  <Link href={`/team/${team._id}`}>
+                    {team.name}
+                  </Link>
+                </div>
+              ))}
+            </Descriptions.Item>
+          )}
         </Collapse.Panel>
       </Collapse>
     </div>

@@ -60,7 +60,6 @@ function ProfileContainer({
   performer, previousRoute
 }: IProps) {
   if (!performer) return null;
-
   const currentUser = useSelector((state:any) => state.user.current) as IUser;
   const settings = useSelector((state:any) => state.settings);
   const { showOrderModal, subscriptionType }: Props = useSelector((state: any) => state.subscription);

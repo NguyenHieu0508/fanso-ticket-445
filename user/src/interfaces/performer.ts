@@ -117,7 +117,7 @@ export interface IPerformer {
 
   stripeInfo : any
 
-  team: any;
+  teams: any;
 
 }
 

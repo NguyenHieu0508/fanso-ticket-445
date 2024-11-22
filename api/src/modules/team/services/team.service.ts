@@ -33,7 +33,7 @@ export class TeamService {
   }
 
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
-    const data = await this.TeamModel.find({ memberIds: athleteId });
+    const data = await this.TeamModel.find({ memberIds: athleteId.toString() });
     return data;
   }
 
