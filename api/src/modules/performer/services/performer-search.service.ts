@@ -160,6 +160,7 @@ export class PerformerSearchService {
         { searchField: searchValue }
       ];
     }
+    // console.log("Search :", per)
     if (req.performerIds) {
       query._id = { $in: req.performerIds };
     }

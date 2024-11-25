@@ -28,12 +28,13 @@ import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
 import style from './team-container.module.scss';
 
-const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+// const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('@components/performer/profile/contents-tabs/post-tab'));
 const ProductTab = dynamic(() => import('@components/performer/profile/contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-const VideoTab = dynamic(() => import('@components/performer/profile/contents-tabs/video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-const UserActionsGroup = dynamic(() => import('@components/performer/profile/user-actions-group'));
-const ModalWelcomeVideo = dynamic(() => import('@components/performer/profile/modal-welcome-video'), { ssr: false });
+// const VideoTab = dynamic(() => import('@components/performer/profile/contents-tabs/video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+const ProfileTab = dynamic(() => import('@components/performer/profile/profile-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+// const UserActionsGroup = dynamic(() => import('@components/performer/profile/user-actions-group'));
+// const ModalWelcomeVideo = dynamic(() => import('@components/performer/profile/modal-welcome-video'), { ssr: false });
 const SupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 
 type IProps = {
@@ -109,14 +110,14 @@ function TeamContainer({
 
   const items = [
     {
-      key: 'post',
+      key: 'profile',
       label: <UsergroupAddOutlined />,
-      children: <PostTab team={team} />
+      children: <ProfileTab performerIds={team.memberIds} />
     },
     {
-      key: 'video',
+      key: 'post',
       label: <VideoCameraOutlined />,
-      children: <VideoTab team={team} />
+      children: <PostTab team={team} />
     },
     {
       key: 'store',
@@ -192,7 +193,7 @@ function TeamContainer({
         </div>
         <div className={style['model-content']}>
           <Tabs
-            defaultActiveKey="post"
+            defaultActiveKey="profile"
             items={items}
           />
         </div>
