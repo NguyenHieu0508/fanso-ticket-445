@@ -23,25 +23,32 @@ export class TeamSearchService {
 
   // Fetch team by ID
   async getTeamById(teamId: string): Promise<TeamDto> {
-    const team = await this.TeamModel.findById(teamId).lean();
+    const team = await this.TeamModel.findById(teamId);
     if (!team) throw new NotFoundException('Team not found');
     const teamDto = new TeamDto(team);
 
-    const [poster, logo] = await Promise.all([
-      await this.fileService.findById(teamDto?.posterId),
-      await this.fileService.findById(teamDto?.logoId)
+    const [poster, logo, supportBanner] = await Promise.all([
+      this.fileService.findById(teamDto?.posterId),
+      this.fileService.findById(teamDto?.logoId),
+      this.fileService.findById(teamDto?.supportBannerId)
     ]);
 
     if (poster) {
       teamDto.poster = {
-        url: poster.getUrl(),
+        url: await poster.getUrl(),
         mimeType: poster.mimeType
       };
     }
     if (logo) {
       teamDto.logo = {
-        url: logo.getUrl(),
+        url: await logo.getUrl(),
         mimeType: logo.mimeType
+      };
+    }
+    if (supportBanner) {
+      teamDto.supportBanner = {
+        url: await supportBanner.getUrl(),
+        mimeType: supportBanner.mimeType
       };
     }
     return teamDto;
@@ -70,12 +77,15 @@ export class TeamSearchService {
     ]);
     const posterIds = flattenDeep([data.map((f) => [f.posterId])]);
     const logoIds = flattenDeep([data.map((f) => [f.logoId])]);
+    const supportBannerIds = flattenDeep([data.map((f) => [f.supportBannerId])]);
+
     const playerOfTheWeekIds = flattenDeep([data.map((f) => [f.playerOfTheWeekId])]);
 
     const teams = data.map((v) => new TeamDto(v));
-    const [posters, logos, playerOfTheWeeks] = await Promise.all([
+    const [posters, logos, supportBanners, playerOfTheWeeks] = await Promise.all([
       posterIds.length ? this.fileService.findByIds(posterIds) : [],
       logoIds.length ? this.fileService.findByIds(logoIds) : [],
+      supportBannerIds.length ? this.fileService.findByIds(supportBannerIds) : [],
       playerOfTheWeekIds.length ? this.performerService.findByIds(playerOfTheWeekIds) : []
     ]);
 
@@ -92,6 +102,13 @@ export class TeamSearchService {
         t.logo = {
           url: logo.getUrl(),
           mimeType: logo.mimeType
+        };
+      }
+      const supportBanner = supportBanners.find((f) => f._id.toString() === t.supportBannerId.toString());
+      if (supportBanner) {
+        t.supportBanner = {
+          url: supportBanner.getUrl(),
+          mimeType: supportBanner.mimeType
         };
       }
       const player = playerOfTheWeeks.find((p) => p._id.toString() === t.playerOfTheWeekId.toString());

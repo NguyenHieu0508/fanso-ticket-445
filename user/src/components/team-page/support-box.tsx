@@ -13,7 +13,7 @@ import styles from './team-container.module.scss';
 interface SupportBoxProps {
     price?: number;
     supportText?: string;
-    banner? : string;
+    banner? : any;
 }
 
 function SupportBox({
@@ -24,7 +24,7 @@ function SupportBox({
       <Image
         loading="lazy"
         fallback="/default-banner.jpeg"
-        src={'http://localhost:8080/teams-poster/cvcdp-brentford-fc-logo-768x768.png' || '/default-banner.jpeg'}
+        src={banner?.url || '/default-banner.jpeg'}
         alt="creator-cover"
         sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
       />
@@ -42,7 +42,7 @@ function SupportBox({
 }
 
 SupportBox.defaultProps = {
-  banner: '',
+  banner: {},
   supportText: 'Unlock exclusive content and access to exclusive features.',
   price: 0
 };

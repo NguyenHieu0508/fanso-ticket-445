@@ -60,6 +60,8 @@ export class TeamDto {
           'posterId',
           'logo',
           'logoId',
+          'supportBanner',
+          'supportBannerId',
           'playerOfTheWeek',
           'createdAt',
           'updatedAt'
@@ -80,6 +82,7 @@ export class TeamDto {
       subscriptionInfo: this.subscriptionInfo,
       poster: this.poster,
       logo: this.logo,
+      supportBanner: this.supportBanner,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

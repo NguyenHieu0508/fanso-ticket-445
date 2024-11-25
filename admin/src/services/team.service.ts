@@ -62,8 +62,8 @@ export class TeamService extends APIRequest {
     return '/admin/team/search';
   }
 
-  findTeamById(id: string) {
-    return this.get(`/admin/team/${id}/view`);
+  findTeamById(id: string, headers?: { [key: string]: string }) {
+    return this.get(`/admin/team/${id}/view`, headers);
   }
 
   updateTeam(id: string, payload: any) {

@@ -153,7 +153,7 @@ export class AdminTeamController {
     @FileUploaded() file: FileDto,
     @Param('teamId') teamId: string
   ): Promise<any> {
-    await this.teamService.updateLogo(teamId, file);
+    await this.teamService.updateBanner(teamId, file);
     return DataResponse.ok({
       ...file,
       url: file.getUrl()

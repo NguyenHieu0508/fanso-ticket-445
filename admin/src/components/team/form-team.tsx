@@ -72,9 +72,9 @@ export function FormTeam({
   };
 
   useEffect(() => {
-    getPerformers();
     team && setPosterUrl(team?.poster?.url);
-    team && setPosterUrl(team?.supportBanner?.url);
+    team && setSupportBannerUrl(team?.supportBanner?.url);
+    getPerformers();
   }, []);
 
   return (
@@ -217,20 +217,34 @@ export function FormTeam({
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>
-        <div className={style['cover-upload']}>
-          <CoverUpload
-            options={{ fieldName: 'team-banner-support' }}
-            title="Edit Support Banner"
-            modalTitle="Edit support banner image"
-            image={team?.supportBanner?.url || ''}
-            headers={uploadHeaders}
-            uploadUrl={team ? teamService.getBannerUploadUrl(team?._id) : ''}
-            onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'team-banner-support')}
-            onUploaded={({ base64 }) => {
-              setSupportBannerUrl(base64);
+        <Col xs={24} md={24}>
+          <h4>Update Support Banner</h4>
+          <div
+            className={style['top-profile']}
+            style={{
+              position: 'relative',
+              marginBottom: 25,
+              backgroundImage: supportBannerUrl
+                ? `url('${supportBannerUrl}')`
+                : "url('/banner-image.jpg')"
             }}
-          />
-        </div>
+          >
+            <div className={style['cover-upload']}>
+              <CoverUpload
+                options={{ fieldName: 'team-banner-support' }}
+                title="Edit Support Banner"
+                modalTitle="Edit support banner image"
+                image={team?.supportBanner?.url || ''}
+                headers={uploadHeaders}
+                uploadUrl={team ? teamService.getBannerUploadUrl(team?._id) : ''}
+                onBeforeUpload={(f) => onBeforeUpload && onBeforeUpload(f, 'team-banner-support')}
+                onUploaded={({ base64 }) => {
+                  setSupportBannerUrl(base64);
+                }}
+              />
+            </div>
+          </div>
+        </Col>
         <Col md={24} xs={24}>
           {uploadPercentage ? <Progress percent={Math.round(uploadPercentage)} /> : null}
         </Col>
@@ -247,7 +261,7 @@ export function FormTeam({
 }
 
 FormTeam.defaultProps = {
-  team: null,
   onBeforeUpload: () => {},
-  submit: () => {}
+  submit: () => {},
+  team: null
 };

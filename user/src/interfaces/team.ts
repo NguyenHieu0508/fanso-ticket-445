@@ -31,6 +31,10 @@ export interface ITeam {
 
   logoId? : string;
 
+  supportBanner : any;
+
+  supportBannerId? : string;
+
   createdAt: Date;
 
   updatedAt: Date;

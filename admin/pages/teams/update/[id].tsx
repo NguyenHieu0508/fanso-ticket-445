@@ -6,6 +6,7 @@ import { BreadcrumbComponent } from '@components/common';
 import { FormTeam } from '@components/team/form-team';
 import { message } from 'antd';
 import { useRef, useState } from 'react';
+import nextCookie from 'next-cookies';
 
 interface IProps {
   team: ITeam;
@@ -73,7 +74,10 @@ function TeamUpdate({ team }: IProps) {
 
 TeamUpdate.getInitialProps = async (ctx) => {
   const { id } = ctx.query;
-  const resp = await teamService.findTeamById(id);
+  const { token } = nextCookie(ctx);
+  const resp = await teamService.findTeamById(id, {
+    Authorization: token || ''
+  });
   return {
     team: resp.data
   };

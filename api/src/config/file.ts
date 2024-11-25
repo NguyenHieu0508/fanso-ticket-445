@@ -6,7 +6,7 @@ export default {
   coverDir: join(__dirname, '..', '..', 'public', 'covers'),
   teamPosterDir: join(__dirname, '..', '..', 'public', 'teams-poster'),
   teamLogoDir: join(__dirname, '..', '..', 'public', 'teams-logo'),
-  teamBannerSupportDir: join(__dirname, '..', '..', 'public', 'teams-banner-support'),
+  teamBannerSupportDir: join(__dirname, '..', '..', 'public', 'team-banner-support'),
 
   settingDir: join(__dirname, '..', '..', 'public', 'settings'),
   imageDir: join(__dirname, '..', '..', 'public', 'images'), // common images here

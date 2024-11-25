@@ -183,7 +183,7 @@ function TeamContainer({
           </div>
           <div className={style.centerContent}>
             <div className={style.leftSection}>
-              <SupportBox price={team.subscriptionPrice} supportText={team.supportBoxText} />
+              <SupportBox banner={team?.supportBanner} price={team.subscriptionPrice} supportText={team.supportBoxText} />
             </div>
             <div className={style.rightSection}>
               <p>{team.description}</p>

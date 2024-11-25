@@ -46,9 +46,10 @@ export class TeamService {
     if (!team) throw new NotFoundException('Team not found');
     const teamDto = new TeamDto(team);
 
-    const [poster, logo] = await Promise.all([
-      await this.fileService.findById(teamDto?.posterId),
-      await this.fileService.findById(teamDto?.logoId)
+    const [poster, logo, supportBanner] = await Promise.all([
+      this.fileService.findById(teamDto?.posterId),
+      this.fileService.findById(teamDto?.logoId),
+      this.fileService.findById(teamDto?.supportBannerId)
     ]);
 
     if (poster) {
@@ -61,6 +62,12 @@ export class TeamService {
       teamDto.logo = {
         url: logo.getUrl(),
         mimeType: logo.mimeType
+      };
+    }
+    if (supportBanner) {
+      teamDto.supportBanner = {
+        url: await supportBanner.getUrl(),
+        mimeType: supportBanner.mimeType
       };
     }
     return teamDto;
@@ -153,6 +160,26 @@ export class TeamService {
     });
     if (team.posterId && `${team.posterId}` !== `${file._id}`) {
       await this.fileService.remove(team.posterId);
+    }
+    return file;
+  }
+
+  public async updateBanner(teamId: string | Types.ObjectId, file: FileDto) {
+    const team = await this.findById(teamId);
+    if (!team) throw new EntityNotFoundException();
+    await this.TeamModel.updateOne(
+      { _id: teamId },
+      {
+        supportBannerId: file._id,
+        supportBannerPath: file.path
+      }
+    );
+    await this.fileService.addRef(file._id, {
+      itemId: toObjectId(teamId),
+      itemType: REF_TYPE.TEAM
+    });
+    if (team.supportBannerId && `${team.supportBannerId}` !== `${file._id}`) {
+      await this.fileService.remove(team.supportBannerId);
     }
     return file;
   }
