@@ -15,13 +15,13 @@ export class TeamDto {
 
   owners: Types.ObjectId[];
 
-  playerOfTheWeekId: Types.ObjectId;
+  playerOfTheWeekId?: Types.ObjectId;
 
   playerOfTheWeek?: Object;
 
   supportBoxText?: string;
 
-  subscriptionPrice : number;
+  subscriptionPrice? : number;
 
   subscriptionInfo?: string;
 

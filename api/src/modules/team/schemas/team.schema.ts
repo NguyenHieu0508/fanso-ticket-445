@@ -10,11 +10,11 @@ export class Team extends Document {
     description: string;
 
   // Array of athlete ObjectIds for the roster
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
     memberIds: Types.ObjectId[];
 
   // Array of ObjectIds referencing user accounts who are team Owners
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
     owners: Types.ObjectId[];
 
   // Optional reference for Player of the Week, linking to an Athlete

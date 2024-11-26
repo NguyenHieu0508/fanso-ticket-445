@@ -42,13 +42,16 @@ export function TableListTeam(props: IProps) {
       title: 'Player of the Week',
       dataIndex: 'playerOfTheWeek',
       render(athlete, record) {
-        return (
-          <>
-            <Avatar src={athlete?.avatar || '/no-avatar.jpg'} />
+        if (athlete) {
+          return (
+            <>
+              <Avatar src={athlete?.avatar || '/no-avatar.jpg'} />
             &nbsp;
-            {athlete?.name || athlete?.username || 'N/A'}
-          </>
-        );
+              {athlete?.name || athlete?.username || 'N/A'}
+            </>
+          );
+        }
+        return null;
       }
     },
     {

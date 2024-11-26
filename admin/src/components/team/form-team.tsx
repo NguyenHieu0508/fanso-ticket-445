@@ -136,6 +136,7 @@ export function FormTeam({
           <Form.Item
             label="Member"
             name="memberIds"
+            rules={[{ required: true, message: 'Please select at least one member!' }]}
           >
             {firstLoadPerformer && (
             <Select
@@ -162,7 +163,11 @@ export function FormTeam({
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
-          <Form.Item name="owners" label="Owners">
+          <Form.Item
+            name="owners"
+            label="Owners"
+            rules={[{ required: true, message: 'Please select at least one owner!' }]}
+          >
             {firstLoadPerformer && (
             <Select
               defaultValue={team?.memberIds || []}
@@ -193,7 +198,7 @@ export function FormTeam({
             <SelectPerformerDropdown
               onSelect={(val) => setFormVal('playerOfTheWeekId', val)}
               disabled={loading}
-              defaultValue={team?.playerOfTheWeekId || ''}
+              defaultValue={team?.playerOfTheWeekId}
             />
             )}
           </Form.Item>

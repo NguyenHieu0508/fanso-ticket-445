@@ -59,7 +59,7 @@ export function SelectPerformerDropdown({
       defaultValue={defaultValue}
       placeholder={placeholder}
       style={style}
-      onChange={(e) => onSelect(e?.value || '')}
+      onChange={(e) => onSelect(e?.value || null)}
       optionFilterProp="children"
       disabled={disabled}
       fetchOptions={loadPerformers}

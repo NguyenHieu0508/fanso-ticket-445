@@ -114,7 +114,7 @@ export class TeamSearchService {
           };
         }
 
-        const player = playerOfTheWeeks.find((p) => p._id.toString() === t.playerOfTheWeekId.toString());
+        const player = playerOfTheWeeks.find((p) => p._id.toString() === t.playerOfTheWeekId?.toString());
         if (player) {
           t.playerOfTheWeek = player.toPublicDetailsResponse();
         }
