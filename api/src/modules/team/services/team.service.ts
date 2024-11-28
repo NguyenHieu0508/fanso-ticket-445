@@ -201,4 +201,22 @@ export class TeamService {
     }
     return file;
   }
+
+  async distributeContribution(teamId: string, amount: number) {
+    const team = await this.findById(teamId);
+    if (!team) throw new Error('Team not found');
+
+    // Get team members and split contribution equally
+    const members = Array.from(team.balances.keys());
+    const share = Math.floor(amount / members.length);
+
+    // Update balances
+    members.forEach((memberId) => {
+      const currentBalance = team.balances.get(memberId) || 0;
+      team.balances.set(memberId, currentBalance + share);
+    });
+
+    await team.save();
+    return team.balances;
+  }
 }

@@ -51,7 +51,7 @@ export class Team extends Document {
   @Prop({ type: Types.ObjectId, ref: 'Athlete', default: null })
     managerBankAccountId?: Types.ObjectId;
 
-  @Prop({ required: true })
+  @Prop()
     stripeAccountId: string; // Shared Stripe Connected Account ID
 
   @Prop()
@@ -59,6 +59,9 @@ export class Team extends Document {
 
   @Prop()
     tiktok: string;
+
+  @Prop({ type: Map, of: Number, default: {} })
+    balances: Map<string, number>; // Key: memberId, Value: accumulated balance
 
   @Prop({
     type: Date,
