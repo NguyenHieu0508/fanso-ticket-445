@@ -5,6 +5,9 @@ import {
   InputNumber,
   Avatar
 } from 'antd';
+import {
+  InstagramOutlined, TikTokOutlined
+} from '@ant-design/icons';
 import { ITeam } from 'src/interfaces';
 import {
   useEffect, useState
@@ -144,7 +147,7 @@ export function FormTeam({
               mode="multiple"
               style={{ width: '100%' }}
               showSearch
-              placeholder="Search performers here"
+              placeholder="Search athletes here"
               optionFilterProp="children"
               onSearch={getPerformers.bind(this)}
               loading={loading}
@@ -174,7 +177,7 @@ export function FormTeam({
               mode="multiple"
               style={{ width: '100%' }}
               showSearch
-              placeholder="Search performers here"
+              placeholder="Search athletes here"
               optionFilterProp="children"
               onSearch={getPerformers.bind(this)}
               loading={loading}
@@ -204,12 +207,39 @@ export function FormTeam({
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
+          <Form.Item name="managerBankAccountId" label="Manager Bank Account">
+            {firstLoadPerformer && (
+            <SelectPerformerDropdown
+              onSelect={(val) => setFormVal('managerBankAccountId', val)}
+              disabled={loading}
+              defaultValue={team?.managerBankAccountId}
+            />
+            )}
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
           <Form.Item
             key="subscriptionPrice"
             name="subscriptionPrice"
             label="Monthly Subscription Price"
           >
             <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            name="instagram"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            name="tiktok"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>

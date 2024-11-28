@@ -48,6 +48,18 @@ export class Team extends Document {
   @Prop()
     subscriptionPrice: number;
 
+  @Prop({ type: Types.ObjectId, ref: 'Athlete', default: null })
+    managerBankAccountId?: Types.ObjectId;
+
+  @Prop({ required: true })
+    stripeAccountId: string; // Shared Stripe Connected Account ID
+
+  @Prop()
+    instagram: string;
+
+  @Prop()
+    tiktok: string;
+
   @Prop({
     type: Date,
     default: Date.now()

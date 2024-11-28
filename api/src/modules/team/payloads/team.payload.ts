@@ -42,6 +42,13 @@ export class CreateTeamPayload {
     playerOfTheWeekId?: Types.ObjectId;
 
   @IsOptional()
+  @ApiProperty({
+    description: 'ID of owner share bank account',
+    nullable: true
+  })
+    managerBankAccountId?: Types.ObjectId;
+
+  @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Support box text', nullable: true })
     supportBoxText?: string;
@@ -54,4 +61,15 @@ export class CreateTeamPayload {
   @IsOptional()
   @ApiProperty({ description: 'Subscription price', nullable: true })
     subscriptionPrice?: number;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: "Instagram link", nullable: true })
+    instagram: string;
+
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: "Tiktok link", nullable: true })
+    tiktok: string;
 }

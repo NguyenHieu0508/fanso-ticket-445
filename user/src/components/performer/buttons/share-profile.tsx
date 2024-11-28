@@ -11,7 +11,7 @@ import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import getConfig from 'next/config';
 import { stripTags } from '@lib/string';
-import style from './share-profile.module.scss';
+import style from './share-button.module.scss';
 
 const { publicRuntimeConfig } = getConfig();
 

@@ -1,5 +1,5 @@
 import {
-  ArrowLeftOutlined, UsergroupAddOutlined, ShoppingOutlined, VideoCameraOutlined
+  ArrowLeftOutlined, UsergroupAddOutlined, ShoppingOutlined, VideoCameraOutlined, InstagramOutlined, TikTokOutlined
 } from '@ant-design/icons';
 import { ITeam } from '@interfaces/team';
 import {
@@ -7,7 +7,8 @@ import {
   Modal,
   Divider,
   message,
-  Spin
+  Spin,
+  Descriptions
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -33,7 +34,7 @@ const PostTab = dynamic(() => import('@components/performer/profile/contents-tab
 const ProductTab = dynamic(() => import('@components/performer/profile/contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 // const VideoTab = dynamic(() => import('@components/performer/profile/contents-tabs/video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const ProfileTab = dynamic(() => import('@components/performer/profile/profile-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-// const UserActionsGroup = dynamic(() => import('@components/performer/profile/user-actions-group'));
+const ShareButtons = dynamic(() => import('@components/performer/buttons/share-team'));
 // const ModalWelcomeVideo = dynamic(() => import('@components/performer/profile/modal-welcome-video'), { ssr: false });
 const SupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 
@@ -110,14 +111,15 @@ function TeamContainer({
 
   const items = [
     {
-      key: 'profile',
-      label: <UsergroupAddOutlined />,
-      children: <ProfileTab performerIds={team.memberIds} />
-    },
-    {
       key: 'post',
       label: <VideoCameraOutlined />,
       children: <PostTab team={team} />
+    },
+    {
+
+      key: 'profile',
+      label: <UsergroupAddOutlined />,
+      children: <ProfileTab performerIds={team.memberIds} />
     },
     {
       key: 'store',
@@ -168,9 +170,9 @@ function TeamContainer({
             <div className={style['left-col']}>
               <div className={style['left-col-photo']}>
                 <Image
-                  fallback="/no-logo.jpg"
+                  fallback="/no-avatar.jpg"
                   loading="lazy"
-                  src={team?.logo?.url || '/no-logo.jpg'}
+                  src={team?.logo?.url || '/no-avatar.jpg'}
                   alt="creator-logo"
                   sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
                 />
@@ -181,6 +183,7 @@ function TeamContainer({
                 </div>
               </div>
             </div>
+            <ShareButtons team={team} />
           </div>
           <div className={style.centerContent}>
             <div className={style.leftSection}>
@@ -188,6 +191,30 @@ function TeamContainer({
             </div>
             <div className={style.rightSection}>
               <p>{team.description}</p>
+              {team?.instagram && (
+              <Descriptions.Item>
+                {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+                <a href={`https://www.instagram.com/${team.instagram}`} target="_blank" rel="noreferrer noopener" className="atlaskit-smart-link">
+                  <Image
+                    fallback="/no-image.jpg"
+                    loading="lazy"
+                    src="/instagram.png"
+                    alt="instagram-logo"
+                    sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
+                    width={50}
+                    height={50}
+                  />
+                </a>
+              </Descriptions.Item>
+              )}
+              {team?.tiktok && (
+              <Descriptions.Item>
+                {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+                <a href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`} target="_blank" rel="noopener noreferrer">
+                  <TikTokOutlined style={{ fontSize: '30px', color: 'black', verticalAlign: 'middle' }} />
+                </a>
+              </Descriptions.Item>
+              )}
             </div>
           </div>
         </div>

@@ -20,9 +20,17 @@ export interface ITeam {
 
   playerOfTheWeekId: string;
 
+  managerBankAccount : any;
+
+  managerBankAccountId : string;
+
   supportBoxText?: string;
 
   subscriptionInfo?: string;
+
+  instagram : string;
+
+  tiktok : string;
 
   createdAt: Date;
 

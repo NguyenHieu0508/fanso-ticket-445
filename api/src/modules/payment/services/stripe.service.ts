@@ -455,6 +455,70 @@ export class StripeService {
     }
   }
 
+  public async createTeamAccount(user: PerformerDto) {
+    try {
+      // this.updateIdentityDocument({}, user);
+      const stripe = this.getCredentials();
+      const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+      // create a connected account for model
+      const account = await stripe.accounts.create({
+        type: 'express',
+        email: user.email,
+        country: user.country === 'UK' ? 'GB' : user.country,
+        business_type: 'individual',
+        individual: {
+          phone: user.phone,
+          last_name: user.lastName,
+          first_name: user.firstName
+
+        },
+        business_profile: {
+          url: process.env.DOMAIN,
+          name: `${user.firstName} ${user.lastName}`
+        },
+        capabilities: {
+          transfers: { requested: true },
+          card_payments: { requested: true }
+        },
+        settings: {
+          payments: {
+            statement_descriptor: statementDescriptor
+          },
+          payouts: {
+            statement_descriptor: statementDescriptor,
+            schedule: {
+              interval: 'manual'
+            }
+          }
+        }
+      });
+      let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
+        sourceId: user._id
+      });
+      if (!stripeConnectAccount) {
+        // eslint-disable-next-line new-cap
+        stripeConnectAccount = new this.stripeConnectAccountModel({
+          source: 'performer',
+          sourceId: user._id
+        });
+      }
+      stripeConnectAccount.accountId = account.id;
+      await stripeConnectAccount.save();
+
+      await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
+      // create an account link
+      const accountLinks = await stripe.accountLinks.create({
+        account: account.id,
+        refresh_url: `${process.env.USER_URL}/athlete/banking`,
+        return_url: `${process.env.USER_URL}/athlete/banking`,
+        type: 'account_onboarding'
+      });
+      return stripeConnectAccount;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
+    }
+  }
+
   public async getAccountSession(user: UserDto) {
     try {
       const stripeConnectAccount = await this.getConnectAccount(user._id);

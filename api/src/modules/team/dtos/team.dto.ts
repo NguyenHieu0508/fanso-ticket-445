@@ -37,6 +37,14 @@ export class TeamDto {
 
   supportBannerId? : Types.ObjectId;
 
+  managerBankAccountId?: Types.ObjectId;
+
+  managerBankAccount?: Object;
+
+  instagram?: string;
+
+  tiktok?: string;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -63,6 +71,10 @@ export class TeamDto {
           'supportBanner',
           'supportBannerId',
           'playerOfTheWeek',
+          'managerBankAccountId',
+          'managerBankAccount',
+          'instagram',
+          'tiktok',
           'createdAt',
           'updatedAt'
         ])
@@ -83,6 +95,9 @@ export class TeamDto {
       poster: this.poster,
       logo: this.logo,
       supportBanner: this.supportBanner,
+      managerBankAccount: this.managerBankAccount,
+      tiktok: this.tiktok,
+      instagram: this.instagram,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

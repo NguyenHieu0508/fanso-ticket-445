@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Inject, Injectable, NotFoundException, forwardRef
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
@@ -8,6 +10,8 @@ import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException } from 'src/kernel';
 import { merge } from 'lodash';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
+import { StripeService } from 'src/modules/payment/services';
+import { PerformerService } from 'src/modules/performer/services';
 import { CreateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
@@ -15,7 +19,11 @@ import { TeamDto } from '../dtos';
 export class TeamService {
   constructor(
     @InjectModel(Team.name) private TeamModel: Model<Team>,
-    private readonly fileService: FileService
+    private readonly fileService: FileService,
+    private readonly stripeService: StripeService,
+    @Inject(forwardRef(() => PerformerService))
+    private readonly performerService: PerformerService
+
   ) {}
 
   public async find(query) {
@@ -74,7 +82,17 @@ export class TeamService {
   }
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
-    const team = new this.TeamModel(payload);
+    const { managerBankAccountId } = payload;
+    const manager = await this.performerService.findById(managerBankAccountId);
+    if (!manager) throw new Error('Not found manager');
+    const stripeAccount = await this.stripeService.createTeamAccount(manager);
+    const team = new this.TeamModel(
+      {
+        ...payload,
+        stripeAccountId: stripeAccount.accountId
+
+      }
+    );
     await team.save();
     const teamDto = new TeamDto(team);
     return teamDto;

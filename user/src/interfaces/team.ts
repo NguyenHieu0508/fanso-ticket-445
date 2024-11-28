@@ -35,6 +35,10 @@ export interface ITeam {
 
   supportBannerId? : string;
 
+  instagram? : string;
+
+  tiktok? : string;
+
   createdAt: Date;
 
   updatedAt: Date;
