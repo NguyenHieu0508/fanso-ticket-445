@@ -372,6 +372,17 @@ export class SubscriptionService {
     });
   }
 
+  public async checkTeamSubscribed(
+    teamId: string | Types.ObjectId,
+    userId: string | Types.ObjectId
+  ): Promise<any> {
+    return this.subscriptionModel.countDocuments({
+      teamId,
+      userId,
+      expiredAt: { $gt: new Date() }
+    });
+  }
+
   public async findOneSubscription(payload) {
     const subscription = await this.subscriptionModel.findOne(payload);
     return subscription;

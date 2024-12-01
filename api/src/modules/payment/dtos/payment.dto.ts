@@ -73,6 +73,10 @@ export class PaymentDto {
 
   performerInfo?: any;
 
+  teamId?: Types.ObjectId;
+
+  teamInfo?: any;
+
   target?: string;
 
   targetId?: Types.ObjectId;
@@ -117,6 +121,7 @@ export class PaymentDto {
           'sourceId',
           'performerId',
           'performerInfo',
+          'teamId',
           'target',
           'targetId',
           'type',
@@ -144,6 +149,7 @@ export class PaymentDto {
       source: this.source,
       sourceInfo: this.sourceInfo,
       performerId: this.performerId,
+      teamId: this.teamId,
       performerInfo: this.performerInfo,
       target: this.target,
       targetId: this.targetId,

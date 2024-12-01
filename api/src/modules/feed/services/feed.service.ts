@@ -125,6 +125,13 @@ export class FeedService {
         followingId: { $in: performerIds }
       }) : []
     ]);
+    // teamIds of all source performers of feed
+    const teamIds = flattenDeep([performers.map((p) => [p.teamIds])]);
+    // list teams this user have subscribed?
+    const teamSubscriptions = user && user._id ? await this.subscriptionService.findSubscriptionList({
+      userId: user._id,
+      teamId: { $in: teamIds }
+    }) : [];
 
     return feeds.map((f) => {
       const feed = new FeedDto(f);
@@ -171,6 +178,9 @@ export class FeedService {
       const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
       if (performer) {
         feed.performer = performer.toPublicDetailsResponse();
+        // check fromSourceId exists in memberIds of teamSubscriptions
+        const teamSubscription = teamSubscriptions.find((s) => performer.teamIds.map((p) => p.toString()).includes(s.teamId.toString()));
+        feed.isTeamSubscribed = teamSubscription && moment().isBefore(teamSubscription.expiredAt);
         if (subscription && subscription.usedFreeSubscription) {
           feed.performer.isFreeSubscription = false;
         }

@@ -7,6 +7,8 @@ import { TransactionSubscriptionListener } from './listeners/transaction-update.
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
+import { TeamModule } from '../team/team.module';
+
 import { MailerModule } from '../mailer/mailer.module';
 import { CountSubscriptionStatsJob } from './jobs/count-subscription-stats.job';
 
@@ -18,6 +20,7 @@ import { CountSubscriptionStatsJob } from './jobs/count-subscription-stats.job';
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
     forwardRef(() => PerformerModule),
+    forwardRef(() => TeamModule),
     forwardRef(() => MailerModule)
   ],
   providers: [

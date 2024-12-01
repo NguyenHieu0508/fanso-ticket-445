@@ -33,6 +33,7 @@ import { EarningModule } from '../earning/earning.module';
 
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
 import { MessageModule } from '../message/message.module';
+import { TeamModule } from '../team/team.module';
 
 @Module({
   imports: [
@@ -53,8 +54,8 @@ import { MessageModule } from '../message/message.module';
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => MessageModule),
-    forwardRef(() => EarningModule)
-
+    forwardRef(() => EarningModule),
+    forwardRef(() => TeamModule)
   ],
   providers: [
     ...paymentProviders,

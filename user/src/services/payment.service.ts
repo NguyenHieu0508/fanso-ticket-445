@@ -5,6 +5,10 @@ export class PaymentService extends APIRequest {
     return this.post('/payment/subscribe/performers', payload);
   }
 
+  subscribeTeam(payload: any) {
+    return this.post('/payment/subscribe/team', payload);
+  }
+
   userSearch(payload) {
     return this.get(this.buildUrl('/payment/transactions/user/search', payload));
   }

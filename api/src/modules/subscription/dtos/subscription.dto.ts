@@ -10,6 +10,8 @@ export class SubscriptionDto {
 
   performerId: Types.ObjectId;
 
+  teamId: Types.ObjectId;
+
   subscriptionId: string;
 
   transactionId: Types.ObjectId;
@@ -43,6 +45,7 @@ export class SubscriptionDto {
         'userInfo',
         'userId',
         'performerId',
+        'teamId',
         'performerInfo',
         'subscriptionId',
         'transactionId',
@@ -65,6 +68,7 @@ export class SubscriptionDto {
       userId: this.userId,
       userInfo: this.userInfo,
       performerId: this.performerId,
+      teamId: this.teamId,
       performerInfo: this.performerInfo,
       status: this.status,
       expiredAt: this.expiredAt,

@@ -12,6 +12,9 @@ import { merge } from 'lodash';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
 import { PerformerService } from 'src/modules/performer/services';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { UserDto } from 'src/modules/user/dtos';
+import * as moment from 'moment';
 import { CreateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
@@ -20,9 +23,12 @@ export class TeamService {
   constructor(
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     private readonly fileService: FileService,
+    @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,
     @Inject(forwardRef(() => PerformerService))
-    private readonly performerService: PerformerService
+    private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => SubscriptionService))
+    private readonly subscriptionService: SubscriptionService
 
   ) {}
 
@@ -46,7 +52,7 @@ export class TeamService {
   }
 
   // Fetch team by ID
-  async findByName(name: string): Promise<TeamDto> {
+  async findByName(name: string, user : UserDto): Promise<TeamDto> {
     const query = !isObjectId(name) ? {
       name: name.trim()
     } : { _id: name };
@@ -54,11 +60,19 @@ export class TeamService {
     if (!team) throw new NotFoundException('Team not found');
     const teamDto = new TeamDto(team);
 
-    const [poster, logo, supportBanner] = await Promise.all([
+    const [poster, logo, supportBanner, subscription] = await Promise.all([
       this.fileService.findById(teamDto?.posterId),
       this.fileService.findById(teamDto?.logoId),
-      this.fileService.findById(teamDto?.supportBannerId)
+      this.fileService.findById(teamDto?.supportBannerId),
+      this.subscriptionService.findOneSubscription({
+        userId: user._id,
+        teamId: team._id
+      })
     ]);
+
+    if (subscription) {
+      teamDto.isTeamSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
+    }
 
     if (poster) {
       teamDto.poster = {
@@ -82,10 +96,11 @@ export class TeamService {
   }
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
-    const { managerBankAccountId } = payload;
+    const { managerBankAccountId, memberIds } = payload;
     const manager = await this.performerService.findById(managerBankAccountId);
     if (!manager) throw new Error('Not found manager');
     const stripeAccount = await this.stripeService.createTeamAccount(manager);
+
     const team = new this.TeamModel(
       {
         ...payload,
@@ -94,6 +109,10 @@ export class TeamService {
       }
     );
     await team.save();
+    await this.performerService.updateMany(
+      { _id: { $in: memberIds } },
+      { $addToSet: { teamIds: team._id } }
+    );
     const teamDto = new TeamDto(team);
     return teamDto;
   }
@@ -130,6 +149,8 @@ export class TeamService {
 
   // Update a team
   async updateTeam(teamId: string, updateTeamPayload: CreateTeamPayload): Promise<TeamDto> {
+    const { memberIds } = updateTeamPayload;
+
     const team = await this.findById(teamId);
     if (!team) {
       throw new EntityNotFoundException();
@@ -137,6 +158,10 @@ export class TeamService {
     merge(team, updateTeamPayload);
     team.updatedAt = new Date();
     await team.save();
+    await this.performerService.updateMany(
+      { _id: { $in: memberIds } },
+      { $addToSet: { teamIds: team._id } }
+    );
     const dto = new TeamDto(team.toObject());
     return dto;
   }

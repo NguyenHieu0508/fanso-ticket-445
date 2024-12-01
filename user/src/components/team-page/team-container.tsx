@@ -37,6 +37,7 @@ const ProfileTab = dynamic(() => import('@components/performer/profile/profile-t
 const ShareButtons = dynamic(() => import('@components/performer/buttons/share-team'));
 // const ModalWelcomeVideo = dynamic(() => import('@components/performer/profile/modal-welcome-video'), { ssr: false });
 const SupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
+const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
 
 type IProps = {
   team: ITeam;
@@ -143,7 +144,6 @@ function TeamContainer({
       getCards();
     }
   }, [currentUser]);
-
   return (
     <div className={style['team-container']}>
       <div className="main-container">
@@ -186,9 +186,11 @@ function TeamContainer({
             <ShareButtons team={team} />
           </div>
           <div className={style.centerContent}>
+            {!team.isTeamSubscribed && (
             <div className={style.leftSection}>
-              <SupportBox banner={team?.supportBanner} price={team.subscriptionPrice} supportText={team.supportBoxText} />
+              <SupportBox team={team} />
             </div>
+            ) }
             <div className={style.rightSection}>
               <p>{team.description}</p>
               {team?.instagram && (
@@ -211,7 +213,7 @@ function TeamContainer({
               <Descriptions.Item>
                 {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                 <a href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`} target="_blank" rel="noopener noreferrer">
-                  <TikTokOutlined style={{ fontSize: '30px', color: 'black', verticalAlign: 'middle' }} />
+                  <TikTokOutlined />
                 </a>
               </Descriptions.Item>
               )}
@@ -225,25 +227,6 @@ function TeamContainer({
           />
         </div>
       </div>
-      {/* {showConfirmSubscriptionModal && (
-        <Modal
-          key="select_form"
-          width={500}
-          centered
-          title={null}
-          open={showConfirmSubscriptionModal}
-          footer={null}
-          onCancel={() => setConfirmSubscriptionModal(false)}
-        >
-          <SubscriptionProvider team={team}>
-            <ConfirmSubscriptionPerformerForm
-              onCancelConfirmSubscription={() => setConfirmSubscriptionModal(false)}
-              team={team}
-              onHandleAddCard={() => setShowAddCardModal(true)}
-            />
-          </SubscriptionProvider>
-        </Modal>
-      ) } */}
       {/* {showUnlockContentModal && (
       <Modal
         key="unlock_form"
@@ -274,7 +257,7 @@ function TeamContainer({
           {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
           <SubscriptionProvider team={team}>
             <h2 className="text-center">Add your card</h2>
-            {subscriptionType === 'monthly' && (
+            {subscriptionType === 'team_monthly' && (
             <>
               <div className="total-due">
                 <h3 className="price">
@@ -298,7 +281,7 @@ function TeamContainer({
               </div>
             </>
             )}
-            {subscriptionType === 'yearly' && (
+            {subscriptionType === 'team-yearly' && (
             <>
               <div className="total-due">
                 <h3 className="price">
@@ -348,6 +331,7 @@ function TeamContainer({
        )}
       {/* {!!team && <ModalWelcomeVideo team={team} />} */}
       {fetching && <div className="text-center"><Spin /></div>}
+      <ConfirmSubscriptionTeam />
     </div>
   );
 }

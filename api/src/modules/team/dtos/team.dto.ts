@@ -45,6 +45,8 @@ export class TeamDto {
 
   tiktok?: string;
 
+  isTeamSubscribed: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -75,6 +77,7 @@ export class TeamDto {
           'managerBankAccount',
           'instagram',
           'tiktok',
+          'isTeamSubscribed',
           'createdAt',
           'updatedAt'
         ])
@@ -98,6 +101,7 @@ export class TeamDto {
       managerBankAccount: this.managerBankAccount,
       tiktok: this.tiktok,
       instagram: this.instagram,
+      isTeamSubscribed: this.isTeamSubscribed,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

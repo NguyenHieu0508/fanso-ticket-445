@@ -75,6 +75,8 @@ export class FeedDto {
 
   isFollowed: boolean;
 
+  isTeamSubscribed: boolean;
+
   constructor(data: Partial<FeedDto>) {
     Object.assign(
       this,
@@ -101,6 +103,7 @@ export class FeedDto {
         'isSale',
         'price',
         'isSubscribed',
+        'isTeamSubscribed',
         'isBought',
         'pollExpiredAt',
         'teaserId',

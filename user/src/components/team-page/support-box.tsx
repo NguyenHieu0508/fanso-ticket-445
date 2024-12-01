@@ -4,46 +4,68 @@ import React from 'react';
 import {
   Card, Button,
   Image,
-  Modal
+  Modal,
+  message
 } from 'antd';
 import ConfirmSubscriptionPerformerForm from '@components/performer/common/select-subscription';
 import SubscriptionProvider from '@components/subscription/subscription-provider';
+import { setSubscription } from '@redux/subscription/actions';
+import Router from 'next/router';
+import { IUser } from '@interfaces/user';
+import { useDispatch, useSelector } from 'react-redux';
+import { ITeam } from '@interfaces/team';
 import styles from './team-container.module.scss';
 
-interface SupportBoxProps {
-    price?: number;
-    supportText?: string;
-    banner? : any;
+interface IProps {
+    team : ITeam;
 }
 
 function SupportBox({
-  price, banner, supportText
-} :SupportBoxProps) {
+  team
+} :IProps) {
+  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const dispatch = useDispatch();
+
+  const handleSubscribe = async (subscriptionType) => {
+    if (!currentUser._id) {
+      message.error('Please log in or register!');
+      dispatch(setSubscription({ showModal: false }));
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
+      return;
+    }
+    dispatch(setSubscription({
+      showTeamModal: true, team, subscriptionType
+    }));
+  };
+
   return (
     <Card className={styles.supportBox}>
       <Image
         loading="lazy"
         fallback="/default-banner.jpeg"
-        src={banner?.url || '/default-banner.jpeg'}
+        src={team.supportBanner?.url || '/default-banner.jpeg'}
         alt="creator-cover"
         sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
       />
       <div className={styles.supportTop}>
         <h2>Be a Team Supporter!</h2>
         <p>
-          {price}
+          {team.subscriptionPrice}
           /month
         </p>
       </div>
-      <p>{supportText}</p>
-      <Button type="primary">Get Membership</Button>
+      <p>{team.supportBoxText}</p>
+      <Button
+        type="primary"
+        onClick={() => handleSubscribe('team_monthly')}
+      >
+        Get Membership
+      </Button>
     </Card>
   );
 }
 
-SupportBox.defaultProps = {
-  banner: {},
-  supportText: 'Unlock exclusive content and access to exclusive features.',
-  price: 0
-};
 export default SupportBox;

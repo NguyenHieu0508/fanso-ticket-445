@@ -42,6 +42,8 @@ import {
   PurchaseItemType
 } from 'src/modules/token-transaction/constants';
 import { SendTipsPayload } from 'src/modules/token-transaction/payloads';
+import { TeamService } from 'src/modules/team/services';
+import { TeamDto } from 'src/modules/team/dtos';
 import {
   PAYMENT_STATUS,
   PAYMENT_TARGET_TYPE,
@@ -54,7 +56,8 @@ import {
 } from '../exceptions';
 import { PaymentTransactionModel } from '../models';
 import {
-  PurchaseTokenPayload, SubscribePerformerPayload
+  PurchaseTokenPayload, SubscribePerformerPayload,
+  SubscribeTeamPayload
 } from '../payloads';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER } from '../providers';
 import { CCBillService } from './ccbill.service';
@@ -77,6 +80,8 @@ export class PaymentService {
     private readonly productService: ProductService,
     @Inject(forwardRef(() => VideoService))
     private readonly videoService: VideoService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
     @Inject(PAYMENT_TRANSACTION_MODEL_PROVIDER)
     private readonly TransactionModel: Model<PaymentTransactionModel>,
     private readonly ccbillService: CCBillService,
@@ -118,6 +123,49 @@ export class PaymentService {
       recurringSubAccountNumber,
       salt
     };
+  }
+
+  private async createTeamSubscriptionPaymentTransaction(
+    team: TeamDto,
+    subscriptionType: string,
+    user: UserDto,
+    paymentGateway: string
+  ) {
+    const price = () => {
+      switch (subscriptionType) {
+        case PAYMENT_TYPE.FREE_SUBSCRIPTION: return 0;
+        case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM: return team.subscriptionPrice;
+        default: return team.subscriptionPrice;
+      }
+    };
+    const totalPrice = price();
+    return this.TransactionModel.create({
+      paymentGateway,
+      source: 'user',
+      sourceId: user._id,
+      target: PAYMENT_TARGET_TYPE.TEAM,
+      targetId: team._id,
+      teamId: team._id,
+      performerId: team.managerBankAccountId,
+      type: subscriptionType,
+      originalPrice: price(),
+      totalPrice,
+      products: [
+        {
+          price: totalPrice,
+          quantity: 1,
+          name: `${subscriptionType} ${team?.name}`,
+          description: `${subscriptionType} ${team?.name}`,
+          productId: team._id,
+          teamId: team._id,
+          productType: PAYMENT_TARGET_TYPE.TEAM
+        }
+      ],
+      status: paymentGateway === 'stripe' ? PAYMENT_STATUS.PENDING : PAYMENT_STATUS.CREATED,
+      paymentResponseInfo: null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
   }
 
   public async createSubscriptionPaymentTransaction(performer: PerformerDto, subscriptionType: string, user: UserDto, paymentGateway = 'stripe', couponInfo = null) {
@@ -235,6 +283,109 @@ export class PaymentService {
           { redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}` }
         );
       }
+      await transaction.save();
+      return new PaymentDto(transaction).toResponse();
+    }
+
+    throw new MissingConfigPaymentException();
+  }
+
+  public async subscribeTeam(
+    payload: SubscribeTeamPayload,
+    user: UserDto
+  ) {
+    const {
+      type, teamId, cardId, successUrl
+    } = payload;
+
+    const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
+
+    // Fetch the team information
+    const team = await this.teamService.findById(teamId);
+    if (!team) throw new EntityNotFoundException('Team not found!');
+    const teamDto = new TeamDto(team);
+
+    // Check if the subscription type is free
+    if (type === SUBSCRIPTION_TYPE.FREE) {
+      const subscription = await this.subscriptionService.findOneSubscription({
+        userId: user._id,
+        teamId
+      });
+      if (subscription && subscription.usedFreeSubscription) {
+        throw new HttpException('You have already subscribed to this team for free!', 422);
+      }
+    }
+
+    // Determine subscription type (free, monthly, yearly)
+    const subscriptionType = type === SUBSCRIPTION_TYPE.FREE
+      ? PAYMENT_TYPE.FREE_SUBSCRIPTION
+      : type === SUBSCRIPTION_TYPE.TEAM_MONTHLY
+        ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM
+        : PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM;
+
+    // Create a subscription transaction
+    const transaction = await this.createTeamSubscriptionPaymentTransaction(
+      teamDto,
+      subscriptionType,
+      user,
+      paymentGateway
+    );
+
+    if (paymentGateway === 'stripe') {
+      // Ensure a valid payment card is provided
+      if (!cardId) {
+        throw new HttpException('Please add a payment card', 422);
+      }
+
+      // Create a subscription plan for the team
+      const plan = await this.stripeService.createTeamSubscriptionPlan(
+        transaction,
+        team._id,
+        user,
+        cardId,
+        successUrl
+      );
+
+      if (plan) {
+        // Update the transaction status and save response data
+        transaction.status = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION
+          ? PAYMENT_STATUS.SUCCESS
+          : PAYMENT_STATUS.CREATED;
+        transaction.paymentResponseInfo = plan;
+        transaction.invoiceId = plan.latest_invoice as any;
+
+        // Update subscription with Stripe subscription ID
+        await this.subscriptionService.updateSubscriptionId(
+          new PaymentDto(transaction),
+          plan.id
+        );
+      }
+
+      // Handle free subscriptions: set status to SUCCESS and trigger related events
+      if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
+        transaction.status = PAYMENT_STATUS.SUCCESS;
+
+        // Publish subscription success event to a queue
+        await this.queueEventService.publish(
+          TRANSACTION_SUCCESS_CHANNEL,
+          {
+            channel: TRANSACTION_SUCCESS_CHANNEL,
+            eventName: EVENT.CREATED,
+            data: new PaymentDto(transaction)
+          }
+        );
+
+        // Emit socket event to notify user
+        await this.socketUserService.emitToUsers(
+          transaction.sourceId,
+          'payment_status_callback',
+          {
+            redirectUrl: `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&teamId=${transaction.teamId}`
+          }
+        );
+      }
+
+      // Save the transaction and return the response
       await transaction.save();
       return new PaymentDto(transaction).toResponse();
     }

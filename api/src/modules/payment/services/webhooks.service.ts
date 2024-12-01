@@ -173,7 +173,8 @@ export class WebhooksPaymentService {
       sourceId,
       target,
       targetId,
-      performerId: targetId,
+      performerId: ![PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(type) ? targetId : null,
+      teamId: [PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(type) ? targetId : null,
       type: type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : type,
       originalPrice,
       totalPrice,
@@ -255,7 +256,7 @@ export class WebhooksPaymentService {
         transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
       case 'payment_intent.succeeded':
-        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
+        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
           if (transaction.status === PAYMENT_STATUS.SUCCESS) {
             // create new record for renewal
             const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;

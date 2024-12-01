@@ -14,6 +14,8 @@ export const PAYMENT_TYPE = {
   FREE_SUBSCRIPTION: 'free_subscription',
   MONTHLY_SUBSCRIPTION: 'monthly_subscription',
   YEARLY_SUBSCRIPTION: 'yearly_subscription',
+  MONTHLY_SUBSCRIPTION_TEAM: 'monthly_subscription_team',
+  YEARLY_SUBSCRIPTION_TEAM: 'yearly_subscription_team',
   TIP: 'tip',
   PRODUCT: 'product',
   FEED: 'feed',
@@ -22,8 +24,8 @@ export const PAYMENT_TYPE = {
 
 export const PAYMENT_TARGET_TYPE = {
   TOKEN_PACKAGE: 'token_package',
-  PERFORMER: 'performer'
-
+  PERFORMER: 'performer',
+  TEAM: 'team'
 };
 
 export const TRANSACTION_SUCCESS_CHANNEL = 'TRANSACTION_SUCCESS_CHANNEL';

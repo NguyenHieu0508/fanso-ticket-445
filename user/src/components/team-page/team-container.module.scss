@@ -171,6 +171,8 @@
             color: var(--colorPrimary);
             font-size: 18px;
           }
+
+
         }
 
         .cover-upload {
@@ -288,6 +290,12 @@
           }
         }
       }
+    }
+
+    :global .anticon-tik-tok {
+      color: var(--colorBlack);
+      font-size: 30px;
+      vertical-align: middle;
     }
   }
 

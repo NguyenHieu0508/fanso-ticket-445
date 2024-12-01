@@ -346,6 +346,13 @@ const performerSchema = new mongoose.Schema({
       _id: false
 
     }
+  ],
+  teamIds: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      _id: false,
+      index: true
+    }
   ]
 });
 

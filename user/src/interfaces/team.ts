@@ -39,6 +39,8 @@ export interface ITeam {
 
   tiktok? : string;
 
+  isTeamSubscribed : boolean;
+
   createdAt: Date;
 
   updatedAt: Date;

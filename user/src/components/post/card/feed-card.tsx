@@ -90,7 +90,7 @@ function FeedCard({
     };
   }, [socket]);
 
-  let canView = (!feed.isSale && feed.isSubscribed)
+  let canView = (!feed.isSale && (feed.isSubscribed || feed.isTeamSubscribed))
     || (feed.isSale && feed.price && isBought)
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price);

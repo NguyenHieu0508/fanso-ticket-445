@@ -55,6 +55,9 @@ export class Team extends Document {
     stripeAccountId: string; // Shared Stripe Connected Account ID
 
   @Prop()
+    stripeProductId : string;
+
+  @Prop()
     instagram: string;
 
   @Prop()

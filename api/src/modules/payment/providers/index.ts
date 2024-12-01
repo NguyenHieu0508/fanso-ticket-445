@@ -10,9 +10,11 @@ import {
   StripeWebhookLogSchema,
   SubscriptionPlanSchema
 } from '../schemas';
+import { SubscriptionTeamPlanSchema } from '../schemas/subscription-team-plan.schema';
 
 export const PAYMENT_TRANSACTION_MODEL_PROVIDER = 'PAYMENT_TRANSACTION_MODEL_PROVIDER';
 export const SUBSCRIPTION_PLAN_MODEL_PROVIDER = 'SUBSCRIPTION_PLAN_MODEL_PROVIDER';
+export const SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER = 'SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER';
 export const PAYMENT_CUSTOMER_MODEL_PROVIDER = 'PAYMENT_CUSTOMER_MODEL_PROVIDER';
 export const PAYMENT_CARD_MODEL_PROVIDER = 'PAYMENT_CARD_MODEL_PROVIDER';
 export const STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER = 'STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER';
@@ -29,6 +31,11 @@ export const paymentProviders = [
   {
     provide: SUBSCRIPTION_PLAN_MODEL_PROVIDER,
     useFactory: (connection: Connection) => connection.model('SubscriptionPlans', SubscriptionPlanSchema),
+    inject: [MONGO_DB_PROVIDER]
+  },
+  {
+    provide: SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('SubscriptionTeamPlans', SubscriptionTeamPlanSchema),
     inject: [MONGO_DB_PROVIDER]
   },
   {

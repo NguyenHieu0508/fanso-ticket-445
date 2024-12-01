@@ -168,6 +168,10 @@ export class PerformerService {
     return this.performerModel.updateOne(query, params, options);
   }
 
+  public async updateMany(query: any, params: any, options = {}): Promise<any> {
+    return this.performerModel.updateMany(query, params, options);
+  }
+
   public async findByUsername(
     username: string,
     countryCode?: string,

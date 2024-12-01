@@ -31,6 +31,8 @@ export class PaymentTransactionModel extends Document {
 
   performerId: Types.ObjectId;
 
+  teamId: Types.ObjectId;
+
   couponInfo: any;
 
   // subscription, store, etc...

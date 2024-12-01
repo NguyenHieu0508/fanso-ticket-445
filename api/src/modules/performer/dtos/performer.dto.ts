@@ -257,6 +257,8 @@ export class PerformerDto {
 
   stripeRiskReview: string[];
 
+  teamIds: string[];
+
   teams : any;
 
   constructor(data: Partial<any>) {
@@ -361,6 +363,7 @@ export class PerformerDto {
         'stripeInfo',
         'stripeCurrentlyDue',
         'stripeRiskReview',
+        'teamIds',
         'teams'
       ])
     );
@@ -460,6 +463,7 @@ export class PerformerDto {
       isPerformerAutoFollow: this.isPerformerAutoFollow,
       autoFollowNewPerformer: this.autoFollowNewPerformer,
       stripeInfo: this.stripeInfo,
+      teamIds: this.teamIds,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

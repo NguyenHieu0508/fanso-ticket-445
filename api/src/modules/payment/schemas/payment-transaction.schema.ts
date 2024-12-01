@@ -27,6 +27,10 @@ export const PaymentTransactionSchema = new Schema({
     type: Schema.Types.ObjectId,
     index: true
   },
+  teamId: {
+    type: Schema.Types.ObjectId,
+    index: true
+  },
   // subscription, store, etc...
   type: {
     type: String,

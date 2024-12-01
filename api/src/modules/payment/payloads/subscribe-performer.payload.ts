@@ -31,3 +31,29 @@ export class SubscribePerformerPayload {
   @IsOptional()
     successUrl: string;
 }
+
+export class SubscribeTeamPayload {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+    teamId: string;
+
+  @IsString()
+  @IsOptional()
+    cardId: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsIn(['team_monthly', 'team_yearly', 'free'])
+    type: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    paymentGateway: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    successUrl: string;
+}

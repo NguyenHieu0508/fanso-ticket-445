@@ -14,7 +14,7 @@ import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { OrderService } from 'src/modules/order/services';
-import { SubscribePerformerPayload } from '../payloads';
+import { SubscribePerformerPayload, SubscribeTeamPayload } from '../payloads';
 import { PaymentService } from '../services/payment.service';
 import { StripeService } from '../services/stripe.service';
 
@@ -33,12 +33,25 @@ export class PaymentController {
   @UseGuards(RoleGuard)
   @Roles('user')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async create(
+  async createPerformerSubscribe(
     @CurrentUser() user: UserDto,
     @Body() payload: SubscribePerformerPayload
   ): Promise<DataResponse<any>> {
     const order = await this.orderService.createForPerformerSubscription(payload, user);
     const info = await this.paymentService.subscribePerformer(payload, user, order);
+    return DataResponse.ok(info);
+  }
+
+  @Post('/subscribe/team')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('user')
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async createTeamSubscribe(
+    @CurrentUser() user: UserDto,
+    @Body() payload: SubscribeTeamPayload
+  ): Promise<DataResponse<any>> {
+    const info = await this.paymentService.subscribeTeam(payload, user);
     return DataResponse.ok(info);
   }
 

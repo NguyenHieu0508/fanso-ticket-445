@@ -17,3 +17,21 @@ export class SubscriptionPlanModel extends Document {
 
   updatedAt: Date;
 }
+
+export class SubscriptionTeamPlanModel extends Document {
+  teamId: Types.ObjectId;
+
+  paymentGateway: string;
+
+  subscriptionType: string;
+
+  price: number;
+
+  planId: string;
+
+  metaData: any;
+
+  createdAt: Date;
+
+  updatedAt: Date;
+}

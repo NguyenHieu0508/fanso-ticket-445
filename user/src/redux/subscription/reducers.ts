@@ -7,8 +7,11 @@ import { setSubscription } from './actions';
 const initialState = {
   showModal: false,
   showOrderModal: false,
+  showTeamModal: false,
+  showTeamOrderModal: false,
   performer: {},
   subscriptionType: 'monthly',
+  team: {},
   postId: null
 };
 

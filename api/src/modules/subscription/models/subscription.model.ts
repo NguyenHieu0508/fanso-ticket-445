@@ -7,6 +7,8 @@ export class SubscriptionModel extends Document {
 
   performerId: Types.ObjectId;
 
+  teamId: Types.ObjectId;
+
   subscriptionId: string;
 
   transactionId: Types.ObjectId;

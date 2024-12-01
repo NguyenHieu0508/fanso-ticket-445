@@ -64,12 +64,11 @@ export class CreateTeamPayload {
 
   @IsOptional()
   @IsString()
-  @ApiProperty({ description: "Instagram link", nullable: true })
+  @ApiProperty({ description: 'Instagram link', nullable: true })
     instagram: string;
-
 
   @IsOptional()
   @IsString()
-  @ApiProperty({ description: "Tiktok link", nullable: true })
+  @ApiProperty({ description: 'Tiktok link', nullable: true })
     tiktok: string;
 }

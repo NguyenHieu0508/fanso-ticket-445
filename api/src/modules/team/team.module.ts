@@ -4,6 +4,7 @@ import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
 import { PaymentModule } from '../payment/payment.module';
+import { SubscriptionModule } from '../subscription/subscription.module';
 
 import { PerformerModule } from '../performer/performer.module';
 
@@ -24,8 +25,8 @@ import { Team, TeamSchema } from './schemas';
     forwardRef(() => AuthModule),
     forwardRef(() => FileModule),
     forwardRef(() => PerformerModule),
-    forwardRef(() => PaymentModule)
-
+    forwardRef(() => PaymentModule),
+    forwardRef(() => SubscriptionModule)
   ],
   providers: [TeamService, TeamSearchService],
   controllers: [AdminTeamController, TeamController],

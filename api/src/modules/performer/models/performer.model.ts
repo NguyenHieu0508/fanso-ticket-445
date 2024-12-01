@@ -189,4 +189,6 @@ export class PerformerModel extends Document {
   stripeCurrentlyDue: string[];
 
   stripeRiskReview: string[];
+
+  teamIds: string[];
 }

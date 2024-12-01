@@ -32,14 +32,15 @@ import { MESSAGE_TYPE } from 'src/modules/message/constants';
 import { MessageService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
 import { EarningService } from 'src/modules/earning/services/earning.service';
+import { TeamService } from 'src/modules/team/services';
 import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from '../constants';
 import {
-  CheckoutSessionModel, PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel
+  CheckoutSessionModel, PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel,
+  SubscriptionPlanModel, SubscriptionTeamPlanModel
 } from '../models';
-import { SubscriptionPlanModel } from '../models/subscription-plan.model';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import {
-  STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER, CHECKOUT_SESSION_MODEL_PROVIDER
+  STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER, SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER, CHECKOUT_SESSION_MODEL_PROVIDER
 } from '../providers';
 import { CustomerCardService } from './customer-card.service';
 import { StripeCheckoutSessionPayload } from '../payloads';
@@ -73,6 +74,8 @@ export class StripeService {
     private readonly stripeIdentityModel: Model<StripeIdentityModel>,
     @Inject(SUBSCRIPTION_PLAN_MODEL_PROVIDER)
     private readonly subscriptionPlanModel: Model<SubscriptionPlanModel>,
+    @Inject(SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER)
+    private readonly subscriptionTeamPlanModel: Model<SubscriptionTeamPlanModel>,
     @Inject(CHECKOUT_SESSION_MODEL_PROVIDER)
     private readonly checkoutSessionModel: Model<CheckoutSessionModel>,
     @Inject(forwardRef(() => CustomerCardService))
@@ -94,7 +97,9 @@ export class StripeService {
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => EarningService))
-    private readonly earningService: EarningService
+    private readonly earningService: EarningService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
 
   ) { }
 
@@ -216,6 +221,108 @@ export class StripeService {
       return newProduct;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create a subscription plan on Stripe error, please try again later', 400);
+    }
+  }
+
+  public async createStripeTeamProduct(teamId: string, type :string): Promise<any> {
+    try {
+      const stripe = this.getCredentials();
+      const team = await this.teamService.findById(teamId);
+      if (!team) throw new HttpException('Team not found', 404);
+      // If Stripe Product ID already exists, return the product
+      const price = team.subscriptionPrice;
+
+      const plan = await this.subscriptionPlanModel.findOne({
+        teamId: team._id,
+        subscriptionType: type,
+        price
+      });
+      if (plan) return plan;
+
+      // Create a new Stripe Product
+      const stripeProduct = await stripe.products.create({
+        name: `Subscription for ${team.name}`,
+        description: `Support the ${team.name} team.`
+      });
+      // Save the Stripe Product ID to the team
+      team.stripeProductId = stripeProduct.id;
+      await team.save();
+
+      // return stripeProduct;
+      const newProduct = await this.subscriptionTeamPlanModel.create({
+        teamId: team._id,
+        subscriptionType: type,
+        price,
+        planId: stripeProduct.id,
+        metaData: stripeProduct
+      });
+      return newProduct;
+    } catch (error) {
+      throw new HttpException(
+        error?.raw?.message || 'Error creating Stripe product',
+        400
+      );
+    }
+  }
+
+  public async createTeamSubscriptionPlan(
+    transaction: PaymentTransactionModel,
+    teamId: string,
+    user: UserDto,
+    cardId: string,
+    successUrl: string
+  ): Promise<any> {
+    try {
+      const stripe = this.getCredentials();
+      // Get team details
+      const team = await this.teamService.findById(teamId);
+      if (!team) throw new HttpException('Team not found', 404);
+      // Ensure a Stripe Product exists for the team
+      const product = await this.createStripeTeamProduct(teamId, transaction.type);
+      // Retrieve or create Stripe Customer for the user
+      const customer = await this.retrieveCustomer(user);
+      // Create a subscription plan for the team
+      const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? team.subscriptionPrice : transaction.totalPrice;
+      const commission = 0.2;
+
+      console.log('PRo :', product);
+
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.customerId,
+        default_payment_method: cardId,
+        automatic_tax: { enabled: !!customer.address },
+        metadata: {
+          transactionId: transaction._id.toString(),
+          success_url: successUrl
+        },
+        items: [
+          {
+            price_data: {
+              currency: 'usd',
+              unit_amount: 100 * price,
+              product: product.planId,
+              recurring: {
+                interval: 'month',
+                interval_count: transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 12 : 1
+              }
+            },
+            metadata: {
+              transactionId: transaction._id.toString(),
+              success_url: successUrl
+            }
+          }
+        ],
+        transfer_data: {
+          destination: 'acct_1Q7rIXFZmyYJ1tjI',
+          amount_percent: 100 - commission * 100 // % percentage,
+        }
+      });
+      return subscription;
+    } catch (error) {
+      throw new HttpException(
+        error?.raw?.message || 'Error creating subscription plan',
+        400
+      );
     }
   }
 
@@ -878,6 +985,123 @@ export class StripeService {
     }
   }
 
+  public async createTeamCheckoutSession(payload: StripeCheckoutSessionPayload, user: UserDto) {
+    try {
+      // refInfo - payload contain info about reference : product,tip,... payload
+      const {
+        amount, performerId, refType, refId, refInfo, currencyCode, successUrl
+      } = payload;
+
+      const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
+      if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
+      const performer = await this.performerService.findById(performerId);
+      if (!performer) throw new NotFoundException('Creator was not found');
+      const performerDto = new PerformerDto(performer);
+      const customer = await this.retrieveCustomer(user);
+      if (!customer) throw new NotFoundException('Customer was not found');
+      // const existCheckoutSession = await this.paymentService.findOne({ performerId: performer._id, status: 'pending' });
+      // if (existCheckoutSession) return existCheckoutSession;
+
+      const stripe = this.getCredentials();
+      const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
+      const transaction = await this.updateCheckoutTransaction(performerId, user._id, refId, refInfo, refType);
+
+      const stripeCheckoutPayload: any = {
+        ui_mode: 'hosted',
+        mode: 'payment',
+        client_reference_id: user._id,
+        payment_method_types: ['card'],
+        saved_payment_method_options: { payment_method_save: 'enabled' },
+        automatic_tax: { enabled: true },
+        customer: customer?.customerId,
+        customer_update: { address: 'auto' },
+        billing_address_collection: 'required',
+        line_items: [
+          {
+            quantity: refInfo?.quantity || 1
+          }
+        ],
+        payment_intent_data: {
+          metadata: {
+            payment_flow: 'checkout-session',
+            transactionId: transaction._id.toString(),
+            refId,
+            refInfo: JSON.stringify(refInfo)
+          }
+        },
+        success_url: successUrl,
+        metadata: {
+          type: refType,
+          transactionId: transaction._id.toString()
+        }
+      };
+      // TIP
+      if (refType === CHECKOUT_TYPE.TIP) {
+        stripeCheckoutPayload.line_items[0].price_data = {
+          currency: currencyCode || 'usd', // Currency of the tip
+          product_data: {
+            name: refType // Description of the payment (e.g., "Tip")
+          },
+          unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
+        };
+
+        stripeCheckoutPayload.payment_intent_data.transfer_data = {
+          destination: performer.stripeAccountId,
+          amount: Math.round(amount * 100 - amount * 100 * commission)
+        };
+        // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for athlete ${getPersonName(performerDto)} ${amount}$`;
+      }
+      // Post,Product,Video
+      if ([CHECKOUT_TYPE.FEED, CHECKOUT_TYPE.PRODUCT, CHECKOUT_TYPE.VIDEO].includes(refType)) {
+        // info of post || product || video
+        const productInfo = await this.paymentService.findCheckoutProduct(refId, refType);
+        if (!productInfo) {
+          throw new NotFoundException('Product was not found');
+        }
+        stripeCheckoutPayload.line_items[0].price_data = {
+          currency: currencyCode || 'usd', // Currency of the tip
+          product_data: {
+            name: refType // Description of the payment
+          },
+          unit_amount: productInfo.price * 100 // Custom amount in cents (e.g., 500 = $5)
+        };
+        stripeCheckoutPayload.payment_intent_data.transfer_data = {
+          destination: performer.stripeAccountId,
+          amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1)
+        };
+        // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1);
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${productInfo.price * (refInfo?.quantity || 1)}$`;
+      }
+      const session = await stripe.checkout.sessions.create(
+        stripeCheckoutPayload
+      );
+      // eslint-disable-next-line new-cap
+      const checkSession = new this.checkoutSessionModel({
+        sourceId: user._id,
+        targetId: performer._id,
+        paymentGateway
+      });
+      checkSession.sessionId = session.id;
+      checkSession.amountSubtotal = session.amount_subtotal;
+      checkSession.amountTotal = session.amount_total;
+      checkSession.liveMode = session.livemode;
+      checkSession.paymentStatus = session.payment_status;
+      checkSession.uiMode = session.ui_mode;
+      checkSession.metaData = session.metadata;
+      checkSession.currency = session.currency;
+      checkSession.customer = session.customer.toString();
+      checkSession.mode = session.mode;
+      checkSession.status = 'active';
+      checkSession.mode = session.mode;
+      checkSession.url = session.url;
+      await checkSession.save();
+      return new CheckoutSessionDto(checkSession).toResponse();
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
+    }
+  }
+
   public async updateCheckoutTransaction(
     performerId: string | Types.ObjectId,
     sourceId: string | Types.ObjectId,
@@ -1152,5 +1376,35 @@ export class StripeService {
     this.earningService.updateOne({ transactionId }, { $inc: { netPrice: -(halfStripeFee / 100) } });
 
     return `Stripe fee split successfully: Platform and Connected Account each cover ${halfStripeFee / 100}`;
+  }
+
+  async processPayouts(teamId: string, threshold: number = 5000) { // Default $50 threshold
+    const team = await this.teamService.findById(teamId);
+    if (!team) throw new Error('Team not found');
+    const stripe = await this.getCredentials();
+    const payouts: { memberId: string; amount: number }[] = [];
+    // Check balances and create payouts for eligible members
+    team.balances.forEach((balance, memberId) => {
+      if (balance >= threshold) {
+        payouts.push({ memberId, amount: balance });
+        team.balances.set(memberId, 0); // Reset balance after payout
+      }
+    });
+    await team.save();
+    // eslint-disable-next-line no-restricted-syntax
+    for (const payout of payouts) {
+      stripe.transfers.create({
+        amount: payout.amount,
+        currency: 'usd',
+        destination: this.memberIdToStripeAccountId(payout.memberId) // Map memberId to Stripe Account ID
+      });
+    }
+    return payouts;
+  }
+
+  // Utility function to map memberId to their Stripe account
+  memberIdToStripeAccountId(memberId: string): string {
+    // Logic to fetch Stripe Account ID for a given member ID
+    return 'acct_1234...'; // Example
   }
 }
