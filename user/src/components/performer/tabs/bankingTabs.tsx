@@ -32,7 +32,7 @@ function BankingSettingsTabs() {
         )}
         key="stripe"
       >
-        <StripeConnectForm />
+        <StripeConnectForm type="individual" />
       </Tabs.TabPane>
       )}
       <Tabs.TabPane

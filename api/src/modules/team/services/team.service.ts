@@ -46,6 +46,10 @@ export class TeamService {
     return data;
   }
 
+  public async updateOne(query: any, params: any, options = {}) {
+    return this.TeamModel.updateOne(query, params, options);
+  }
+
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
     const data = await this.TeamModel.find({ memberIds: athleteId.toString() });
     return data;
@@ -99,20 +103,19 @@ export class TeamService {
     const { managerBankAccountId, memberIds } = payload;
     const manager = await this.performerService.findById(managerBankAccountId);
     if (!manager) throw new Error('Not found manager');
-    const stripeAccount = await this.stripeService.createTeamAccount(manager);
-
-    const team = new this.TeamModel(
-      {
-        ...payload,
-        stripeAccountId: stripeAccount.accountId
-
-      }
-    );
+    const team = new this.TeamModel(payload);
     await team.save();
-    await this.performerService.updateMany(
-      { _id: { $in: memberIds } },
-      { $addToSet: { teamIds: team._id } }
-    );
+    await Promise.all([
+      this.performerService.updateMany(
+        { _id: { $in: memberIds } },
+        { $addToSet: { teamIds: team._id } }
+      ),
+      this.performerService.updateOne(
+        { _id: managerBankAccountId },
+        { $addToSet: { teamManageIds: team._id } }
+      )
+    ]);
+
     const teamDto = new TeamDto(team);
     return teamDto;
   }
@@ -144,6 +147,19 @@ export class TeamService {
     const team = await this.TeamModel.findByIdAndDelete(teamId);
     if (!team) throw new EntityNotFoundException();
     team.posterId && (await this.fileService.remove(team.posterId));
+    team.logoId && (await this.fileService.remove(team.logoId));
+    team.supportBannerId && (await this.fileService.remove(team.supportBannerId));
+
+    await Promise.all([
+      this.performerService.updateMany(
+        { _id: { $in: team.memberIds } },
+        { $pull: { teamIds: team._id } }
+      ),
+      this.performerService.updateOne(
+        { _id: team.managerBankAccountId },
+        { $pull: { teamManageIds: team._id } }
+      )
+    ]);
     return team;
   }
 

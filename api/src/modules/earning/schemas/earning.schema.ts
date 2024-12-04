@@ -13,6 +13,10 @@ export const EarningSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     index: true
   },
+  teamId: {
+    type: mongoose.Schema.Types.ObjectId,
+    index: true
+  },
   // group of item and rename
   sourceType: {
     type: String,

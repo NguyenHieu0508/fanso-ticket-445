@@ -10,19 +10,17 @@ import {
   UsePipes,
   Get,
   Inject,
-  forwardRef
+  forwardRef,
+  Query
 } from '@nestjs/common';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { Model } from 'mongoose';
 import { PerformerService } from 'src/modules/performer/services';
-import { StripeService, WebhooksPaymentService } from '../services';
-import { AuthorizeCardPayload, StripeCheckoutSessionPayload } from '../payloads';
-import { StripeConnectAccountModel } from '../models';
-import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER } from '../providers';
+import { StripeService } from '../services';
+import { AuthorizeCardPayload, ConnectAccountPayload, StripeCheckoutSessionPayload } from '../payloads';
 
 @Injectable()
 @Controller('stripe')
@@ -30,11 +28,7 @@ export class StripeController {
   constructor(
     private readonly stripeService: StripeService,
     @Inject(forwardRef(() => PerformerService))
-    private readonly performerService: PerformerService,
-    @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
-    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
-    private readonly webhooksPaymentService: WebhooksPaymentService
-
+    private readonly performerService: PerformerService
   ) {}
 
   @Post('/cards')
@@ -55,9 +49,10 @@ export class StripeController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   async create(
-    @CurrentUser() user: PerformerDto
+    @CurrentUser() user: PerformerDto,
+    @Body() payload: ConnectAccountPayload
   ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.createConnectAccount(user);
+    const info = await this.stripeService.createConnectAccount(user, payload);
     return DataResponse.ok(info);
   }
 
@@ -66,9 +61,10 @@ export class StripeController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   async reconnect(
-    @CurrentUser() user: PerformerDto
+    @CurrentUser() user: PerformerDto,
+    @Body() payload: ConnectAccountPayload
   ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.reConnectAccount(user);
+    const info = await this.stripeService.reConnectAccount(user, payload);
     return DataResponse.ok(info);
   }
 
@@ -77,9 +73,10 @@ export class StripeController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   async myAccount(
-    @CurrentUser() user: PerformerDto
+    @CurrentUser() user: PerformerDto,
+    @Query() req : ConnectAccountPayload
   ) {
-    const resp = await this.stripeService.retrieveConnectAccount(user);
+    const resp = await this.stripeService.retrieveConnectAccount(user, req);
     return DataResponse.ok(resp);
   }
 
@@ -88,22 +85,12 @@ export class StripeController {
   @UseGuards(RoleGuard)
   @Roles('performer')
   async loginLink(
-    @CurrentUser() user: UserDto
+    @CurrentUser() user: UserDto,
+    @Query() req : ConnectAccountPayload
   ) {
-    const resp = await this.stripeService.getExpressLoginLink(user);
+    const resp = await this.stripeService.getExpressLoginLink(user, req);
     return DataResponse.ok(resp);
   }
-
-  // @Get('accounts/session')
-  // @HttpCode(HttpStatus.OK)
-  // @UseGuards(RoleGuard)
-  // @Roles('performer')
-  // async accountSession(
-  //   @CurrentUser() user: UserDto
-  // ) {
-  //   const resp = await this.stripeService.getAccountSession(user);
-  //   return DataResponse.ok(resp);
-  // }
 
   @Post('/session')
   @HttpCode(HttpStatus.OK)

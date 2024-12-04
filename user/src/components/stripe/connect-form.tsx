@@ -1,3 +1,4 @@
+import { ITeam } from '@interfaces/team';
 import { IUser } from '@interfaces/user';
 import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
@@ -9,7 +10,12 @@ import {
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-export default function StripeConnectForm() {
+interface IProps {
+  type : string;
+  team? : ITeam;
+}
+
+export default function StripeConnectForm({ type = 'individual', team } : IProps) {
   const [fetching, setFetching] = useState(false);
   const [submiting, setSubmiting] = useState(false);
   const [connectAccount, setConnectAccount] = useState(null);
@@ -20,8 +26,8 @@ export default function StripeConnectForm() {
     try {
       setFetching(true);
       const [loginLink, account] = await Promise.all([
-        stripeService.loginLink(),
-        stripeService.retrieveStripeAccount()
+        stripeService.loginLink({ type, teamId: team?._id }),
+        stripeService.retrieveStripeAccount({ type, teamId: team?._id })
       ]);
       setConnectUrl(loginLink.data.url);
       setConnectAccount(account.data);
@@ -32,8 +38,13 @@ export default function StripeConnectForm() {
 
   const onConnect = async (reconnect = false) => {
     try {
+      let resp = null;
       setSubmiting(true);
-      const resp = reconnect ? (await stripeService.reconnectStripeAccount()).data : (await stripeService.connectStripeAccount()).data;
+      if (type === 'team') {
+        resp = reconnect ? (await stripeService.reconnectStripeAccount({ type, teamId: team._id })).data : (await stripeService.connectStripeAccount({ type, teamId: team._id })).data;
+      } else {
+        resp = reconnect ? (await stripeService.reconnectStripeAccount({ type })).data : (await stripeService.connectStripeAccount({ type })).data;
+      }
       if (resp.url) {
         window.location.href = resp.url;
       }
@@ -93,7 +104,6 @@ export default function StripeConnectForm() {
         title="Thanks for connecting your account. We are reviewing your information."
       />
       )}
-
       {(connectAccount?.status === 'rejected' && !fetching) && (
       <Result
         status="warning"
@@ -129,3 +139,7 @@ export default function StripeConnectForm() {
     </div>
   );
 }
+
+StripeConnectForm.defaultProps = {
+  team: null
+};

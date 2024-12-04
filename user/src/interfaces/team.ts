@@ -41,6 +41,8 @@ export interface ITeam {
 
   isTeamSubscribed : boolean;
 
+  managerBankAccountId : string;
+
   createdAt: Date;
 
   updatedAt: Date;

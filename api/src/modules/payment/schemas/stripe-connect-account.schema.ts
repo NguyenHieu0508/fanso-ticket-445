@@ -33,6 +33,13 @@ export const StripeConnectAccountSchema = new Schema({
   metaData: {
     type: Schema.Types.Mixed
   },
+  type: {
+    type: String,
+    default: 'individual'
+  },
+  teamId: {
+    type: Schema.Types.ObjectId
+  },
   status: {
     type: String,
     default: 'pending'

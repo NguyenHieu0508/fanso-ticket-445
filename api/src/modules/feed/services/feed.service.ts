@@ -126,7 +126,7 @@ export class FeedService {
       }) : []
     ]);
     // teamIds of all source performers of feed
-    const teamIds = flattenDeep([performers.map((p) => [p.teamIds])]);
+    const teamIds = flattenDeep([performers.map((p) => [p.teamIds])]).filter((teamId) => teamId);
     // list teams this user have subscribed?
     const teamSubscriptions = user && user._id ? await this.subscriptionService.findSubscriptionList({
       userId: user._id,
@@ -145,6 +145,16 @@ export class FeedService {
       feed.isFollowed = !!follows.find((fol) => `${fol.followingId}` === `${f.fromSourceId}`);
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
+      }
+      const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
+      if (performer) {
+        feed.performer = performer.toPublicDetailsResponse();
+        // check fromSourceId exists in memberIds of teamSubscriptions
+        const teamSubscription = teamSubscriptions.find((s) => performer?.teamIds?.length && performer.teamIds.map((p) => p.toString()).includes(s.teamId.toString()));
+        feed.isTeamSubscribed = teamSubscription && moment().isBefore(teamSubscription.expiredAt);
+        if (subscription && subscription.usedFreeSubscription) {
+          feed.performer.isFreeSubscription = false;
+        }
       }
       const feedFileStringIds = (f.fileIds || []).map((fileId) => fileId.toString());
       const feedPollStringIds = (f.pollIds || []).map((pollId) => pollId.toString());
@@ -175,16 +185,7 @@ export class FeedService {
           url: teaser.getUrl()
         };
       }
-      const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
-      if (performer) {
-        feed.performer = performer.toPublicDetailsResponse();
-        // check fromSourceId exists in memberIds of teamSubscriptions
-        const teamSubscription = teamSubscriptions.find((s) => performer.teamIds.map((p) => p.toString()).includes(s.teamId.toString()));
-        feed.isTeamSubscribed = teamSubscription && moment().isBefore(teamSubscription.expiredAt);
-        if (subscription && subscription.usedFreeSubscription) {
-          feed.performer.isFreeSubscription = false;
-        }
-      }
+
       return feed;
     });
   }
@@ -424,7 +425,7 @@ export class FeedService {
         }) : [],
         user ? this.followService.find({ followerId: user._id }) : []
       ]);
-      const subPerIds = subscriptions.map((s) => `${s.performerId}`);
+      const subPerIds = subscriptions.filter((s) => s.performerId).map((s) => `${s.performerId}`);
       const folPerIds = follows.map((s) => `${s.followingId}`);
       const performerIds = uniq(subPerIds.concat(folPerIds));
       query.fromSourceId = { $in: performerIds, $nin: hideAccountIds };

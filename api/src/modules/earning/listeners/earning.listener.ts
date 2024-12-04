@@ -109,6 +109,7 @@ export class TransactionEarningListener {
     const commission = performer.commissionPercentage || settingCommission;
     const netPrice = transaction.totalPrice - transaction.totalPrice * commission;
     const newEarning = new this.PerformerEarningModel();
+    transaction.teamId && newEarning.set('teamId', transaction.teamId);
     newEarning.set('siteCommission', commission);
     newEarning.set('grossPrice', transaction.totalPrice);
     newEarning.set('netPrice', netPrice);

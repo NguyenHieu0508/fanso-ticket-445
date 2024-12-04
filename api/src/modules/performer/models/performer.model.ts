@@ -191,4 +191,6 @@ export class PerformerModel extends Document {
   stripeRiskReview: string[];
 
   teamIds: string[];
+
+  teamManageIds: string[];
 }

@@ -20,6 +20,10 @@ export class StripeConnectAccountModel extends Document {
 
   detailsSubmitted: boolean;
 
+  type : string;
+
+  teamId: ObjectId;
+
   status : string;
 
   createdAt: Date;

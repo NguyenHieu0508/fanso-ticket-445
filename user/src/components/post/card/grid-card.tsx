@@ -22,10 +22,11 @@ interface IProps {
 
 function FeedGridCard({ feed }: IProps) {
   const user = useSelector((state: any) => state.user.current);
-  let canView = (!feed.isSale && (feed.isSubscribed || feed.isTeamSubscribed))
+  let canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
     || ['text', 'scheduled-streaming'].includes(feed.type)
-    || (feed.isSale && !feed.price);
+    || (feed.isSale && !feed.price)
+    || feed.isTeamSubscribed;
 
   if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
     canView = false;

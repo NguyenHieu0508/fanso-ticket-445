@@ -350,8 +350,13 @@ const performerSchema = new mongoose.Schema({
   teamIds: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      _id: false,
-      index: true
+      _id: false
+    }
+  ],
+  teamManageIds: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      _id: false
     }
   ]
 });

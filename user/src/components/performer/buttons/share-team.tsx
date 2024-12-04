@@ -1,4 +1,4 @@
-import { ITeam } from '@interfaces/index';
+import { ITeam, IUser } from '@interfaces/index';
 import { useSelector } from 'react-redux';
 import {
   FacebookIcon,
@@ -11,6 +11,10 @@ import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import getConfig from 'next/config';
 import { stripTags } from '@lib/string';
+import {
+  TeamOutlined
+} from '@ant-design/icons';
+import Router from 'next/router';
 import style from './share-button.module.scss';
 
 const { publicRuntimeConfig } = getConfig();
@@ -20,7 +24,7 @@ type IProps = {
 }
 
 function SocialShareTeam({ team }: IProps) {
-  const { siteName } = useSelector((state: any) => state.ui);
+  const currentUser = useSelector((state:any) => state.user.current) as IUser;
   const title = stripTags(team?.name);
   const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/team/${team?._id}`;
   const { theme } = useTheme();
@@ -45,6 +49,12 @@ function SocialShareTeam({ team }: IProps) {
 
   return (
     <div className={style['team-btn-container']}>
+      {currentUser._id.toString() === team.managerBankAccountId.toString() && (
+      <Button className="normal" onClick={() => Router.push(`/team/manager/${team._id}`)}>
+        <TeamOutlined />
+        <span className="show-mobile">Manage Team</span>
+      </Button>
+      ) }
       <Popover title="Share to social network" content={shareContent} trigger="click">
         <Button className="normal">
           <ShareIcon />

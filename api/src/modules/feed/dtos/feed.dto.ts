@@ -128,7 +128,7 @@ export class FeedDto {
 
     this.files = files.map((file) => {
       let fileUrl = null;
-      let canView = (this.isSale && this.isBought) || (!this.isSale && this.isSubscribed) || (this.isSale && !this.price);
+      let canView = (this.isSale && this.isBought) || (!this.isSale && this.isSubscribed) || (this.isTeamSubscribed) || (this.isSale && !this.price);
       if (this.isSchedule && moment(this.scheduleAt).isBefore(new Date())) {
         canView = false;
       }

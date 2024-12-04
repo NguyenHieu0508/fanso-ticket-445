@@ -1,5 +1,5 @@
 import {
-  ArrowLeftOutlined, UsergroupAddOutlined, ShoppingOutlined, VideoCameraOutlined, InstagramOutlined, TikTokOutlined
+  ArrowLeftOutlined, UsergroupAddOutlined, ShoppingOutlined, FireOutlined, TikTokOutlined
 } from '@ant-design/icons';
 import { ITeam } from '@interfaces/team';
 import {
@@ -61,7 +61,6 @@ function TeamContainer({
   const dispatch = useDispatch();
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
-  const [connectUrl, setConnectUrl] = useState('');
   const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] = useState(false);
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
@@ -85,16 +84,6 @@ function TeamContainer({
     }
   };
 
-  const getAccount = async () => {
-    try {
-      setFetching(true);
-      const loginLink = await stripeService.loginLink();
-      setConnectUrl(loginLink.data.url);
-    } finally {
-      setFetching(false);
-    }
-  };
-
   const getCards = async () => {
     try {
       setFetching(true);
@@ -113,7 +102,7 @@ function TeamContainer({
   const items = [
     {
       key: 'post',
-      label: <VideoCameraOutlined />,
+      label: <FireOutlined />,
       children: <PostTab team={team} />
     },
     {
@@ -140,7 +129,6 @@ function TeamContainer({
     };
     if (currentUser && currentUser._id && !currentUser?.isPerformer) {
       fetchData();
-      getAccount();
       getCards();
     }
   }, [currentUser]);
@@ -186,7 +174,7 @@ function TeamContainer({
             <ShareButtons team={team} />
           </div>
           <div className={style.centerContent}>
-            {!team.isTeamSubscribed && (
+            {!team.isTeamSubscribed && currentUser?._id && !currentUser.isPerformer && (
             <div className={style.leftSection}>
               <SupportBox team={team} />
             </div>

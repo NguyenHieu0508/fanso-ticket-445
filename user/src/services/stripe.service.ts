@@ -1,24 +1,24 @@
 import { APIRequest } from './api-request';
 
 export class StripeService extends APIRequest {
-  connectStripeAccount() {
-    return this.post('/stripe/accounts');
+  connectStripeAccount(payload?: any) {
+    return this.post('/stripe/accounts', payload);
   }
 
-  reconnectStripeAccount() {
-    return this.post('/stripe/accounts/reconnect');
+  reconnectStripeAccount(payload?: any) {
+    return this.post('/stripe/accounts/reconnect', payload);
   }
 
   getStripeSession(payload: any) {
     return this.post('/stripe/session', payload);
   }
 
-  retrieveStripeAccount() {
-    return this.get('/stripe/accounts/me');
+  retrieveStripeAccount(query?: { [key :string]: any}) {
+    return this.get(this.buildUrl('/stripe/accounts/me', query));
   }
 
-  loginLink() {
-    return this.get('/stripe/accounts/me/login-link');
+  loginLink(query?: { [key :string]: any}) {
+    return this.get(this.buildUrl('/stripe/accounts/me/login-link', query));
   }
 
   getStripePublicKey() {

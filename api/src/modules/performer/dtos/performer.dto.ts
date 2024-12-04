@@ -251,6 +251,8 @@ export class PerformerDto {
 
   autoFollowNewPerformer: boolean;
 
+  teamManageIds : string[];
+
   stripeInfo : any;
 
   stripeCurrentlyDue : string[];
@@ -364,7 +366,8 @@ export class PerformerDto {
         'stripeCurrentlyDue',
         'stripeRiskReview',
         'teamIds',
-        'teams'
+        'teams',
+        'teamManageIds'
       ])
     );
   }
@@ -424,7 +427,8 @@ export class PerformerDto {
       invitationCode: this.invitationCode,
       stripeCurrentlyDue: this.stripeCurrentlyDue,
       stripeRiskReview: this.stripeRiskReview,
-      teams: this.teams
+      teams: this.teams,
+      teamManageIds: this.teamManageIds
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -592,7 +596,8 @@ export class PerformerDto {
       stripeCurrentlyDue: this.stripeCurrentlyDue,
       stripeRiskReview: this.stripeRiskReview,
       stripeInfo: this.stripeInfo,
-      teams: this.teams
+      teams: this.teams,
+      teamManageIds: this.teamManageIds
     } as any;
   }
 }

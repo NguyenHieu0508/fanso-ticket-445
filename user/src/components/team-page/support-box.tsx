@@ -61,6 +61,7 @@ function SupportBox({
       <Button
         type="primary"
         onClick={() => handleSubscribe('team_monthly')}
+        disabled={(!currentUser._id || currentUser.isPerformer)}
       >
         Get Membership
       </Button>

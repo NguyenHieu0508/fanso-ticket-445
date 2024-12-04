@@ -43,7 +43,7 @@ import {
   STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER, SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER, CHECKOUT_SESSION_MODEL_PROVIDER
 } from '../providers';
 import { CustomerCardService } from './customer-card.service';
-import { StripeCheckoutSessionPayload } from '../payloads';
+import { ConnectAccountPayload, StripeCheckoutSessionPayload } from '../payloads';
 import { MissingConfigPaymentException } from '../exceptions';
 import { PaymentService } from './payment.service';
 import { CheckoutSessionDto } from '../dtos/checkout-session.dto';
@@ -285,8 +285,6 @@ export class StripeService {
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? team.subscriptionPrice : transaction.totalPrice;
       const commission = 0.2;
 
-      console.log('PRo :', product);
-
       const subscription = await stripe.subscriptions.create({
         customer: customer.customerId,
         default_payment_method: cardId,
@@ -313,7 +311,7 @@ export class StripeService {
           }
         ],
         transfer_data: {
-          destination: 'acct_1Q7rIXFZmyYJ1tjI',
+          destination: team.stripeAccountId,
           amount_percent: 100 - commission * 100 // % percentage,
         }
       });
@@ -331,7 +329,7 @@ export class StripeService {
       if (!performer.verifiedDocument) {
         throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
       }
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId });
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId, type: 'individual' });
 
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const stripe = this.getCredentials();
@@ -448,7 +446,6 @@ export class StripeService {
             price: price.id,
             // For metered billing, do not pass quantity
             quantity: 1
-
           }
         ],
         mode: 'subscription',
@@ -482,25 +479,28 @@ export class StripeService {
   }
 
   // Stripe Connect
-  public async getConnectAccount(sourceId: Types.ObjectId) {
-    return this.stripeConnectAccountModel.findOne({ sourceId });
+  public async getConnectAccount(sourceId: Types.ObjectId, type? :string, teamId?:string | Types.ObjectId) {
+    if (type === 'team') return this.stripeConnectAccountModel.findOne({ sourceId, type: 'team', teamId });
+    return this.stripeConnectAccountModel.findOne({ sourceId, type: 'individual' });
   }
 
   public async getConnectAccountByAccountId(accountId: Types.ObjectId) {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
 
-  public async reConnectAccount(user: PerformerDto): Promise<any> {
-    const stripeConnectAccount = await this.getConnectAccount(user._id);
+  public async reConnectAccount(user: PerformerDto, payload : ConnectAccountPayload): Promise<any> {
+    const { type, teamId } = payload;
+    const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);
     if (stripeConnectAccount) {
       await this.stripeConnectAccountModel.deleteMany({ accountId: stripeConnectAccount.accountId });
     }
-    return this.createConnectAccount(user);
+    return this.createConnectAccount(user, payload);
   }
 
-  public async createConnectAccount(user: PerformerDto) {
+  public async createConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
     try {
       // this.updateIdentityDocument({}, user);
+      const { type, teamId } = payload;
       const stripe = this.getCredentials();
       const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
       // create a connected account for model
@@ -535,92 +535,44 @@ export class StripeService {
           }
         }
       });
-      let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
-        sourceId: user._id
+      let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
+        sourceId: user._id,
+        type,
+        teamId
+      }) : await this.stripeConnectAccountModel.findOne({
+        sourceId: user._id,
+        type: 'individual'
       });
       if (!stripeConnectAccount) {
         // eslint-disable-next-line new-cap
-        stripeConnectAccount = new this.stripeConnectAccountModel({
+        stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
           source: 'performer',
-          sourceId: user._id
+          sourceId: user._id,
+          type,
+          teamId
+        // eslint-disable-next-line new-cap
+        }) : new this.stripeConnectAccountModel({
+          source: 'performer',
+          sourceId: user._id,
+          type: 'individual'
         });
       }
       stripeConnectAccount.accountId = account.id;
       await stripeConnectAccount.save();
-
-      await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
+      if (type === 'team') {
+        this.teamService.updateOne(
+          { _id: teamId },
+          { stripeAccountId: stripeConnectAccount.accountId }
+        );
+      } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
       // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
-        refresh_url: `${process.env.USER_URL}/athlete/banking`,
-        return_url: `${process.env.USER_URL}/athlete/banking`,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
         type: 'account_onboarding'
       });
       return accountLinks;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
-    }
-  }
-
-  public async createTeamAccount(user: PerformerDto) {
-    try {
-      // this.updateIdentityDocument({}, user);
-      const stripe = this.getCredentials();
-      const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
-      // create a connected account for model
-      const account = await stripe.accounts.create({
-        type: 'express',
-        email: user.email,
-        country: user.country === 'UK' ? 'GB' : user.country,
-        business_type: 'individual',
-        individual: {
-          phone: user.phone,
-          last_name: user.lastName,
-          first_name: user.firstName
-
-        },
-        business_profile: {
-          url: process.env.DOMAIN,
-          name: `${user.firstName} ${user.lastName}`
-        },
-        capabilities: {
-          transfers: { requested: true },
-          card_payments: { requested: true }
-        },
-        settings: {
-          payments: {
-            statement_descriptor: statementDescriptor
-          },
-          payouts: {
-            statement_descriptor: statementDescriptor,
-            schedule: {
-              interval: 'manual'
-            }
-          }
-        }
-      });
-      let stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
-        sourceId: user._id
-      });
-      if (!stripeConnectAccount) {
-        // eslint-disable-next-line new-cap
-        stripeConnectAccount = new this.stripeConnectAccountModel({
-          source: 'performer',
-          sourceId: user._id
-        });
-      }
-      stripeConnectAccount.accountId = account.id;
-      await stripeConnectAccount.save();
-
-      await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
-      // create an account link
-      const accountLinks = await stripe.accountLinks.create({
-        account: account.id,
-        refresh_url: `${process.env.USER_URL}/athlete/banking`,
-        return_url: `${process.env.USER_URL}/athlete/banking`,
-        type: 'account_onboarding'
-      });
-      return stripeConnectAccount;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
     }
@@ -671,12 +623,20 @@ export class StripeService {
     }
   }
 
-  public async retrieveConnectAccount(user: PerformerDto) {
+  public async retrieveConnectAccount(user: PerformerDto, req : ConnectAccountPayload) {
     try {
-      const stripe = this.getCredentials();
-      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
+      const query = {
         sourceId: user._id
-      });
+      } as any;
+
+      if (req.teamId && req.teamId !== 'undefined') {
+        query.teamId = req.teamId;
+      }
+      if (req.type) {
+        query.type = req.type;
+      }
+      const stripe = this.getCredentials();
+      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne(query);
       if (!stripeConnectAccount) {
         await this.performerService.updateOne({
           _id: user._id
@@ -712,12 +672,18 @@ export class StripeService {
     return this.stripeConnectAccountModel.updateOne(query, params, options);
   }
 
-  public async getExpressLoginLink(user: UserDto) {
+  public async getExpressLoginLink(user: UserDto, req : ConnectAccountPayload) {
     try {
-      // this.updateIdentityDocument({}, user);
-      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({
+      const query = {
         sourceId: user._id
-      });
+      } as any;
+      if (req.teamId && req.teamId !== 'undefined') {
+        query.teamId = req.teamId;
+      }
+      if (req.type) {
+        query.type = req.type;
+      }
+      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne(query);
       if (!stripeConnectAccount || !stripeConnectAccount.accountId) throw new HttpException('Please connect to Stripe with your account', 404);
       const stripe = this.getCredentials();
       const link = await stripe.accounts.createLoginLink(stripeConnectAccount.accountId);
@@ -731,7 +697,7 @@ export class StripeService {
   public async createPayout(request: PayoutRequestDto) {
     try {
       const stripe = this.getCredentials();
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: request.sourceId });
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: request.sourceId, type: 'individual' });
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const account = await stripe.accounts.retrieve(connectAccount.accountId);
       if (!account || !account.payouts_enabled) throw new HttpException('Could not payout to this account, please check then try again later', 404);

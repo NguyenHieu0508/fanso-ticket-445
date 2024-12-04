@@ -5,6 +5,8 @@ export class EarningModel extends Document {
 
   performerId: Types.ObjectId;
 
+  teamId : Types.ObjectId;
+
   userId: Types.ObjectId;
 
   sourceType: string;

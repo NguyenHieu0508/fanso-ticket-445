@@ -159,7 +159,6 @@ function ProfileContainer({
     };
     if (currentUser && currentUser._id && !currentUser?.isPerformer) {
       fetchData();
-      getAccount();
       getCards();
     }
   }, [currentUser]);
