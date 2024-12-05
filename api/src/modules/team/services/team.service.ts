@@ -68,10 +68,10 @@ export class TeamService {
       this.fileService.findById(teamDto?.posterId),
       this.fileService.findById(teamDto?.logoId),
       this.fileService.findById(teamDto?.supportBannerId),
-      this.subscriptionService.findOneSubscription({
+      user ? this.subscriptionService.findOneSubscription({
         userId: user._id,
         teamId: team._id
-      }),
+      }) : null,
       this.performerService.findById(teamDto.playerOfTheWeekId)
     ]);
 

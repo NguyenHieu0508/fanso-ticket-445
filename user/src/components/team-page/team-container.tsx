@@ -183,8 +183,9 @@ function TeamContainer({
               <SupportBox team={team} />
             </div>
             ) }
-            <p>{team.description}</p>
-            {team?.instagram && (
+            <div className={style.footer}>
+              <p>{team.description}</p>
+              {team?.instagram && (
               <Descriptions.Item>
                 {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                 <a href={`https://www.instagram.com/${team.instagram}`} target="_blank" rel="noreferrer noopener" className="atlaskit-smart-link">
@@ -199,15 +200,16 @@ function TeamContainer({
                   />
                 </a>
               </Descriptions.Item>
-            )}
-            {team?.tiktok && (
+              )}
+              {team?.tiktok && (
               <Descriptions.Item>
                 {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                 <a href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`} target="_blank" rel="noopener noreferrer">
                   <TikTokOutlined />
                 </a>
               </Descriptions.Item>
-            )}
+              )}
+            </div>
           </div>
         </div>
         <div className={style['model-content']}>

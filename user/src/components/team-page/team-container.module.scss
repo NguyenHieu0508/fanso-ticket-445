@@ -293,6 +293,10 @@
               font-size: 18px;
             }
           }
+
+          @media screen and (max-width: 550px) {
+            flex-direction: column;
+          }
         }
       }
 
@@ -357,17 +361,10 @@
           margin-bottom: 20px;
           font-size: 0.95rem;
         }
+      }
 
-        .socialIcons {
-          display: flex;
-          gap: 10px;
-
-          .icon {
-            width: 24px;
-            height: 24px;
-            cursor: pointer;
-          }
-        }
+      .footer {
+        width: 100%;
       }
 
       :global .anticon-tik-tok {
@@ -380,7 +377,6 @@
         margin: auto 0;
       }
     }
-
   }
 
   .model-content {
