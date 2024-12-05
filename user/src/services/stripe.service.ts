@@ -32,6 +32,10 @@ export class StripeService extends APIRequest {
   createStripeCheckoutSession(payload?: any) {
     return this.post('/stripe/checkout-session/create', payload);
   }
+
+  createStripeTeamCheckoutSession(payload?: any) {
+    return this.post('/stripe/team/checkout-session/create', payload);
+  }
 }
 
 export const stripeService = new StripeService();

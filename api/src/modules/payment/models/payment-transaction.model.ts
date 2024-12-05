@@ -13,7 +13,9 @@ export class PaymentProductModel {
 
   productId: Types.ObjectId;
 
-  performerId: Types.ObjectId;
+  performerId?: Types.ObjectId;
+
+  teamId? : Types.ObjectId;
 
   quantity: number;
 }

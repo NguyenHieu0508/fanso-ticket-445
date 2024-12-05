@@ -959,4 +959,45 @@ export class PaymentService {
     });
     return !!transaction;
   }
+
+  public async createTeamPaymentTip(user: UserDto, teamId :string | Types.ObjectId, payload: SendTipsPayload, status? :string) {
+    const {
+      price
+    } = payload;
+    const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
+    const team = await this.teamService.findById(teamId);
+    const paymentTransaction = new this.TransactionModel();
+    paymentTransaction.paymentGateway = paymentGateway;
+    paymentTransaction.originalPrice = price;
+    paymentTransaction.totalPrice = price;
+    paymentTransaction.source = 'user';
+    paymentTransaction.sourceId = user._id;
+    paymentTransaction.target = PURCHASE_ITEM_TARTGET_TYPE.TEAM;
+    paymentTransaction.targetId = team._id;
+    paymentTransaction.teamId = team._id;
+    paymentTransaction.type = PURCHASE_ITEM_TYPE.TIP;
+    paymentTransaction.products = [
+      {
+        name: `Tip to team ${team.name || team._id}`,
+        description: `Tip $${price} to team ${team.name
+          || team._id}`,
+        price,
+        productId: team._id,
+        productType: PURCHASE_ITEM_TARTGET_TYPE.PERFORMER,
+        teamId: team._id,
+        quantity: 1
+      }
+    ];
+    paymentTransaction.status = status || PURCHASE_ITEM_STATUS.SUCCESS;
+    await paymentTransaction.save();
+    await this.queueEventService.publish(
+      TRANSACTION_SUCCESS_CHANNEL,
+      {
+        channel: TRANSACTION_SUCCESS_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: new PaymentDto(paymentTransaction)
+      }
+    );
+    return paymentTransaction;
+  }
 }

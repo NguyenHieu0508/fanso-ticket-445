@@ -10,6 +10,7 @@ import { stripeService } from '@services/stripe.service';
 import { isMobile, isTablet } from 'react-device-detect';
 import { ISettings } from '@interfaces/setting';
 import { useStripe } from '@stripe/react-stripe-js';
+import { ITeam } from '@interfaces/team';
 import style from './modal-tip.module.scss';
 import { TipPerformerForm } from './tip-form';
 
@@ -26,10 +27,12 @@ const connector = connect(mapStates, mapActions);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type Props = {
-  performer: IPerformer;
+  performer?: IPerformer;
+  team? : ITeam;
   open?: boolean;
   sessionId?: string;
   conversationId?: string;
+  destinationType? : string;
   onClose?: Function;
 } & PropsFromRedux;
 
@@ -37,6 +40,8 @@ export function ModalTip({
   performer,
   loggedIn,
   sessionId,
+  team,
+  destinationType,
   conversationId,
   open = true,
   onClose = () => { }
@@ -63,8 +68,9 @@ export function ModalTip({
       }
       setLoading(true);
       const payload: any = {
-        performerId: performer._id,
+        // performerId: performer._id,
         refType: 'tip',
+        destinationType,
         refInfo: {
           price
         },
@@ -74,11 +80,17 @@ export function ModalTip({
         returnUrl: `${window.location.origin}${router?.asPath}`,
         successUrl: `${window.location.origin}${router?.asPath}`
       };
+      if (team && destinationType === 'team') {
+        payload.teamId = team._id;
+      }
+      if (performer && destinationType === 'performer') {
+        payload.performerId = performer._id;
+      }
       if (checkoutSession && checkoutSession?.id) {
         payload.existCheckoutSessionId = checkoutSession.id;
       }
       setFetchingCreateCheckout(true);
-      const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
+      const respCheckout = destinationType === 'team' ? (await stripeService.createStripeTeamCheckoutSession(payload)).data : (await stripeService.createStripeCheckoutSession(payload)).data as any;
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({
         sessionId: respCheckout.sessionId
@@ -119,6 +131,9 @@ ModalTip.defaultProps = {
   open: false,
   sessionId: '',
   conversationId: '',
+  team: null,
+  performer: null,
+  destinationType: 'performer',
   onClose: () => { }
 };
 

@@ -9,7 +9,8 @@ export const PURCHASE_ITEM_TYPE = {
   PUBLIC_CHAT: 'public_chat',
   GROUP_CHAT: 'group_chat',
   PRIVATE_CHAT: 'private_chat',
-  STREAM_TIP: 'stream_tip'
+  STREAM_TIP: 'stream_tip',
+  TEAM: 'team'
 };
 
 export enum PurchaseItemType {
@@ -39,7 +40,8 @@ export const PURCHASE_ITEM_TARTGET_TYPE = {
   FEED: 'feed',
   MESSAGE: 'message',
   PERFORMER: 'performer',
-  STREAM: 'stream'
+  STREAM: 'stream',
+  TEAM: 'team'
 };
 
 export const ORDER_TOKEN_STATUS = {

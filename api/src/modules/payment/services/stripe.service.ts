@@ -953,24 +953,20 @@ export class StripeService {
 
   public async createTeamCheckoutSession(payload: StripeCheckoutSessionPayload, user: UserDto) {
     try {
-      // refInfo - payload contain info about reference : product,tip,... payload
       const {
-        amount, performerId, refType, refId, refInfo, currencyCode, successUrl
+        amount, teamId, refType, refId, refInfo, currencyCode, successUrl
       } = payload;
 
       const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
-      const performer = await this.performerService.findById(performerId);
-      if (!performer) throw new NotFoundException('Creator was not found');
-      const performerDto = new PerformerDto(performer);
+      const team = await this.teamService.findById(teamId);
+      if (!team) throw new NotFoundException('Team was not found');
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
-      // const existCheckoutSession = await this.paymentService.findOne({ performerId: performer._id, status: 'pending' });
-      // if (existCheckoutSession) return existCheckoutSession;
 
       const stripe = this.getCredentials();
-      const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
-      const transaction = await this.updateCheckoutTransaction(performerId, user._id, refId, refInfo, refType);
+      const commission = 0.2;
+      const transaction = await this.sendTeamTips(user._id, teamId, refInfo);
 
       const stripeCheckoutPayload: any = {
         ui_mode: 'hosted',
@@ -1012,32 +1008,11 @@ export class StripeService {
         };
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
-          destination: performer.stripeAccountId,
+          destination: team.stripeAccountId,
           amount: Math.round(amount * 100 - amount * 100 * commission)
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);
-        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for athlete ${getPersonName(performerDto)} ${amount}$`;
-      }
-      // Post,Product,Video
-      if ([CHECKOUT_TYPE.FEED, CHECKOUT_TYPE.PRODUCT, CHECKOUT_TYPE.VIDEO].includes(refType)) {
-        // info of post || product || video
-        const productInfo = await this.paymentService.findCheckoutProduct(refId, refType);
-        if (!productInfo) {
-          throw new NotFoundException('Product was not found');
-        }
-        stripeCheckoutPayload.line_items[0].price_data = {
-          currency: currencyCode || 'usd', // Currency of the tip
-          product_data: {
-            name: refType // Description of the payment
-          },
-          unit_amount: productInfo.price * 100 // Custom amount in cents (e.g., 500 = $5)
-        };
-        stripeCheckoutPayload.payment_intent_data.transfer_data = {
-          destination: performer.stripeAccountId,
-          amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1)
-        };
-        // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1);
-        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${productInfo.price * (refInfo?.quantity || 1)}$`;
+        stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for team ${team.name} ${amount}$`;
       }
       const session = await stripe.checkout.sessions.create(
         stripeCheckoutPayload
@@ -1045,7 +1020,7 @@ export class StripeService {
       // eslint-disable-next-line new-cap
       const checkSession = new this.checkoutSessionModel({
         sourceId: user._id,
-        targetId: performer._id,
+        targetId: team._id,
         paymentGateway
       });
       checkSession.sessionId = session.id;
@@ -1066,6 +1041,50 @@ export class StripeService {
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Create identity info error, please try again later', 400);
     }
+  }
+
+  public async sendTeamTips(userId: string | Types.ObjectId, teamId: string | Types.ObjectId, payload: SendTipsPayload, transactionId?:string) {
+    const {
+      price
+    } = payload;
+    const team = await this.teamService.findById(teamId);
+    if (!team) {
+      throw new EntityNotFoundException();
+    }
+    const user = await this.userService.findById(userId);
+    if (!user) {
+      throw new EntityNotFoundException();
+    }
+    // if (!performer.verifiedDocument) {
+    //   throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
+    // }
+    const minTipPrice = SettingService.getValueByKey(SETTING_KEYS.MINIMUM_TIP_PRICE) || 1;
+    const maxTipPrice = SettingService.getValueByKey(SETTING_KEYS.MAXIMUM_TIP_PRICE) || 1000;
+    if (price < minTipPrice) {
+      throw new HttpException(`Minimum tip amount is $${minTipPrice}`, 422);
+    }
+    if (price > maxTipPrice) {
+      throw new HttpException(`Maximum tip amount is $${maxTipPrice}`, 422);
+    }
+    const existTransaction = await this.paymentService.findById(transactionId);
+    if (existTransaction) {
+      await this.queueEventService.publish(
+        TRANSACTION_SUCCESS_CHANNEL,
+        {
+          channel: TRANSACTION_SUCCESS_CHANNEL,
+          eventName: EVENT.CREATED,
+          data: new PaymentDto(existTransaction)
+        }
+      );
+      return existTransaction;
+    }
+    const transaction = await this.paymentService.createTeamPaymentTip(
+      new UserDto(user),
+      teamId,
+      payload,
+      PURCHASE_ITEM_STATUS.PENDING
+    );
+    return transaction;
   }
 
   public async updateCheckoutTransaction(

@@ -1,14 +1,9 @@
-// components/SupportBox.tsx
-
 import React from 'react';
 import {
   Card, Button,
   Image,
-  Modal,
   message
 } from 'antd';
-import ConfirmSubscriptionPerformerForm from '@components/performer/common/select-subscription';
-import SubscriptionProvider from '@components/subscription/subscription-provider';
 import { setSubscription } from '@redux/subscription/actions';
 import Router from 'next/router';
 import { IUser } from '@interfaces/user';

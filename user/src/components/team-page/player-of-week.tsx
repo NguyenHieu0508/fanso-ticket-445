@@ -1,22 +1,67 @@
-// components/PlayerOfTheWeek.tsx
-
 import React from 'react';
-import { Card } from 'antd';
-import styles from '../styles/team.module.scss';
+import {
+  Card, Button,
+  Image,
+  message
+} from 'antd';
+import { setSubscription } from '@redux/subscription/actions';
+import Router from 'next/router';
+import { IUser } from '@interfaces/user';
+import { useDispatch, useSelector } from 'react-redux';
+import { ITeam } from '@interfaces/team';
+import styles from './team-container.module.scss';
 
-interface Player {
-  name: string;
-  description: string;
-  image?: string;
+interface IProps {
+    team : ITeam;
 }
 
-interface PlayerOfTheWeekProps {
-  player: Player;
+function PlayerOfTheWeek({
+  team
+} :IProps) {
+  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const dispatch = useDispatch();
+
+  const handleSubscribe = async (subscriptionType) => {
+    if (!currentUser._id) {
+      message.error('Please log in or register!');
+      dispatch(setSubscription({ showModal: false }));
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
+      return;
+    }
+    dispatch(setSubscription({
+      showTeamModal: true, team, subscriptionType
+    }));
+  };
+
+  return (
+    <Card className={styles.playerBox}>
+      <Image
+        loading="lazy"
+        fallback="/default-banner.jpeg"
+        src={team.supportBanner?.url || '/default-banner.jpeg'}
+        alt="creator-cover"
+        sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+      />
+      <div className={styles.supportTop}>
+        <h2>Be a Team Supporter!</h2>
+        <p>
+          {team.subscriptionPrice}
+          /month
+        </p>
+      </div>
+      <p>{team.supportBoxText}</p>
+      <Button
+        type="primary"
+        onClick={() => handleSubscribe('team_monthly')}
+        disabled={(!currentUser._id || currentUser.isPerformer)}
+      >
+        Get Membership
+      </Button>
+    </Card>
+  );
 }
 
-export const PlayerOfTheWeek: React.FC<PlayerOfTheWeekProps> = ({ player }) => (
-  <Card title="Player of the Week" className={styles.playerOfTheWeek}>
-    <h2>{player.name}</h2>
-    <p>{player.description}</p>
-  </Card>
-);
+export default PlayerOfTheWeek;

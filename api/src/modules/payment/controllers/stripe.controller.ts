@@ -124,4 +124,15 @@ export class StripeController {
     const data = await this.stripeService.createCheckoutSession(payload, user);
     return DataResponse.ok(data);
   }
+
+  @Post('/team/checkout-session/create')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async createTeamCheckoutSessionSinglePayment(
+    @Body() payload: StripeCheckoutSessionPayload,
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.stripeService.createTeamCheckoutSession(payload, user);
+    return DataResponse.ok(data);
+  }
 }

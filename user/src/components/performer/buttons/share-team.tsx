@@ -15,7 +15,10 @@ import {
   TeamOutlined
 } from '@ant-design/icons';
 import Router from 'next/router';
+import dynamic from 'next/dynamic';
 import style from './share-button.module.scss';
+
+const TipPerformerButton = dynamic(() => import('../tip/tip-btn'));
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -49,6 +52,7 @@ function SocialShareTeam({ team }: IProps) {
 
   return (
     <div className={style['team-btn-container']}>
+      <TipPerformerButton team={team} hideText destinationType="team" />
       {currentUser._id.toString() === team.managerBankAccountId.toString() && (
       <Button className="normal" onClick={() => Router.push(`/team/manager/${team._id}`)}>
         <TeamOutlined />

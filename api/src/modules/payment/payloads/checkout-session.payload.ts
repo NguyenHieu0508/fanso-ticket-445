@@ -9,6 +9,11 @@ export class StripeCheckoutSessionPayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
+    destinationType : string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
     refType: string;
 
   @ApiProperty()
@@ -22,8 +27,13 @@ export class StripeCheckoutSessionPayload {
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
     performerId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    teamId: string;
 
   @ApiProperty()
   @IsString()

@@ -6,12 +6,15 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Button, message } from 'antd';
 import { IUser } from '@interfaces/user';
+import { ITeam } from '@interfaces/team';
 import style from './tip-btn.module.scss';
 
 const ModalTip = dynamic(() => import('./modal-tip'), { ssr: false });
 
 type Props = {
-  performer: IPerformer;
+  performer?: IPerformer;
+  team? : ITeam;
+  destinationType? : string;
   sessionId?: string;
   conversationId?: string;
   hideText?: boolean;
@@ -19,7 +22,7 @@ type Props = {
 };
 
 export function TipPerformerButton({
-  performer, hideText, classes, sessionId, conversationId
+  performer, hideText, classes, sessionId, conversationId, team, destinationType
 }: Props) {
   const [openModal, setOpenModal] = useState(false);
   const user = useSelector((state: any) => state.user.current) as IUser;
@@ -45,6 +48,8 @@ export function TipPerformerButton({
       <ModalTip
         onClose={() => setOpenModal(false)}
         performer={performer}
+        team={team}
+        destinationType={destinationType}
         open={openModal}
         sessionId={sessionId}
         conversationId={conversationId}
@@ -58,7 +63,10 @@ TipPerformerButton.defaultProps = {
   hideText: false,
   classes: '',
   sessionId: '',
-  conversationId: ''
+  conversationId: '',
+  team: null,
+  performer: null,
+  destinationType: 'performer'
 };
 
 export default TipPerformerButton;

@@ -285,7 +285,7 @@ export class WebhooksPaymentService {
           transaction.status = PAYMENT_STATUS.SUCCESS;
           transaction.updatedAt = new Date();
           await transaction.save();
-          this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
+          transaction.target === 'team' ? this.stripeService.sendTeamTips(transaction.sourceId, transaction.teamId, metadata?.refInfo, transaction._id) : this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
         }
         this.stripeService.handleFeeSplit(paymentIntentId, transaction._id, amount);
         redirectUrl = successUrl || `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;

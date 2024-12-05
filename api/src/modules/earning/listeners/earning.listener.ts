@@ -55,7 +55,7 @@ export class TransactionEarningListener {
       settingCommission, performer
     ] = await Promise.all([
       SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION),
-      this.performerService.findById(transaction.performerId)
+      this.performerService.findById(transaction?.performerId)
     ]);
 
     const commission = performer.commissionPercentage || settingCommission;
@@ -104,16 +104,17 @@ export class TransactionEarningListener {
       settingCommission, performer
     ] = await Promise.all([
       SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION),
-      this.performerService.findById(transaction.performerId)
+      transaction?.performerId ? this.performerService.findById(transaction?.performerId) : null
     ]);
-    const commission = performer.commissionPercentage || settingCommission;
+    const commission = transaction.target === 'team' ? 0.2 : (performer.commissionPercentage || settingCommission);
     const netPrice = transaction.totalPrice - transaction.totalPrice * commission;
     const newEarning = new this.PerformerEarningModel();
+
     transaction.teamId && newEarning.set('teamId', transaction.teamId);
     newEarning.set('siteCommission', commission);
     newEarning.set('grossPrice', transaction.totalPrice);
     newEarning.set('netPrice', netPrice);
-    newEarning.set('performerId', transaction.performerId);
+    transaction.performerId && newEarning.set('performerId', transaction.performerId);
     newEarning.set('userId', transaction.sourceId);
     newEarning.set('transactionId', transaction._id);
     newEarning.set('sourceType', transaction.target);
