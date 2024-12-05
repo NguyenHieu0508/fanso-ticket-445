@@ -43,6 +43,8 @@ export interface ITeam {
 
   managerBankAccountId : string;
 
+  potwContent : string;
+
   createdAt: Date;
 
   updatedAt: Date;

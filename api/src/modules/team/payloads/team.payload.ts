@@ -71,4 +71,9 @@ export class CreateTeamPayload {
   @IsString()
   @ApiProperty({ description: 'Tiktok link', nullable: true })
     tiktok: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: 'Player of the week content', nullable: true })
+    potwContent : string;
 }

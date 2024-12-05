@@ -257,6 +257,11 @@ export function FormTeam({
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>
+        <Col md={24} xs={24}>
+          <Form.Item name="potwContent" label="POTW Content">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+        </Col>
         <Col xs={24} md={24}>
           <h4>Update Support Banner</h4>
           <div

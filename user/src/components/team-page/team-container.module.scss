@@ -171,8 +171,6 @@
             color: var(--colorPrimary);
             font-size: 18px;
           }
-
-
         }
 
         .cover-upload {
@@ -211,11 +209,98 @@
       flex-wrap: wrap;
       gap: 20px;
       margin: 5em 1em;
+      width: 100%;
 
       .leftSection {
+        flex: 6;
+
+        :global .ant-card {
+          width: 100%;
+          border: 1px solid var(--colorLight);
+          border-radius: 10px;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+          background-color: var(--colorWhite);
+        }
+
+        .playerBox {
+          display: flex;
+          flex-direction: row;
+          width: 100%;
+          background-color: var(--colorWhite);
+
+          img {
+            height: 350px;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            border-radius: 10px;
+          }
+
+          .playerContent {
+            flex: 6;
+            display: flex;
+            margin-left: 15px;
+            width: 100%;
+            flex-direction: column;
+          }
+
+          h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--colorBlack);
+          }
+
+          p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+          }
+
+          .m-user-name {
+            margin-left: 15px;
+            font-weight: 600;
+            margin-top: 18px;
+
+            @media screen and (max-width: 550px) {
+              margin: 0;
+            }
+
+            .name {
+              font-size: 22px;
+              font-weight: 700;
+              margin: 0;
+              display: inline-flex;
+              align-items: center;
+              color: var(--colorPrimary);
+
+              @media screen and (max-width: 550px) {
+                margin: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                display: inline-block;
+              }
+            }
+
+            .username {
+              color: var(--colorPrimary);
+              font-size: 14px;
+              font-weight: 600;
+            }
+
+            [class~='anticon'] {
+              color: var(--colorPrimary);
+              font-size: 18px;
+            }
+          }
+        }
+      }
+
+      .rightSection {
+        flex: 4;
+
         .supportBox {
           width: 100%;
-          max-width: 400px;
           padding: 10px;
           border: 1px solid var(--colorLight);
           border-radius: 10px;
@@ -245,8 +330,6 @@
             margin-bottom: 10px;
             font-weight: bold;
             color: var(--colorBlack);
-
-
           }
 
           p {
@@ -268,10 +351,6 @@
             cursor: pointer;
           }
         }
-      }
-
-      .rightSection {
-        flex: 1;
 
         p {
           line-height: 1.6;
@@ -290,13 +369,18 @@
           }
         }
       }
+
+      :global .anticon-tik-tok {
+        color: var(--colorBlack);
+        font-size: 30px;
+        vertical-align: middle;
+      }
+
+      a {
+        margin: auto 0;
+      }
     }
 
-    :global .anticon-tik-tok {
-      color: var(--colorBlack);
-      font-size: 30px;
-      vertical-align: middle;
-    }
   }
 
   .model-content {
@@ -379,9 +463,7 @@
       .ant-tabs-nav-list {
         width: 100%;
         justify-content: space-around;
-
       }
-
     }
   }
 }

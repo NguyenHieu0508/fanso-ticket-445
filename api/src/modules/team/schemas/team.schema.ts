@@ -63,6 +63,9 @@ export class Team extends Document {
   @Prop()
     tiktok: string;
 
+  @Prop()
+    potwContent : string;
+
   @Prop({ type: Map, of: Number, default: {} })
     balances: Map<string, number>; // Key: memberId, Value: accumulated balance
 

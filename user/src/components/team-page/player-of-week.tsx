@@ -1,14 +1,15 @@
 import React from 'react';
 import {
-  Card, Button,
-  Image,
-  message
+  Card,
+  Image
 } from 'antd';
-import { setSubscription } from '@redux/subscription/actions';
-import Router from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
+import { TickIcon } from 'src/icons';
+import {
+  StarOutlined
+} from '@ant-design/icons';
 import styles from './team-container.module.scss';
 
 interface IProps {
@@ -21,45 +22,35 @@ function PlayerOfTheWeek({
   const currentUser = useSelector((state:any) => state.user.current) as IUser;
   const dispatch = useDispatch();
 
-  const handleSubscribe = async (subscriptionType) => {
-    if (!currentUser._id) {
-      message.error('Please log in or register!');
-      dispatch(setSubscription({ showModal: false }));
-      Router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
-      return;
-    }
-    dispatch(setSubscription({
-      showTeamModal: true, team, subscriptionType
-    }));
-  };
-
   return (
-    <Card className={styles.playerBox}>
-      <Image
-        loading="lazy"
-        fallback="/default-banner.jpeg"
-        src={team.supportBanner?.url || '/default-banner.jpeg'}
-        alt="creator-cover"
-        sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
-      />
-      <div className={styles.supportTop}>
-        <h2>Be a Team Supporter!</h2>
-        <p>
-          {team.subscriptionPrice}
-          /month
-        </p>
+    <Card>
+      <div className={styles.playerBox}>
+        <Image
+          loading="lazy"
+          fallback="/no-avatar.jpg"
+          src={team.playerOfTheWeek?.avatar || '/no-avatar.jpg'}
+          alt="avatar-potw"
+          sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+        />
+        <div className={styles.playerContent}>
+          <h2>Player of the Week</h2>
+          <div className={styles['m-user-name']}>
+            <div className={styles.name}>
+              {team.playerOfTheWeek?.name || 'N/A'}
+                  &nbsp;
+              {team.playerOfTheWeek?.verifiedAccount && (
+              <TickIcon />
+              )}
+                  &nbsp;
+              {team.playerOfTheWeek?.isFeatured && <StarOutlined />}
+            </div>
+            <div className={styles.username}>
+              {`@${team.playerOfTheWeek?.username || 'n/a'}`}
+            </div>
+          </div>
+          <p>{team.potwContent}</p>
+        </div>
       </div>
-      <p>{team.supportBoxText}</p>
-      <Button
-        type="primary"
-        onClick={() => handleSubscribe('team_monthly')}
-        disabled={(!currentUser._id || currentUser.isPerformer)}
-      >
-        Get Membership
-      </Button>
     </Card>
   );
 }

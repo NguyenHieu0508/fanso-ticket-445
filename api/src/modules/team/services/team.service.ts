@@ -64,15 +64,20 @@ export class TeamService {
     if (!team) throw new NotFoundException('Team not found');
     const teamDto = new TeamDto(team);
 
-    const [poster, logo, supportBanner, subscription] = await Promise.all([
+    const [poster, logo, supportBanner, subscription, playerOfTheWeek] = await Promise.all([
       this.fileService.findById(teamDto?.posterId),
       this.fileService.findById(teamDto?.logoId),
       this.fileService.findById(teamDto?.supportBannerId),
       this.subscriptionService.findOneSubscription({
         userId: user._id,
         teamId: team._id
-      })
+      }),
+      this.performerService.findById(teamDto.playerOfTheWeekId)
     ]);
+
+    if (playerOfTheWeek) {
+      teamDto.playerOfTheWeek = playerOfTheWeek.toPublicDetailsResponse();
+    }
 
     if (subscription) {
       teamDto.isTeamSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;

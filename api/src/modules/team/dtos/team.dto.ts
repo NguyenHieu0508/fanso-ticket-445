@@ -47,6 +47,8 @@ export class TeamDto {
 
   isTeamSubscribed: boolean;
 
+  potwContent? :string;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -78,6 +80,7 @@ export class TeamDto {
           'instagram',
           'tiktok',
           'isTeamSubscribed',
+          'potwContent',
           'createdAt',
           'updatedAt'
         ])
@@ -102,6 +105,7 @@ export class TeamDto {
       tiktok: this.tiktok,
       instagram: this.instagram,
       isTeamSubscribed: this.isTeamSubscribed,
+      potwContent: this.potwContent,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
