@@ -15,6 +15,7 @@ import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
+import { ObjectId } from 'mongodb';
 import { CreateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
@@ -264,5 +265,20 @@ export class TeamService {
 
     await team.save();
     return team.balances;
+  }
+
+  async getTeamBalances(teamId: string, user : UserDto) {
+    const team = await this.findById(teamId);
+    if (!team) throw new Error('Team not found');
+    const checkTeamMembers = await this.checkTeamMembers(user._id, teamId);
+    if (!checkTeamMembers) throw new Error('User not a member of this team');
+    const balances = await this.stripeService.getBalanceConnectAccount(team.stripeAccountId);
+    return balances;
+  }
+
+  async checkTeamMembers(userId: ObjectId, teamId: string) {
+    const team = await this.findById(teamId);
+    if (!team) throw new Error('Team not found');
+    return team.memberIds.includes(userId);
   }
 }

@@ -40,6 +40,9 @@ export const StripeConnectAccountSchema = new Schema({
   teamId: {
     type: Schema.Types.ObjectId
   },
+  balance: {
+    type: Number
+  },
   status: {
     type: String,
     default: 'pending'

@@ -8,7 +8,8 @@ import {
   Divider,
   message,
   Spin,
-  Descriptions
+  Descriptions,
+  Statistic
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -27,6 +28,7 @@ import SubscriptionProvider from '@components/subscription/subscription-provider
 import { setSubscription } from '@redux/subscription/actions';
 import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
+import { teamService } from '@services/team.service';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 
@@ -66,6 +68,7 @@ function TeamContainer({
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
+  const [balances, setBalances] = useState(null as any);
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -96,6 +99,17 @@ function TeamContainer({
     } catch (e) {
       showError(e);
     } finally {
+      setFetching(false);
+    }
+  };
+
+  const getTeamBalances = async () => {
+    try {
+      setFetching(true);
+      const resp = await teamService.getBalances(team._id);
+      setBalances(resp.data);
+      setFetching(false);
+    } catch (e) {
       setFetching(false);
     }
   };
@@ -132,6 +146,7 @@ function TeamContainer({
       fetchData();
       getCards();
     }
+    getTeamBalances();
   }, [currentUser]);
   return (
     <div className={style['team-container']}>
@@ -174,6 +189,28 @@ function TeamContainer({
             </div>
             <ShareButtons team={team} />
           </div>
+          {balances && !fetching && (
+          <div className={style['stats-earning']}>
+            <Statistic
+              title="Total"
+              prefix="$"
+              value={balances?.total || 0}
+              precision={2}
+            />
+            <Statistic
+              title="Available"
+              prefix="$"
+              value={balances?.available || 0}
+              precision={2}
+            />
+            <Statistic
+              title="Available soon"
+              prefix="$"
+              value={balances?.pending || 0}
+              precision={2}
+            />
+          </div>
+          ) }
           <div className={style.centerContent}>
             <div className={style.leftSection}>
               <PlayerOfTheWeek team={team} />

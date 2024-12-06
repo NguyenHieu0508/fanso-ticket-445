@@ -623,6 +623,28 @@ export class StripeService {
     }
   }
 
+  public async getBalanceConnectAccount(accountId) {
+    try {
+      const stripe = this.getCredentials();
+      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({ accountId });
+      if (!stripeConnectAccount) {
+        throw new NotFoundException('Account was not found');
+      }
+      const balance = await stripe.balance.retrieve({
+        stripeAccount: accountId // Connected account ID
+      });
+      // stripeConnectAccount.balance = balance;
+      await stripeConnectAccount.save();
+      return {
+        total: balance?.instant_available[0]?.amount || 0,
+        available: balance?.available[0]?.amount || 0,
+        pending: balance?.pending[0]?.amount || 0
+      };
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Get balance Stripe Connect Account error, please try again later', 400);
+    }
+  }
+
   public async retrieveConnectAccount(user: PerformerDto, req : ConnectAccountPayload) {
     try {
       const query = {

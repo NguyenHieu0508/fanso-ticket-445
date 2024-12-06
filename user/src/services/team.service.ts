@@ -67,6 +67,10 @@ export class TeamService extends APIRequest {
   deleteTeam(id: string) {
     return this.del(`/team/${id}`);
   }
+
+  getBalances(id: string) {
+    return this.get(`/team/${id}/balances`);
+  }
 }
 
 export const teamService = new TeamService();

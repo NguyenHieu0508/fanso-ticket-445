@@ -28,6 +28,18 @@ export class TeamController {
     return DataResponse.ok(data);
   }
 
+  @Get('/:teamId/balances')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getTeamBalances(
+    @Param('teamId') teamId: string,
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.teamService.getTeamBalances(teamId, user);
+    return DataResponse.ok(data);
+  }
+
 // @Put(':teamId')
 //   async updateTeam(@Param('teamId') teamId: string, @Body() updateTeamDto: Partial<Team>) {
 //     return this.teamService.updateTeam(teamId, updateTeamDto);

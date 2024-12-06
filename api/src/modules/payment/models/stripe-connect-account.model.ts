@@ -24,6 +24,8 @@ export class StripeConnectAccountModel extends Document {
 
   teamId: ObjectId;
 
+  balance : number;
+
   status : string;
 
   createdAt: Date;
