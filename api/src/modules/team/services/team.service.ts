@@ -178,6 +178,12 @@ export class TeamService {
       throw new EntityNotFoundException();
     }
     merge(team, updateTeamPayload);
+    if (updateTeamPayload.owners) {
+      team.owners = updateTeamPayload.owners;
+    }
+    if (updateTeamPayload.memberIds) {
+      team.memberIds = updateTeamPayload.memberIds;
+    }
     team.updatedAt = new Date();
     await team.save();
     await this.performerService.updateMany(
@@ -271,7 +277,8 @@ export class TeamService {
     const team = await this.findById(teamId);
     if (!team) throw new Error('Team not found');
     const checkTeamMembers = await this.checkTeamMembers(user._id, teamId);
-    if (!checkTeamMembers) throw new Error('User not a member of this team');
+    const checkTeamOwners = team.owners.includes(user._id);
+    if (!checkTeamMembers && !checkTeamOwners) throw new Error('User not a member of this team');
     const balances = await this.stripeService.getBalanceConnectAccount(team.stripeAccountId);
     return balances;
   }

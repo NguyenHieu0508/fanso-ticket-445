@@ -562,7 +562,7 @@ export class StripeService {
       if (type === 'team') {
         this.teamService.updateOne(
           { _id: teamId },
-          { stripeAccountId: stripeConnectAccount.accountId }
+          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
         );
       } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
       // create an account link
