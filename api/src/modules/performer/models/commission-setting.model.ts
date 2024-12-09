@@ -5,6 +5,8 @@ export class CommissionSettingModel extends Document {
 
   monthlySubscriptionCommission: number;
 
+  monthlySuperSubscriptionCommission: number;
+
   yearlySubscriptionCommission: number;
 
   videoSaleCommission: number;

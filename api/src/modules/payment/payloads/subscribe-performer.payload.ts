@@ -18,7 +18,7 @@ export class SubscribePerformerPayload {
 
   @ApiProperty()
   @IsNotEmpty()
-  @IsIn(['monthly', 'yearly', 'free'])
+  @IsIn(['monthly', 'yearly', 'free', 'super_monthly'])
     type: string;
 
   @ApiProperty()
@@ -44,7 +44,7 @@ export class SubscribeTeamPayload {
 
   @ApiProperty()
   @IsNotEmpty()
-  @IsIn(['team_monthly', 'team_yearly', 'free'])
+  @IsIn(['team_monthly', 'team_yearly', 'free', 'super_monthly'])
     type: string;
 
   @ApiProperty()

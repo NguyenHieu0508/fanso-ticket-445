@@ -45,7 +45,7 @@ export class TransactionMailerListener {
     }
     // mail to performer
     if (performer && performer.email) {
-      if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
+      if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION].includes(transaction.type)) {
         await this.mailService.send({
           subject: 'New subscription',
           to: performer.email,

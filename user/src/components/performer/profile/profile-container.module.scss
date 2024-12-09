@@ -93,6 +93,18 @@
     word-wrap: break-word;
     margin-bottom: 20px;
 
+    .support-text {
+      white-space: pre-line;
+      font-size: 13px;
+      margin-bottom: 15px;
+      padding: 10px 50px;
+      color: var(--colorBlack);
+
+      @media screen and (max-width: 550px) {
+        padding: 0 30px;
+      }
+    }
+
     .img-name-grp {
       display: flex;
       align-items: center;

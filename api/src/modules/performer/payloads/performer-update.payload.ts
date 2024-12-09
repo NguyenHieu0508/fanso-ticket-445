@@ -136,6 +136,16 @@ export class SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
+    supportText: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    adminSupportText: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
     eyes: string;
 
   @ApiProperty()
@@ -164,6 +174,12 @@ export class SelfUpdatePayload {
   @Min(1)
   @IsOptional()
     monthlyPrice: number;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(1)
+  @IsOptional()
+    monthlySuperPrice: number;
 
   @ApiProperty()
   @IsNumber()

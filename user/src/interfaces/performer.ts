@@ -119,6 +119,10 @@ export interface IPerformer {
 
   teams: any;
 
+  supportText : string;
+
+  adminSupportText : string;
+
 }
 
 export interface IBanking {

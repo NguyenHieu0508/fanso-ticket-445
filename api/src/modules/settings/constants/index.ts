@@ -68,6 +68,7 @@ export const SETTING_KEYS = {
   MAXIMUM_SUBSCRIPTION_PRICE: 'maximumSubscriptionPrice',
   MONTHLY_SUBSCRIPTION_DEFAULT_PRICE: 'monthlySubscriptionDefaultPrice',
   YEARLY_SUBSCRIPTION_DEFAULT_PRICE: 'yearlySubscriptionDefaultPrice',
+  MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE: 'monthlySuperSubscriptionDefaultPrice',
   MINIMUM_WALLET_PRICE: 'minimumWalletPrice',
   MAXIMUM_WALLET_PRICE: 'maximumWalletPrice',
   MINIMUM_TIP_PRICE: 'minimumTipPrice',

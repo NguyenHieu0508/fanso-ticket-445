@@ -13,6 +13,7 @@ import { TokenTransactionModule } from '../token-transaction/token-transaction.m
 import { PerformerAssetsModule } from '../performer-assets/performer-assets.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { FileModule } from '../file/file.module';
+import { SubscriptionModule } from '../subscription/subscription.module';
 
 @Module({
   imports: [
@@ -24,7 +25,9 @@ import { FileModule } from '../file/file.module';
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => FileModule)
+    forwardRef(() => FileModule),
+    forwardRef(() => SubscriptionModule)
+
   ],
   providers: [
     ...orderProviders,

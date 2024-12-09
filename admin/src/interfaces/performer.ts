@@ -80,6 +80,10 @@ export interface IPerformer {
   team: any;
   sport: any;
   education: any;
+
+  supportText : string;
+
+  adminSupportText : string;
 }
 
 export interface IBankingSetting {
@@ -165,4 +169,5 @@ export interface ITrendingPerformer {
   isProtected: boolean;
 
   ordering: number;
+
 }

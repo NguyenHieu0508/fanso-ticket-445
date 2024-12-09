@@ -30,7 +30,7 @@ export class CCBillService {
       transactionId, price, flexformId, salt, recurringSubAccountNumber, subscriptionType
     } = options;
     const initialPrice = price.toFixed(2);
-    const initialPeriod = [SUBSCRIPTION_TYPE.MONTHLY, 'monthly_subscription'].includes(subscriptionType) ? 30 : 365;
+    const initialPeriod = [SUBSCRIPTION_TYPE.MONTHLY, 'monthly_subscription', 'monthly_super_subscription'].includes(subscriptionType) ? 30 : 365;
     const currencyCode = '840'; // usd
     const numRebills = '99';
     if (!salt || !flexformId || !recurringSubAccountNumber || !transactionId || !initialPrice) {

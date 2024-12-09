@@ -55,6 +55,8 @@ export function PerformerAccountForm({
   user, categories
 }: IProps) {
   const _bio = useRef(user?.bio || '');
+  const _supportText = useRef(user?.supportText || '');
+
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
@@ -532,6 +534,21 @@ export function PerformerAccountForm({
             validateTrigger={['onChange', 'onBlur']}
           >
             <Input placeholder="Phone" />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item
+            name="supportText"
+            label="Support Conntent"
+            rules={[
+              {
+                required: true,
+                message: 'Please enter your support content!'
+              }
+            ]}
+            extra="Tell us why support you"
+          >
+            <WYSIWYG content={_supportText.current} onChange={(html) => { _supportText.current = html; }} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

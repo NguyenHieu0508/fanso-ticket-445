@@ -8,6 +8,7 @@ export class SubscriptionCreatePayload {
   @IsOptional()
   @IsIn([
     SUBSCRIPTION_TYPE.MONTHLY,
+    SUBSCRIPTION_TYPE.SUPER_MONTHLY,
     SUBSCRIPTION_TYPE.YEARLY,
     SUBSCRIPTION_TYPE.FREE
   ])
@@ -35,6 +36,7 @@ export class SubscriptionUpdatePayload {
   @IsOptional()
   @IsIn([
     SUBSCRIPTION_TYPE.MONTHLY,
+    SUBSCRIPTION_TYPE.SUPER_MONTHLY,
     SUBSCRIPTION_TYPE.YEARLY,
     SUBSCRIPTION_TYPE.FREE
   ])

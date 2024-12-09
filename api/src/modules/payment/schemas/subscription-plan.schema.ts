@@ -10,7 +10,7 @@ export const SubscriptionPlanSchema = new Schema({
   },
   subscriptionType: {
     type: String,
-    enum: ['free_subscription', 'monthly_subscription', 'yearly_subscription']
+    enum: ['free_subscription', 'monthly_subscription', 'yearly_subscription', 'monthly_super_subscription']
   },
   price: {
     type: Number,

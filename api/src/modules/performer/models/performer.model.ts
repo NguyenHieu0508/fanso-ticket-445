@@ -83,6 +83,8 @@ export class PerformerModel extends Document {
 
   monthlyPrice: number;
 
+  monthlySuperPrice : number;
+
   yearlyPrice: number;
 
   stats: {
@@ -193,4 +195,8 @@ export class PerformerModel extends Document {
   teamIds: string[];
 
   teamManageIds: string[];
+
+  supportText: string;
+
+  adminSupportText: string;
 }

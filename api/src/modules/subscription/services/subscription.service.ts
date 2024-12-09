@@ -24,7 +24,8 @@ import {
 } from '../payloads';
 import { SubscriptionDto } from '../dtos/subscription.dto';
 import {
-  SUBSCRIPTION_STATUS
+  SUBSCRIPTION_STATUS,
+  SUBSCRIPTION_TYPE
 } from '../constants';
 
 @Injectable()
@@ -432,6 +433,45 @@ export class SubscriptionService {
       return { success: true };
     } catch (error) {
       return { error };
+    }
+  }
+
+  public getSubsciptionPrice(type: string, performer) {
+    switch (type) {
+      case SUBSCRIPTION_TYPE.MONTHLY:
+        return performer.monthlyPrice;
+      case SUBSCRIPTION_TYPE.YEARLY:
+        return performer.yearlyPrice;
+      case SUBSCRIPTION_TYPE.SUPER_MONTHLY:
+        return performer.superMonthlyPrice;
+      default:
+        return 0;
+    }
+  }
+
+  public getSubsciptionName(type: string, performer) {
+    switch (type) {
+      case SUBSCRIPTION_TYPE.MONTHLY:
+        return `Monthly subscription for ${performer.username}`;
+      case SUBSCRIPTION_TYPE.YEARLY:
+        return `Yearly subscription for ${performer.username}`;
+      case SUBSCRIPTION_TYPE.SUPER_MONTHLY:
+        return `Monthly super subscription for ${performer.username}`;
+      default:
+        return `Free subscription for ${performer.username}`;
+    }
+  }
+
+  public getPaymentType(type: string) {
+    switch (type) {
+      case SUBSCRIPTION_TYPE.MONTHLY:
+        return PAYMENT_TYPE.MONTHLY_SUBSCRIPTION;
+      case SUBSCRIPTION_TYPE.YEARLY:
+        return PAYMENT_TYPE.YEARLY_SUBSCRIPTION;
+      case SUBSCRIPTION_TYPE.SUPER_MONTHLY:
+        return PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION;
+      default:
+        return PAYMENT_TYPE.FREE_SUBSCRIPTION;
     }
   }
 }

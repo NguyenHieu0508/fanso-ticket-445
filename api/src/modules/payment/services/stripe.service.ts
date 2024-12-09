@@ -33,6 +33,7 @@ import { MessageService } from 'src/modules/message/services';
 import { UserService } from 'src/modules/user/services';
 import { EarningService } from 'src/modules/earning/services/earning.service';
 import { TeamService } from 'src/modules/team/services';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from '../constants';
 import {
   CheckoutSessionModel, PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel,
@@ -99,7 +100,9 @@ export class StripeService {
     @Inject(forwardRef(() => EarningService))
     private readonly earningService: EarningService,
     @Inject(forwardRef(() => TeamService))
-    private readonly teamService: TeamService
+    private readonly teamService: TeamService,
+    @Inject(forwardRef(() => SubscriptionService))
+    private readonly subscriptionService: SubscriptionService
 
   ) { }
 
@@ -197,9 +200,9 @@ export class StripeService {
     try {
       const stripe = this.getCredentials();
       // eslint-disable-next-line no-nested-ternary
-      const name = type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 'Monthly subscription' : type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 'Yearly subscription' : `Free subscription in ${performer?.durationFreeSubscriptionDays} days`;
+      const name = type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? 'Monthly subscription' : type === PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION ? 'Monthly super subscription' : type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 'Yearly subscription' : `Free subscription in ${performer?.durationFreeSubscriptionDays} days`;
       // eslint-disable-next-line no-nested-ternary
-      const price = type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? performer.monthlyPrice : type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? performer.yearlyPrice : 0;
+      const price = this.subscriptionService.getSubsciptionPrice(type, performer);
       const plan = await this.subscriptionPlanModel.findOne({
         performerId: performer._id,
         subscriptionType: type,

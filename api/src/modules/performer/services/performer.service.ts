@@ -395,6 +395,7 @@ export class PerformerService {
     data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
     data.durationFreeSubscriptionDays = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) || 1;
     data.monthlyPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUBSCRIPTION_DEFAULT_PRICE) || 5;
+    data.monthlySuperPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     const performer = await this.performerModel.create(data);
 
@@ -449,6 +450,7 @@ export class PerformerService {
     data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
     data.durationFreeSubscriptionDays = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) || 1;
     data.monthlyPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUBSCRIPTION_DEFAULT_PRICE) || 5;
+    data.monthlySuperPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
 
     const performer = await this.performerModel.create(data);

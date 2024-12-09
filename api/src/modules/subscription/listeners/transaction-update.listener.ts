@@ -49,6 +49,7 @@ export class TransactionSubscriptionListener {
     if (![
       PAYMENT_TYPE.MONTHLY_SUBSCRIPTION,
       PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION,
       PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM,
       PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM,
       PAYMENT_TYPE.FREE_SUBSCRIPTION
@@ -140,10 +141,7 @@ export class TransactionSubscriptionListener {
     let expiredAt = moment().endOf('day').toDate();
     let nextRecurringDate = expiredAt;
     // eslint-disable-next-line no-nested-ternary
-    const subscriptionType = transaction.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
-      ? SUBSCRIPTION_TYPE.MONTHLY
-      : transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION
-        ? SUBSCRIPTION_TYPE.YEARLY : SUBSCRIPTION_TYPE.FREE;
+    const subscriptionType = transaction.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? SUBSCRIPTION_TYPE.MONTHLY : transaction.type === PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION ? SUBSCRIPTION_TYPE.SUPER_MONTHLY : transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? SUBSCRIPTION_TYPE.YEARLY : SUBSCRIPTION_TYPE.FREE;
 
     if (subscription) {
       if (subscription.status !== SUBSCRIPTION_STATUS.ACTIVE || (!subscription.usedFreeSubscription && transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION)) {
@@ -154,6 +152,10 @@ export class TransactionSubscriptionListener {
       }
       switch (transaction.type) {
         case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION:
+          expiredAt = moment().isBefore(subscription.expiredAt) ? moment(subscription.expiredAt).add(30, 'days').endOf('day').toDate() : moment().add(30, 'days').endOf('day').toDate();
+          nextRecurringDate = moment().add(30, 'days').endOf('day').toDate();
+          break;
+        case PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION:
           expiredAt = moment().isBefore(subscription.expiredAt) ? moment(subscription.expiredAt).add(30, 'days').endOf('day').toDate() : moment().add(30, 'days').endOf('day').toDate();
           nextRecurringDate = moment().add(30, 'days').endOf('day').toDate();
           break;
@@ -175,10 +177,7 @@ export class TransactionSubscriptionListener {
       return;
     }
     // eslint-disable-next-line no-nested-ternary
-    expiredAt = transaction.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
-      ? moment().add(30, 'days').toDate()
-      : transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION
-        ? moment().add(365, 'days').toDate() : moment().add(performer.durationFreeSubscriptionDays, 'days').toDate();
+    expiredAt = transaction.type === PAYMENT_TYPE.MONTHLY_SUBSCRIPTION ? moment().add(30, 'days').toDate() : transaction.type === PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION ? moment().add(30, 'days').toDate() : transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? moment().add(365, 'days').toDate() : moment().add(performer.durationFreeSubscriptionDays, 'days').toDate();
     const newSubscription = await this.subscriptionModel.create({
       performerId: transaction.performerId,
       userId: transaction.sourceId,

@@ -99,6 +99,8 @@ export class PerformerDto {
 
   monthlyPrice: number;
 
+  monthlySuperPrice: number;
+
   yearlyPrice: number;
 
   publicChatPrice: number;
@@ -263,6 +265,10 @@ export class PerformerDto {
 
   teams : any;
 
+  supportText : string;
+
+  adminSupportText : string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -304,6 +310,7 @@ export class PerformerDto {
         'isFreeSubscription',
         'durationFreeSubscriptionDays',
         'monthlyPrice',
+        'monthlySuperPrice',
         'yearlyPrice',
         'publicChatPrice',
         'stats',
@@ -367,7 +374,9 @@ export class PerformerDto {
         'stripeRiskReview',
         'teamIds',
         'teams',
-        'teamManageIds'
+        'teamManageIds',
+        'supportText',
+        'adminSupportText'
       ])
     );
   }
@@ -395,6 +404,7 @@ export class PerformerDto {
       isFreeSubscription: this.isFreeSubscription,
       durationFreeSubscriptionDays: this.durationFreeSubscriptionDays,
       monthlyPrice: this.monthlyPrice,
+      monthlySuperPrice: this.monthlySuperPrice,
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
       height: this.height,
@@ -428,7 +438,9 @@ export class PerformerDto {
       stripeCurrentlyDue: this.stripeCurrentlyDue,
       stripeRiskReview: this.stripeRiskReview,
       teams: this.teams,
-      teamManageIds: this.teamManageIds
+      teamManageIds: this.teamManageIds,
+      supportText: this.supportText,
+      adminSupportText: this.adminSupportText
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -553,6 +565,7 @@ export class PerformerDto {
       isFreeSubscription: this.isFreeSubscription,
       durationFreeSubscriptionDays: this.durationFreeSubscriptionDays,
       monthlyPrice: this.monthlyPrice,
+      monthlySuperPrice: this.monthlySuperPrice,
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
       stats: this.stats,
@@ -597,7 +610,9 @@ export class PerformerDto {
       stripeRiskReview: this.stripeRiskReview,
       stripeInfo: this.stripeInfo,
       teams: this.teams,
-      teamManageIds: this.teamManageIds
+      teamManageIds: this.teamManageIds,
+      supportText: this.supportText,
+      adminSupportText: this.adminSupportText
     } as any;
   }
 }

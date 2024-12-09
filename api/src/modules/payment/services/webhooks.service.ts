@@ -9,7 +9,7 @@ import {
 import { EVENT } from 'src/kernel/constants';
 import { Model } from 'mongoose';
 import { PerformerService } from 'src/modules/performer/services';
-import { SUBSCRIPTION_STATUS, SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
+import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { UserService } from 'src/modules/user/services';
@@ -145,7 +145,7 @@ export class WebhooksPaymentService {
       target: PAYMENT_TARGET_TYPE.PERFORMER,
       targetId: performerId,
       performerId,
-      type: subscriptionType === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      type: this.subscriptionService.getPaymentType(subscriptionType),
       originalPrice: price,
       totalPrice: price,
       products: [{
@@ -173,8 +173,8 @@ export class WebhooksPaymentService {
       sourceId,
       target,
       targetId,
-      performerId: ![PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(type) ? targetId : null,
-      teamId: [PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(type) ? targetId : null,
+      performerId: ![PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION].includes(type) ? targetId : null,
+      teamId: [PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION].includes(type) ? targetId : null,
       type: type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : type,
       originalPrice,
       totalPrice,
@@ -256,7 +256,7 @@ export class WebhooksPaymentService {
         transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
       case 'payment_intent.succeeded':
-        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
+        if ([PAYMENT_TYPE.FREE_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION, PAYMENT_TYPE.YEARLY_SUBSCRIPTION, PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
           if (transaction.status === PAYMENT_STATUS.SUCCESS) {
             // create new record for renewal
             const totalP = Number(data?.object?.amount || 0) / 100 || Number(data?.object?.amount_received || 0) / 100 || transaction.totalPrice;

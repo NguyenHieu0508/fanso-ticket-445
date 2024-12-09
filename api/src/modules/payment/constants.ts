@@ -16,6 +16,7 @@ export const PAYMENT_TYPE = {
   YEARLY_SUBSCRIPTION: 'yearly_subscription',
   MONTHLY_SUBSCRIPTION_TEAM: 'monthly_subscription_team',
   YEARLY_SUBSCRIPTION_TEAM: 'yearly_subscription_team',
+  MONTHLY_SUPER_SUBSCRIPTION: 'monthly_super_subscription',
   TIP: 'tip',
   PRODUCT: 'product',
   FEED: 'feed',

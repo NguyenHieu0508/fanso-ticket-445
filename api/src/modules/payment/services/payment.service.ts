@@ -174,6 +174,7 @@ export class PaymentService {
         case PAYMENT_TYPE.FREE_SUBSCRIPTION: return 0;
         case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION: return performer.monthlyPrice;
         case PAYMENT_TYPE.YEARLY_SUBSCRIPTION: return performer.yearlyPrice;
+        case PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION: return performer.monthlySuperPrice;
         default: return performer.monthlyPrice;
       }
     };
@@ -225,7 +226,7 @@ export class PaymentService {
       }
     }
     // eslint-disable-next-line no-nested-ternary
-    const subscriptionType = type === SUBSCRIPTION_TYPE.FREE ? PAYMENT_TYPE.FREE_SUBSCRIPTION : type === SUBSCRIPTION_TYPE.MONTHLY ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION : PAYMENT_TYPE.YEARLY_SUBSCRIPTION;
+    const subscriptionType = this.subscriptionService.getPaymentType(type);
     const transaction = await this.createSubscriptionPaymentTransaction(performer, subscriptionType, user, paymentGateway);
     if (paymentGateway === 'ccbill') {
       if (transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION) {
@@ -317,11 +318,7 @@ export class PaymentService {
     }
 
     // Determine subscription type (free, monthly, yearly)
-    const subscriptionType = type === SUBSCRIPTION_TYPE.FREE
-      ? PAYMENT_TYPE.FREE_SUBSCRIPTION
-      : type === SUBSCRIPTION_TYPE.TEAM_MONTHLY
-        ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM
-        : PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM;
+    const subscriptionType = this.subscriptionService.getPaymentType(type);
 
     // Create a subscription transaction
     const transaction = await this.createTeamSubscriptionPaymentTransaction(

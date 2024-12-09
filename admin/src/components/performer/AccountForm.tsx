@@ -93,6 +93,10 @@ const otherCollege = [{
 export class AccountForm extends PureComponent<IProps> {
   _bio = '';
 
+  _supportText = '';
+
+  _adminSupportText = '';
+
   state = {
     isUploadingVideo: false,
     uploadVideoPercentage: 0,
@@ -129,6 +133,9 @@ export class AccountForm extends PureComponent<IProps> {
     const { performer } = this.props;
     if (performer) {
       this._bio = performer.bio;
+      this._supportText = performer.supportText;
+      this._adminSupportText = performer.adminSupportText;
+
       this.setState({
         previewVideoUrl: performer?.welcomeVideoPath || '',
         previewVideoName: performer?.welcomeVideoName || '',
@@ -314,6 +321,9 @@ export class AccountForm extends PureComponent<IProps> {
           const submitVal = { ...val };
           submitVal.dateOfBirth = dateOfBirth;
           submitVal.bio = this._bio;
+          submitVal.supportText = this._supportText;
+          submitVal.adminSupportText = this._adminSupportText;
+
           onFinish(submitVal);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
@@ -636,6 +646,16 @@ export class AccountForm extends PureComponent<IProps> {
             </Form.Item>
           </Col>
           )}
+          <Col xs={24} md={24}>
+            <Form.Item name="supportText" label="Support Text">
+              <WYSIWYG onChange={(html) => { this._supportText = html; }} content={this._supportText} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={24}>
+            <Form.Item name="adminSupportText" label="Admin Support Text">
+              <WYSIWYG onChange={(html) => { this._adminSupportText = html; }} content={this._adminSupportText} />
+            </Form.Item>
+          </Col>
           <Col xs={24} md={24}>
             <Form.Item name="hideAccount" valuePropName="checked">
               <Checkbox>Hide Account</Checkbox>

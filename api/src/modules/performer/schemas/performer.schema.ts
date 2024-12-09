@@ -147,6 +147,10 @@ const performerSchema = new mongoose.Schema({
     type: Number,
     default: 5
   },
+  monthlySuperPrice: {
+    type: Number,
+    default: 20
+  },
   yearlyPrice: {
     type: Number,
     default: 20
@@ -320,7 +324,6 @@ const performerSchema = new mongoose.Schema({
   stripeAccountId: {
     type: String
   },
-
   // we have lists follow , be followed by new users ,athletes
   isUserAutoFollow: {
     type: Boolean,
@@ -358,7 +361,13 @@ const performerSchema = new mongoose.Schema({
       type: mongoose.Schema.Types.ObjectId,
       _id: false
     }
-  ]
+  ],
+  adminSupportText: {
+    type: String
+  },
+  supportText: {
+    type: String
+  }
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

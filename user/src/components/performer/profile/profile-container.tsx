@@ -73,6 +73,24 @@ function ProfileContainer({
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
 
+  const replaceURLs = (str: string) => {
+    if (!str || str === '<p><br></p>') return 'No bio yet';
+    // Todo - need better regex
+    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
+    const result = str.replace(urlRegex, (url: string) => {
+      const hrefPattern = new RegExp(`href=["']${url.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}`);
+      if (!hrefPattern.test(str)) {
+        let hyperlink = url;
+        if (!hyperlink.match('^https?:\\/\\/')) {
+          hyperlink = `http://${hyperlink}`;
+        }
+        return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+      }
+      return url;
+    });
+    return result;
+  };
+
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
       message.error('Cannot add more than 10 cards');
@@ -243,7 +261,21 @@ function ProfileContainer({
             </div>
             <UserActionsGroup performer={performer} />
           </div>
+          {performer.adminSupportText && (
+          <p
+            className={style['support-text']}
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.adminSupportText) ? replaceURLs(performer.adminSupportText) : '' }}
+          />
+          )}
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
+          {performer.supportText && (
+          <p
+            className={style['support-text']}
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.supportText) ? replaceURLs(performer.supportText) : '' }}
+          />
+          ) }
           {(currentUser?._id?.toString() === performer?._id.toString() && !performer.stripeConnected) && (
             <Alert
               message={(

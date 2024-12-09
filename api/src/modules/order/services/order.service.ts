@@ -25,6 +25,7 @@ import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { PAYMENT_TYPE } from 'src/modules/payment/constants';
 import { SubscribePerformerPayload } from 'src/modules/payment/payloads';
 import { SUBSCRIPTION_TYPE } from 'src/modules/subscription/constants';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { ORDER_MODEL_PROVIDER, SHIPPING_ADDRESS_MODEL_PROVIDER } from '../providers';
 import { OrderModel, ShippingAddressModel } from '../models';
 import {
@@ -44,6 +45,8 @@ export class OrderService {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => ProductService))
     private readonly productService: ProductService,
+    @Inject(forwardRef(() => SubscriptionService))
+    private readonly subscriptionService: SubscriptionService,
     @Inject(ORDER_MODEL_PROVIDER)
     private readonly orderModel: Model<OrderModel>,
     @Inject(SHIPPING_ADDRESS_MODEL_PROVIDER)
@@ -291,13 +294,8 @@ export class OrderService {
     if (!performer) {
       throw new EntityNotFoundException();
     }
-    const price = type === SUBSCRIPTION_TYPE.MONTHLY
-      ? performer.monthlyPrice
-      : performer.yearlyPrice;
-
-    const name = type === SUBSCRIPTION_TYPE.MONTHLY
-      ? `Monthly subscription for ${performer.username}`
-      : `Yearly subscription for ${performer.username}`;
+    const price = this.subscriptionService.getSubsciptionPrice(type, performer);
+    const name = this.subscriptionService.getSubsciptionName(type, performer);
     const description = name;
 
     const order = await this.orderModel.create({
@@ -305,10 +303,7 @@ export class OrderService {
       buyerSource,
       sellerId: toObjectId(performerId),
       sellerSource: 'performer',
-      type:
-        type === SUBSCRIPTION_TYPE.MONTHLY
-          ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
-          : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      type: this.subscriptionService.getPaymentType(type),
       orderNumber: this.generateOrderNumber(),
       postalCode: '',
       quantity: 1,
@@ -345,10 +340,7 @@ export class OrderService {
       buyerSource,
       sellerId: performerId,
       sellerSource: 'performer',
-      type:
-        type === SUBSCRIPTION_TYPE.MONTHLY
-          ? PAYMENT_TYPE.MONTHLY_SUBSCRIPTION
-          : PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      type: this.subscriptionService.getPaymentType(type),
       orderNumber: this.generateOrderNumber(),
       postalCode: '',
       quantity: 1,
