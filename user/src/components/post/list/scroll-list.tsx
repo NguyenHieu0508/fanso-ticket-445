@@ -17,13 +17,15 @@ interface IProps {
   isGrid?: boolean;
   getTotal?: Function;
   isBookmark?: boolean;
+  scrollableTarget? :string
 }
 
 function ScrollListFeed({
   query,
   isGrid,
   getTotal,
-  isBookmark
+  isBookmark,
+  scrollableTarget
 }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
@@ -86,6 +88,7 @@ function ScrollListFeed({
       }}
       endMessage={null}
       scrollThreshold={0.7}
+      scrollableTarget={scrollableTarget}
     >
       <div className={isGrid ? style['grid-view'] : style['fixed-scroll']}>
         {items?.map((item: any) => {
@@ -126,7 +129,8 @@ function ScrollListFeed({
 ScrollListFeed.defaultProps = {
   isGrid: false,
   getTotal: () => { },
-  isBookmark: false
+  isBookmark: false,
+  scrollableTarget: null
 };
 
 export default ScrollListFeed;

@@ -1,3 +1,4 @@
+import SubscriptionBox from '@components/subscription/subscription-box';
 import { IPerformer } from '@interfaces/performer';
 import { ITeam } from '@interfaces/team';
 import dynamic from 'next/dynamic';
@@ -33,6 +34,12 @@ function PostTab({
         </h4>
         <FilterContentsBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
+      { (!performer.isSubscribed && !performer.isSuperSubscribed) && (
+      <div className="subscription-container">
+        <SubscriptionBox performer={performer} type="monthly" />
+        <SubscriptionBox performer={performer} type="super_monthly" />
+      </div>
+      ) }
       <ScrollListFeed
         query={filters}
         getTotal={(t) => setTotal(t)}

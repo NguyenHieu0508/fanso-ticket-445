@@ -28,6 +28,7 @@ export interface IPerformer {
   isFreeSubscription: boolean;
   durationFreeSubscriptionDays: number;
   monthlyPrice: number;
+  monthlySuperPrice: number;
   yearlyPrice: number;
   stats: {
     likes: number;
@@ -64,6 +65,7 @@ export interface IPerformer {
   activateWelcomeVideo: boolean;
   isBookMarked: boolean;
   isSubscribed: boolean;
+  isSuperSubscribed: boolean;
   live: number;
   streamingStatus: string;
   ethnicity: string;

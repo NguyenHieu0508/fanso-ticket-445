@@ -13,10 +13,11 @@ interface IProps {
   query?: any;
   getTotal?: Function;
   isBookmark?: boolean;
+  handleScrollEnd?: Function;
 }
 
 function ScrollListPerformers({
-  query, getTotal, isBookmark
+  query, getTotal, isBookmark, handleScrollEnd
 }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IPerformer[]>([]);
@@ -54,6 +55,12 @@ function ScrollListPerformers({
     getItems();
   }, [query]);
 
+  useEffect(() => {
+    if (total && !(total > items.length)) {
+      handleScrollEnd();
+    }
+  }, [items.length]);
+
   return (
     <InfiniteScroll
       dataLength={items.length}
@@ -63,7 +70,7 @@ function ScrollListPerformers({
         !fetching && getMore();
       }}
       endMessage={null}
-      scrollThreshold={0.9}
+      scrollThreshold={0.7}
     >
       {items.length > 0 && (
         <Row>
@@ -87,6 +94,7 @@ function ScrollListPerformers({
 ScrollListPerformers.defaultProps = {
   query: {},
   getTotal: () => {},
+  handleScrollEnd: () => {},
   isBookmark: false
 };
 

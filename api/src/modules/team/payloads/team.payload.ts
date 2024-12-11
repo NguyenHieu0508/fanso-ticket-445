@@ -76,4 +76,9 @@ export class CreateTeamPayload {
   @IsString()
   @ApiProperty({ description: 'Player of the week content', nullable: true })
     potwContent : string;
+
+   @IsNotEmpty()
+   @IsString()
+  @ApiProperty()
+     slug: string;
 }

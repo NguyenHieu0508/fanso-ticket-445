@@ -15,7 +15,6 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
 import { IUser } from '@interfaces/user';
-import { stripeService } from '@services/stripe.service';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
 import StripeCardForm from '@components/payment/stripe-card-form';
@@ -29,6 +28,9 @@ import { setSubscription } from '@redux/subscription/actions';
 import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
 import { teamService } from '@services/team.service';
+import ScrollListFeed from '@components/post/list/scroll-list';
+import ScrollListPerformers from '@components/performer/list/scroll-list';
+import PageHeading from '@components/common/page-heading';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 
@@ -64,11 +66,18 @@ function TeamContainer({
   const dispatch = useDispatch();
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
+  const [scrollEndPerformer, setScrollEndPerformer] = useState(false);
   const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] = useState(false);
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [balances, setBalances] = useState(null as any);
+  const [total, setTotal] = useState(0);
+  const [filters, setFilters] = useState({ performerIds: team?.memberIds || [] });
+
+  const handleFilter = (values) => {
+    team && setFilters({ ...values, teamId: team._id });
+  };
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -250,27 +259,23 @@ function TeamContainer({
           </div>
         </div>
         <div className={style['model-content']}>
-          <Tabs
-            defaultActiveKey="profile"
-            items={items}
+          <h2>Roster -- check out all of our team members on booster!</h2>
+          <ScrollListPerformers
+            handleScrollEnd={() => setScrollEndPerformer(true)}
+            query={{ performerIds: team.memberIds }}
           />
         </div>
+        { scrollEndPerformer && (
+        <div className={style['model-content']}>
+          <PageHeading title="Feed" icon={<FireOutlined />} />
+          <ScrollListFeed
+            query={filters}
+            getTotal={(t) => setTotal(t)}
+            isGrid
+          />
+        </div>
+        ) }
       </div>
-      {/* {showUnlockContentModal && (
-      <Modal
-        key="unlock_form"
-        width={500}
-        centered
-        title={null}
-        open={showUnlockContentModal}
-        footer={null}
-        onCancel={() => setShowUnlockContentModal(false)}
-      >
-        <SubscriptionProvider team={team}>
-          <UnlockContent team={team} />
-        </SubscriptionProvider>
-      </Modal>
-      ) } */}
       {showAddCardModal && (
       <Modal
         key="card_form"

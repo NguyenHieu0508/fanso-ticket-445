@@ -66,6 +66,9 @@ export class Team extends Document {
   @Prop()
     potwContent : string;
 
+  @Prop({ required: true })
+    slug: string;
+
   @Prop({ type: Boolean, default: false })
     isStripeConnected : boolean;
 

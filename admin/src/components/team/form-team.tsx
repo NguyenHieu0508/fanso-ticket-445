@@ -247,6 +247,16 @@ export function FormTeam({
             <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
           </Form.Item>
         </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            name="slug"
+            label="Slug"
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[{ required: true, message: 'Please input slug!' }]}
+          >
+            <Input placeholder="Slug" />
+          </Form.Item>
+        </Col>
         <Col md={24} xs={24}>
           <Form.Item name="supportBoxText" label="Support Box Text">
             <Input.TextArea rows={3} />
@@ -262,6 +272,7 @@ export function FormTeam({
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>
+
         <Col xs={24} md={24}>
           <h4>Update Support Banner</h4>
           <div

@@ -51,6 +51,8 @@ export class TeamDto {
 
   potwContent? :string;
 
+  slug: string;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -84,6 +86,7 @@ export class TeamDto {
           'isTeamSubscribed',
           'isStripeConnected',
           'potwContent',
+          'slug',
           'createdAt',
           'updatedAt'
         ])
@@ -110,6 +113,7 @@ export class TeamDto {
       isTeamSubscribed: this.isTeamSubscribed,
       isStripeConnected: this.isStripeConnected,
       potwContent: this.potwContent,
+      slug: this.slug,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

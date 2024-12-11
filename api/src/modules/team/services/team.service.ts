@@ -106,9 +106,15 @@ export class TeamService {
   }
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
-    const { managerBankAccountId, memberIds } = payload;
+    const { managerBankAccountId, memberIds, slug } = payload;
     const manager = await this.performerService.findById(managerBankAccountId);
     if (!manager) throw new Error('Not found manager');
+    const slugCheck = await this.TeamModel.countDocuments({
+      slug
+    });
+    if (slugCheck) {
+      throw new Error('Slug has existed');
+    }
     const team = new this.TeamModel(payload);
     await team.save();
     await Promise.all([
@@ -121,7 +127,6 @@ export class TeamService {
         { $addToSet: { teamManageIds: team._id } }
       )
     ]);
-
     const teamDto = new TeamDto(team);
     return teamDto;
   }
@@ -171,11 +176,17 @@ export class TeamService {
 
   // Update a team
   async updateTeam(teamId: string, updateTeamPayload: CreateTeamPayload): Promise<TeamDto> {
-    const { memberIds } = updateTeamPayload;
+    const { memberIds, slug } = updateTeamPayload;
 
     const team = await this.findById(teamId);
     if (!team) {
       throw new EntityNotFoundException();
+    }
+    const slugCheck = await this.TeamModel.countDocuments({
+      slug
+    });
+    if (slugCheck) {
+      throw new Error('Slug has existed');
     }
     merge(team, updateTeamPayload);
     if (updateTeamPayload.owners) {

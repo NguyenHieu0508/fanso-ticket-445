@@ -400,6 +400,11 @@
 
   .model-content {
     padding-bottom: 30px;
+    padding-top: 20px;
+
+    h2 {
+      color: var(--colorPrimary);
+    }
 
     :global .ant-tabs {
       .ant-tabs-nav {

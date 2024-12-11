@@ -224,10 +224,31 @@
   .model-content {
     padding-bottom: 30px;
 
+
+
     :global .ant-tabs {
       .ant-tabs-nav {
         &:before {
           border-bottom: none;
+        }
+      }
+
+      .subscription-container {
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: row;
+        justify-content: space-around;
+        width: 80%;
+        margin: 50px auto;
+
+        .ant-card {
+          margin: 10px;
+        }
+
+        @media screen and (max-width: 550px) {
+          width: 100%;
+          justify-content: center;
+
         }
       }
 
@@ -303,7 +324,6 @@
         justify-content: space-around;
 
       }
-
     }
   }
 }
