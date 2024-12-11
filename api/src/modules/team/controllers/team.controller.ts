@@ -16,15 +16,15 @@ import { TeamService } from '../services';
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
-  @Get('/:name')
+  @Get('/:slug')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getTeam(
-  @Param('name') name: string,
+  @Param('slug') slug: string,
   @CurrentUser() user: UserDto
   ) {
-    const data = await this.teamService.findByName(name, user);
+    const data = await this.teamService.findBySlug(slug, user);
     return DataResponse.ok(data);
   }
 

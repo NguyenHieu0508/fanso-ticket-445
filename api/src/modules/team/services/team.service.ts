@@ -1,4 +1,5 @@
 import {
+  HttpException,
   Inject, Injectable, NotFoundException, forwardRef
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -57,10 +58,10 @@ export class TeamService {
   }
 
   // Fetch team by ID
-  async findByName(name: string, user : UserDto): Promise<TeamDto> {
-    const query = !isObjectId(name) ? {
-      name: name.trim()
-    } : { _id: name };
+  async findBySlug(slug: string, user : UserDto): Promise<TeamDto> {
+    const query = !isObjectId(slug) ? {
+      slug: slug.trim()
+    } : { _id: slug };
     const team = await this.TeamModel.findOne(query).lean();
     if (!team) throw new NotFoundException('Team not found');
     const teamDto = new TeamDto(team);
@@ -186,7 +187,7 @@ export class TeamService {
       slug
     });
     if (slugCheck) {
-      throw new Error('Slug has existed');
+      throw new HttpException('Slug has existed', 400);
     }
     merge(team, updateTeamPayload);
     if (updateTeamPayload.owners) {

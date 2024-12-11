@@ -166,7 +166,7 @@ export function AboutPerformer({
               <h4>Teams</h4>
               {performer.teams.map((team : ITeam) => (
                 <div key={`${team._id}`}>
-                  <Link href={`/team/${team._id}`}>
+                  <Link href={`/team/${team.slug || team._id}`}>
                     {team.name}
                   </Link>
                 </div>

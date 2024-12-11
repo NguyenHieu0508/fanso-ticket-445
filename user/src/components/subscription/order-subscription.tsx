@@ -167,7 +167,7 @@ function OrderSubscription({ handleUnlock } : IProps) {
           </h3>
         </div>
         <h5 className="text-center">
-          You'll pay
+          You&apos;ll pay
           $
           {(performer?.monthlyPrice || 0).toFixed(2)}
           {' '}
@@ -190,7 +190,7 @@ function OrderSubscription({ handleUnlock } : IProps) {
           </h3>
         </div>
         <h5 className="text-center">
-          You'll pay
+          You&apos;ll pay
           $
           {(performer?.yearlyPrice || 0).toFixed(2)}
           {' '}

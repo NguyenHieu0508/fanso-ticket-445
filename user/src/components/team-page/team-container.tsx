@@ -303,8 +303,7 @@ function TeamContainer({
                 </h3>
               </div>
               <div className="due-day">
-                {/* eslint-disable-next-line react/no-unescaped-entities */}
-                You'll pay
+                You&apos;ll pay
                 $
                 {(team?.subscriptionPrice || 0).toFixed(2)}
                 {' '}
@@ -327,8 +326,7 @@ function TeamContainer({
                 </h3>
               </div>
               <div className="due-day">
-                {/* eslint-disable-next-line react/no-unescaped-entities */}
-                You'll pay
+                You&apos;ll pay
                 $
                 {(team?.subscriptionPrice || 0).toFixed(2)}
                 {' '}

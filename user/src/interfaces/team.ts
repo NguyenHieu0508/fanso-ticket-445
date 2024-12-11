@@ -47,6 +47,8 @@ export interface ITeam {
 
   potwContent : string;
 
+  slug: string;
+
   createdAt: Date;
 
   updatedAt: Date;

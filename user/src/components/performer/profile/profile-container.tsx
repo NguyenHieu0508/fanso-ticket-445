@@ -398,8 +398,7 @@ function ProfileContainer({
                 </h3>
               </div>
               <div className="due-day">
-                {/* eslint-disable-next-line react/no-unescaped-entities */}
-                You'll pay
+                You&apos;ll pay
                 $
                 {(performer?.monthlyPrice || 0).toFixed(2)}
                 {' '}
@@ -422,8 +421,7 @@ function ProfileContainer({
                 </h3>
               </div>
               <div className="due-day">
-                {/* eslint-disable-next-line react/no-unescaped-entities */}
-                You'll pay
+                You&apos;ll pay
                 $
                 {(performer?.yearlyPrice || 0).toFixed(2)}
                 {' '}
