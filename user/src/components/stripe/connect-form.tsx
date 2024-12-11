@@ -75,8 +75,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
   )}
       />
       )}
-      <h4>The Stripe connect account will be used to automatically payouts. You can also save your Banking or PayPal account to request manual payouts</h4>
-      {((connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted) || (connectAccount?.accountId && (connectAccount?.status === 'restricted' || connectAccount?.status === 'active'))) && (
+      {((connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted) || (connectAccount?.accountId && (connectAccount?.status === 'restricted' || connectAccount?.status === 'active'))) && user.verifiedStripe && (
         <Result
           status="success"
           title="You are connected with Stripe!"
@@ -97,6 +96,28 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
             </Button>
           ]}
         />
+      )}
+      {((connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted) || (connectAccount?.accountId && (connectAccount?.status === 'restricted' || connectAccount?.status === 'active'))) && !user.verifiedStripe && (
+      <Result
+        status="warning"
+        title="There is an issue with your Stripe Account"
+        subTitle={`Account ID: ${connectAccount?.accountId}`}
+        extra={[
+          <Button className="primary">
+            <a href={connectUrl} rel="noreferrer">
+              Visit Stripe to address issues
+            </a>
+          </Button>,
+          <Button
+            className="secondary"
+            disabled={submiting}
+            loading={submiting}
+            onClick={() => onConnect(true)}
+          >
+            Reconnect by another account
+          </Button>
+        ]}
+      />
       )}
       {(connectAccount && !connectAccount?.payoutsEnabled && connectAccount?.status === 'pending' && !fetching) && (
       <Result

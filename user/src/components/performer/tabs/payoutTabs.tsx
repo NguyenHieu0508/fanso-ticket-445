@@ -16,54 +16,59 @@ function PayoutTabs() {
   const currentUser = useSelector((state:any) => state.user.current) as IPerformer;
 
   return (
-    <Tabs>
-      {paymentGateway === 'stripe' && (
-      <Tabs.TabPane
-        tab={(
-          <div style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <Image
-              src="/banking-ico.png"
-              alt="stripe-icon"
-              height={40}
-              width={50}
-              quality={30}
-              priority
-              style={{ height: 40, width: 'auto' }}
-            />
-            &nbsp;
-            Stripe Payout
-          </div>
-        )}
-        key="stripe"
-      >
-        <StripeSessionForm
-          publishableKey={settings.stripePublishableKey}
-          user={currentUser}
-          sessionType="payout"
-        />
-      </Tabs.TabPane>
-      )}
-      <Tabs.TabPane
-        tab={(
-          <div style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <Image
-              src="/banking-ico.png"
-              alt="banking-icon"
-              height={40}
-              width={50}
-              quality={30}
-              priority
-              style={{ height: 40, width: 'auto' }}
-            />
-            &nbsp;
-            Wallet Payout
-          </div>
-        )}
-        key="banking"
-      >
-        <PerformerPayoutRequestList />
-      </Tabs.TabPane>
-    </Tabs>
+    <StripeSessionForm
+      publishableKey={settings.stripePublishableKey}
+      user={currentUser}
+      sessionType="payout"
+    />
+  // <Tabs>
+  //   {paymentGateway === 'stripe' && (
+  //   <Tabs.TabPane
+  //     tab={(
+  //       <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+  //         <Image
+  //           src="/banking-ico.png"
+  //           alt="stripe-icon"
+  //           height={40}
+  //           width={50}
+  //           quality={30}
+  //           priority
+  //           style={{ height: 40, width: 'auto' }}
+  //         />
+  //         &nbsp;
+  //         Stripe Payout
+  //       </div>
+  //     )}
+  //     key="stripe"
+  //   >
+  //     <StripeSessionForm
+  //       publishableKey={settings.stripePublishableKey}
+  //       user={currentUser}
+  //       sessionType="payout"
+  //     />
+  //   </Tabs.TabPane>
+  //   )}
+  //   <Tabs.TabPane
+  //     tab={(
+  //       <div style={{ display: 'inline-flex', alignItems: 'center' }}>
+  //         <Image
+  //           src="/banking-ico.png"
+  //           alt="banking-icon"
+  //           height={40}
+  //           width={50}
+  //           quality={30}
+  //           priority
+  //           style={{ height: 40, width: 'auto' }}
+  //         />
+  //         &nbsp;
+  //         Wallet Payout
+  //       </div>
+  //     )}
+  //     key="banking"
+  //   >
+  //     <PerformerPayoutRequestList />
+  //   </Tabs.TabPane>
+  // </Tabs>
   );
 }
 

@@ -6,7 +6,7 @@ class FollowService extends APIRequest {
   }
 
   delete(id: string, type : string) {
-    return this.del(`/follows/${id}/${type}`);
+    return this.del(`/follows/${id}`);
   }
 
   getFollowers(req) {
