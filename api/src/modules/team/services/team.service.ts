@@ -186,7 +186,7 @@ export class TeamService {
     const slugCheck = await this.TeamModel.countDocuments({
       slug
     });
-    if (slugCheck) {
+    if (slug !== team.slug && slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
     merge(team, updateTeamPayload);

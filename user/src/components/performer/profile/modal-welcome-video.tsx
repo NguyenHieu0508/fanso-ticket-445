@@ -31,7 +31,7 @@ function ModalWelcomeVideo({
     }
   }, [performer]);
 
-  if (!show || !performer.welcomeVideoPath || !performer.activateWelcomeVideo) return null;
+  if (!show || !performer.welcomeVideoPath || !performer.activateWelcomeVideo || performer.isSubscribed) return null;
 
   return (
     <Modal
