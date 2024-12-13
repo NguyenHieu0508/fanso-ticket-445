@@ -14,13 +14,13 @@ import Router from 'next/router';
 import dynamic from 'next/dynamic';
 import { IPerformerCategory } from '@interfaces/performer-category';
 import { skeletonLoading } from '@lib/loading';
-import { label } from 'yet-another-react-lightbox';
 import style from './tabs.module.scss';
 
 const PerformerAccountForm = dynamic(() => import('@components/performer/management-form/accountForm'));
-const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management-form/subscriptionForm'), { ssr: false, loading: skeletonLoading });
+const PerformerSubscriptionForm = dynamic(() => import('@components/performer/management-form/priceSettingForm'), { ssr: false, loading: skeletonLoading });
 const VerificationStripeForm = dynamic(() => import('@components/performer/management-form/verificationStripeForm'), { ssr: false, loading: skeletonLoading });
 const StripeSessionForm = dynamic(() => import('@components/stripe/stripe-session-form'));
+const SupportForm = dynamic(() => import('@components/performer/management-form/supportSettingForm'));
 
 interface IProps {
   currentUser: IPerformer;
@@ -78,7 +78,14 @@ function AccountSettingsTabs({
       children: <VerificationStripeForm />
     },
     {
-      key: 'subscription',
+      key: 'support',
+      label: 'Support',
+      children: <SupportForm
+        user={currentUser}
+      />
+    },
+    {
+      key: 'price-settings',
       label: 'Pricing Settings',
       children: <PerformerSubscriptionForm
         user={currentUser}

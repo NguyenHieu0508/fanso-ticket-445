@@ -277,6 +277,36 @@ export class SelfUpdatePayload {
   @IsString()
   @IsOptional()
     idNumber: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    tierNameMonthlySupport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    tierNameSuperMonthlySupport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    descriptionSupport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    descriptionSuperSupport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    receiveSupport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    receiveSuperSupport: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

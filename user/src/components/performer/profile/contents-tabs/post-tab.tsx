@@ -3,6 +3,7 @@ import { IPerformer } from '@interfaces/performer';
 import { ITeam } from '@interfaces/team';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
+import styles from '@components/performer/profile/profile-container.module.scss';
 
 const ScrollListFeed = dynamic(() => (import('@components/post/list/scroll-list')));
 const FilterContentsBar = dynamic(() => (import('./search-bar')));
@@ -34,8 +35,8 @@ function PostTab({
         </h4>
         <FilterContentsBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
-      { (!performer.isSubscribed && !performer.isSuperSubscribed) && (
-      <div className="subscription-container">
+      { (!performer.isSubscribed) && (
+      <div className={styles.subscriptionContainer}>
         <SubscriptionBox performer={performer} type="monthly" />
         <SubscriptionBox performer={performer} type="super_monthly" />
       </div>

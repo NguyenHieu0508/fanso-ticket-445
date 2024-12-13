@@ -80,10 +80,10 @@ export interface IPerformer {
   team: any;
   sport: any;
   education: any;
-
   supportText : string;
-
   adminSupportText : string;
+  receiveSupport : string;
+  receiveSuperSupport: string
 }
 
 export interface IBankingSetting {

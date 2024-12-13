@@ -269,6 +269,18 @@ export class PerformerDto {
 
   adminSupportText : string;
 
+  tierNameMonthlySupport: string;
+
+  tierNameSuperMonthlySupport: string;
+
+  descriptionSupport: string;
+
+  descriptionSuperSupport: string;
+
+  receiveSupport: string;
+
+  receiveSuperSupport: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -376,7 +388,13 @@ export class PerformerDto {
         'teams',
         'teamManageIds',
         'supportText',
-        'adminSupportText'
+        'adminSupportText',
+        'tierNameMonthlySupport',
+        'tierNameSuperMonthlySupport',
+        'descriptionSupport',
+        'descriptionSuperSupport',
+        'receiveSupport',
+        'receiveSuperSupport'
       ])
     );
   }
@@ -440,7 +458,13 @@ export class PerformerDto {
       teams: this.teams,
       teamManageIds: this.teamManageIds,
       supportText: this.supportText,
-      adminSupportText: this.adminSupportText
+      adminSupportText: this.adminSupportText,
+      tierNameMonthlySupport: this.tierNameMonthlySupport,
+      tierNameSuperMonthlySupport: this.tierNameSuperMonthlySupport,
+      descriptionSupport: this.descriptionSupport,
+      descriptionSuperSupport: this.descriptionSuperSupport,
+      receiveSupport: this.receiveSupport,
+      receiveSuperSupport: this.receiveSuperSupport
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -612,7 +636,13 @@ export class PerformerDto {
       teams: this.teams,
       teamManageIds: this.teamManageIds,
       supportText: this.supportText,
-      adminSupportText: this.adminSupportText
+      adminSupportText: this.adminSupportText,
+      tierNameMonthlySupport: this.tierNameMonthlySupport,
+      tierNameSuperMonthlySupport: this.tierNameSuperMonthlySupport,
+      descriptionSupport: this.descriptionSupport,
+      descriptionSuperSupport: this.descriptionSuperSupport,
+      receiveSupport: this.receiveSupport,
+      receiveSuperSupport: this.receiveSuperSupport
     } as any;
   }
 }

@@ -262,11 +262,25 @@ function ProfileContainer({
             <UserActionsGroup performer={performer} />
           </div>
           {performer.adminSupportText && (
-          <p
-            className={style['support-text']}
+            <div className={style['admin-support-text']}>
+              <Image
+                fallback="/no-avatar.jpg"
+                loading="lazy"
+                src={performer.avatar || '/no-avatar.jpg'}
+                alt="creator-avatar"
+                sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+              />
+              <span className={style.name}>
+                {performer.name || 'N/A'}
+                &nbsp;
+                is an Booster
+              </span>
+              <p
+                className={style['support-text']}
             // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.adminSupportText) ? replaceURLs(performer.adminSupportText) : '' }}
-          />
+                dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.adminSupportText) ? replaceURLs(performer.adminSupportText) : '' }}
+              />
+            </div>
           )}
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {performer.supportText && (
@@ -296,7 +310,7 @@ function ProfileContainer({
               closable
             />
           )}
-          {currentUser?._id?.toString() !== performer?._id.toString() && <SubscribeButtons performer={performer} />}
+          {/* {currentUser?._id?.toString() !== performer?._id.toString() && <SubscribeButtons performer={performer} />} */}
           {currentUser?._id?.toString() === performer?._id.toString() && performer.stripeCurrentlyDue?.length > 0 && (
           <Alert
             type="warning"

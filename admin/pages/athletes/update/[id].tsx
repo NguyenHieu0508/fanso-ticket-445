@@ -4,7 +4,8 @@ import Page from '@components/common/layout/page';
 import { AccountForm } from '@components/performer/AccountForm';
 import { BankingForm } from '@components/performer/BankingForm';
 import { PerformerDocument } from '@components/performer/Document';
-import { SubscriptionForm } from '@components/performer/Subcription';
+import { PriceForm } from '@components/performer/priceForm';
+import { SupportForm } from '@components/performer/supportForm';
 import { CommissionSettingForm } from '@components/performer/commission-setting';
 import { PerformerPaypalForm } from '@components/performer/paypalForm';
 import { UpdatePaswordForm } from '@components/user/update-password-form';
@@ -167,8 +168,15 @@ function PerformerUpdate({
                 performer={performer}
               />
             </Tabs.TabPane>
-            <Tabs.TabPane tab={<span>Pricing</span>} key="subscription">
-              <SubscriptionForm
+            <Tabs.TabPane tab={<span>Price</span>} key="price">
+              <PriceForm
+                submitting={updating}
+                onFinish={submit}
+                performer={performer}
+              />
+            </Tabs.TabPane>
+            <Tabs.TabPane tab={<span>Support</span>} key="support">
+              <SupportForm
                 submitting={updating}
                 onFinish={submit}
                 performer={performer}

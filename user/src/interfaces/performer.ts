@@ -125,6 +125,18 @@ export interface IPerformer {
 
   adminSupportText : string;
 
+  tierNameMonthlySupport: string;
+
+  tierNameSuperMonthlySupport: string;
+
+  descriptionSupport: string;
+
+  descriptionSuperSupport: string;
+
+  receiveSupport: string;
+
+  receiveSuperSupport : string
+
 }
 
 export interface IBanking {

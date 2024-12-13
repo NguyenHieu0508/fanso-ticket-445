@@ -19,7 +19,7 @@ interface IProps {
   submitting: boolean;
 }
 
-export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
+export function PriceForm({ performer, onFinish, submitting }: IProps) {
   const [isFreeSubscription, setIsFreeSubscription] = useState(!!performer?.isFreeSubscription);
   const [freeSubscriptionDuration, setDuration] = useState(performer.durationFreeSubscriptionDays);
 
@@ -67,17 +67,25 @@ export function SubscriptionForm({ performer, onFinish, submitting }: IProps) {
             </Form.Item>
           )}
           <Form.Item
-            key="yearly"
-            name="yearlyPrice"
-            label="Yearly Subscription Price"
+            key="monthly"
+            name="monthlyPrice"
+            label="Monthly Subscription Price"
             rules={[{ required: true }]}
           >
             <InputNumber min={1} />
           </Form.Item>
           <Form.Item
-            key="monthly"
-            name="monthlyPrice"
-            label="Monthly Subscription Price"
+            key="super-monthly"
+            name="monthlySuperPrice"
+            label="Monthly Super Subscription Price"
+            rules={[{ required: true }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+          <Form.Item
+            key="yearly"
+            name="yearlyPrice"
+            label="Yearly Subscription Price"
             rules={[{ required: true }]}
           >
             <InputNumber min={1} />

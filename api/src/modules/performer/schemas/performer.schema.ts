@@ -367,6 +367,25 @@ const performerSchema = new mongoose.Schema({
   },
   supportText: {
     type: String
+  },
+  tierNameMonthlySupport: {
+    type: String
+  },
+  tierNameSuperMonthlySupport: {
+    type: String
+  },
+  descriptionSupport: {
+    type: String
+  },
+
+  descriptionSuperSupport: {
+    type: String
+  },
+  receiveSupport: {
+    type: String
+  },
+  receiveSuperSupport: {
+    type: String
   }
 });
 

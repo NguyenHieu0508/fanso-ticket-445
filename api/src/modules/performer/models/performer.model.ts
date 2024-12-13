@@ -199,4 +199,16 @@ export class PerformerModel extends Document {
   supportText: string;
 
   adminSupportText: string;
+
+  tierNameMonthlySupport: string;
+
+  tierNameSuperMonthlySupport: string;
+
+  descriptionSupport: string;
+
+  descriptionSuperSupport: string;
+
+  receiveSupport: string;
+
+  receiveSuperSupport: string;
 }

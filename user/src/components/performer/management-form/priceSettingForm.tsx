@@ -17,7 +17,7 @@ interface IProps {
   user: IPerformer;
 }
 
-export function PerformerSubscriptionForm({
+export function PriceSettingForm({
   user
 }: IProps) {
   const dispatch = useDispatch();
@@ -127,4 +127,4 @@ export function PerformerSubscriptionForm({
   );
 }
 
-export default PerformerSubscriptionForm;
+export default PriceSettingForm;

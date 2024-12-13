@@ -1,6 +1,8 @@
 import { IPerformer } from '@interfaces/performer';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
+import styles from '@components/performer/profile/profile-container.module.scss';
+import SubscriptionBox from '@components/subscription/subscription-box';
 
 const ScrollListGallery = dynamic(() => (import('@components/gallery/scroll-list-gallery')));
 const FilterContentsBar = dynamic(() => (import('./search-bar')));
@@ -36,6 +38,12 @@ function GalleryTab({
         </h4>
         <FilterContentsBar tab="photo" onFilter={handleFilterSearch} />
       </div>
+      { (!performer.isSubscribed) && (
+      <div className={styles.subscriptionContainer}>
+        <SubscriptionBox performer={performer} type="monthly" />
+        <SubscriptionBox performer={performer} type="super_monthly" />
+      </div>
+      ) }
       <ScrollListGallery
         query={filter}
         getTotal={(t) => setTotal(t)}
