@@ -6,7 +6,7 @@ import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
-  FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined
+  FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -199,6 +199,24 @@ function PrimaryLayout({
           name: 'Auto Follow New Athlete',
           id: 'athletes-auto-follow-new-performer',
           route: '/athletes/auto-follow-new-athlete'
+        }
+      ]
+    },
+
+    {
+      id: 'non-users',
+      name: 'Non Users',
+      icon: <FileUnknownOutlined />,
+      children: [
+        {
+          name: 'All Non Users',
+          id: 'non-users',
+          route: '/non-users'
+        },
+        {
+          name: 'Create new',
+          id: 'create-non-users',
+          route: '/non-users/create'
         }
       ]
     },

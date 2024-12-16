@@ -43,6 +43,8 @@ export function FormTeam({
 }: IProps) {
   const [loading, setLoading] = useState(false);
   const [firstLoadPerformer, setFirstLoadPerformer] = useState(false);
+  const [firstLoadNonUser, setFirstLoadNonUser] = useState(false);
+  const [nonUsers, setNonUsers] = useState([]);
   const [performers, setPerformers] = useState([]);
   const [formRef] = Form.useForm();
   const [uploadPercentage, setUploadPercentage] = useState(0);
@@ -68,6 +70,23 @@ export function FormTeam({
     }
   }, 500);
 
+  const getNonUsers = debounce(async (q = '', performerIds = []) => {
+    try {
+      setLoading(true);
+      const resp = await (await performerService.search({
+        q, performerIds: performerIds || '', limit: 99, isVirtualPerformer: true
+      })).data;
+      setNonUsers(resp.data || []);
+      setFirstLoadNonUser(true);
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occured');
+      setFirstLoadNonUser(true);
+    } finally {
+      setLoading(false);
+    }
+  }, 500);
+
   const setFormVal = (field: string, val: any) => {
     formRef.setFieldsValue({
       [field]: val
@@ -78,6 +97,7 @@ export function FormTeam({
     team && setPosterUrl(team?.poster?.url);
     team && setSupportBannerUrl(team?.supportBanner?.url);
     getPerformers();
+    getNonUsers();
   }, []);
 
   return (
@@ -137,7 +157,7 @@ export function FormTeam({
         </Col>
         <Col md={12} xs={24}>
           <Form.Item
-            label="Member"
+            label="Athletes Member"
             name="memberIds"
             rules={[{ required: true, message: 'Please select at least one member!' }]}
           >
@@ -155,6 +175,35 @@ export function FormTeam({
               {performers
                 && performers.length > 0
                 && performers.map((p) => (
+                  <Select.Option key={p._id} value={p._id}>
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                    {' '}
+                    {p?.name || p?.username || 'N/A'}
+                  </Select.Option>
+                ))}
+            </Select>
+            )}
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            label="Non-Users Member"
+            name="virtualMemberIds"
+          >
+            {firstLoadNonUser && (
+            <Select
+              defaultValue={team?.memberIds || []}
+              mode="multiple"
+              style={{ width: '100%' }}
+              showSearch
+              placeholder="Search non-user"
+              optionFilterProp="children"
+              onSearch={getNonUsers.bind(this)}
+              loading={loading}
+            >
+              {nonUsers
+                && nonUsers.length > 0
+                && nonUsers.map((p) => (
                   <Select.Option key={p._id} value={p._id}>
                     <Avatar src={p?.avatar || '/no-avatar.jpg'} />
                     {' '}

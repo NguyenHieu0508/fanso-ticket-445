@@ -13,6 +13,10 @@ export class Team extends Document {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
     memberIds: Types.ObjectId[];
 
+  // Array of athlete ObjectIds for the roster
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
+    virtualMemberIds: Types.ObjectId[];
+
   // Array of ObjectIds referencing user accounts who are team Owners
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
     owners: Types.ObjectId[];

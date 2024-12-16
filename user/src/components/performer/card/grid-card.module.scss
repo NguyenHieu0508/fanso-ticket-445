@@ -314,4 +314,10 @@
       background-color: var(--colorSuccess);
     }
   }
+
+  &.disabled {
+    pointer-events: none;
+    opacity: 0.8;
+    filter: grayscale(100%);
+  }
 }

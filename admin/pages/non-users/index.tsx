@@ -4,7 +4,6 @@ import {
 } from '@ant-design/icons';
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
-import { SearchFilter } from '@components/performer/search-filter';
 import { formatDate } from '@lib/date';
 import { showError } from '@lib/message';
 import { performerService } from '@services/performer.service';
@@ -39,7 +38,8 @@ export default function NonUsers() {
         offset: (pagination.current - 1) * limit,
         ...filter,
         sort,
-        sortBy
+        sortBy,
+        isVirtualPerformer: true
       });
       setList(resp.data.data);
       setPagination({
@@ -127,19 +127,6 @@ export default function NonUsers() {
       dataIndex: 'email'
     },
     {
-      title: 'Status',
-      dataIndex: 'status',
-      render(status) {
-        switch (status) {
-          case 'active':
-            return <Tag color="green">Active</Tag>;
-          case 'inactive':
-            return <Tag color="red">Inactive</Tag>;
-          default: return <Tag color="default">{status}</Tag>;
-        }
-      }
-    },
-    {
       title: 'Updated On',
       dataIndex: 'updatedAt',
       sorter: true,
@@ -196,9 +183,6 @@ export default function NonUsers() {
       </Head>
       <BreadcrumbComponent breadcrumbs={[{ title: 'Non Users' }]} />
       <Page>
-        <SearchFilter
-          onSubmit={handleFilter}
-        />
         <div className="table-responsive custom">
           <Table
             dataSource={list}

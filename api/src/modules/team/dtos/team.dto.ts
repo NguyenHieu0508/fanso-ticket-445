@@ -11,6 +11,8 @@ export class TeamDto {
 
   memberIds: Types.ObjectId[];
 
+  virtualMemberIds: Types.ObjectId[];
+
   member: PerformerDto[];
 
   owners: Types.ObjectId[];
@@ -66,6 +68,7 @@ export class TeamDto {
           'name',
           'description',
           'memberIds',
+          'virtualMemberIds',
           'member',
           'owners',
           'playerOfTheWeekId',

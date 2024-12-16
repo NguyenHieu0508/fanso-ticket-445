@@ -155,4 +155,14 @@ export class PerformerSearchPayload extends SearchRequest {
   @IsString()
   @IsOptional()
     autoFollowNewPerformer: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    isVirtualPerformer: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    showBothRealAndVirtualPerformer: string;
 }

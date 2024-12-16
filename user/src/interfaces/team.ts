@@ -9,6 +9,8 @@ export interface ITeam {
 
   memberIds: string[];
 
+  virtualMemberIds: string[];
+
   member: IPerformer[];
 
   owners: string[];

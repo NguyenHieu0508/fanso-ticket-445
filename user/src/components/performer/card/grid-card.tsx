@@ -19,7 +19,10 @@ function PerformerGridCard({ performer, user }: IProps) {
   const country = COUNTRIES.find((c) => c.code === performer.country);
   return (
     <div className={classNames(
-      style['grid-card']
+      style['grid-card'],
+      {
+        [style.disabled]: performer.isVirtualPerformer
+      }
     )}
     >
       <div className={classNames(style['grid-card-img'], {
@@ -75,7 +78,7 @@ function PerformerGridCard({ performer, user }: IProps) {
           <div className={classNames(style['model-name'])}>
             <h3>
               {' '}
-              {`${performer.firstName} ${performer.lastName}`}
+              {(performer.firstName && performer.lastName) ? `${performer.firstName} ${performer.lastName}` : performer.name}
             </h3>
             <p>
               {performer.education && (

@@ -137,6 +137,8 @@ export interface IPerformer {
 
   receiveSuperSupport : string
 
+  isVirtualPerformer : boolean
+
 }
 
 export interface IBanking {

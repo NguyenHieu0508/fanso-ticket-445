@@ -312,4 +312,9 @@ export class PerformerCreatePayload extends PerformerRegisterPayload {
   @IsBoolean()
   @IsOptional()
     hideAccount: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    isVirtualPerformer: boolean;
 }

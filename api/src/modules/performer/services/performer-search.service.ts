@@ -25,7 +25,9 @@ export class PerformerSearchService {
   public async adminSearch(
     req: PerformerSearchPayload
   ): Promise<PageableData<PerformerDto>> {
-    const query = {} as any;
+    const query = {
+      isVirtualPerformer: { $exists: false }
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
@@ -69,6 +71,10 @@ export class PerformerSearchService {
     }
     if (req.autoFollowNewPerformer) {
       query.autoFollowNewPerformer = req.autoFollowNewPerformer === 'true';
+    }
+
+    if (req.isVirtualPerformer) {
+      query.isVirtualPerformer = req.isVirtualPerformer === 'true';
     }
 
     if (req.fromAge && req.toAge) {
@@ -144,7 +150,8 @@ export class PerformerSearchService {
     const query = {
       status: PERFORMER_STATUSES.ACTIVE,
       verifiedDocument: true,
-      hideAccount: false
+      hideAccount: false,
+      isVirtualPerformer: { $exists: false }
     } as any;
     if (req.q) {
       const regexp = new RegExp(
@@ -160,7 +167,6 @@ export class PerformerSearchService {
         { searchField: searchValue }
       ];
     }
-    // console.log("Search :", per)
     if (req.performerIds) {
       query._id = { $in: req.performerIds };
     }
@@ -209,6 +215,10 @@ export class PerformerSearchService {
       });
       const perIds = follows.map((f) => f.followingId);
       query._id = { $nin: perIds };
+    }
+    if (req.showBothRealAndVirtualPerformer) {
+      delete query.isVirtualPerformer;
+      delete query.verifiedDocument;
     }
     let sort = {
       isFeatured: -1,
@@ -281,7 +291,9 @@ export class PerformerSearchService {
   public async searchByKeyword(
     req: PerformerSearchPayload
   ): Promise<any> {
-    const query = {} as any;
+    const query = {
+      isVirtualPerformer: { $exists: false }
+    } as any;
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
@@ -296,6 +308,9 @@ export class PerformerSearchService {
         }
       ];
     }
+    if (req.isVirtualPerformer) {
+      query.isVirtualPerformer = req.isVirtualPerformer === 'true';
+    }
     const [data] = await Promise.all([
       this.performerModel
         .find(query)
@@ -307,7 +322,10 @@ export class PerformerSearchService {
   public async topPerformers(
     req: PerformerSearchPayload
   ): Promise<PageableData<PerformerDto>> {
-    const query = {} as any;
+    const query = {
+      isVirtualPerformer: { $exists: false }
+
+    } as any;
     query.status = 'active';
     if (req.gender) {
       query.gender = req.gender;
@@ -336,7 +354,8 @@ export class PerformerSearchService {
     const query = {
       status: PERFORMER_STATUSES.ACTIVE,
       verifiedDocument: true,
-      hideAccount: false
+      hideAccount: false,
+      isVirtualPerformer: { $exists: false }
     } as any;
     if (req.gender) {
       query.gender = req.gender;

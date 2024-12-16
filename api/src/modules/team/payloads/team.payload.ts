@@ -28,6 +28,14 @@ export class CreateTeamPayload {
 
   @IsOptional()
   @ApiProperty({
+    description: 'Array of athlete IDs',
+    type: [String],
+    nullable: true
+  })
+    virtualMemberIds?: Types.ObjectId[];
+
+  @IsOptional()
+  @ApiProperty({
     description: 'Array of owner IDs',
     type: [String],
     nullable: true

@@ -7,6 +7,7 @@ import { message } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
 import { useRef, useState } from 'react';
+import { generatePassword } from '@lib/utils';
 
 function NonUserCreate() {
   const [creating, setCreating] = useState(false);
@@ -20,14 +21,13 @@ function NonUserCreate() {
 
   const submit = async (data: any) => {
     try {
-      if (data.password !== data.rePassword) {
-        message.error('Confirm password mismatch!');
-        return;
-      }
+      const password = generatePassword(8);
 
       setCreating(true);
       const resp = await performerService.create({
-        ...data
+        ...data,
+        password,
+        isVirtualPerformer: true
       });
       if (_avatar.current) {
         await performerService.uploadAvatar(_avatar.current, resp.data._id);

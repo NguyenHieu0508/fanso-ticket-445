@@ -8,6 +8,8 @@ export interface ITeam {
 
   memberIds: string [];
 
+  virtualMemberIds: string [];
+
   owners: string [];
 
   poster: any;

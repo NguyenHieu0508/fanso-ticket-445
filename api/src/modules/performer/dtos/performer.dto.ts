@@ -281,6 +281,8 @@ export class PerformerDto {
 
   receiveSuperSupport: string;
 
+  isVirtualPerformer : boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -394,7 +396,8 @@ export class PerformerDto {
         'descriptionSupport',
         'descriptionSuperSupport',
         'receiveSupport',
-        'receiveSuperSupport'
+        'receiveSuperSupport',
+        'isVirtualPerformer'
       ])
     );
   }
@@ -464,7 +467,8 @@ export class PerformerDto {
       descriptionSupport: this.descriptionSupport,
       descriptionSuperSupport: this.descriptionSuperSupport,
       receiveSupport: this.receiveSupport,
-      receiveSuperSupport: this.receiveSuperSupport
+      receiveSuperSupport: this.receiveSuperSupport,
+      isVirtualPerformer: this.isVirtualPerformer
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -556,7 +560,8 @@ export class PerformerDto {
       isFeatured: this.isFeatured,
       sport: this.sport,
       education: this.education,
-      teams: this.teams
+      teams: this.teams,
+      isVirtualPerformer: this.isVirtualPerformer
     } as any;
   }
 

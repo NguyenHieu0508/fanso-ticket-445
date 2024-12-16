@@ -69,15 +69,9 @@ function TeamContainer({
   const [scrollEndPerformer, setScrollEndPerformer] = useState(false);
   const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] = useState(false);
   const [showAddCardModal, setShowAddCardModal] = useState(false);
-  const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [balances, setBalances] = useState(null as any);
-  const [total, setTotal] = useState(0);
   const [filters, setFilters] = useState({ performerIds: team?.memberIds || [] });
-
-  const handleFilter = (values) => {
-    team && setFilters({ ...values, teamId: team._id });
-  };
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -122,25 +116,6 @@ function TeamContainer({
       setFetching(false);
     }
   };
-
-  const items = [
-    {
-      key: 'post',
-      label: <FireOutlined />,
-      children: <PostTab team={team} />
-    },
-    {
-
-      key: 'profile',
-      label: <UsergroupAddOutlined />,
-      children: <ProfileTab performerIds={team.memberIds} />
-    },
-    {
-      key: 'store',
-      label: <ShoppingOutlined />,
-      children: <ProductTab team={team} />
-    }
-  ];
 
   useEffect(() => {
     const fetchData = async () => {
@@ -262,7 +237,7 @@ function TeamContainer({
           <h2>Roster -- check out all of our team members on booster!</h2>
           <ScrollListPerformers
             handleScrollEnd={() => setScrollEndPerformer(true)}
-            query={{ performerIds: team.memberIds }}
+            query={{ performerIds: team.memberIds.concat(team.virtualMemberIds), showBothRealAndVirtualPerformer: true }}
           />
         </div>
         { scrollEndPerformer && (
@@ -270,7 +245,6 @@ function TeamContainer({
           <PageHeading title="Feed" icon={<FireOutlined />} />
           <ScrollListFeed
             query={filters}
-            getTotal={(t) => setTotal(t)}
             isGrid
           />
         </div>
@@ -357,7 +331,7 @@ function TeamContainer({
          onCancel={() => dispatch(setSubscription({ showOrderModal: false, teamId: '' }))}
        >
          <SubscriptionProvider team={team}>
-           <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
+           <OrderSubscription />
          </SubscriptionProvider>
        </Modal>
        )}

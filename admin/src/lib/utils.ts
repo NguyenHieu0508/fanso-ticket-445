@@ -90,3 +90,14 @@ export function redirectLogin(ctx) {
   ctx.res.writeHead && ctx.res.writeHead(302, { Location: '/auth/login' });
   ctx.res.end && ctx.res.end();
 }
+
+export function generatePassword(length = 8) {
+  const allChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}|;:'\",.<>?/`~";
+  const getChar = () => allChars[Math.floor(Math.random() * allChars.length)];
+  let password = Array.from({ length }, getChar).join('');
+  // Ensure the password meets all requirements
+  while (!/(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+[\]{}|;:'",.<>?/`~])/.test(password)) {
+    password = Array.from({ length }, getChar).join('');
+  }
+  return password;
+}

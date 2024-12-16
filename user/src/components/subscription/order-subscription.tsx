@@ -1,5 +1,3 @@
-// components/SubscriptionComponent.js
-
 import React, { useContext, useEffect, useState } from 'react';
 import {
   Button,
@@ -33,11 +31,11 @@ type Props = {
   postId :string
 };
 
-type IProps = {
-  handleUnlock:Function;
+interface IProps {
+  handleUnlock? : Function
 }
 
-function OrderSubscription({ handleUnlock } : IProps) {
+function OrderSubscription(handleUnlock) {
   const user: IUser = useSelector((state: any) => state.user.current);
   const {
     subscriptionType, performer, showOrderModal, postId

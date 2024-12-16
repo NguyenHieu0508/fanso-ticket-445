@@ -57,7 +57,6 @@ export class TeamService {
     return data;
   }
 
-  // Fetch team by ID
   async findBySlug(slug: string, user : UserDto): Promise<TeamDto> {
     const query = !isObjectId(slug) ? {
       slug: slug.trim()
@@ -107,7 +106,9 @@ export class TeamService {
   }
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
-    const { managerBankAccountId, memberIds, slug } = payload;
+    const {
+      managerBankAccountId, memberIds, virtualMemberIds, slug
+    } = payload;
     const manager = await this.performerService.findById(managerBankAccountId);
     if (!manager) throw new Error('Not found manager');
     const slugCheck = await this.TeamModel.countDocuments({
@@ -120,7 +121,7 @@ export class TeamService {
     await team.save();
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: memberIds } },
+        { _id: { $in: memberIds.concat(virtualMemberIds) } },
         { $addToSet: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
@@ -132,7 +133,7 @@ export class TeamService {
     return teamDto;
   }
 
-  // Add athlete to roster
+  // Add athlete to team
   async addAthleteToRoster(teamId: string, athleteId: string): Promise<Team> {
     const team = await this.TeamModel.findByIdAndUpdate(
       teamId,
@@ -143,7 +144,7 @@ export class TeamService {
     return team;
   }
 
-  // Remove athlete from roster
+  // Remove athlete from team
   async removeAthleteFromRoster(teamId: string, athleteId: string): Promise<Team> {
     const team = await this.TeamModel.findByIdAndUpdate(
       teamId,
@@ -154,7 +155,6 @@ export class TeamService {
     return team;
   }
 
-  // Remove a team
   async removeTeam(teamId: string): Promise<Team> {
     const team = await this.TeamModel.findByIdAndDelete(teamId);
     if (!team) throw new EntityNotFoundException();
@@ -164,7 +164,7 @@ export class TeamService {
 
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: team.memberIds } },
+        { _id: { $in: team.memberIds.concat(team.virtualMemberIds) } },
         { $pull: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
@@ -175,9 +175,8 @@ export class TeamService {
     return team;
   }
 
-  // Update a team
   async updateTeam(teamId: string, updateTeamPayload: CreateTeamPayload): Promise<TeamDto> {
-    const { memberIds, slug } = updateTeamPayload;
+    const { memberIds, slug, virtualMemberIds } = updateTeamPayload;
 
     const team = await this.findById(teamId);
     if (!team) {
@@ -189,6 +188,7 @@ export class TeamService {
     if (slug !== team.slug && slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
+    const oldMemberIds = team.memberIds.concat(team.virtualMemberIds);
     merge(team, updateTeamPayload);
     if (updateTeamPayload.owners) {
       team.owners = updateTeamPayload.owners;
@@ -196,12 +196,24 @@ export class TeamService {
     if (updateTeamPayload.memberIds) {
       team.memberIds = updateTeamPayload.memberIds;
     }
+
+    if (updateTeamPayload.virtualMemberIds) {
+      team.virtualMemberIds = updateTeamPayload.virtualMemberIds;
+    }
     team.updatedAt = new Date();
     await team.save();
+    const newMemberIds = team.memberIds.concat(team.virtualMemberIds);
+
     await this.performerService.updateMany(
-      { _id: { $in: memberIds } },
+      { _id: { $in: memberIds.concat(virtualMemberIds) } },
       { $addToSet: { teamIds: team._id } }
     );
+    if (oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId))) {
+      await this.performerService.updateMany(
+        { _id: { $in: oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId)) } },
+        { $pull: { teamIds: team._id } }
+      );
+    }
     const dto = new TeamDto(team.toObject());
     return dto;
   }
@@ -298,6 +310,6 @@ export class TeamService {
   async checkTeamMembers(userId: ObjectId, teamId: string) {
     const team = await this.findById(teamId);
     if (!team) throw new Error('Team not found');
-    return team.memberIds.includes(userId);
+    return team.memberIds.includes(userId) || team.virtualMemberIds.includes(userId);
   }
 }

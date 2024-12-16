@@ -386,7 +386,11 @@ const performerSchema = new mongoose.Schema({
   },
   receiveSuperSupport: {
     type: String
+  },
+  isVirtualPerformer: {
+    type: Boolean
   }
+
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {
