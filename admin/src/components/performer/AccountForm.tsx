@@ -21,7 +21,8 @@ import {
 } from 'antd';
 import {
   IPerformer,
-  IPerformerCategory
+  IPerformerCategory,
+  IBody
 } from 'src/interfaces';
 import { UploadOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
@@ -61,6 +62,8 @@ interface IProps {
   performer?: IPerformer;
   submiting: boolean;
   categories: IPerformerCategory[];
+  bodyInfo: IBody;
+
 }
 
 const educationOptions = [
@@ -286,6 +289,7 @@ export class AccountForm extends PureComponent<IProps> {
       onFinish,
       submiting,
       categories,
+      bodyInfo,
       onBeforeUpload
     } = this.props;
     const {
@@ -310,6 +314,9 @@ export class AccountForm extends PureComponent<IProps> {
     const uploadHeaders = {
       authorization: authService.getToken()
     };
+    const {
+      heights = []
+    } = bodyInfo;
     const { publicRuntimeConfig: config } = getConfig();
 
     return (
@@ -599,6 +606,34 @@ export class AccountForm extends PureComponent<IProps> {
                     <Image height={20} width={20} src={country.flag} alt="flag" />
                     &nbsp;&nbsp;
                     {country.name}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="jersey"
+              label="Jersey"
+              validateTrigger={['onChange', 'onBlur']}
+              rules={[
+                { min: 1 },
+                { max: 4 },
+                {
+                  pattern: /^[0-9\b\\+ ]+$/,
+                  message: 'The jersey is not in the correct format'
+                }
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={12}>
+            <Form.Item name="height" label="Height">
+              <Select showSearch>
+                {heights.map((s) => (
+                  <Select.Option key={s.value} value={s.value}>
+                    {s.text}
                   </Select.Option>
                 ))}
               </Select>

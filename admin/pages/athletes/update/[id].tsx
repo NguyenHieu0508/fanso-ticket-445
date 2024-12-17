@@ -18,6 +18,7 @@ import {
   useEffect, useState
 } from 'react';
 import {
+  IBody,
   IPerformer,
   IPerformerCategory
 } from 'src/interfaces';
@@ -25,9 +26,10 @@ import {
 interface IProps {
   id: string;
   categories: IPerformerCategory[];
+  bodyInfo: IBody;
 }
 function PerformerUpdate({
-  id, categories
+  id, categories, bodyInfo
 }: IProps) {
   const [pwUpdating, setPwUpdating] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -159,6 +161,7 @@ function PerformerUpdate({
                 performer={performer}
                 submiting={updating}
                 categories={categories}
+                bodyInfo={bodyInfo}
               />
             </Tabs.TabPane>
             <Tabs.TabPane tab={<span>ID Documents</span>} key="document">

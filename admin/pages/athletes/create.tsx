@@ -9,15 +9,18 @@ import Head from 'next/head';
 import Router from 'next/router';
 import { useRef, useState } from 'react';
 import {
+  IBody,
   IPerformerCategory
 } from 'src/interfaces';
 
 interface IProps {
   categories: IPerformerCategory[];
+  bodyInfo: IBody;
+
 }
 
 function PerformerCreate({
-  categories
+  categories, bodyInfo
 }: IProps) {
   const [creating, setCreating] = useState(false);
   const _avatar = useRef(null);
@@ -71,6 +74,7 @@ function PerformerCreate({
       />
       <Page>
         <AccountForm
+          bodyInfo={bodyInfo}
           onFinish={submit}
           submiting={creating}
           categories={categories}
