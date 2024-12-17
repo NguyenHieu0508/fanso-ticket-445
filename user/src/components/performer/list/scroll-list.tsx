@@ -1,4 +1,5 @@
 import PerformerCard from '@components/performer/card/grid-card';
+import PerformerTeamCard from '@components/performer/card/grid-card-team-page';
 import { showError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
 import { reactionService } from '@services/reaction.service';
@@ -14,10 +15,11 @@ interface IProps {
   getTotal?: Function;
   isBookmark?: boolean;
   handleScrollEnd?: Function;
+  isTeamPage?: boolean;
 }
 
 function ScrollListPerformers({
-  query, getTotal, isBookmark, handleScrollEnd
+  query, getTotal, isBookmark, handleScrollEnd, isTeamPage
 }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IPerformer[]>([]);
@@ -75,8 +77,8 @@ function ScrollListPerformers({
       {items.length > 0 && (
         <Row>
           {items.map((p: any) => (
-            <Col xs={24} sm={12} md={6} key={p._id}>
-              <PerformerCard performer={isBookmark ? p?.objectInfo : p} />
+            <Col xs={24} sm={12} md={isTeamPage ? 8 : 6} key={p._id}>
+              {isTeamPage ? <PerformerTeamCard performer={p} /> : <PerformerCard performer={isBookmark ? p?.objectInfo : p} /> }
             </Col>
           ))}
         </Row>
@@ -95,7 +97,8 @@ ScrollListPerformers.defaultProps = {
   query: {},
   getTotal: () => {},
   handleScrollEnd: () => {},
-  isBookmark: false
+  isBookmark: false,
+  isTeamPage: false
 };
 
 export default ScrollListPerformers;

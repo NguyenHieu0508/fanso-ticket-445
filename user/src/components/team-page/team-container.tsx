@@ -1,9 +1,9 @@
 import {
-  ArrowLeftOutlined, UsergroupAddOutlined, ShoppingOutlined, FireOutlined, TikTokOutlined
+  ArrowLeftOutlined, FireOutlined, TikTokOutlined
 } from '@ant-design/icons';
 import { ITeam } from '@interfaces/team';
 import {
-  Button, Image, Tabs,
+  Button, Image,
   Modal,
   Divider,
   message,
@@ -13,7 +13,6 @@ import {
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
-import { LoadingGridItems } from '@components/video/loading-grid-items';
 import { IUser } from '@interfaces/user';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
@@ -34,13 +33,7 @@ import PageHeading from '@components/common/page-heading';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 
-// const ConfirmSubscriptionPerformerForm = dynamic(() => import('@components/performer/common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-const PostTab = dynamic(() => import('@components/performer/profile/contents-tabs/post-tab'));
-const ProductTab = dynamic(() => import('@components/performer/profile/contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-// const VideoTab = dynamic(() => import('@components/performer/profile/contents-tabs/video-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
-const ProfileTab = dynamic(() => import('@components/performer/profile/profile-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const ShareButtons = dynamic(() => import('@components/performer/buttons/share-team'));
-// const ModalWelcomeVideo = dynamic(() => import('@components/performer/profile/modal-welcome-video'), { ssr: false });
 const SupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
 
@@ -236,6 +229,7 @@ function TeamContainer({
         <div className={style['model-content']}>
           <h2>Roster -- check out all of our team members on booster!</h2>
           <ScrollListPerformers
+            isTeamPage
             handleScrollEnd={() => setScrollEndPerformer(true)}
             query={{ performerIds: team.memberIds.concat(team.virtualMemberIds), showBothRealAndVirtualPerformer: true }}
           />

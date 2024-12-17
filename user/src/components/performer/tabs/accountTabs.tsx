@@ -2,6 +2,7 @@ import { message, Tabs } from 'antd';
 import { useEffect, useState } from 'react';
 import { ConnectedProps, connect, useSelector } from 'react-redux';
 import {
+  IBody,
   IPerformer,
   ISettings
 } from 'src/interfaces';
@@ -12,7 +13,6 @@ import {
 } from 'src/redux/user/actions';
 import Router from 'next/router';
 import dynamic from 'next/dynamic';
-import { IPerformerCategory } from '@interfaces/performer-category';
 import { skeletonLoading } from '@lib/loading';
 import style from './tabs.module.scss';
 
@@ -24,7 +24,7 @@ const SupportForm = dynamic(() => import('@components/performer/management-form/
 
 interface IProps {
   currentUser: IPerformer;
-  categories: IPerformerCategory[];
+  bodyInfo: IBody;
   query : any
 }
 
@@ -43,7 +43,7 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 function AccountSettingsTabs({
-  currentUser, categories, query
+  currentUser, bodyInfo, query
 }: IProps & PropsFromRedux) {
   const [activeKey, setActiveKey] = useState('basic');
   const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
@@ -69,7 +69,7 @@ function AccountSettingsTabs({
       label: 'Basic Settings',
       children: <PerformerAccountForm
         user={currentUser}
-        categories={categories}
+        bodyInfo={bodyInfo}
       />
     },
     {

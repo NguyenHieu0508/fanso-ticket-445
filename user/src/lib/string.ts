@@ -138,3 +138,8 @@ export const isIOSPWA = () => {
   }
   return false;
 };
+
+export const convertHeight=(input) => {
+  const [feet, inches] = input.split('.')
+  return `${feet}′${inches}″`;
+}

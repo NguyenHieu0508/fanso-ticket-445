@@ -12,7 +12,7 @@ import {
 } from 'antd';
 import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
-import { IPerformer } from 'src/interfaces';
+import { IBody, IPerformer } from 'src/interfaces';
 import dayjs from 'dayjs';
 import { COUNTRIES } from 'src/constants/countries';
 import { performerService } from '@services/performer.service';
@@ -42,7 +42,7 @@ const layout = {
 
 interface IProps {
   user: IPerformer;
-  categories: IPerformerCategory[];
+  bodyInfo: IBody;
 }
 
 const teamOptions = [
@@ -52,7 +52,7 @@ const teamOptions = [
 ];
 
 export function PerformerAccountForm({
-  user, categories
+  user, bodyInfo
 }: IProps) {
   const _bio = useRef(user?.bio || '');
   const _supportText = useRef(user?.supportText || '');
@@ -75,6 +75,7 @@ export function PerformerAccountForm({
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
   const dispatch = useDispatch();
+  const { heights = [] } = bodyInfo;
 
   const handleVideoChange = (info: any) => {
     info.file && info.file.percent && setUploadVideoPercentage(info.file.percent);
@@ -360,6 +361,17 @@ export function PerformerAccountForm({
                   {' '}
                   {c.name}
                 </Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item name="height" label="Height">
+            <Select showSearch>
+              {heights.map((s) => (
+                <Select.Option key={s.value} value={s.value}>
+                  {s.text}
+                </Select.Option>
               ))}
             </Select>
           </Form.Item>

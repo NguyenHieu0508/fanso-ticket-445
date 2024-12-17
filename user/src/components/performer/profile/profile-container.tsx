@@ -109,16 +109,6 @@ function ProfileContainer({
     }
   };
 
-  const getAccount = async () => {
-    try {
-      setFetching(true);
-      const loginLink = await stripeService.loginLink();
-      setConnectUrl(loginLink.data.url);
-    } finally {
-      setFetching(false);
-    }
-  };
-
   const onConnect = async (reconnect = false) => {
     try {
       setSubmiting(true);

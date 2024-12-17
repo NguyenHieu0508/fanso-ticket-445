@@ -548,6 +548,14 @@ function ModelRegisterForm({
                   <Form.Item
                     name="jersey"
                     validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      { min: 1 },
+                      { max: 4 },
+                      {
+                        pattern: /^[0-9\b\\+ ]+$/,
+                        message: 'The jersey is not in the correct format'
+                      }
+                    ]}
                   >
                     <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
                   </Form.Item>

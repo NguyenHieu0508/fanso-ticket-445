@@ -96,7 +96,7 @@ export function AboutPerformer({
              </>
              )}
             </Descriptions.Item>
-            {!!performer.jersey && (
+            {(!!performer.jersey && !!performer.position) && (
             <Descriptions.Item span={3}>
               {performer.jersey}
               &nbsp;

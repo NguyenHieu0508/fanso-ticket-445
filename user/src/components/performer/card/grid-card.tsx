@@ -13,15 +13,19 @@ import FollowButton from '../buttons/follow-button';
 interface IProps {
   performer: IPerformer;
   user: IUser;
+  isTeamPage?: boolean;
 }
 
-function PerformerGridCard({ performer, user }: IProps) {
+function PerformerGridCard({ performer, user, isTeamPage }: IProps) {
   const country = COUNTRIES.find((c) => c.code === performer.country);
   return (
     <div className={classNames(
       style['grid-card'],
       {
         [style.disabled]: performer.isVirtualPerformer
+      },
+      {
+        [style.team]: isTeamPage
       }
     )}
     >
@@ -105,6 +109,10 @@ function PerformerGridCard({ performer, user }: IProps) {
     </div>
   );
 }
+
+PerformerGridCard.defaultProps = {
+  isTeamPage: false
+};
 
 const mapStateToProps = (state) => ({
   user: { ...state.user.current }

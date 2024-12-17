@@ -1,22 +1,22 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { performerCategoryService } from '@services/perfomer-category.service';
-import { IPerformerCategory } from '@interfaces/performer-category';
 import { GetServerSidePropsContext } from 'next';
+import { utilsService } from '@services/utils.service';
+import { IBody } from '@interfaces/utils';
 
 const AccountSettingsTabs = dynamic(() => import('@components/performer/tabs/accountTabs'));
 
 type P = {
-  categories: IPerformerCategory[];
+  bodyInfo: IBody;
   query :any
 }
 
-function AccountSettings({ categories, query }: P) {
+function AccountSettings({ bodyInfo, query }: P) {
   return (
     <>
       <SeoMetaHead pageTitle="Edit Profile" />
       <div className="main-container">
-        <AccountSettingsTabs categories={categories} query={query} />
+        <AccountSettingsTabs bodyInfo={bodyInfo} query={query} />
       </div>
     </>
   );
@@ -27,11 +27,10 @@ AccountSettings.onlyPerformer = true;
 
 export const getServerSideProps = async (context: GetServerSidePropsContext) => {
   const { query } = context; // Access the query parameters from the context
-
-  const resp = await performerCategoryService.search({ limit: 500 });
+  const bodyInfo = await utilsService.bodyInfo();
   return {
     props: {
-      categories: resp?.data?.data || [],
+      bodyInfo,
       query
     }
   };
