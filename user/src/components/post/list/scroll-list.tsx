@@ -1,13 +1,14 @@
-import { IFeed } from '@interfaces/index';
+import { IFeed, ITeam, IUser } from '@interfaces/index';
 import { showError } from '@lib/utils';
 import { feedService } from '@services/feed.service';
-import { Alert, Spin } from 'antd';
+import { Alert, Spin, message } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { reactionService } from '@services/reaction.service';
-import { isMobile } from 'react-device-detect';
+import { setSubscription } from '@redux/subscription/actions';
+import Router from 'next/router';
+import { useSelector, useDispatch } from 'react-redux';
 import FeedCard from '../card/feed-card';
-
 import FeedGridCard from '../card/grid-card';
 
 import style from './scroll-list.module.scss';
@@ -18,6 +19,8 @@ interface IProps {
   getTotal?: Function;
   isBookmark?: boolean;
   scrollableTarget? :string
+  parentContentType?: string;
+  team? :ITeam;
 }
 
 function ScrollListFeed({
@@ -25,13 +28,32 @@ function ScrollListFeed({
   isGrid,
   getTotal,
   isBookmark,
-  scrollableTarget
+  scrollableTarget,
+  parentContentType,
+  team
 }: IProps) {
+  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const dispatch = useDispatch();
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);
   const [scrollIntoView, setScrollIntoView] = useState(true);
   const offset = useRef<number>(0);
+
+  const handleSubscribe = async (subscriptionType) => {
+    if (!currentUser._id) {
+      message.error('Please log in or register!');
+      dispatch(setSubscription({ showModal: false }));
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
+      return;
+    }
+    dispatch(setSubscription({
+      showTeamModal: true, team, subscriptionType
+    }));
+  };
 
   const getItems = async (more = false) => {
     try {
@@ -97,6 +119,8 @@ function ScrollListFeed({
               <FeedGridCard
                 feed={item}
                 key={item._id}
+                parentContentType={parentContentType}
+                onSubscribe={handleSubscribe}
               />
             );
           }
@@ -130,7 +154,9 @@ ScrollListFeed.defaultProps = {
   isGrid: false,
   getTotal: () => { },
   isBookmark: false,
-  scrollableTarget: null
+  scrollableTarget: null,
+  parentContentType: 'performer',
+  team: null
 };
 
 export default ScrollListFeed;

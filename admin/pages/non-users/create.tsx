@@ -2,14 +2,19 @@ import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import { NonUserForm } from '@components/performer/NonUserForm';
 import { showError } from '@lib/message';
-import { performerService } from '@services/index';
+import { performerService, utilsService } from '@services/index';
 import { message } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
 import { useRef, useState } from 'react';
 import { generatePassword } from '@lib/utils';
+import { IBody } from '@interfaces/utils';
 
-function NonUserCreate() {
+interface IProps {
+  bodyInfo : IBody;
+}
+
+function NonUserCreate({ bodyInfo } : IProps) {
   const [creating, setCreating] = useState(false);
   const _avatar = useRef(null);
 
@@ -22,7 +27,6 @@ function NonUserCreate() {
   const submit = async (data: any) => {
     try {
       const password = generatePassword(8);
-
       setCreating(true);
       const resp = await performerService.create({
         ...data,
@@ -44,6 +48,7 @@ function NonUserCreate() {
       setCreating(false);
     }
   };
+
   return (
     <>
       <Head>
@@ -57,10 +62,19 @@ function NonUserCreate() {
           onFinish={submit}
           submiting={creating}
           onBeforeUpload={onBeforeUpload}
+          bodyInfo={bodyInfo}
         />
       </Page>
     </>
   );
 }
+
+NonUserCreate.getInitialProps = async (ctx) => {
+  const bodyInfo = await utilsService.bodyInfo();
+  return {
+    bodyInfo: bodyInfo?.data,
+    ...ctx.query
+  };
+};
 
 export default NonUserCreate;

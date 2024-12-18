@@ -5,12 +5,25 @@
   position: relative;
   height: 400px;
   cursor: pointer;
+  text-align: center;
 
-  img {
-    transition: transform 0.2s ease-in-out;
-    height: 100%;
+  // img {
+  //   transition: transform 0.2s ease-in-out;
+  //   height: 100%;
+  //   width: 100%;
+  //   object-fit: cover;
+  // }
+
+  .feed-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    object-fit: cover;
+    height: 100%;
+    background-image: url(/leaf.jpg);
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
   }
 
   .feed-text {
@@ -31,10 +44,13 @@
   }
 
   .card-middle {
-    position: relative;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
     width: 100%;
-    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    vertical-align: center;
     flex-direction: column;
 
     [class~='anticon'] {

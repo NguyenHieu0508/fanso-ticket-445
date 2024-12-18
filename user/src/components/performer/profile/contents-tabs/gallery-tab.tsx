@@ -38,12 +38,12 @@ function GalleryTab({
         </h4>
         <FilterContentsBar tab="photo" onFilter={handleFilterSearch} />
       </div>
-      { (!performer.isSubscribed) && (
+      {/* { (!performer.isSubscribed) && (
       <div className={styles.subscriptionContainer}>
         <SubscriptionBox performer={performer} type="monthly" />
         <SubscriptionBox performer={performer} type="super_monthly" />
       </div>
-      ) }
+      ) } */}
       <ScrollListGallery
         query={filter}
         getTotal={(t) => setTotal(t)}

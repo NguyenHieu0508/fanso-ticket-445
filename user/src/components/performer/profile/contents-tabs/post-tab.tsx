@@ -35,12 +35,12 @@ function PostTab({
         </h4>
         <FilterContentsBar tab="post" onFilter={handleFilter} handleViewGrid={(val) => setGrid(val)} />
       </div>
-      { (!performer.isSubscribed) && (
+      {/* { (!performer.isSubscribed) && (
       <div className={styles.subscriptionContainer}>
         <SubscriptionBox performer={performer} type="monthly" />
         <SubscriptionBox performer={performer} type="super_monthly" />
       </div>
-      ) }
+      ) } */}
       <ScrollListFeed
         query={filters}
         getTotal={(t) => setTotal(t)}

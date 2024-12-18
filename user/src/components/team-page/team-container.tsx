@@ -231,15 +231,17 @@ function TeamContainer({
           <ScrollListPerformers
             isTeamPage
             handleScrollEnd={() => setScrollEndPerformer(true)}
-            query={{ performerIds: team.memberIds.concat(team.virtualMemberIds), showBothRealAndVirtualPerformer: true }}
+            query={{ performerIds: team.virtualMemberIds ? team.memberIds.concat(team.virtualMemberIds) : team.memberIds, showBothRealAndVirtualPerformer: true }}
           />
         </div>
         { scrollEndPerformer && (
         <div className={style['model-content']}>
           <PageHeading title="Feed" icon={<FireOutlined />} />
           <ScrollListFeed
+            parentContentType="team"
             query={filters}
             isGrid
+            team={team}
           />
         </div>
         ) }

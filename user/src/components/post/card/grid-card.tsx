@@ -1,5 +1,5 @@
 import {
-  CommentOutlined, FileImageOutlined, HeartOutlined, LockOutlined, UnlockOutlined,
+  CommentOutlined, FileImageOutlined, HeartOutlined, LockOutlined,
   VideoCameraOutlined
 } from '@ant-design/icons';
 import {
@@ -8,19 +8,19 @@ import {
 import { Button, Tooltip } from 'antd';
 import { IFeed } from 'src/interfaces';
 import { useSelector } from 'react-redux';
-import { ImageWithFallback } from '@components/common';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
-import VideoPlayer from '@components/video/player/video-player';
 import style from './grid-card.module.scss';
 
 const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
 
 interface IProps {
   feed: IFeed;
+  parentContentType?: string;
+  onSubscribe? : Function;
 }
 
-function FeedGridCard({ feed }: IProps) {
+function FeedGridCard({ feed, parentContentType, onSubscribe }: IProps) {
   const user = useSelector((state: any) => state.user.current);
   let canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
@@ -51,7 +51,7 @@ function FeedGridCard({ feed }: IProps) {
     }
     return (
       <>
-        <ImageWithFallback
+        {/* <ImageWithFallback
           options={{
             with: 750,
             height: 750,
@@ -62,11 +62,28 @@ function FeedGridCard({ feed }: IProps) {
           alt="post"
           src={thumbUrl}
           fallbackSrc="/leaf.jpg"
+        /> */}
+        <div
+          className={style['feed-bg']}
+          style={{
+            backgroundImage: `url(${thumbUrl})`,
+            filter: !canView ? 'blur(20px)' : 'blur(0px)'
+          }}
         />
         <div className={style['card-middle']}>
-          {canView ? <UnlockOutlined /> : <LockOutlined />}
-          {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
-          {(feed.isSale && !feed.isBought) && <Button type="link">Pay now to unlock</Button>}
+          {parentContentType === 'team' ? (
+            <>
+              {!canView && <LockOutlined />}
+              {!canView && <Button onClick={() => onSubscribe()}>Support the Team to unlock</Button>}
+            </>
+          )
+            : (
+              <>
+                {!canView && <LockOutlined />}
+                {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
+                {(feed.isSale && !feed.isBought) && <Button type="link">Pay now to unlock</Button>}
+              </>
+            )}
         </div>
       </>
     );
@@ -75,7 +92,7 @@ function FeedGridCard({ feed }: IProps) {
   return (
     <div
       aria-hidden
-      onClick={() => Router.push({ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }, `/post/${feed.slug || feed._id}`)}
+      // onClick={() => Router.push({ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }, `/post/${feed.slug || feed._id}`)}
       className={style['feed-grid-card']}
       id={`post-${feed._id}`}
       key={feed._id}
@@ -121,5 +138,10 @@ function FeedGridCard({ feed }: IProps) {
     </div>
   );
 }
+
+FeedGridCard.defaultProps = {
+  parentContentType: 'performer',
+  onSubscribe: () => {}
+};
 
 export default FeedGridCard;

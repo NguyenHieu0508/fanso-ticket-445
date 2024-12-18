@@ -42,12 +42,12 @@ function VideoTab({
         </h4>
         <FilterContentsBar tab="video" onFilter={handleFilterSearch} />
       </div>
-      { (!performer.isSubscribed) && (
+      {/* { (!performer.isSubscribed) && (
       <div className="subscription-container">
         <SubscriptionBox performer={performer} type="monthly" />
         <SubscriptionBox performer={performer} type="super_monthly" />
       </div>
-      )}
+      )} */}
       <ScrollListVideo
         query={filters}
         getTotal={(t) => setTotal(t)}
