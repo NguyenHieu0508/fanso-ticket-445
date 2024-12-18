@@ -437,7 +437,7 @@ export class AccountForm extends PureComponent<IProps> {
               </Form.Item>
             </Space>
           </Col>
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="firstName"
               label="First Name"
@@ -454,7 +454,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="First Name" />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="lastName"
               label="Last Name"
@@ -471,7 +471,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Last Name" />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="name"
               label="Display name"
@@ -491,7 +491,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Display name" />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="username"
               label="Username"
@@ -532,7 +532,7 @@ export class AccountForm extends PureComponent<IProps> {
               </Select>
             </Form.Item>
           </Col>
-          <Col md={12} xs={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               label="Date of Birth"
               name="dateOfBirth"
@@ -562,7 +562,7 @@ export class AccountForm extends PureComponent<IProps> {
             </Form.Item>
           </Col>
           {!performer && [
-            <Col xs={12} md={12}>
+            <Col md={12} xs={24}>
               <Form.Item
                 key="password"
                 name="password"
@@ -579,7 +579,7 @@ export class AccountForm extends PureComponent<IProps> {
                 <Input.Password placeholder="Password" />
               </Form.Item>
             </Col>,
-            <Col xs={12} md={12}>
+            <Col md={12} xs={24}>
               <Form.Item
                 key="rePassword"
                 name="rePassword"
@@ -597,7 +597,7 @@ export class AccountForm extends PureComponent<IProps> {
               </Form.Item>
             </Col>
           ]}
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item name="country" label="Country">
               <Select showSearch>
                 {COUNTRIES.map((country) => (
@@ -626,6 +626,15 @@ export class AccountForm extends PureComponent<IProps> {
               ]}
             >
               <Input />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="position"
+              label="Position"
+              validateTrigger={['onChange', 'onBlur']}
+            >
+              <Input placeholder="Position (optional)" />
             </Form.Item>
           </Col>
           <Col xs={12} md={12}>
@@ -671,7 +680,7 @@ export class AccountForm extends PureComponent<IProps> {
           </Col>
           )}
           {educationType === 'College' && (
-          <Col span={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="previousSchoolName"
               label="Previous High School"
@@ -710,7 +719,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={6}>
             <Form.Item
               name="verifiedDocument"
-              label="Verified ID Documents?"
+              label="Verified Documents?"
               valuePropName="checked"
               help="Allow athlete to start posting contents"
             >

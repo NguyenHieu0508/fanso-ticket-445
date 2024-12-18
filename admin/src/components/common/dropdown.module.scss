@@ -6,4 +6,15 @@
     font-size: 16px;
     margin: 2px;
   }
+
+  @media screen and (max-width: 768px) {
+    font-size: 14px;
+
+    select {
+      min-width: 62px;
+      font-size: 14px;
+      margin: 1px;
+    }
+
+  }
 }

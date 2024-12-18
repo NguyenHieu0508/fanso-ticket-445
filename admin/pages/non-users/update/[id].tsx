@@ -2,13 +2,14 @@ import { BreadcrumbComponent } from '@components/common';
 import Loader from '@components/common/base/loader';
 import Page from '@components/common/layout/page';
 import { NonUserForm } from '@components/performer/NonUserForm';
-import { performerService } from '@services/index';
+import { performerCategoryService, performerService, utilsService } from '@services/index';
 import { message } from 'antd';
 import Head from 'next/head';
 import {
   useEffect, useState
 } from 'react';
 import {
+  IBody,
   IPerformer
 } from 'src/interfaces';
 
@@ -21,6 +22,7 @@ function NonUserUpdate({
   const [updating, setUpdating] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [performer, setPerformer] = useState(null as IPerformer);
+  const [bodyInfo, setBodyInfo] = useState(null as IBody);
 
   const getPerformer = async () => {
     try {
@@ -34,8 +36,21 @@ function NonUserUpdate({
     }
   };
 
+  const getBodyInfo = async () => {
+    try {
+      setFetching(true);
+      const resp = await utilsService.bodyInfo();
+      setBodyInfo(resp?.data || null);
+    } catch (e) {
+      message.error('Error while fecting bodyInfo!');
+    } finally {
+      setFetching(false);
+    }
+  };
+
   useEffect(() => {
     getPerformer();
+    getBodyInfo();
   }, []);
 
   const submit = async (data: any) => {
@@ -79,6 +94,7 @@ function NonUserUpdate({
             onFinish={submit}
             performer={performer}
             submiting={updating}
+            bodyInfo={bodyInfo}
           />
         )}
       </Page>

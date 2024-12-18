@@ -52,6 +52,7 @@ function Posts() {
     setSortBy(sorter.field || 'ordering');
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -75,7 +76,7 @@ function Posts() {
 
   useEffect(() => {
     search();
-  }, [filter, sortBy, sort, pagination]);
+  }, [filter]);
 
   return (
     <>

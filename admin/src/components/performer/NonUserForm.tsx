@@ -5,11 +5,12 @@ import {
   Button,
   message,
   Row,
-  Col
+  Col,
+  Select
 } from 'antd';
 import {
-  IPerformer,
-  IPerformerCategory
+  IBody,
+  IPerformer
 } from 'src/interfaces';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import {
@@ -36,6 +37,7 @@ interface IProps {
   // eslint-disable-next-line react/require-default-props
   performer?: IPerformer;
   submiting: boolean;
+  bodyInfo: IBody;
 }
 
 export class NonUserForm extends PureComponent<IProps> {
@@ -58,7 +60,8 @@ export class NonUserForm extends PureComponent<IProps> {
       performer,
       onFinish,
       submiting,
-      onBeforeUpload
+      onBeforeUpload,
+      bodyInfo
     } = this.props;
     const {
       selectedDate
@@ -66,7 +69,9 @@ export class NonUserForm extends PureComponent<IProps> {
     const uploadHeaders = {
       authorization: authService.getToken()
     };
-    const { publicRuntimeConfig: config } = getConfig();
+    const {
+      heights = []
+    } = bodyInfo;
 
     return (
       <Form
@@ -120,7 +125,7 @@ export class NonUserForm extends PureComponent<IProps> {
               </div>
             </div>
           </Col>
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="name"
               label="Display name"
@@ -140,7 +145,7 @@ export class NonUserForm extends PureComponent<IProps> {
               <Input placeholder="Display name" />
             </Form.Item>
           </Col>
-          <Col xs={12} md={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               name="username"
               label="Username"
@@ -165,7 +170,7 @@ export class NonUserForm extends PureComponent<IProps> {
               <Input placeholder="Email address" />
             </Form.Item>
           </Col>
-          <Col md={12} xs={12}>
+          <Col md={12} xs={24}>
             <Form.Item
               label="Date of Birth"
               name="dateOfBirth"
@@ -187,6 +192,43 @@ export class NonUserForm extends PureComponent<IProps> {
               ]}
             >
               <Input style={{ width: '100%' }} />
+            </Form.Item>
+          </Col>
+          <Col xs={12} md={12}>
+            <Form.Item name="height" label="Height">
+              <Select showSearch>
+                {heights.map((s) => (
+                  <Select.Option key={s.value} value={s.value}>
+                    {s.text}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="jersey"
+              label="Jersey"
+              validateTrigger={['onChange', 'onBlur']}
+              rules={[
+                { min: 1 },
+                { max: 4 },
+                {
+                  pattern: /^[0-9\b\\+ ]+$/,
+                  message: 'The jersey is not in the correct format'
+                }
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              name="position"
+              label="Position"
+              validateTrigger={['onChange', 'onBlur']}
+            >
+              <Input />
             </Form.Item>
           </Col>
         </Row>

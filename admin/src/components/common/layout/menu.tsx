@@ -3,12 +3,14 @@ import { PureComponent } from 'react';
 import { Menu } from 'antd';
 import Link from 'next/link';
 import Router from 'next/router';
+import { isMobile } from 'react-device-detect';
 
 interface IProps {
   theme: string;
   isMobile: boolean;
   menus: any;
   collapsed: boolean;
+  onCollapseChange : Function
 }
 
 export class SiderMenu extends PureComponent<IProps> {
@@ -108,7 +110,9 @@ export class SiderMenu extends PureComponent<IProps> {
   }
 
   render() {
-    const { theme, menus, collapsed } = this.props;
+    const {
+      theme, menus, collapsed, onCollapseChange
+    } = this.props;
     const { openKeys } = this.state;
     const menuProps = collapsed
       ? {}
@@ -122,13 +126,13 @@ export class SiderMenu extends PureComponent<IProps> {
         // selectedKeys={this.state.selectedKeys}
         openKeys={openKeys}
         onOpenChange={this.onOpenChange.bind(this)}
-        // onClick={
-        //   isMobile
-        //     ? () => {
-        //         onCollapseChange(true);
-        //       }
-        //     : undefined
-        // }
+        onClick={
+          isMobile
+            ? () => {
+              onCollapseChange(true);
+            }
+            : undefined
+        }
         {...menuProps}
       >
         {this.generateMenus(menus)}

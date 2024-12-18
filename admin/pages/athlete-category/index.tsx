@@ -65,7 +65,6 @@ function Categories() {
 
   const handleFilter = (values) => {
     setFilter({ ...filter, ...values });
-    search();
   };
 
   const deleteCategory = async (id: string) => {
@@ -83,7 +82,7 @@ function Categories() {
 
   useEffect(() => {
     search();
-  }, []);
+  }, [filter, sort, sortBy]);
 
   const columns = [
     {

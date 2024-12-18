@@ -468,6 +468,7 @@ function PrimaryLayout({
         isMobile={isMobile}
         logo={logo}
         menus={sliderMenus}
+        onCollapseChange={onCollapseChange}
       />
       <div className={classnames(style['main-content'], {
         [style.collapsed]: !collapsed

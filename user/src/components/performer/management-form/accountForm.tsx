@@ -365,17 +365,6 @@ export function PerformerAccountForm({
             </Select>
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="height" label="Height">
-            <Select showSearch>
-              {heights.map((s) => (
-                <Select.Option key={s.value} value={s.value}>
-                  {s.text}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
         <Col span={24}>
           <Form.Item
             name="bio"
@@ -471,8 +460,19 @@ export function PerformerAccountForm({
             <Input placeholder="Phone Number" />
           </Form.Item>
         </Col>
-        <Divider>Socials (all optional)</Divider>
         <Col span={12}>
+          <Form.Item name="height">
+            <Select showSearch placeholder="Height">
+              {heights.map((s) => (
+                <Select.Option key={s.value} value={s.value}>
+                  {s.text}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
+        <Divider>Socials (all optional)</Divider>
+        <Col md={12} xs={24}>
           <Form.Item
             name="instagram"
             validateTrigger={['onChange', 'onBlur']}
@@ -480,7 +480,7 @@ export function PerformerAccountForm({
             <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="tiktok"
             validateTrigger={['onChange', 'onBlur']}
@@ -488,7 +488,7 @@ export function PerformerAccountForm({
             <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="twitter"
             validateTrigger={['onChange', 'onBlur']}
@@ -496,7 +496,7 @@ export function PerformerAccountForm({
             <Input addonBefore={<XOutlined />} placeholder="Twitter" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="personalWeb"
             validateTrigger={['onChange', 'onBlur']}
@@ -505,7 +505,7 @@ export function PerformerAccountForm({
           </Form.Item>
         </Col>
         <Divider>Agent/Manager Info (all optional)</Divider>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="managerName"
             validateTrigger={['onChange', 'onBlur']}
@@ -524,7 +524,7 @@ export function PerformerAccountForm({
             <Input placeholder="Name" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="company"
             validateTrigger={['onChange', 'onBlur']}
@@ -532,7 +532,7 @@ export function PerformerAccountForm({
             <Input className={style['register-input']} placeholder="Company" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="managerEmail"
             validateTrigger={['onChange', 'onBlur']}
@@ -540,7 +540,7 @@ export function PerformerAccountForm({
             <Input className={style['register-input']} placeholder="Email" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col md={12} xs={24}>
           <Form.Item
             name="managerPhoneNumber"
             validateTrigger={['onChange', 'onBlur']}

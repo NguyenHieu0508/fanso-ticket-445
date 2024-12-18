@@ -14,10 +14,11 @@ interface ISiderProps {
   isMobile: boolean;
   menus: any;
   logo: string;
+  onCollapseChange : Function
 }
 
 function Sider({
-  collapsed, isMobile, menus, logo
+  collapsed, isMobile, menus, logo, onCollapseChange
 }: ISiderProps) {
   const { theme, setTheme } = useTheme();
 
@@ -56,6 +57,7 @@ function Sider({
           theme={theme}
           isMobile={isMobile}
           collapsed={collapsed}
+          onCollapseChange={onCollapseChange}
         />
       </div>
       <div className={style.switch_theme}>
