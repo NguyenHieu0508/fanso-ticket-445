@@ -121,6 +121,7 @@ function ScrollListFeed({
                 key={item._id}
                 parentContentType={parentContentType}
                 onSubscribe={handleSubscribe}
+                team={team}
               />
             );
           }

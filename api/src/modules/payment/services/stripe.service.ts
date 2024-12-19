@@ -1387,34 +1387,4 @@ export class StripeService {
 
     return `Stripe fee split successfully: Platform and Connected Account each cover ${halfStripeFee / 100}`;
   }
-
-  async processPayouts(teamId: string, threshold: number = 5000) { // Default $50 threshold
-    const team = await this.teamService.findById(teamId);
-    if (!team) throw new Error('Team not found');
-    const stripe = await this.getCredentials();
-    const payouts: { memberId: string; amount: number }[] = [];
-    // Check balances and create payouts for eligible members
-    team.balances.forEach((balance, memberId) => {
-      if (balance >= threshold) {
-        payouts.push({ memberId, amount: balance });
-        team.balances.set(memberId, 0); // Reset balance after payout
-      }
-    });
-    await team.save();
-    // eslint-disable-next-line no-restricted-syntax
-    for (const payout of payouts) {
-      stripe.transfers.create({
-        amount: payout.amount,
-        currency: 'usd',
-        destination: this.memberIdToStripeAccountId(payout.memberId) // Map memberId to Stripe Account ID
-      });
-    }
-    return payouts;
-  }
-
-  // Utility function to map memberId to their Stripe account
-  memberIdToStripeAccountId(memberId: string): string {
-    // Logic to fetch Stripe Account ID for a given member ID
-    return 'acct_1234...'; // Example
-  }
 }

@@ -1,9 +1,10 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import {
-  IFeed
+  IFeed,
+  ITeam
 } from '@interfaces/index';
-import { feedService } from '@services/index';
+import { feedService, teamService } from '@services/index';
 import nextCookie from 'next-cookies';
 import FeedCard from '@components/post/card/feed-card';
 import PageHeading from '@components/common/page-heading';
@@ -12,10 +13,11 @@ import { NextPageContext } from 'next/types';
 interface IProps {
   feed: IFeed;
   previousRoute: string;
+  team: ITeam;
 }
 
 function PostDetails({
-  feed, previousRoute
+  feed, previousRoute, team
 }: IProps) {
   return (
     <>
@@ -23,7 +25,7 @@ function PostDetails({
       <div className="main-container">
         {previousRoute && <PageHeading title="Back" icon={<ArrowLeftOutlined />} />}
         <div className="main-container">
-          <FeedCard feed={feed} />
+          <FeedCard team={team} feed={feed} />
         </div>
       </div>
     </>
@@ -36,14 +38,20 @@ PostDetails.noredirect = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
-    const res = await feedService.findOne(`${ctx.query.id}`, {
-      Authorization: token || ''
-    });
+    const [feed, team] = await Promise.all([
+      feedService.findOne(`${ctx.query.id}`, {
+        Authorization: token || ''
+      }),
+      ctx.query?.via ? teamService.findOne(`${ctx.query?.via || ''}`, {
+        Authorization: token || ''
+      }) : null
+    ]);
 
     const previousRoute = ctx.req.headers?.referer || null;
     return {
       props: {
-        feed: res.data,
+        feed: feed.data,
+        team: team?.data || null,
         previousRoute
       }
     };

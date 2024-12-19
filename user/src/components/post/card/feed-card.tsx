@@ -17,6 +17,7 @@ import { LoadingGridItems } from '@components/video/loading-grid-items';
 import { Modal } from 'antd';
 import { useRouter } from 'next/router';
 import { cookieService } from '@services/cookies.service';
+import { ITeam } from '@interfaces/team';
 import style from './feed-card.module.scss';
 import DropdownActions from './dropdown-actions';
 
@@ -36,10 +37,11 @@ const UnlockContent = dynamic(() => import('@components/post/unlock-content'), {
 
 type Props = {
   feed: IFeed;
+  team? : ITeam
 };
 
 function FeedCard({
-  feed
+  feed, team
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
   const [openComment, setOpenComment] = useState(false);
@@ -159,7 +161,7 @@ function FeedCard({
           // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
             {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
-            ) : <LockContentMiddle feed={feed} />}
+            ) : <LockContentMiddle team={team} feed={feed} />}
           </>
           )}
         </div>
@@ -212,5 +214,9 @@ function FeedCard({
 
   );
 }
+
+FeedCard.defaultProps = {
+  team: null
+};
 
 export default FeedCard;

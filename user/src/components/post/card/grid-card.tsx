@@ -6,7 +6,7 @@ import {
   getThumbnail, shortenLargeNumber, videoDuration
 } from '@lib/index';
 import { Button, Tooltip } from 'antd';
-import { IFeed } from 'src/interfaces';
+import { IFeed, ITeam } from 'src/interfaces';
 import { useSelector } from 'react-redux';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
@@ -18,9 +18,13 @@ interface IProps {
   feed: IFeed;
   parentContentType?: string;
   onSubscribe? : Function;
+  team? :ITeam;
+
 }
 
-function FeedGridCard({ feed, parentContentType, onSubscribe }: IProps) {
+function FeedGridCard({
+  feed, parentContentType, onSubscribe, team
+}: IProps) {
   const user = useSelector((state: any) => state.user.current);
   let canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
@@ -74,7 +78,7 @@ function FeedGridCard({ feed, parentContentType, onSubscribe }: IProps) {
           {parentContentType === 'team' ? (
             <>
               {!canView && <LockOutlined />}
-              {!canView && <Button onClick={() => onSubscribe()}>Support the Team to unlock</Button>}
+              {!canView && <Button onClick={(e) => { e.stopPropagation(); onSubscribe('team_monthly'); }}>Support the Team to unlock</Button>}
             </>
           )
             : (
@@ -92,7 +96,7 @@ function FeedGridCard({ feed, parentContentType, onSubscribe }: IProps) {
   return (
     <div
       aria-hidden
-      // onClick={() => Router.push({ pathname: '/post/[id]', query: { id: feed.slug || feed._id } }, `/post/${feed.slug || feed._id}`)}
+      onClick={() => Router.push({ pathname: parentContentType === 'team' ? `/post/[id]?via=${team.name}` : '/post/[id]', query: { id: feed.slug || feed._id } }, parentContentType === 'team' ? `/post/${feed.slug || feed._id}?via=${team.slug || team._id}` : `/post/${feed.slug || feed._id}`)}
       className={style['feed-grid-card']}
       id={`post-${feed._id}`}
       key={feed._id}
@@ -141,7 +145,8 @@ function FeedGridCard({ feed, parentContentType, onSubscribe }: IProps) {
 
 FeedGridCard.defaultProps = {
   parentContentType: 'performer',
-  onSubscribe: () => {}
+  onSubscribe: () => {},
+  team: null
 };
 
 export default FeedGridCard;

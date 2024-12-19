@@ -4,20 +4,23 @@ import {
   VideoCameraOutlined
 } from '@ant-design/icons';
 import { IFeed } from '@interfaces/feed';
-import { connect, useSelector } from 'react-redux';
+import { connect, useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 import { getThumbnail } from '@lib/utils';
 import {
-  Button, Divider, Modal, message
+  Button, Modal, message
 } from 'antd';
 import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
-import { useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { cookieService } from '@services/cookies.service';
-import { ISettings } from '@interfaces/setting';
+import { ITeam } from '@interfaces/team';
+import { setSubscription } from '@redux/subscription/actions';
+import { IUser } from '@interfaces/user';
 import style from './lock-content-middle.module.scss';
 
+const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
 const LoginForm = dynamic(() => import('@components/auth/login-form'), { ssr: false });
 const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'), { ssr: false });
 const AuthForm = dynamic(() => import('@components/auth/auth-form'), { ssr: false });
@@ -27,11 +30,14 @@ const ConfirmPurchase = dynamic(() => import('../../confirm-purchase'), { ssr: f
 
 type Props = {
   feed: IFeed;
+  team? : ITeam
 };
 
 function LockContentMiddle({
-  feed
+  feed, team
 }: Props) {
+  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const dispatch = useDispatch();
   const [isHovered, setHover] = useState(false);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
@@ -53,6 +59,21 @@ function LockContentMiddle({
     } catch (error) {
       message.error('Something went wrong please try again');
     }
+  };
+
+  const handleSubscribe = async (subscriptionType) => {
+    if (!currentUser._id) {
+      message.error('Please log in or register!');
+      dispatch(setSubscription({ showModal: false }));
+      Router.push({
+        pathname: '/auth/login',
+        href: '/'
+      });
+      return;
+    }
+    dispatch(setSubscription({
+      showTeamModal: true, team, subscriptionType
+    }));
   };
 
   useEffect(() => {
@@ -85,9 +106,10 @@ function LockContentMiddle({
             disabled={user.isPerformer}
             className="secondary"
             type="primary"
-            onClick={() => { user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
+            // eslint-disable-next-line no-nested-ternary
+            onClick={() => { team?._id ? handleSubscribe('team_monthly') : user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
           >
-            Subscribe to unlock
+            {team?._id ? `Subscribe to ${team.name}` : `Subscribe to ${feed.performer.name}` }
           </Button>
         )}
         {feed.isSale && feed.price > 0 && !feed.isBought && (
@@ -97,11 +119,17 @@ function LockContentMiddle({
             disabled={user.isPerformer}
             className="secondary"
             type="primary"
-            onClick={() => { user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
+            // eslint-disable-next-line no-nested-ternary
+            onClick={() => { team?._id ? handleSubscribe('team_monthly') : user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
           >
-            Pay
-            &nbsp;
-            <Price amount={feed.price} />
+            {team?._id ? `Subscribe to ${team.name}`
+              : (
+                <>
+                  Pay
+                  &nbsp;
+                  <Price amount={feed.price} />
+                </>
+              )}
           </Button>
         )}
         {(feed.isSale && !feed.price && !user._id) && (
@@ -191,6 +219,7 @@ function LockContentMiddle({
         <AuthForm onLogin={() => { handleAuthForm('login'); }} onRegister={() => { handleAuthForm('register'); }} />
       </Modal>
       {showPurchaseModal && <ConfirmPurchase feed={feed} open={showPurchaseModal} onClose={() => setShowPurchaseModal(false)} />}
+      <ConfirmSubscriptionTeam />
     </div>
   );
 }
@@ -199,5 +228,9 @@ const mapState = (state: any) => ({
   settings: state.settings
 });
 const mapDispatch = {};
+
+LockContentMiddle.defaultProps = {
+  team: null
+};
 
 export default connect(mapState, mapDispatch)(LockContentMiddle);
