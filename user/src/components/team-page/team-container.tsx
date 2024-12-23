@@ -189,10 +189,12 @@ function TeamContainer({
           </div>
           ) }
           <div className={style.centerContent}>
+            {!team?.hidePOTW && (
             <div className={style.leftSection}>
               <PlayerOfTheWeek team={team} />
             </div>
-            {!team.isTeamSubscribed && currentUser?._id && !currentUser.isPerformer && (
+            ) }
+            {!team.isTeamSubscribed && team.isStripeConnected && currentUser?._id && !currentUser.isPerformer && (
             <div className={style.rightSection}>
               <SupportBox team={team} />
             </div>

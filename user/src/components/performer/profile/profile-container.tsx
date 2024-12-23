@@ -300,7 +300,7 @@ function ProfileContainer({
               closable
             />
           )}
-          {currentUser?._id?.toString() !== performer?._id.toString() && <SubscribeButtons performer={performer} />}
+          {(currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected) && <SubscribeButtons performer={performer} />}
           {currentUser?._id?.toString() === performer?._id.toString() && performer.stripeCurrentlyDue?.length > 0 && (
           <Alert
             type="warning"

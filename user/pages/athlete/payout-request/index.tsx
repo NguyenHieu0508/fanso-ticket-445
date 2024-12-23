@@ -2,7 +2,7 @@ import { NotificationOutlined } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { showError } from '@lib/utils';
-import { Spin, message } from 'antd';
+import { Alert, Spin, message } from 'antd';
 import Router from 'next/router';
 import { NextPageContext } from 'next/types';
 import { useEffect, useState } from 'react';
@@ -36,6 +36,14 @@ function PayoutRequestPage({ valid, settings, currentUser }: IProps) {
       <SeoMetaHead pageTitle="Payout Request" />
       <div className="main-container">
         <PageHeading title="Payout Request" icon={<NotificationOutlined />} />
+        <Alert
+          type="info"
+          message={(
+            <div className="text-center">
+              Payout typically takes 2-3 days for your bank/visa to credit
+            </div>
+  )}
+        />
         <PayoutTabs />
       </div>
     </>

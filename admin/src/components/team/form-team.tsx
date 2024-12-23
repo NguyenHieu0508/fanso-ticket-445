@@ -3,7 +3,8 @@ import {
   Col,
   Row,
   InputNumber,
-  Avatar
+  Avatar,
+  Checkbox
 } from 'antd';
 import {
   InstagramOutlined, TikTokOutlined
@@ -271,13 +272,9 @@ export function FormTeam({
             )}
           </Form.Item>
         </Col>
-        <Col md={12} xs={24}>
-          <Form.Item
-            key="subscriptionPrice"
-            name="subscriptionPrice"
-            label="Monthly Subscription Price"
-          >
-            <InputNumber min={1} />
+        <Col xs={24} md={24}>
+          <Form.Item name="hidePOTW" valuePropName="checked">
+            <Checkbox>Hide Player of the Week</Checkbox>
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -294,6 +291,15 @@ export function FormTeam({
             validateTrigger={['onChange', 'onBlur']}
           >
             <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            key="subscriptionPrice"
+            name="subscriptionPrice"
+            label="Monthly Subscription Price"
+          >
+            <InputNumber min={1} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

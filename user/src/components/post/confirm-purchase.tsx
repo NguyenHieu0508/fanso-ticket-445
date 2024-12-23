@@ -27,8 +27,6 @@ function PurchaseFeedForm(props: IProps) {
   } = props;
   if (!open) return null;
   const [submiting, setSubmiting] = useState(false);
-  const user = useSelector((state: any) => state.user.current) as IUser;
-  const dispatch = useDispatch();
   const [checkoutSession, setCheckoutSession] = useState<any>(null);
   const {
     paymentGateway, stripePublishableKey

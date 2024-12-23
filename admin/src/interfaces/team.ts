@@ -34,6 +34,8 @@ export interface ITeam {
 
   tiktok : string;
 
+  hidePOTW: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;

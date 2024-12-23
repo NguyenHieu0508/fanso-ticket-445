@@ -80,7 +80,7 @@ export default function StripeSessionForm({ publishableKey, user, sessionType } 
 
   if (stripeConnectInstance) {
     return (
-      <div className="container">
+      <div className="container" style={{ marginTop: '10px' }}>
         <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
           {renderConnectComponent()}
         </ConnectComponentsProvider>

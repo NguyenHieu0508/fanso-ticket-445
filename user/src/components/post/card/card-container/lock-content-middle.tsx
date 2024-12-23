@@ -18,6 +18,9 @@ import { cookieService } from '@services/cookies.service';
 import { ITeam } from '@interfaces/team';
 import { setSubscription } from '@redux/subscription/actions';
 import { IUser } from '@interfaces/user';
+import { time } from 'console';
+import { at } from 'lodash';
+import { SUBSCRIPTION_TYPE } from 'src/constants';
 import style from './lock-content-middle.module.scss';
 
 const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
@@ -62,13 +65,16 @@ function LockContentMiddle({
   };
 
   const handleSubscribe = async (subscriptionType) => {
-    if (!currentUser._id) {
-      message.error('Please log in or register!');
-      dispatch(setSubscription({ showModal: false }));
-      Router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+    if (subscriptionType === 'team_monthly' && !team.isStripeConnected) {
+      message.error("Subscription isn't available for this team now !");
+      return;
+    }
+    if (subscriptionType === 'performer') {
+      if (!feed.performer.stripeConnected) {
+        feed.isSale ? message.error("Pay content isn't available for this model now!") : message.error("Subscription isn't available for this model now!");
+        return;
+      }
+      user._id ? setShowPurchaseModal(true) : setShowAuthModal(true);
       return;
     }
     dispatch(setSubscription({
@@ -107,7 +113,7 @@ function LockContentMiddle({
             className="secondary"
             type="primary"
             // eslint-disable-next-line no-nested-ternary
-            onClick={() => { team?._id ? handleSubscribe('team_monthly') : user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
+            onClick={() => { team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer'); }}
           >
             {team?._id ? `Subscribe to ${team.name}` : `Subscribe to ${feed.performer.name}` }
           </Button>
@@ -120,7 +126,7 @@ function LockContentMiddle({
             className="secondary"
             type="primary"
             // eslint-disable-next-line no-nested-ternary
-            onClick={() => { team?._id ? handleSubscribe('team_monthly') : user._id ? setShowPurchaseModal(true) : setShowAuthModal(true); }}
+            onClick={() => { team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer'); }}
           >
             {team?._id ? `Subscribe to ${team.name}`
               : (

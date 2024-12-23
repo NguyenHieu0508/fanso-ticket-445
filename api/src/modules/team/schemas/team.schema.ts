@@ -76,6 +76,9 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: false })
     isStripeConnected : boolean;
 
+  @Prop({ type: Boolean, default: false })
+    hidePOTW : boolean;
+
   @Prop({ type: Map, of: Number, default: {} })
     balances: Map<string, number>; // Key: memberId, Value: accumulated balance
 

@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString
@@ -85,8 +86,13 @@ export class CreateTeamPayload {
   @ApiProperty({ description: 'Player of the week content', nullable: true })
     potwContent : string;
 
-   @IsNotEmpty()
-   @IsString()
+  @IsNotEmpty()
+  @IsString()
   @ApiProperty()
-     slug: string;
+    slug: string;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty()
+    hidePOTW: boolean;
 }

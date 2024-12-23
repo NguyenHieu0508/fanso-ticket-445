@@ -41,6 +41,8 @@ export class TeamDto {
 
   managerBankAccountId?: Types.ObjectId;
 
+  hidePOTW: boolean;
+
   managerBankAccount?: Object;
 
   instagram?: string;
@@ -83,6 +85,7 @@ export class TeamDto {
           'supportBannerId',
           'playerOfTheWeek',
           'managerBankAccountId',
+          'hidePOTW',
           'managerBankAccount',
           'instagram',
           'tiktok',

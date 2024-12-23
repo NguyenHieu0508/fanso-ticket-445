@@ -51,6 +51,8 @@ export interface ITeam {
 
   slug: string;
 
+  hidePOTW: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;
