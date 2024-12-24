@@ -1,7 +1,7 @@
 import * as mongoose from 'mongoose';
 
 const sportSchema = new mongoose.Schema({
-  slug: { type: String, required: true },
+  slug: { type: String, required: true, index: true },
   gender: { type: String, required: true },
   is_men: { type: Boolean, required: true },
   is_women: { type: Boolean, required: true },

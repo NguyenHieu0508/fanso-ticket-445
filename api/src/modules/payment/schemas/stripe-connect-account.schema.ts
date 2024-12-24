@@ -1,17 +1,16 @@
 import { Schema } from 'mongoose';
 
 export const StripeConnectAccountSchema = new Schema({
-  // user, model, etc...
   source: {
-    type: String,
-    index: true
+    type: String
   },
   sourceId: {
     type: Schema.Types.ObjectId,
     index: true
   },
   accountId: {
-    type: String
+    type: String,
+    index: true
   },
   payoutsEnabled: {
     type: Boolean,
@@ -38,7 +37,8 @@ export const StripeConnectAccountSchema = new Schema({
     default: 'individual'
   },
   teamId: {
-    type: Schema.Types.ObjectId
+    type: Schema.Types.ObjectId,
+    index: true
   },
   balance: {
     type: Number

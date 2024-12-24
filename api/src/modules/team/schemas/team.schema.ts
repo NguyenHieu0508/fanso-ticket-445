@@ -22,7 +22,9 @@ export class Team extends Document {
     owners: Types.ObjectId[];
 
   // Optional reference for Player of the Week, linking to an Athlete
-  @Prop({ type: Types.ObjectId, ref: 'Athlete', default: null })
+  @Prop({
+    type: Types.ObjectId, ref: 'Athlete', default: null, index: true
+  })
     playerOfTheWeekId: Types.ObjectId;
 
   @Prop()
@@ -52,13 +54,19 @@ export class Team extends Document {
   @Prop()
     subscriptionPrice: number;
 
-  @Prop({ type: Types.ObjectId, ref: 'Athlete', default: null })
+  @Prop({
+    type: Types.ObjectId, ref: 'Athlete', default: null, index: true
+  })
     managerBankAccountId?: Types.ObjectId;
 
-  @Prop()
+  @Prop({
+    type: String, index: true
+  })
     stripeAccountId: string; // Shared Stripe Connected Account ID
 
-  @Prop()
+  @Prop({
+    type: String, index: true
+  })
     stripeProductId : string;
 
   @Prop()
@@ -96,3 +104,10 @@ export class Team extends Document {
 }
 
 export const TeamSchema = SchemaFactory.createForClass(Team);
+
+TeamSchema.index({
+  stripeAccountId: 1,
+  playerOfTheWeekId: 1,
+  managerBankAccountId: 1,
+  createdAt: -1
+});

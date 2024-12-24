@@ -9,7 +9,8 @@ export const StripeWebhookLogSchema = new Schema({
     type: String
   },
   account: {
-    type: String
+    type: String,
+    index: true
   },
   created: {
     type: String

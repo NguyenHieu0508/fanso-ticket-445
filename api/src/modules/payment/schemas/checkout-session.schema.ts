@@ -1,7 +1,6 @@
 import { Schema } from 'mongoose';
 
 export const CheckoutSessionSchema = new Schema({
-  // user, model, etc...
   sessionId: {
     type: String,
     index: true
@@ -25,7 +24,8 @@ export const CheckoutSessionSchema = new Schema({
     default: 'usd'
   },
   customer: {
-    type: String
+    type: String,
+    index: true
   },
   paymentGateway: {
     type: String,
@@ -34,7 +34,10 @@ export const CheckoutSessionSchema = new Schema({
   },
   liveMode: Boolean,
   mode: String,
-  customerId: String,
+  customerId: {
+    type: String,
+    index: true
+  },
   paymentStatus: String,
   expiresAt: Date,
   metaData: Object,

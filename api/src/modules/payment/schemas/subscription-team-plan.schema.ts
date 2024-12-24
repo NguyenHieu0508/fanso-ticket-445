@@ -28,6 +28,6 @@ export const SubscriptionTeamPlanSchema = new Schema({
 
 SubscriptionTeamPlanSchema.index({
   teamId: 1,
-  subscriptionType: 1,
-  price: 1
+  planId: 1,
+  subscriptionType: 1
 });

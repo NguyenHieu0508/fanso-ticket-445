@@ -1,7 +1,6 @@
 import { Schema } from 'mongoose';
 
 export const StripeIdentitySchema = new Schema({
-  // user, model, etc...
   source: {
     type: String,
     index: true
@@ -11,7 +10,8 @@ export const StripeIdentitySchema = new Schema({
     index: true
   },
   identityId: {
-    type: String
+    type: String,
+    index: true
   },
   url: {
     type: String

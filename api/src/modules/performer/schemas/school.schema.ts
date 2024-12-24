@@ -1,7 +1,8 @@
 import * as mongoose from 'mongoose';
 
 const schoolSchema = new mongoose.Schema({
-  id: { type: String, required: true },
+
+  id: { type: String, required: true, index: true },
   displayName: { type: String, required: true },
   nickName: { type: String, required: true },
   mascot: { type: String },

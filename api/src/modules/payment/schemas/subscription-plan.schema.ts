@@ -2,7 +2,8 @@ import { Schema } from 'mongoose';
 
 export const SubscriptionPlanSchema = new Schema({
   performerId: {
-    type: Schema.Types.ObjectId
+    type: Schema.Types.ObjectId,
+    index: true
   },
   paymentGateway: {
     type: String,
@@ -17,7 +18,8 @@ export const SubscriptionPlanSchema = new Schema({
     default: 0
   },
   planId: {
-    type: String
+    type: String,
+    index: true
   },
   metaData: {
     type: Schema.Types.Mixed

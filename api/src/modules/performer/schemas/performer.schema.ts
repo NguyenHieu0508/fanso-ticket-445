@@ -322,7 +322,8 @@ const performerSchema = new mongoose.Schema({
     type: String
   },
   stripeAccountId: {
-    type: String
+    type: String,
+    index: true
   },
   // we have lists follow , be followed by new users ,athletes
   isUserAutoFollow: {
