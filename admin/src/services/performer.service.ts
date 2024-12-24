@@ -21,6 +21,14 @@ export class PerformerService extends APIRequest {
     return this.put(`/admin/performers/${id}`, payload);
   }
 
+  createNonUser(payload: any) {
+    return this.post('/admin/performers/non-user', payload);
+  }
+
+  updateNonUser(id: string, payload: any) {
+    return this.put(`/admin/performers/non-user/${id}`, payload);
+  }
+
   search(query?: { [key: string]: any }) {
     return this.get(this.buildUrl('/admin/performers/search', query));
   }

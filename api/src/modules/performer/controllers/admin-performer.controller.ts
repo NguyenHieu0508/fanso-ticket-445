@@ -35,7 +35,8 @@ import {
   PerformerSearchPayload,
   PaymentGatewaySettingPayload,
   CommissionSettingPayload,
-  BankingSettingPayload
+  BankingSettingPayload,
+  NonUserCreatePayload
 } from '../payloads';
 import { PerformerDto } from '../dtos';
 import { PerformerService, PerformerSearchService } from '../services';
@@ -94,6 +95,18 @@ export class AdminPerformerController {
     return DataResponse.ok(performer);
   }
 
+  @Post('/non-user')
+  @UseGuards(RoleGuard)
+  @Roles('admin')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async createNonUser(
+    @Body() payload: NonUserCreatePayload
+  ): Promise<DataResponse<PerformerDto>> {
+    const performer = await this.performerService.createNonUser(payload);
+    return DataResponse.ok(performer);
+  }
+
   @Put('/:id')
   @Roles('admin')
   @UseGuards(RoleGuard)
@@ -104,6 +117,20 @@ export class AdminPerformerController {
     @Request() req: any
   ): Promise<DataResponse<PerformerDto>> {
     await this.performerService.adminUpdate(performerId, payload);
+    const performer = await this.performerService.getDetails(performerId, req.jwToken);
+    return DataResponse.ok(performer);
+  }
+
+  @Put('/non-user/:id')
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async updateNonUser(
+    @Body() payload: NonUserCreatePayload,
+    @Param('id') performerId: string,
+    @Request() req: any
+  ): Promise<DataResponse<PerformerDto>> {
+    await this.performerService.updateNonUser(performerId, payload);
     const performer = await this.performerService.getDetails(performerId, req.jwToken);
     return DataResponse.ok(performer);
   }

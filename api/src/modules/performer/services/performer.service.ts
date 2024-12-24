@@ -53,6 +53,7 @@ import {
 import {
   BankingSettingPayload,
   CommissionSettingPayload,
+  NonUserCreatePayload,
   PaymentGatewaySettingPayload,
   PerformerCreatePayload,
   PerformerRegisterPayload,
@@ -403,6 +404,21 @@ export class PerformerService {
     return new PerformerDto(performer);
   }
 
+  public async createNonUser(
+    payload: NonUserCreatePayload
+  ): Promise<PerformerDto> {
+    const data = {
+      ...payload,
+      updatedAt: new Date(),
+      createdAt: new Date()
+    } as any;
+    if (!data.name) {
+      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
+    }
+    const performer = await this.performerModel.create(data);
+    return new PerformerDto(performer);
+  }
+
   public async register(
     payload: PerformerRegisterPayload
   ): Promise<PerformerDto> {
@@ -564,6 +580,26 @@ export class PerformerService {
         key: newPerformer.email
       });
     }
+    return new PerformerDto(newPerformer).toResponse(true);
+  }
+
+  public async updateNonUser(
+    id: string,
+    payload: NonUserCreatePayload
+  ): Promise<any> {
+    const performer = await this.performerModel.findById(id);
+    if (!performer) {
+      throw new EntityNotFoundException();
+    }
+    const data = { ...payload } as any;
+    if (!data.name) {
+      data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
+    }
+    if (data.dateOfBirth) {
+      data.dateOfBirth = new Date(data.dateOfBirth);
+    }
+    await this.performerModel.updateOne({ _id: id }, data);
+    const newPerformer = await this.performerModel.findById(performer._id);
     return new PerformerDto(newPerformer).toResponse(true);
   }
 

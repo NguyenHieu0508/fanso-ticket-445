@@ -26,11 +26,9 @@ function NonUserCreate({ bodyInfo } : IProps) {
 
   const submit = async (data: any) => {
     try {
-      const password = generatePassword(8);
       setCreating(true);
-      const resp = await performerService.create({
+      const resp = await performerService.createNonUser({
         ...data,
-        password,
         isVirtualPerformer: true
       });
       if (_avatar.current) {

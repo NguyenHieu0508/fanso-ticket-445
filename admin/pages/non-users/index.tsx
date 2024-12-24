@@ -119,12 +119,12 @@ export default function NonUsers() {
       }
     },
     {
-      title: 'Username',
-      dataIndex: 'username'
+      title: 'Jersey',
+      dataIndex: 'jersey'
     },
     {
-      title: 'Email',
-      dataIndex: 'email'
+      title: 'Position',
+      dataIndex: 'position'
     },
     {
       title: 'Updated On',

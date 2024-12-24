@@ -18,7 +18,6 @@ import {
   performerService
 } from '@services/index';
 import Router from 'next/router';
-import getConfig from 'next/config';
 import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
 import { CustomDateSelect } from '@components/common/dropdown-date';
@@ -145,39 +144,6 @@ export class NonUserForm extends PureComponent<IProps> {
               <Input placeholder="Display name" />
             </Form.Item>
           </Col>
-          <Col md={12} xs={24}>
-            <Form.Item
-              name="username"
-              label="Username"
-              rules={[
-                { required: true },
-                {
-                  pattern: /^[a-z0-9]+$/g,
-                  message: 'Username must contain lowercase alphanumerics only'
-                },
-                { min: 3 }
-              ]}
-            >
-              <Input placeholder="Unique, lowercase alphanumerics only" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={24}>
-            <Form.Item
-              name="email"
-              label="Email"
-              rules={[{ type: 'email', required: true }]}
-            >
-              <Input placeholder="Email address" />
-            </Form.Item>
-          </Col>
-          <Col md={12} xs={24}>
-            <Form.Item
-              label="Date of Birth"
-              name="dateOfBirth"
-            >
-              <CustomDateSelect onChange={this.onDateSeleted.bind(this)} date={performer?.dateOfBirth && moment(performer.dateOfBirth).format('YYYY-MM-DD')} />
-            </Form.Item>
-          </Col>
           <Col xs={12} md={12}>
             <Form.Item
               name="phone"
@@ -203,6 +169,14 @@ export class NonUserForm extends PureComponent<IProps> {
                   </Select.Option>
                 ))}
               </Select>
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24}>
+            <Form.Item
+              label="Date of Birth"
+              name="dateOfBirth"
+            >
+              <CustomDateSelect onChange={this.onDateSeleted.bind(this)} date={performer?.dateOfBirth && moment(performer.dateOfBirth).format('YYYY-MM-DD')} />
             </Form.Item>
           </Col>
           <Col span={12}>

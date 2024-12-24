@@ -57,7 +57,7 @@ function NonUserUpdate({
     const newData = data;
     try {
       setUpdating(true);
-      const updated = await performerService.update(id, {
+      const updated = await performerService.updateNonUser(id, {
         ...newData
       });
       setPerformer(updated.data);

@@ -318,3 +318,55 @@ export class PerformerCreatePayload extends PerformerRegisterPayload {
   @IsOptional()
     isVirtualPerformer: boolean;
 }
+
+export class NonUserCreatePayload {
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    name: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    firstName: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    lastName: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    phone: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    address: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    position: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    jersey: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    dateOfBirth: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    height: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    isVirtualPerformer: boolean;
+}
