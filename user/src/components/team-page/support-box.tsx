@@ -38,28 +38,32 @@ function SupportBox({
 
   return (
     <Card className={styles.supportBox}>
-      <Image
-        loading="lazy"
-        fallback="/default-banner.jpeg"
-        src={team.supportBanner?.url || '/default-banner.jpeg'}
-        alt="creator-cover"
-        sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
-      />
       <div className={styles.supportTop}>
-        <h2>Be a Team Supporter!</h2>
+        <h2>Team Supporter</h2>
         <p>
+          $
           {team.subscriptionPrice}
           /month
         </p>
+        <Button
+          type="primary"
+          onClick={() => handleSubscribe('team_monthly')}
+          disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
+        >
+          Support
+          {' '}
+          {team.name}
+        </Button>
       </div>
-      <p>{team.supportBoxText}</p>
-      <Button
-        type="primary"
-        onClick={() => handleSubscribe('team_monthly')}
-        disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
-      >
-        Get Membership
-      </Button>
+      {team.supportBoxText ? <span className={styles.supportText}>{team.supportBoxText}</span>
+        : (
+          <span className={styles.supportText}>
+            Support our whole team.
+            <br />
+            {' '}
+            Contributions will be equally split among all team members--though we might have an amazing party first.
+          </span>
+        )}
     </Card>
   );
 }

@@ -270,7 +270,7 @@
           }
 
           p {
-            font-size: 14px;
+            font-size: 16px;
             color: #666;
             margin-bottom: 10px;
           }
@@ -329,12 +329,14 @@
           border-radius: 10px;
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
           background-color: var(--colorWhite);
+          min-height: 280px;
 
           .supportTop {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
+            align-items: flex-start;
             padding: 10px 0;
+            margin-bottom: 10px;
           }
 
           :global .ant-card-body {
@@ -349,16 +351,17 @@
           }
 
           h2 {
-            font-size: 20px;
+            font-size: 22px;
             margin-bottom: 10px;
             font-weight: bold;
             color: var(--colorBlack);
           }
 
           p {
-            font-size: 14px;
+            font-size: 16px;
             color: #666;
             margin-bottom: 10px;
+            font-weight: bold;
           }
 
           button {
@@ -372,6 +375,12 @@
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
+          }
+
+          .supportText {
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
           }
         }
 
