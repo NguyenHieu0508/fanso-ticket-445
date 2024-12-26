@@ -409,7 +409,6 @@ export class FileService {
     } else if (existsSync(join(publicDir, fileData.path))) {
       videoPath = join(publicDir, fileData.path);
     }
-
     try {
       await this.fileModel.updateOne(
         { _id: fileData._id },
@@ -425,10 +424,13 @@ export class FileService {
       newPath = respVideo.toPath.replace(publicDir, '');
       const meta = await this.videoService.getMetaData(videoPath);
       const videoMeta = meta.streams.find((s) => s.codec_type === 'video');
+      const targetWidth = 500;
       const { width = 500, height = 500 } = videoMeta || {};
+      const aspectRatio = width / height;
+      const targetHeight = Math.round(targetWidth / aspectRatio);
       const respThumb = await this.videoService.createThumbs(videoPath, {
         toFolder: videoDir,
-        size: options?.size || null,
+        size: `${targetWidth}x${targetHeight}` || null,
         count: options?.count || 1
       });
       let thumbnails: any = [];

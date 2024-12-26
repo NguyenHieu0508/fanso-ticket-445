@@ -71,6 +71,8 @@ export class FileDto {
       this.status = init.status;
       this.acl = init.acl;
       this.metadata = init.metadata;
+      this.width = init.width;
+      this.height = init.height;
       this.createdBy = init.createdBy;
       this.updatedBy = init.updatedBy;
       this.createdAt = init.createdAt;
