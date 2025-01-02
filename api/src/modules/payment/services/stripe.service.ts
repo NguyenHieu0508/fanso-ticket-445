@@ -343,6 +343,9 @@ export class StripeService {
       // monthly subscription will be used once free trial end
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.monthlyPrice : transaction.totalPrice;
 
+      // const stripeFee = Math.round(amount * 100 * 0.029 + 30);
+      // const stripeFeeCommission = Math.round(stripeFee * commission);
+
       const plan = await stripe.subscriptions.create({
         customer: customer.customerId,
         default_payment_method: cardId,
@@ -918,10 +921,12 @@ export class StripeService {
           },
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
+        const stripeFee = Math.round(amount * 100 * 0.029 + 30);
+        const stripeFeeCommission = Math.round(stripeFee * commission);
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: performer.stripeAccountId,
-          amount: Math.round(amount * 100 - amount * 100 * commission)
+          amount: Math.round(amount * 100 - amount * 100 * commission - stripeFeeCommission)
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);
         stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for athlete ${getPersonName(performerDto)} ${amount}$`;
@@ -940,9 +945,12 @@ export class StripeService {
           },
           unit_amount: productInfo.price * 100 // Custom amount in cents (e.g., 500 = $5)
         };
+        const stripeFee = Math.round(productInfo.price * 100 * 0.029 + 30);
+        const stripeFeeCommission = Math.round(stripeFee * commission);
+
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: performer.stripeAccountId,
-          amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1)
+          amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1) - stripeFeeCommission
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1);
         stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} purchase ${refType} ${productInfo?.name || ''} of creator ${getPersonName(performerDto)} price: ${productInfo.price * (refInfo?.quantity || 1)}$`;
@@ -1031,10 +1039,12 @@ export class StripeService {
           },
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
+        const stripeFee = Math.round(amount * 100 * 0.029 + 30);
+        const stripeFeeCommission = Math.round(stripeFee * commission);
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: team.stripeAccountId,
-          amount: Math.round(amount * 100 - amount * 100 * commission)
+          amount: Math.round(amount * 100 - amount * 100 * commission - stripeFeeCommission)
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);
         stripeCheckoutPayload.payment_intent_data.description = `${getPersonName(user)} tip for team ${team.name} ${amount}$`;

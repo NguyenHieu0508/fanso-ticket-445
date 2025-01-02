@@ -8,7 +8,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class StripeCheckoutSessionPayload {
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
     destinationType : string;
 
   @ApiProperty()
