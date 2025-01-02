@@ -287,6 +287,7 @@ export class StripeService {
       // Create a subscription plan for the team
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? team.subscriptionPrice : transaction.totalPrice;
       const commission = 0.2;
+      const stripeFeeCommissionPercent = 2.9 * (1 - commission);
 
       const subscription = await stripe.subscriptions.create({
         customer: customer.customerId,
@@ -315,7 +316,7 @@ export class StripeService {
         ],
         transfer_data: {
           destination: team.stripeAccountId,
-          amount_percent: 100 - commission * 100 // % percentage,
+          amount_percent: 100 - commission * 100 - stripeFeeCommissionPercent// % percentage,
         }
       });
       return subscription;
@@ -342,9 +343,7 @@ export class StripeService {
       const commission = performer.commissionPercentage || SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
       // monthly subscription will be used once free trial end
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.monthlyPrice : transaction.totalPrice;
-
-      // const stripeFee = Math.round(amount * 100 * 0.029 + 30);
-      // const stripeFeeCommission = Math.round(stripeFee * commission);
+      const stripeFeeCommissionPercent = 2.9 * (1 - commission);
 
       const plan = await stripe.subscriptions.create({
         customer: customer.customerId,
@@ -373,7 +372,7 @@ export class StripeService {
         ],
         transfer_data: {
           destination: connectAccount.accountId,
-          amount_percent: 100 - commission * 100 // % percentage,
+          amount_percent: 100 - commission * 100 - stripeFeeCommissionPercent // % percentage,
         },
         trial_period_days: transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? performer.durationFreeSubscriptionDays : 0
       });
@@ -423,10 +422,7 @@ export class StripeService {
     recurring, performerId, userId, amount, name, type, transactionId
   }: SubcriptionCreate) {
     try {
-      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-      const stripe = new Stripe(secretKey, {
-        apiVersion: '2024-06-20'
-      });
+      const stripe = this.getCredentials();
       const price = await stripe.prices.create({
         currency: 'usd',
         unit_amount: amount * 100,
@@ -466,20 +462,12 @@ export class StripeService {
   }
 
   public async retrievePaymentIntent(clientIntentSecret) {
-    const key = await this.settingService.getKeyValue(SETTING_KEYS.STRIPE_PRIVATE_KEY);
-
-    const stripe = new Stripe(key, {
-      apiVersion: '2024-06-20'
-    });
-
+    const stripe = this.getCredentials();
     return stripe.paymentIntents.retrieve(clientIntentSecret);
   }
 
   public async searchProduct(productId: string) {
-    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY) || process.env.STRIPE_SECRET_KEY;
-    const stripe = new Stripe(secretKey, {
-      apiVersion: '2024-06-20'
-    });
+    const stripe = this.getCredentials();
     const product = await stripe.products.retrieve(productId);
     return product;
   }
@@ -922,7 +910,7 @@ export class StripeService {
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
         const stripeFee = Math.round(amount * 100 * 0.029 + 30);
-        const stripeFeeCommission = Math.round(stripeFee * commission);
+        const stripeFeeCommission = Math.round(stripeFee * (1 - commission));
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: performer.stripeAccountId,
@@ -946,7 +934,7 @@ export class StripeService {
           unit_amount: productInfo.price * 100 // Custom amount in cents (e.g., 500 = $5)
         };
         const stripeFee = Math.round(productInfo.price * 100 * 0.029 + 30);
-        const stripeFeeCommission = Math.round(stripeFee * commission);
+        const stripeFeeCommission = Math.round(stripeFee * (1 - commission));
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: performer.stripeAccountId,
@@ -1040,7 +1028,7 @@ export class StripeService {
           unit_amount: amount * 100 // Custom amount in cents (e.g., 500 = $5)
         };
         const stripeFee = Math.round(amount * 100 * 0.029 + 30);
-        const stripeFeeCommission = Math.round(stripeFee * commission);
+        const stripeFeeCommission = Math.round(stripeFee * (1 - commission));
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
           destination: team.stripeAccountId,
