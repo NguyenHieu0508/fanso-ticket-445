@@ -64,9 +64,7 @@ function SubscribeButtons({
           onClick={() => handleRedirect(performer._id, feedId)}
         >
           <div>
-            Sign Up for booster for Free
-            <br />
-            & follow
+            Click here to support
             {' '}
             {performer?.name || performer?.username || 'Athlete'}
           </div>
