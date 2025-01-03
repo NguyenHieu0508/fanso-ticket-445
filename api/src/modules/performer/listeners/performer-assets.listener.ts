@@ -149,9 +149,9 @@ export class PerformerAssetsListener {
         await this.handleDeleteMailer('video', videoId, performerId);
       }
     }
-    if (increase === 1) {
-      await this.handleNewMailer('video', videoId, performerId);
-    }
+    // if (increase === 1) {
+    //   await this.handleNewMailer('video', videoId, performerId);
+    // }
   }
 
   public async handleProductCount({ data: event }: QueueEvent<Record<string, any>>) {
@@ -211,9 +211,9 @@ export class PerformerAssetsListener {
         await this.handleDeleteMailer('product', productId, performerId);
       }
     }
-    if (increase === 1) {
-      await this.handleNewMailer('product', productId, performerId);
-    }
+    // if (increase === 1) {
+    //   await this.handleNewMailer('product', productId, performerId);
+    // }
   }
 
   public async handleFeedCount({ data: event }: QueueEvent<Record<string, any>>) {
@@ -272,9 +272,9 @@ export class PerformerAssetsListener {
         await this.handleDeleteMailer('post', feedId, fromSourceId);
       }
     }
-    if (increase === 1) {
-      await this.handleNewMailer('post', feedId, fromSourceId);
-    }
+    // if (increase === 1) {
+    //   await this.handleNewMailer('post', feedId, fromSourceId);
+    // }
   }
 
   private async handleDeleteMailer(contentType: string, description: string, performerId) {

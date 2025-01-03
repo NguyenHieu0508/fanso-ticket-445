@@ -262,7 +262,7 @@ function UserMenuDrawer({
               My Feeds
             </div>
           </Link>
-          <Link href="/athlete/my-video">
+          {/* <Link href="/athlete/my-video">
             <div
               className={classNames(style['menu-item'], {
                 [style.active]: router.asPath === '/athlete/my-video'
@@ -272,7 +272,7 @@ function UserMenuDrawer({
               &nbsp;
               My Videos
             </div>
-          </Link>
+          </Link> */}
           <Link href="/athlete/my-store">
             <div
               className={classNames(style['menu-item'], {
