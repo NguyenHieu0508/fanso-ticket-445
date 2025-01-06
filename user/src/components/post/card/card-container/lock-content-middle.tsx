@@ -105,7 +105,7 @@ function LockContentMiddle({
       />
       <div className={style['lock-middle']}>
         {(isHovered) ? <UnlockOutlined /> : <LockOutlined />}
-        {!feed.isSale && !feed.isSubscribed && !feed.isTeamSubscribed && (
+        {!feed.isSale && !feed.isSubscribed && !feed.isTeamSubscribed && !feed.isTeamMemberOwner && (
           <Button
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}

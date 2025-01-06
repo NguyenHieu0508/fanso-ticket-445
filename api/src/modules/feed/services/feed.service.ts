@@ -21,6 +21,7 @@ import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { BlockService } from 'src/modules/block/services';
+import { TeamService } from 'src/modules/team/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -52,6 +53,8 @@ export class FeedService {
     private readonly subscriptionService: SubscriptionService,
     @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
     @Inject(POLL_PROVIDER)
     private readonly PollVoteModel: Model<PollModel>,
     @Inject(VOTE_PROVIDER)
@@ -125,10 +128,10 @@ export class FeedService {
         followingId: { $in: performerIds }
       }) : []
     ]);
+
     // teamIds of all source performers of feed
     const teamIds = flattenDeep([performers.map((p) => [p.teamIds])]).filter((teamId) => teamId);
-    // list teams this user have subscribed?
-    const teamSubscriptions = user && user._id ? await this.subscriptionService.findSubscriptionList({
+    const teamSubscriptions = (user && user._id) ? await this.subscriptionService.findSubscriptionList({
       userId: user._id,
       teamId: { $in: teamIds }
     }) : [];
@@ -146,7 +149,7 @@ export class FeedService {
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
-
+      feed.isTeamMemberOwner = !!teamIds.some((element) => user.teamIds.includes(element));
       const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
       if (performer) {
         feed.performer = performer.toPublicDetailsResponse();
@@ -188,6 +191,7 @@ export class FeedService {
           url: teaser.getUrl()
         };
       }
+      // console.log('Feed :', feed);
 
       return feed;
     });

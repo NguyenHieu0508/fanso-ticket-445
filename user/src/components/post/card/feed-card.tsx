@@ -67,21 +67,6 @@ function FeedCard({
     }
   }, [router.query]);
 
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     const refPostId = cookieService.getCookie('refPostId');
-  //     const performerId = cookieService.getCookie('performerSupport');
-  //     if (performerId && performerId === performer._id) {
-  //       setConfirmSubscriptionModal(true);
-  //       cookieService.removeCookie('performerSupport');
-  //       cookieService.removeCookie('refPostId');
-  //     }
-  //   };
-  //   if (user && user._id && !user?.isPerformer) {
-  //     fetchData();
-  //   }
-  // }, [user]);
-
   useEffect(() => {
     if (!init.current && socket) {
       socket.on('token_transaction_success', onPaymentSuccess);
@@ -96,9 +81,9 @@ function FeedCard({
     || (feed.isSale && feed.price && isBought)
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price)
-    || feed.isTeamSubscribed;
-
-  if ((`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
+    || feed.isTeamSubscribed
+    || feed.isTeamMemberOwner;
+  if ((`${user._id}` !== `${feed.fromSourceId}` && (user.isPerformer && !feed.isTeamMemberOwner))) {
     canView = false;
   }
   return (

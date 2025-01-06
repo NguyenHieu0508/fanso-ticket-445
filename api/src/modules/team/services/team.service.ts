@@ -107,7 +107,7 @@ export class TeamService {
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
     const {
-      managerBankAccountId, memberIds, virtualMemberIds, slug
+      managerBankAccountId, memberIds, virtualMemberIds, slug, owners
     } = payload;
     const manager = await this.performerService.findById(managerBankAccountId);
     if (!manager) throw new Error('Not found manager');
@@ -121,7 +121,7 @@ export class TeamService {
     await team.save();
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: memberIds.concat(virtualMemberIds) } },
+        { _id: { $in: Array.from(new Set(memberIds.concat(virtualMemberIds, owners))) } },
         { $addToSet: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
@@ -164,7 +164,7 @@ export class TeamService {
 
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: team.memberIds.concat(team.virtualMemberIds) } },
+        { _id: { $in: Array.from(new Set(team.memberIds.concat(team.virtualMemberIds, team.owners))) } },
         { $pull: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
@@ -176,7 +176,9 @@ export class TeamService {
   }
 
   async updateTeam(teamId: string, updateTeamPayload: CreateTeamPayload): Promise<TeamDto> {
-    const { memberIds, slug, virtualMemberIds } = updateTeamPayload;
+    const {
+      memberIds, slug, virtualMemberIds, owners
+    } = updateTeamPayload;
 
     const team = await this.findById(teamId);
     if (!team) {
@@ -188,7 +190,7 @@ export class TeamService {
     if (slug !== team.slug && slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
-    const oldMemberIds = team.memberIds.concat(team.virtualMemberIds);
+    const oldMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds, team.owners)));
     merge(team, updateTeamPayload);
     if (updateTeamPayload.owners) {
       team.owners = updateTeamPayload.owners;
@@ -202,10 +204,10 @@ export class TeamService {
     }
     team.updatedAt = new Date();
     await team.save();
-    const newMemberIds = team.memberIds.concat(team.virtualMemberIds);
+    const newMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds, team.owners)));
 
     await this.performerService.updateMany(
-      { _id: { $in: memberIds.concat(virtualMemberIds) } },
+      { _id: { $in: Array.from(new Set(memberIds.concat(virtualMemberIds, owners))) } },
       { $addToSet: { teamIds: team._id } }
     );
     if (oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId))) {

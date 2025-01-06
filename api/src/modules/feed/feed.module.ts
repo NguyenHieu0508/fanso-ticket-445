@@ -25,6 +25,7 @@ import { MailerModule } from '../mailer/mailer.module';
 import { UserModule } from '../user/user.module';
 import { BlockModule } from '../block/block.module';
 import { CommentModule } from '../comment/comment.module';
+import { TeamModule } from '../team/team.module';
 
 @Module({
   imports: [
@@ -41,7 +42,9 @@ import { CommentModule } from '../comment/comment.module';
     forwardRef(() => MailerModule),
     forwardRef(() => BlockModule),
     forwardRef(() => CommentModule),
-    forwardRef(() => PaymentModule)
+    forwardRef(() => PaymentModule),
+    forwardRef(() => TeamModule)
+
   ],
   providers: [
     ...feedProviders,

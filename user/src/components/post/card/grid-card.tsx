@@ -30,9 +30,9 @@ function FeedGridCard({
     || feed.isBought
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price)
-    || feed.isTeamSubscribed;
-
-  if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && user.isPerformer)) {
+    || feed.isTeamSubscribed
+    || feed.isTeamMemberOwner;
+  if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && (user.isPerformer && !feed.isTeamMemberOwner))) {
     canView = false;
   }
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');

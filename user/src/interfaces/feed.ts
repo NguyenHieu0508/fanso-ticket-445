@@ -22,6 +22,7 @@ export interface IFeed {
   price: number;
   isSubscribed: boolean;
   isTeamSubscribed : boolean;
+  isTeamMemberOwner: boolean;
   isBought: boolean;
   polls: any[];
   pollIds: string[];

@@ -79,6 +79,8 @@ export class FeedDto {
 
   isTeamSubscribed: boolean;
 
+  isTeamMemberOwner: boolean;
+
   constructor(data: Partial<FeedDto>) {
     Object.assign(
       this,
@@ -107,6 +109,7 @@ export class FeedDto {
         'isSubscribed',
         'isSuperSubscribed',
         'isTeamSubscribed',
+        'isTeamMemberOwner',
         'isBought',
         'pollExpiredAt',
         'teaserId',
@@ -131,7 +134,7 @@ export class FeedDto {
 
     this.files = files.map((file) => {
       let fileUrl = null;
-      let canView = (this.isSale && this.isBought) || (!this.isSale && this.isSubscribed) || (!this.isSale && this.isSuperSubscribed) || (this.isTeamSubscribed) || (this.isSale && !this.price);
+      let canView = (this.isSale && this.isBought) || (!this.isSale && this.isSubscribed) || (!this.isSale && this.isSuperSubscribed) || (this.isTeamSubscribed) || (this.isSale && !this.price) || this.isTeamMemberOwner;
       if (this.isSchedule && moment(this.scheduleAt).isBefore(new Date())) {
         canView = false;
       }

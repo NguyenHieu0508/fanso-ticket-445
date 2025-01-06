@@ -50,6 +50,8 @@ export class UserDto {
 
   performerSupportId: Types.ObjectId;
 
+  teamIds: string[];
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -80,6 +82,7 @@ export class UserDto {
         'isPerformer',
         'autoFollowNewPerformer',
         'performerSupportId',
+        'teamIds',
         'createdAt',
         'updatedAt'
       ])
@@ -118,7 +121,8 @@ export class UserDto {
       roles: this.roles,
       verifiedEmail: this.verifiedEmail,
       autoFollowNewPerformer: this.autoFollowNewPerformer,
-      performerSupportId : this.performerSupportId
+      performerSupportId: this.performerSupportId,
+      teamIds: this.teamIds
     } as any;
 
     if (isAdmin) {
