@@ -149,7 +149,7 @@ export class FeedService {
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
-      feed.isTeamMemberOwner = !!teamIds.some((element) => user.teamIds.includes(element));
+      feed.isTeamMemberOwner = !!teamIds.some((element) => user?.teamIds?.includes(element));
       const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
       if (performer) {
         feed.performer = performer.toPublicDetailsResponse();
