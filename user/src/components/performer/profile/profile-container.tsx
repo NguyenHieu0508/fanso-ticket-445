@@ -262,7 +262,7 @@ function ProfileContainer({
               <span className={style.name}>
                 {performer.name || 'N/A'}
                 &nbsp;
-                is an Booster
+                is on booster
               </span>
               <p
                 className={style['support-text']}
