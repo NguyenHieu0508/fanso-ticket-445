@@ -57,6 +57,12 @@ export class TeamDto {
 
   slug: string;
 
+  totalBalance : number;
+
+  availableBalance : number;
+
+  pendingBalance : number;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -93,6 +99,9 @@ export class TeamDto {
           'isStripeConnected',
           'potwContent',
           'slug',
+          'totalBalance',
+          'availableBalance',
+          'pendingBalance',
           'createdAt',
           'updatedAt'
         ])
@@ -120,6 +129,9 @@ export class TeamDto {
       isStripeConnected: this.isStripeConnected,
       potwContent: this.potwContent,
       slug: this.slug,
+      totalBalance: this.totalBalance,
+      availableBalance: this.availableBalance,
+      pendingBalance: this.pendingBalance,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

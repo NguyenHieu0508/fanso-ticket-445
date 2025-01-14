@@ -111,7 +111,7 @@ function ProfileContainer({
   const onConnect = async (reconnect = false) => {
     try {
       setSubmiting(true);
-      const resp = reconnect ? (await stripeService.reconnectStripeAccount()).data : (await stripeService.connectStripeAccount()).data;
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount('individual')).data : (await stripeService.connectStripeAccount('individual')).data;
       if (resp.url) {
         window.location.href = resp.url;
       }

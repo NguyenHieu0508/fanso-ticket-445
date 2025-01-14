@@ -11,7 +11,8 @@ import {
   Get,
   Inject,
   forwardRef,
-  Query
+  Query,
+  Param
 } from '@nestjs/common';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
@@ -44,15 +45,16 @@ export class StripeController {
     return DataResponse.ok(info);
   }
 
-  @Post('accounts')
+  @Post('accounts/:business_type')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
   async create(
     @CurrentUser() user: PerformerDto,
-    @Body() payload: ConnectAccountPayload
+    @Body() payload: ConnectAccountPayload,
+    @Param('business_type') businessType: string
   ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.createConnectAccount(user, payload);
+    const info = businessType === 'company' ? await this.stripeService.createBusinessConnectAccount(user, payload) : await this.stripeService.createIndividualConnectAccount(user, payload);
     return DataResponse.ok(info);
   }
 

@@ -295,7 +295,8 @@ export class StripeService {
         automatic_tax: { enabled: !!customer.address },
         metadata: {
           transactionId: transaction._id.toString(),
-          success_url: successUrl
+          success_url: successUrl,
+          transaction_type: 'team'
         },
         items: [
           {
@@ -488,16 +489,16 @@ export class StripeService {
     if (stripeConnectAccount) {
       await this.stripeConnectAccountModel.deleteMany({ accountId: stripeConnectAccount.accountId });
     }
-    return this.createConnectAccount(user, payload);
+    return this.createIndividualConnectAccount(user, payload);
   }
 
-  public async createConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
+  public async createIndividualConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
     try {
-      // this.updateIdentityDocument({}, user);
       const { type, teamId } = payload;
+
       const stripe = this.getCredentials();
       const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
-      // create a connected account for model
+      // create a connected account for resources
       const account = await stripe.accounts.create({
         type: 'express',
         email: user.email,
@@ -527,6 +528,85 @@ export class StripeService {
               interval: 'manual'
             }
           }
+        }
+      });
+
+      let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
+        sourceId: user._id,
+        type,
+        teamId
+      }) : await this.stripeConnectAccountModel.findOne({
+        sourceId: user._id,
+        type: 'individual'
+      });
+      if (!stripeConnectAccount) {
+        // eslint-disable-next-line new-cap
+        stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
+          source: 'performer',
+          sourceId: user._id,
+          type,
+          teamId
+        // eslint-disable-next-line new-cap
+        }) : new this.stripeConnectAccountModel({
+          source: 'performer',
+          sourceId: user._id,
+          type: 'individual'
+        });
+      }
+      stripeConnectAccount.accountId = account.id;
+      await stripeConnectAccount.save();
+      if (type === 'team') {
+        this.teamService.updateOne(
+          { _id: teamId },
+          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
+        );
+      } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
+      // create an account link
+      const accountLinks = await stripe.accountLinks.create({
+        account: account.id,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
+        type: 'account_onboarding'
+      });
+      return accountLinks;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
+    }
+  }
+
+  public async createBusinessConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
+    try {
+      // this.updateIdentityDocument({}, user);
+      const { type, teamId } = payload;
+      const stripe = this.getCredentials();
+      const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+      // create a connected account for model
+      const account = await stripe.accounts.create({
+        type: 'express',
+        email: user.email,
+        country: user.country === 'UK' ? 'GB' : user.country,
+        business_type: 'company',
+        business_profile: {
+          url: process.env.DOMAIN,
+          name: `${user.firstName} ${user.lastName}`
+        },
+        capabilities: {
+          transfers: { requested: true },
+          card_payments: { requested: true }
+        },
+        settings: {
+          payments: {
+            statement_descriptor: statementDescriptor
+          },
+          payouts: {
+            statement_descriptor: statementDescriptor,
+            schedule: {
+              interval: 'manual'
+            }
+          }
+        },
+        metadata: {
+          userId: user._id.toString()
         }
       });
       let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
@@ -1009,7 +1089,8 @@ export class StripeService {
             payment_flow: 'checkout-session',
             transactionId: transaction._id.toString(),
             refId,
-            refInfo: JSON.stringify(refInfo)
+            refInfo: JSON.stringify(refInfo),
+            transaction_type: 'team'
           }
         },
         success_url: successUrl,
@@ -1385,4 +1466,50 @@ export class StripeService {
 
     return `Stripe fee split successfully: Platform and Connected Account each cover ${halfStripeFee / 100}`;
   }
+
+  // public async trackTransaction(connectedAccountId : string, transactionType : string) {
+  //   try {
+  //     const stripe = this.getCredentials();
+  //     let listCharges = [];
+  //     let hasMore = true;
+  //     let lastChargeId: string | undefined;
+  //     while (hasMore) {
+  //       // eslint-disable-next-line no-await-in-loop
+  //       const paymentIntents = await stripe.paymentIntents.list(
+  //         {
+  //           limit: 100,
+  //           starting_after: lastChargeId
+  //         }
+  //       );
+  //       // Filter PaymentIntents by `transfer_data.destination` and transaction_type
+  //       const filteredPaymentIntents = paymentIntents.data.filter(
+  //         (pi) => pi.transfer_data?.destination === connectedAccountId && pi.metadata?.transaction_type === transactionType
+  //       );
+  //       listCharges = listCharges.concat(filteredPaymentIntents);
+  //       hasMore = paymentIntents.has_more;
+  //       lastChargeId = paymentIntents.data[paymentIntents.data.length - 1]?.id;
+  //     }
+
+  //     return null;
+  //   } catch (e) {
+  //     throw new HttpException(e?.raw?.message || e?.response || 'Get balance Stripe Connect Account error, please try again later', 400);
+  //   }
+  // }
+
+  // public async updateBalanceResource(paymentIntents, sourceId: string | ObjectId) {
+  //   try {
+  //     const { metadata, transfer_data: transferData } = paymentIntents;
+  //     if (metadata?.transaction_type) {
+  //       switch (metadata.transaction_type) {
+  //         case 'team':
+  //           await this.teamService.updateOne({ _id: sourceId }, { $inc: { totalBalance: Math.round(transferData.amount) / 100 } });
+  //           break;
+  //         default:
+  //           break;
+  //       }
+  //     }
+  //   } catch (e) {
+  //     throw new HttpException(e?.raw?.message || e?.response || 'Get balance Stripe Connect Account error, please try again later', 400);
+  //   }
+  // }
 }

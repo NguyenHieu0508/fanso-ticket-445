@@ -1,12 +1,12 @@
 import { APIRequest } from './api-request';
 
 export class StripeService extends APIRequest {
-  connectStripeAccount(payload?: any) {
-    return this.post('/stripe/accounts', payload);
+  connectStripeAccount(businessType : string, payload?: any) {
+    return this.post(`/stripe/accounts/${businessType}`, payload);
   }
 
-  reconnectStripeAccount(payload?: any) {
-    return this.post('/stripe/accounts/reconnect', payload);
+  reconnectStripeAccount(businessType : string, payload?: any) {
+    return this.post(`/stripe/accounts/reconnect/${businessType}`, payload);
   }
 
   getStripeSession(payload: any) {

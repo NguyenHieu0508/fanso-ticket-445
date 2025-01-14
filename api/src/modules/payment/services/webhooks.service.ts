@@ -285,6 +285,9 @@ export class WebhooksPaymentService {
           await transaction.save();
           transaction.target === 'team' ? this.stripeService.sendTeamTips(transaction.sourceId, transaction.teamId, metadata?.refInfo, transaction._id) : this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
         }
+        // if (metadata?.transaction_type) {
+        //   this.stripeService.updateBalanceResource(data?.object, transaction.targetId);
+        // }
         // this.stripeService.handleFeeSplit(paymentIntentId, transaction._id, amount);
         redirectUrl = successUrl || `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`;
         break;

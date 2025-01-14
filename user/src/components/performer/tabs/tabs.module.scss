@@ -1,5 +1,6 @@
 .account_tabs {
   margin-top: 30px;
+
   :global {
 
     .ant-tabs-tab.ant-tabs-tab-active {
@@ -7,12 +8,12 @@
       border-left: 1px solid;
       border-bottom: none !important;
     }
-    
+
     .ant-tabs-nav {
       &:before {
         border-bottom: none;
       }
-    
+
       .ant-tabs-tab {
         width: 50%;
         border-bottom: 1px solid;
@@ -29,49 +30,76 @@
         }
       }
     }
-    
+
     .ant-tabs-ink-bar {
       bottom: unset !important;
       top: 0;
       background-color: var(--colorGray);
       height: 1px !important;
     }
-    
+
     .ant-tabs-nav-wrap {
       padding: 0 30px;
-    
+
       &::before {
         opacity: 1;
         box-shadow: none;
         border-bottom: 1px solid var(--colorGray);
       }
-    
+
       &::after {
         opacity: 1;
         box-shadow: none;
         border-bottom: 1px solid var(--colorGray);
       }
-    
+
       @media screen and (max-width: 550px) {
         padding: 0;
+
         &::before {
           opacity: 0;
         }
+
         &::after {
           opacity: 0;
         }
       }
     }
-    
+
     .ant-tabs-nav-list {
       width: 100%;
     }
-    
+
     .ant-tabs-content-holder {
       .ant-tabs-tabpane.ant-tabs-tabpane-active {
         overflow: none;
         max-height: none;
       }
     }
+  }
+}
+
+.manage-tabs {
+  .connect-banner {
+    font-size: 17px;
+    border-radius: 5px;
+    padding: 20px;
+    margin: auto;
+
+    .stripe-form {
+      text-align: center;
+      margin-top: 40px;
+    }
+  }
+
+  h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 17px;
+    line-height: 2.2;
+    font-weight: 500;
   }
 }

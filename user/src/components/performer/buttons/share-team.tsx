@@ -12,7 +12,7 @@ import { useTheme } from 'next-themes';
 import getConfig from 'next/config';
 import { stripTags } from '@lib/string';
 import {
-  TeamOutlined
+  DollarOutlined
 } from '@ant-design/icons';
 import Router from 'next/router';
 import dynamic from 'next/dynamic';
@@ -55,7 +55,7 @@ function SocialShareTeam({ team }: IProps) {
       {team.isStripeConnected && <TipPerformerButton team={team} hideText destinationType="team" /> }
       {currentUser?._id && currentUser?._id.toString() === team.managerBankAccountId.toString() && (
       <Button className="normal" onClick={() => Router.push(`/team/manager/${team._id}`)}>
-        <TeamOutlined />
+        <DollarOutlined />
         <span className="show-mobile">Manage Team</span>
       </Button>
       ) }

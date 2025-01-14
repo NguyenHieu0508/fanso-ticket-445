@@ -288,6 +288,14 @@ export default function Performers() {
       }
     },
     {
+      title: 'Date Joined',
+      dataIndex: 'createdAt',
+      sorter: true,
+      render(date: Date) {
+        return <span>{formatDate(date)}</span>;
+      }
+    },
+    {
       title: 'Updated On',
       dataIndex: 'updatedAt',
       sorter: true,

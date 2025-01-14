@@ -4,7 +4,7 @@ import { AccountForm } from '@components/performer/AccountForm';
 import { showError } from '@lib/message';
 import { performerCategoryService, performerService } from '@services/index';
 import { utilsService } from '@services/utils.service';
-import { Layout, message } from 'antd';
+import { message } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
 import { useRef, useState } from 'react';

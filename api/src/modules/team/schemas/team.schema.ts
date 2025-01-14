@@ -14,7 +14,7 @@ export class Team extends Document {
     memberIds: Types.ObjectId[];
 
   // Array of athlete ObjectIds for the roster
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
     virtualMemberIds: Types.ObjectId[];
 
   // Array of ObjectIds referencing user accounts who are team Owners
@@ -51,7 +51,7 @@ export class Team extends Document {
   @Prop()
     supportBannerPath: string;
 
-  @Prop()
+  @Prop({ type: Number, default: 0 })
     subscriptionPrice: number;
 
   @Prop({
@@ -87,8 +87,14 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: false })
     hidePOTW : boolean;
 
-  @Prop({ type: Map, of: Number, default: {} })
-    balances: Map<string, number>; // Key: memberId, Value: accumulated balance
+  @Prop({ type: Number, default: 0 })
+    totalBalance : number;
+
+  @Prop({ type: Number, default: 0 })
+    availableBalance : number;
+
+  @Prop({ type: Number, default: 0 })
+    pendingBalance : number;
 
   @Prop({
     type: Date,
