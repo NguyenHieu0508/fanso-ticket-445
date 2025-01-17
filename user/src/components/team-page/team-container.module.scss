@@ -112,26 +112,22 @@
     }
 
     .img-name-grp {
-      display: flex;
-      align-items: center;
+      display: block;
+      position: relative;
+      // display: flex;
+      // align-items: center;
 
       @media screen and (max-width: 550px) {
         display: block;
       }
 
       .left-col {
-        display: flex;
-        align-items: center;
         position: relative;
-        width: 50%;
         padding: 0 10px;
         z-index: 10;
-
-        @media screen and (max-width: 550px) {
-          display: block;
-          width: 100%;
-          text-align: center;
-        }
+        display: block;
+        width: 100%;
+        text-align: center;
 
         .left-col-photo {
           position: relative;
@@ -156,18 +152,21 @@
         }
 
         .m-user-name {
-          margin-left: 15px;
           font-weight: 600;
-          margin-top: 48px;
+          margin-top: 12px;
+
+          .slug {
+            color: var(--colorPrimary);
+          }
 
           @media screen and (max-width: 550px) {
             margin: 0;
           }
 
           .name {
-            font-size: 16px;
+            font-size: 24px;
             font-weight: 700;
-            margin: 0;
+            margin: 10px 0 0;
             display: inline-flex;
             align-items: center;
 
@@ -203,6 +202,7 @@
 
           .m-user-name {
             .name {
+              margin-top: 15px;
               font-size: 14px;
               line-height: normal;
             }
@@ -223,11 +223,8 @@
     }
 
     .centerContent {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 20px;
-      margin: 5em 1em;
+      display: block;
+      text-align: center;
       width: 100%;
 
       .leftSection {
@@ -320,6 +317,7 @@
       }
 
       .rightSection {
+        margin-top: 10px;
         flex: 4;
 
         .supportBox {
@@ -415,6 +413,11 @@
   .model-content {
     padding-bottom: 30px;
     padding-top: 20px;
+
+    .about {
+      max-width: 800px;
+      margin: 20px auto;
+    }
 
     h2 {
       color: var(--colorPrimary);
