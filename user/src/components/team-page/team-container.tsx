@@ -242,11 +242,6 @@ function TeamContainer({ team, previousRoute }: IProps) {
             </div>
           )}
           <div className={style.centerContent}>
-            {!team?.hidePOTW && (
-              <div className={style.leftSection}>
-                <PlayerOfTheWeek team={team} />
-              </div>
-            )}
             <div className={style.footer}>
               <ShareButtons team={team} />
               {team?.instagram && (
@@ -292,6 +287,11 @@ function TeamContainer({ team, previousRoute }: IProps) {
               </div>
               {/* )} */}
             </div>
+            {!team?.hidePOTW && (
+              <div className={style.leftSection}>
+                <PlayerOfTheWeek team={team} />
+              </div>
+            )}
           </div>
         </div>
         <div className={style["model-content"]}>
