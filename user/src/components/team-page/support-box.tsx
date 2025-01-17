@@ -41,9 +41,8 @@ function SupportBox({
       <div className={styles.supportTop}>
         <h2>Team Supporter</h2>
         <p>
-          $
-          {team.subscriptionPrice}
-          /month
+          <span className={styles.subPrice}>{`$${team.subscriptionPrice}`}</span>
+          <span>/month</span>
         </p>
         <Button
           type="primary"

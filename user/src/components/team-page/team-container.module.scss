@@ -327,13 +327,14 @@
           border-radius: 10px;
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
           background-color: var(--colorWhite);
-          min-height: 280px;
+
+          .subPrice {
+            font-size: 36px;
+          }
 
           .supportTop {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            padding: 10px 0;
             margin-bottom: 10px;
           }
 
@@ -349,16 +350,16 @@
           }
 
           h2 {
-            font-size: 22px;
-            margin-bottom: 10px;
+            margin: 0;
+            font-size: 20px;
             font-weight: bold;
             color: var(--colorBlack);
           }
 
           p {
+            margin: 0;
             font-size: 16px;
             color: #666;
-            margin-bottom: 10px;
             font-weight: bold;
           }
 
@@ -383,7 +384,6 @@
         }
 
         p {
-          line-height: 1.6;
           margin-bottom: 20px;
           font-size: 0.95rem;
         }
