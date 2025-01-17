@@ -143,7 +143,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
     },
     {
       key: "feed",
-      label: "Feed",
+      label: <FireOutlined />,
       children: (
         <ScrollListFeed
           parentContentType="team"
@@ -296,24 +296,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
         </div>
         <div className={style["model-content"]}>
           <Tabs defaultActiveKey="roster" items={items} />
-          {/* <h2>Roster -- check out all of our team members on booster!</h2>
-          <ScrollListPerformers
-            isTeamPage
-            handleScrollEnd={() => setScrollEndPerformer(true)}
-            query={{ performerIds: team.virtualMemberIds ? team.memberIds.concat(team.virtualMemberIds) : team.memberIds, showBothRealAndVirtualPerformer: true }}
-          /> */}
         </div>
-        {scrollEndPerformer && (
-          <div className={style["model-content"]}>
-            {/* <PageHeading title="Feed" icon={<FireOutlined />} />
-          <ScrollListFeed
-            parentContentType="team"
-            query={filters}
-            isGrid
-            team={team}
-          /> */}
-          </div>
-        )}
       </div>
       {showAddCardModal && (
         <Modal
