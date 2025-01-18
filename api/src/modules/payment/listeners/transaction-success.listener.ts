@@ -7,6 +7,7 @@ import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from 'src/modules/payment/c
 import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
 import { UserService } from 'src/modules/user/services';
+import { TeamService } from 'src/modules/team/services';
 import { PAYMENT_STATUS } from '../constants';
 
 const MAILER_TRANSACTION = 'MAILER_TRANSACTION';
@@ -19,7 +20,9 @@ export class TransactionMailerListener {
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
   ) {
     this.queueEventService.subscribe(
       TRANSACTION_SUCCESS_CHANNEL,
@@ -40,6 +43,8 @@ export class TransactionMailerListener {
     const adminEmail = SettingService.getByKey('adminEmail').value || process.env.ADMIN_EMAIL;
     const performer = await this.performerService.findById(transaction.performerId);
     const user = await this.userService.findById(transaction.sourceId);
+    const team = [PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type) ? await this.teamService.findById(transaction.targetId) : null;
+
     if (!user || !performer) {
       return;
     }
@@ -78,25 +83,35 @@ export class TransactionMailerListener {
         to: adminEmail,
         data: {
           performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
-          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase(),
-          products: transaction.products
+          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`
         },
         template: 'admin-payment-success'
       });
     }
     // mail to user
     if (user.email) {
-      await this.mailService.send({
-        subject: 'New payment success',
-        to: user.email,
-        data: {
-          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase(),
-          products: transaction.products
-        },
-        template: 'user-payment-success'
-      });
+      if ([PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
+        team?._id && await this.mailService.send({
+          subject: 'Team Subscription',
+          to: user.email,
+          data: {
+            teamName: team?.name,
+            userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`
+          },
+          template: 'user-team-subscription'
+        });
+      } else {
+        await this.mailService.send({
+          subject: 'New payment success',
+          to: user.email,
+          data: {
+            userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
+            transactionId: transaction._id.toString().slice(16, 24).toUpperCase(),
+            products: transaction.products
+          },
+          template: 'user-payment-success'
+        });
+      }
     }
   }
 }

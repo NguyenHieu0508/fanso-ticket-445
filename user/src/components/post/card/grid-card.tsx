@@ -32,7 +32,7 @@ function FeedGridCard({
     || (feed.isSale && !feed.price)
     || feed.isTeamSubscribed
     || feed.isTeamMemberOwner;
-  if (!user._id || (`${user._id}` !== `${feed.fromSourceId}` && (user.isPerformer && !feed.isTeamMemberOwner))) {
+  if ((`${user._id}` !== `${feed.fromSourceId}` && (user.isPerformer && !feed.isTeamMemberOwner))) {
     canView = false;
   }
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');

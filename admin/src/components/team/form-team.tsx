@@ -298,6 +298,7 @@ export function FormTeam({
             key="subscriptionPrice"
             name="subscriptionPrice"
             label="Monthly Subscription Price"
+            rules={[{ required: true, message: 'Please input price!' }]}
           >
             <InputNumber min={1} />
           </Form.Item>
