@@ -1,9 +1,9 @@
 import {
   ArrowLeftOutlined,
   FireOutlined,
-  TikTokOutlined,
-} from "@ant-design/icons";
-import { ITeam } from "@interfaces/team";
+  TikTokOutlined
+} from '@ant-design/icons';
+import { ITeam } from '@interfaces/team';
 import {
   Button,
   Image,
@@ -13,38 +13,37 @@ import {
   Spin,
   Descriptions,
   Statistic,
-  Tabs,
-} from "antd";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/router";
-import { IUser } from "@interfaces/user";
-import { useState, useEffect } from "react";
-import { showError } from "@lib/utils";
-import StripeCardForm from "@components/payment/stripe-card-form";
-import { useDispatch, useSelector } from "react-redux";
-import { IPaymentCard } from "@interfaces/payment";
-import { paymentService } from "@services/payment.service";
-import { cookieService } from "@services/cookies.service";
-import OrderSubscription from "@components/subscription/order-subscription";
-import SubscriptionProvider from "@components/subscription/subscription-provider";
-import { setSubscription } from "@redux/subscription/actions";
-import moment from "moment";
-import { getOrdinalIndicator } from "@lib/date";
-import { teamService } from "@services/team.service";
-import ScrollListFeed from "@components/post/list/scroll-list";
-import ScrollListPerformers from "@components/performer/list/scroll-list";
-import PageHeading from "@components/common/page-heading";
-import style from "./team-container.module.scss";
-import PlayerOfTheWeek from "./player-of-week";
+  Tabs
+} from 'antd';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/router';
+import { IUser } from '@interfaces/user';
+import { useState, useEffect } from 'react';
+import { showError } from '@lib/utils';
+import StripeCardForm from '@components/payment/stripe-card-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { IPaymentCard } from '@interfaces/payment';
+import { paymentService } from '@services/payment.service';
+import { cookieService } from '@services/cookies.service';
+import OrderSubscription from '@components/subscription/order-subscription';
+import SubscriptionProvider from '@components/subscription/subscription-provider';
+import { setSubscription } from '@redux/subscription/actions';
+import moment from 'moment';
+import { getOrdinalIndicator } from '@lib/date';
+import { teamService } from '@services/team.service';
+import ScrollListFeed from '@components/post/list/scroll-list';
+import ScrollListPerformers from '@components/performer/list/scroll-list';
+import style from './team-container.module.scss';
+import PlayerOfTheWeek from './player-of-week';
 
 const ShareButtons = dynamic(
-  () => import("@components/performer/buttons/share-team")
+  () => import('@components/performer/buttons/share-team')
 );
-const SupportBox = dynamic(() => import("@components/team-page/support-box"), {
-  ssr: false,
+const SupportBox = dynamic(() => import('@components/team-page/support-box'), {
+  ssr: false
 });
 const ConfirmSubscriptionTeam = dynamic(
-  () => import("@components/team-page/confirm-subscription-team"),
+  () => import('@components/team-page/confirm-subscription-team'),
   { ssr: false }
 );
 
@@ -71,25 +70,24 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [scrollEndPerformer, setScrollEndPerformer] = useState(false);
-  const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] =
-    useState(false);
+  const [showConfirmSubscriptionModal, setConfirmSubscriptionModal] = useState(false);
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [balances, setBalances] = useState(null as any);
   const [filters, setFilters] = useState({
-    performerIds: team?.memberIds || [],
+    performerIds: team?.memberIds || []
   });
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
-      message.error("Cannot add more than 10 cards");
+      message.error('Cannot add more than 10 cards');
       return;
     }
     try {
       setSubmiting(true);
       await paymentService.addCard(settings.paymentGateway, payload);
       getCards();
-      message.success("Payment card added successfully");
+      message.success('Payment card added successfully');
       setShowAddCardModal(false);
     } catch (e) {
       showError(e);
@@ -103,7 +101,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
       setFetching(true);
       const resp = await paymentService.getCards({
         paymentGateway: settings.paymentGateway,
-        limit: 10,
+        limit: 10
       });
       setCards(resp.data.data);
     } catch (e) {
@@ -126,8 +124,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
 
   const items = [
     {
-      key: "roster",
-      label: "Roster",
+      key: 'roster',
+      label: 'Roster',
       children: (
         <ScrollListPerformers
           isTeamPage
@@ -136,13 +134,13 @@ function TeamContainer({ team, previousRoute }: IProps) {
             performerIds: team.virtualMemberIds
               ? team.memberIds.concat(team.virtualMemberIds)
               : team.memberIds,
-            showBothRealAndVirtualPerformer: true,
+            showBothRealAndVirtualPerformer: true
           }}
         />
-      ),
+      )
     },
     {
-      key: "feed",
+      key: 'feed',
       label: <FireOutlined />,
       children: (
         <ScrollListFeed
@@ -151,23 +149,23 @@ function TeamContainer({ team, previousRoute }: IProps) {
           isGrid
           team={team}
         />
-      ),
+      )
     },
     {
-      key: "about",
-      label: "About",
-      children: <div className={style['about']}>{team.description}</div>
-      ,
-    },
+      key: 'about',
+      label: 'About',
+      children: <div className={style.about}>{team.description}</div>
+
+    }
   ];
 
   useEffect(() => {
     const fetchData = async () => {
-      const teamId = cookieService.getCookie("teamSupport");
+      const teamId = cookieService.getCookie('teamSupport');
       if (teamId && teamId === team._id) {
         setConfirmSubscriptionModal(true);
-        cookieService.removeCookie("teamSupport");
-        cookieService.removeCookie("refPostId");
+        cookieService.removeCookie('teamSupport');
+        cookieService.removeCookie('refPostId');
       }
     };
     if (currentUser && currentUser._id && !currentUser?.isPerformer) {
@@ -176,23 +174,22 @@ function TeamContainer({ team, previousRoute }: IProps) {
     }
     getTeamBalances();
   }, [currentUser]);
-  console.log(team);
   return (
-    <div className={style["team-container"]}>
+    <div className={style['team-container']}>
       <div className="main-container">
-        <div className={style["top-team"]}>
+        <div className={style['top-team']}>
           <Image
             loading="lazy"
             fallback="/default-banner.jpeg"
-            src={team?.poster?.url || "/default-banner.jpeg"}
+            src={team?.poster?.url || '/default-banner.jpeg'}
             alt="creator-poster"
             sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
           />
-          <div className={style["bg-2nd"]} />
-          <div className={style["top-right-team"]}>
+          <div className={style['bg-2nd']} />
+          <div className={style['top-right-team']}>
             {previousRoute && (
               <Button
-                className={style["arrow-back"]}
+                className={style['arrow-back']}
                 onClick={() => router.back()}
               >
                 <ArrowLeftOutlined />
@@ -201,26 +198,26 @@ function TeamContainer({ team, previousRoute }: IProps) {
             )}
           </div>
         </div>
-        <div className={style["main-team"]}>
-          <div className={style["img-name-grp"]}>
-            <div className={style["left-col"]}>
-              <div className={style["left-col-photo"]}>
+        <div className={style['main-team']}>
+          <div className={style['img-name-grp']}>
+            <div className={style['left-col']}>
+              <div className={style['left-col-photo']}>
                 <Image
                   fallback="/no-avatar.jpg"
                   loading="lazy"
-                  src={team?.logo?.url || "/no-avatar.jpg"}
+                  src={team?.logo?.url || '/no-avatar.jpg'}
                   alt="creator-logo"
                   sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
                 />
               </div>
-              <div className={style["m-user-name"]}>
-                <div className={style["slug"]}>{`@${team.slug}`}</div>
-                <div className={style.name}>{team.name || "N/A"}</div>
+              <div className={style['m-user-name']}>
+                <div className={style.slug}>{`@${team.slug}`}</div>
+                <div className={style.name}>{team.name || 'N/A'}</div>
               </div>
             </div>
           </div>
           {balances && !fetching && (
-            <div className={style["stats-earning"]}>
+            <div className={style['stats-earning']}>
               <Statistic
                 title="Total"
                 prefix="$"
@@ -270,7 +267,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                   <a
                     href={`https://www.tiktok.com/${
-                      team.tiktok.charAt(0) === "@"
+                      team.tiktok.charAt(0) === '@'
                         ? team.tiktok
                         : `@${team.tiktok}`
                     }`}
@@ -281,11 +278,11 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </a>
                 </Descriptions.Item>
               )}
-              {/* {!team.isTeamSubscribed && team.isStripeConnected && currentUser?._id && !currentUser.isPerformer && ( */}
+              {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser.isPerformer) && (
               <div className={style.rightSection}>
                 <SupportBox team={team} />
               </div>
-              {/* )} */}
+              )}
             </div>
             {!team?.hidePOTW && (
               <div className={style.leftSection}>
@@ -294,7 +291,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
             )}
           </div>
         </div>
-        <div className={style["model-content"]}>
+        <div className={style['model-content']}>
           <Tabs defaultActiveKey="roster" items={items} />
         </div>
       </div>
@@ -310,42 +307,50 @@ function TeamContainer({ team, previousRoute }: IProps) {
         >
           {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
           <>
-            {settings.paymentGateway === "stripe" &&
-              settings.stripePublishableKey && (
+            {settings.paymentGateway === 'stripe'
+              && settings.stripePublishableKey && (
                 <SubscriptionProvider team={team}>
                   <h2 className="text-center">Add your card</h2>
-                  {subscriptionType === "team_monthly" && (
+                  {subscriptionType === 'team_monthly' && (
                     <>
                       <div className="total-due">
                         <h3 className="price">Total due today</h3>
                         <h3 className="price">
-                          ${(team?.subscriptionPrice || 0).toFixed(2)}
+                          $
+                          {(team?.subscriptionPrice || 0).toFixed(2)}
                         </h3>
                       </div>
                       <div className="due-day">
                         You&apos;ll pay $
-                        {(team?.subscriptionPrice || 0).toFixed(2)} monthly on
-                        the {new Date().getDate()}
+                        {(team?.subscriptionPrice || 0).toFixed(2)}
+                        {' '}
+                        monthly on
+                        the
+                        {new Date().getDate()}
                         {getOrdinalIndicator(new Date().getDate())}
                       </div>
                     </>
                   )}
-                  {subscriptionType === "team-yearly" && (
+                  {subscriptionType === 'team-yearly' && (
                     <>
                       <div className="total-due">
                         <h3 className="price">Total due today</h3>
                         <h3 className="price">
-                          ${(team?.subscriptionPrice || 0).toFixed(2)}
+                          $
+                          {(team?.subscriptionPrice || 0).toFixed(2)}
                         </h3>
                       </div>
                       <div className="due-day">
                         You&apos;ll pay $
-                        {(team?.subscriptionPrice || 0).toFixed(2)} yearly on{" "}
-                        {moment().format("MMMM")}
+                        {(team?.subscriptionPrice || 0).toFixed(2)}
+                        {' '}
+                        yearly on
+                        {' '}
+                        {moment().format('MMMM')}
                       </div>
                     </>
                   )}
-                  <div className={style["card-form"]}>
+                  <div className={style['card-form']}>
                     <StripeCardForm
                       submit={handleAddCard}
                       submiting={submiting}
@@ -353,7 +358,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </div>
                   <Divider>You can add up to 10 cards.</Divider>
                 </SubscriptionProvider>
-              )}
+            )}
           </>
         </Modal>
       )}
@@ -365,9 +370,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
           title={null}
           open={showOrderModal}
           footer={null}
-          onCancel={() =>
-            dispatch(setSubscription({ showOrderModal: false, teamId: "" }))
-          }
+          onCancel={() => dispatch(setSubscription({ showOrderModal: false, teamId: '' }))}
         >
           <SubscriptionProvider team={team}>
             <OrderSubscription />
