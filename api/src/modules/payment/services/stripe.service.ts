@@ -81,8 +81,6 @@ export class StripeService {
     private readonly checkoutSessionModel: Model<CheckoutSessionModel>,
     @Inject(forwardRef(() => CustomerCardService))
     private readonly customerCardService: CustomerCardService,
-    @Inject(forwardRef(() => SettingService))
-    private readonly settingService: SettingService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => PaymentService))
@@ -528,6 +526,10 @@ export class StripeService {
               interval: 'manual'
             }
           }
+        },
+        metadata: {
+          sourceId: type === 'team' ? teamId : user._id.toString(),
+          type
         }
       });
 
@@ -542,15 +544,18 @@ export class StripeService {
       if (!stripeConnectAccount) {
         // eslint-disable-next-line new-cap
         stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
+          // owner of the account is team manager => source is performer
           source: 'performer',
           sourceId: user._id,
-          type,
-          teamId
+          type: 'team_account',
+          teamId,
+          business_type: 'individual'
         // eslint-disable-next-line new-cap
         }) : new this.stripeConnectAccountModel({
           source: 'performer',
           sourceId: user._id,
-          type: 'individual'
+          type: 'performer_account',
+          business_type: 'individual'
         });
       }
       stripeConnectAccount.accountId = account.id;
@@ -606,7 +611,8 @@ export class StripeService {
           }
         },
         metadata: {
-          userId: user._id.toString()
+          sourceId: type === 'team' ? teamId : user._id.toString(),
+          type
         }
       });
       let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
@@ -620,15 +626,18 @@ export class StripeService {
       if (!stripeConnectAccount) {
         // eslint-disable-next-line new-cap
         stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
+          // owner of the account is team manager => source is performer
           source: 'performer',
           sourceId: user._id,
-          type,
+          type: 'team_account',
+          business_type: 'company',
           teamId
         // eslint-disable-next-line new-cap
         }) : new this.stripeConnectAccountModel({
           source: 'performer',
           sourceId: user._id,
-          type: 'individual'
+          business_type: 'company',
+          type: 'performer_account'
         });
       }
       stripeConnectAccount.accountId = account.id;

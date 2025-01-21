@@ -22,6 +22,8 @@ export class StripeConnectAccountModel extends Document {
 
   type : string;
 
+  business_type: string;
+
   teamId: ObjectId;
 
   balance : number;

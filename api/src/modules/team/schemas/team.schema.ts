@@ -96,6 +96,9 @@ export class Team extends Document {
   @Prop({ type: Number, default: 0 })
     pendingBalance : number;
 
+  @Prop({ type: Boolean, default: false })
+    verifiedStripe : boolean;
+
   @Prop({
     type: Date,
     default: Date.now()

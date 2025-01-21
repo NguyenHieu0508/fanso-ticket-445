@@ -29,8 +29,8 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     try {
       setFetching(true);
       const [loginLink, account] = await Promise.all([
-        stripeService.loginLink({ type, teamId: team?._id }),
-        stripeService.retrieveStripeAccount({ type, teamId: team?._id })
+        stripeService.loginLink({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id }),
+        stripeService.retrieveStripeAccount({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id })
       ]);
       setConnectUrl(loginLink.data.url);
       setConnectAccount(account.data);

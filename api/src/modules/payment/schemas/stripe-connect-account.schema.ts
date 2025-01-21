@@ -34,6 +34,10 @@ export const StripeConnectAccountSchema = new Schema({
   },
   type: {
     type: String,
+    default: 'performer_account'
+  },
+  business_type: {
+    type: String,
     default: 'individual'
   },
   teamId: {
