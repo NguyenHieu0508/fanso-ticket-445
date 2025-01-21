@@ -124,6 +124,18 @@ function TeamContainer({ team, previousRoute }: IProps) {
 
   const items = [
     {
+      key: 'feed',
+      label: 'Team Feed',
+      children: (
+        <ScrollListFeed
+          parentContentType="team"
+          query={filters}
+          isGrid
+          team={team}
+        />
+      )
+    },
+    {
       key: 'roster',
       label: 'Roster',
       children: (
@@ -136,18 +148,6 @@ function TeamContainer({ team, previousRoute }: IProps) {
               : team.memberIds,
             showBothRealAndVirtualPerformer: true
           }}
-        />
-      )
-    },
-    {
-      key: 'feed',
-      label: <FireOutlined />,
-      children: (
-        <ScrollListFeed
-          parentContentType="team"
-          query={filters}
-          isGrid
-          team={team}
         />
       )
     },
@@ -292,7 +292,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
           </div>
         </div>
         <div className={style['model-content']}>
-          <Tabs defaultActiveKey="roster" items={items} />
+          <Tabs defaultActiveKey="feed" items={items} />
         </div>
       </div>
       {showAddCardModal && (
