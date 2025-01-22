@@ -125,7 +125,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const items = [
     {
       key: 'feed',
-      label: 'Team Feed',
+      label: 'Feed',
       children: (
         <ScrollListFeed
           parentContentType="team"
@@ -307,7 +307,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
         >
           {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
           <>
-            {settings.paymentGateway === 'stripe'
+           {settings.paymentGateway === 'stripe'
               && settings.stripePublishableKey && (
                 <SubscriptionProvider team={team}>
                   <h2 className="text-center">Add your card</h2>
