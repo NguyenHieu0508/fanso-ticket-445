@@ -168,12 +168,20 @@ function ConfirmSubscriptionTeam() {
                 {' '}
                 <span className="username">{`@${team?.name}` || 'the athlete'}</span>
               </h2>
-              {/* {subscriptionType === 'monthly' && ( */}
+              {subscriptionType === 'team-monthly' && team?.monthlySubscriptionPrice > 0 && (
               <h3>
-                <span className="price">{(team?.subscriptionPrice || 0).toFixed(2)}</span>
+                <span className="price">{(team?.monthlySubscriptionPrice || 0).toFixed(2)}</span>
                 {' '}
                 USD/month
               </h3>
+              )}
+              {subscriptionType === 'team-yearly' && team?.yearlySubscriptionPrice > 0 && (
+              <h3>
+                <span className="price">{(team?.yearlySubscriptionPrice || 0).toFixed(2)}</span>
+                {' '}
+                USD/year
+              </h3>
+              )}
               {showTeamModal && (
               <>
                 <div className={style['card-form']}>

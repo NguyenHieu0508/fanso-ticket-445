@@ -231,8 +231,7 @@ export class StripeService {
       const team = await this.teamService.findById(teamId);
       if (!team) throw new HttpException('Team not found', 404);
       // If Stripe Product ID already exists, return the product
-      const price = team.subscriptionPrice;
-
+      const price = type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM ? team.yearlySubscriptionPrice : team.monthlySubscriptionPrice;
       const plan = await this.subscriptionPlanModel.findOne({
         teamId: team._id,
         subscriptionType: type,
@@ -242,8 +241,8 @@ export class StripeService {
 
       // Create a new Stripe Product
       const stripeProduct = await stripe.products.create({
-        name: `Subscription for ${team.name}`,
-        description: `Support the ${team.name} team.`
+        name: type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM ? `Yearly subscription for ${team.name}` : `Monthly subscription for ${team.name}`,
+        description: type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM ? `Yearly support the ${team.name} team.` : `Monthly support the ${team.name} team.`
       });
       // Save the Stripe Product ID to the team
       team.stripeProductId = stripeProduct.id;
@@ -283,7 +282,7 @@ export class StripeService {
       // Retrieve or create Stripe Customer for the user
       const customer = await this.retrieveCustomer(user);
       // Create a subscription plan for the team
-      const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? team.subscriptionPrice : transaction.totalPrice;
+      const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? team.monthlySubscriptionPrice : transaction.totalPrice;
       const commission = 0.2;
       const stripeFeeCommissionPercent = 2.9 * (1 - commission);
 
@@ -304,7 +303,7 @@ export class StripeService {
               product: product.planId,
               recurring: {
                 interval: 'month',
-                interval_count: transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION ? 12 : 1
+                interval_count: transaction.type === PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM ? 12 : 1
               }
             },
             metadata: {

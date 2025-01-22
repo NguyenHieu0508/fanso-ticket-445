@@ -51,8 +51,11 @@ export class Team extends Document {
   @Prop()
     supportBannerPath: string;
 
-  @Prop({ type: Number, default: 0 })
-    subscriptionPrice: number;
+  @Prop({ type: Number, default: 5 })
+    monthlySubscriptionPrice: number;
+
+  @Prop({ type: Number, default: 20 })
+    yearlySubscriptionPrice;
 
   @Prop({
     type: Types.ObjectId, ref: 'Athlete', default: null, index: true

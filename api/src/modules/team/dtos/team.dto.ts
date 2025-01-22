@@ -23,7 +23,9 @@ export class TeamDto {
 
   supportBoxText?: string;
 
-  subscriptionPrice? : number;
+  monthlySubscriptionPrice? : number;
+
+  yearlySubscriptionPrice? : number;
 
   subscriptionInfo?: string;
 
@@ -81,7 +83,8 @@ export class TeamDto {
           'owners',
           'playerOfTheWeekId',
           'supportBoxText',
-          'subscriptionPrice',
+          'monthlySubscriptionPrice',
+          'yearlySubscriptionPrice',
           'subscriptionInfo',
           'poster',
           'posterId',
@@ -117,7 +120,8 @@ export class TeamDto {
       owners: this.owners,
       playerOfTheWeek: this.playerOfTheWeek,
       supportBoxText: this.supportBoxText,
-      subscriptionPrice: this.subscriptionPrice,
+      monthlySubscriptionPrice: this.monthlySubscriptionPrice,
+      yearlySubscriptionPrice: this.yearlySubscriptionPrice,
       subscriptionInfo: this.subscriptionInfo,
       poster: this.poster,
       logo: this.logo,

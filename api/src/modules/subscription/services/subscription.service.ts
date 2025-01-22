@@ -343,7 +343,7 @@ export class SubscriptionService {
     ]);
     subscriptions.forEach((subscription: SubscriptionDto) => {
       const performer = performers.find(
-        (p) => p._id.toString() === subscription.performerId.toString()
+        (p) => p._id?.toString() === subscription.performerId?.toString()
       );
       const userSubscription = users.find(
         (u) => u._id.toString() === subscription.userId.toString()

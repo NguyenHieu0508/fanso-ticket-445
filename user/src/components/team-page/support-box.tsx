@@ -38,10 +38,11 @@ function SupportBox({
 
   return (
     <Card className={styles.supportBox}>
+      {team?.monthlySubscriptionPrice && (
       <div className={styles.supportTop}>
-        <h2>Team Supporter</h2>
+        <h2>Monthly Team Supporter</h2>
         <p>
-          <span className={styles.subPrice}>{`$${team.subscriptionPrice}`}</span>
+          <span className={styles.subPrice}>{`$${team?.monthlySubscriptionPrice}`}</span>
           <span>/month</span>
         </p>
         <Button
@@ -54,6 +55,25 @@ function SupportBox({
           {team.name}
         </Button>
       </div>
+      )}
+      {team?.yearlySubscriptionPrice && (
+      <div className={styles.supportTop}>
+        <h2>Yearly Team Supporter</h2>
+        <p>
+          <span className={styles.subPrice}>{`$${team?.yearlySubscriptionPrice}`}</span>
+          <span>/year</span>
+        </p>
+        <Button
+          type="primary"
+          onClick={() => handleSubscribe('team_yearly')}
+          disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
+        >
+          Support
+          {' '}
+          {team.name}
+        </Button>
+      </div>
+      ) }
       {team.supportBoxText ? <span className={styles.supportText}>{team.supportBoxText}</span>
         : (
           <span className={styles.supportText}>

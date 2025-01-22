@@ -295,9 +295,19 @@ export function FormTeam({
         </Col>
         <Col md={12} xs={24}>
           <Form.Item
-            key="subscriptionPrice"
-            name="subscriptionPrice"
+            key="monthlySubscriptionPrice"
+            name="monthlySubscriptionPrice"
             label="Monthly Subscription Price"
+            rules={[{ required: true, message: 'Please input price!' }]}
+          >
+            <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            key="yearlySubscriptionPrice"
+            name="yearlySubscriptionPrice"
+            label="Yearly Subscription Price"
             rules={[{ required: true, message: 'Please input price!' }]}
           >
             <InputNumber min={1} />

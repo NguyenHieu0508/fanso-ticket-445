@@ -311,18 +311,18 @@ function TeamContainer({ team, previousRoute }: IProps) {
               && settings.stripePublishableKey && (
                 <SubscriptionProvider team={team}>
                   <h2 className="text-center">Add your card</h2>
-                  {subscriptionType === 'team_monthly' && (
+                  {subscriptionType === 'team_monthly' && team?.monthlySubscriptionPrice && (
                     <>
                       <div className="total-due">
                         <h3 className="price">Total due today</h3>
                         <h3 className="price">
                           $
-                          {(team?.subscriptionPrice || 0).toFixed(2)}
+                          {(team?.monthlySubscriptionPrice || 0).toFixed(2)}
                         </h3>
                       </div>
                       <div className="due-day">
                         You&apos;ll pay $
-                        {(team?.subscriptionPrice || 0).toFixed(2)}
+                        {(team?.monthlySubscriptionPrice || 0).toFixed(2)}
                         {' '}
                         monthly on
                         the
@@ -331,18 +331,18 @@ function TeamContainer({ team, previousRoute }: IProps) {
                       </div>
                     </>
                   )}
-                  {subscriptionType === 'team-yearly' && (
+                  {subscriptionType === 'team-yearly' && team?.yearlySubscriptionPrice && (
                     <>
                       <div className="total-due">
                         <h3 className="price">Total due today</h3>
                         <h3 className="price">
                           $
-                          {(team?.subscriptionPrice || 0).toFixed(2)}
+                          {(team?.yearlySubscriptionPrice || 0).toFixed(2)}
                         </h3>
                       </div>
                       <div className="due-day">
                         You&apos;ll pay $
-                        {(team?.subscriptionPrice || 0).toFixed(2)}
+                        {(team?.yearlySubscriptionPrice || 0).toFixed(2)}
                         {' '}
                         yearly on
                         {' '}

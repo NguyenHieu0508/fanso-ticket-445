@@ -18,8 +18,8 @@ exports.COLLECTION = {
   CONVERSATIONS: 'conversations',
   SPORTS: 'sports',
   SCHOOLS: 'schools',
-  STRIPECONNECTACCOUNTS: 'stripeconnectaccounts'
-
+  STRIPECONNECTACCOUNTS: 'stripeconnectaccounts',
+  TEAMS: 'teams'
 };
 
 exports.DB = mongoose.connection;

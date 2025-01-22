@@ -21,7 +21,9 @@ export interface ITeam {
 
   supportBoxText?: string;
 
-  subscriptionPrice : number;
+  monthlySubscriptionPrice : number;
+
+  yearlySubscriptionPrice : number;
 
   subscriptionInfo?: string;
 

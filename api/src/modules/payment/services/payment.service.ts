@@ -134,8 +134,9 @@ export class PaymentService {
     const price = () => {
       switch (subscriptionType) {
         case PAYMENT_TYPE.FREE_SUBSCRIPTION: return 0;
-        case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM: return team.subscriptionPrice;
-        default: return team.subscriptionPrice;
+        case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM: return team.monthlySubscriptionPrice;
+        case PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM: return team.yearlySubscriptionPrice;
+        default: return team.monthlySubscriptionPrice;
       }
     };
     const totalPrice = price();

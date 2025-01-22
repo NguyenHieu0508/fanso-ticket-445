@@ -68,8 +68,12 @@ export class CreateTeamPayload {
     subscriptionInfo?: string;
 
   @IsOptional()
-  @ApiProperty({ description: 'Subscription price', nullable: true })
-    subscriptionPrice?: number;
+  @ApiProperty({ description: 'Monthly Subscription price', nullable: true })
+    monthlySubscriptionPrice?: number;
+
+  @IsOptional()
+  @ApiProperty({ description: 'Yearly Subscription price', nullable: true })
+    yearlySubscriptionPrice?: number;
 
   @IsOptional()
   @IsString()

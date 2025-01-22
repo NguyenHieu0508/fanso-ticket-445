@@ -149,14 +149,14 @@ export class FeedService {
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
-      feed.isTeamMemberOwner = !!teamIds.some((element) => user?.teamIds?.includes(element));
+      feed.isTeamMemberOwner = !!teamIds?.some((element) => user?.teamIds?.includes(element));
       const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
       if (performer) {
         feed.performer = performer.toPublicDetailsResponse();
         // check fromSourceId exists in memberIds of teamSubscriptions
         // If 1 user subscribed a team which this performer is a member, they can view contents of performer in anywhere
         // even in the team page they not sub.
-        const teamSubscription = teamSubscriptions.find((s) => performer?.teamIds?.length && performer.teamIds.map((p) => p.toString()).includes(s.teamId.toString()));
+        const teamSubscription = teamSubscriptions.find((s) => performer?.teamIds?.length && performer.teamIds.map((p) => p.toString()).includes(s?.teamId.toString()));
         feed.isTeamSubscribed = teamSubscription && moment().isBefore(teamSubscription.expiredAt);
         if (subscription && subscription.usedFreeSubscription) {
           feed.performer.isFreeSubscription = false;
@@ -191,8 +191,6 @@ export class FeedService {
           url: teaser.getUrl()
         };
       }
-      // console.log('Feed :', feed);
-
       return feed;
     });
   }
