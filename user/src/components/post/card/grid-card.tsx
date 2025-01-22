@@ -26,15 +26,13 @@ function FeedGridCard({
   feed, parentContentType, onSubscribe, team
 }: IProps) {
   const user = useSelector((state: any) => state.user.current);
-  let canView = (!feed.isSale && feed.isSubscribed)
+  const canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price)
     || feed.isTeamSubscribed
     || feed.isTeamMemberOwner;
-  if ((`${user._id}` !== `${feed.fromSourceId}` && (user.isPerformer && !feed.isTeamMemberOwner))) {
-    canView = false;
-  }
+
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
   const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
   const thumbUrl = (canView ? ((feed?.thumbnail?.url) || (images && images[0] && images[0]?.url) || (videos && videos[0] && videos[0].thumbnails && videos[0].thumbnails[0]) || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0]))
@@ -78,7 +76,7 @@ function FeedGridCard({
           {parentContentType === 'team' ? (
             <>
               {!canView && <LockOutlined />}
-              {!canView && <Button onClick={(e) => { e.stopPropagation(); onSubscribe('team_monthly'); }}>Support the Team to unlock</Button>}
+              {!canView && <Button disabled={user.isPerformer} onClick={(e) => { e.stopPropagation(); onSubscribe('team_monthly'); }}>Support the Team to unlock</Button>}
             </>
           )
             : (

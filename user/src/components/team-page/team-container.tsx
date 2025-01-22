@@ -278,7 +278,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </a>
                 </Descriptions.Item>
               )}
-              {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser.isPerformer) && (
+              {(currentUser?._id && !team.isTeamSubscribed && team.isStripeConnected && !currentUser.isPerformer) && (
               <div className={style.rightSection}>
                 <SupportBox team={team} />
               </div>

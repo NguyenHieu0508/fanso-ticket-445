@@ -77,15 +77,13 @@ function FeedCard({
     };
   }, [socket]);
 
-  let canView = (!feed.isSale && feed.isSubscribed)
+  const canView = (!feed.isSale && feed.isSubscribed)
     || (feed.isSale && feed.price && isBought)
     || ['text', 'scheduled-streaming'].includes(feed.type)
     || (feed.isSale && !feed.price)
     || feed.isTeamSubscribed
     || feed.isTeamMemberOwner;
-  if ((`${user._id}` !== `${feed.fromSourceId}` && (user.isPerformer && !feed.isTeamMemberOwner))) {
-    canView = false;
-  }
+
   return (
     <>
       <div
