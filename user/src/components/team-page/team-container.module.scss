@@ -329,6 +329,11 @@
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
           background-color: var(--colorWhite);
 
+          .supportBtn {
+            width: fit-content;
+            margin: 10px auto;
+            padding: 0 40px;
+          }
           .subPrice {
             font-size: 36px;
           }

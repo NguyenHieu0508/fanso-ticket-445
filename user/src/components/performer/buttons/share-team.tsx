@@ -59,12 +59,12 @@ function SocialShareTeam({ team }: IProps) {
         <span className="show-mobile">Manage Team</span>
       </Button>
       ) }
-      <Popover title="Share to social network" content={shareContent} trigger="click">
+      {/* <Popover title="Share to social network" content={shareContent} trigger="click">
         <Button className="normal">
           <ShareIcon />
           <span className="show-mobile">Share</span>
         </Button>
-      </Popover>
+      </Popover> */}
     </div>
   );
 }

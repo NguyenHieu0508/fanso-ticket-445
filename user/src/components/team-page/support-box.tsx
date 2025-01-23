@@ -47,6 +47,7 @@ function SupportBox({
         </p>
         <Button
           type="primary"
+          className={styles.supportBtn}
           onClick={() => handleSubscribe('team_monthly')}
           disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
         >
@@ -65,6 +66,7 @@ function SupportBox({
         </p>
         <Button
           type="primary"
+          className={styles.supportBtn}
           onClick={() => handleSubscribe('team_yearly')}
           disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
         >
@@ -77,10 +79,7 @@ function SupportBox({
       {team.supportBoxText ? <span className={styles.supportText}>{team.supportBoxText}</span>
         : (
           <span className={styles.supportText}>
-            Support our whole team.
-            <br />
-            {' '}
-            Contributions will be equally split among all team members--though we might have an amazing party first.
+            {team.supportBoxText}
           </span>
         )}
     </Card>
