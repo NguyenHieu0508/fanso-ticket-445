@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react';
 import { cookieService } from '@services/cookies.service';
 import { performerService } from '@services/performer.service';
 import { IPerformer } from '@interfaces/performer';
+import { ITeam } from '@interfaces/team';
+import { teamService } from '@services/team.service';
 
 const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'));
 
@@ -17,6 +19,8 @@ type P = {
 
 function FanRegister({ loginPlaceholderImage }: P) {
   const [performerSupport, setPerformerSupport] = useState(null);
+  const [teamSupport, setTeamSupport] = useState(null);
+
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
     if (!token) return;
@@ -30,8 +34,7 @@ function FanRegister({ loginPlaceholderImage }: P) {
     }
   };
 
-  const getSupportPerformer = async () => {
-    const performerId = cookieService.getCookie('performerSupport');
+  const getSupportPerformer = async (performerId : string) => {
     if (!performerId) return;
     try {
       const performer = (await performerService.findOne(performerId)).data as IPerformer;
@@ -43,15 +46,30 @@ function FanRegister({ loginPlaceholderImage }: P) {
     }
   };
 
+  const getSupportTeam = async (teamId : string) => {
+    if (!teamId) return;
+    try {
+      const team = (await teamService.findOne(teamId)).data as ITeam;
+      if (team) {
+        setTeamSupport(team);
+      }
+    } catch (e) {
+      setTeamSupport(null);
+    }
+  };
+
   useEffect(() => {
+    const performerId = cookieService.getCookie('performerSupport');
+    const teamId = cookieService.getCookie('teamSupport');
     handleLoggedInRedirect();
-    getSupportPerformer();
+    performerId && getSupportPerformer(performerId);
+    teamId && getSupportTeam(teamId);
   }, []);
   return (
     <>
       <SeoMetaHead pageTitle="booster Sign Up" />
       {/* Use performerAvatar make loginPlaceholderImage if redirect from athlete profile  */}
-      <FanRegisterForm performerSupport={performerSupport} loginPlaceholderImage={loginPlaceholderImage} />
+      <FanRegisterForm performerSupport={performerSupport} teamSupport={teamSupport} loginPlaceholderImage={loginPlaceholderImage} />
     </>
   );
 }

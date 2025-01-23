@@ -1,12 +1,13 @@
 import { HistoryOutlined, UserOutlined } from '@ant-design/icons';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { performerService } from '@services/performer.service';
+import { teamService } from '@services/team.service';
 import { Button, Result, message } from 'antd';
 import Router, { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
-import { IPerformer, IUser } from 'src/interfaces';
+import { IPerformer, ITeam, IUser } from 'src/interfaces';
 
 interface IProps {
   user: IUser;
@@ -16,20 +17,29 @@ function PaymentSuccess(props: IProps) {
   const { user } = props;
   const router = useRouter(); // Add this line to get the router instance
   const [performer, setPerformer] = useState(null as IPerformer);
+  const [team, setTeam] = useState(null as ITeam);
+
+  const getPerformer = async (performerId : string) => {
+    try {
+      const result = (await performerService.findOne(performerId)).data;
+      result && setPerformer(result);
+    } catch (error) {
+      message.error(error.message || 'Something went wrong');
+    }
+  };
+  const getTeam = async (teamId : string) => {
+    try {
+      const result = (await teamService.findOne(teamId)).data;
+      result && setTeam(result);
+    } catch (error) {
+      message.error(error.message || 'Something went wrong');
+    }
+  };
 
   useEffect(() => {
-    const getPerformer = async () => {
-      try {
-        const { performerId } = router.query as any;
-        if (performerId) {
-          const result = (await performerService.findOne(performerId)).data;
-          result && setPerformer(result);
-        }
-      } catch (error) {
-        message.error(error.message || 'Something went wrong');
-      }
-    };
-    getPerformer();
+    const { performerId, teamId } = router.query as any;
+    performerId && getPerformer(performerId);
+    teamId && getTeam(teamId);
   }, []);
 
   return (
@@ -46,16 +56,16 @@ function PaymentSuccess(props: IProps) {
               className="primary"
               onClick={() => Router.push(
                 {
-                  pathname: `/${performer?._id}`
+                  pathname: team._id ? `/team/${team?.slug}` : `/${performer?._id}`
                 }
               )}
             >
               <ModelIcon />
               {' '}
               BACK TO
+              {!!performer && ((`${performer?.name.toLocaleUpperCase()}'S`) || (`${performer?.username.toLocaleUpperCase()}'S`) || 'ATHELETE')}
+              {!!team && (`${team?.name.toLocaleUpperCase()}'S` || 'TEAM')}
               {' '}
-              {performer?.name.toLocaleUpperCase() || performer?.username.toLocaleUpperCase() || 'Athlete'}
-              &apos;S
               PAGE
             </Button>,
             <Button

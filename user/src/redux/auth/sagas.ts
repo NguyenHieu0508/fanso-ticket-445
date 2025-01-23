@@ -5,10 +5,11 @@ import Router, { useRouter } from 'next/router';
 import { put } from 'redux-saga/effects';
 import {
   ILogin,
-  IPerformer
+  IPerformer,
+  ITeam
 } from 'src/interfaces';
 import {
-  authService, cookieService, performerService, userService
+  authService, cookieService, performerService, teamService, userService
 } from 'src/services';
 
 import { updateCurrentUser } from '../user/actions';
@@ -30,6 +31,7 @@ const authSagas = [
         // booster register to can view a post
         const refPostId = cookieService.getCookie('refPostId');
         const performerId = cookieService.getCookie('performerSupport');
+        const teamId = cookieService.getCookie('teamSupport');
         const currentPath = Router.asPath; // Get the current path
 
         const resp = (yield authService.login(payload)).data;
@@ -52,6 +54,7 @@ const authSagas = [
         }
         if (!userResp?.data?.isPerformer) {
           const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
+          const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
           if (refPostId) {
             currentPath !== `/post/${refPostId}` && Router.push({
               pathname: `/post/${refPostId}`,
@@ -62,7 +65,11 @@ const authSagas = [
               pathname: '/[profileId]',
               query: { profileId: performer.username || performer._id }
             }, `/${performer.username || performer._id}`);
-            !performer && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
+            team && Router.push({
+              pathname: '/team/[teamId]',
+              query: { teamId: team.slug }
+            }, `/team/${team.slug}`);
+            (!performer && !team) && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
           }
         }
       } catch (e) {

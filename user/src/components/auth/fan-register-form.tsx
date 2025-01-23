@@ -11,19 +11,21 @@ import classNames from 'classnames';
 import { IPerformer } from '@interfaces/performer';
 import { login } from '@redux/auth/actions';
 import { connect } from 'react-redux';
+import { ITeam } from '@interfaces/team';
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 type P = {
   loginPlaceholderImage: string;
-  performerSupport :IPerformer;
+  performerSupport? :IPerformer;
+  teamSupport?: ITeam;
   handleLogin : Function;
   isModal? : boolean;
   onClose? : Function;
 }
 
 function FanRegisterForm({
-  loginPlaceholderImage, performerSupport, handleLogin, isModal = false, onClose = () => {}
+  loginPlaceholderImage, performerSupport, teamSupport, handleLogin, isModal = false, onClose = () => {}
 }: P) {
   const [requesting, setRequesting] = useState(false);
   const onRegister = async (values) => {
@@ -57,7 +59,7 @@ function FanRegisterForm({
         <div className={classNames(style['content-left'], { [style.modal]: isModal })}>
           {
             performerSupport
-              ? (
+              && (
                 <div className={style['performer-container']}>
                   <h4>Sign up to follow</h4>
                   <h3>{(performerSupport?.name || performerSupport?.username)}</h3>
@@ -72,17 +74,35 @@ function FanRegisterForm({
                   />
                   <h4>and hundreds of other student-athlete</h4>
                 </div>
-
-              ) : (
-                <Image
-                  alt="welcome-placeholder"
-                  fill
-                  quality={70}
-                  sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
-                  src={loginPlaceholderImage || '/auth-img.png'}
-                />
               )
-            }
+          }
+          {
+            teamSupport
+              && (
+                <div className={style['performer-container']}>
+                  <h4>Sign up to follow team</h4>
+                  <h3>{(teamSupport?.name)}</h3>
+                  <Image
+                    alt="welcome-placeholder"
+                    quality={70}
+                    width={100}
+                    height={100}
+                    objectFit="fit-content"
+                    sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+                    src={teamSupport?.logo?.url || '/no-avatar.jpg'}
+                  />
+                </div>
+              )
+          }
+          {!teamSupport && !performerSupport && (
+          <Image
+            alt="welcome-placeholder"
+            fill
+            quality={70}
+            sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+            src={loginPlaceholderImage || '/auth-img.png'}
+          />
+          )}
         </div>
         <div className={classNames(style['content-right'], { [style.modal]: isModal })}>
           <div className={style.title}>booster Sign Up</div>
@@ -217,7 +237,9 @@ function FanRegisterForm({
 }
 FanRegisterForm.defaultProps = {
   isModal: false,
-  onClose: () => {}
+  onClose: () => {},
+  performerSupport: null,
+  teamSupport: null
 };
 
 const mapState = (state: any) => ({

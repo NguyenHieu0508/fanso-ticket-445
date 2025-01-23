@@ -324,7 +324,7 @@ export function FormTeam({
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
-          <Form.Item name="supportBoxText" label="Support Box Text">
+          <Form.Item name="supportBoxText" label="CTA Support Box">
             <Input.TextArea rows={3} />
           </Form.Item>
         </Col>

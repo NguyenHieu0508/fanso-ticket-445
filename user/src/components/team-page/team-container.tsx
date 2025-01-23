@@ -1,6 +1,5 @@
 import {
   ArrowLeftOutlined,
-  FireOutlined,
   TikTokOutlined
 } from '@ant-design/icons';
 import { ITeam } from '@interfaces/team';
@@ -16,7 +15,7 @@ import {
   Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
@@ -33,6 +32,7 @@ import { getOrdinalIndicator } from '@lib/date';
 import { teamService } from '@services/team.service';
 import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
+import classNames from 'classnames';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 
@@ -278,7 +278,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </a>
                 </Descriptions.Item>
               )}
-              {(currentUser?._id && !team.isTeamSubscribed && team.isStripeConnected && !currentUser.isPerformer) && (
+              {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser.isPerformer) && (
               <div className={style.rightSection}>
                 <SupportBox team={team} />
               </div>
@@ -307,7 +307,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
         >
           {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
           <>
-           {settings.paymentGateway === 'stripe'
+            {settings.paymentGateway === 'stripe'
               && settings.stripePublishableKey && (
                 <SubscriptionProvider team={team}>
                   <h2 className="text-center">Add your card</h2>

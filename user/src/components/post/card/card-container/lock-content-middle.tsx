@@ -54,6 +54,7 @@ function LockContentMiddle({
 
   const handleAuthForm = async (type) => {
     try {
+      cookieService.removeCookie('teamSupport');
       feed.performer._id && await cookieService.setCookie('performerSupport', feed.performer._id, 60);
       feed._id && await cookieService.setCookie('refPostId', feed._id, 60);
       type === 'login' && setShowLoginModal(true);

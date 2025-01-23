@@ -334,7 +334,6 @@ export class PaymentService {
       if (!cardId) {
         throw new HttpException('Please add a payment card', 422);
       }
-
       // Create a subscription plan for the team
       const plan = await this.stripeService.createTeamSubscriptionPlan(
         transaction,
@@ -373,7 +372,6 @@ export class PaymentService {
             data: new PaymentDto(transaction)
           }
         );
-
         // Emit socket event to notify user
         await this.socketUserService.emitToUsers(
           transaction.sourceId,
@@ -383,7 +381,6 @@ export class PaymentService {
           }
         );
       }
-
       // Save the transaction and return the response
       await transaction.save();
       return new PaymentDto(transaction).toResponse();

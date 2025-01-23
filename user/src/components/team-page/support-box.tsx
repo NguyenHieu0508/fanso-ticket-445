@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Card, Button,
-  Image,
   message
 } from 'antd';
 import { setSubscription } from '@redux/subscription/actions';
@@ -9,6 +8,7 @@ import Router from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
+import { cookieService } from '@services/cookies.service';
 import styles from './team-container.module.scss';
 
 interface IProps {
@@ -36,6 +36,24 @@ function SupportBox({
     }));
   };
 
+  useEffect(() => {
+    if (currentUser._id) {
+      const subscriptionType = cookieService.getCookie('subscriptionType');
+      subscriptionType && handleSubscribe(subscriptionType);
+      cookieService.removeCookie('subscriptionType');
+    }
+  }, [currentUser]);
+
+  const handleRedirect = async (teamId: string, subscriptionType) => {
+    cookieService.removeCookie('performerSupport');
+    teamId && await cookieService.setCookie('teamSupport', teamId, 60);
+    subscriptionType && await cookieService.setCookie('subscriptionType', subscriptionType, 60);
+    Router.push({
+      pathname: '/auth/booster-register',
+      href: '/'
+    });
+  };
+
   return (
     <Card className={styles.supportBox}>
       {team?.monthlySubscriptionPrice && (
@@ -48,8 +66,8 @@ function SupportBox({
         <Button
           type="primary"
           className={styles.supportBtn}
-          onClick={() => handleSubscribe('team_monthly')}
-          disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
+          onClick={() => { currentUser?._id ? handleSubscribe('team_monthly') : handleRedirect(team._id, 'team_monthly'); }}
+          disabled={(currentUser.isPerformer || !team.isStripeConnected)}
         >
           Support
           {' '}
@@ -67,8 +85,8 @@ function SupportBox({
         <Button
           type="primary"
           className={styles.supportBtn}
-          onClick={() => handleSubscribe('team_yearly')}
-          disabled={(!currentUser._id || currentUser.isPerformer || !team.isStripeConnected)}
+          onClick={() => { currentUser?._id ? handleSubscribe('team_yearly') : handleRedirect(team._id, 'team_yearly'); }}
+          disabled={(currentUser.isPerformer || !team.isStripeConnected)}
         >
           Support
           {' '}
