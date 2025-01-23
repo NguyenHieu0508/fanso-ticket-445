@@ -63,6 +63,27 @@ export class SubscriptionService {
     await subscription.save();
   }
 
+  public async updateTeamSubscriptionId(transaction: PaymentDto, subscriptionId: string, teamId: string) {
+    const {
+      sourceId: userId, _id: transactionId, paymentGateway = 'stripe', type
+    } = transaction;
+    let subscription = await this.subscriptionModel.findOne({ userId, teamId });
+    if (!subscription) {
+      subscription = await this.subscriptionModel.create({
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        expiredAt: new Date(),
+        userId,
+        teamId,
+        transactionId
+      });
+    }
+    subscription.status = type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? SUBSCRIPTION_STATUS.ACTIVE : SUBSCRIPTION_STATUS.CREATED;
+    subscription.paymentGateway = paymentGateway;
+    subscription.subscriptionId = subscriptionId;
+    await subscription.save();
+  }
+
   public async findBySubscriptionId(subscriptionId: string) {
     return this.subscriptionModel.findOne({ subscriptionId });
   }

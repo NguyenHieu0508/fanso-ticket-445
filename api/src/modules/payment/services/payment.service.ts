@@ -353,9 +353,10 @@ export class PaymentService {
         transaction.invoiceId = plan.latest_invoice as any;
 
         // Update subscription with Stripe subscription ID
-        await this.subscriptionService.updateSubscriptionId(
+        await this.subscriptionService.updateTeamSubscriptionId(
           new PaymentDto(transaction),
-          plan.id
+          plan.id,
+          team._id
         );
       }
 
