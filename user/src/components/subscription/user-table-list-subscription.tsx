@@ -28,7 +28,7 @@ export function UserTableListSubscription({
 }: IProps) {
   const columns = [
     {
-      title: 'Athlete',
+      title: 'Athlete/Team',
       dataIndex: 'performerInfo',
       render(data, records: ISubscription) {
         if (records.subscriptionType.includes('team')) {

@@ -32,7 +32,6 @@ import { getOrdinalIndicator } from '@lib/date';
 import { teamService } from '@services/team.service';
 import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
-import classNames from 'classnames';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 

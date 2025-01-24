@@ -414,7 +414,6 @@ export class FeedService {
     // check hidden account
     const hideAccounts = await this.performerService.findHiddenAccounts();
     const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((id) => id.toString() !== user?._id.toString()) : [];
-
     // check performer block user
     if (user && !user.isPerformer && !req.performerId) {
       const blocks = await this.blockService.userSearch(user._id);
@@ -440,7 +439,7 @@ export class FeedService {
     }
 
     if (req.performerIds) {
-      query.fromSourceId = { $in: req.performerIds };
+      query.fromSourceId = { $in: req.performerIds, $nin: hideAccountIds };
     }
 
     if (req.performerId) {
