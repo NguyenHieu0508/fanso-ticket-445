@@ -106,9 +106,15 @@ function FanRegisterForm({
         </div>
         <div className={classNames(style['content-right'], { [style.modal]: isModal })}>
           <div className={style.title}>booster Sign Up</div>
-          <p className="text-center">
-            {isModal ? <small><b>Sign up to support your favorite athletes.</b></small> : <small>Sign up to interact with your favorite athletes.</small> }
-          </p>
+          {teamSupport  ?
+            <p className="text-center">
+            <small><b>Sign Up to support {teamSupport.name}</b></small>
+          </p>:
+ <p className="text-center">
+ {isModal ? <small><b>Sign up to support your favorite athletes.</b></small> : <small>Sign up to interact with your favorite athletes.</small> }
+</p>
+          }
+
           <SocialLoginGroup />
           <div className={style['register-form']}>
             <Form
