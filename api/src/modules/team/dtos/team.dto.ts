@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { FileDto } from 'src/modules/file';
 
 export class TeamDto {
   _id: Types.ObjectId;
@@ -36,6 +37,10 @@ export class TeamDto {
   logo: Object;
 
   logoId? : Types.ObjectId;
+
+  logoPath: string;
+
+  posterPath: string;
 
   supportBanner: Object;
 
@@ -90,6 +95,8 @@ export class TeamDto {
           'posterId',
           'logo',
           'logoId',
+          'logoPath',
+          'posterPath',
           'supportBanner',
           'supportBannerId',
           'playerOfTheWeek',
@@ -123,8 +130,8 @@ export class TeamDto {
       monthlySubscriptionPrice: this.monthlySubscriptionPrice,
       yearlySubscriptionPrice: this.yearlySubscriptionPrice,
       subscriptionInfo: this.subscriptionInfo,
-      poster: this.poster,
-      logo: this.logo,
+      logo: FileDto.getPublicUrl(this.logoPath),
+      poster: FileDto.getPublicUrl(this.posterPath),
       supportBanner: this.supportBanner,
       managerBankAccount: this.managerBankAccount,
       tiktok: this.tiktok,

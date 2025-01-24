@@ -31,6 +31,21 @@ export function UserTableListSubscription({
       title: 'Athlete',
       dataIndex: 'performerInfo',
       render(data, records: ISubscription) {
+        if (records.subscriptionType.includes('team')) {
+          return (
+            <Link
+              href={{
+                pathname: '/team/[slug]',
+                query: { slug: records?.teamInfo?.slug || records?.teamInfo?._id }
+              }}
+              as={`/team/${records?.teamInfo?.slug || records?.teamInfo?._id}`}
+            >
+              <Avatar src={records?.teamInfo?.logo || '/no-avatar.jpg'} />
+              {' '}
+              {records?.teamInfo?.name || 'N/A'}
+            </Link>
+          );
+        }
         return (
           <Link
             href={{

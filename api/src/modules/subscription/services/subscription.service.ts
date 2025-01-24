@@ -15,6 +15,8 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import * as moment from 'moment';
 import { PaymentDto } from 'src/modules/payment/dtos';
 import { PAYMENT_TYPE } from 'src/modules/payment/constants';
+import { TeamService } from 'src/modules/team/services';
+import { TeamDto } from 'src/modules/team/dtos';
 import { SubscriptionModel } from '../models/subscription.model';
 import { SUBSCRIPTION_MODEL_PROVIDER } from '../providers/subscription.provider';
 import {
@@ -35,6 +37,8 @@ export class SubscriptionService {
     private readonly userSearchService: UserSearchService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(SUBSCRIPTION_MODEL_PROVIDER)
@@ -358,9 +362,12 @@ export class SubscriptionService {
     const subscriptions = data.map((d) => new SubscriptionDto(d));
     const UIds = data.map((d) => d.userId);
     const PIds = data.map((d) => d.performerId);
-    const [users, performers] = await Promise.all([
+    const TeamIds = data.map((d) => d.teamId);
+
+    const [users, performers, teams] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
-      PIds.length ? this.performerService.findByIds(PIds) : []
+      PIds.length ? this.performerService.findByIds(PIds) : [],
+      TeamIds.length ? this.teamService.findByIds(TeamIds) : []
     ]);
     subscriptions.forEach((subscription: SubscriptionDto) => {
       const performer = performers.find(
@@ -369,10 +376,15 @@ export class SubscriptionService {
       const userSubscription = users.find(
         (u) => u._id.toString() === subscription.userId.toString()
       );
+      const team = teams.find(
+        (t) => t._id?.toString() === subscription.teamId?.toString()
+      );
       // eslint-disable-next-line no-param-reassign
       subscription.userInfo = (userSubscription && new UserDto(userSubscription).toResponse()) || null;
       // eslint-disable-next-line no-param-reassign
       subscription.performerInfo = (performer && new PerformerDto(performer).toPublicDetailsResponse()) || null;
+      // eslint-disable-next-line no-param-reassign
+      subscription.teamInfo = (team && new TeamDto(team).toResponse()) || null;
     });
     return {
       data: subscriptions,

@@ -36,6 +36,8 @@ export class SubscriptionDto {
 
   performerInfo: any;
 
+  teamInfo: any;
+
   constructor(data: Partial<SubscriptionDto>) {
     Object.assign(
       this,
@@ -47,6 +49,7 @@ export class SubscriptionDto {
         'performerId',
         'teamId',
         'performerInfo',
+        'teamInfo',
         'subscriptionId',
         'transactionId',
         'paymentGateway',
@@ -70,6 +73,7 @@ export class SubscriptionDto {
       performerId: this.performerId,
       teamId: this.teamId,
       performerInfo: this.performerInfo,
+      teamInfo: this.teamInfo,
       status: this.status,
       expiredAt: this.expiredAt,
       startRecurringDate: this.startRecurringDate,

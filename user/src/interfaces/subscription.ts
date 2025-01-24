@@ -5,6 +5,8 @@ export interface ISubscription {
   userInfo?: any;
   performerId?: string;
   performerInfo?: any;
+  teamId?: string;
+  teamInfo?: any;
   subscriptionId?: string;
   transactionId?: string;
   paymentGateway?: string;
