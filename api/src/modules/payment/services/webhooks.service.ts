@@ -477,7 +477,7 @@ export class WebhooksPaymentService {
           const { disabled_reason, requirement_description } = response.requirements;
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
-          const eventuallyRequirements = response.requirements.eventually_due;
+          // const eventuallyRequirements = response.requirements.eventually_due;
           const performer = await this.performerService.findById(connectAccount.sourceId);
           if (disabled_reason?.includes('rejected')) {
             await this.stripeService.updateOne({
@@ -496,13 +496,13 @@ export class WebhooksPaymentService {
             );
             break;
           }
-          if (!eventuallyRequirements?.includes('individual.id_number') && !pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
+          if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
             metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
           } else {
             metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
           }
           if (connectAccount.business_type === 'company') {
-            if (![eventuallyRequirements, pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
+            if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
               metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
               metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
@@ -543,9 +543,9 @@ export class WebhooksPaymentService {
             }, {
               status: 'active'
             });
-            break;
           }
         }
+
         await this.stripeService.updateOne({
           accountId: account
         }, {

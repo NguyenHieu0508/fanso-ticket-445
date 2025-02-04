@@ -494,7 +494,12 @@ export class StripeService {
       const { type, teamId } = payload;
 
       const stripe = this.getCredentials();
-      const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+      const team = type === 'team' ? await this.teamService.findById(teamId) : null;
+
+      if (type === 'team' && !team) {
+        throw new HttpException('Team not found', 404);
+      }
+      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team?.name || team?.slug || 'Team'}  `, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
       // create a connected account for resources
       const account = await stripe.accounts.create({
         type: 'express',
@@ -505,11 +510,10 @@ export class StripeService {
           phone: user.phone,
           last_name: user.lastName,
           first_name: user.firstName
-
         },
         business_profile: {
           url: process.env.DOMAIN,
-          name: `${user.firstName} ${user.lastName}`
+          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`
         },
         capabilities: {
           transfers: { requested: true },
@@ -534,11 +538,11 @@ export class StripeService {
 
       let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
         sourceId: user._id,
-        type,
+        type: 'team_account',
         teamId
       }) : await this.stripeConnectAccountModel.findOne({
         sourceId: user._id,
-        type: 'individual'
+        type: 'performer_account'
       });
       if (!stripeConnectAccount) {
         // eslint-disable-next-line new-cap
@@ -558,6 +562,7 @@ export class StripeService {
         });
       }
       stripeConnectAccount.accountId = account.id;
+
       await stripeConnectAccount.save();
       if (type === 'team') {
         this.teamService.updateOne(
@@ -583,7 +588,13 @@ export class StripeService {
       // this.updateIdentityDocument({}, user);
       const { type, teamId } = payload;
       const stripe = this.getCredentials();
-      const statementDescriptor = StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+      const team = type === 'team' ? await this.teamService.findById(teamId) : null;
+
+      if (type === 'team' && !team) {
+        throw new HttpException('Team not found', 404);
+      }
+
+      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team.name} || ${team.slug} || Team`, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
       // create a connected account for model
       const account = await stripe.accounts.create({
         type: 'express',
@@ -592,7 +603,7 @@ export class StripeService {
         business_type: 'company',
         business_profile: {
           url: process.env.DOMAIN,
-          name: `${user.firstName} ${user.lastName}`
+          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`
         },
         capabilities: {
           transfers: { requested: true },
@@ -781,9 +792,9 @@ export class StripeService {
       const query = {
         sourceId: user._id
       } as any;
-      if (req.teamId && req.teamId !== 'undefined') {
-        query.teamId = req.teamId;
-      }
+      // if (req.teamId && req.teamId !== 'undefined') {
+      //   query.teamId = req.teamId;
+      // }
       if (req.type) {
         query.type = req.type;
       }

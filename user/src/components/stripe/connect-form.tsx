@@ -32,6 +32,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         stripeService.loginLink({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id }),
         stripeService.retrieveStripeAccount({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id })
       ]);
+      // console.log('account ', account);
       setConnectUrl(loginLink.data.url);
       setConnectAccount(account.data);
     } finally {
@@ -84,10 +85,10 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
             <br />
             Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
           </div>
-  )}
+          )}
       />
       )}
-      {((connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted) || (connectAccount?.accountId && (connectAccount?.status === 'restricted' || connectAccount?.status === 'active'))) && user.verifiedStripe && (
+      {(connectAccount?.accountId && connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted && connectAccount?.status === 'active') && (
         <Result
           status="success"
           title="You are connected with Stripe!"
@@ -109,7 +110,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           ]}
         />
       )}
-      {((connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted) || (connectAccount?.accountId && (connectAccount?.status === 'restricted' || connectAccount?.status === 'active'))) && !user.verifiedStripe && (
+      {((connectAccount?.accountId && (!connectAccount?.payoutsEnabled || !connectAccount?.detailsSubmitted || connectAccount?.status === 'restricted'))) && (
       <Result
         status="warning"
         title="There is an issue with your Stripe Account"
@@ -131,11 +132,22 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         ]}
       />
       )}
-      {(connectAccount && !connectAccount?.payoutsEnabled && connectAccount?.status === 'pending' && !fetching) && (
+      {(connectAccount && connectAccount?.status === 'pending' && !fetching) && (
       <Result
         status="warning"
         icon={null}
         title="Thanks for connecting your account. We are reviewing your information."
+        subTitle={`Account ID: ${connectAccount?.accountId}`}
+        extra={[
+          <Button
+            className="success"
+            disabled={submiting}
+            loading={submiting}
+            onClick={() => { type === 'team' ? setShowModal(true) : onConnectIndividualAccount(false); }}
+          >
+            Connect by another account
+          </Button>
+        ]}
       />
       )}
       {(connectAccount?.status === 'rejected' && !fetching) && (
