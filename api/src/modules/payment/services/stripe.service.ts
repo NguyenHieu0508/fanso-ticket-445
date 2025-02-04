@@ -562,6 +562,7 @@ export class StripeService {
         });
       }
       stripeConnectAccount.accountId = account.id;
+      stripeConnectAccount.status = 'pending';
 
       await stripeConnectAccount.save();
       if (type === 'team') {
@@ -575,7 +576,10 @@ export class StripeService {
         account: account.id,
         refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
         return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
-        type: 'account_onboarding'
+        type: 'account_onboarding',
+        collection_options: {
+          fields: 'eventually_due'
+        }
       });
       return accountLinks;
     } catch (e) {
@@ -663,7 +667,10 @@ export class StripeService {
         account: account.id,
         refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
         return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
-        type: 'account_onboarding'
+        type: 'account_onboarding',
+        collection_options: {
+          fields: 'eventually_due'
+        }
       });
       return accountLinks;
     } catch (e) {

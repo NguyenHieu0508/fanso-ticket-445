@@ -110,7 +110,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           ]}
         />
       )}
-      {((connectAccount?.accountId && (!connectAccount?.payoutsEnabled || !connectAccount?.detailsSubmitted || connectAccount?.status === 'restricted'))) && (
+      {((connectAccount?.accountId && connectAccount?.status !== 'pending' && (!connectAccount?.payoutsEnabled || !connectAccount?.detailsSubmitted || connectAccount?.status === 'restricted'))) && (
       <Result
         status="warning"
         title="There is an issue with your Stripe Account"
