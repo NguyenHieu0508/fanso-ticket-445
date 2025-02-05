@@ -448,7 +448,7 @@ export function PerformerAccountForm({
         </Col>
         <Col span={12}>
           <Form.Item
-            name="phoneNumber"
+            name="phone"
             validateTrigger={['onChange', 'onBlur']}
             rules={[
               {

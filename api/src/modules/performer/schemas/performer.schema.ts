@@ -268,9 +268,6 @@ const performerSchema = new mongoose.Schema({
   sport: {
     type: String
   },
-  phoneNumber: {
-    type: String
-  },
   jersey: {
     type: String
   },

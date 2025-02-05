@@ -507,9 +507,9 @@ export class StripeService {
         country: user.country === 'UK' ? 'GB' : user.country,
         business_type: 'individual',
         individual: {
-          phone: user.phone,
-          last_name: user.lastName,
-          first_name: user.firstName
+          phone: user?.phone,
+          last_name: user?.lastName,
+          first_name: user?.firstName
         },
         business_profile: {
           url: process.env.DOMAIN,
@@ -736,9 +736,9 @@ export class StripeService {
       // stripeConnectAccount.balance = balance;
       await stripeConnectAccount.save();
       return {
-        total: balance?.instant_available[0]?.amount || 0,
-        available: balance?.available[0]?.amount || 0,
-        pending: balance?.pending[0]?.amount || 0
+        total: Number(balance?.instant_available[0]?.amount || 0) / 100,
+        available: Number(balance?.available?.[0]?.amount || 0) / 100,
+        pending: Number(balance?.pending[0]?.amount || 0) / 100
       };
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Get balance Stripe Connect Account error, please try again later', 400);

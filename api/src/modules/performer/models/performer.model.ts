@@ -146,8 +146,6 @@ export class PerformerModel extends Document {
 
   sport: string;
 
-  phoneNumber: string;
-
   position: string;
 
   jersey: string;

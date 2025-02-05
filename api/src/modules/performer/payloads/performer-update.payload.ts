@@ -216,11 +216,6 @@ export class SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    phoneNumber: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
     position: string;
 
   @ApiProperty()

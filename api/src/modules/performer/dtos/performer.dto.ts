@@ -213,8 +213,6 @@ export class PerformerDto {
     season: string;
   };
 
-  phoneNumber: string;
-
   position: string;
 
   jersey: string;
@@ -363,7 +361,6 @@ export class PerformerDto {
         'isFeatured',
         'education',
         'sport',
-        'phoneNumber',
         'position',
         'jersey',
         'instagram',
@@ -440,7 +437,6 @@ export class PerformerDto {
       isPerformer: true,
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured,
-      phoneNumber: this.phoneNumber,
       sport: this.sport,
       education: this.education,
       position: this.position,
@@ -624,7 +620,6 @@ export class PerformerDto {
       isFeatured: this.isFeatured,
       education: this.education,
       sport: this.sport,
-      phoneNumber: this.phoneNumber,
       position: this.position,
       jersey: this.jersey,
       instagram: this.instagram,

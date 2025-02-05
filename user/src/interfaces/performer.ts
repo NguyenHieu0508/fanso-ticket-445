@@ -87,8 +87,6 @@ export interface IPerformer {
 
   education: any;
 
-  phoneNumber: string;
-
   position: string;
 
   jersey: string;

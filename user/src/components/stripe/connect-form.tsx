@@ -139,6 +139,11 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         title="Thanks for connecting your account. We are reviewing your information."
         subTitle={`Account ID: ${connectAccount?.accountId}`}
         extra={[
+          <Button className="primary">
+            <a href={connectUrl} rel="noreferrer">
+              Click here to log in
+            </a>
+          </Button>,
           <Button
             className="success"
             disabled={submiting}
