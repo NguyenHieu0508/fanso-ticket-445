@@ -26,16 +26,6 @@ function Header() {
     }
   };
 
-  const handleNewStripeRequirementChannel = (data) => {
-    const { newRequirements } = data;
-    dispatch(
-      updatePerformer({
-        ...user,
-        stripeRequireCurrentlyDue: newRequirements
-      })
-    );
-  };
-
   return (
     <>
       <Event
@@ -46,10 +36,10 @@ function Header() {
         event="payment_status_callback"
         handler={handlePaymentStatusCallback}
       />
-      <Event
+      {/* <Event
         event="new_stripe_requirement_chanel"
         handler={handleNewStripeRequirementChannel}
-      />
+      /> */}
       <div
         className={style['main-header']}
         id="layoutHeader"
