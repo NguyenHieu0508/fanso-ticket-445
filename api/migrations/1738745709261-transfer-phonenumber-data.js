@@ -4,12 +4,20 @@ const {
 } = require('./lib');
 
 module.exports.up = async function up(next) {
+  const performers = await DB.collection(COLLECTION.PERFORMER).find({}).toArray();
   // eslint-disable-next-line no-restricted-syntax
-
-  await DB.collection(COLLECTION.PERFORMER).updateMany(
-    { phoneNumber: { $exists: true } }, // Match only documents where phoneNumber exists and is not null
-    [{ $set: { phone: '$phoneNumber' } }] // Copy phoneNumber to phone
-  );
+  for (const p of performers) {
+    if (p?.phoneNumber) {
+      // eslint-disable-next-line no-await-in-loop
+      await DB.collection(COLLECTION.PERFORMER).updateOne({
+        _id: p._id
+      }, {
+        $set: {
+          phone: p?.phoneNumber
+        }
+      });
+    }
+  }
   next();
 };
 
