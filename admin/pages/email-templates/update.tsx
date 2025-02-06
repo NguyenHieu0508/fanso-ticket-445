@@ -105,6 +105,7 @@ function EmailTemplateUpdate({ id }: IProps) {
             >
               <Select>
                 <Select.Option value="layouts/default">Default</Select.Option>
+                <Select.Option value="booster">Booster Layout</Select.Option>
                 <Select.Option value="blank">Blank</Select.Option>
               </Select>
             </Form.Item>

@@ -54,6 +54,7 @@ export class MailerService {
     const layout = await this.EmailTemplate.findOne({
       key: isLayout ? `layouts/${template}` : template
     });
+
     if (layout) return layout.content;
 
     // eslint-disable-next-line no-param-reassign
@@ -104,6 +105,7 @@ export class MailerService {
         ...data.data,
         settings
       }) : '';
+
       const siteName = await this.settingService.getKeyValue(SETTING_KEYS.SITE_NAME);
       const logoUrl = await this.settingService.getKeyValue(SETTING_KEYS.LOGO_URL);
       html = render(layout, {
@@ -111,6 +113,7 @@ export class MailerService {
         logoUrl,
         subject: subject || data.subject
       }).replace('[[BODY]]', body);
+
       const senderConfig = await this.settingService.getKeyValue(SETTING_KEYS.SENDER_EMAIL);
       const senderEmail = senderConfig || process.env.SENDER_EMAIL;
       await transport.sendMail({
