@@ -127,6 +127,7 @@ export class TransactionSubscriptionListener {
         status: SUBSCRIPTION_STATUS.ACTIVE,
         usedFreeSubscription: transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION
       });
+      return;
     }
 
     const subscription = await this.subscriptionModel.findOne({

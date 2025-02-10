@@ -134,6 +134,7 @@ export class StripeService {
       });
       customer = await this.customerCardService.createCustomer({
         ...query,
+        source: user.isPerformer ? 'performer' : 'user',
         createdAt: new Date(),
         updatedAt: new Date(),
         customerId: data.id,
@@ -155,7 +156,7 @@ export class StripeService {
       // find & update customer Id
       const customer = await this.retrieveCustomer(user);
       const query = {
-        // source: 'user',
+        source: user.isPerformer ? 'performer' : 'user',
         sourceId: user._id,
         customerId: customer.customerId,
         paymentGateway: 'stripe',

@@ -27,7 +27,7 @@ export class PaymentCardController {
   @Get('')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user')
+  @Roles('user', 'performer')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getCards(
     @Query() req: any,
