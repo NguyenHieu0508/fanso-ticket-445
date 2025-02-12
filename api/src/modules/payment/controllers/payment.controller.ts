@@ -45,7 +45,7 @@ export class PaymentController {
   @Post('/subscribe/team')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('user')
+  @Roles('user', 'performer')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createTeamSubscribe(
     @CurrentUser() user: UserDto,

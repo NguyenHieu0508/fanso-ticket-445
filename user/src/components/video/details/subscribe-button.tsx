@@ -47,7 +47,7 @@ function VideoSubscribeButtons({
         <Button
           type="primary"
           className={style['btn-primary']}
-          disabled={(!user._id || user.isPerformer)}
+          disabled={(!user._id)}
           onClick={() => handleSubscribe('yearly')}
         >
           SUBSCRIBE FOR
@@ -59,7 +59,7 @@ function VideoSubscribeButtons({
       {performer.isFreeSubscription && !performer.isSubscribed && !user.isPerformer && (
         <Button
           className="secondary"
-          disabled={(!user._id || user.isPerformer)}
+          disabled={(!user._id)}
           onClick={() => handleSubscribe('free')}
         >
           SUBSCRIBE FOR FREE FOR

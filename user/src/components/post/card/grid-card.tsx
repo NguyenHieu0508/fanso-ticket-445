@@ -76,7 +76,7 @@ function FeedGridCard({
           {parentContentType === 'team' ? (
             <>
               {!canView && <LockOutlined />}
-              {!canView && <Button disabled={user.isPerformer} onClick={(e) => { e.stopPropagation(); onSubscribe('team_monthly'); }}>Support the Team to unlock</Button>}
+              {!canView && <Button onClick={(e) => { e.stopPropagation(); onSubscribe('team_monthly'); }}>Support the Team to unlock</Button>}
             </>
           )
             : (

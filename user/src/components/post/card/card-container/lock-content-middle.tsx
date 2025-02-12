@@ -18,9 +18,6 @@ import { cookieService } from '@services/cookies.service';
 import { ITeam } from '@interfaces/team';
 import { setSubscription } from '@redux/subscription/actions';
 import { IUser } from '@interfaces/user';
-import { time } from 'console';
-import { at } from 'lodash';
-import { SUBSCRIPTION_TYPE } from 'src/constants';
 import style from './lock-content-middle.module.scss';
 
 const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
@@ -110,7 +107,7 @@ function LockContentMiddle({
           <Button
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            disabled={user.isPerformer}
+            disabled={user.isPerformer && !team?._id}
             className="secondary"
             type="primary"
             // eslint-disable-next-line no-nested-ternary
@@ -123,7 +120,7 @@ function LockContentMiddle({
           <Button
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            disabled={user.isPerformer}
+            disabled={user.isPerformer && !team?._id}
             className="secondary"
             type="primary"
             // eslint-disable-next-line no-nested-ternary

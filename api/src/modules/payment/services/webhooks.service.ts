@@ -169,11 +169,11 @@ export class WebhooksPaymentService {
 
   private async createRenewalSubscription(transaction: PaymentTransactionModel, totalPrice: number, paymentResponseInfo: any) {
     const {
-      paymentGateway, sourceId, targetId, target, type, originalPrice, products, couponInfo
+      paymentGateway, sourceId, targetId, target, type, originalPrice, products, couponInfo, source
     } = transaction;
     return this.TransactionModel.create({
       paymentGateway,
-      source: 'user',
+      source,
       sourceId,
       target,
       targetId,

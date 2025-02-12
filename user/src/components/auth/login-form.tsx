@@ -77,7 +77,7 @@ function LoginForm({
         <p style={{ fontSize: 12 }}>
           Need help logging in ?
           {' '}
-          <Link href="/page/help">Visit the Help Center.</Link>
+          <Link href="/page/help"> Visit the Help Center.</Link>
         </p>
         <Divider style={{ margin: '15px 0' }} />
         <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>

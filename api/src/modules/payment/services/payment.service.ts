@@ -142,7 +142,7 @@ export class PaymentService {
     const totalPrice = price();
     return this.TransactionModel.create({
       paymentGateway,
-      source: 'user',
+      source: user.isPerformer ? 'performer' : 'user',
       sourceId: user._id,
       target: PAYMENT_TARGET_TYPE.TEAM,
       targetId: team._id,
@@ -182,7 +182,7 @@ export class PaymentService {
     const totalPrice = couponInfo ? price() - parseFloat((price() * couponInfo.value).toFixed(2)) : price();
     return this.TransactionModel.create({
       paymentGateway,
-      source: 'user',
+      source: user.isPerformer ? 'performer' : 'user',
       sourceId: user._id,
       target: PAYMENT_TARGET_TYPE.PERFORMER,
       targetId: performer._id,

@@ -97,7 +97,7 @@ function ConfirmSubscriptionTeam() {
         }
       }
       setSubmiting(true);
-      const resp = await paymentService.subscribeTeam({
+      await paymentService.subscribeTeam({
         type: subscriptionType || 'team_monthly',
         teamId: team._id,
         paymentGateway,

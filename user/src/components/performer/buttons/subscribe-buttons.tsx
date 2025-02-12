@@ -72,14 +72,17 @@ function SubscribeButtons({
         </Button>
       </div>
       )}
-      {!performer?.isSubscribed && (
-      <h3 className="text-center">
-        Support student-athlete
-        {' '}
-        {(performer?.name || performer?.username)}
-      </h3>
-      )}
-      {!performer?.isSubscribed && (
+      {performer._id !== user._id
+      && (
+      <>
+        {!performer?.isSubscribed && (
+        <h3 className="text-center">
+          Support student-athlete
+          {' '}
+          {(performer?.name || performer?.username)}
+        </h3>
+        )}
+        {!performer?.isSubscribed && (
         <div className={classNames(
           style['subscription-bl']
         )}
@@ -101,8 +104,8 @@ function SubscribeButtons({
             {(performer?.monthlyPrice || 0).toFixed(2)}
           </Button>
         </div>
-      )}
-      {!performer.isSubscribed && (
+        )}
+        {!performer.isSubscribed && (
         <div className={classNames(
           style['subscription-bl']
         )}
@@ -124,6 +127,8 @@ function SubscribeButtons({
             {performer.yearlyPrice.toFixed(2)}
           </Button>
         </div>
+        )}
+      </>
       )}
     </>
   );
