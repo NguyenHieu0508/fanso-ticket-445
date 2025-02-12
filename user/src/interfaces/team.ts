@@ -45,6 +45,8 @@ export interface ITeam {
 
   isTeamSubscribed : boolean;
 
+  isTeamMember : boolean;
+
   isStripeConnected : boolean;
 
   managerBankAccountId : string;

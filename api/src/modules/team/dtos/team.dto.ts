@@ -10,7 +10,7 @@ export class TeamDto {
 
   description?: string;
 
-  memberIds: Types.ObjectId[];
+  memberIds: string[];
 
   virtualMemberIds: Types.ObjectId[];
 
@@ -57,6 +57,8 @@ export class TeamDto {
   tiktok?: string;
 
   isTeamSubscribed: boolean;
+
+  isTeamMember: boolean;
 
   isStripeConnected : boolean;
 
@@ -106,6 +108,7 @@ export class TeamDto {
           'instagram',
           'tiktok',
           'isTeamSubscribed',
+          'isTeamMember',
           'isStripeConnected',
           'potwContent',
           'slug',
@@ -137,6 +140,7 @@ export class TeamDto {
       tiktok: this.tiktok,
       instagram: this.instagram,
       isTeamSubscribed: this.isTeamSubscribed,
+      isTeamMember: this.isTeamMember,
       isStripeConnected: this.isStripeConnected,
       potwContent: this.potwContent,
       slug: this.slug,

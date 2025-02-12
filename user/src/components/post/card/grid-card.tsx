@@ -82,8 +82,8 @@ function FeedGridCard({
             : (
               <>
                 {!canView && <LockOutlined />}
-                {(!feed.isSale && !feed.isSubscribed) && <Button type="link">Subscribe to unlock</Button>}
-                {(feed.isSale && !feed.isBought) && <Button type="link">Pay now to unlock</Button>}
+                {(!canView && (!feed.isSale && !feed.isSubscribed)) && <Button type="link">Subscribe to unlock</Button>}
+                {(!canView && (feed.isSale && !feed.isBought)) && <Button type="link">Pay now to unlock</Button>}
               </>
             )}
         </div>

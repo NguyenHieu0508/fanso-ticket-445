@@ -67,7 +67,7 @@ function SupportBox({
           type="primary"
           className={styles.supportBtn}
           onClick={() => { currentUser?._id ? handleSubscribe('team_monthly') : handleRedirect(team._id, 'team_monthly'); }}
-          disabled={(!team.isStripeConnected)}
+          disabled={!team.isStripeConnected || team.isTeamMember}
         >
           Support
           {' '}
@@ -86,7 +86,7 @@ function SupportBox({
           type="primary"
           className={styles.supportBtn}
           onClick={() => { currentUser?._id ? handleSubscribe('team_yearly') : handleRedirect(team._id, 'team_yearly'); }}
-          disabled={(!team.isStripeConnected)}
+          disabled={!team.isStripeConnected || team.isTeamMember}
         >
           Support
           {' '}

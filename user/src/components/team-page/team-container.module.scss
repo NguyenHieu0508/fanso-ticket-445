@@ -333,7 +333,12 @@
             width: fit-content;
             margin: 10px auto;
             padding: 0 40px;
+
+            &:disabled {
+              cursor: not-allowed;
+            }
           }
+
           .subPrice {
             font-size: 36px;
           }

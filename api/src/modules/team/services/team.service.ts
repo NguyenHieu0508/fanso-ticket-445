@@ -84,6 +84,8 @@ export class TeamService {
       teamDto.isTeamSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
 
+    teamDto.isTeamMember = !!teamDto.memberIds.includes(user._id.toString());
+
     if (poster) {
       teamDto.poster = {
         url: poster.getUrl(),
