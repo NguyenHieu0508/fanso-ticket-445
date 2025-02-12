@@ -257,6 +257,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                       sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
                       width={50}
                       height={50}
+                      preview={false}
                     />
                   </a>
                 </Descriptions.Item>
