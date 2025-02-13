@@ -58,53 +58,59 @@ export class TeamService {
   }
 
   async findBySlug(slug: string, user : UserDto): Promise<TeamDto> {
-    const query = !isObjectId(slug) ? {
-      slug: slug.trim()
-    } : { _id: slug };
-    const team = await this.TeamModel.findOne(query).lean();
-    if (!team) throw new NotFoundException('Team not found');
-    const teamDto = new TeamDto(team);
+    try {
+      const query = !isObjectId(slug) ? {
+        slug: slug.trim()
+      } : { _id: slug };
+      const team = await this.TeamModel.findOne(query).lean();
+      if (!team) throw new NotFoundException('Team not found');
+      const teamDto = new TeamDto(team);
 
-    const [poster, logo, supportBanner, subscription, playerOfTheWeek] = await Promise.all([
-      this.fileService.findById(teamDto?.posterId),
-      this.fileService.findById(teamDto?.logoId),
-      this.fileService.findById(teamDto?.supportBannerId),
-      user ? this.subscriptionService.findOneSubscription({
-        userId: user._id,
-        teamId: team._id
-      }) : null,
-      this.performerService.findById(teamDto.playerOfTheWeekId)
-    ]);
+      const [poster, logo, supportBanner, subscription, playerOfTheWeek] = await Promise.all([
+        this.fileService.findById(teamDto?.posterId),
+        this.fileService.findById(teamDto?.logoId),
+        this.fileService.findById(teamDto?.supportBannerId),
+        user ? this.subscriptionService.findOneSubscription({
+          userId: user?._id,
+          teamId: team._id
+        }) : null,
+        this.performerService.findById(teamDto.playerOfTheWeekId)
+      ]);
 
-    if (playerOfTheWeek) {
-      teamDto.playerOfTheWeek = playerOfTheWeek.toPublicDetailsResponse();
-    }
+      if (playerOfTheWeek) {
+        teamDto.playerOfTheWeek = playerOfTheWeek.toPublicDetailsResponse();
+      }
 
-    if (subscription) {
-      teamDto.isTeamSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
-    }
+      if (subscription) {
+        teamDto.isTeamSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
+      }
 
-    teamDto.isTeamMember = !!teamDto.memberIds.includes(user._id.toString());
+      if (user) {
+        teamDto.isTeamMember = !!teamDto.memberIds.includes(user?._id?.toString());
+      }
 
-    if (poster) {
-      teamDto.poster = {
-        url: poster.getUrl(),
-        mimeType: poster.mimeType
-      };
+      if (poster) {
+        teamDto.poster = {
+          url: poster.getUrl(),
+          mimeType: poster.mimeType
+        };
+      }
+      if (logo) {
+        teamDto.logo = {
+          url: logo.getUrl(),
+          mimeType: logo.mimeType
+        };
+      }
+      if (supportBanner) {
+        teamDto.supportBanner = {
+          url: await supportBanner.getUrl(),
+          mimeType: supportBanner.mimeType
+        };
+      }
+      return teamDto;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
     }
-    if (logo) {
-      teamDto.logo = {
-        url: logo.getUrl(),
-        mimeType: logo.mimeType
-      };
-    }
-    if (supportBanner) {
-      teamDto.supportBanner = {
-        url: await supportBanner.getUrl(),
-        mimeType: supportBanner.mimeType
-      };
-    }
-    return teamDto;
   }
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
@@ -304,8 +310,8 @@ export class TeamService {
   async getTeamBalances(teamId: string, user : UserDto) {
     const team = await this.findById(teamId);
     if (!team) throw new Error('Team not found');
-    const checkTeamMembers = await this.checkTeamMembers(user._id, teamId);
-    const checkTeamOwners = team.owners.includes(user._id);
+    const checkTeamMembers = await this.checkTeamMembers(user?._id, teamId);
+    const checkTeamOwners = team.owners.includes(user?._id);
     if (!checkTeamMembers && !checkTeamOwners) throw new Error('User not a member of this team');
     const balances = await this.stripeService.getBalanceConnectAccount(team.stripeAccountId);
     return balances;
