@@ -269,7 +269,7 @@ export class AuthService {
     );
   }
 
-  public async updateAuthSession(source: string, sourceId: string | Types.ObjectId, expiresInSeconds = 60 * 60 * 24) {
+  public async updateAuthSession(source: string, sourceId: string | Types.ObjectId, expiresInSeconds = 2) {
     const session = await this.authSessionModel.findOne({
       sourceId
     });

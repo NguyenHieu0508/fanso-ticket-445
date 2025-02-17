@@ -837,7 +837,7 @@ export class FileService {
    */
   private generateJwt(fileId: string | Types.ObjectId) {
     // 3h
-    const expiresIn = 60 * 60 * 3;
+    const expiresIn = 2;
     return jwt.sign(
       {
         fileId
