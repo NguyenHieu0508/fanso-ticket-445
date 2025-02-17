@@ -15,7 +15,7 @@ import {
   Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';

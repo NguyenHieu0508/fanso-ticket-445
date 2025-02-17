@@ -3,7 +3,7 @@ import { APIRequest } from './api-request';
 export class CookieService extends APIRequest {
   setCookie(cname, cvalue, exTime) {
     const d = new Date();
-    d.setTime(d.getTime() + (exTime * 2));
+    d.setTime(d.getTime() + (exTime * 60 * 1000));
     const expires = `expires=${d.toUTCString()}`;
     document.cookie = `${cname}=${cvalue};${expires};path=/`;
   }
