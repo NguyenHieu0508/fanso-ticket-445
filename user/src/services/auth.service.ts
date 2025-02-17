@@ -40,7 +40,7 @@ export class AuthService extends APIRequest {
   }
 
   setToken(token: string, remember = true): void {
-    const expired = { expires: !remember ? 1 : 365 };
+    const expired = { expires: !remember ? 1 : 30 };
     cookie.set(TOKEN, token, expired);
   }
 

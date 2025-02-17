@@ -189,7 +189,7 @@ function ModelRegisterForm({
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
       if (respData) {
-        handleLogin({ password: data.password, username: data.username });
+        handleLogin({ password: data.password, username: data.username, remember: true });
       }
     } catch (e) {
       showError(e);

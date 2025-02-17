@@ -37,7 +37,7 @@ function LoginForm({
       <Form
         name="normal_login"
         initialValues={{ remember: true }}
-        onFinish={(data) => { handleLogin(data); onClose(); }}
+        onFinish={(data) => { handleLogin({ ...data, remember: true }); onClose(); }}
       >
         <Form.Item
           name="username"

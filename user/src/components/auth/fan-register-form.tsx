@@ -35,7 +35,7 @@ function FanRegisterForm({
       const resp = (await authService.register({ ...values, performerSupportId: performerSupport?._id })).data;
       if (resp) {
         onClose();
-        handleLogin({ password: data.password, username: data.username });
+        handleLogin({ password: data.password, username: data.username , remember: true });
       }
       setRequesting(false);
     } catch (e) {
