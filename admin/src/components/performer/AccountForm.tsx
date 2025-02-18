@@ -563,7 +563,6 @@ export class AccountForm extends PureComponent<IProps> {
             >
               <div className={style['phone-input-wrapper']}>
                 <PhoneInput
-                  defaultCountry="US"
                   placeholder="Phone Number"
                   onChange={(val) => this.setState({ phoneValue: val })}
                   value={phoneValue}

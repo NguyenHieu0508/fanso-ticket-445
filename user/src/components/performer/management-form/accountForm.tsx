@@ -21,7 +21,8 @@ import { updateCurrentUserAvatar, updateCurrentUserCover, updatePerformer } from
 import { validateMessages } from '@lib/message';
 import { authService } from '@services/auth.service';
 import useCountdown from 'src/hooks/use-countdown';
-import { IPerformerCategory } from '@interfaces/performer-category';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import dynamic from 'next/dynamic';
 import moment from 'moment';
 import { showError } from '@lib/utils';
@@ -74,6 +75,7 @@ export function PerformerAccountForm({
   const [teams, setTeams] = useState({ data: [], total: 0 });
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
+  const [phoneValue, setPhoneValue] = useState(user?.phone || null);
   const dispatch = useDispatch();
   const { heights = [] } = bodyInfo;
 
@@ -454,10 +456,16 @@ export function PerformerAccountForm({
               {
                 // eslint-disable-next-line prefer-regex-literals
                 pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                message: 'Please enter valid phone number format eg +86 800 555 1234'
+                message: 'Please enter valid phone number format'
               }]}
           >
-            <Input placeholder="Phone Number" />
+            <div className={style['phone-input-wrapper']}>
+              <PhoneInput
+                placeholder="Phone Number"
+                onChange={setPhoneValue}
+                value={phoneValue}
+              />
+            </div>
           </Form.Item>
         </Col>
         <Col span={12}>
