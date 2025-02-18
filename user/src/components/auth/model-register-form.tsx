@@ -515,16 +515,15 @@ function ModelRegisterForm({
                     <Input placeholder="City" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
-                {showSchoolName && (
-                <Col span={12}>
+                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
                   <Form.Item
                     name="schoolName"
                     validateTrigger={['onChange', 'onBlur']}
+
                   >
                     <Input placeholder="School Name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
-                )}
                 <Col span={12}>
                   <Form.Item
                     name="phone"
@@ -568,8 +567,7 @@ function ModelRegisterForm({
                     <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
-                {educationType === 'College' && (
-                <Col span={12}>
+                <Col span={12} style={{ display: educationType === 'College' ? 'block' : 'none' }}>
                   <Form.Item
                     name="previousSchoolName"
                     validateTrigger={['onChange', 'onBlur']}
@@ -577,7 +575,6 @@ function ModelRegisterForm({
                     <Input placeholder="Previous High School" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
-                )}
                 <Divider>Socials (all optional)</Divider>
                 <Col span={12}>
                   <Form.Item

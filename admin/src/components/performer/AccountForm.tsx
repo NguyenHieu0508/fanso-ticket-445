@@ -677,8 +677,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input placeholder="Enter the zipcode" />
             </Form.Item>
           </Col>
-          {showSchoolName && (
-          <Col span={12}>
+          <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
             <Form.Item
               name="schoolName"
               validateTrigger={['onChange', 'onBlur']}
@@ -687,9 +686,7 @@ export class AccountForm extends PureComponent<IProps> {
               <Input />
             </Form.Item>
           </Col>
-          )}
-          {educationType === 'College' && (
-          <Col md={12} xs={24}>
+          <Col md={12} xs={24} style={{ display: educationType === 'College' ? 'block' : 'none' }}>
             <Form.Item
               name="previousSchoolName"
               label="Previous High School"
@@ -698,7 +695,6 @@ export class AccountForm extends PureComponent<IProps> {
               <Input />
             </Form.Item>
           </Col>
-          )}
           <Col xs={24} md={24}>
             <Form.Item name="supportText" label="Support Text">
               <WYSIWYG onChange={(html) => { this._supportText = html; }} content={this._supportText} />
