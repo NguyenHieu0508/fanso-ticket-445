@@ -43,7 +43,9 @@ import Image from 'next/image';
 import dayjs from 'dayjs';
 import { CustomDateSelect } from '@components/common/dropdown-date';
 import moment from 'moment';
+import PhoneInput from 'react-phone-number-input';
 import style from './AccountForm.module.scss';
+import 'react-phone-number-input/style.css';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
@@ -101,6 +103,7 @@ export class AccountForm extends PureComponent<IProps> {
   _adminSupportText = '';
 
   state = {
+    phoneValue: null,
     isUploadingVideo: false,
     uploadVideoPercentage: 0,
     previewVideoUrl: '',
@@ -142,7 +145,8 @@ export class AccountForm extends PureComponent<IProps> {
       this.setState({
         previewVideoUrl: performer?.welcomeVideoPath || '',
         previewVideoName: performer?.welcomeVideoName || '',
-        coverUrl: performer?.cover || ''
+        coverUrl: performer?.cover || '',
+        phoneValue: performer?.phone || null
       });
     }
   }
@@ -309,7 +313,8 @@ export class AccountForm extends PureComponent<IProps> {
       teams,
       showSelectSchool,
       showSchoolName,
-      loading
+      loading,
+      phoneValue
     } = this.state;
     const uploadHeaders = {
       authorization: authService.getToken()
@@ -550,15 +555,20 @@ export class AccountForm extends PureComponent<IProps> {
               name="phone"
               label="Phone Number"
               rules={[
-                { min: 9 },
-                { max: 14 },
                 {
-                  pattern: /^[0-9\b\\+ ]+$/,
-                  message: 'The phone number is not in the correct format'
-                }
-              ]}
+                  // eslint-disable-next-line prefer-regex-literals
+                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                  message: 'Please enter valid phone number format'
+                }]}
             >
-              <Input style={{ width: '100%' }} />
+              <div className={style['phone-input-wrapper']}>
+                <PhoneInput
+                  defaultCountry="US"
+                  placeholder="Phone Number"
+                  onChange={(val) => this.setState({ phoneValue: val })}
+                  value={phoneValue}
+                />
+              </div>
             </Form.Item>
           </Col>
           {!performer && [

@@ -26,7 +26,9 @@ import { utilsService } from '@services/utils.service';
 import { IPerformer } from '@interfaces/performer';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { debounce } from 'lodash';
+import PhoneInput from 'react-phone-number-input';
 import style from './model-register-form.module.scss';
+import 'react-phone-number-input/style.css';
 
 const { Option } = Select;
 
@@ -100,6 +102,7 @@ function ModelRegisterForm({
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
   const [isAgreed, setIsAgreed] = useState(false);
+  const [phoneValue, setPhoneValue] = useState(null);
   const [formRef] = Form.useForm();
 
   const handleCheckboxChange = (e) => {
@@ -184,7 +187,7 @@ function ModelRegisterForm({
       if (!isAgreed) {
         return message.error('You must agree to all terms in order to register.');
       }
-      const data = values;
+      const data = { ...values, phone: phoneValue };
       setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
@@ -530,10 +533,15 @@ function ModelRegisterForm({
                       {
                         // eslint-disable-next-line prefer-regex-literals
                         pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                        message: 'Please enter valid phone number format eg +86 800 555 1234'
+                        message: 'Please enter valid phone number format'
                       }]}
                   >
-                    <Input placeholder="Phone Number" autoCapitalize="none" />
+                    <PhoneInput
+                      defaultCountry="US"
+                      placeholder="Phone Number"
+                      onChange={setPhoneValue}
+                      value={phoneValue}
+                    />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
