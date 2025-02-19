@@ -83,7 +83,8 @@ export interface IPerformer {
   supportText : string;
   adminSupportText : string;
   receiveSupport : string;
-  receiveSuperSupport: string
+  receiveSuperSupport: string;
+  schoolName : string;
 }
 
 export interface IBankingSetting {

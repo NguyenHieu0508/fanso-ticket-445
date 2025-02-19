@@ -119,7 +119,7 @@ export class AccountForm extends PureComponent<IProps> {
     schools: { data: [], total: 0 },
     teams: { data: [], total: 0 },
     showSchoolName: false,
-    showSelectSchool: true,
+    showSelectCollege: true,
     educationPage: 1,
     teamPage: 1,
     limit: 99,
@@ -145,7 +145,12 @@ export class AccountForm extends PureComponent<IProps> {
         previewVideoUrl: performer?.welcomeVideoPath || '',
         previewVideoName: performer?.welcomeVideoName || '',
         coverUrl: performer?.cover || '',
-        phoneValue: performer?.phone || null
+        phoneValue: performer?.phone || null,
+        educationTabValue: performer?.schoolName ? 'High School' : 'College',
+        educationTabName: performer?.schoolName ? 'High School' : 'College',
+        educationType: performer?.schoolName ? 'High School' : 'College',
+        showSchoolName: !!performer?.schoolName,
+        showSelectCollege: !performer?.schoolName
       });
     }
   }
@@ -214,7 +219,7 @@ export class AccountForm extends PureComponent<IProps> {
           educationTabValue: value,
           educationTabName: educationOptions.find((s) => s.value === value)?.label,
           showSchoolName: value === 'High School',
-          showSelectSchool: value === 'College'
+          showSelectCollege: value === 'College'
         });
         break;
       case 'sport':
@@ -310,7 +315,7 @@ export class AccountForm extends PureComponent<IProps> {
       teamTabName,
       schools,
       teams,
-      showSelectSchool,
+      showSelectCollege,
       showSchoolName,
       loading,
       phoneValue
@@ -334,7 +339,11 @@ export class AccountForm extends PureComponent<IProps> {
           submitVal.bio = this._bio;
           submitVal.supportText = this._supportText;
           submitVal.adminSupportText = this._adminSupportText;
-
+          if (educationType !== 'High School') submitVal.schoolName = '';
+          if (educationType !== 'College') {
+            submitVal.education = '';
+            submitVal.previousSchoolName = '';
+          }
           onFinish(submitVal);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
@@ -398,7 +407,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Col span={24} style={{ textAlign: 'center' }}>
             <Space direction="vertical">
               <Radio.Group options={educationOptions} onChange={(val) => this.radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
-              {showSelectSchool && (
+              {showSelectCollege && (
               <Form.Item name="education" rules={[{ required: true }]}>
                 <Select
                   style={{ width: '100%' }}
@@ -550,24 +559,26 @@ export class AccountForm extends PureComponent<IProps> {
             </Form.Item>
           </Col>
           <Col xs={12} md={12}>
-            <Form.Item
-              name="phone"
-              label="Phone Number"
-              rules={[
-                {
-                  // eslint-disable-next-line prefer-regex-literals
-                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                  message: 'Please enter valid phone number format'
-                }]}
-            >
-              <div className={style['phone-input-wrapper']}>
+            <div className={style['phone-input-wrapper']}>
+              <Form.Item
+                name="phone"
+                label="Phone Number"
+                validateTrigger={['onChange', 'onBlur']}
+                rules={[
+                  {
+                    // eslint-disable-next-line prefer-regex-literals
+                    pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                    message: 'Please enter valid phone number format'
+                  }]}
+              >
                 <PhoneInput
+                  defaultCountry={performer?._id ? null : 'US'}
                   placeholder="Phone Number"
                   onChange={(val) => this.setState({ phoneValue: val })}
                   value={phoneValue}
                 />
-              </div>
-            </Form.Item>
+              </Form.Item>
+            </div>
           </Col>
           {!performer && [
             <Col md={12} xs={24}>

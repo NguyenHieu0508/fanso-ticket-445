@@ -449,24 +449,25 @@ export function PerformerAccountForm({
           </Form.Item>
         </Col>
         <Col span={12}>
-          <Form.Item
-            name="phone"
-            validateTrigger={['onChange', 'onBlur']}
-            rules={[
-              {
+          <div className={style['phone-input-wrapper']}>
+            <Form.Item
+              name="phone"
+              validateTrigger={['onChange', 'onBlur']}
+              rules={[
+                {
                 // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                message: 'Please enter valid phone number format'
-              }]}
-          >
-            <div className={style['phone-input-wrapper']}>
+                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                  message: 'Please enter valid phone number format'
+                }]}
+            >
               <PhoneInput
+                defaultCountry={user?._id ? null : 'US'}
                 placeholder="Phone Number"
                 onChange={setPhoneValue}
                 value={phoneValue}
               />
-            </div>
-          </Form.Item>
+            </Form.Item>
+          </div>
         </Col>
         <Col span={12}>
           <Form.Item name="height">
