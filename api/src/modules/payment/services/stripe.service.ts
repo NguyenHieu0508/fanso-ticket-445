@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
   forwardRef
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
@@ -492,8 +493,10 @@ export class StripeService {
 
   public async createIndividualConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
     try {
+      if (user?.schoolName) {
+        throw new UnauthorizedException();
+      }
       const { type, teamId } = payload;
-
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
 
@@ -590,7 +593,9 @@ export class StripeService {
 
   public async createBusinessConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
     try {
-      // this.updateIdentityDocument({}, user);
+      if (user?.schoolName) {
+        throw new UnauthorizedException();
+      }
       const { type, teamId } = payload;
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;

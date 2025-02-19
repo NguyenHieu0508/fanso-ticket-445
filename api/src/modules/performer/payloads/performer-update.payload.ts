@@ -302,6 +302,16 @@ export class SelfUpdatePayload {
   @IsString()
   @IsOptional()
     receiveSuperSupport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolName: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    previousSchoolName: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

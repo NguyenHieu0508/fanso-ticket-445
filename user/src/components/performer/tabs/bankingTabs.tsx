@@ -1,11 +1,21 @@
-import { ISettings } from '@interfaces/setting';
+import { Alert, Button, Result } from 'antd';
 import dynamic from 'next/dynamic';
+import { type } from 'os';
 import { useSelector } from 'react-redux';
 
 const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
 
 function BankingSettingsTabs() {
-  const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
+  const currentUser = useSelector((state: any) => state.user.current);
+
+  if (currentUser?.schoolName) {
+    return (
+      <Result
+        status="warning"
+        title="High school athletes cannot connect with Stripe at this time."
+      />
+    );
+  }
 
   return (
     <StripeConnectForm type="individual" />
