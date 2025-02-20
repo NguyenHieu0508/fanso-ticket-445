@@ -26,6 +26,9 @@ import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
 import { Merriweather_Sans } from 'next/font/google';
+import analytics from '@lib/analytics';
+import router from 'next/router';
+import { useEffect } from 'react';
 
 const myFont = Merriweather_Sans({ subsets: ['latin'] });
 
@@ -127,6 +130,11 @@ function Application({
   const state = store.getState();
   const ga = state?.settings?.gaCode || '';
   const maintenanceMode = !!props?.maintenanceMode;
+  useEffect(() => {
+    const getAnalytics = analytics({ ga });
+    getAnalytics.page();
+  }, []);
+
   return (
     <>
       <Head>
