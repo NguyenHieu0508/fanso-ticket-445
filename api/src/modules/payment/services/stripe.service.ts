@@ -333,7 +333,7 @@ export class StripeService {
       if (!performer.verifiedDocument) {
         throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
       }
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId, type: 'individual' });
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId, type: 'performer_account' });
 
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const stripe = this.getCredentials();
@@ -474,8 +474,8 @@ export class StripeService {
 
   // Stripe Connect
   public async getConnectAccount(sourceId: Types.ObjectId, type? :string, teamId?:string | Types.ObjectId) {
-    if (type === 'team') return this.stripeConnectAccountModel.findOne({ sourceId, type: 'team', teamId });
-    return this.stripeConnectAccountModel.findOne({ sourceId, type: 'individual' });
+    if (type === 'team') return this.stripeConnectAccountModel.findOne({ sourceId, type: 'team_account', teamId });
+    return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
   }
 
   public async getConnectAccountByAccountId(accountId: Types.ObjectId) {
@@ -641,7 +641,7 @@ export class StripeService {
         teamId
       }) : await this.stripeConnectAccountModel.findOne({
         sourceId: user._id,
-        type: 'individual'
+        type: 'performer_account'
       });
       if (!stripeConnectAccount) {
         // eslint-disable-next-line new-cap
@@ -825,7 +825,7 @@ export class StripeService {
   public async createPayout(request: PayoutRequestDto) {
     try {
       const stripe = this.getCredentials();
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: request.sourceId, type: 'individual' });
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: request.sourceId, type: 'performer_account' });
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const account = await stripe.accounts.retrieve(connectAccount.accountId);
       if (!account || !account.payouts_enabled) throw new HttpException('Could not payout to this account, please check then try again later', 404);
