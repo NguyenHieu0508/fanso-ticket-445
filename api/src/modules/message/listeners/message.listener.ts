@@ -70,10 +70,10 @@ export class MessageListener {
       (r) => r.sourceId.toString() !== message.senderId.toString()
     );
     if (event.eventName === MESSAGE_EVENT.CREATED) {
+      await this.handleMailNotification(conversation, recipient);
       await this.updateNotification(conversation, recipient);
       await this.handleSent(recipient.sourceId, message);
       await this.updateLastMessage(conversation, message);
-      await this.handleMailNotification(conversation, recipient);
     } else if (event.eventName === MESSAGE_EVENT.DELETED) {
       const lastMessage = await this.messageModel
         .findOne({ conversationId: conversation._id })
