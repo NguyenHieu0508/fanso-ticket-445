@@ -13,7 +13,7 @@ import { MailerService } from 'src/modules/mailer';
 import { SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA, SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA } from '../constants';
 import { ConversationService, NotificationMessageService } from '../services';
 
-const SCHEDULE_JOB_REPEAT_PATTERN = '*/5 * * * *'; // run job every 5m
+const SCHEDULE_JOB_REPEAT_PATTERN = '0 0 * * *'; // run job every 5m
 
 @Injectable()
 export class ScheduleNotificationDMAgendaJob {
