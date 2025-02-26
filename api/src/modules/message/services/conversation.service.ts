@@ -54,6 +54,10 @@ export class ConversationService {
     return data;
   }
 
+  public async find(params: any): Promise<ConversationModel[]> {
+    return this.conversationModel.find(params);
+  }
+
   public async deleteOne(id: string | Types.ObjectId): Promise<any> {
     return this.conversationModel.deleteOne({ _id: id });
   }

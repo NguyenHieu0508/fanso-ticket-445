@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { Model } from 'mongoose';
 import {
-  AgendaService, QueueEventService,
+  QueueEventService,
   QueueService
 } from 'src/kernel';
 import { EVENT, STATUS } from 'src/kernel/constants';
@@ -28,7 +28,6 @@ export class ScheduledFeedAgendaJob {
     private readonly feedModel: Model<FeedModel>,
     private readonly queueEventService: QueueEventService,
     private readonly queueService: QueueService,
-    private readonly agenda: AgendaService,
     private readonly logger: DBLoggerService
   ) {
     this.defineJobs();
@@ -54,8 +53,6 @@ export class ScheduledFeedAgendaJob {
   }
 
   private async scheduleFeed(job: Job, done: any) {
-    // job.schedule('5 minutes', { skipImmediate: true });
-    // await job.save();
     try {
       if (!this.queueService.isInActiveQueueJob(job)) return;
       const {

@@ -63,6 +63,7 @@ function PaymentSuccess(props: IProps) {
               <ModelIcon />
               {' '}
               BACK TO
+              {' '}
               {!!performer && ((`${performer?.name.toLocaleUpperCase()}'S`) || (`${performer?.username.toLocaleUpperCase()}'S`) || 'ATHELETE')}
               {!!team && (`${team?.name.toLocaleUpperCase()}'S` || 'TEAM')}
               {' '}

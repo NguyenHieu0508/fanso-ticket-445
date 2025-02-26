@@ -7,6 +7,9 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { FileService } from 'src/modules/file/services';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { StreamService } from 'src/modules/stream/services';
+import { MailerService } from 'src/modules/mailer';
+import { PerformerService } from 'src/modules/performer/services';
+import { UserService } from 'src/modules/user/services';
 import {
   DELETE_MESSAGE_CHANNEL, MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL
 } from '../constants';
@@ -32,7 +35,10 @@ export class MessageListener {
     @Inject(MESSAGE_MODEL_PROVIDER)
     private readonly messageModel: Model<MessageModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly mailService: MailerService,
+    private readonly performerService: PerformerService,
+    private readonly userService: UserService
   ) {
     this.queueEventService.subscribe(
       MESSAGE_CHANNEL,
@@ -67,6 +73,7 @@ export class MessageListener {
       await this.updateNotification(conversation, recipient);
       await this.handleSent(recipient.sourceId, message);
       await this.updateLastMessage(conversation, message);
+      await this.handleMailNotification(conversation, recipient);
     } else if (event.eventName === MESSAGE_EVENT.DELETED) {
       const lastMessage = await this.messageModel
         .findOne({ conversationId: conversation._id })
@@ -158,5 +165,36 @@ export class MessageListener {
     const { message, conversation } = event.data;
     const roomName = this.streamService.getRoomName(conversation._id, conversation.type);
     await this.socketUserService.emitToRoom(roomName, `message_${event.eventName}_conversation_${conversation._id}`, message);
+  }
+
+  private async handleMailNotification(conversation, recipient): Promise<void> {
+    let notification = await this.NotificationModel.findOne({
+      recipientId: recipient.sourceId,
+      conversationId: conversation._id
+    });
+
+    if (!notification) {
+      notification = new this.NotificationModel({
+        recipientId: recipient.sourceId,
+        conversationId: conversation._id,
+        totalNotReadMessage: 0,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
+
+    const user = recipient.source === 'performer' ? await this.performerService.findById(recipient.sourceId) : await this.userService.findById(recipient.sourceId);
+    if (user && user.email) {
+      if (notification.totalNotReadMessage === 0) {
+        await this.mailService.send({
+          subject: 'Notification Read Message',
+          to: user?.email,
+          data: {
+            performerName: user?.name || user?.username || 'N/a'
+          },
+          template: 'mail-notification-dm'
+        });
+      }
+    }
   }
 }

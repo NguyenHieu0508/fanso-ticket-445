@@ -14,6 +14,8 @@ import { MessageController } from './controllers/message.controller';
 import { BlockModule } from '../block/block.module';
 import { UtilsModule } from '../utils/utils.module';
 import { StreamModule } from '../stream/stream.module';
+import { MailerModule } from '../mailer/mailer.module';
+import { ScheduleNotificationDMAgendaJob } from './job';
 
 @Module({
   imports: [
@@ -26,7 +28,9 @@ import { StreamModule } from '../stream/stream.module';
     forwardRef(() => FileModule),
     forwardRef(() => SubscriptionModule),
     forwardRef(() => BlockModule),
-    forwardRef(() => StreamModule)
+    forwardRef(() => StreamModule),
+    forwardRef(() => MailerModule)
+
   ],
   providers: [
     ...messageProviders,
@@ -37,7 +41,8 @@ import { StreamModule } from '../stream/stream.module';
     NotificationMessageService,
     MessageListener,
     DeleteUserMessageListener,
-    NewSubscriptionListener
+    NewSubscriptionListener,
+    ScheduleNotificationDMAgendaJob
   ],
   controllers: [ConversationController, MessageController],
   exports: [ConversationService, MessageService]

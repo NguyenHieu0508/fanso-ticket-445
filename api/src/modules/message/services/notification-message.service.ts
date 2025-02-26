@@ -13,6 +13,10 @@ export class NotificationMessageService {
     private readonly socketUserService: SocketUserService
   ) { }
 
+  public async find(params: any): Promise<NotificationMessageModel[]> {
+    return this.notificationMessageModel.find(params);
+  }
+
   public async recipientReadAllMessageInConversation(user: UserDto, conversationId: string): Promise<any> {
     await this.notificationMessageModel.updateOne({
       recipientId: user._id,
