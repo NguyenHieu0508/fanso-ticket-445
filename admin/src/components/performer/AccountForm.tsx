@@ -340,10 +340,11 @@ export class AccountForm extends PureComponent<IProps> {
           submitVal.supportText = this._supportText;
           submitVal.adminSupportText = this._adminSupportText;
           if (educationType !== 'High School') submitVal.schoolName = '';
-          if (educationType !== 'College') {
+          if (educationType === 'High School') {
             submitVal.education = '';
             submitVal.previousSchoolName = '';
           }
+          if (educationType === 'Other') submitVal.previousSchoolName = '';
           onFinish(submitVal);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
