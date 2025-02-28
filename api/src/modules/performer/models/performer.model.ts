@@ -144,6 +144,8 @@ export class PerformerModel extends Document {
 
   education: string;
 
+  educationType : string;
+
   sport: string;
 
   position: string;
@@ -169,6 +171,12 @@ export class PerformerModel extends Document {
   schoolName: string;
 
   previousSchoolName :string;
+
+  schoolCity:string;
+
+  schoolState:string;
+
+  schoolCountry:string;
 
   invitationCode: string;
 

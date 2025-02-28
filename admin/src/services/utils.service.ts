@@ -6,6 +6,10 @@ export class UtilsService extends APIRequest {
     return this.get('/countries/list');
   }
 
+  async statesList(countryCode: string) {
+    return this.get(`/states/${countryCode}`);
+  }
+
   languagesList(): Promise<IResponse<ILangguges>> {
     return this.get('/languages/list');
   }

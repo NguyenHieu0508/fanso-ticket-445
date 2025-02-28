@@ -111,6 +111,12 @@ export interface IPerformer {
 
   previousSchoolName :string;
 
+  schoolCity:string;
+
+  schoolState:string;
+
+  schoolCountry:string;
+
   invitationCode: string;
 
   stripeCurrentlyDue : string[];

@@ -304,6 +304,15 @@ const performerSchema = new mongoose.Schema({
   previousSchoolName: {
     type: String
   },
+  schoolCity: {
+    type: String
+  },
+  schoolState: {
+    type: String
+  },
+  schoolCountry: {
+    type: String
+  },
   invitationCode: {
     type: String
   },
@@ -387,8 +396,10 @@ const performerSchema = new mongoose.Schema({
   },
   isVirtualPerformer: {
     type: Boolean
+  },
+  educationType: {
+    type: String
   }
-
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

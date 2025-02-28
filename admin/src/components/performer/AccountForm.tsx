@@ -28,7 +28,8 @@ import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
   authService,
-  performerService
+  performerService,
+  utilsService
 } from '@services/index';
 import Router from 'next/router';
 import { VideoPlayer } from '@components/common';
@@ -118,6 +119,7 @@ export class AccountForm extends PureComponent<IProps> {
     teamTabName: 'All Sports',
     schools: { data: [], total: 0 },
     teams: { data: [], total: 0 },
+    states: [],
     showSchoolName: false,
     showSelectCollege: true,
     educationPage: 1,
@@ -135,6 +137,7 @@ export class AccountForm extends PureComponent<IProps> {
     if (!this.formRef) this.formRef = createRef();
     this.getSchoolsList(false, true);
     this.getTeamsList(false, true);
+    this.handleGetStates('US');
     const { performer } = this.props;
     if (performer) {
       this._bio = performer.bio;
@@ -149,7 +152,7 @@ export class AccountForm extends PureComponent<IProps> {
         educationTabValue: performer?.schoolName ? 'High School' : 'College',
         educationTabName: performer?.schoolName ? 'High School' : 'College',
         educationType: performer?.schoolName ? 'High School' : 'College',
-        showSchoolName: !!performer?.schoolName,
+        showSchoolName: ['Other', 'High School'].includes(performer?.educationType),
         showSelectCollege: !performer?.schoolName
       });
     }
@@ -218,7 +221,7 @@ export class AccountForm extends PureComponent<IProps> {
           educationType: value,
           educationTabValue: value,
           educationTabName: educationOptions.find((s) => s.value === value)?.label,
-          showSchoolName: value === 'High School',
+          showSchoolName: value === 'High School' || value === 'Other',
           showSelectCollege: value === 'College'
         });
         break;
@@ -291,6 +294,16 @@ export class AccountForm extends PureComponent<IProps> {
     }
   };
 
+  handleGetStates = async (countryCode) => {
+    const { performer } = this.props;
+    const resp = await utilsService.statesList(countryCode);
+    this.setState({ states: resp.data });
+    const eState = resp.data.find((s) => s === performer?.bankingInformation?.state);
+    if (eState) {
+      this.formRef.setFieldsValue({ state: eState });
+    }
+  };
+
   render() {
     const {
       performer,
@@ -318,7 +331,8 @@ export class AccountForm extends PureComponent<IProps> {
       showSelectCollege,
       showSchoolName,
       loading,
-      phoneValue
+      phoneValue,
+      states
     } = this.state;
     const uploadHeaders = {
       authorization: authService.getToken()
@@ -339,12 +353,16 @@ export class AccountForm extends PureComponent<IProps> {
           submitVal.bio = this._bio;
           submitVal.supportText = this._supportText;
           submitVal.adminSupportText = this._adminSupportText;
-          if (educationType !== 'High School') submitVal.schoolName = '';
-          if (educationType === 'High School') {
+          submitVal.educationType = educationType;
+          if (educationType !== 'College') {
             submitVal.education = '';
             submitVal.previousSchoolName = '';
+          } else {
+            submitVal.schoolName = '';
+            submitVal.schoolCity = '';
+            submitVal.schoolCountry = '';
+            submitVal.schoolState = '';
           }
-          if (educationType === 'Other') submitVal.previousSchoolName = '';
           onFinish(submitVal);
         }}
         onFinishFailed={() => message.error('Please complete the required fields')}
@@ -359,6 +377,7 @@ export class AccountForm extends PureComponent<IProps> {
             }
             : {
               country: 'US',
+              schoolCountry: 'US',
               status: 'active',
               languages: ['en'],
               dateOfBirth: '',
@@ -429,6 +448,54 @@ export class AccountForm extends PureComponent<IProps> {
               </Form.Item>
               ) }
             </Space>
+          </Col>
+          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
+            <Form.Item
+              name="schoolName"
+              validateTrigger={['onChange', 'onBlur']}
+            >
+              <Input placeholder="School Name" autoCapitalize="none" />
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
+            <Form.Item
+              name="schoolCity"
+              validateTrigger={['onChange', 'onBlur']}
+            >
+              <Input placeholder="City" autoCapitalize="none" />
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
+            <Form.Item name="schoolCountry">
+              <Select
+                showSearch
+                onChange={(val: string) => this.handleGetStates(val)}
+              >
+                {COUNTRIES.map((country) => (
+                  <Select.Option key={country.code} value={country.code} style={{ display: 'flex', alignItems: 'center' }}>
+
+                    <Image height={20} width={20} src={country.flag} alt="flag" />
+                    &nbsp;&nbsp;
+                    {country.name}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
+            <Form.Item name="schoolState">
+              <Select
+                placeholder="State"
+                optionFilterProp="label"
+                showSearch
+              >
+                {states.map((state) => (
+                  <Select.Option value={state} label={state} key={state}>
+                    {state}
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
           </Col>
           <Divider>Sport</Divider>
           <Col span={24} style={{ textAlign: 'center' }}>
@@ -670,7 +737,17 @@ export class AccountForm extends PureComponent<IProps> {
           </Col>
           <Col xs={12} md={12}>
             <Form.Item name="state" label="State">
-              <Input />
+              <Select
+                placeholder="State"
+                optionFilterProp="label"
+                showSearch
+              >
+                {states.map((state) => (
+                  <Select.Option value={state} label={state} key={state}>
+                    {state}
+                  </Select.Option>
+                ))}
+              </Select>
             </Form.Item>
           </Col>
           <Col xs={12} md={12}>
@@ -686,15 +763,6 @@ export class AccountForm extends PureComponent<IProps> {
           <Col xs={12} md={12}>
             <Form.Item name="zipcode" label="Zipcode">
               <Input placeholder="Enter the zipcode" />
-            </Form.Item>
-          </Col>
-          <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-            <Form.Item
-              name="schoolName"
-              validateTrigger={['onChange', 'onBlur']}
-              label="School Name"
-            >
-              <Input />
             </Form.Item>
           </Col>
           <Col md={12} xs={24} style={{ display: educationType === 'College' ? 'block' : 'none' }}>

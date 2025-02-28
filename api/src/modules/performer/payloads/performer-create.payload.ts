@@ -264,6 +264,26 @@ export class PerformerRegisterPayload {
   @IsString()
   @IsOptional()
     previousSchoolName: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolCity:string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolState:string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolCountry:string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    educationType : string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {

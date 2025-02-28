@@ -80,6 +80,7 @@ export interface IPerformer {
   team: any;
   sport: any;
   education: any;
+  educationType : string;
   supportText : string;
   adminSupportText : string;
   receiveSupport : string;

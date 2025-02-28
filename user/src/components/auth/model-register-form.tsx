@@ -187,7 +187,7 @@ function ModelRegisterForm({
       if (!isAgreed) {
         return message.error('You must agree to all terms in order to register.');
       }
-      const data = { ...values, phone: phoneValue };
+      const data = { ...values, phone: phoneValue, educationType };
       setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
@@ -210,7 +210,7 @@ function ModelRegisterForm({
         setEducationTabValue(value);
         const tabName = educationOptions.filter((s) => s.value === value);
         setEducationTabName(tabName[0].label);
-        setShowSchoolName(value === 'High School');
+        setShowSchoolName(['High School', 'Other'].includes(value));
         setShowSelectSchool(value === 'College');
         break;
       }
@@ -239,7 +239,8 @@ function ModelRegisterForm({
           name="creator_register"
           initialValues={{
             country: 'US',
-            dateOfBirth: ''
+            dateOfBirth: '',
+            schoolCountry: 'US'
           }}
           onFinish={register}
           scrollToFirstError
@@ -325,6 +326,57 @@ function ModelRegisterForm({
                     </Form.Item>
                     ) }
                   </Space>
+                </Col>
+                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
+                  <Form.Item
+                    name="schoolName"
+                    validateTrigger={['onChange', 'onBlur']}
+
+                  >
+                    <Input placeholder="School Name" autoCapitalize="none" />
+                  </Form.Item>
+                </Col>
+                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
+                  <Form.Item
+                    name="schoolCity"
+                    validateTrigger={['onChange', 'onBlur']}
+                  >
+                    <Input placeholder="City" autoCapitalize="none" />
+                  </Form.Item>
+                </Col>
+                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
+                  <Form.Item name="schoolCountry" rules={[{ required: true }]}>
+                    <Select
+                      showSearch
+                      optionFilterProp="label"
+                      onChange={(val: string) => handleGetStates(val)}
+
+                    >
+                      {COUNTRIES.map((c) => (
+                        <Option value={c.code} key={c.code} label={c.name}>
+                          <img alt="country_flag" src={c.flag} width="25px" />
+                          {' '}
+                          {c.name}
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </Col>
+                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
+                  <Form.Item name="schoolState">
+                    <Select
+                      disabled={formRef.getFieldValue('schoolCountry') !== 'US'}
+                      placeholder="State"
+                      optionFilterProp="label"
+                      showSearch
+                    >
+                      {states.map((state) => (
+                        <Option value={state} label={state} key={state}>
+                          {state}
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
                 </Col>
                 <Divider>Sport</Divider>
                 <Col span={24} style={{ textAlign: 'center' }}>
@@ -513,15 +565,6 @@ function ModelRegisterForm({
                     validateTrigger={['onChange', 'onBlur']}
                   >
                     <Input placeholder="City" autoCapitalize="none" />
-                  </Form.Item>
-                </Col>
-                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-                  <Form.Item
-                    name="schoolName"
-                    validateTrigger={['onChange', 'onBlur']}
-
-                  >
-                    <Input placeholder="School Name" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>

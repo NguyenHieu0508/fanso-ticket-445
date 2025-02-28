@@ -163,6 +163,8 @@ export class PerformerDto {
 
   commissionPercentage: number;
 
+  educationType : string;
+
   education: {
     id: string;
 
@@ -236,6 +238,12 @@ export class PerformerDto {
   schoolName: string;
 
   previousSchoolName :string;
+
+  schoolCity:string;
+
+  schoolState:string;
+
+  schoolCountry:string;
 
   invitationCode: string;
 
@@ -360,6 +368,7 @@ export class PerformerDto {
         'commissionPercentage',
         'isFeatured',
         'education',
+        'educationType',
         'sport',
         'position',
         'jersey',
@@ -373,6 +382,9 @@ export class PerformerDto {
         'managerPhoneNumber',
         'schoolName',
         'previousSchoolName',
+        'schoolCity',
+        'schoolState',
+        'schoolCountry',
         'invitationCode',
         'idNumber',
         'hideAccount',
@@ -439,6 +451,7 @@ export class PerformerDto {
       isFeatured: this.isFeatured,
       sport: this.sport,
       education: this.education,
+      educationType: this.educationType,
       position: this.position,
       jersey: this.jersey,
       instagram: this.instagram,
@@ -451,6 +464,9 @@ export class PerformerDto {
       managerPhoneNumber: this.managerPhoneNumber,
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
+      schoolCity: this.schoolCity,
+      schoolState: this.schoolState,
+      schoolCountry: this.schoolCountry,
       invitationCode: this.invitationCode,
       stripeCurrentlyDue: this.stripeCurrentlyDue,
       stripeRiskReview: this.stripeRiskReview,
@@ -619,6 +635,7 @@ export class PerformerDto {
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured,
       education: this.education,
+      educationType: this.educationType,
       sport: this.sport,
       position: this.position,
       jersey: this.jersey,
@@ -630,6 +647,9 @@ export class PerformerDto {
       managerEmail: this.managerEmail,
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
+      schoolCity: this.schoolCity,
+      schoolState: this.schoolState,
+      schoolCountry: this.schoolCountry,
       personalWeb: this.personalWeb,
       stripeConnected: this.stripeConnected,
       stripeCurrentlyDue: this.stripeCurrentlyDue,
