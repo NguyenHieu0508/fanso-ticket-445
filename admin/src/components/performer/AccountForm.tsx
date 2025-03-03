@@ -453,6 +453,7 @@ export class AccountForm extends PureComponent<IProps> {
             <Form.Item
               name="schoolName"
               validateTrigger={['onChange', 'onBlur']}
+              rules={[{ required: !!showSchoolName }]}
             >
               <Input placeholder="School Name" autoCapitalize="none" />
             </Form.Item>
