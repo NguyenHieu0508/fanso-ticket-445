@@ -13,7 +13,7 @@ import { MailerService } from 'src/modules/mailer';
 import { SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA, SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA } from '../constants';
 import { ConversationService, NotificationMessageService } from '../services';
 
-const SCHEDULE_JOB_REPEAT_PATTERN = '0 0 * * *'; // run job every 5m
+const SCHEDULE_JOB_REPEAT_PATTERN = '0 0 * * *';
 
 @Injectable()
 export class ScheduleNotificationDMAgendaJob {
@@ -57,12 +57,12 @@ export class ScheduleNotificationDMAgendaJob {
       } = job.opts;
       if (repeat.jobId !== SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
 
-      const notifications = await this.notificationMessageService.find({ totalNotReadMessage: { $gt: 0 } });
+      const notifications = await this.notificationMessageService.find({ totalNotReadMessage: { $gt: 0 }, lastSeenMessage: { $lt: moment().subtract(1, 'days').toDate() } });
 
       const conversationIds = uniq(
         notifications.map((f) => f.conversationId.toString())
       );
-      const unreadConversations = await this.conversationService.find({ _id: { $in: conversationIds }, lastMessageCreatedAt: { $lt: moment().subtract(1, 'days').toDate() } });
+      const unreadConversations = await this.conversationService.find({ _id: { $in: conversationIds } });
       const sourceIds = uniq(
         unreadConversations
           .map((f) => f.recipients?.[1]?.sourceId?.toString())

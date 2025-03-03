@@ -21,7 +21,7 @@ export class NotificationMessageService {
     await this.notificationMessageModel.updateOne({
       recipientId: user._id,
       conversationId
-    }, { totalNotReadMessage: 0 });
+    }, { totalNotReadMessage: 0, lastSeenMessage: Date.now() });
     const total = await this.countTotalNotReadMessage(user._id);
     await this.socketUserService.emitToUsers(user._id, 'nofify_read_messages_in_conversation', total);
     return { ok: true };

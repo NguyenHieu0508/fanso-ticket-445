@@ -7,6 +7,8 @@ export class NotificationMessageModel extends Document {
 
   recipientId: Types.ObjectId;
 
+  lastSeenMessage : Date;
+
   createdAt: Date;
 
   updatedAt: Date;
