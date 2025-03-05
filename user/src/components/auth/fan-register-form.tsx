@@ -46,15 +46,6 @@ function FanRegisterForm({
 
   return (
     <div className="main-container">
-      {!isModal && (
-      <p className="text-center">
-        <small>
-          Do not create an account on this page if you are an athlete. Athletes must create an account on
-          {' '}
-          <a href="/auth/athlete-register">this link</a>
-        </small>
-      </p>
-      ) }
       <div className={classNames(style['register-box'])}>
         <div className={classNames(style['content-left'], { [style.modal]: isModal })}>
           {
