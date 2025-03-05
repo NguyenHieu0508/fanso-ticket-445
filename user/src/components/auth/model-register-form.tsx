@@ -331,7 +331,7 @@ function ModelRegisterForm({
                   <Form.Item
                     name="schoolName"
                     validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: !!showSchoolName }]}
+                    rules={[{ required: educationType === 'High School' }]}
                   >
                     <Input placeholder="School Name" autoCapitalize="none" />
                   </Form.Item>

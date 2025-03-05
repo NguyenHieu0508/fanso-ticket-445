@@ -10,8 +10,9 @@ import { PerformerService } from 'src/modules/performer/services';
 import { uniq } from 'lodash';
 import * as moment from 'moment';
 import { MailerService } from 'src/modules/mailer';
+import { UserService } from 'src/modules/user/services';
 import { SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA, SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA } from '../constants';
-import { ConversationService, NotificationMessageService } from '../services';
+import { NotificationMessageService } from '../services';
 
 const SCHEDULE_JOB_REPEAT_PATTERN = '0 0 * * *';
 
@@ -21,8 +22,8 @@ export class ScheduleNotificationDMAgendaJob {
     private readonly queueService: QueueService,
     private readonly logger: DBLoggerService,
     private readonly performerService: PerformerService,
+    private readonly userService: UserService,
     private readonly notificationMessageService: NotificationMessageService,
-    private readonly conversationService: ConversationService,
     private readonly mailService: MailerService
 
   ) {
@@ -57,22 +58,31 @@ export class ScheduleNotificationDMAgendaJob {
       } = job.opts;
       if (repeat.jobId !== SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
 
-      const notifications = await this.notificationMessageService.find({ totalNotReadMessage: { $gt: 0 }, lastSeenMessage: { $lt: moment().subtract(1, 'days').toDate() } });
-
-      const conversationIds = uniq(
-        notifications.map((f) => f.conversationId.toString())
+      const unreadNotifications = await this.notificationMessageService.find({ totalNotReadMessage: { $gt: 0 }, lastSeenMessage: { $lt: moment().subtract(1, 'days').toDate() } });
+      const recipientIds = uniq(
+        unreadNotifications.map((f) => f.recipientId.toString())
       );
-      const unreadConversations = await this.conversationService.find({ _id: { $in: conversationIds } });
-      const sourceIds = uniq(
-        unreadConversations
-          .map((f) => f.recipients?.[1]?.sourceId?.toString())
-          .filter(Boolean)
-      );
+      const recipientPerformerInfos = await this.performerService.find({ _id: { $in: recipientIds } });
+      const recipientUserInfos = await this.userService.find({ _id: { $in: recipientIds } });
 
-      const recipientInfos = await this.performerService.find({ _id: { $in: sourceIds } });
       // push user to queue sent mail
-      await Promise.all(
-        recipientInfos.map((recipient) => {
+      await Promise.all([
+        recipientPerformerInfos.map((recipient) => {
+          if (!recipient.email) return;
+          this.queueService.add(
+            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+            {
+              data: {
+                email: recipient.email,
+                name: recipient.name
+              }
+            }
+          );
+          // eslint-disable-next-line consistent-return
+          return true;
+        }),
+        recipientUserInfos.map((recipient) => {
           if (!recipient.email) return;
           this.queueService.add(
             SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
@@ -87,7 +97,7 @@ export class ScheduleNotificationDMAgendaJob {
           // eslint-disable-next-line consistent-return
           return true;
         })
-      );
+      ]);
     } catch (e) {
       this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
     } finally {
