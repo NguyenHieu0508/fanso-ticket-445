@@ -39,15 +39,6 @@ export class AdminTeamController {
     return DataResponse.ok(data);
   }
 
-  // @Put(':teamId')
-  // async addAthleteToRoster(@Param('teamId') teamId: string, @Param('athleteId') athleteId: string) {
-  //   return this.teamService.addAthleteToRoster(teamId, athleteId);
-  // }
-
-  // @Put(':teamId/roster/:athleteId/remove')
-  // async removeAthleteFromRoster(@Param('teamId') teamId: string, @Param('athleteId') athleteId: string) {
-  //   return this.teamService.removeAthleteFromRoster(teamId, athleteId);
-  // }
   @Delete(':teamId')
   @HttpCode(HttpStatus.OK)
   @Roles('admin')

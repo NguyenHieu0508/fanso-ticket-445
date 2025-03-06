@@ -43,6 +43,10 @@ export interface ITeam {
 
   tiktok? : string;
 
+  twitter?: string;
+
+  teamWeb?: string;
+
   isTeamSubscribed : boolean;
 
   isTeamMember : boolean;

@@ -5,15 +5,9 @@ import {
   IsString
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-
 import { Types } from 'mongoose';
 
-export class CreateTeamPayload {
-  @IsNotEmpty()
-  @IsString()
-  @ApiProperty({ description: 'Name of the team' })
-    name: string;
-
+export class UpdateTeamPayload {
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Description of the team', nullable: true })
@@ -87,16 +81,68 @@ export class CreateTeamPayload {
 
   @IsOptional()
   @IsString()
+  @ApiProperty({ description: 'Twitter link', nullable: true })
+    twitter: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: 'Web link', nullable: true })
+    teamWeb: string;
+
+  @IsOptional()
+  @IsString()
   @ApiProperty({ description: 'Player of the week content', nullable: true })
     potwContent : string;
-
-  @IsNotEmpty()
-  @IsString()
-  @ApiProperty()
-    slug: string;
 
   @IsOptional()
   @IsBoolean()
   @ApiProperty()
     hidePOTW: boolean;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    education: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    sport: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolCity:string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolState:string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolCountry:string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    educationType : string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolName: string;
+}
+
+export class CreateTeamPayload extends UpdateTeamPayload {
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty({ description: 'Name of the team' })
+    name: string;
+
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty()
+    slug: string;
 }

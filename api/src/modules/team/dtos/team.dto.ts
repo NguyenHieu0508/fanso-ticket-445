@@ -56,6 +56,10 @@ export class TeamDto {
 
   tiktok?: string;
 
+  twitter?: string;
+
+  teamWeb?: string;
+
   isTeamSubscribed: boolean;
 
   isTeamMember: boolean;
@@ -71,6 +75,20 @@ export class TeamDto {
   availableBalance : number;
 
   pendingBalance : number;
+
+  schoolName: string;
+
+  schoolCity:string;
+
+  schoolState:string;
+
+  schoolCountry:string;
+
+  educationType : string;
+
+  education : any;
+
+  sport : any;
 
   createdAt: Date;
 
@@ -107,6 +125,8 @@ export class TeamDto {
           'managerBankAccount',
           'instagram',
           'tiktok',
+          'twitter',
+          'teamWeb',
           'isTeamSubscribed',
           'isTeamMember',
           'isStripeConnected',
@@ -115,6 +135,13 @@ export class TeamDto {
           'totalBalance',
           'availableBalance',
           'pendingBalance',
+          'schoolName',
+          'schoolCity',
+          'schoolState',
+          'schoolCountry',
+          'educationType',
+          'education',
+          'sport',
           'createdAt',
           'updatedAt'
         ])
@@ -139,6 +166,8 @@ export class TeamDto {
       managerBankAccount: this.managerBankAccount,
       tiktok: this.tiktok,
       instagram: this.instagram,
+      twitter: this.twitter,
+      teamWeb: this.teamWeb,
       isTeamSubscribed: this.isTeamSubscribed,
       isTeamMember: this.isTeamMember,
       isStripeConnected: this.isStripeConnected,
@@ -147,6 +176,13 @@ export class TeamDto {
       totalBalance: this.totalBalance,
       availableBalance: this.availableBalance,
       pendingBalance: this.pendingBalance,
+      schoolName: this.schoolName,
+      schoolCity: this.schoolCity,
+      schoolState: this.schoolState,
+      schoolCountry: this.schoolCountry,
+      educationType: this.educationType,
+      education: this.education,
+      sport: this.sport,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

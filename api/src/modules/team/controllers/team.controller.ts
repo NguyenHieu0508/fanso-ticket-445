@@ -4,13 +4,17 @@ import {
   HttpStatus,
   UseGuards,
   UsePipes,
-  ValidationPipe
+  ValidationPipe,
+  Body,
+  Put,
+  Post
 } from '@nestjs/common';
-import { LoadUser } from 'src/modules/auth/guards';
+import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
-import { CurrentUser } from 'src/modules/auth';
+import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { TeamService } from '../services';
+import { CreateTeamPayload, UpdateTeamPayload } from '../payloads';
 
 @Controller('team')
 export class TeamController {
@@ -40,8 +44,28 @@ export class TeamController {
     return DataResponse.ok(data);
   }
 
-// @Put(':teamId')
-//   async updateTeam(@Param('teamId') teamId: string, @Body() updateTeamDto: Partial<Team>) {
-//     return this.teamService.updateTeam(teamId, updateTeamDto);
-//   }
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @Put('/:teamId')
+  async updateTeam(
+    @Param('teamId') teamId: string,
+    @Body()payload : UpdateTeamPayload
+  ) {
+    const data = await this.teamService.seftUpdateTeam(teamId, payload);
+    return DataResponse.ok(data);
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async createTeam(
+    @Body() payload : CreateTeamPayload
+  ) {
+    const data = await this.teamService.createTeam(payload);
+    return DataResponse.ok(data);
+  }
 }

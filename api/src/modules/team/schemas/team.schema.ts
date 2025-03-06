@@ -3,11 +3,37 @@ import { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class Team extends Document {
+  @Prop({
+    type: Types.ObjectId, ref: 'Athlete', default: null, index: true
+  })
+    creatorId?: Types.ObjectId;
+
   @Prop({ required: true })
     name: string;
 
   @Prop()
     description: string;
+
+  @Prop()
+    educationType: string;
+
+  @Prop()
+    education: string;
+
+  @Prop()
+    schoolName: string;
+
+  @Prop()
+    schoolCity: string;
+
+  @Prop()
+    schoolState: string;
+
+  @Prop()
+    schoolCountry: string;
+
+  @Prop()
+    sport: string;
 
   // Array of athlete ObjectIds for the roster
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
@@ -77,6 +103,12 @@ export class Team extends Document {
 
   @Prop()
     tiktok: string;
+
+  @Prop()
+    twitter: string;
+
+  @Prop()
+    teamWeb: string;
 
   @Prop()
     potwContent : string;

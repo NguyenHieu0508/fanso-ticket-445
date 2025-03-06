@@ -17,7 +17,7 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
 import { ObjectId } from 'mongodb';
-import { CreateTeamPayload } from '../payloads';
+import { CreateTeamPayload, UpdateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
 @Injectable()
@@ -224,6 +224,27 @@ export class TeamService {
         { $pull: { teamIds: team._id } }
       );
     }
+    const dto = new TeamDto(team.toObject());
+    return dto;
+  }
+
+  async seftUpdateTeam(teamId: string, updateTeamPayload: UpdateTeamPayload): Promise<TeamDto> {
+    const team = await this.findById(teamId);
+    if (!team) {
+      throw new EntityNotFoundException();
+    }
+    merge(team, updateTeamPayload);
+    if (updateTeamPayload.owners) {
+      team.owners = updateTeamPayload.owners;
+    }
+    if (updateTeamPayload.memberIds) {
+      team.memberIds = updateTeamPayload.memberIds;
+    }
+    if (updateTeamPayload.virtualMemberIds) {
+      team.virtualMemberIds = updateTeamPayload.virtualMemberIds;
+    }
+    team.updatedAt = new Date();
+    await team.save();
     const dto = new TeamDto(team.toObject());
     return dto;
   }

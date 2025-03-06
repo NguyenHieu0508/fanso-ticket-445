@@ -261,7 +261,6 @@ function ModelRegisterForm({
                           placeholder={`Select ${educationTabName}`}
                           onChange={handleSelectEducation}
                         >
-
                           {otherCollege.concat(schools.data).map((s : any) => (
                             <Select.Option key={s.id} value={s.id}>
                               {s.displayName || s.fullName}

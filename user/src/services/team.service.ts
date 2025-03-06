@@ -24,6 +24,10 @@ export class TeamService extends APIRequest {
     return this.post('/team', payload);
   }
 
+  update(payload: any, id : string) {
+    return this.put(`/team/${id}`, payload);
+  }
+
   getPosterUploadUrl(performerId: string) {
     return `${publicRuntimeConfig.API_ENDPOINT}/team/${performerId}/poster/upload`;
   }
@@ -41,6 +45,12 @@ export class TeamService extends APIRequest {
   uploadPoster(file: File, teamId: string) {
     return this.upload(`/team/${teamId}/poster/upload`, [
       { file, fieldname: 'team-poster' }
+    ]);
+  }
+
+  uploadBanner(file: File, teamId: string) {
+    return this.upload(`/team/${teamId}/support-banner/upload`, [
+      { file, fieldname: 'team-banner-support' }
     ]);
   }
 
@@ -70,6 +80,10 @@ export class TeamService extends APIRequest {
 
   getBalances(id: string) {
     return this.get(`/team/${id}/balances`);
+  }
+
+  getBannerUploadUrl(teamId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${teamId}/support-banner/upload`;
   }
 }
 

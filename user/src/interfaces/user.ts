@@ -19,5 +19,6 @@ export interface IUser {
   balance: number;
   stats: any;
   stripeInfo : any
+  bankingInformation : any;
 
 }
