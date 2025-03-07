@@ -24,7 +24,10 @@ import { COUNTRIES } from 'src/constants';
 import { showError } from '@lib/utils';
 import { utilsService } from '@services/utils.service';
 import { useSelector } from 'react-redux';
+import dynamic from 'next/dynamic';
 import style from './form-team.module.scss';
+
+const LoginForm = dynamic(() => import('@components/auth/login-form'));
 
 interface IProps {
   submit: Function;
@@ -87,6 +90,7 @@ export function FormRegisterTeam({
   const [selectedCollege, setSelectedCollege] = useState(null);
   const [selectedSport, setSelectedSport] = useState(null);
   const [creatorRole, setCreatorRole] = useState('manager');
+  const [authForm, setAuthForm] = useState('login');
   const [educationPage, setEducationPage] = useState(1);
   const [limit] = useState(99);
   const [q, setQ] = useState('');
@@ -289,7 +293,7 @@ export function FormRegisterTeam({
           <Form.Item
             name="schoolName"
             validateTrigger={['onChange', 'onBlur']}
-            rules={[{ required: !!showSchoolName }]}
+            rules={[{ required: educationType === 'High School' }]}
           >
             <Input placeholder="School Name" autoCapitalize="none" />
           </Form.Item>
@@ -303,7 +307,7 @@ export function FormRegisterTeam({
           </Form.Item>
         </Col>
         <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-          <Form.Item name="schoolCountry" rules={[{ required: true }]}>
+          <Form.Item name="schoolCountry">
             <Select
               showSearch
               optionFilterProp="label"
@@ -355,7 +359,6 @@ export function FormRegisterTeam({
             </Form.Item>
           </Space>
         </Col>
-
         <Divider> Team info </Divider>
         <Col md={12} xs={24}>
           <Form.Item name="name" rules={[{ required: true, message: 'Please input name of team!' }]} label="Name">
@@ -373,15 +376,28 @@ export function FormRegisterTeam({
           </Form.Item>
         </Col>
         <h2 style={{ width: '100%' }}>I am</h2>
-        <Col md={12} xs={24}>
+        <Col span={24}>
           <Form.Item>
-            <Radio.Group className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
+            <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
               <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
               <Radio key="coach" value="coach">A team coach</Radio>
               <Radio key="athlete" value="athlete">An athlete on the team</Radio>
             </Radio.Group>
           </Form.Item>
         </Col>
+        {/* {!currentUser?._id && (
+        <Col span={24}>
+          <Divider>User info</Divider>
+          <h2>You are not logged in.</h2>
+          <Radio.Group defaultValue="login" className={style['radio-vertical-group']} value={authForm} onChange={(e) => setAuthForm(e.target.value)}>
+            <Radio key="login" value="login">Log in to your exsting booster.club account</Radio>
+            <div style={{ width: '100%', textAlign: 'left' }}>
+              <LoginForm />
+            </div>
+            <Radio key="register" value="register">Create a booster.club account</Radio>
+          </Radio.Group>
+        </Col>
+        )} */}
         <Col md={24} xs={24} className="text-center">
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={submitting} disabled={submitting}>

@@ -28,10 +28,12 @@ interface IProps {
   image?: string;
   uploadUrl?: string;
   onUploaded?: Function;
+  options?: any;
 }
 
 export function AvatarUpload({
-  image, uploadUrl, onUploaded
+  image, uploadUrl, onUploaded,
+  options
 }: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [imageUrl, setImageUrl] = useState<string>(image || '/no-avatar.jpg');
@@ -75,7 +77,7 @@ export function AvatarUpload({
       <ImgCrop rotationSlider cropShape="round" quality={1} modalTitle="Edit Avatar" modalWidth={767}>
         <Upload
           accept="image/*"
-          name="avatar"
+          name={options?.fieldName || 'avatar'}
           listType="picture-card"
           className="avatar-uploader"
           showUploadList={false}
@@ -102,5 +104,6 @@ export function AvatarUpload({
 AvatarUpload.defaultProps = {
   onUploaded: () => {},
   uploadUrl: '',
-  image: ''
+  image: '',
+  options: {}
 };

@@ -36,7 +36,7 @@ function Team({
         message: (error?.message || router.query.message) as string
       });
     }
-    if (currentUser && currentUser._id.toString() !== team.managerBankAccountId.toString()) {
+    if (currentUser && currentUser._id.toString() !== team?.managerBankAccountId?.toString()) {
       message.error('You not have permission to manage this team.', 10);
       setErr({
         statusCode: parseInt(`${'403'}`, 10),

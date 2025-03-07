@@ -3,9 +3,7 @@ import {
   Button, Divider, Form, Input
 } from 'antd';
 import Link from 'next/link';
-import { connect, ConnectedProps } from 'react-redux';
-
-import { PropsFromRedux } from '@components/common/footer';
+import { connect } from 'react-redux';
 import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({

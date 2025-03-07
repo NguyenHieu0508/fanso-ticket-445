@@ -7,12 +7,15 @@ import {
   ValidationPipe,
   Body,
   Put,
-  Post
+  Post,
+  UseInterceptors
 } from '@nestjs/common';
 import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
-import { DataResponse } from 'src/kernel';
+import { DataResponse, getConfig } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
+import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
+import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { TeamService } from '../services';
 import { CreateTeamPayload, UpdateTeamPayload } from '../payloads';
 
@@ -67,5 +70,77 @@ export class TeamController {
   ) {
     const data = await this.teamService.createTeam(payload);
     return DataResponse.ok(data);
+  }
+
+  @Post('/:teamId/logo/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('file', 'team-logo', {
+      destination: getConfig('file').teamLogoDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadTeamLogo(
+    @FileUploaded() file: FileDto,
+    @Param('teamId') teamId: string
+  ): Promise<any> {
+    await this.teamService.updateLogo(teamId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/:teamId/poster/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('flie', 'team-poster', {
+      destination: getConfig('file').teamPosterDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadTeamPoster(
+    @FileUploaded() file: FileDto,
+    @Param('teamId') teamId: string
+  ): Promise<any> {
+    await this.teamService.updatePoster(teamId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/:teamId/support-banner/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('file', 'team-banner-support', {
+      destination: getConfig('file').teamBannerSupportDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadTeamBannerSupport(
+    @FileUploaded() file: FileDto,
+    @Param('teamId') teamId: string
+  ): Promise<any> {
+    await this.teamService.updateBanner(teamId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
   }
 }

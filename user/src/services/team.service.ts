@@ -36,6 +36,10 @@ export class TeamService extends APIRequest {
     return `${publicRuntimeConfig.API_ENDPOINT}/team/${performerId}/logo/upload`;
   }
 
+  getBannerUploadUrl(teamId: string) {
+    return `${publicRuntimeConfig.API_ENDPOINT}/team/${teamId}/support-banner/upload`;
+  }
+
   uploadLogo(file: File, teamId: string) {
     return this.upload(`/team/${teamId}/logo/upload`, [
       { file, fieldname: 'team-logo' }
@@ -80,10 +84,6 @@ export class TeamService extends APIRequest {
 
   getBalances(id: string) {
     return this.get(`/team/${id}/balances`);
-  }
-
-  getBannerUploadUrl(teamId: string) {
-    return `${publicRuntimeConfig.API_ENDPOINT}/admin/team/${teamId}/support-banner/upload`;
   }
 }
 

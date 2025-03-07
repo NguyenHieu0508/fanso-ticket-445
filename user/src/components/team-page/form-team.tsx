@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons';
 import { ITeam } from 'src/interfaces';
 import {
-  useEffect, useRef, useState
+  useRef, useState
 } from 'react';
 import { teamService } from '@services/team.service';
 import { AvatarUpload } from '@components/user/avatar-upload';
@@ -24,7 +24,6 @@ const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
 
 interface IProps {
   team?: ITeam;
-  onBeforeUpload?: Function;
   submit?: Function;
   submitting : boolean;
 }
@@ -39,18 +38,14 @@ const validateMessages = {
 };
 
 export function FormTeam({
-  team = null, onBeforeUpload, submit, submitting
+  team = null, submit, submitting
 }: IProps) {
   const _description = useRef(team?.description || '');
   const [formRef] = Form.useForm();
   const [uploadPercentage, setUploadPercentage] = useState(0);
-  const [posterUrl, setPosterUrl] = useState('');
-  const [supportBannerUrl, setSupportBannerUrl] = useState('');
-
-  useEffect(() => {
-    team && setPosterUrl(team?.poster?.url);
-    team && setSupportBannerUrl(team?.supportBanner?.url);
-  }, []);
+  const [posterUrl, setPosterUrl] = useState(team?.poster?.url || '');
+  const [supportBannerUrl, setSupportBannerUrl] = useState(team?.supportBanner?.url || '');
+  const [logoUrl, setLogoUrl] = useState(team?.logo?.url || '');
 
   return (
     <Form
@@ -79,13 +74,17 @@ export function FormTeam({
           >
             <div className={style['avatar-upload']}>
               <AvatarUpload
+                options={{ fieldName: 'team-logo' }}
                 uploadUrl={team ? teamService.getLogoUploadUrl(team?._id) : ''}
-                onUploaded={(f) => onBeforeUpload && onBeforeUpload(f, 'team-logo')}
-                image={team?.logo?.url || ''}
+                onUploaded={({ base64 }) => {
+                  setLogoUrl(base64);
+                }}
+                image={logoUrl}
               />
             </div>
             <div className={style['cover-upload']}>
               <CoverUpload
+                options={{ fieldName: 'team-poster' }}
                 image={team?.poster?.url || ''}
                 uploadUrl={team ? teamService.getPosterUploadUrl(team?._id) : ''}
                 onUploaded={({ base64 }) => {
@@ -176,6 +175,7 @@ export function FormTeam({
           >
             <div className={style['cover-upload']}>
               <CoverUpload
+                options={{ fieldName: 'team-banner-support' }}
                 image={team?.supportBanner?.url || ''}
                 uploadUrl={team ? teamService.getBannerUploadUrl(team?._id) : ''}
                 onUploaded={({ base64 }) => {
@@ -201,7 +201,6 @@ export function FormTeam({
 }
 
 FormTeam.defaultProps = {
-  onBeforeUpload: () => {},
   submit: () => {},
   team: null
 };
