@@ -6,10 +6,11 @@ import { FormTeam } from '@components/team-page/form-team';
 import { teamService } from '@services/team.service';
 import { useState, useRef } from 'react';
 import {
-  FireOutlined
+  EditOutlined, UserAddOutlined
 } from '@ant-design/icons';
 import styles from './tabs.module.scss';
 
+const RosterPage = dynamic(() => import('@components/team-page/roster/roster-table'));
 const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
 
 interface IProp {
@@ -18,9 +19,6 @@ interface IProp {
 
 function ManageTeamTabs({ team } : IProp) {
   const [submitting, setSubmitting] = useState(false);
-  const _poster = useRef(null);
-  const _logo = useRef(null);
-  const _banner = useRef(null);
   const submit = async (data: any) => {
     try {
       setSubmitting(true);
@@ -28,15 +26,6 @@ function ManageTeamTabs({ team } : IProp) {
         team._id,
         { ...data }
       );
-      if (_logo.current) {
-        await teamService.uploadLogo(_logo.current, resp.data._id);
-      }
-      if (_poster.current) {
-        await teamService.uploadPoster(_poster.current, resp.data._id);
-      }
-      if (_banner.current) {
-        await teamService.uploadBanner(_banner.current, resp.data._id);
-      }
       message.success('Updated successfully');
     } catch (e) {
       const err = (await Promise.resolve(e)) || {};
@@ -51,12 +40,12 @@ function ManageTeamTabs({ team } : IProp) {
         defaultActiveKey="update"
         size="large"
       >
-        {/* <Tabs.TabPane
-          tab={<FireOutlined />}
+        <Tabs.TabPane
+          tab={<EditOutlined />}
           key="update"
         >
           <FormTeam team={team} submit={submit} submitting={submitting} />
-        </Tabs.TabPane> */}
+        </Tabs.TabPane>
         <Tabs.TabPane
           tab={(
             <div style={{ display: 'inline-flex', alignItems: 'center' }}>
@@ -94,6 +83,12 @@ function ManageTeamTabs({ team } : IProp) {
               </div>
             </div>
           </div>
+        </Tabs.TabPane>
+        <Tabs.TabPane
+          tab={<UserAddOutlined />}
+          key="roster"
+        >
+          <RosterPage team={team} />
         </Tabs.TabPane>
       </Tabs>
     </div>

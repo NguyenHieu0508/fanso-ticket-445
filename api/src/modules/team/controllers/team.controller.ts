@@ -62,13 +62,12 @@ export class TeamController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  @Roles('performer')
-  @UseGuards(RoleGuard)
+  @UseGuards(LoadUser)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createTeam(
     @Body() payload : CreateTeamPayload
   ) {
-    const data = await this.teamService.createTeam(payload);
+    const data = await this.teamService.userCreateTeam(payload);
     return DataResponse.ok(data);
   }
 
@@ -142,5 +141,17 @@ export class TeamController {
       ...file,
       url: file.getUrl()
     });
+  }
+
+  @Post('/:teamId/add-member')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async addMember(
+    @Body() payload: any,
+    @Param('teamId') teamId: string
+  ) {
+    return this.teamService.addRosters(payload, teamId);
   }
 }

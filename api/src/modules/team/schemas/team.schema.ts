@@ -3,11 +3,6 @@ import { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class Team extends Document {
-  @Prop({
-    type: Types.ObjectId, ref: 'Athlete', default: null, index: true
-  })
-    creatorId?: Types.ObjectId;
-
   @Prop({ required: true })
     name: string;
 
@@ -86,7 +81,8 @@ export class Team extends Document {
   @Prop({
     type: Types.ObjectId, ref: 'Athlete', default: null, index: true
   })
-    managerBankAccountId?: Types.ObjectId;
+    creatorId?: Types.ObjectId;
+  // team creator
 
   @Prop({
     type: String, index: true
@@ -152,6 +148,6 @@ export const TeamSchema = SchemaFactory.createForClass(Team);
 TeamSchema.index({
   stripeAccountId: 1,
   playerOfTheWeekId: 1,
-  managerBankAccountId: 1,
+  creatorId: 1,
   createdAt: -1
 });

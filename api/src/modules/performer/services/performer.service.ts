@@ -173,6 +173,10 @@ export class PerformerService {
     return this.performerModel.updateMany(query, params, options);
   }
 
+  public async insertMany(payload): Promise<any> {
+    return this.performerModel.insertMany(payload);
+  }
+
   public async findByUsername(
     username: string,
     countryCode?: string,

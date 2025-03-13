@@ -147,7 +147,7 @@ export class PaymentService {
       target: PAYMENT_TARGET_TYPE.TEAM,
       targetId: team._id,
       teamId: team._id,
-      performerId: team.managerBankAccountId,
+      performerId: team.creatorId,
       type: subscriptionType,
       originalPrice: price(),
       totalPrice,

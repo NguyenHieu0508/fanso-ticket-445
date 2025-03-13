@@ -7,12 +7,13 @@ import {
   Radio,
   Skeleton,
   Space,
-  RadioChangeEvent
+  RadioChangeEvent,
+  Checkbox
 } from 'antd';
 import {
   SearchOutlined
 } from '@ant-design/icons';
-import { IUser } from 'src/interfaces';
+import { ITeam, IUser } from 'src/interfaces';
 import {
   useEffect, useState
 } from 'react';
@@ -23,14 +24,31 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import { COUNTRIES } from 'src/constants';
 import { showError } from '@lib/utils';
 import { utilsService } from '@services/utils.service';
-import { useSelector } from 'react-redux';
-import dynamic from 'next/dynamic';
+import { connect, useSelector } from 'react-redux';
+import Link from 'next/link';
+import { login } from '@redux/auth/actions';
+import PhoneInput from 'react-phone-number-input';
+import { authService } from '@services/auth.service';
+import { cookieService } from '@services/cookies.service';
+import 'react-phone-number-input/style.css';
 import style from './form-team.module.scss';
 
-const LoginForm = dynamic(() => import('@components/auth/login-form'));
+const { Option } = Select;
+
+const mapDispatchToProps = {
+  handleLogin: login
+};
+
+const mapStatesToProps = (state: any) => ({
+  loginAuth: { ...state.auth.loginAuth }
+});
+
+const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 interface IProps {
+  loginAuth: any;
   submit: Function;
+  handleLogin:Function;
   submitting : boolean;
 }
 
@@ -70,11 +88,14 @@ const otherCollege = [{
   color2: ''
 }];
 
-export function FormRegisterTeam({
-  submit, submitting
+function FormRegisterTeam({
+  submit, submitting, handleLogin, loginAuth
 }: IProps) {
   const [loading, setLoading] = useState(false);
-  const [formRef] = Form.useForm();
+  const [registerSubmitting, setRegisterSubmitting] = useState(false);
+  const [teamFormRef] = Form.useForm();
+  const [loginFormRef] = Form.useForm();
+  const [registerFormRef] = Form.useForm();
   const [educationType, setEducationType] = useState('College');
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
@@ -96,6 +117,9 @@ export function FormRegisterTeam({
   const [q, setQ] = useState('');
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
+  const [phoneValue, setPhoneValue] = useState(null);
+  const [isAgreed, setIsAgreed] = useState(false);
+
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
 
   const getSchoolsList = async (more = false, refresh = false) => {
@@ -183,12 +207,59 @@ export function FormRegisterTeam({
     setState(resp.data);
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
     if (eState) {
-      formRef.setFieldsValue({ state: eState });
+      teamFormRef.setFieldsValue({ state: eState });
     }
   };
 
+  const handleLSubmitLogin = async () => {
+    try {
+      const values = await loginFormRef.validateFields();
+      handleLogin({ ...values, remember: true });
+    } catch (error) {
+      showError(error.message);
+    }
+  };
+
+  const handleLSubmitRegister = async () => {
+    try {
+      if (!isAgreed) {
+        return message.error('You must agree to all terms in order to register.');
+      }
+      const registerValues = await registerFormRef.validateFields();
+      const data = { ...registerValues, phone: phoneValue };
+      const { username } = data;
+      setRegisterSubmitting(true);
+      await authService.registerPerformer(data, () => { });
+      const user = (await performerService.findOne(username)).data as IUser;
+      if (user) {
+        await createTeam(user);
+        await handleLogin({ password: data.password, username: data.username, remember: true });
+      }
+    } catch (e) {
+      showError(e);
+    } finally {
+      setRegisterSubmitting(false);
+    }
+    return true;
+  };
+
+  const createTeam = async (user : IUser) => {
+    try {
+      setRegisterSubmitting(true);
+      const teamValues = await teamFormRef.validateFields();
+      const team = await submit({ ...teamValues, creatorId: user?._id }) as ITeam;
+      cookieService.setCookie('teamSupport', team._id, 1);
+      message.success('Team created successfully');
+    } catch (e) {
+      showError(e);
+    } finally {
+      setRegisterSubmitting(false);
+    }
+    return true;
+  };
+
   const setFormVal = (field: string, val: any) => {
-    formRef.setFieldsValue({
+    teamFormRef.setFieldsValue({
       [field]: val
     });
   };
@@ -206,10 +277,25 @@ export function FormRegisterTeam({
   }, [q]);
 
   useEffect(() => {
-    if (formRef.getFieldValue('name')) {
-      setFormVal('slug', formRef.getFieldValue('name')?.replace(/\s+/g, ''));
+    if (teamFormRef.getFieldValue('name')) {
+      setFormVal('slug', teamFormRef.getFieldValue('name')?.replace(/\s+/g, ''));
     }
-  }, [formRef.getFieldValue('name')]);
+  }, [teamFormRef.getFieldValue('name')]);
+
+  useEffect(() => {
+    const savedFormData = localStorage.getItem('createTeamForm');
+    if (savedFormData) {
+      teamFormRef.setFieldsValue(JSON.parse(savedFormData));
+    }
+  }, []);
+
+  // when form data change , save to localStorage
+  const handleFormChange = (_, allValues) => {
+    localStorage.setItem('createTeamForm', JSON.stringify(allValues));
+  };
+  const handleCheckboxChange = (e) => {
+    setIsAgreed(e.target.checked);
+  };
 
   useEffect(() => {
     getTeamsList(false, true);
@@ -219,9 +305,10 @@ export function FormRegisterTeam({
     <Form
       {...layout}
       className={style['account-form']}
-      form={formRef}
-      onFinish={(data) => submit(data)}
+      form={teamFormRef}
+      onFinish={(data) => submit({ ...data, creatorId: currentUser?._id })}
       onFinishFailed={() => message.error('Please complete the required fields')}
+      onValuesChange={handleFormChange}
       name="form-upload-team"
       validateMessages={validateMessages}
     >
@@ -326,7 +413,7 @@ export function FormRegisterTeam({
         <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
           <Form.Item name="schoolState">
             <Select
-              disabled={formRef.getFieldValue('schoolCountry') !== 'US'}
+              disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US'}
               placeholder="State"
               optionFilterProp="label"
               showSearch
@@ -375,29 +462,300 @@ export function FormRegisterTeam({
             <Input addonBefore="https://booster.club/team/" />
           </Form.Item>
         </Col>
-        <h2 style={{ width: '100%' }}>I am</h2>
-        <Col span={24}>
-          <Form.Item>
-            <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
-              <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
-              <Radio key="coach" value="coach">A team coach</Radio>
-              <Radio key="athlete" value="athlete">An athlete on the team</Radio>
-            </Radio.Group>
-          </Form.Item>
-        </Col>
-        {/* {!currentUser?._id && (
+        {currentUser?._id && (
+        <>
+          <h2 style={{ width: '100%' }}>I am</h2>
+          <Col span={24}>
+            <Form.Item>
+              <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
+                <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
+                <Radio key="coach" value="coach">A team coach</Radio>
+                <Radio key="athlete" value="athlete">An athlete on the team</Radio>
+              </Radio.Group>
+            </Form.Item>
+          </Col>
+        </>
+        ) }
+        {!currentUser?._id && (
         <Col span={24}>
           <Divider>User info</Divider>
           <h2>You are not logged in.</h2>
           <Radio.Group defaultValue="login" className={style['radio-vertical-group']} value={authForm} onChange={(e) => setAuthForm(e.target.value)}>
             <Radio key="login" value="login">Log in to your exsting booster.club account</Radio>
-            <div style={{ width: '100%', textAlign: 'left' }}>
-              <LoginForm />
+            {authForm === 'login' && (
+            <div className="text-center">
+              <div className={style['login-form']}>
+                <Form
+                  name="normal_login"
+                  initialValues={{ remember: true }}
+                  form={loginFormRef}
+                >
+                  <Form.Item
+                    name="username"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[{ required: true, message: 'Email/Username is missing' }]}
+                  >
+                    <Input className={style['login-input']} disabled={loginAuth.requesting} placeholder="Email or Username" autoCapitalize="none" />
+                  </Form.Item>
+                  <Form.Item
+                    name="password"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[{ required: true, message: 'Please enter your password!' }]}
+                  >
+                    <Input.Password className={style['login-input']} disabled={loginAuth.requesting} placeholder="Password" autoCapitalize="none" />
+                  </Form.Item>
+                  <p style={{ padding: '0 20px' }}>
+                    <Link
+                      href={{
+                        pathname: '/auth/forgot-password'
+                      }}
+                      className={style['sub-text']}
+                    >
+                      Forgot password?
+                    </Link>
+                  </p>
+                  <Button
+                    disabled={loginAuth.requesting}
+                    loading={loginAuth.requesting}
+                    type="primary"
+                    className={style['form-button']}
+                    onClick={handleLSubmitLogin}
+                  >
+                    LOG IN
+                  </Button>
+                </Form>
+              </div>
             </div>
+            )}
             <Radio key="register" value="register">Create a booster.club account</Radio>
+            { authForm === 'register' && (
+            <Form
+              name="creator_register"
+              initialValues={{
+                country: 'US'
+              }}
+              scrollToFirstError
+              form={registerFormRef}
+            >
+              <Row>
+                <Col span={24}>
+                  <Row>
+                    <Col span={12}>
+                      <Form.Item
+                        name="firstName"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          { required: true, message: 'Please input your name!' },
+                          {
+
+                            pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
+                            message: 'First name can not contain number and special character'
+                          }
+                        ]}
+                      >
+                        <Input placeholder="First name" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="lastName"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          { required: true, message: 'Please input your name!' },
+                          {
+
+                            pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
+                            message: 'Last name can not contain number and special character'
+                          }
+                        ]}
+                      >
+                        <Input placeholder="Last name" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="name"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          { required: true, message: 'Please input your display name!' },
+                          {
+
+                            pattern: /^(?=.*\S).+$/g,
+                            message: 'Display name can not contain only whitespace'
+                          },
+                          {
+                            min: 3,
+                            message: 'Display name must contain at least 3 characters'
+                          }
+                        ]}
+                      >
+                        <Input placeholder="Display name" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="username"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          { required: true, message: 'Please input your username!' },
+                          {
+
+                            pattern: /^[a-z0-9]+$/g,
+                            message: 'Username must contain only lowercase alphanumerics only!'
+                          },
+                          { min: 3, message: 'username must contain at least 3 characters' }
+                        ]}
+                      >
+                        <Input placeholder="Username" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item
+                        name="email"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          {
+                            type: 'email',
+                            message: 'The input is not valid E-mail!'
+                          },
+                          {
+                            required: true,
+                            message: 'Please input your E-mail!'
+                          }
+                        ]}
+                      >
+                        <Input className={style['register-input']} placeholder="Email address" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="password"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          {
+
+                            pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                            message:
+                          'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                          },
+                          { required: true, message: 'Please input your password!' }
+                        ]}
+                      >
+                        <Input.Password placeholder="Password" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="confirm"
+                        dependencies={['password']}
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          {
+                            required: true,
+                            message: 'Please enter confirm password!'
+                          },
+                          ({ getFieldValue }) => ({
+                            validator(rule, value) {
+                              if (!value || getFieldValue('password') === value) {
+                                return Promise.resolve();
+                              }
+                              return Promise.reject(new Error('Passwords do not match together!'));
+                            }
+                          })
+                        ]}
+                      >
+                        <Input.Password placeholder="Confirm password" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="country" rules={[{ required: true }]}>
+                        <Select
+                          showSearch
+                          optionFilterProp="label"
+                          onChange={(val: string) => handleGetStates(val)}
+                        >
+                          {COUNTRIES.map((c) => (
+                            <Option value={c.code} key={c.code} label={c.name}>
+                              <img alt="country_flag" src={c.flag} width="25px" />
+                              {' '}
+                              {c.name}
+                            </Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <div className={style['team-phone-input-wrapper']}>
+                        <Form.Item
+                          name="phone"
+                          validateTrigger={['onChange', 'onBlur']}
+                          rules={[
+                            {
+                              // eslint-disable-next-line prefer-regex-literals
+                              pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                              message: 'Please enter valid phone number format'
+                            }]}
+                        >
+                          <PhoneInput
+                            defaultCountry="US"
+                            placeholder="Phone Number"
+                            onChange={setPhoneValue}
+                            value={phoneValue}
+                          />
+                        </Form.Item>
+                      </div>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="invitationCode"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          {
+
+                            pattern: /^(?=.*\S).+$/g,
+                            message: 'Invitation code can not contain only whitespace'
+                          }
+                        ]}
+                      >
+                        <Input placeholder="Invitation Code" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Col>
+              </Row>
+              <Checkbox checked={isAgreed} onChange={handleCheckboxChange}>
+                <p>
+                  I agree to comply with our payment provider
+                  &nbsp;
+                  <Link href="https://stripe.com/legal/restricted-businesses" target="_blank">
+                    {/* eslint-disable-next-line react/no-unescaped-entities */}
+                    Stripe's Prohibited and Restricted Businesses policy
+                  </Link>
+                  {' '}
+                  with the
+                  &nbsp;
+                  <Link href="https://stripe.com/legal/ssa" target="_blank">
+                    Stripe Services Agreement
+                  </Link>
+                </p>
+              </Checkbox>
+              <Form.Item style={{ textAlign: 'center' }}>
+                <Button
+                  type="primary"
+                  onClick={handleLSubmitRegister}
+                  disabled={submitting}
+                  loading={submitting}
+                  className={style['form-button']}
+                >
+                  CREATE YOUR ACCOUNT
+                </Button>
+              </Form.Item>
+            </Form>
+            ) }
           </Radio.Group>
         </Col>
-        )} */}
+        )}
+        {currentUser?._id && (
         <Col md={24} xs={24} className="text-center">
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={submitting} disabled={submitting}>
@@ -405,7 +763,9 @@ export function FormRegisterTeam({
             </Button>
           </Form.Item>
         </Col>
+        )}
       </Row>
     </Form>
   );
 }
+export default connector(FormRegisterTeam);

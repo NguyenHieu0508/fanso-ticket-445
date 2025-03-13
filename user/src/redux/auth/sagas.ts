@@ -40,8 +40,15 @@ const authSagas = [
         const userResp = yield userService.me();
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
+        const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
 
         if (userResp?.data?.isPerformer) {
+          if (team) {
+            return Router.push({
+              pathname: '/team/[teamId]',
+              query: { teamId: team.slug }
+            }, `/team/${team.slug}`);
+          }
           // eslint-disable-next-line no-nested-ternary
           !userResp?.data?.verifiedDocument
             ? Router.push('/athlete/account?tab=verification')
@@ -54,21 +61,24 @@ const authSagas = [
         }
         if (!userResp?.data?.isPerformer) {
           const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
-          const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
           if (refPostId) {
             currentPath !== `/post/${refPostId}` && Router.push({
               pathname: `/post/${refPostId}`,
               query: { id: refPostId }
             }, `/post/${refPostId}`);
           } else {
-            performer && Router.push({
-              pathname: '/[profileId]',
-              query: { profileId: performer.username || performer._id }
-            }, `/${performer.username || performer._id}`);
-            team && Router.push({
-              pathname: '/team/[teamId]',
-              query: { teamId: team.slug }
-            }, `/team/${team.slug}`);
+            if (performer) {
+              return Router.push({
+                pathname: '/[profileId]',
+                query: { profileId: performer.username || performer._id }
+              }, `/${performer.username || performer._id}`);
+            }
+            if (team) {
+              return Router.push({
+                pathname: '/team/[teamId]',
+                query: { teamId: team.slug }
+              }, `/team/${team.slug}`);
+            }
             (!performer && !team) && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
           }
         }
@@ -77,6 +87,7 @@ const authSagas = [
         message.error(error?.message || 'Incorrect credentials!');
         yield put(loginFail(error));
       }
+      return true;
     }
   },
   {

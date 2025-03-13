@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   HttpException,
   Inject, Injectable, NotFoundException, forwardRef
 } from '@nestjs/common';
@@ -9,7 +10,7 @@ import { Team } from 'src/modules/team/schemas';
 import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException } from 'src/kernel';
-import { merge } from 'lodash';
+import { flattenDeep, merge } from 'lodash';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
 import { PerformerService } from 'src/modules/performer/services';
@@ -17,7 +18,9 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
 import { ObjectId } from 'mongodb';
-import { CreateTeamPayload, UpdateTeamPayload } from '../payloads';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { NonUserCreatePayload } from 'src/modules/performer/payloads';
+import { CreateTeamPayload, MemberTeamPayload, UpdateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
 @Injectable()
@@ -115,9 +118,9 @@ export class TeamService {
 
   async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
     const {
-      managerBankAccountId, memberIds, virtualMemberIds, slug, owners
+      creatorId, memberIds, virtualMemberIds, slug, owners
     } = payload;
-    const manager = await this.performerService.findById(managerBankAccountId);
+    const manager = await this.performerService.findById(creatorId);
     if (!manager) throw new Error('Not found manager');
     const slugCheck = await this.TeamModel.countDocuments({
       slug
@@ -133,7 +136,31 @@ export class TeamService {
         { $addToSet: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
-        { _id: managerBankAccountId },
+        { _id: creatorId },
+        { $addToSet: { teamManageIds: team._id } }
+      )
+    ]);
+    const teamDto = new TeamDto(team);
+    return teamDto;
+  }
+
+  async userCreateTeam(payload :CreateTeamPayload): Promise<TeamDto> {
+    const {
+      creatorId, slug
+    } = payload;
+    const manager = await this.performerService.findById(creatorId);
+    if (!manager) throw new Error('Not found manager');
+    const slugCheck = await this.TeamModel.countDocuments({
+      slug
+    });
+    if (slugCheck) {
+      throw new Error('Slug has existed');
+    }
+    const team = new this.TeamModel(payload);
+    await team.save();
+    await Promise.all([
+      this.performerService.updateOne(
+        { _id: creatorId },
         { $addToSet: { teamManageIds: team._id } }
       )
     ]);
@@ -176,7 +203,7 @@ export class TeamService {
         { $pull: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
-        { _id: team.managerBankAccountId },
+        { _id: team.creatorId },
         { $pull: { teamManageIds: team._id } }
       )
     ]);
@@ -342,5 +369,84 @@ export class TeamService {
     const team = await this.findById(teamId);
     if (!team) throw new Error('Team not found');
     return team.memberIds.includes(userId) || team.virtualMemberIds.includes(userId);
+  }
+
+  async addStaff(staffData: any[]): Promise<any[]> {
+    return this.TeamModel.insertMany(staffData);
+  }
+
+  async addRoster(payload: MemberTeamPayload): Promise<Team> {
+    const {
+      teamId, rosterIds, virtualMemberIds, staffIds
+    } = payload;
+    const team = await this.TeamModel.findById(teamId);
+    if (!team) {
+      throw new NotFoundException(`Team with ID ${teamId} not found`);
+    }
+    const athletes = await this.performerService.find({ _id: { $in: rosterIds } });
+    if (athletes.length !== rosterIds.length) {
+      throw new BadRequestException('Some athletes do not exist');
+    }
+    // 3. Update Team's Roster
+    team.memberIds = [...new Set([...team.memberIds, ...rosterIds])]; // Avoid duplicates
+    if (staffIds) {
+      team.owners = [...new Set([...team.owners, ...staffIds])];
+    }
+    await team.save();
+    return team;
+  }
+
+  s;
+
+  public async addRosters(
+    payload: NonUserCreatePayload[],
+    teamId : string
+  ): Promise<PerformerDto[]> {
+    const performers = await this.performerService.insertMany(payload);
+    const memberIds = flattenDeep([performers.map((p) => [p._id.toString()])]);
+
+    await Promise.all([
+      this.TeamModel.updateMany(
+        { _id: teamId },
+        { $addToSet: { virtualMemberIds: { $each: memberIds } } }
+      ),
+      this.performerService.updateMany(
+        { _id: { $in: memberIds } },
+        { $addToSet: { teamIds: teamId } }
+      )
+    ]);
+    return performers;
+  }
+
+  async updateStaff(id: string, updateData: any): Promise<any> {
+    const updatedStaff = await this.TeamModel.findByIdAndUpdate(id, updateData, { new: true }).exec();
+    if (!updatedStaff) {
+      throw new NotFoundException('Staff member not found');
+    }
+    return updatedStaff;
+  }
+
+  async updateRoster(id: string, updateData: any): Promise<any> {
+    const updatedRoster = await this.TeamModel.findByIdAndUpdate(id, updateData, { new: true }).exec();
+    if (!updatedRoster) {
+      throw new NotFoundException('Roster member not found');
+    }
+    return updatedRoster;
+  }
+
+  async deleteStaff(id: string): Promise<{ message: string }> {
+    const result = await this.TeamModel.findByIdAndDelete(id).exec();
+    if (!result) {
+      throw new NotFoundException('Staff member not found');
+    }
+    return { message: 'Staff member deleted successfully' };
+  }
+
+  async deleteRoster(id: string): Promise<{ message: string }> {
+    const result = await this.TeamModel.findByIdAndDelete(id).exec();
+    if (!result) {
+      throw new NotFoundException('Roster member not found');
+    }
+    return { message: 'Roster member deleted successfully' };
   }
 }

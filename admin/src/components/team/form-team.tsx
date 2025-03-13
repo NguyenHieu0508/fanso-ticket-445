@@ -258,16 +258,15 @@ export function FormTeam({
         </Col>
         <Col md={12} xs={24}>
           <Form.Item
-            name="managerBankAccountId"
-            label="Manager Bank Account"
-            rules={[{ required: true, message: 'Please select manager bank account' }]}
-
+            name="creatorId"
+            label="Creator"
+            rules={[{ required: true, message: 'Please select creator account' }]}
           >
             {firstLoadPerformer && (
             <SelectPerformerDropdown
-              onSelect={(val) => setFormVal('managerBankAccountId', val)}
+              onSelect={(val) => setFormVal('creatorId', val)}
               disabled={loading}
-              defaultValue={team?.managerBankAccountId}
+              defaultValue={team?.creatorId}
             />
             )}
           </Form.Item>

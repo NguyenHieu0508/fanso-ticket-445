@@ -49,7 +49,7 @@ export class UpdateTeamPayload {
     description: 'ID of owner share bank account',
     nullable: true
   })
-    managerBankAccountId?: Types.ObjectId;
+    creatorId?: Types.ObjectId;
 
   @IsOptional()
   @IsString()

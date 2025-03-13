@@ -46,7 +46,7 @@ export class TeamDto {
 
   supportBannerId? : Types.ObjectId;
 
-  managerBankAccountId?: Types.ObjectId;
+  creatorId?: Types.ObjectId;
 
   hidePOTW: boolean;
 
@@ -120,7 +120,7 @@ export class TeamDto {
           'supportBanner',
           'supportBannerId',
           'playerOfTheWeek',
-          'managerBankAccountId',
+          'creatorId',
           'hidePOTW',
           'managerBankAccount',
           'instagram',

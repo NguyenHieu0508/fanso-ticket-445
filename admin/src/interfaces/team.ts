@@ -24,7 +24,7 @@ export interface ITeam {
 
   managerBankAccount : any;
 
-  managerBankAccountId : string;
+  creatorId : string;
 
   supportBoxText?: string;
 

@@ -556,6 +556,8 @@ export class PerformerDto {
       cover: FileDto.getPublicUrl(this.coverPath),
       country: this.country,
       username: this.username,
+      email: this.email,
+      phone: this.phone,
       firstName: this.firstName,
       lastName: this.lastName,
       gender: this.gender,

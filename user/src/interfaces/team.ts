@@ -53,7 +53,7 @@ export interface ITeam {
 
   isStripeConnected : boolean;
 
-  managerBankAccountId : string;
+  creatorId : string;
 
   potwContent : string;
 
