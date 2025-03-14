@@ -452,7 +452,7 @@ function FormRegisterTeam({
         <Divider> Team info </Divider>
         <Col md={12} xs={24}>
           <Form.Item name="name" rules={[{ required: true, message: 'Please input name of team!' }]} label="Name">
-            <Input onChange={handleChangeName} />
+            <Input onChange={(e) => handleChangeName(e.target.value)} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

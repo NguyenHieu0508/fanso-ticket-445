@@ -1,8 +1,9 @@
 import Head from 'next/head';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FormRegisterTeam from '@components/team-page/form-register-team';
 import { message } from 'antd';
 import { teamService } from '@services/team.service';
+import { cookieService } from '@services/cookies.service';
 
 function TeamCreate() {
   const [submitting, setSubmitting] = useState(false);
@@ -22,6 +23,10 @@ function TeamCreate() {
     }
     return null;
   };
+
+  useEffect(() => {
+    cookieService.removeCookie('teamSupport');
+  }, []);
 
   return (
     <>
