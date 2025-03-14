@@ -3,24 +3,21 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Table, Input, Select, Button,
-  message
+  message,
+  Layout
 } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
-import { showError } from '@lib/utils';
 import { performerService } from '@services/performer.service';
-import { reactionService } from '@services/reaction.service';
+
+const {
+  Content
+} = Layout;
 
 const roleOptions = ['Manager', 'Asst. Manager', 'Coach', 'Asst. Coach'];
 const classOptions = ['25 (Senior)', '26 (Junior)', '27 (Freshman)', '28 (Sophomore)'];
-interface IProps {
-  editable: boolean,
-  children: any,
-  dataIndex: string,
-  record: any,
-  handleSave: Function
-}
+
 function EditableCell({
   editable, children, dataIndex, record, handleSave, ...restProps
 }) {
@@ -58,23 +55,25 @@ interface Props {
   team: ITeam;
 }
 
-export default function RosterPage({ team } : Props) {
-  const [staffData, setStaffData] = useState([{
-    key: '1', role: '', name: '', email: '', phone: ''
-  }]);
+export default function MemberList({ team } : Props) {
   const [rosterData, setRosterData] = useState([{
     key: '1', name: '', email: '', phone: '', class: '', jersey: '', position: ''
   }]);
-
+  const [staffData, setStaffData] = useState([{
+    key: '1', role: '', name: '', email: '', phone: ''
+  }]);
   const [fetching, setFetching] = useState(false);
   const [totalExistsRoster, setTotalExistsRoster] = useState(0);
+  const [totalExistsStaff, setTotalExistsStaff] = useState(0);
+
   const offset = useRef<number>(0);
 
   useEffect(() => {
-    getTeamMember();
+    getTeamRoster();
+    getTeamStaff();
   }, []);
 
-  const getTeamMember = async () => {
+  const getTeamRoster = async () => {
     try {
       setFetching(true);
       const query = {
@@ -89,8 +88,26 @@ export default function RosterPage({ team } : Props) {
         ...query
       }))?.data?.data;
       setTotalExistsRoster(teamMembers.length);
-
       setRosterData([...teamMembers.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(teamMembers.length)]);
+    } catch (error) {
+      message.error('Failed to load users');
+    }
+  };
+
+  const getTeamStaff = async () => {
+    try {
+      setFetching(true);
+      const query = {
+        performerIds: team?.owners,
+        showBothRealAndVirtualPerformer: true
+      };
+      const teamMembers = (await performerService.search({
+        limit: 12,
+        offset: offset.current * 12,
+        ...query
+      }))?.data?.data;
+      setTotalExistsStaff(teamMembers.length);
+      setStaffData([...teamMembers.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(teamMembers.length)]);
     } catch (error) {
       message.error('Failed to load users');
     }
@@ -130,10 +147,11 @@ export default function RosterPage({ team } : Props) {
     { title: 'Position', dataIndex: 'position' }
   ];
 
-  const renderColumns = (columns, setData) => columns.map((col) => ({
+  const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
     ...col,
     onCell: (record) => {
-      const isEditable = Object.values(record).some((key) => Number(key) > rosterData.length); // Check any record have value
+      const totalExistsRow = memberType === 'Staff' ? staffData?.length : rosterData?.length;
+      const isEditable = Object.values(record).some((key) => Number(key) > totalExistsRow); // Check any record have value
       return {
         record,
         editable: !isEditable,
@@ -146,34 +164,51 @@ export default function RosterPage({ team } : Props) {
   const handleAddRoster = async () => {
     const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
       ...rest,
-      isVirtualPerformer: true
+      isVirtualPerformer: true,
+      status: 'active'
     }));
-    await teamService.addMember(team._id, rosterDataPayload);
+    await teamService.addRoster(team._id, rosterDataPayload);
   };
 
-  const handleAddStaff = (data) => {
+  const handleAddStaff = async () => {
+    const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, ...rest }) => ({
+      ...rest,
+      isVirtualPerformer: true,
+      status: 'active'
+    }));
+    await teamService.addStaff(team._id, staffDataPayload);
   };
 
   return (
-    <div>
-      <h2>Staff</h2>
-      <Table
-        components={{ body: { cell: EditableCell } }}
-        bordered
-        dataSource={staffData}
-        columns={renderColumns(staffColumns, setStaffData)}
-        pagination={false}
-      />
-      <Button type="primary" icon={<PlusOutlined />} onClick={handleAddStaff}>Add Staff</Button>
-      <h2>Roster</h2>
-      <Table
-        components={{ body: { cell: EditableCell } }}
-        bordered
-        dataSource={rosterData}
-        columns={renderColumns(rosterColumns, setRosterData)}
-        pagination={false}
-      />
-      <Button type="primary" icon={<PlusOutlined />} onClick={handleAddRoster}>Add Roster</Button>
+    <div className="main-container">
+      <Content>
+        <h2>Staff</h2>
+        <Table
+          components={{ body: { cell: EditableCell } }}
+          bordered
+          dataSource={staffData}
+          columns={renderColumns('Staff', staffColumns, setStaffData)}
+          pagination={false}
+        />
+        <div className="text-center">
+          <Button type="primary" onClick={handleAddStaff}>
+            Add Staff
+          </Button>
+        </div>
+        <h2>Roster</h2>
+        <Table
+          components={{ body: { cell: EditableCell } }}
+          bordered
+          dataSource={rosterData}
+          columns={renderColumns('Roster', rosterColumns, setRosterData)}
+          pagination={false}
+        />
+        <div className="text-center">
+          <Button type="primary" onClick={handleAddRoster}>
+            Add Roster
+          </Button>
+        </div>
+      </Content>
     </div>
   );
 }

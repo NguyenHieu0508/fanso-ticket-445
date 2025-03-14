@@ -145,4 +145,8 @@ export class CreateTeamPayload extends UpdateTeamPayload {
   @IsString()
   @ApiProperty()
     slug: string;
+
+  @IsString()
+  @ApiProperty()
+    creatorRole: string;
 }

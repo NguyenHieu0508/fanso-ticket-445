@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons';
 import styles from './tabs.module.scss';
 
-const RosterPage = dynamic(() => import('@components/team-page/roster/roster-table'));
+const RosterPage = dynamic(() => import('@components/team-page/member/member-table'));
 const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
 
 interface IProp {
@@ -37,7 +37,7 @@ function ManageTeamTabs({ team } : IProp) {
   return (
     <div className={styles.account_tabs}>
       <Tabs
-        defaultActiveKey="update"
+        defaultActiveKey="stripe"
         size="large"
       >
         <Tabs.TabPane
@@ -84,12 +84,12 @@ function ManageTeamTabs({ team } : IProp) {
             </div>
           </div>
         </Tabs.TabPane>
-        <Tabs.TabPane
+        {/* <Tabs.TabPane
           tab={<UserAddOutlined />}
           key="roster"
         >
           <RosterPage team={team} />
-        </Tabs.TabPane>
+        </Tabs.TabPane> */}
       </Tabs>
     </div>
   );

@@ -9,11 +9,10 @@ import { IError } from '@interfaces/setting';
 import getConfig from 'next/config';
 import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
-import TeamContainer from '@components/team-page/team-container';
 
 const { publicRuntimeConfig } = getConfig();
 
-const RosterPage = dynamic(() => import('@components/team-page/roster/roster-table'));
+const MemberList = dynamic(() => import('@components/team-page/member/member-table'));
 
 type IProps = {
   team: ITeam;
@@ -55,7 +54,9 @@ function Team({
         item={team}
         imageUrl={team?.logo?.url}
       />
-      <RosterPage team={team} />
+      <div className="main-container">
+        <MemberList team={team} />
+      </div>
     </>
   );
 }

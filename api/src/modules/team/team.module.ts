@@ -11,7 +11,9 @@ import { PerformerModule } from '../performer/performer.module';
 import { TeamService, TeamSearchService } from './services';
 import { AdminTeamController } from './controllers/admin.team.controller';
 import { TeamController } from './controllers/team.controller';
-import { Team, TeamSchema } from './schemas';
+import {
+  Team, TeamRole, TeamRoleSchema, TeamSchema
+} from './schemas';
 
 @Module({
   imports: [
@@ -19,6 +21,10 @@ import { Team, TeamSchema } from './schemas';
       {
         name: Team.name,
         schema: TeamSchema
+      },
+      {
+        name: TeamRole.name,
+        schema: TeamRoleSchema
       }
     ]),
     forwardRef(() => UserModule),

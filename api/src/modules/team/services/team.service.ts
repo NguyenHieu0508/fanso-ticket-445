@@ -6,7 +6,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
-import { Team } from 'src/modules/team/schemas';
+import { Team, TeamRole } from 'src/modules/team/schemas';
 import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException } from 'src/kernel';
@@ -27,6 +27,7 @@ import { TeamDto } from '../dtos';
 export class TeamService {
   constructor(
     @InjectModel(Team.name) private TeamModel: Model<Team>,
+    @InjectModel(TeamRole.name) private TeamRoleModel: Model<TeamRole>,
     private readonly fileService: FileService,
     @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,
@@ -126,7 +127,7 @@ export class TeamService {
       slug
     });
     if (slugCheck) {
-      throw new Error('Slug has existed');
+      throw new HttpException('Slug has existed', 400);
     }
     const team = new this.TeamModel(payload);
     await team.save();
@@ -146,7 +147,7 @@ export class TeamService {
 
   async userCreateTeam(payload :CreateTeamPayload): Promise<TeamDto> {
     const {
-      creatorId, slug
+      creatorId, slug, creatorRole
     } = payload;
     const manager = await this.performerService.findById(creatorId);
     if (!manager) throw new Error('Not found manager');
@@ -154,10 +155,18 @@ export class TeamService {
       slug
     });
     if (slugCheck) {
-      throw new Error('Slug has existed');
+      throw new HttpException('Slug has existed', 400);
     }
-    const team = new this.TeamModel(payload);
+    const data = { ...payload, owners: [creatorId.toString()] };
+    const team = new this.TeamModel(data);
     await team.save();
+    const teamRole = new this.TeamRoleModel({
+      teamId: team._id,
+      userId: creatorId,
+      role: creatorRole,
+      isCreator: true
+    });
+    await teamRole.save();
     await Promise.all([
       this.performerService.updateOne(
         { _id: creatorId },
@@ -377,7 +386,7 @@ export class TeamService {
 
   async addRoster(payload: MemberTeamPayload): Promise<Team> {
     const {
-      teamId, rosterIds, virtualMemberIds, staffIds
+      teamId, rosterIds, staffIds
     } = payload;
     const team = await this.TeamModel.findById(teamId);
     if (!team) {
@@ -409,6 +418,26 @@ export class TeamService {
       this.TeamModel.updateMany(
         { _id: teamId },
         { $addToSet: { virtualMemberIds: { $each: memberIds } } }
+      ),
+      this.performerService.updateMany(
+        { _id: { $in: memberIds } },
+        { $addToSet: { teamIds: teamId } }
+      )
+    ]);
+    return performers;
+  }
+
+  public async addStaffs(
+    payload: NonUserCreatePayload[],
+    teamId : string
+  ): Promise<PerformerDto[]> {
+    const performers = await this.performerService.insertMany(payload);
+    const memberIds = flattenDeep([performers.map((p) => [p._id.toString()])]);
+
+    await Promise.all([
+      this.TeamModel.updateMany(
+        { _id: teamId },
+        { $addToSet: { owners: { $each: memberIds } } }
       ),
       this.performerService.updateMany(
         { _id: { $in: memberIds } },

@@ -31,6 +31,7 @@ import PhoneInput from 'react-phone-number-input';
 import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
+import Router from 'next/router';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -247,9 +248,11 @@ function FormRegisterTeam({
     try {
       setRegisterSubmitting(true);
       const teamValues = await teamFormRef.validateFields();
-      const team = await submit({ ...teamValues, creatorId: user?._id }) as ITeam;
-      cookieService.setCookie('teamSupport', team._id, 1);
-      message.success('Team created successfully');
+      const team = await submit({ ...teamValues, creatorId: user?._id, creatorRole }) as ITeam;
+      if (team) {
+        currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamSupport', team._id, 5);
+        message.success('Team created successfully');
+      }
     } catch (e) {
       showError(e);
     } finally {
@@ -306,7 +309,7 @@ function FormRegisterTeam({
       {...layout}
       className={style['account-form']}
       form={teamFormRef}
-      onFinish={(data) => submit({ ...data, creatorId: currentUser?._id })}
+      onFinish={(data) => createTeam(currentUser)}
       onFinishFailed={() => message.error('Please complete the required fields')}
       onValuesChange={handleFormChange}
       name="form-upload-team"
@@ -466,7 +469,7 @@ function FormRegisterTeam({
         <>
           <h2 style={{ width: '100%' }}>I am</h2>
           <Col span={24}>
-            <Form.Item>
+            <Form.Item name="creatorRole">
               <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
                 <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
                 <Radio key="coach" value="coach">A team coach</Radio>

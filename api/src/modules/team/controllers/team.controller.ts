@@ -143,15 +143,27 @@ export class TeamController {
     });
   }
 
-  @Post('/:teamId/add-member')
+  @Post('/:teamId/add-rosters')
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async addMember(
+  async addRoster(
     @Body() payload: any,
     @Param('teamId') teamId: string
   ) {
     return this.teamService.addRosters(payload, teamId);
+  }
+
+  @Post('/:teamId/add-staffs')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async addStaff(
+    @Body() payload: any,
+    @Param('teamId') teamId: string
+  ) {
+    return this.teamService.addStaffs(payload, teamId);
   }
 }

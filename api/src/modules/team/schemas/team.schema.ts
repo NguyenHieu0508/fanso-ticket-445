@@ -31,20 +31,20 @@ export class Team extends Document {
     sport: string;
 
   // Array of athlete ObjectIds for the roster
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer', required: true }] })
     memberIds: Types.ObjectId[];
 
   // Array of athlete ObjectIds for the roster
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete' }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
     virtualMemberIds: Types.ObjectId[];
 
   // Array of ObjectIds referencing user accounts who are team Owners
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Athlete', required: true }] })
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
     owners: Types.ObjectId[];
 
   // Optional reference for Player of the Week, linking to an Athlete
   @Prop({
-    type: Types.ObjectId, ref: 'Athlete', default: null, index: true
+    type: Types.ObjectId, ref: 'Performer', default: null, index: true
   })
     playerOfTheWeekId: Types.ObjectId;
 

@@ -86,8 +86,12 @@ export class TeamService extends APIRequest {
     return this.get(`/team/${id}/balances`);
   }
 
-  addMember(id: string, payload: any) {
-    return this.post(`/team/${id}/add-member`, payload);
+  addRoster(id: string, payload: any) {
+    return this.post(`/team/${id}/add-rosters`, payload);
+  }
+
+  addStaff(id: string, payload: any) {
+    return this.post(`/team/${id}/add-staffs`, payload);
   }
 }
 

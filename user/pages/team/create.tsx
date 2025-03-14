@@ -12,7 +12,6 @@ function TeamCreate() {
       const resp = (await teamService.createTeam(
         { ...data }
       )).data;
-      message.success('Created successfully');
       return resp;
     } catch (e) {
       // TODO - check and show error here

@@ -239,17 +239,17 @@ function UserMenuDrawer({
               Tax Settings
             </div>
           </Link>
-          {/* <Link href="/athlete/manage-team">
+          <Link href="/team/create">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/manage-team'
+                [style.active]: router.asPath === '/team/create'
               })}
             >
               <TeamOutlined />
               &nbsp;
-              Manage Team
+              Create Team
             </div>
-          </Link> */}
+          </Link>
           <Divider />
           <Link href="/athlete/my-post">
             <div

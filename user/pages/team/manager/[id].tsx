@@ -10,6 +10,8 @@ import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
 import ManageTeamTabs from '@components/performer/tabs/manageTeamTabs';
 import { useSelector } from 'react-redux';
+import PageHeading from '@components/common/page-heading';
+import style from './member.module.scss';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -61,7 +63,12 @@ function Team({
         item={team}
         imageUrl={team?.logo?.url}
       />
-      <ManageTeamTabs team={team} />
+      <div className="main-container">
+        <PageHeading title="Manager Team" />
+        <div className={style['manager-team']}>
+          <ManageTeamTabs team={team} />
+        </div>
+      </div>
     </>
   );
 }

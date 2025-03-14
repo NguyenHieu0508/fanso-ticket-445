@@ -45,9 +45,9 @@ const authSagas = [
         if (userResp?.data?.isPerformer) {
           if (team) {
             return Router.push({
-              pathname: '/team/[teamId]',
-              query: { teamId: team.slug }
-            }, `/team/${team.slug}`);
+              pathname: '/team/manager/[teamId]',
+              query: { teamId: team?.slug || team._id }
+            }, `/team/manager/${team?.slug || team._id}`);
           }
           // eslint-disable-next-line no-nested-ternary
           !userResp?.data?.verifiedDocument
@@ -75,9 +75,9 @@ const authSagas = [
             }
             if (team) {
               return Router.push({
-                pathname: '/team/[teamId]',
-                query: { teamId: team.slug }
-              }, `/team/${team.slug}`);
+                pathname: '/team/manager/[teamId]',
+                query: { teamId: team?.slug || team._id }
+              }, `/team/manager/${team?.slug || team._id}`);
             }
             (!performer && !team) && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
           }
