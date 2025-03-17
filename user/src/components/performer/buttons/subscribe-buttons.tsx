@@ -91,7 +91,7 @@ function SubscribeButtons({
           <Button
             className={style['sub-btn']}
             type="primary"
-            disabled={(!user._id || user.isPerformer)}
+            disabled={(!user._id || user.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
             onClick={() => handleSubscribe('monthly')}
           >
             Support
@@ -114,7 +114,7 @@ function SubscribeButtons({
           <Button
             type="primary"
             className={style['sub-btn']}
-            disabled={(!user._id || user.isPerformer)}
+            disabled={(!user._id || user.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
             onClick={() => handleSubscribe('yearly')}
           >
             Support

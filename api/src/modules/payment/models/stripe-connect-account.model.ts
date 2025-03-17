@@ -18,6 +18,8 @@ export class StripeConnectAccountModel extends Document {
 
   payoutsEnabled: boolean;
 
+  chargesEnabled: boolean;
+
   detailsSubmitted: boolean;
 
   type : string;

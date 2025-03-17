@@ -82,6 +82,13 @@ export class StripeController {
     return DataResponse.ok(resp);
   }
 
+  @Get('accounts/all')
+  @HttpCode(HttpStatus.OK)
+  async getAllAccount() {
+    const resp = await this.stripeService.retrieveAllConnectAccount();
+    return DataResponse.ok(resp);
+  }
+
   @Get('accounts/me/login-link')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)

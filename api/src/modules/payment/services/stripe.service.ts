@@ -49,7 +49,7 @@ import { ConnectAccountPayload, StripeCheckoutSessionPayload } from '../payloads
 import { MissingConfigPaymentException } from '../exceptions';
 import { PaymentService } from './payment.service';
 import { CheckoutSessionDto } from '../dtos/checkout-session.dto';
-import { PaymentDto } from '../dtos';
+import { PaymentDto, StripeDto } from '../dtos';
 
 interface SubcriptionCreate {
   amount: number;
@@ -478,6 +478,12 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
   }
 
+  public async getAccountPublicInfo(sourceId: Types.ObjectId, type? :string, teamId?:string | Types.ObjectId) {
+    const account = type === 'team' ? await this.stripeConnectAccountModel.findOne({ sourceId, type: 'team_account', teamId })
+      : await this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
+    return new StripeDto(account).toResponse(false);
+  }
+
   public async getConnectAccountByAccountId(accountId: Types.ObjectId) {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
@@ -751,6 +757,51 @@ export class StripeService {
     }
   }
 
+  public async retrieveAllConnectAccount() {
+    try {
+      const stripe = this.getCredentials();
+      if (!stripe) {
+        throw new HttpException('Stripe credentials not found', 500);
+      }
+      const stripeConnectAccounts = await this.stripeConnectAccountModel.find();
+      if (!stripeConnectAccounts.length) {
+        throw new HttpException('No connected accounts found', 404);
+      }
+      // eslint-disable-next-line no-restricted-syntax
+      await Promise.all(
+        stripeConnectAccounts.map(async (account) => {
+          try {
+            const data = await stripe.accounts.retrieve(account.accountId);
+            const updatedFields = {
+              payoutsEnabled: data.payouts_enabled,
+              chargesEnabled: data.charges_enabled,
+              detailsSubmitted: data.details_submitted,
+              metaData: data,
+              updatedAt: new Date()
+            };
+            Object.assign(account, updatedFields);
+            await account.save();
+            await this.performerService.updateOne(
+              { _id: account.sourceId },
+              { stripeConnected: true }
+            );
+          } catch (e) {
+            await this.performerService.updateOne(
+              { _id: account.sourceId },
+              { stripeConnected: false }
+            );
+          }
+        })
+      );
+      return stripeConnectAccounts;
+    } catch (e) {
+      throw new HttpException(
+        e?.raw?.message || 'Error retrieving all connected accounts',
+        400
+      );
+    }
+  }
+
   public async retrieveConnectAccount(user: PerformerDto, req : ConnectAccountPayload) {
     try {
       const query = {
@@ -775,6 +826,7 @@ export class StripeService {
       }
       const data = await stripe.accounts.retrieve(stripeConnectAccount.accountId);
       stripeConnectAccount.payoutsEnabled = data.payouts_enabled; // payout status
+      stripeConnectAccount.chargesEnabled = data.charges_enabled; // payment status
       stripeConnectAccount.detailsSubmitted = data.details_submitted;
       stripeConnectAccount.metaData = data;
       stripeConnectAccount.createdAt = new Date();

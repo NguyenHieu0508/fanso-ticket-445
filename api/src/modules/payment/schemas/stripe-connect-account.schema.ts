@@ -16,6 +16,10 @@ export const StripeConnectAccountSchema = new Schema({
     type: Boolean,
     default: false
   },
+  chargesEnabled: {
+    type: Boolean,
+    default: false
+  },
   detailsSubmitted: {
     type: Boolean,
     default: false

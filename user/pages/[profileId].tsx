@@ -46,7 +46,6 @@ function Profile({
       />
     );
   }
-
   return (
     <>
       <SeoMetaHead

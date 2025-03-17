@@ -467,7 +467,9 @@ export class WebhooksPaymentService {
   ): Promise<any> {
     const { type, data, account } = payload;
     const response = data?.object;
-    const { payouts_enabled, details_submitted, metadata } = response;
+    const {
+      payouts_enabled, details_submitted, metadata, charges_enabled
+    } = response;
     const connectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
     switch (type) {
@@ -537,7 +539,7 @@ export class WebhooksPaymentService {
                   }
                 }
               ));
-          } else if (payouts_enabled && details_submitted) {
+          } else if (payouts_enabled && charges_enabled) {
             await this.stripeService.updateOne({
               accountId: account
             }, {
@@ -550,7 +552,8 @@ export class WebhooksPaymentService {
           accountId: account
         }, {
           payoutsEnabled: payouts_enabled,
-          detailsSubmitted: details_submitted
+          detailsSubmitted: details_submitted,
+          chargesEnabled: charges_enabled
         });
         break;
       }

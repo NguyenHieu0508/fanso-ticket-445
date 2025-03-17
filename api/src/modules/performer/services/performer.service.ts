@@ -216,7 +216,6 @@ export class PerformerService {
           userId: user._id
         }),
         this.followService.findOne({ followerId: user._id, followingId: model._id })
-
       ]);
       if (subscription) {
         isSubscribed = moment().isBefore(subscription.expiredAt);
@@ -228,15 +227,16 @@ export class PerformerService {
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
 
-    const [schoolInfo, sportInfo, teams] = await Promise.all([
+    const [schoolInfo, sportInfo, teams, stripeInfo] = await Promise.all([
       this.findSchoolById(model.education),
       this.findSportBySlug(model.sport),
-      this.teamService.findByAthleteId(model._id)
-
+      this.teamService.findByAthleteId(model._id),
+      this.stripeService.getAccountPublicInfo(model._id)
     ]);
     dto.teams = teams;
     dto.education = schoolInfo;
     dto.sport = sportInfo;
+    dto.stripeInfo = stripeInfo;
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;
@@ -303,7 +303,7 @@ export class PerformerService {
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' }),
       this.findSportBySlug(performer.sport),
       this.findSchoolById(performer.education),
-      this.stripeService.getConnectAccount(performer._id)
+      this.stripeService.getAccountPublicInfo(performer._id)
     ]);
 
     // TODO - update kernel for file dto

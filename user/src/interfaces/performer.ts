@@ -121,7 +121,15 @@ export interface IPerformer {
 
   stripeCurrentlyDue : string[];
 
-  stripeInfo : any
+  stripeInfo : {
+    payoutsEnabled: boolean,
+      chargesEnabled: boolean,
+      detailsSubmitted: boolean,
+      type: string,
+      business_type: string,
+      teamId: string,
+      status: string
+  }
 
   teams: any;
 

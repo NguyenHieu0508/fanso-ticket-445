@@ -52,7 +52,7 @@ function UserActionsGroup({
     )}
     >
       <FollowButton performer={performer} />
-      {!!performer?.stripeConnected && <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />}
+      {(!!performer?.stripeConnected && performer?.stripeInfo?.chargesEnabled) && <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />}
       <Button
         disabled={!user._id || user.isPerformer}
         onClick={() => handleMessage()}

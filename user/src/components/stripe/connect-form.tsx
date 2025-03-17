@@ -88,7 +88,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           )}
       />
       )}
-      {(connectAccount?.accountId && connectAccount?.payoutsEnabled && connectAccount?.detailsSubmitted && connectAccount?.status === 'active') && (
+      {(connectAccount?.accountId && connectAccount?.payoutsEnabled && connectAccount?.chargesEnabled && connectAccount?.status === 'active') && (
         <Result
           status="success"
           title="You are connected with Stripe!"
@@ -110,7 +110,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           ]}
         />
       )}
-      {((connectAccount?.accountId && connectAccount?.status !== 'pending' && (!connectAccount?.payoutsEnabled || !connectAccount?.detailsSubmitted || connectAccount?.status === 'restricted'))) && (
+      {((connectAccount?.accountId && connectAccount?.status !== 'pending' && (!connectAccount?.payoutsEnabled || !connectAccount?.chargesEnabled || connectAccount?.status === 'restricted'))) && (
       <Result
         status="warning"
         title="There is an issue with your Stripe Account"
