@@ -127,7 +127,7 @@ function SupportBox({ team }: IProps) {
           onClick={() => {
             currentUser?._id
               ? handleSubscribe(supportType)
-              : handleRedirect(team._id, "team_monthly");
+              : handleRedirect(team._id, supportType);
           }}
           disabled={!team.isStripeConnected || team.isTeamMember}
         >
