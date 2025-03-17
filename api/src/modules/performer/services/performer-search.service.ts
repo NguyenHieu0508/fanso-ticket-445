@@ -220,6 +220,9 @@ export class PerformerSearchService {
       delete query.isVirtualPerformer;
       delete query.verifiedDocument;
     }
+    if (req.teamId) {
+      query.teamIds = req.teamId;
+    }
     let sort = {
       isFeatured: -1,
       avatarId: -1,

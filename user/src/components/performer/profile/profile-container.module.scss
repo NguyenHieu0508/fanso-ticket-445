@@ -362,7 +362,7 @@
       }
 
       .ant-tabs-tab {
-        width: 33.33%;
+        flex: 1;
         border-bottom: 1px solid var(--colorLightGrey);
         justify-content: center;
         margin: 0;

@@ -84,12 +84,12 @@ function ManageTeamTabs({ team } : IProp) {
             </div>
           </div>
         </Tabs.TabPane>
-        {/* <Tabs.TabPane
+        <Tabs.TabPane
           tab={<UserAddOutlined />}
           key="roster"
         >
           <RosterPage team={team} />
-        </Tabs.TabPane> */}
+        </Tabs.TabPane>
       </Tabs>
     </div>
   );

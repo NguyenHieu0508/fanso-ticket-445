@@ -161,7 +161,7 @@ export function AboutPerformer({
             </Descriptions.Item>
             )}
           </Descriptions>
-          {!!performer.teams && !!performer.teams?.length && (
+          {!!performer?.teams?.length && (
             <Descriptions.Item span={3}>
               <h4>Teams</h4>
               {performer.teams.map((team : ITeam) => (

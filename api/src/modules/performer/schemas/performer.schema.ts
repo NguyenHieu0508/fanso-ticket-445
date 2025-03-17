@@ -399,6 +399,9 @@ const performerSchema = new mongoose.Schema({
   },
   educationType: {
     type: String
+  },
+  class: {
+    type: String
   }
 });
 

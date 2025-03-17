@@ -74,7 +74,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [balances, setBalances] = useState(null as any);
   const [filters, setFilters] = useState({
-    performerIds: team?.memberIds || []
+    performerIds: team?.memberIds || [],
+    teamId: team?._id
   });
 
   const handleAddCard = async (payload: any) => {
@@ -145,7 +146,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
             performerIds: team.virtualMemberIds
               ? team.memberIds.concat(team.virtualMemberIds)
               : team.memberIds,
-            showBothRealAndVirtualPerformer: true
+            showBothRealAndVirtualPerformer: true,
+            teamId: team?._id
           }}
         />
       )

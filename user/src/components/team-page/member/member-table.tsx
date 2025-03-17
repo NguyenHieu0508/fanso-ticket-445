@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Table, Input, Select, Button,
   message,
-  Layout
+  Layout,
+  Checkbox,
+  Col,
+  Row
 } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
@@ -15,12 +17,22 @@ const {
   Content
 } = Layout;
 
-const roleOptions = ['Manager', 'Asst. Manager', 'Coach', 'Asst. Coach'];
-const classOptions = ['25 (Senior)', '26 (Junior)', '27 (Freshman)', '28 (Sophomore)'];
-
 function EditableCell({
   editable, children, dataIndex, record, handleSave, ...restProps
 }) {
+  const getAcademicYear = (): number => {
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    return currentDate.getMonth() < 5 ? currentYear : currentYear + 1;
+  };
+
+  const roleOptions = ['Manager', 'Asst. Manager', 'Coach', 'Asst. Coach'];
+  const classOptions = [
+    { value: `${getAcademicYear()}`, label: `${getAcademicYear()} (Senior)` },
+    { value: `${getAcademicYear() + 1}`, label: `${getAcademicYear() + 1} (Junior)` },
+    { value: `${getAcademicYear() + 2}`, label: `${getAcademicYear() + 2} (Sophomore)` },
+    { value: `${getAcademicYear() + 3}`, label: `${getAcademicYear() + 3} (Freshman)` }
+  ];
   return (
     <td>
       {editable ? (
@@ -35,7 +47,7 @@ function EditableCell({
           <Select
             value={record[dataIndex]}
             onChange={(value) => handleSave(record.key, dataIndex, value)}
-            options={classOptions.map((cls) => ({ value: cls, label: cls }))}
+            options={classOptions.map((cls) => ({ value: cls.value, label: cls.label }))}
             style={{ width: '100%' }}
           />
         ) : (
@@ -65,6 +77,8 @@ export default function MemberList({ team } : Props) {
   const [fetching, setFetching] = useState(false);
   const [totalExistsRoster, setTotalExistsRoster] = useState(0);
   const [totalExistsStaff, setTotalExistsStaff] = useState(0);
+  const [emailToUser, setEmailToUser] = useState(false);
+  const [textToUser, setTextToUser] = useState(false);
 
   const offset = useRef<number>(0);
 
@@ -83,8 +97,8 @@ export default function MemberList({ team } : Props) {
         showBothRealAndVirtualPerformer: true
       };
       const teamMembers = (await performerService.search({
-        limit: 12,
-        offset: offset.current * 12,
+        limit: 99,
+        offset: offset.current * 99,
         ...query
       }))?.data?.data;
       setTotalExistsRoster(teamMembers.length);
@@ -102,8 +116,8 @@ export default function MemberList({ team } : Props) {
         showBothRealAndVirtualPerformer: true
       };
       const teamMembers = (await performerService.search({
-        limit: 12,
-        offset: offset.current * 12,
+        limit: 99,
+        offset: offset.current * 99,
         ...query
       }))?.data?.data;
       setTotalExistsStaff(teamMembers.length);
@@ -132,7 +146,13 @@ export default function MemberList({ team } : Props) {
   };
 
   const staffColumns = [
-    { title: 'Role*', dataIndex: 'role' },
+    {
+      title: 'Role*',
+      dataIndex: 'role',
+      render: (role, record) => (
+        <span>{role || 'Unassigned'}</span>
+      )
+    },
     { title: 'Name*', dataIndex: 'name' },
     { title: 'Email*', dataIndex: 'email' },
     { title: 'Phone', dataIndex: 'phone' }
@@ -165,7 +185,9 @@ export default function MemberList({ team } : Props) {
     const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
       ...rest,
       isVirtualPerformer: true,
-      status: 'active'
+      status: 'active',
+      emailToUser,
+      textToUser
     }));
     await teamService.addRoster(team._id, rosterDataPayload);
   };
@@ -203,6 +225,18 @@ export default function MemberList({ team } : Props) {
           columns={renderColumns('Roster', rosterColumns, setRosterData)}
           pagination={false}
         />
+        <Row>
+          <Col span={24}>
+            <Checkbox checked={emailToUser} onChange={(val) => setEmailToUser(val.target.value)}>
+              Email new users
+            </Checkbox>
+          </Col>
+          <Col span={24}>
+            <Checkbox checked={textToUser} onChange={(val) => setTextToUser(val.target.value)}>
+              Text new users
+            </Checkbox>
+          </Col>
+        </Row>
         <div className="text-center">
           <Button type="primary" onClick={handleAddRoster}>
             Add Roster

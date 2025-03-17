@@ -58,6 +58,11 @@ function ScrollListFeed({
   const getItems = async (more = false) => {
     try {
       setFetching(true);
+      console.log('Fetching items :', {
+        limit: 12,
+        offset: offset.current * 12,
+        ...query
+      });
       const resp = isBookmark ? await reactionService.getBookmarks('feeds', {
         limit: 12,
         offset: offset.current * 12

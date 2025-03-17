@@ -223,6 +223,11 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
+    class: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
     instagram: string;
 
   @ApiProperty()

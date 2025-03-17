@@ -225,6 +225,10 @@ export class PerformerDto {
 
   twitter: string;
 
+  class: string;
+
+  teamRole: string;
+
   personalWeb: string;
 
   managerName: string;
@@ -375,6 +379,8 @@ export class PerformerDto {
         'instagram',
         'tiktok',
         'twitter',
+        'teamRole',
+        'class',
         'personalWeb',
         'managerName',
         'company',
@@ -457,6 +463,8 @@ export class PerformerDto {
       instagram: this.instagram,
       tiktok: this.tiktok,
       twitter: this.twitter,
+      class: this.class,
+      teamRole: this.teamRole,
       personalWeb: this.personalWeb,
       managerName: this.managerName,
       company: this.company,
@@ -641,6 +649,8 @@ export class PerformerDto {
       sport: this.sport,
       position: this.position,
       jersey: this.jersey,
+      class: this.class,
+      teamRole: this.teamRole,
       instagram: this.instagram,
       tiktok: this.tiktok,
       twitter: this.twitter,

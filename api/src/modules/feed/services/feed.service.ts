@@ -438,8 +438,8 @@ export class FeedService {
       }
     }
 
-    if (req.performerIds) {
-      query.fromSourceId = { $in: req.performerIds, $nin: hideAccountIds };
+    if (req.performerIds || req.teamId) {
+      query.fromSourceId = { $in: req?.performerIds, $nin: hideAccountIds };
     }
 
     if (req.performerId) {

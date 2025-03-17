@@ -76,6 +76,12 @@
         max-height: none;
       }
     }
+
+    .ant-table-row {
+      td {
+        min-width: 140px;
+      }
+    }
   }
 }
 

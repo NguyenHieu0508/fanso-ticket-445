@@ -152,6 +152,8 @@ export class PerformerModel extends Document {
 
   jersey: string;
 
+  class: string;
+
   instagram: string;
 
   tiktok: string;

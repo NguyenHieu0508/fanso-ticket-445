@@ -144,6 +144,11 @@ export class PerformerSearchPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
+    teamId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
     isUserAutoFollow: string;
 
   @ApiProperty()

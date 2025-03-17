@@ -1,5 +1,5 @@
 import {
-  ArrowLeftOutlined, FireOutlined, ShoppingOutlined, VideoCameraOutlined,
+  ArrowLeftOutlined, FireOutlined, ShoppingOutlined,
   StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
@@ -143,6 +143,7 @@ function ProfileContainer({
       label: <FireOutlined />,
       children: <PostTab performer={performer} />
     },
+
     // {
     //   key: 'video',
     //   label: <VideoCameraOutlined />,

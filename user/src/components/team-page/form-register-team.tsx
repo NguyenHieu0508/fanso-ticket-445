@@ -11,7 +11,8 @@ import {
   Checkbox
 } from 'antd';
 import {
-  SearchOutlined
+  SearchOutlined,
+  InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
 import { ITeam, IUser } from 'src/interfaces';
 import {
@@ -221,7 +222,7 @@ function FormRegisterTeam({
     }
   };
 
-  const handleLSubmitRegister = async () => {
+  const handleCreateTeamWithRegister = async () => {
     try {
       if (!isAgreed) {
         return message.error('You must agree to all terms in order to register.');
@@ -231,6 +232,24 @@ function FormRegisterTeam({
       const { username } = data;
       setRegisterSubmitting(true);
       await authService.registerPerformer(data, () => { });
+      const user = (await performerService.findOne(username)).data as IUser;
+      if (user) {
+        await createTeam(user);
+        await handleLogin({ password: data.password, username: data.username, remember: true });
+      }
+    } catch (e) {
+      showError(e);
+    } finally {
+      setRegisterSubmitting(false);
+    }
+    return true;
+  };
+
+  const handleCreateTeamWithLogin = async () => {
+    try {
+      const loginValues = await loginFormRef.validateFields();
+      const data = { ...loginValues };
+      const { username } = data;
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
         await createTeam(user);
@@ -522,7 +541,7 @@ function FormRegisterTeam({
                     loading={loginAuth.requesting}
                     type="primary"
                     className={style['form-button']}
-                    onClick={handleLSubmitLogin}
+                    onClick={handleCreateTeamWithLogin}
                   >
                     LOG IN
                   </Button>
@@ -710,6 +729,107 @@ function FormRegisterTeam({
                     </Col>
                     <Col span={12}>
                       <Form.Item
+                        name="position"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input placeholder="Position (optional)" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="jersey"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          { min: 1 },
+                          { max: 4 },
+                          {
+                            pattern: /^[0-9\b\\+ ]+$/,
+                            message: 'The jersey is not in the correct format'
+                          }
+                        ]}
+                      >
+                        <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Divider>Socials (all optional)</Divider>
+                    <Col span={12}>
+                      <Form.Item
+                        name="instagram"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="tiktok"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="twitter"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="personalWeb"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input addonBefore="https://" placeholder="Web" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Divider>Agent/Manager Info (all optional)</Divider>
+                    <Col span={12}>
+                      <Form.Item
+                        name="managerName"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[
+                          {
+
+                            pattern: /^(?=.*\S).+$/g,
+                            message: 'Name can not contain only whitespace'
+                          },
+                          {
+                            min: 3,
+                            message: 'Name must contain at least 3 characters'
+                          }
+                        ]}
+                      >
+                        <Input placeholder="Name" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="company"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="managerEmail"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input className={style['register-input']} placeholder="Email" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="managerPhoneNumber"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input placeholder="Phone" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
                         name="invitationCode"
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[
@@ -745,12 +865,12 @@ function FormRegisterTeam({
               <Form.Item style={{ textAlign: 'center' }}>
                 <Button
                   type="primary"
-                  onClick={handleLSubmitRegister}
+                  onClick={handleCreateTeamWithRegister}
                   disabled={submitting}
                   loading={submitting}
                   className={style['form-button']}
                 >
-                  CREATE YOUR ACCOUNT
+                  CREATE ACCOUNT & TEAM
                 </Button>
               </Form.Item>
             </Form>
