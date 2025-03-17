@@ -324,15 +324,75 @@
         .supportBox {
           width: 100%;
           padding: 10px;
-          border: 1px solid var(--colorLight);
-          border-radius: 10px;
-          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-          background-color: var(--colorWhite);
+          border: none;
+          border-radius: 20px;
+          box-shadow: none;
+          background-color: #f5eee4;
+          max-width: 550px;
+          margin: auto;
+
+          .teamTitle {
+            margin-bottom: 15px;
+            font-weight: bold;
+          }
+          
+          .radioContainer {
+            text-align: left;
+            width: 100%;
+          }
+
+          .optionMonthly {
+            width: 40%;
+            @media screen and (max-width: 550px) {
+              width: auto;
+            }
+          }
+
+          .optionYearly {
+            @media screen and (max-width: 550px) {
+              width: auto;
+            }
+          }
+
+          .radioOption {
+            background-color: #faf6f1;
+            border-radius: 10px;
+            border: solid 2px #737373;
+            color: #737373;
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            align-content: center;
+            min-height: 50px;
+            padding: 0 10px;
+            overflow: hidden;
+            
+            p {
+              color: #737373;
+            }
+          }
+
+          .radioOptionActive {
+            background-color: white;
+            border-radius: 10px;
+            border: solid 2px black;
+            color: black;
+            display: flex;
+            flex-direction: row;
+            align-content: center;
+            align-items: center;
+            min-height: 50px;
+            padding: 0 10px;
+            overflow: hidden;
+
+            p {
+              color: black;
+            }
+          }
 
           .supportBtn {
-            width: fit-content;
-            margin: 10px auto;
-            padding: 0 40px;
+            width: 100%;
+            padding: 25px;
 
             &:disabled {
               cursor: not-allowed;
@@ -345,8 +405,11 @@
 
           .supportTop {
             display: flex;
-            flex-direction: column;
-            margin-bottom: 10px;
+            flex-direction: row;
+            gap: 10px;
+            @media screen and (max-width: 550px) {
+              flex-direction: column;
+            }
           }
 
           :global .ant-card-body {
