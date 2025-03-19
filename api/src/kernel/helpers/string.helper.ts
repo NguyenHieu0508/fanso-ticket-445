@@ -256,7 +256,7 @@ export const createAlias = (str: string) => {
   return str.toLowerCase().replace(/[&\/\\#,+()$~%.'":*?<>{}\s]/g, '-');
 };
 
-export const truncate = (str: string, length = 100) => (str.length > length ? `${str.substring(0, length - 3)}...` : str);
+export const truncate = (str: string, length = 100) => (str.length > length ? `${str.substring(0, length - 3)}` : str);
 
 // http://phpjs.org/functions/strip_tags/
 export const stripTags = (input: string, allowed?: string) => {

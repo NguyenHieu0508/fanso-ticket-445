@@ -509,7 +509,8 @@ export class StripeService {
       if (type === 'team' && !team) {
         throw new HttpException('Team not found', 404);
       }
-      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team?.name || team?.slug || 'Team'}  `, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+
+      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team?.name || team?.slug || 'Team'} `, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
       // create a connected account for resources
       const account = await stripe.accounts.create({
         type: 'express',
@@ -531,10 +532,10 @@ export class StripeService {
         },
         settings: {
           payments: {
-            statement_descriptor: statementDescriptor
+            statement_descriptor: statementDescriptor.replace(/[,.']/g, '')
           },
           payouts: {
-            statement_descriptor: statementDescriptor,
+            statement_descriptor: statementDescriptor.replace(/[,.']/g, ''),
             schedule: {
               interval: 'manual'
             }
@@ -627,10 +628,10 @@ export class StripeService {
         },
         settings: {
           payments: {
-            statement_descriptor: statementDescriptor
+            statement_descriptor: statementDescriptor.replace(/[,.']/g, '')
           },
           payouts: {
-            statement_descriptor: statementDescriptor,
+            statement_descriptor: statementDescriptor.replace(/[,.']/g, ''),
             schedule: {
               interval: 'manual'
             }
