@@ -10,7 +10,7 @@ import { Team, TeamRole } from 'src/modules/team/schemas';
 import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException } from 'src/kernel';
-import { flattenDeep, merge } from 'lodash';
+import { merge } from 'lodash';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
 import { PerformerService } from 'src/modules/performer/services';
@@ -18,8 +18,9 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
 import { ObjectId } from 'mongodb';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { NonUserCreatePayload } from 'src/modules/performer/payloads';
+import { RostersPayload, StaffsPayload } from 'src/modules/performer/payloads';
+import { EmailExistedException } from 'src/modules/performer/exceptions';
+import { UserService } from 'src/modules/user/services';
 import { CreateTeamPayload, MemberTeamPayload, UpdateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
@@ -33,6 +34,8 @@ export class TeamService {
     private readonly stripeService: StripeService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService
 
@@ -50,6 +53,16 @@ export class TeamService {
   public async findByIds(ids: string[] | Types.ObjectId[]) {
     const data = await this.TeamModel.find({ _id: { $in: ids } });
     return data;
+  }
+
+  async findPerformersRole(teamId: string| Types.ObjectId, performerIds: string | Types.ObjectId[]) {
+    const performerRoles = await this.TeamRoleModel.find(
+      {
+        teamId,
+        userId: { $in: performerIds }
+      }
+    );
+    return performerRoles;
   }
 
   public async updateOne(query: any, params: any, options = {}) {
@@ -167,7 +180,7 @@ export class TeamService {
     await team.save();
     const teamRole = new this.TeamRoleModel({
       teamId: team._id,
-      userId: creatorId,
+      userId: new ObjectId(creatorId),
       role: creatorRole,
       isCreator: true
     });
@@ -180,28 +193,6 @@ export class TeamService {
     ]);
     const teamDto = new TeamDto(team);
     return teamDto;
-  }
-
-  // Add athlete to team
-  async addAthleteToRoster(teamId: string, athleteId: string): Promise<Team> {
-    const team = await this.TeamModel.findByIdAndUpdate(
-      teamId,
-      { $addToSet: { roster: athleteId } },
-      { new: true }
-    ).populate('roster');
-    if (!team) throw new NotFoundException('Team not found');
-    return team;
-  }
-
-  // Remove athlete from team
-  async removeAthleteFromRoster(teamId: string, athleteId: string): Promise<Team> {
-    const team = await this.TeamModel.findByIdAndUpdate(
-      teamId,
-      { $pull: { roster: athleteId } },
-      { new: true }
-    ).populate('roster');
-    if (!team) throw new NotFoundException('Team not found');
-    return team;
   }
 
   async removeTeam(teamId: string): Promise<Team> {
@@ -351,24 +342,6 @@ export class TeamService {
     return file;
   }
 
-  // async distributeContribution(teamId: string, amount: number) {
-  //   const team = await this.findById(teamId);
-  //   if (!team) throw new Error('Team not found');
-
-  //   // Get team members and split contribution equally
-  //   const members = Array.from(team.balances.keys());
-  //   const share = Math.floor(amount / members.length);
-
-  //   // Update balances
-  //   members.forEach((memberId) => {
-  //     const currentBalance = team.balances.get(memberId) || 0;
-  //     team.balances.set(memberId, currentBalance + share);
-  //   });
-
-  //   await team.save();
-  //   return team.balances;
-  // }
-
   async getTeamBalances(teamId: string, user : UserDto) {
     const team = await this.findById(teamId);
     if (!team) throw new Error('Team not found');
@@ -383,10 +356,6 @@ export class TeamService {
     const team = await this.findById(teamId);
     if (!team) throw new Error('Team not found');
     return team.memberIds.includes(userId) || team.virtualMemberIds.includes(userId);
-  }
-
-  async addStaff(staffData: any[]): Promise<any[]> {
-    return this.TeamModel.insertMany(staffData);
   }
 
   async addRoster(payload: MemberTeamPayload): Promise<Team> {
@@ -410,46 +379,74 @@ export class TeamService {
     return team;
   }
 
-  s;
-
   public async addRosters(
-    payload: NonUserCreatePayload[],
+    payload: RostersPayload[],
     teamId : string
-  ): Promise<PerformerDto[]> {
-    const performers = await this.performerService.insertMany(payload);
-    const memberIds = flattenDeep([performers.map((p) => [p._id.toString()])]);
-
-    await Promise.all([
-      this.TeamModel.updateMany(
-        { _id: teamId },
-        { $addToSet: { virtualMemberIds: { $each: memberIds } } }
-      ),
-      this.performerService.updateMany(
-        { _id: { $in: memberIds } },
-        { $addToSet: { teamIds: teamId } }
-      )
-    ]);
-    return performers;
+  ) {
+    Promise.all(
+      payload.map(async (staff) => {
+        const data = {
+          ...staff,
+          updatedAt: new Date(),
+          createdAt: new Date()
+        } as any;
+        const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: staff.email });
+        const countUsername = await this.userService.checkExistedEmailorUsername({ email: staff.email });
+        if (countUsername && countPerformerEmail) {
+          throw new EmailExistedException();
+        }
+        data.email = data.email.toLowerCase();
+        data.teamIds = [teamId];
+        if (!data.name) {
+          data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
+        }
+        const performer = await this.performerService.insertOne(data);
+        await this.TeamModel.updateOne(
+          { _id: teamId },
+          { $addToSet: { virtualMemberIds: performer._id } }
+        );
+        return performer;
+      })
+    );
+    return { success: true };
   }
 
   public async addStaffs(
-    payload: NonUserCreatePayload[],
+    payload: StaffsPayload[],
     teamId : string
-  ): Promise<PerformerDto[]> {
-    const performers = await this.performerService.insertMany(payload);
-    const memberIds = flattenDeep([performers.map((p) => [p._id.toString()])]);
-
-    await Promise.all([
-      this.TeamModel.updateMany(
-        { _id: teamId },
-        { $addToSet: { owners: { $each: memberIds } } }
-      ),
-      this.performerService.updateMany(
-        { _id: { $in: memberIds } },
-        { $addToSet: { teamIds: teamId } }
-      )
-    ]);
-    return performers;
+  ) {
+    Promise.all(
+      payload.map(async (staff) => {
+        const data = {
+          ...staff,
+          updatedAt: new Date(),
+          createdAt: new Date()
+        } as any;
+        const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: staff.email });
+        const countUsername = await this.userService.checkExistedEmailorUsername({ email: staff.email });
+        if (countUsername && countPerformerEmail) {
+          throw new EmailExistedException();
+        }
+        data.email = data.email.toLowerCase();
+        data.teamManageIds = [teamId];
+        if (!data.name) {
+          data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
+        }
+        const performer = await this.performerService.insertOne(data);
+        await this.TeamModel.updateOne(
+          { _id: teamId },
+          { $addToSet: { owners: performer._id } }
+        );
+        const teamRole = await new this.TeamRoleModel({
+          teamId: new ObjectId(teamId),
+          userId: performer?._id,
+          role: data.teamRole || 'unassigned'
+        });
+        teamRole.save();
+        return performer;
+      })
+    );
+    return { success: true };
   }
 
   async updateStaff(id: string, updateData: any): Promise<any> {

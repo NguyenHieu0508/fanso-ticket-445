@@ -1,9 +1,12 @@
+/* eslint-disable no-param-reassign */
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel/common';
 import * as moment from 'moment';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { UserDto } from 'src/modules/user/dtos';
+import { TeamService } from 'src/modules/team/services';
+import { ObjectId } from 'mongodb';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
 import { PerformerDto } from '../dtos';
@@ -18,6 +21,8 @@ export class PerformerSearchService {
     private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>
   ) { }
@@ -223,6 +228,9 @@ export class PerformerSearchService {
     if (req.teamId) {
       query.teamIds = req.teamId;
     }
+    if (req.teamManageId) {
+      query.teamManageIds = req.teamManageId;
+    }
     let sort = {
       isFeatured: -1,
       avatarId: -1,
@@ -258,7 +266,9 @@ export class PerformerSearchService {
       this.performerModel.countDocuments(query)
     ]);
     const items = data.map((item) => new PerformerDto(item).toSearchResponse());
+    const performerIds = data.map((d) => d._id);
     let follows = [];
+    let teamRoles = [];
 
     const schoolIds = data.map((d) => d.education);
     const sportIds = data.map((d) => d.sport);
@@ -266,24 +276,28 @@ export class PerformerSearchService {
       await this.performerService.findSchoolsByIds(schoolIds),
       await this.performerService.findSportsBySlugs(sportIds)
     ]);
+
     if (user) {
-      const performerIds = data.map((d) => d._id);
       follows = await this.followService.find({
         followerId: user._id,
         followingId: { $in: performerIds }
       });
     }
 
+    if (req.teamManageId) {
+      teamRoles = await this.teamService.findPerformersRole(new ObjectId(req.teamManageId), performerIds);
+    }
+
     items.forEach((performer) => {
       const followed = follows.find((f) => `${f.followingId}` === `${performer._id}`);
       const school = schools.find((s) => s.id === performer.education);
       const sport = sports.find((t) => t.slug === performer.sport);
-      // eslint-disable-next-line no-param-reassign
+      const teamRole = teamRoles.find((t) => `${t.userId}` === `${performer._id}`);
+
       performer.isFollowed = !!followed;
-      // eslint-disable-next-line no-param-reassign
       performer.education = school;
-      // eslint-disable-next-line no-param-reassign
       performer.sport = sport;
+      performer.teamRole = teamRole?.role;
     });
     return {
       data: items,

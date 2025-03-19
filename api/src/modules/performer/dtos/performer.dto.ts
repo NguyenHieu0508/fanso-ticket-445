@@ -585,7 +585,8 @@ export class PerformerDto {
       teams: this.teams,
       isVirtualPerformer: this.isVirtualPerformer,
       height: this.height,
-      jersey: this.jersey
+      jersey: this.jersey,
+      teamRole: this.teamRole
     } as any;
   }
 

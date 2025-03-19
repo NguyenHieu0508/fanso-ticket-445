@@ -177,6 +177,10 @@ export class PerformerService {
     return this.performerModel.insertMany(payload);
   }
 
+  public async insertOne(payload): Promise<any> {
+    return this.performerModel.create(payload);
+  }
+
   public async findByUsername(
     username: string,
     countryCode?: string,
@@ -356,6 +360,8 @@ export class PerformerService {
     });
     return { deleted: true };
   }
+
+
 
   public async create(
     payload: PerformerCreatePayload

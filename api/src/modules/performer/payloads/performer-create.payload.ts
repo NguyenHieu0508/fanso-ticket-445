@@ -391,54 +391,21 @@ export class NonUserCreatePayload {
     isVirtualPerformer: boolean;
 }
 
-export class RostersPayload {
+export class RostersPayload extends NonUserCreatePayload {
   @ApiProperty()
-  @IsString()
-  @IsOptional()
-    name: string;
+  @IsEmail()
+  @IsNotEmpty()
+    email: string;
+}
+
+export class StaffsPayload extends NonUserCreatePayload {
+  @ApiProperty()
+  @IsEmail()
+  @IsNotEmpty()
+    email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    firstName: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    lastName: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    phone: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    address: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    position: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    jersey: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    dateOfBirth: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    height: string;
-
-  @ApiProperty()
-  @IsBoolean()
-  @IsOptional()
-    isVirtualPerformer: boolean;
+    teamRole: string;
 }

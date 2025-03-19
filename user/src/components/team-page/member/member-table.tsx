@@ -12,35 +12,42 @@ import {
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
+import { label } from 'yet-another-react-lightbox';
 
 const {
   Content
 } = Layout;
 
+const getAcademicYear = (): number => {
+  const currentDate = new Date();
+  const currentYear = currentDate.getFullYear();
+  return currentDate.getMonth() < 5 ? currentYear : currentYear + 1;
+};
+
+const roleOptions = [
+  { value: 'manager', label: 'Manager' },
+  { value: 'asst-manager', label: 'Asst. Manager' },
+  { value: 'coach', label: 'Coach' },
+  { value: 'asst-coach', label: 'Asst. Coach' }
+];
+const classOptions = [
+  { value: `${getAcademicYear()}`, label: `${getAcademicYear()} (Senior)` },
+  { value: `${getAcademicYear() + 1}`, label: `${getAcademicYear() + 1} (Junior)` },
+  { value: `${getAcademicYear() + 2}`, label: `${getAcademicYear() + 2} (Sophomore)` },
+  { value: `${getAcademicYear() + 3}`, label: `${getAcademicYear() + 3} (Freshman)` }
+];
+
 function EditableCell({
   editable, children, dataIndex, record, handleSave, ...restProps
 }) {
-  const getAcademicYear = (): number => {
-    const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    return currentDate.getMonth() < 5 ? currentYear : currentYear + 1;
-  };
-
-  const roleOptions = ['Manager', 'Asst. Manager', 'Coach', 'Asst. Coach'];
-  const classOptions = [
-    { value: `${getAcademicYear()}`, label: `${getAcademicYear()} (Senior)` },
-    { value: `${getAcademicYear() + 1}`, label: `${getAcademicYear() + 1} (Junior)` },
-    { value: `${getAcademicYear() + 2}`, label: `${getAcademicYear() + 2} (Sophomore)` },
-    { value: `${getAcademicYear() + 3}`, label: `${getAcademicYear() + 3} (Freshman)` }
-  ];
   return (
     <td>
       {editable ? (
-        dataIndex === 'role' ? (
+        dataIndex === 'teamRole' ? (
           <Select
             value={record[dataIndex]}
             onChange={(value) => handleSave(record.key, dataIndex, value)}
-            options={roleOptions.map((role) => ({ value: role, label: role }))}
+            options={roleOptions.map((role) => ({ value: role.value, label: role.label }))}
             style={{ width: '100%' }}
           />
         ) : dataIndex === 'class' ? (
@@ -94,7 +101,8 @@ export default function MemberList({ team } : Props) {
         performerIds: team.virtualMemberIds
           ? team.memberIds.concat(team.virtualMemberIds)
           : team.memberIds,
-        showBothRealAndVirtualPerformer: true
+        showBothRealAndVirtualPerformer: true,
+        teamId: team?._id
       };
       const teamMembers = (await performerService.search({
         limit: 99,
@@ -113,7 +121,8 @@ export default function MemberList({ team } : Props) {
       setFetching(true);
       const query = {
         performerIds: team?.owners,
-        showBothRealAndVirtualPerformer: true
+        showBothRealAndVirtualPerformer: true,
+        teamManageId: team?._id
       };
       const teamMembers = (await performerService.search({
         limit: 99,
@@ -148,10 +157,11 @@ export default function MemberList({ team } : Props) {
   const staffColumns = [
     {
       title: 'Role*',
-      dataIndex: 'role',
-      render: (role, record) => (
-        <span>{role || 'Unassigned'}</span>
-      )
+      dataIndex: 'teamRole',
+      render: (role) => {
+        const foundRole = roleOptions.find((option) => option.value === role);
+        return <span>{foundRole ? foundRole.label : 'Unassigned'}</span>;
+      }
     },
     { title: 'Name*', dataIndex: 'name' },
     { title: 'Email*', dataIndex: 'email' },

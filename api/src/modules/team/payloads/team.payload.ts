@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsMongoId,
   IsNotEmpty,
   IsOptional,
   IsString
@@ -45,8 +46,8 @@ export class UpdateTeamPayload {
     playerOfTheWeekId?: Types.ObjectId;
 
   @IsOptional()
+  @IsMongoId()
   @ApiProperty({
-    description: 'ID of owner share bank account',
     nullable: true
   })
     creatorId?: Types.ObjectId;
