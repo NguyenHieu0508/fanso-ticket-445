@@ -5,14 +5,11 @@ import {
   Table, Input, Select, Button,
   message,
   Layout,
-  Checkbox,
-  Col,
-  Row
+  Spin
 } from 'antd';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
-import { label } from 'yet-another-react-lightbox';
 
 const {
   Content
@@ -43,30 +40,48 @@ function EditableCell({
   return (
     <td>
       {editable ? (
-        dataIndex === 'teamRole' ? (
-          <Select
-            value={record[dataIndex]}
-            onChange={(value) => handleSave(record.key, dataIndex, value)}
-            options={roleOptions.map((role) => ({ value: role.value, label: role.label }))}
-            style={{ width: '100%' }}
-          />
-        ) : dataIndex === 'class' ? (
-          <Select
-            value={record[dataIndex]}
-            onChange={(value) => handleSave(record.key, dataIndex, value)}
-            options={classOptions.map((cls) => ({ value: cls.value, label: cls.label }))}
-            style={{ width: '100%' }}
-          />
-        ) : (
-          <Input
-            value={record[dataIndex]}
-            onChange={(e) => handleSave(record.key, dataIndex, e.target.value)}
-          />
-        )
+        (() => {
+          const handleValidation = (key, dataColIndex, value) => {
+            if (dataColIndex === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+              message.error('Invalid email format.');
+              return;
+            }
+            handleSave(key, dataColIndex, value);
+          };
+          switch (dataIndex) {
+            case 'teamRole':
+              return (
+                <Select
+                  value={record[dataIndex]}
+                  onChange={(value) => handleSave(record.key, dataIndex, value)}
+                  options={roleOptions.map((role) => ({ value: role.value, label: role.label }))}
+                  style={{ width: '100%' }}
+                />
+              );
+            case 'class':
+              return (
+                <Select
+                  value={record[dataIndex]}
+                  onChange={(value) => handleSave(record.key, dataIndex, value)}
+                  options={classOptions.map((cls) => ({ value: cls.value, label: cls.label }))}
+                  style={{ width: '100%' }}
+                />
+              );
+            default:
+              return (
+                <Input
+                  value={record[dataIndex]}
+                  onChange={(e) => handleSave(record.key, dataIndex, e.target.value)}
+                  onBlur={(e) => handleValidation(record.key, dataIndex, e.target.value)}
+                />
+              );
+          }
+        })()
       ) : (
         children
       )}
     </td>
+
   );
 }
 
@@ -82,16 +97,19 @@ export default function MemberList({ team } : Props) {
     key: '1', role: '', name: '', email: '', phone: ''
   }]);
   const [fetching, setFetching] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [totalExistsRoster, setTotalExistsRoster] = useState(0);
   const [totalExistsStaff, setTotalExistsStaff] = useState(0);
   const [emailToUser, setEmailToUser] = useState(false);
   const [textToUser, setTextToUser] = useState(false);
+  const [sort] = useState('asc');
+  const [sortBy] = useState('updatedAt');
 
   const offset = useRef<number>(0);
 
   useEffect(() => {
-    getTeamRoster();
     getTeamStaff();
+    getTeamRoster();
   }, []);
 
   const getTeamRoster = async () => {
@@ -107,12 +125,16 @@ export default function MemberList({ team } : Props) {
       const teamMembers = (await performerService.search({
         limit: 99,
         offset: offset.current * 99,
+        sort,
+        sortBy,
         ...query
       }))?.data?.data;
       setTotalExistsRoster(teamMembers.length);
       setRosterData([...teamMembers.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(teamMembers.length)]);
     } catch (error) {
       message.error('Failed to load users');
+    } finally {
+      setFetching(false);
     }
   };
 
@@ -127,12 +149,16 @@ export default function MemberList({ team } : Props) {
       const teamMembers = (await performerService.search({
         limit: 99,
         offset: offset.current * 99,
+        sort,
+        sortBy,
         ...query
       }))?.data?.data;
       setTotalExistsStaff(teamMembers.length);
       setStaffData([...teamMembers.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(teamMembers.length)]);
     } catch (error) {
       message.error('Failed to load users');
+    } finally {
+      setFetching(false);
     }
   };
   const createEmptyRow = (index) => ({
@@ -180,11 +206,11 @@ export default function MemberList({ team } : Props) {
   const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
     ...col,
     onCell: (record) => {
-      const totalExistsRow = memberType === 'Staff' ? staffData?.length : rosterData?.length;
-      const isEditable = Object.values(record).some((key) => Number(key) > totalExistsRow); // Check any record have value
+      const totalExistsRow = memberType === 'Staff' ? totalExistsStaff : totalExistsRoster;
+      const isEditable = Number(record?.key) > totalExistsRow; // Check any record have value
       return {
         record,
-        editable: !isEditable,
+        editable: isEditable,
         dataIndex: col.dataIndex,
         handleSave: handleSaveData(setData)
       };
@@ -192,23 +218,43 @@ export default function MemberList({ team } : Props) {
   }));
 
   const handleAddRoster = async () => {
-    const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
-      ...rest,
-      isVirtualPerformer: true,
-      status: 'active',
-      emailToUser,
-      textToUser
-    }));
-    await teamService.addRoster(team._id, rosterDataPayload);
+    try {
+      setSubmitting(true);
+      const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
+        ...rest,
+        isVirtualPerformer: true,
+        status: 'active',
+        emailToUser,
+        textToUser
+      }));
+      const newRosters = (await teamService.addRoster(team._id, rosterDataPayload)).data;
+      setRosterData([...rosterData.slice(0, rosterData.length - newRosters.length - 1).concat(newRosters), createEmptyRow(newRosters.concat(rosterData).length)]);
+      setTotalExistsRoster(newRosters.concat(rosterData).length - 1);
+      message.success('Added rosters to team successfully');
+      setSubmitting(false);
+    } catch (err) {
+      message.error(err?.message || 'Error occurred, please try again later');
+      setSubmitting(false);
+    }
   };
 
   const handleAddStaff = async () => {
-    const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, ...rest }) => ({
-      ...rest,
-      isVirtualPerformer: true,
-      status: 'active'
-    }));
-    await teamService.addStaff(team._id, staffDataPayload);
+    try {
+      setSubmitting(true);
+      const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, ...rest }) => ({
+        ...rest,
+        isVirtualPerformer: true,
+        status: 'active'
+      }));
+      const newStaffs = (await teamService.addStaff(team._id, staffDataPayload)).data;
+      setStaffData([...staffData.slice(0, staffData.length - newStaffs.length - 1).concat(newStaffs), createEmptyRow(newStaffs.concat(staffData).length)]);
+      setTotalExistsStaff(newStaffs.concat(staffData).length - 1);
+      message.success('Added staffs to team successfully');
+      setSubmitting(false);
+    } catch (error) {
+      message.error(error?.message || 'Error occurred, please try again later');
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -223,7 +269,7 @@ export default function MemberList({ team } : Props) {
           pagination={false}
         />
         <div className="text-center">
-          <Button type="primary" onClick={handleAddStaff}>
+          <Button type="primary" onClick={handleAddStaff} disabled={(fetching || submitting)}>
             Add Staff
           </Button>
         </div>
@@ -235,7 +281,7 @@ export default function MemberList({ team } : Props) {
           columns={renderColumns('Roster', rosterColumns, setRosterData)}
           pagination={false}
         />
-        <Row>
+        {/* <Row>
           <Col span={24}>
             <Checkbox checked={emailToUser} onChange={(val) => setEmailToUser(val.target.value)}>
               Email new users
@@ -246,12 +292,13 @@ export default function MemberList({ team } : Props) {
               Text new users
             </Checkbox>
           </Col>
-        </Row>
+        </Row> */}
         <div className="text-center">
-          <Button type="primary" onClick={handleAddRoster}>
+          <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submitting)}>
             Add Roster
           </Button>
         </div>
+        {(fetching || submitting) && <div className="text-center"><Spin /></div>}
       </Content>
     </div>
   );

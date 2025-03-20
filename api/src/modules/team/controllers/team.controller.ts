@@ -152,7 +152,8 @@ export class TeamController {
     @Body() payload: any,
     @Param('teamId') teamId: string
   ) {
-    return this.teamService.addRosters(payload, teamId);
+    const data = await this.teamService.addRosters(payload, teamId);
+    return DataResponse.ok(data);
   }
 
   @Post('/:teamId/add-staffs')
@@ -164,6 +165,7 @@ export class TeamController {
     @Body() payload: any,
     @Param('teamId') teamId: string
   ) {
-    return this.teamService.addStaffs(payload, teamId);
+    const data = await this.teamService.addStaffs(payload, teamId);
+    return DataResponse.ok(data);
   }
 }

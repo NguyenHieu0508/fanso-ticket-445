@@ -16,7 +16,7 @@ export class TeamDto {
 
   member: PerformerDto[];
 
-  owners: Types.ObjectId[];
+  owners: string[];
 
   playerOfTheWeekId?: Types.ObjectId;
 

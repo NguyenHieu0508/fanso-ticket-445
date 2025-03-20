@@ -108,7 +108,7 @@ export class TeamService {
       }
 
       if (user) {
-        teamDto.isTeamMember = !!teamDto.memberIds.includes(user?._id?.toString());
+        teamDto.isTeamMember = !!teamDto.memberIds.concat(teamDto.owners).includes(user?._id?.toString());
       }
 
       if (poster) {
@@ -383,7 +383,7 @@ export class TeamService {
     payload: RostersPayload[],
     teamId : string
   ) {
-    Promise.all(
+    const rosters = await Promise.all(
       payload.map(async (staff) => {
         const data = {
           ...staff,
@@ -408,14 +408,14 @@ export class TeamService {
         return performer;
       })
     );
-    return { success: true };
+    return rosters;
   }
 
   public async addStaffs(
     payload: StaffsPayload[],
     teamId : string
   ) {
-    Promise.all(
+    const staffs = await Promise.all(
       payload.map(async (staff) => {
         const data = {
           ...staff,
@@ -446,7 +446,7 @@ export class TeamService {
         return performer;
       })
     );
-    return { success: true };
+    return staffs;
   }
 
   async updateStaff(id: string, updateData: any): Promise<any> {
