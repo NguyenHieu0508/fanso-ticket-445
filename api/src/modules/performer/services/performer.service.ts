@@ -361,8 +361,6 @@ export class PerformerService {
     return { deleted: true };
   }
 
-
-
   public async create(
     payload: PerformerCreatePayload
   ): Promise<PerformerDto> {

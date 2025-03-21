@@ -432,7 +432,7 @@ export class TeamService {
         if (!data.name) {
           data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
         }
-        const performer = await this.performerService.insertOne(data);
+        const performer = (await this.performerService.insertOne(data)).toObject();
         await this.TeamModel.updateOne(
           { _id: teamId },
           { $addToSet: { owners: performer._id } }
@@ -442,8 +442,8 @@ export class TeamService {
           userId: performer?._id,
           role: data.teamRole || 'unassigned'
         });
-        teamRole.save();
-        return performer;
+        await teamRole.save();
+        return { ...performer, teamRole: teamRole?.role };
       })
     );
     return staffs;
