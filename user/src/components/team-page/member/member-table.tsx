@@ -5,7 +5,10 @@ import {
   Table, Input, Select, Button,
   message,
   Layout,
-  Spin
+  Spin,
+  Checkbox,
+  Col,
+  Row
 } from 'antd';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
@@ -33,21 +36,49 @@ const classOptions = [
   { value: `${getAcademicYear() + 2}`, label: `${getAcademicYear() + 2} (Sophomore)` },
   { value: `${getAcademicYear() + 3}`, label: `${getAcademicYear() + 3} (Freshman)` }
 ];
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function EditableCell({
-  editable, children, dataIndex, record, handleSave, ...restProps
+  editable, children, dataIndex, record, handleSave, validationErrors, ...restProps
 }) {
+  const [error, setError] = useState('');
+
+  const inputRef = useRef(null);
+  const hasError = validationErrors[record.key]?.[dataIndex] || false;
+
+  useEffect(() => {
+    if (hasError && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [hasError]);
+
+  // const validateInput = (value) => {
+  //   if (!value.trim()) return `${dataIndex} is required`;
+  //   if (dataIndex === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email format';
+  //   return '';
+  // };
+
+  // const handleChange = (key, dataInputIndex, value) => {
+  //   setError(''); // Clear error when typing
+  //   handleSave(key, dataInputIndex, value);
+  // };
+
+  // const handleBlur = (key, dataInputIndex, value) => {
+  //   const validationError = validateInput(value);
+  //   setError(validationError);
+  //   if (!validationError) handleSave(key, dataInputIndex, value);
+  // };
   return (
     <td>
       {editable ? (
         (() => {
-          const handleValidation = (key, dataColIndex, value) => {
-            if (dataColIndex === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-              message.error('Invalid email format.');
-              return;
-            }
-            handleSave(key, dataColIndex, value);
-          };
+          // const handleValidation = (key, dataColIndex, value) => {
+          //   if (dataColIndex === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          //     message.error('Invalid email format.');
+          //     return;
+          //   }
+          //   handleSave(key, dataColIndex, value);
+          // };
           switch (dataIndex) {
             case 'teamRole':
               return (
@@ -72,8 +103,9 @@ function EditableCell({
                 <Input
                   value={record[dataIndex]}
                   onChange={(e) => handleSave(record.key, dataIndex, e.target.value)}
-                  onBlur={(e) => handleValidation(record.key, dataIndex, e.target.value)}
+                  style={{ borderColor: hasError ? 'red' : undefined }}
                 />
+
               );
           }
         })()
@@ -97,7 +129,9 @@ export default function MemberList({ team } : Props) {
     key: '1', role: '', name: '', email: '', phone: ''
   }]);
   const [fetching, setFetching] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submittingRoster, setSubmittingRoster] = useState(false);
+  const [submittingStaff, setSubmittingStaff] = useState(false);
+
   const [totalExistsRoster, setTotalExistsRoster] = useState(0);
   const [totalExistsStaff, setTotalExistsStaff] = useState(0);
   const [emailToUser, setEmailToUser] = useState(false);
@@ -164,6 +198,7 @@ export default function MemberList({ team } : Props) {
   const createEmptyRow = (index) => ({
     key: `${index + 1}`, role: '', name: '', email: '', phone: '', class: '', jersey: '', position: ''
   });
+  const [validationErrors, setValidationErrors] = useState({});
 
   const handleSaveData = (setData) => (key, dataIndex, value) => {
     setData((prevData) => {
@@ -178,6 +213,42 @@ export default function MemberList({ team } : Props) {
       }
       return newData;
     });
+    setValidationErrors((prevErrors) => {
+      const newErrors = { ...prevErrors };
+
+      if (dataIndex === 'email' && !emailRegex.test(value)) {
+        newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true };
+      } else if (value.trim()) {
+        delete newErrors[key]?.[dataIndex];
+        if (Object.keys(newErrors[key] || {}).length === 0) {
+          delete newErrors[key];
+        }
+      } else {
+        newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true };
+      }
+
+      return newErrors;
+    });
+  };
+
+  const validateData = (data) => {
+    const errors = {};
+    const filteredData = data.slice(0, -1); // Exclude the last row
+
+    filteredData.forEach((row) => {
+      Object.keys(row).forEach((field) => {
+        if (field === 'key') return;
+
+        const value = row[field] ?? ''; // Ensure value is always a string
+        if ((field === 'name' && !String(value).trim()) || (field === 'email' && !emailRegex.test(value))) {
+          if (!errors[row.key]) errors[row.key] = {};
+          errors[row.key][field] = true;
+        }
+      });
+    });
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const staffColumns = [
@@ -212,14 +283,19 @@ export default function MemberList({ team } : Props) {
         record,
         editable: isEditable,
         dataIndex: col.dataIndex,
-        handleSave: handleSaveData(setData)
+        handleSave: handleSaveData(setData),
+        validationErrors
       };
     }
   }));
 
   const handleAddRoster = async () => {
     try {
-      setSubmitting(true);
+      if (!validateData(rosterData)) {
+        message.error('Please fill in all required fields.');
+        return;
+      }
+      setSubmittingRoster(true);
       const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
@@ -227,33 +303,42 @@ export default function MemberList({ team } : Props) {
         emailToUser,
         textToUser
       }));
+      if (!rosterDataPayload.length) {
+        message.error('Please add roster data');
+        setSubmittingRoster(false);
+        return;
+      }
       const newRosters = (await teamService.addRoster(team._id, rosterDataPayload)).data;
-      setRosterData([...rosterData.slice(0, rosterData.length - newRosters.length - 1).concat(newRosters), createEmptyRow(newRosters.concat(rosterData).length)]);
-      setTotalExistsRoster(newRosters.concat(rosterData).length - 1);
+      setRosterData([...rosterData.slice(0, totalExistsRoster).concat(newRosters), createEmptyRow(rosterData.length - 1)]);
+      setTotalExistsRoster(rosterData.length - 1);
       message.success('Added rosters to team successfully');
-      setSubmitting(false);
+      setSubmittingRoster(false);
     } catch (err) {
       message.error(err?.message || 'Error occurred, please try again later');
-      setSubmitting(false);
+      setSubmittingRoster(false);
     }
   };
 
   const handleAddStaff = async () => {
     try {
-      setSubmitting(true);
+      if (!validateData(staffData)) {
+        message.error('Please fill in all required fields.');
+        return;
+      }
+      setSubmittingStaff(true);
       const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
         status: 'active'
       }));
       const newStaffs = (await teamService.addStaff(team._id, staffDataPayload)).data;
-      setStaffData([...staffData.slice(0, staffData.length - newStaffs.length - 1).concat(newStaffs), createEmptyRow(newStaffs.concat(staffData).length)]);
-      setTotalExistsStaff(newStaffs.concat(staffData).length - 1);
+      setStaffData([...staffData.slice(0, totalExistsStaff).concat(newStaffs), createEmptyRow(staffData.length - 1)]);
+      setTotalExistsStaff(staffData.length - 1);
       message.success('Added staffs to team successfully');
-      setSubmitting(false);
+      setSubmittingStaff(false);
     } catch (error) {
       message.error(error?.message || 'Error occurred, please try again later');
-      setSubmitting(false);
+      setSubmittingStaff(false);
     }
   };
 
@@ -269,7 +354,7 @@ export default function MemberList({ team } : Props) {
           pagination={false}
         />
         <div className="text-center">
-          <Button type="primary" onClick={handleAddStaff} disabled={(fetching || submitting)}>
+          <Button type="primary" onClick={handleAddStaff} disabled={(fetching || submittingStaff)}>
             Add Staff
           </Button>
         </div>
@@ -281,24 +366,24 @@ export default function MemberList({ team } : Props) {
           columns={renderColumns('Roster', rosterColumns, setRosterData)}
           pagination={false}
         />
-        {/* <Row>
+        <Row>
           <Col span={24}>
-            <Checkbox checked={emailToUser} onChange={(val) => setEmailToUser(val.target.value)}>
+            <Checkbox checked={emailToUser} value={emailToUser} onChange={(val) => setEmailToUser(val.target.checked)}>
               Email new users
             </Checkbox>
           </Col>
           <Col span={24}>
-            <Checkbox checked={textToUser} onChange={(val) => setTextToUser(val.target.value)}>
+            <Checkbox checked={textToUser} value={textToUser} onChange={(val) => setTextToUser(val.target.checked)}>
               Text new users
             </Checkbox>
           </Col>
-        </Row> */}
+        </Row>
         <div className="text-center">
-          <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submitting)}>
+          <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
             Add Roster
           </Button>
         </div>
-        {(fetching || submitting) && <div className="text-center"><Spin /></div>}
+        {(fetching || submittingStaff || submittingRoster) && <div className="text-center"><Spin /></div>}
       </Content>
     </div>
   );
