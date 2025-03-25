@@ -99,6 +99,10 @@ export class PerformerService extends APIRequest {
   searchSchools(payload?: Record<string, any>) {
     return this.get(this.buildUrl('/performers/schools/search', payload));
   }
+
+  getPerformerInfoByReferralCode(referralCode : string) {
+    return this.get(`/performers/referral/${referralCode}`);
+  }
 }
 
 export const performerService = new PerformerService();

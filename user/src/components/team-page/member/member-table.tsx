@@ -291,10 +291,10 @@ export default function MemberList({ team } : Props) {
 
   const handleAddRoster = async () => {
     try {
-      if (!validateData(rosterData)) {
-        message.error('Please fill in all required fields.');
-        return;
-      }
+      // if (!validateData(rosterData)) {
+      //   message.error('Please fill in all required fields.');
+      //   return;
+      // }
       setSubmittingRoster(true);
       const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
         ...rest,
@@ -372,11 +372,11 @@ export default function MemberList({ team } : Props) {
               Email new users
             </Checkbox>
           </Col>
-          <Col span={24}>
+          {/* <Col span={24}>
             <Checkbox checked={textToUser} value={textToUser} onChange={(val) => setTextToUser(val.target.checked)}>
               Text new users
             </Checkbox>
-          </Col>
+          </Col> */}
         </Row>
         <div className="text-center">
           <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>

@@ -47,6 +47,7 @@ import {
   BankingModel,
   PaymentGatewaySettingModel,
   PerformerModel,
+  ReferralModel,
   SchoolModel,
   SportModel
 } from '../models';
@@ -64,6 +65,7 @@ import {
   PERFORMER_BANKING_SETTING_MODEL_PROVIDER,
   PERFORMER_MODEL_PROVIDER,
   PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER,
+  REFERRAL_PROVIDER,
   SCHOOL_PROVIDER,
   SPORT_PROVIDER
 } from '../providers';
@@ -95,6 +97,8 @@ export class PerformerService {
     private readonly teamService: TeamService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
+    @Inject(REFERRAL_PROVIDER)
+    private readonly referralModel: Model<ReferralModel>,
     @Inject(SCHOOL_PROVIDER)
     private readonly schoolModel: Model<SchoolModel>,
     @Inject(SPORT_PROVIDER)
@@ -436,6 +440,11 @@ export class PerformerService {
       updatedAt: new Date(),
       createdAt: new Date()
     }, ['balance', 'commissionPercentage']) as any;
+    if (payload.inviteCode) {
+      const perfomer = await this.checkAndUpdateInviteCode(payload.inviteCode, data);
+      return perfomer;
+    }
+
     const countPerformerUsername = await this.performerModel.countDocuments({
       username: payload.username.trim().toLowerCase()
     });
@@ -1061,5 +1070,132 @@ export class PerformerService {
   public async findSportBySlug(slug : string): Promise<any> {
     const sport = await this.sportModel.findOne({ slug });
     return sport;
+  }
+
+  private async generateReferralCode(length = 6): Promise<string> {
+    let code;
+    let isUnique = false;
+
+    while (!isUnique) {
+      // Generate random bytes
+      const bytes = Buffer.from(Math.random().toString());
+      // Convert to base64 and remove non-alphanumeric characters
+      const base64 = bytes.toString('base64').replace(/[^a-zA-Z0-9]/g, '');
+      code = base64.substring(0, length);
+      // Check if code already exists
+      // eslint-disable-next-line no-await-in-loop
+      const existing = await this.referralModel.findOne({ code });
+      if (!existing) {
+        isUnique = true;
+        break;
+      }
+    }
+    return code;
+  }
+
+  public async sendEmailToUser(performerId: string, teamId: string) {
+    const [performer, team] = await Promise.all([
+      this.performerModel.findById(performerId),
+      this.teamService.findById(teamId)
+    ]);
+    if (!performer) throw new Error('Performer not found');
+    if (!team) throw new Error('Team not found');
+
+    // Generate unique referral code
+    const referralCode = await this.generateReferralCode(6);
+    if (!referralCode) throw new Error('Failed to generate referral code');
+
+    // Create referral record with the generated code
+    const referral = await this.referralModel.create({
+      userId: performerId,
+      teamId,
+      code: referralCode,
+      status: 'pending'
+    });
+
+    if (!referral) throw new Error('Failed to create referral record');
+
+    const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
+    await this.mailService.send({
+      subject: 'Welcome - Your Referral Link',
+      to: performer.email,
+      data: {
+        performerName: performer?.name || performer?.username,
+        teamName: team?.name || team?.slug,
+        referralCode: referral.code,
+        inviteLink
+      },
+      template: 'referral-code'
+    });
+
+    return referral;
+  }
+
+  public async getPerformerInfoByReferralCode(referralCode : string) {
+    const referral = await this.referralModel.findOne({ code: referralCode });
+    if (!referral || referral.status === 'completed') {
+      throw new Error('Referral code not found');
+    }
+    const [performer, team] = await Promise.all([
+      this.performerModel.findById(referral.userId),
+      this.teamService.findById(referral.teamId)
+    ]);
+    if (!performer) {
+      throw new Error('Performer not found');
+    }
+    if (!team) {
+      throw new Error('Team not found');
+    }
+    const performerDto = new PerformerDto(performer);
+    return performerDto;
+  }
+
+  public async checkAndUpdateInviteCode(inviteCode: string, data : any): Promise<PerformerDto> {
+    const referral = await this.referralModel.findOne(
+      { code: inviteCode }
+    );
+    if (!referral || referral.status === 'completed') {
+      throw new Error('Invalid or already used referral code');
+    }
+    const performer = await this.performerModel.findOne({ _id: referral.userId });
+    if (!performer.isVirtualPerformer) {
+      throw new Error('Account exists');
+    }
+
+    if (data.dateOfBirth) {
+      data.dateOfBirth = new Date(data.dateOfBirth);
+    }
+
+    if (data.tiktok) {
+      data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
+    }
+
+    if (data.education || data.sport) {
+      const school = await this.findSchoolById(data.education);
+      const sport = await this.findSportBySlug(data.sport);
+      data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
+    }
+    data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
+    data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
+    data.durationFreeSubscriptionDays = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) || 1;
+    data.monthlyPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUBSCRIPTION_DEFAULT_PRICE) || 5;
+    data.monthlySuperPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE) || 20;
+    data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
+    data.isVirtualPerformer = false;
+
+    await this.performerModel.updateOne({ _id: performer._id }, data);
+    const newPerformer = await this.performerModel.findById(performer._id);
+
+    const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
+    adminEmail && await this.mailService.send({
+      subject: 'New performer sign up',
+      to: adminEmail,
+      data: { newPerformer },
+      template: 'new-performer-notify-admin'
+    });
+    referral.status = 'completed';
+    referral.save();
+
+    return new PerformerDto(newPerformer);
   }
 }

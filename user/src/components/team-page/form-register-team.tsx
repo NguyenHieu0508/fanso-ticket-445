@@ -235,7 +235,7 @@ function FormRegisterTeam({
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
         await createTeam(user);
-        await handleLogin({ password: data.password, username: data.username, remember: true });
+        await handleLogin({ password: data.password, username: user.email, remember: true });
       }
     } catch (e) {
       showError(e);

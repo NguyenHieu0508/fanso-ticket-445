@@ -383,6 +383,8 @@ export class TeamService {
     payload: RostersPayload[],
     teamId : string
   ) {
+    const performerIds = [];
+
     const rosters = await Promise.all(
       payload.map(async (staff) => {
         const data = {
@@ -390,8 +392,10 @@ export class TeamService {
           updatedAt: new Date(),
           createdAt: new Date()
         } as any;
-        const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: staff.email });
-        const countUsername = await this.userService.checkExistedEmailorUsername({ email: staff.email });
+        const [countPerformerEmail, countUsername] = await Promise.all([
+          this.performerService.checkExistedEmailorUsername({ email: staff.email }),
+          this.userService.checkExistedEmailorUsername({ email: staff.email })
+        ]);
         if (countUsername && countPerformerEmail) {
           throw new EmailExistedException();
         }
@@ -401,12 +405,17 @@ export class TeamService {
           data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
         }
         const performer = await this.performerService.insertOne(data);
-        await this.TeamModel.updateOne(
-          { _id: teamId },
-          { $addToSet: { virtualMemberIds: performer._id } }
-        );
+        performerIds.push(performer._id);
+        if (data.emailToUser) {
+          this.performerService.sendEmailToUser(performer._id, teamId).catch(() => {
+          });
+        }
         return performer;
       })
+    );
+    await this.TeamModel.updateOne(
+      { _id: teamId },
+      { $addToSet: { virtualMemberIds: { $each: performerIds } } }
     );
     return rosters;
   }

@@ -1,23 +1,23 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsEnum, IsMongoId, IsNotEmpty, IsOptional, IsString
+  IsEnum, IsMongoId, IsNotEmpty, IsOptional
 } from 'class-validator';
 
 export class CreateReferralPayload {
+  @ApiProperty()
   @IsMongoId()
   @IsNotEmpty()
     userId: string;
 
+  @ApiProperty()
   @IsMongoId()
-  @IsNotEmpty()
+  @IsOptional()
     sponsorId: string;
 
+  @ApiProperty()
   @IsMongoId()
   @IsNotEmpty()
     teamId: string;
-
-  @IsString()
-  @IsNotEmpty()
-    referralCode: string;
 }
 
 export class UpdateReferralPayload {

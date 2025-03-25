@@ -289,6 +289,11 @@ export class PerformerRegisterPayload {
   @IsString()
   @IsOptional()
     educationType : string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    inviteCode: string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {
@@ -396,6 +401,16 @@ export class RostersPayload extends NonUserCreatePayload {
   @IsEmail()
   @IsNotEmpty()
     email: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    textToUser: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    emailToUser: boolean;
 }
 
 export class StaffsPayload extends NonUserCreatePayload {

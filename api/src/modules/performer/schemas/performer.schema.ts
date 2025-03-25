@@ -402,6 +402,9 @@ const performerSchema = new mongoose.Schema({
   },
   class: {
     type: String
+  },
+  inviteCode: {
+    type: String
   }
 });
 

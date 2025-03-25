@@ -221,4 +221,6 @@ export class PerformerModel extends Document {
   receiveSuperSupport: string;
 
   isVirtualPerformer : boolean;
+
+  inviteCode: string;
 }

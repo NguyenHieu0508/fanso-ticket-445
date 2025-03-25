@@ -93,8 +93,7 @@ export class RegisterController {
     performer.email && await this.authService.sendVerificationEmail(performer);
     performer.email && await this.authService.sendIdentityEmail(performer);
     performer && await this.followService.autoFollow('performer', new UserDto(performer));
-
-    return DataResponse.ok({ success: true });
+    return DataResponse.ok(performer);
   }
 
   @Post('email-verification')

@@ -27,6 +27,7 @@ import { IPerformer } from '@interfaces/performer';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
+import { NextPageContext } from 'next';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -48,7 +49,14 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 interface P extends PropsFromRedux {
   currentUser :IPerformer;
   handleLogin : Function;
+  virtualPerformer? : IPerformer;
+  inviteCode? :string;
 }
+
+ModelRegisterForm.defaultProps = {
+  virtualPerformer: null,
+  inviteCode: null
+};
 
 const educationOptions = [
   { label: 'College', value: 'College' },
@@ -79,7 +87,9 @@ const otherCollege = [{
 
 function ModelRegisterForm({
   currentUser,
-  handleLogin
+  handleLogin,
+  virtualPerformer,
+  inviteCode
 }: P) {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -187,12 +197,14 @@ function ModelRegisterForm({
       if (!isAgreed) {
         return message.error('You must agree to all terms in order to register.');
       }
-      const data = { ...values, phone: phoneValue, educationType };
+      const data = {
+        ...values, phone: phoneValue, educationType
+      };
       setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
       if (respData) {
-        handleLogin({ password: data.password, username: data.username, remember: true });
+        handleLogin({ password: data.password, username: respData.email, remember: true });
       }
     } catch (e) {
       showError(e);
@@ -240,7 +252,9 @@ function ModelRegisterForm({
           initialValues={{
             country: 'US',
             dateOfBirth: '',
-            schoolCountry: 'US'
+            schoolCountry: 'US',
+            ...(virtualPerformer && { ...virtualPerformer }),
+            ...(inviteCode && { inviteCode })
           }}
           onFinish={register}
           scrollToFirstError
@@ -696,7 +710,7 @@ function ModelRegisterForm({
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    name="invilationCode"
+                    name="inviteCode"
                     validateTrigger={['onChange', 'onBlur']}
                   >
                     <Input placeholder="Invitation Code" autoCapitalize="none" />

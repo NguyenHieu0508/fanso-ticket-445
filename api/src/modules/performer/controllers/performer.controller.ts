@@ -333,4 +333,14 @@ export class PerformerController {
     const profile = await this.performerService.schoolSearch(req);
     return DataResponse.ok(profile);
   }
+
+  @Get('/referral/:code')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getPerformerInfoByReferralCode(
+    @Param('code') code: string
+  ) {
+    const data = await this.performerService.getPerformerInfoByReferralCode(code);
+    return DataResponse.ok(data);
+  }
 }
