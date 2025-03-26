@@ -25,7 +25,7 @@ function TeamCreate() {
   };
 
   useEffect(() => {
-    cookieService.removeCookie('teamSupport');
+    cookieService.removeCookie('teamCreated');
   }, []);
 
   return (

@@ -200,11 +200,12 @@ export default function MemberList({ team } : Props) {
   });
   const [validationErrors, setValidationErrors] = useState({});
 
-  const handleSaveData = (setData) => (key, dataIndex, value) => {
+  const handleSaveData = (setData, memberType) => (key, dataIndex, value) => {
     setData((prevData) => {
       const newData = prevData.map((item) => (item.key === key ? { ...item, [dataIndex]: value } : item));
       const lastRow = newData[newData.length - 1];
-      const requiredFields = ['name', 'email'];
+      const requiredFields = memberType === 'Staff' ? ['teamRole', 'name', 'email'] : ['name', 'email'];
+      // auto add new row if filled required filelds
       const isLastRowFilled = requiredFields.every((field) => lastRow[field]?.trim());
       if (isLastRowFilled) {
         const newRow = Object.fromEntries(Object.keys(lastRow).map((data) => [data, '']));
@@ -226,15 +227,15 @@ export default function MemberList({ team } : Props) {
       } else {
         newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true };
       }
-
       return newErrors;
     });
   };
 
-  const validateData = (data) => {
+  const validateData = (data, memberType) => {
     const errors = {};
-    const filteredData = data.slice(0, -1); // Exclude the last row
+    const totalExistsData = memberType === 'Roster' ? totalExistsRoster : totalExistsStaff;
 
+    const filteredData = data.length > totalExistsData + 1 ? data.slice(0, -1) : data; // Exclude the last row
     filteredData.forEach((row) => {
       Object.keys(row).forEach((field) => {
         if (field === 'key') return;
@@ -278,12 +279,12 @@ export default function MemberList({ team } : Props) {
     ...col,
     onCell: (record) => {
       const totalExistsRow = memberType === 'Staff' ? totalExistsStaff : totalExistsRoster;
-      const isEditable = Number(record?.key) > totalExistsRow; // Check any record have value
+      const isEditable = Number(record?.key) > totalExistsRow; // isEditable if record not have value in db
       return {
         record,
         editable: isEditable,
         dataIndex: col.dataIndex,
-        handleSave: handleSaveData(setData),
+        handleSave: handleSaveData(setData, memberType),
         validationErrors
       };
     }
@@ -291,11 +292,12 @@ export default function MemberList({ team } : Props) {
 
   const handleAddRoster = async () => {
     try {
-      // if (!validateData(rosterData)) {
-      //   message.error('Please fill in all required fields.');
-      //   return;
-      // }
+      if (!validateData(rosterData, 'Roster')) {
+        message.error('Please fill in all required fields.');
+        return;
+      }
       setSubmittingRoster(true);
+      // remove lastRow (empty row) before add
       const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
@@ -321,7 +323,7 @@ export default function MemberList({ team } : Props) {
 
   const handleAddStaff = async () => {
     try {
-      if (!validateData(staffData)) {
+      if (!validateData(staffData, 'Staff')) {
         message.error('Please fill in all required fields.');
         return;
       }

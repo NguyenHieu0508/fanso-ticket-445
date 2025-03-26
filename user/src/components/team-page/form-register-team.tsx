@@ -213,15 +213,6 @@ function FormRegisterTeam({
     }
   };
 
-  const handleLSubmitLogin = async () => {
-    try {
-      const values = await loginFormRef.validateFields();
-      handleLogin({ ...values, remember: true });
-    } catch (error) {
-      showError(error.message);
-    }
-  };
-
   const handleCreateTeamWithRegister = async () => {
     try {
       if (!isAgreed) {
@@ -253,7 +244,7 @@ function FormRegisterTeam({
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
         await createTeam(user);
-        await handleLogin({ password: data.password, username: data.username, remember: true });
+        handleLogin({ password: data.password, username: data.username, remember: true });
       }
     } catch (e) {
       showError(e);
@@ -269,7 +260,7 @@ function FormRegisterTeam({
       const teamValues = await teamFormRef.validateFields();
       const team = await submit({ ...teamValues, creatorId: user?._id, creatorRole }) as ITeam;
       if (team) {
-        currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamSupport', team._id, 5);
+        currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamCreated', team._id, 5);
         message.success('Team created successfully');
       }
     } catch (e) {
@@ -471,7 +462,7 @@ function FormRegisterTeam({
         <Divider> Team info </Divider>
         <Col md={12} xs={24}>
           <Form.Item name="name" rules={[{ required: true, message: 'Please input name of team!' }]} label="Name">
-            <Input onChange={(e) => handleChangeName(e.target.value)} />
+            <Input autoComplete="off" onChange={(e) => handleChangeName(e.target.value)} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -481,7 +472,7 @@ function FormRegisterTeam({
             validateTrigger={['onChange', 'onBlur']}
             rules={[{ required: true, message: 'Please input slug!' }]}
           >
-            <Input addonBefore="https://booster.club/team/" />
+            <Input autoComplete="off" addonBefore="https://booster.club/team/" />
           </Form.Item>
         </Col>
         {currentUser?._id && (

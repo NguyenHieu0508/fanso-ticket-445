@@ -1093,7 +1093,7 @@ export class PerformerService {
     return code;
   }
 
-  public async sendEmailToUser(performerId: string, teamId: string) {
+  public async sendEmailToUser(performerId: string, teamId: string, managerId :string | Types.ObjectId) {
     const [performer, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.teamService.findById(teamId)
@@ -1110,6 +1110,7 @@ export class PerformerService {
       userId: performerId,
       teamId,
       code: referralCode,
+      sponsorId: managerId,
       status: 'pending'
     });
 
@@ -1146,6 +1147,8 @@ export class PerformerService {
     if (!team) {
       throw new Error('Team not found');
     }
+    referral.status = 'opened';
+    referral.save();
     const performerDto = new PerformerDto(performer);
     return performerDto;
   }

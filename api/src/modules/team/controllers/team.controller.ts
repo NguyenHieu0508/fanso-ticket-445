@@ -150,9 +150,10 @@ export class TeamController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async addRoster(
     @Body() payload: any,
-    @Param('teamId') teamId: string
+    @Param('teamId') teamId: string,
+    @CurrentUser() manager: UserDto
   ) {
-    const data = await this.teamService.addRosters(payload, teamId);
+    const data = await this.teamService.addRosters(payload, teamId, manager._id);
     return DataResponse.ok(data);
   }
 

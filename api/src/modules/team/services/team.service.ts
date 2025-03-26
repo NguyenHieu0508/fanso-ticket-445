@@ -17,10 +17,10 @@ import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
-import { ObjectId } from 'mongodb';
 import { RostersPayload, StaffsPayload } from 'src/modules/performer/payloads';
 import { EmailExistedException } from 'src/modules/performer/exceptions';
 import { UserService } from 'src/modules/user/services';
+import { ObjectId } from 'mongodb';
 import { CreateTeamPayload, MemberTeamPayload, UpdateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
@@ -381,7 +381,8 @@ export class TeamService {
 
   public async addRosters(
     payload: RostersPayload[],
-    teamId : string
+    teamId : string,
+    managerId : string | ObjectId
   ) {
     const performerIds = [];
 
@@ -407,7 +408,7 @@ export class TeamService {
         const performer = await this.performerService.insertOne(data);
         performerIds.push(performer._id);
         if (data.emailToUser) {
-          this.performerService.sendEmailToUser(performer._id, teamId).catch(() => {
+          this.performerService.sendEmailToUser(performer._id, teamId, managerId).catch(() => {
           });
         }
         return performer;

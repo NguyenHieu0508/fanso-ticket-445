@@ -5,7 +5,9 @@ export class ReferralModel extends Document {
 
   teamId: Types.ObjectId;
 
-  status: 'pending' | 'completed';
+  sponsorId: Types.ObjectId;
+
+  status: 'pending' | 'opened' | 'rejected' | 'completed';
 
   code: string;
 
