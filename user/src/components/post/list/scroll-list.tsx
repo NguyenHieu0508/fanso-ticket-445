@@ -8,6 +8,7 @@ import { reactionService } from '@services/reaction.service';
 import { setSubscription } from '@redux/subscription/actions';
 import Router from 'next/router';
 import { useSelector, useDispatch } from 'react-redux';
+import { cookieService } from '@services/cookies.service';
 import FeedCard from '../card/feed-card';
 import FeedGridCard from '../card/grid-card';
 
@@ -42,6 +43,7 @@ function ScrollListFeed({
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
+      cookieService.setCookie('teamCreated', team._id, 60);
       message.error('Please log in or register!');
       dispatch(setSubscription({ showModal: false }));
       Router.push({
@@ -58,11 +60,6 @@ function ScrollListFeed({
   const getItems = async (more = false) => {
     try {
       setFetching(true);
-      console.log('Fetching items :', {
-        limit: 12,
-        offset: offset.current * 12,
-        ...query
-      });
       const resp = isBookmark ? await reactionService.getBookmarks('feeds', {
         limit: 12,
         offset: offset.current * 12

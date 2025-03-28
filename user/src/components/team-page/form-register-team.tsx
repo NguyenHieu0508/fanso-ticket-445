@@ -262,7 +262,7 @@ function FormRegisterTeam({
         ...teamValues, creatorId: user?._id, creatorRole, educationType
       }) as ITeam;
       if (team) {
-        currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamCreated', team._id, 5);
+        currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamCreated', team._id, 1);
         message.success('Team created successfully');
       }
     } catch (e) {

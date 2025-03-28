@@ -22,6 +22,7 @@ import { showError } from '@lib/utils';
 import Router, { useRouter } from 'next/router';
 import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
+import { cookieService } from '@services/cookies.service';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -83,6 +84,7 @@ function ConfirmSubscriptionTeam() {
     try {
       if (!user._id) {
         message.error('Please log in or register!');
+        cookieService.setCookie('teamCreated', team._id, 60);
         dispatch(setSubscription({ showModal: false, teamId: '' }));
         Router.push({
           pathname: '/auth/login',
