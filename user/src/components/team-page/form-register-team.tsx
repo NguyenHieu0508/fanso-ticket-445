@@ -226,7 +226,7 @@ function FormRegisterTeam({
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
         await createTeam(user);
-        await handleLogin({ password: data.password, username: user.email, remember: true });
+        await handleLogin({ password: data.password, username: data.email, remember: true });
       }
     } catch (e) {
       showError(e);
@@ -258,7 +258,9 @@ function FormRegisterTeam({
     try {
       setRegisterSubmitting(true);
       const teamValues = await teamFormRef.validateFields();
-      const team = await submit({ ...teamValues, creatorId: user?._id, creatorRole }) as ITeam;
+      const team = await submit({
+        ...teamValues, creatorId: user?._id, creatorRole, educationType
+      }) as ITeam;
       if (team) {
         currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamCreated', team._id, 5);
         message.success('Team created successfully');

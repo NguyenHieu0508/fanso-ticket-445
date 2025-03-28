@@ -1093,7 +1093,7 @@ export class PerformerService {
     return code;
   }
 
-  public async sendEmailToUser(performerId: string, teamId: string, managerId :string | Types.ObjectId) {
+  public async sendInviteEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId :string | Types.ObjectId) {
     const [performer, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.teamService.findById(teamId)
@@ -1118,7 +1118,47 @@ export class PerformerService {
 
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
     await this.mailService.send({
-      subject: 'Welcome - Your Referral Link',
+      subject: 'Welcome - Create Your Account And Join Us Today',
+      to: performer.email,
+      data: {
+        performerName: performer?.name || performer?.username,
+        teamName: team?.name || team?.slug,
+        referralCode: referral.code,
+        type: 'invite-new-user',
+        inviteLink
+      },
+      template: 'referral-code'
+    });
+
+    return referral;
+  }
+
+  public async sendAcceptJoinTeamEmailToPerformer(performerId: string | Types.ObjectId, teamId: string, managerId :string | Types.ObjectId) {
+    const [performer, team] = await Promise.all([
+      this.performerModel.findById(performerId),
+      this.teamService.findById(teamId)
+    ]);
+    if (!performer) throw new Error('Performer not found');
+    if (!team) throw new Error('Team not found');
+
+    // Generate unique referral code
+    const referralCode = await this.generateReferralCode(6);
+    if (!referralCode) throw new Error('Failed to generate referral code');
+
+    // Create referral record with the generated code
+    const referral = await this.referralModel.create({
+      userId: performerId,
+      teamId,
+      code: referralCode,
+      sponsorId: managerId,
+      type: 'invite-exists-user',
+      status: 'pending'
+    });
+
+    if (!referral) throw new Error('Failed to create referral record');
+    const inviteLink = `${process.env.DOMAIN}/team/${team.name}?invite=${referral.code}`;
+    await this.mailService.send({
+      subject: 'Invitation to Join the Team',
       to: performer.email,
       data: {
         performerName: performer?.name || performer?.username,
@@ -1126,9 +1166,8 @@ export class PerformerService {
         referralCode: referral.code,
         inviteLink
       },
-      template: 'referral-code'
+      template: 'invitation-join-team'
     });
-
     return referral;
   }
 
@@ -1147,9 +1186,16 @@ export class PerformerService {
     if (!team) {
       throw new Error('Team not found');
     }
+    const [schoolInfo, sportInfo] = await Promise.all([
+      this.findSchoolById(performer.education),
+      this.findSportBySlug(performer.sport)
+    ]);
+
     referral.status = 'opened';
     referral.save();
     const performerDto = new PerformerDto(performer);
+    performerDto.education = schoolInfo;
+    performerDto.sport = sportInfo;
     return performerDto;
   }
 

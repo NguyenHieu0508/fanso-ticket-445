@@ -87,6 +87,8 @@ export interface IPerformer {
 
   education: any;
 
+  educationType :string;
+
   position: string;
 
   jersey: string;

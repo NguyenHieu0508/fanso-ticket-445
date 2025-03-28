@@ -156,7 +156,7 @@ function Application({
         />
       )}
       <Script src="/lib/cubiq.min.js" />
-      <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="dark">
+      <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="light">
         <Provider store={store}>
           <Socket>
             <main className={myFont.className}>

@@ -52,33 +52,10 @@ function EditableCell({
     }
   }, [hasError]);
 
-  // const validateInput = (value) => {
-  //   if (!value.trim()) return `${dataIndex} is required`;
-  //   if (dataIndex === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email format';
-  //   return '';
-  // };
-
-  // const handleChange = (key, dataInputIndex, value) => {
-  //   setError(''); // Clear error when typing
-  //   handleSave(key, dataInputIndex, value);
-  // };
-
-  // const handleBlur = (key, dataInputIndex, value) => {
-  //   const validationError = validateInput(value);
-  //   setError(validationError);
-  //   if (!validationError) handleSave(key, dataInputIndex, value);
-  // };
   return (
     <td>
       {editable ? (
         (() => {
-          // const handleValidation = (key, dataColIndex, value) => {
-          //   if (dataColIndex === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-          //     message.error('Invalid email format.');
-          //     return;
-          //   }
-          //   handleSave(key, dataColIndex, value);
-          // };
           switch (dataIndex) {
             case 'teamRole':
               return (
@@ -116,7 +93,6 @@ function EditableCell({
 
   );
 }
-
 interface Props {
   team: ITeam;
 }
@@ -150,9 +126,7 @@ export default function MemberList({ team } : Props) {
     try {
       setFetching(true);
       const query = {
-        performerIds: team.virtualMemberIds
-          ? team.memberIds.concat(team.virtualMemberIds)
-          : team.memberIds,
+        performerIds: team.memberIds.concat(team.virtualMemberIds),
         showBothRealAndVirtualPerformer: true,
         teamId: team?._id
       };
@@ -239,7 +213,6 @@ export default function MemberList({ team } : Props) {
     filteredData.forEach((row) => {
       Object.keys(row).forEach((field) => {
         if (field === 'key') return;
-
         const value = row[field] ?? ''; // Ensure value is always a string
         if ((field === 'name' && !String(value).trim()) || (field === 'email' && !emailRegex.test(value))) {
           if (!errors[row.key]) errors[row.key] = {};
@@ -302,6 +275,9 @@ export default function MemberList({ team } : Props) {
         ...rest,
         isVirtualPerformer: true,
         status: 'active',
+        education: team.education,
+        sport: team.sport,
+        educationType: team.educationType,
         emailToUser,
         textToUser
       }));
@@ -331,6 +307,9 @@ export default function MemberList({ team } : Props) {
       const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
+        education: team.education,
+        sport: team.sport,
+        educationType: team.educationType,
         status: 'active'
       }));
       const newStaffs = (await teamService.addStaff(team._id, staffDataPayload)).data;

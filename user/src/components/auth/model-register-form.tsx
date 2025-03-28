@@ -15,7 +15,9 @@ import {
   InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
 } from '@ant-design/icons';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import {
+  useEffect, useRef, useState
+} from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES } from 'src/constants/countries';
 import type { RadioChangeEvent } from 'antd';
@@ -93,9 +95,9 @@ function ModelRegisterForm({
 }: P) {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [educationType, setEducationType] = useState('College');
-  const [educationTabValue, setEducationTabValue] = useState('College');
-  const [educationTabName, setEducationTabName] = useState('College');
+  const [educationType, setEducationType] = useState(virtualPerformer?.educationType || 'College');
+  const [educationTabValue, setEducationTabValue] = useState(virtualPerformer?.educationType || 'College');
+  const [educationTabName, setEducationTabName] = useState(virtualPerformer?.educationType || 'College');
   const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Sports');
   const [teamTabName, setTeamTabName] = useState('All Sports');
@@ -114,6 +116,27 @@ function ModelRegisterForm({
   const [isAgreed, setIsAgreed] = useState(false);
   const [phoneValue, setPhoneValue] = useState(null);
   const [formRef] = Form.useForm();
+  const listRef = useRef<HTMLDivElement>(null);
+  const prevSelectedItem = useRef<any>(null); // Track the previous selected item
+
+  useEffect(() => {
+    if (!selectedItem?.id || !listRef.current) return;
+    // Only scroll when the previous selectedItem was null
+    if (!prevSelectedItem.current && selectedItem) {
+      const selectedElement = listRef.current.querySelector(`[data-id="${selectedItem.id}"]`);
+      if (selectedElement) {
+        selectedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    // Update the previous selected item
+    prevSelectedItem.current = selectedItem;
+  }, [selectedItem]);
+
+  useEffect(() => {
+    if (schools.data.length && virtualPerformer?.education && !selectedItem) {
+      setSelectedItem(virtualPerformer?.education);
+    }
+  }, [schools.data]);
 
   const handleCheckboxChange = (e) => {
     setIsAgreed(e.target.checked);
@@ -253,7 +276,11 @@ function ModelRegisterForm({
             country: 'US',
             dateOfBirth: '',
             schoolCountry: 'US',
-            ...(virtualPerformer && { ...virtualPerformer }),
+            ...(virtualPerformer && {
+              ...virtualPerformer,
+              sport: (virtualPerformer?.sport && virtualPerformer?.sport.slug),
+              education: (virtualPerformer?.education && virtualPerformer?.education.id)
+            }),
             ...(inviteCode && { inviteCode })
           }}
           onFinish={register}
@@ -269,73 +296,61 @@ function ModelRegisterForm({
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
                     {showSelectSchool && (
                     <Form.Item name="education" rules={[{ required: true }]}>
-                      {educationType !== 'College' ? (
+                      <>
                         <Select
-                          style={{ width: '100%' }}
-                          placeholder={`Select ${educationTabName}`}
-                          onChange={handleSelectEducation}
+                          value={q || undefined}
+                          showSearch
+                          filterOption={false}
+                          listHeight={400}
+                          className={classNames(style['search-box'])}
+                          placeholder="Search"
+                          onSearch={(e) => handleSearch(e)}
+                          open={false}
+                          defaultActiveFirstOption={false}
+                          autoClearSearchValue={false}
+                          suffixIcon={<SearchOutlined />}
+                        />
+                        <div
+                          id="scrollableDiv"
+                          style={{
+                            height: 300,
+                            overflow: 'scroll',
+                            padding: '0 16px',
+                            border: '1px solid rgba(140, 140, 140, 0.35)'
+                          }}
+                          ref={listRef}
                         >
-                          {otherCollege.concat(schools.data).map((s : any) => (
-                            <Select.Option key={s.id} value={s.id}>
-                              {s.displayName || s.fullName}
-                            </Select.Option>
-                          ))}
-                        </Select>
-                      ) : (
-                        <>
-                          <Select
-                            value={q || undefined}
-                            showSearch
-                            filterOption={false}
-                            listHeight={400}
-                            className={classNames(style['search-box'])}
-                            placeholder="Search"
-                            onSearch={(e) => handleSearch(e)}
-                            open={false}
-                            defaultActiveFirstOption={false}
-                            autoClearSearchValue={false}
-                            suffixIcon={<SearchOutlined />}
-                          />
-                          <div
-                            id="scrollableDiv"
-                            style={{
-                              height: 300,
-                              overflow: 'scroll',
-                              padding: '0 16px',
-                              border: '1px solid rgba(140, 140, 140, 0.35)'
-                            }}
+                          <InfiniteScroll
+                            dataLength={schools?.data.length}
+                            next={() => handleLoadMore('school')}
+                            hasMore={schools?.data.length < schools.total}
+                            loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
+                            scrollableTarget="scrollableDiv"
                           >
-                            <InfiniteScroll
-                              dataLength={schools?.data.length}
-                              next={() => handleLoadMore('school')}
-                              hasMore={schools?.data.length < schools.total}
-                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
-                              scrollableTarget="scrollableDiv"
-                            >
-                              <List
-                                loading={loading}
-                                dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
-                                renderItem={(item:any) => (
-                                  <List.Item
-                                    className={
+                            <List
+                              loading={loading}
+                              dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
+                              renderItem={(item:any) => (
+                                <List.Item
+                                  data-id={item.id}
+                                  className={
                                     classNames(
                                       style.item,
                                       { [style.active]: item?.id === selectedItem?.id }
                                     )
                                   }
-                                    key={item.id}
-                                    onClick={() => handleSelectEducation(item)}
-                                  >
-                                    <List.Item.Meta
-                                      title={<span>{item.displayName || item.fullName}</span>}
-                                    />
-                                  </List.Item>
-                                )}
-                              />
-                            </InfiniteScroll>
-                          </div>
-                        </>
-                      )}
+                                  key={item.id}
+                                  onClick={() => handleSelectEducation(item)}
+                                >
+                                  <List.Item.Meta
+                                    title={<span>{item.displayName || item.fullName}</span>}
+                                  />
+                                </List.Item>
+                              )}
+                            />
+                          </InfiniteScroll>
+                        </div>
+                      </>
                     </Form.Item>
                     ) }
                   </Space>

@@ -101,6 +101,11 @@ export class UserService {
     return data;
   }
 
+  async checkExistedEmails(emails: string[]): Promise<boolean> {
+    const count = await this.userModel.countDocuments({ email: { $in: emails } });
+    return count > 0;
+  }
+
   public async register(data: UserRegisterPayload): Promise<UserModel> {
     if (!data || !data.email) {
       throw new EntityNotFoundException();

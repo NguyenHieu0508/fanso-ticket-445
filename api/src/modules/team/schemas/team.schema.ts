@@ -38,6 +38,9 @@ export class Team extends Document {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
     virtualMemberIds: Types.ObjectId[];
 
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
+    pendingMemberIds: Types.ObjectId[];
+
   // Array of ObjectIds referencing user accounts who are team Owners
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
     owners: Types.ObjectId[];

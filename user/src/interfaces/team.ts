@@ -61,6 +61,20 @@ export interface ITeam {
 
   hidePOTW: boolean;
 
+  educationType: string;
+
+  education: any;
+
+  schoolName: string;
+
+  schoolCity: string;
+
+  schoolState: string;
+
+  schoolCountry: string;
+
+  sport: any;
+
   createdAt: Date;
 
   updatedAt: Date;

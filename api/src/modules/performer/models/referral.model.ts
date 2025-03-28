@@ -9,6 +9,8 @@ export class ReferralModel extends Document {
 
   status: 'pending' | 'opened' | 'rejected' | 'completed';
 
+  type : string;
+
   code: string;
 
   createdAt: Date;

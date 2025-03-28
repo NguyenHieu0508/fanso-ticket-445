@@ -381,44 +381,59 @@ export class TeamService {
 
   public async addRosters(
     payload: RostersPayload[],
-    teamId : string,
-    managerId : string | ObjectId
+    teamId: string,
+    managerId: string | ObjectId
   ) {
-    const performerIds = [];
+    const performerIds: ObjectId[] = [];
+    const virtualMemberIds: ObjectId[] = [];
+    const existingPerformerEmails = new Set<string>();
 
-    const rosters = await Promise.all(
-      payload.map(async (staff) => {
-        const data = {
-          ...staff,
-          updatedAt: new Date(),
-          createdAt: new Date()
-        } as any;
-        const [countPerformerEmail, countUsername] = await Promise.all([
-          this.performerService.checkExistedEmailorUsername({ email: staff.email }),
-          this.userService.checkExistedEmailorUsername({ email: staff.email })
-        ]);
-        if (countUsername && countPerformerEmail) {
-          throw new EmailExistedException();
-        }
-        data.email = data.email.toLowerCase();
-        data.teamIds = [teamId];
-        if (!data.name) {
-          data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
-        }
-        const performer = await this.performerService.insertOne(data);
-        performerIds.push(performer._id);
-        if (data.emailToUser) {
-          this.performerService.sendEmailToUser(performer._id, teamId, managerId).catch(() => {
-          });
-        }
-        return performer;
-      })
+    const emails = payload.map((roster) => roster.email.toLowerCase());
+    const existingUsers = await this.userService.checkExistedEmails(emails);
+    if (existingUsers) {
+      throw new EmailExistedException();
+    }
+    // performer exist , if not in team => add to team
+    // performmer not exist => create and add to team
+    const existingPerformers = await this.performerService.find({ email: { $in: emails } });
+    // eslint-disable-next-line no-restricted-syntax
+    for (const performer of existingPerformers) {
+      // eslint-disable-next-line no-await-in-loop
+      if (await this.checkTeamExistPerformer(teamId, performer._id)) {
+        throw new Error(`Roster with email ${performer.email} already exists in team`);
+      }
+      existingPerformerEmails.add(performer.email.toLowerCase());
+      performerIds.push(performer._id);
+    }
+    const newPerformers = payload
+      .filter((roster) => !existingPerformerEmails.has(roster.email.toLowerCase()))
+      .map((roster) => ({
+        ...roster,
+        email: roster.email.toLowerCase(),
+        teamIds: [teamId],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }));
+
+    if (newPerformers.length > 0) {
+      const insertedPerformers = await this.performerService.insertMany(newPerformers);
+      virtualMemberIds.push(...insertedPerformers.map((p) => p._id));
+    }
+
+    // Send referral mail for new performer, invite join team for exist performer
+    await Promise.all(
+      performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId).catch(console.error))
     );
+    await Promise.all(
+      virtualMemberIds.map((id) => this.performerService.sendInviteEmailToNewPerformer(id, teamId, managerId).catch(console.error))
+    );
+
+    // update lists members
     await this.TeamModel.updateOne(
       { _id: teamId },
-      { $addToSet: { virtualMemberIds: { $each: performerIds } } }
+      { $addToSet: { memberIds: { $each: performerIds }, virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: virtualMemberIds.concat(performerIds) } } }
     );
-    return rosters;
+    return [...existingPerformers, ...newPerformers];
   }
 
   public async addStaffs(
@@ -439,9 +454,6 @@ export class TeamService {
         }
         data.email = data.email.toLowerCase();
         data.teamManageIds = [teamId];
-        if (!data.name) {
-          data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
-        }
         const performer = (await this.performerService.insertOne(data)).toObject();
         await this.TeamModel.updateOne(
           { _id: teamId },
@@ -475,19 +487,14 @@ export class TeamService {
     return updatedRoster;
   }
 
-  async deleteStaff(id: string): Promise<{ message: string }> {
-    const result = await this.TeamModel.findByIdAndDelete(id).exec();
-    if (!result) {
-      throw new NotFoundException('Staff member not found');
-    }
-    return { message: 'Staff member deleted successfully' };
-  }
-
-  async deleteRoster(id: string): Promise<{ message: string }> {
-    const result = await this.TeamModel.findByIdAndDelete(id).exec();
-    if (!result) {
-      throw new NotFoundException('Roster member not found');
-    }
-    return { message: 'Roster member deleted successfully' };
+  async checkTeamExistPerformer(teamId : string| Types.ObjectId, performerId : string| Types.ObjectId) : Promise <boolean> {
+    const countExistPerformer = await this.TeamModel.countDocuments({
+      _id: teamId,
+      $or: [
+        { memberIds: performerId },
+        { virtualMemberIds: performerId }
+      ]
+    });
+    return countExistPerformer > 0;
   }
 }

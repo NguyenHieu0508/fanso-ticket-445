@@ -55,10 +55,14 @@ export function FormTeam({
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload-team"
       validateMessages={validateMessages}
-      initialValues={
-          team || ({
-          })
-        }
+      initialValues={team ? {
+        ...team,
+        sport: (team.sport && team.sport.slug),
+        education: (team.education && team.education.id)
+      } : {
+        monthlySubscriptionPrice: 5,
+        yearlySubscriptionPrice: 20
+      }}
     >
       <Row>
         <Col xs={24} md={24}>
