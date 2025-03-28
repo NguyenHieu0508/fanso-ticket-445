@@ -75,6 +75,8 @@ export interface ITeam {
 
   sport: any;
 
+  stripeInfo : any;
+
   createdAt: Date;
 
   updatedAt: Date;

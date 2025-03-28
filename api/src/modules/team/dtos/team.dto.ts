@@ -90,6 +90,8 @@ export class TeamDto {
 
   sport : any;
 
+  stripeInfo : any;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -142,6 +144,7 @@ export class TeamDto {
           'educationType',
           'education',
           'sport',
+          'stripeInfo',
           'createdAt',
           'updatedAt'
         ])
@@ -183,6 +186,7 @@ export class TeamDto {
       educationType: this.educationType,
       education: this.education,
       sport: this.sport,
+      stripeInfo: this.stripeInfo,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

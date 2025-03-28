@@ -88,7 +88,7 @@ export class TeamService {
       if (!team) throw new NotFoundException('Team not found');
       const teamDto = new TeamDto(team);
 
-      const [poster, logo, supportBanner, subscription, playerOfTheWeek] = await Promise.all([
+      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo] = await Promise.all([
         this.fileService.findById(teamDto?.posterId),
         this.fileService.findById(teamDto?.logoId),
         this.fileService.findById(teamDto?.supportBannerId),
@@ -96,7 +96,8 @@ export class TeamService {
           userId: user?._id,
           teamId: team._id
         }) : null,
-        this.performerService.findById(teamDto.playerOfTheWeekId)
+        this.performerService.findById(teamDto.playerOfTheWeekId),
+        this.stripeService.getAccountPublicInfo(team.creatorId, 'team', team._id)
       ]);
 
       if (playerOfTheWeek) {
@@ -128,6 +129,9 @@ export class TeamService {
           url: await supportBanner.getUrl(),
           mimeType: supportBanner.mimeType
         };
+      }
+      if (stripeInfo) {
+        teamDto.stripeInfo = stripeInfo;
       }
       return teamDto;
     } catch (e) {

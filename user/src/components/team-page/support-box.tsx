@@ -62,12 +62,6 @@ function SupportBox({ team }: IProps) {
     setSupportType(e.target.value);
   };
 
-  // const discountPercentage = Math.round(
-  //   ((team?.monthlySubscriptionPrice * 12 - team?.monthlySubscriptionPrice)
-  //     / (team?.monthlySubscriptionPrice * 12))
-  //     * 100
-  // );
-
   return (
     <Card className={styles.supportBox}>
       <div className={styles.teamTitle}>
@@ -137,7 +131,7 @@ function SupportBox({ team }: IProps) {
               ? handleSubscribe(supportType)
               : handleRedirect(team._id, supportType);
           }}
-          disabled={!team.isStripeConnected || team.isTeamMember}
+          disabled={!team.isStripeConnected || team.isTeamMember || !team?.stripeInfo?.chargesEnabled}
         >
           Support now
         </Button>

@@ -52,7 +52,7 @@ function SocialShareTeam({ team }: IProps) {
 
   return (
     <div className={style['team-btn-container']}>
-      {team.isStripeConnected && <TipPerformerButton team={team} hideText destinationType="team" /> }
+      {(team.isStripeConnected && !team.isTeamMember && team?.stripeInfo?.chargesEnabled) && <TipPerformerButton team={team} hideText destinationType="team" /> }
       {currentUser?._id && currentUser?._id.toString() === team?.creatorId?.toString() && (
       <Button className="normal" onClick={() => Router.push(`/team/manager/${team._id}`)}>
         <DollarOutlined />
