@@ -2,9 +2,7 @@ import { Avatar, Badge } from 'antd';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { connect, ConnectedProps } from 'react-redux';
-import {
-  HomeIcon, MessageIcon, ModelIcon, PlusIcon
-} from 'src/icons';
+import { MessageIcon, ModelIcon, PlusIcon } from 'src/icons';
 import {
   messageService
 } from 'src/services';
@@ -25,7 +23,7 @@ const mapState = (state: any) => ({
 
 type IProps = {
   currentUser: IUser;
-}
+};
 
 const mapDispatch = {};
 
@@ -77,7 +75,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
               <li className={classNames({ [style.active]: router.pathname === '/home' })}>
                 <Link href="/home">
                   {/* <HomeIcon /> */}
-                  <img src='/booster-logo.png' className={style.homeImg} />
+                  <img src="/booster-logo.png" className={style.homeImg} alt="booster-logo" />
                 </Link>
               </li>
               {currentUser?.isPerformer ? (
