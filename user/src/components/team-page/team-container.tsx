@@ -162,10 +162,10 @@ function TeamContainer({ team, previousRoute }: IProps) {
 
   useEffect(() => {
     const fetchData = async () => {
-      const teamId = cookieService.getCookie('teamSupport');
+      const teamId = cookieService.getCookie('teamId');
       if (teamId && teamId === team._id) {
         setConfirmSubscriptionModal(true);
-        cookieService.removeCookie('teamSupport');
+        cookieService.removeCookie('teamId');
         cookieService.removeCookie('refPostId');
       }
     };

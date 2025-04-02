@@ -93,6 +93,10 @@ export class TeamService extends APIRequest {
   addStaff(id: string, payload: any) {
     return this.post(`/team/${id}/add-staffs`, payload);
   }
+
+  successJoinTeam(id: string, inviteCode: string) {
+    return this.post(`/team/${id}/join-success`, inviteCode);
+  }
 }
 
 export const teamService = new TeamService();

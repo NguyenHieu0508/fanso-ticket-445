@@ -1,18 +1,20 @@
 /* eslint-disable no-param-reassign */
 import {
+  BadRequestException,
   HttpException,
   Inject,
   Injectable,
   forwardRef
 } from '@nestjs/common';
-import { omit } from 'lodash';
+import { merge, omit } from 'lodash';
 import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, ForbiddenException,
   QueueEventService,
   SearchRequest,
-  StringHelper
+  StringHelper,
+  getConfig
 } from 'src/kernel';
 import { EVENT, STATUS } from 'src/kernel/constants';
 import { isObjectId, randomString, toObjectId } from 'src/kernel/helpers/string.helper';
@@ -441,8 +443,8 @@ export class PerformerService {
       createdAt: new Date()
     }, ['balance', 'commissionPercentage']) as any;
     if (payload.inviteCode) {
-      const perfomer = await this.checkAndUpdateInviteCode(payload.inviteCode, data);
-      return perfomer;
+      const existsPerformer = await this.checkAndUpdateInviteCode(payload.inviteCode, data);
+      if (existsPerformer) return existsPerformer;
     }
 
     const countPerformerUsername = await this.performerModel.countDocuments({
@@ -458,6 +460,12 @@ export class PerformerService {
     });
     const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
     if (countPerformerEmail || countUserEmail) {
+      const existsPerformer = await this.performerModel.findOne({ email: payload.email.toLowerCase(), isVirtualPerformer: true });
+      if (existsPerformer) {
+        await this.updatePerformer(existsPerformer, data);
+        await this.notifyAdmin(existsPerformer);
+        return new PerformerDto(existsPerformer);
+      }
       throw new EmailExistedException();
     }
 
@@ -488,22 +496,6 @@ export class PerformerService {
 
     const performer = await this.performerModel.create(data);
 
-    await Promise.all([
-      payload.idVerificationId
-      && this.fileService.addRef(payload.idVerificationId, {
-        itemId: performer._id as any,
-        itemType: REF_TYPE.PERFORMER
-      }),
-      payload.documentVerificationId
-      && this.fileService.addRef(payload.documentVerificationId, {
-        itemId: performer._id as any,
-        itemType: REF_TYPE.PERFORMER
-      })
-      // payload.avatarId && this.fileService.addRef(payload.avatarId, {
-      //   itemId: performer._id as any,
-      //   itemType: REF_TYPE.PERFORMER
-      // })
-    ]);
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
     adminEmail && await this.mailService.send({
       subject: 'New performer sign up',
@@ -1156,7 +1148,8 @@ export class PerformerService {
     });
 
     if (!referral) throw new Error('Failed to create referral record');
-    const inviteLink = `${process.env.DOMAIN}/team/${team.name}?invite=${referral.code}`;
+
+    const inviteLink = new URL(`team/accept-join/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
     await this.mailService.send({
       subject: 'Invitation to Join the Team',
       to: performer.email,
@@ -1166,7 +1159,7 @@ export class PerformerService {
         referralCode: referral.code,
         inviteLink
       },
-      template: 'invitation-join-team'
+      template: 'invite-join-team'
     });
     return referral;
   }
@@ -1180,6 +1173,7 @@ export class PerformerService {
       this.performerModel.findById(referral.userId),
       this.teamService.findById(referral.teamId)
     ]);
+
     if (!performer) {
       throw new Error('Performer not found');
     }
@@ -1199,52 +1193,72 @@ export class PerformerService {
     return performerDto;
   }
 
-  public async checkAndUpdateInviteCode(inviteCode: string, data : any): Promise<PerformerDto> {
-    const referral = await this.referralModel.findOne(
-      { code: inviteCode }
-    );
+  public async checkAndUpdateInviteCode(inviteCode: string, data: any): Promise<PerformerDto> {
+    const referral = await this.referralModel.findOne({ code: inviteCode });
     if (!referral || referral.status === 'completed') {
-      throw new Error('Invalid or already used referral code');
+      throw new BadRequestException('Invalid or already used referral code');
     }
     const performer = await this.performerModel.findOne({ _id: referral.userId });
-    if (!performer.isVirtualPerformer) {
-      throw new Error('Account exists');
+    if (!performer) {
+      throw new BadRequestException('Invalid user');
+    }
+    await this.updatePerformer(performer, data, referral.teamId);
+    await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
+    await this.notifyAdmin(performer);
+    return new PerformerDto(performer);
+  }
+
+  private async updatePerformer(performer, data: any, teamId? : string | Types.ObjectId): Promise<void> {
+    const [
+      commissionPercentage,
+      isFreeSubscription,
+      durationFreeSubscriptionDays,
+      monthlyPrice,
+      monthlySuperPrice,
+      yearlyPrice
+    ] = await Promise.all([
+      SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION),
+      SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED),
+      SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_DURATION),
+      SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUBSCRIPTION_DEFAULT_PRICE),
+      SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE),
+      SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE)
+    ]);
+
+    const school = data.education ? await this.findSchoolById(data.education) : null;
+    const sport = data.sport ? await this.findSportBySlug(data.sport) : null;
+
+    const updateFields = {
+      ...data,
+      dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : performer.dateOfBirth,
+      tiktok: data.tiktok && !data.tiktok.startsWith('@') ? `@${data.tiktok}` : data.tiktok,
+      searchField: [sport?.sport, school?.displayName].filter(Boolean).join(' '),
+      commissionPercentage: commissionPercentage ?? performer.commissionPercentage,
+      isFreeSubscription: isFreeSubscription ?? true,
+      durationFreeSubscriptionDays: durationFreeSubscriptionDays ?? 1,
+      monthlyPrice: monthlyPrice ?? 5,
+      monthlySuperPrice: monthlySuperPrice ?? 20,
+      yearlyPrice: yearlyPrice ?? 20,
+      isVirtualPerformer: false
+    };
+    if (teamId) {
+      updateFields.teamIds = [...(performer.teamIds || []), teamId];
+      await this.teamService.updateOne({ _id: teamId }, { $addToSet: { memberIds: performer._id }, $pull: { virtualMemberIds: performer._id } });
     }
 
-    if (data.dateOfBirth) {
-      data.dateOfBirth = new Date(data.dateOfBirth);
-    }
+    merge(performer, updateFields);
+    await performer.save();
+  }
 
-    if (data.tiktok) {
-      data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
-    }
-
-    if (data.education || data.sport) {
-      const school = await this.findSchoolById(data.education);
-      const sport = await this.findSportBySlug(data.sport);
-      data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
-    }
-    data.commissionPercentage = SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION);
-    data.isFreeSubscription = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_ENABLED) || true;
-    data.durationFreeSubscriptionDays = SettingService.getValueByKey(SETTING_KEYS.FREE_SUBSCRIPTION_DURATION) || 1;
-    data.monthlyPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUBSCRIPTION_DEFAULT_PRICE) || 5;
-    data.monthlySuperPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE) || 20;
-    data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
-    data.isVirtualPerformer = false;
-
-    await this.performerModel.updateOne({ _id: performer._id }, data);
-    const newPerformer = await this.performerModel.findById(performer._id);
-
+  private async notifyAdmin(performer: any): Promise<void> {
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
-    adminEmail && await this.mailService.send({
-      subject: 'New performer sign up',
-      to: adminEmail,
-      data: { newPerformer },
-      template: 'new-performer-notify-admin'
-    });
-    referral.status = 'completed';
-    referral.save();
-
-    return new PerformerDto(newPerformer);
+    if (adminEmail) {
+      this.mailService.send({
+        subject: 'New performer sign up',
+        to: adminEmail,
+        data: { performer },
+        template: 'new-performer-notify-admin'
+      }).catch();
+    }
   }
 }

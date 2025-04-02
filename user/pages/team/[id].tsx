@@ -30,6 +30,9 @@ function Team({
     if (router.query.msg) {
       message.info(router.query.msg);
     }
+    if (router.query.status === 'success-join') {
+      message.success("Welcome to the team! 🎉 We're excited to have you on board");
+    }
     if (error || (router.query.message && router.query.statusCode)) {
       setErr({
         statusCode: error?.statusCode || parseInt(`${router.query.statusCode || '404'}`, 10),

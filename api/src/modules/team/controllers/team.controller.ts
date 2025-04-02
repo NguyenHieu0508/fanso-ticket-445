@@ -8,8 +8,11 @@ import {
   Body,
   Put,
   Post,
-  UseInterceptors
+  UseInterceptors,
+  Query,
+  Res
 } from '@nestjs/common';
+import { Response } from 'express';
 import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse, getConfig } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
@@ -168,5 +171,23 @@ export class TeamController {
   ) {
     const data = await this.teamService.addStaffs(payload, teamId);
     return DataResponse.ok(data);
+  }
+
+  @Get('/accept-join/success')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async successJoinTeam(
+    @Res() res: Response,
+    @Query('invite') inviteCode: string
+  ) {
+    if (!inviteCode) {
+      return res.render('404.html');
+    }
+    const responseUrl = await this.teamService.acceptJoinTeam(inviteCode);
+    if (responseUrl) {
+      return res.redirect(responseUrl);
+    }
+    return res.redirect(`${process.env.USER_URL}`);
   }
 }

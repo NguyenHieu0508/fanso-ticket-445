@@ -42,7 +42,7 @@ function SubscribeButtons({
   };
 
   const handleRedirect = async (performerId: string, postId : string) => {
-    cookieService.removeCookie('teamSupport');
+    cookieService.removeCookie('teamId');
     performerId && await cookieService.setCookie('performerSupport', performerId, 60);
     postId && await cookieService.setCookie('refPostId', postId, 60);
 

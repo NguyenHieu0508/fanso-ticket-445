@@ -31,7 +31,7 @@ const authSagas = [
         // booster register to can view a post
         const refPostId = cookieService.getCookie('refPostId');
         const performerId = cookieService.getCookie('performerSupport');
-        const teamId = cookieService.getCookie('teamCreated');
+        const teamId = cookieService.getCookie('teamId');
         const currentPath = Router.asPath; // Get the current path
 
         const resp = (yield authService.login(payload)).data;
@@ -41,7 +41,7 @@ const authSagas = [
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
         const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
-        cookieService.removeCookie('teamCreated');
+        cookieService.removeCookie('teamId');
 
         if (userResp?.data?.isPerformer) {
           if (team) {

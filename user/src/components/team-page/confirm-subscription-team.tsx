@@ -84,7 +84,7 @@ function ConfirmSubscriptionTeam() {
     try {
       if (!user._id) {
         message.error('Please log in or register!');
-        cookieService.setCookie('teamCreated', team._id, 60);
+        cookieService.setCookie('teamId', team._id, 60);
         dispatch(setSubscription({ showModal: false, teamId: '' }));
         Router.push({
           pathname: '/auth/login',

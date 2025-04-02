@@ -21,12 +21,16 @@ import { RostersPayload, StaffsPayload } from 'src/modules/performer/payloads';
 import { EmailExistedException } from 'src/modules/performer/exceptions';
 import { UserService } from 'src/modules/user/services';
 import { ObjectId } from 'mongodb';
+import { PerformerModel, ReferralModel } from 'src/modules/performer/models';
+import { PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } from 'src/modules/performer/providers';
 import { CreateTeamPayload, MemberTeamPayload, UpdateTeamPayload } from '../payloads';
 import { TeamDto } from '../dtos';
 
 @Injectable()
 export class TeamService {
   constructor(
+    @Inject(PERFORMER_MODEL_PROVIDER)
+    private readonly performerModel: Model<PerformerModel>,
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     @InjectModel(TeamRole.name) private TeamRoleModel: Model<TeamRole>,
     private readonly fileService: FileService,
@@ -37,7 +41,9 @@ export class TeamService {
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => SubscriptionService))
-    private readonly subscriptionService: SubscriptionService
+    private readonly subscriptionService: SubscriptionService,
+    @Inject(REFERRAL_PROVIDER)
+    private readonly referralModel: Model<ReferralModel>
 
   ) {}
 
@@ -208,11 +214,11 @@ export class TeamService {
 
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: Array.from(new Set(team.memberIds.concat(team.virtualMemberIds, team.owners))) } },
+        { _id: { $in: Array.from(new Set(team.memberIds.concat(team.virtualMemberIds))) } },
         { $pull: { teamIds: team._id } }
       ),
-      this.performerService.updateOne(
-        { _id: team.creatorId },
+      this.performerService.updateMany(
+        { _id: { $in: team.owners } },
         { $pull: { teamManageIds: team._id } }
       )
     ]);
@@ -414,7 +420,6 @@ export class TeamService {
       .map((roster) => ({
         ...roster,
         email: roster.email.toLowerCase(),
-        teamIds: [teamId],
         createdAt: new Date(),
         updatedAt: new Date()
       }));
@@ -426,16 +431,16 @@ export class TeamService {
 
     // Send referral mail for new performer, invite join team for exist performer
     await Promise.all(
-      performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId).catch(console.error))
+      performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId).catch())
     );
     await Promise.all(
-      virtualMemberIds.map((id) => this.performerService.sendInviteEmailToNewPerformer(id, teamId, managerId).catch(console.error))
+      virtualMemberIds.map((id) => this.performerService.sendInviteEmailToNewPerformer(id, teamId, managerId).catch())
     );
 
     // update lists members
     await this.TeamModel.updateOne(
       { _id: teamId },
-      { $addToSet: { memberIds: { $each: performerIds }, virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: virtualMemberIds.concat(performerIds) } } }
+      { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: performerIds } } }
     );
     return [...existingPerformers, ...newPerformers];
   }
@@ -475,22 +480,6 @@ export class TeamService {
     return staffs;
   }
 
-  async updateStaff(id: string, updateData: any): Promise<any> {
-    const updatedStaff = await this.TeamModel.findByIdAndUpdate(id, updateData, { new: true }).exec();
-    if (!updatedStaff) {
-      throw new NotFoundException('Staff member not found');
-    }
-    return updatedStaff;
-  }
-
-  async updateRoster(id: string, updateData: any): Promise<any> {
-    const updatedRoster = await this.TeamModel.findByIdAndUpdate(id, updateData, { new: true }).exec();
-    if (!updatedRoster) {
-      throw new NotFoundException('Roster member not found');
-    }
-    return updatedRoster;
-  }
-
   async checkTeamExistPerformer(teamId : string| Types.ObjectId, performerId : string| Types.ObjectId) : Promise <boolean> {
     const countExistPerformer = await this.TeamModel.countDocuments({
       _id: teamId,
@@ -500,5 +489,26 @@ export class TeamService {
       ]
     });
     return countExistPerformer > 0;
+  }
+
+  async acceptJoinTeam(referralCode :string) {
+    const referral = await this.referralModel.findOne({ code: referralCode });
+    if (!referral || referral.status === 'completed') {
+      throw new Error('Referral code not found');
+    }
+    const [performer, team] = await Promise.all([
+      this.performerModel.findById(referral.userId),
+      this.findById(referral.teamId)
+    ]);
+    if (!performer) {
+      throw new Error('Performer not found');
+    }
+    if (!team) {
+      throw new Error('Team not found');
+    }
+    await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
+    await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
+    const responseUrl = `${process.env.USER_URL}/team/${team.slug}?status=success-join`;
+    return responseUrl;
   }
 }

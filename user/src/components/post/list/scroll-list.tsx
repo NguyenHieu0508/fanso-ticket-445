@@ -43,7 +43,7 @@ function ScrollListFeed({
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
-      cookieService.setCookie('teamCreated', team._id, 60);
+      cookieService.setCookie('teamId', team._id, 60);
       message.error('Please log in or register!');
       dispatch(setSubscription({ showModal: false }));
       Router.push({

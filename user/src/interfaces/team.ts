@@ -11,6 +11,8 @@ export interface ITeam {
 
   virtualMemberIds: string[];
 
+  pendingMemberIds: string[];
+
   member: IPerformer[];
 
   owners: string[];

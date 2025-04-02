@@ -125,8 +125,15 @@ export default function MemberList({ team } : Props) {
   const getTeamRoster = async () => {
     try {
       setFetching(true);
+      const performerIds = Array.from(
+        new Set([
+          ...(team.memberIds || []),
+          ...(team.virtualMemberIds || []),
+          ...(team.pendingMemberIds || []),
+        ])
+      );
       const query = {
-        performerIds: team.memberIds.concat(team.virtualMemberIds),
+        performerIds: performerIds,
         showBothRealAndVirtualPerformer: true,
         teamId: team?._id
       };

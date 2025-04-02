@@ -31,7 +31,10 @@ export class PerformerSearchService {
     req: PerformerSearchPayload
   ): Promise<PageableData<PerformerDto>> {
     const query = {
-      isVirtualPerformer: { $exists: false }
+      $or: [
+        { isVirtualPerformer: { $exists: false } },
+        { isVirtualPerformer: false }
+      ]
     } as any;
     if (req.q) {
       const regexp = new RegExp(

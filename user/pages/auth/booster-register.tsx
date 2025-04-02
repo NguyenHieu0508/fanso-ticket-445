@@ -60,7 +60,7 @@ function FanRegister({ loginPlaceholderImage }: P) {
 
   useEffect(() => {
     const performerId = cookieService.getCookie('performerSupport');
-    const teamId = cookieService.getCookie('teamSupport');
+    const teamId = cookieService.getCookie('teamId');
     handleLoggedInRedirect();
     performerId && getSupportPerformer(performerId);
     teamId && getSupportTeam(teamId);

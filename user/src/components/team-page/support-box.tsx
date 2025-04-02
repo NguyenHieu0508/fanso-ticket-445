@@ -47,7 +47,7 @@ function SupportBox({ team }: IProps) {
 
   const handleRedirect = async (teamId: string, subscriptionType) => {
     cookieService.removeCookie('performerSupport');
-    teamId && (await cookieService.setCookie('teamSupport', teamId, 60));
+    teamId && (await cookieService.setCookie('teamId', teamId, 60));
     subscriptionType
       && (await cookieService.setCookie('subscriptionType', subscriptionType, 60));
     Router.push({
