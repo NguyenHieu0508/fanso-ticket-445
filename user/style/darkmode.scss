@@ -297,6 +297,19 @@
     color: var(--colorBlack);
   }
 
+  .ant-radio-wrapper span {
+    color: var(--colorBlack);
+  }
+
+  .ant-checkbox-wrapper p {
+    color: var(--colorBlack);
+  }
+
+  .ant-input-group-addon {
+    color: var(--colorBlack);
+    border-color: var(--colorLightGrey);
+  }
+
   .ant-empty {
     .ant-empty-description {
       color: var(--colorBlack);

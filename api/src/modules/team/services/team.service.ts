@@ -78,8 +78,8 @@ export class TeamService {
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
     const data = await this.TeamModel.find({
       $or: [
-        { memberIds: athleteId.toString() },
-        { owners: athleteId.toString() }
+        { memberIds: athleteId },
+        { owners: athleteId }
       ]
     });
     return data;

@@ -19,6 +19,7 @@ export function AboutPerformer({
   performer, defaultActiveKey, user
 }: IProps) {
   if (!performer) return null;
+
   const replaceURLs = (str: string) => {
     if (!str || str === '<p><br></p>') return 'No bio yet';
     // Todo - need better regex
