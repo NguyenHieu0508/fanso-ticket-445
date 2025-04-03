@@ -149,7 +149,7 @@ export class AccountForm extends PureComponent<IProps> {
         previewVideoName: performer?.welcomeVideoName || '',
         coverUrl: performer?.cover || '',
         phoneValue: performer?.phone || null,
-        educationTabValue: performer?.schoolName ? 'High School' : 'College',
+        educationTabValue: performer?.educationType || 'Other',
         educationTabName: performer?.schoolName ? 'High School' : 'College',
         educationType: performer?.schoolName ? 'High School' : 'College',
         showSchoolName: ['Other', 'High School'].includes(performer?.educationType),
@@ -243,7 +243,7 @@ export class AccountForm extends PureComponent<IProps> {
     this.setState({ showSchoolName: item.id === 'other' });
   };
 
-  handleLoadMore = (type : string) => {
+  handleLoadMore = (type: string) => {
     type === 'school' && this.getSchoolsList(true, false);
     type === 'sport' && this.getTeamsList(true, false);
   };
@@ -428,25 +428,25 @@ export class AccountForm extends PureComponent<IProps> {
             <Space direction="vertical">
               <Radio.Group options={educationOptions} onChange={(val) => this.radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
               {showSelectCollege && (
-              <Form.Item name="education" rules={[{ required: true }]}>
-                <Select
-                  style={{ width: '100%' }}
-                  placeholder={`Select ${educationTabName}`}
-                  onChange={this.handleSelectEducation}
-                  loading={loading}
-                  // className={classNames(style['search-box'])}
-                  onPopupScroll={this.handlePopupScroll.bind(this, 'school')}
-                  onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
-                >
+                <Form.Item name="education" rules={[{ required: true }]}>
+                  <Select
+                    style={{ width: '100%' }}
+                    placeholder={`Select ${educationTabName}`}
+                    onChange={this.handleSelectEducation}
+                    loading={loading}
+                    // className={classNames(style['search-box'])}
+                    onPopupScroll={this.handlePopupScroll.bind(this, 'school')}
+                    onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
+                  >
 
-                  {otherCollege.concat(schools.data).map((s : any) => (
-                    <Select.Option key={s.id} value={s.id}>
-                      {s.displayName || s.fullName}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              ) }
+                    {otherCollege.concat(schools.data).map((s: any) => (
+                      <Select.Option key={s.id} value={s.id}>
+                        {s.displayName || s.fullName}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              )}
             </Space>
           </Col>
           <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
@@ -510,7 +510,7 @@ export class AccountForm extends PureComponent<IProps> {
                   onPopupScroll={this.handlePopupScroll.bind(this, 'sport')}
                   onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                 >
-                  {teams.data.map((s : any) => (
+                  {teams.data.map((s: any) => (
                     <Select.Option key={s._id} value={s.slug}>
                       {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                     </Select.Option>
@@ -879,12 +879,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                  <a>
-                    Intro video is
-                    {config.MAX_SIZE_TEASER || 200}
-                    MB or below
-                  </a>
-                  )}
+                      <a>
+                        Intro video is
+                        {config.MAX_SIZE_TEASER || 200}
+                        MB or below
+                      </a>
+                    )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />

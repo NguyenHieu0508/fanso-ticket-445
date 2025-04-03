@@ -29,7 +29,7 @@ export class PerformerService extends APIRequest {
     return this.put(`/admin/performers/non-user/${id}`, payload);
   }
 
-  search(query?: { [key: string]: any }) {
+  search(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/admin/performers/search', query));
   }
 
@@ -93,12 +93,20 @@ export class PerformerService extends APIRequest {
     return this.del(`/admin/performers/${id}/auto-follow`);
   }
 
-  getListSchools(payload : any) {
+  getListSchools(payload: any) {
     return this.get(this.buildUrl('/performers/schools/list', payload));
   }
 
-  getListTeams(payload : any) {
+  getListTeams(payload: any) {
     return this.get(this.buildUrl('/performers/sports/list', payload));
+  }
+
+  createSchool(payload: any) {
+    return this.post('/admin/performers/school', payload);
+  }
+
+  searchSchoolsEndpoint() {
+    return '/admin/performers/school';
   }
 
   searchSchools(payload?: Record<string, any>) {
