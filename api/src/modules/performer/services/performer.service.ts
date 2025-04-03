@@ -11,6 +11,7 @@ import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
 import {
   EntityNotFoundException, ForbiddenException,
+  PageableData,
   QueueEventService,
   SearchRequest,
   StringHelper,
@@ -40,6 +41,7 @@ import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { StripeService } from 'src/modules/payment/services';
 import { TeamService } from 'src/modules/team/services';
+import { SchoolCreatePayload } from 'src/modules/performer/payloads/school.payload';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -980,7 +982,7 @@ export class PerformerService {
     throw new ForbiddenException();
   }
 
-  public async getSportsList(req : any): Promise<any> {
+  public async getSportsList(req: any): Promise<any> {
     const query = {} as any;
     if (req.gender) {
       query.is_men = req.gender === 'men';
@@ -1009,7 +1011,7 @@ export class PerformerService {
     };
   }
 
-  public async schoolSearch(req : SearchRequest): Promise<any> {
+  public async schoolSearch(req: SearchRequest): Promise<any> {
     const query = {} as any;
     let sort = {
       displayName: 1
@@ -1044,22 +1046,58 @@ export class PerformerService {
     };
   }
 
-  public async findSchoolsByIds(ids : string[]): Promise<any> {
+  public async findSchoolsByIds(ids: string[]): Promise<any> {
     const school = await this.schoolModel.find({ id: { $in: ids } });
     return school;
   }
 
-  public async findSportsBySlugs(slugs : string[]): Promise<any> {
+  public async findSportsBySlugs(slugs: string[]): Promise<any> {
     const sport = await this.sportModel.find({ slug: { $in: slugs } });
     return sport;
   }
 
-  public async findSchoolById(id : string): Promise<any> {
+  public async findSchoolById(id: string): Promise<any> {
     const school = await this.schoolModel.findOne({ id });
     return school;
   }
 
-  public async findSportBySlug(slug : string): Promise<any> {
+  public async adminSearchSchools(req: SearchRequest): Promise<PageableData<any>> {
+    const query = {} as any;
+    if (req.q) {
+      query.$or = [
+        { displayName: { $regex: req.q } },
+        { fullName: { $regex: req.q } },
+        { abbreviation: req.q }
+      ];
+    }
+    let sort = {};
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+    const [data, total] = await Promise.all([
+      this.schoolModel
+        .find(query)
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.schoolModel.countDocuments(query)
+    ]);
+
+    return {
+      data,
+      total
+    };
+  }
+
+  public async createSchool(payload: SchoolCreatePayload) {
+    const id = payload.displayName.replace(/\s+/g, '').toLowerCase();
+    const school = await this.schoolModel.create({ ...payload, id });
+    return school;
+  }
+
+  public async findSportBySlug(slug: string): Promise<any> {
     const sport = await this.sportModel.findOne({ slug });
     return sport;
   }
@@ -1085,7 +1123,7 @@ export class PerformerService {
     return code;
   }
 
-  public async sendInviteEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId :string | Types.ObjectId) {
+  public async sendInviteEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
     const [performer, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.teamService.findById(teamId)
@@ -1125,7 +1163,7 @@ export class PerformerService {
     return referral;
   }
 
-  public async sendAcceptJoinTeamEmailToPerformer(performerId: string | Types.ObjectId, teamId: string, managerId :string | Types.ObjectId) {
+  public async sendAcceptJoinTeamEmailToPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
     const [performer, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.teamService.findById(teamId)
@@ -1164,7 +1202,7 @@ export class PerformerService {
     return referral;
   }
 
-  public async getPerformerInfoByReferralCode(referralCode : string) {
+  public async getPerformerInfoByReferralCode(referralCode: string) {
     const referral = await this.referralModel.findOne({ code: referralCode });
     if (!referral || referral.status === 'completed') {
       throw new Error('Referral code not found');
@@ -1208,7 +1246,7 @@ export class PerformerService {
     return new PerformerDto(performer);
   }
 
-  private async updatePerformer(performer, data: any, teamId? : string | Types.ObjectId): Promise<void> {
+  private async updatePerformer(performer, data: any, teamId?: string | Types.ObjectId): Promise<void> {
     const [
       commissionPercentage,
       isFreeSubscription,

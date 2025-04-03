@@ -20,7 +20,7 @@ import {
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import {
-  DataResponse, PageableData, getConfig
+  DataResponse, PageableData, SearchRequest, getConfig
 } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { AuthService } from 'src/modules/auth/services';
@@ -29,6 +29,7 @@ import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { UserDto } from 'src/modules/user/dtos';
 import { FollowService } from 'src/modules/follow/services/follow.service';
+import { SchoolCreatePayload } from 'src/modules/performer/payloads/school.payload';
 import {
   PerformerCreatePayload,
   PerformerUpdatePayload,
@@ -303,5 +304,29 @@ export class AdminPerformerController {
       user
     );
     return DataResponse.ok(data);
+  }
+
+  @Get('/school')
+  @UseGuards(RoleGuard)
+  @Roles('admin')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async searchSchool(
+    @Query() req: SearchRequest
+  ): Promise<DataResponse<PageableData<any>>> {
+    const data = await this.performerService.adminSearchSchools(req);
+    return DataResponse.ok(data);
+  }
+
+  @Post('/school')
+  @UseGuards(RoleGuard)
+  @Roles('admin')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async createSchool(
+    @Body() payload: SchoolCreatePayload
+  ): Promise<DataResponse<any>> {
+    const school = await this.performerService.createSchool(payload);
+    return DataResponse.ok(school);
   }
 }

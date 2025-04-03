@@ -6,7 +6,8 @@ import {
   PieChartOutlined, ContainerOutlined, UserOutlined, WomanOutlined,
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
-  FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined
+  FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
+  TrophyOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -202,7 +203,23 @@ function PrimaryLayout({
         }
       ]
     },
-
+    {
+      id: 'schools',
+      name: 'Schools',
+      icon: <TrophyOutlined />,
+      children: [
+        {
+          name: 'All Schools',
+          id: 'schools',
+          route: '/schools'
+        },
+        {
+          name: 'Create new',
+          id: 'create-school',
+          route: '/schools/create'
+        }
+      ]
+    },
     {
       id: 'non-users',
       name: 'Non Users',
