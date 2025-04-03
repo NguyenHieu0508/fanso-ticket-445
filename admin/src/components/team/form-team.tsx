@@ -59,7 +59,9 @@ export function FormTeam({
   const getPerformers = debounce(async (q = '', performerIds = []) => {
     try {
       setLoading(true);
-      const resp = await (await performerService.search({ q, performerIds: performerIds || '', limit: 99 })).data;
+      const resp = await (await performerService.search({
+        q, performerIds: performerIds || '', limit: 99, status: 'active'
+      })).data;
       setPerformers(resp.data || []);
       setFirstLoadPerformer(true);
     } catch (e) {

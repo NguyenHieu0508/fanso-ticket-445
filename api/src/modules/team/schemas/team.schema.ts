@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
-@Schema({ timestamps: true })
+@Schema({ timestamps: true, strict: true })
 export class Team extends Document {
   @Prop({ required: true })
     name: string;
@@ -31,23 +31,35 @@ export class Team extends Document {
     sport: string;
 
   // Array of athlete ObjectIds for the roster
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer', required: true }] })
+  @Prop({
+    type: [{ type: Types.ObjectId, _id: false }],
+    set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
+  })
     memberIds: Types.ObjectId[];
 
-  // Array of athlete ObjectIds for the roster
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
+  // Array of non-user ObjectIds for the roster
+  @Prop({
+    type: [{ type: Types.ObjectId, _id: false }],
+    set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
+  })
     virtualMemberIds: Types.ObjectId[];
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
+  @Prop({
+    type: [{ type: Types.ObjectId, _id: false }],
+    set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
+  })
     pendingMemberIds: Types.ObjectId[];
 
   // Array of ObjectIds referencing user accounts who are team Owners
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'Performer' }] })
+  @Prop({
+    type: [{ type: Types.ObjectId, _id: false }],
+    set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
+  })
     owners: Types.ObjectId[];
 
   // Optional reference for Player of the Week, linking to an Athlete
   @Prop({
-    type: Types.ObjectId, ref: 'Performer', default: null, index: true
+    type: Types.ObjectId, ref: 'Performer', default: null
   })
     playerOfTheWeekId: Types.ObjectId;
 
@@ -57,19 +69,19 @@ export class Team extends Document {
   @Prop()
     subscriptionInfo: string; // Info on how to subscribe/support the team
 
-  @Prop()
+  @Prop({ type: Types.ObjectId })
     posterId: Types.ObjectId;
 
   @Prop()
     posterPath: string;
 
   @Prop()
-    logoId: Types.ObjectId;
-
-  @Prop()
     logoPath: string;
 
-  @Prop()
+  @Prop({ type: Types.ObjectId })
+    logoId: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId })
     supportBannerId: Types.ObjectId;
 
   @Prop()
@@ -79,21 +91,21 @@ export class Team extends Document {
     monthlySubscriptionPrice: number;
 
   @Prop({ type: Number, default: 20 })
-    yearlySubscriptionPrice;
+    yearlySubscriptionPrice : number;
 
   @Prop({
-    type: Types.ObjectId, ref: 'Athlete', default: null, index: true
+    type: Types.ObjectId, ref: 'Athlete', default: null
   })
     creatorId?: Types.ObjectId;
   // team creator
 
   @Prop({
-    type: String, index: true
+    type: String
   })
     stripeAccountId: string; // Shared Stripe Connected Account ID
 
   @Prop({
-    type: String, index: true
+    type: String
   })
     stripeProductId : string;
 
@@ -148,9 +160,7 @@ export class Team extends Document {
 
 export const TeamSchema = SchemaFactory.createForClass(Team);
 
-TeamSchema.index({
-  stripeAccountId: 1,
-  playerOfTheWeekId: 1,
-  creatorId: 1,
-  createdAt: -1
-});
+TeamSchema.index({ stripeAccountId: 1 });
+TeamSchema.index({ playerOfTheWeekId: 1 });
+TeamSchema.index({ creatorId: 1 });
+TeamSchema.index({ createdAt: -1 });

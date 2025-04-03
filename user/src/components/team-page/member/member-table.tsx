@@ -129,12 +129,12 @@ export default function MemberList({ team } : Props) {
         new Set([
           ...(team.memberIds || []),
           ...(team.virtualMemberIds || []),
-          ...(team.pendingMemberIds || []),
+          ...(team.pendingMemberIds || [])
         ])
       );
       const query = {
-        performerIds: performerIds,
         showBothRealAndVirtualPerformer: true,
+        performerIds,
         teamId: team?._id
       };
       const teamMembers = (await performerService.search({
@@ -157,7 +157,6 @@ export default function MemberList({ team } : Props) {
     try {
       setFetching(true);
       const query = {
-        performerIds: team?.owners,
         showBothRealAndVirtualPerformer: true,
         teamManageId: team?._id
       };

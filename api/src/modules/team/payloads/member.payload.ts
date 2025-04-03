@@ -1,11 +1,13 @@
 import {
-  IsOptional, ArrayMinSize, IsArray, IsMongoId
+  IsOptional, ArrayMinSize, IsArray, IsMongoId,
+  IsNotEmpty
 } from 'class-validator';
 import { Types } from 'mongoose';
 
 export class MemberTeamPayload {
   @IsMongoId()
-    teamId: string; // Reference to the team
+  @IsNotEmpty()
+    teamId: Types.ObjectId; // Reference to the team
 
   @IsArray()
   @ArrayMinSize(1)
@@ -15,7 +17,7 @@ export class MemberTeamPayload {
   @IsArray()
   @IsOptional()
   @IsMongoId({ each: true })
-    virtualMemberIds?: string[]; // Virtual members (optional)
+    virtualMemberIds?: Types.ObjectId[]; // Virtual members (optional)
 
   @IsArray()
   @IsOptional()

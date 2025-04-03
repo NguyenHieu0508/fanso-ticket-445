@@ -17,7 +17,7 @@ export class UpdateTeamPayload {
   @IsOptional()
   @ApiProperty({
     description: 'Array of athlete IDs',
-    type: [String],
+    type: [Types.ObjectId],
     nullable: true
   })
     memberIds?: Types.ObjectId[];
@@ -25,7 +25,7 @@ export class UpdateTeamPayload {
   @IsOptional()
   @ApiProperty({
     description: 'Array of athlete IDs',
-    type: [String],
+    type: [Types.ObjectId],
     nullable: true
   })
     virtualMemberIds?: Types.ObjectId[];
@@ -33,7 +33,7 @@ export class UpdateTeamPayload {
   @IsOptional()
   @ApiProperty({
     description: 'Array of owner IDs',
-    type: [String],
+    type: [Types.ObjectId],
     nullable: true
   })
     owners?: Types.ObjectId[];
