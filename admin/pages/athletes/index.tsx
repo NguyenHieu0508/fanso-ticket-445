@@ -203,6 +203,25 @@ export default function Performers() {
       }
     },
     {
+      title: 'Stripe Status',
+      dataIndex: 'stripeStatus',
+      render(stt) {
+        switch (stt) {
+          case 'complete':
+            return <Tag color="green">Complete</Tag>;
+          case 'restricted':
+            return <Tag color="red">Restricted</Tag>;
+          case 'rejected':
+            return <Tag color="default">Rejected</Tag>;
+          case 'pending':
+            return <Tag color="purple">Pending</Tag>;
+          case 'notConnected':
+            return <Tag color="default">Not Connected</Tag>;
+          default: return <Tag color="default">{stt}</Tag>;
+        }
+      }
+    },
+    {
       title: 'Stripe Id',
       dataIndex: 'stripeAccountId'
     },

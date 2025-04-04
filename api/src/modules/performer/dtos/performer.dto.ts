@@ -45,7 +45,7 @@ export class PerformerDto {
 
   verifiedStripe: boolean;
 
-  submittedDocument :boolean;
+  submittedDocument: boolean;
 
   verifyDocumentStatus: string;
 
@@ -163,7 +163,7 @@ export class PerformerDto {
 
   commissionPercentage: number;
 
-  educationType : string;
+  educationType: string;
 
   education: {
     id: string;
@@ -237,47 +237,47 @@ export class PerformerDto {
 
   managerEmail: string;
 
-  managerPhoneNumber : string;
+  managerPhoneNumber: string;
 
   schoolName: string;
 
-  previousSchoolName :string;
+  previousSchoolName: string;
 
-  schoolCity:string;
+  schoolCity: string;
 
-  schoolState:string;
+  schoolState: string;
 
-  schoolCountry:string;
+  schoolCountry: string;
 
   invitationCode: string;
 
   idNumber: string;
 
-  hideAccount : boolean;
+  hideAccount: boolean;
 
-  stripeAccountId : string;
+  stripeAccountId: string;
 
-  isUserAutoFollow : boolean;
+  isUserAutoFollow: boolean;
 
-  isPerformerAutoFollow : boolean;
+  isPerformerAutoFollow: boolean;
 
   autoFollowNewPerformer: boolean;
 
-  teamManageIds : string[];
+  teamManageIds: string[];
 
-  stripeInfo : any;
+  stripeInfo: any;
 
-  stripeCurrentlyDue : string[];
+  stripeCurrentlyDue: string[];
 
   stripeRiskReview: string[];
 
   teamIds: string[];
 
-  teams : any;
+  teams: any;
 
-  supportText : string;
+  supportText: string;
 
-  adminSupportText : string;
+  adminSupportText: string;
 
   tierNameMonthlySupport: string;
 
@@ -291,7 +291,9 @@ export class PerformerDto {
 
   receiveSuperSupport: string;
 
-  isVirtualPerformer : boolean;
+  isVirtualPerformer: boolean;
+
+  stripeStatus: string;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -412,7 +414,8 @@ export class PerformerDto {
         'descriptionSuperSupport',
         'receiveSupport',
         'receiveSuperSupport',
-        'isVirtualPerformer'
+        'isVirtualPerformer',
+        'stripeStatus'
       ])
     );
   }
@@ -528,6 +531,7 @@ export class PerformerDto {
       autoFollowNewPerformer: this.autoFollowNewPerformer,
       stripeInfo: this.stripeInfo,
       teamIds: this.teamIds,
+      stripeStatus: this.stripeStatus,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
