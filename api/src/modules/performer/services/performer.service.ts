@@ -1123,7 +1123,7 @@ export class PerformerService {
     return code;
   }
 
-  public async sendInviteEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
+  public async sendInviteJoinTeamEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
     const [performer, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.teamService.findById(teamId)
@@ -1141,7 +1141,8 @@ export class PerformerService {
       teamId,
       code: referralCode,
       sponsorId: managerId,
-      status: 'pending'
+      status: 'pending',
+      sourceType: 'team'
     });
 
     if (!referral) throw new Error('Failed to create referral record');
@@ -1182,7 +1183,8 @@ export class PerformerService {
       code: referralCode,
       sponsorId: managerId,
       type: 'invite-exists-user',
-      status: 'pending'
+      status: 'pending',
+      sourceType: 'team'
     });
 
     if (!referral) throw new Error('Failed to create referral record');

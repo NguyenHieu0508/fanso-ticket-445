@@ -7,6 +7,8 @@ export class ReferralModel extends Document {
 
   sponsorId: Types.ObjectId;
 
+  sourceType: string;
+
   status: 'pending' | 'opened' | 'rejected' | 'completed';
 
   type : string;

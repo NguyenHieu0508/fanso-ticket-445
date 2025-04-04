@@ -434,7 +434,7 @@ export class TeamService {
       performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId).catch())
     );
     await Promise.all(
-      virtualMemberIds.map((id) => this.performerService.sendInviteEmailToNewPerformer(id, teamId, managerId).catch())
+      virtualMemberIds.map((id) => this.performerService.sendInviteJoinTeamEmailToNewPerformer(id, teamId, managerId).catch())
     );
 
     // update lists members
