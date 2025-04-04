@@ -518,7 +518,6 @@ export class StripeService {
         country: user.country === 'UK' ? 'GB' : user.country,
         business_type: 'individual',
         individual: {
-          phone: user?.phone,
           last_name: user?.lastName,
           first_name: user?.firstName
         },

@@ -188,15 +188,19 @@ function FormRegisterTeam({
     return true;
   };
 
+  function stripSpecialChars(str) {
+    return str.replace(/[^a-zA-Z0-9]/g, '');
+  }
+
   const handleSelectEducation = async (item) => {
     setFormVal('education', item.id);
-    setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
+    setFormVal('name', stripSpecialChars(`${item.displayName} ${selectedSport?.children || ''}`));
     setShowSchoolName(item.id === 'other');
     setSelectedCollege(item);
   };
 
   const handleSelectSport = async (item) => {
-    setFormVal('name', `${selectedCollege.displayName} ${item.children}`);
+    setFormVal('name', stripSpecialChars(`${selectedCollege.displayName} ${item.children}`));
     setSelectedSport(item);
   };
 
@@ -219,13 +223,16 @@ function FormRegisterTeam({
         return message.error('You must agree to all terms in order to register.');
       }
       const registerValues = await registerFormRef.validateFields();
-      const data = { ...registerValues, phone: phoneValue };
+      const data = { ...registerValues };
+      if (phoneValue) {
+        data.phone = phoneValue;
+      }
       const { username } = data;
       setRegisterSubmitting(true);
       await authService.registerPerformer(data, () => { });
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
-        await createTeam(user);
+        const team = await createTeam(user);
         await handleLogin({ password: data.password, username: data.email, remember: true });
       }
     } catch (e) {
@@ -243,8 +250,8 @@ function FormRegisterTeam({
       const { username } = data;
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
-        await createTeam(user);
-        handleLogin({ password: data.password, username: data.username, remember: true });
+        const team = await createTeam(user);
+        team && handleLogin({ password: data.password, username: data.username, remember: true });
       }
     } catch (e) {
       showError(e);
