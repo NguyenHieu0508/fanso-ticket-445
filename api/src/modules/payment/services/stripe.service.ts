@@ -227,7 +227,7 @@ export class StripeService {
     }
   }
 
-  public async createStripeTeamProduct(teamId: string, type :string): Promise<any> {
+  public async createStripeTeamProduct(teamId: string, type: string): Promise<any> {
     try {
       const stripe = this.getCredentials();
       const team = await this.teamService.findById(teamId);
@@ -328,7 +328,7 @@ export class StripeService {
     }
   }
 
-  public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string, successUrl : string) {
+  public async createSubscriptionPlan(transaction: PaymentTransactionModel, performer: PerformerDto, user: UserDto, cardId: string, successUrl: string) {
     try {
       if (!performer.verifiedDocument) {
         throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
@@ -473,12 +473,16 @@ export class StripeService {
   }
 
   // Stripe Connect
-  public async getConnectAccount(sourceId: Types.ObjectId, type? :string, teamId?:string | Types.ObjectId) {
+  public async getConnectByQuery(query: any) {
+    return this.stripeConnectAccountModel.find({ query }).lean();
+  }
+
+  public async getConnectAccount(sourceId: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
     if (type === 'team') return this.stripeConnectAccountModel.findOne({ sourceId, type: 'team_account', teamId });
     return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
   }
 
-  public async getAccountPublicInfo(sourceId: Types.ObjectId, type? :string, teamId?:string | Types.ObjectId) {
+  public async getAccountPublicInfo(sourceId: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
     const account = type === 'team' ? await this.stripeConnectAccountModel.findOne({ sourceId, type: 'team_account', teamId })
       : await this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
     return new StripeDto(account).toResponse(false);
@@ -488,7 +492,7 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
 
-  public async reConnectAccount(user: PerformerDto, payload : ConnectAccountPayload): Promise<any> {
+  public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload): Promise<any> {
     const { type, teamId } = payload;
     const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);
     if (stripeConnectAccount) {
@@ -497,7 +501,7 @@ export class StripeService {
     return this.createIndividualConnectAccount(user, payload);
   }
 
-  public async createIndividualConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
+  public async createIndividualConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
     try {
       if (user?.schoolName) {
         throw new UnauthorizedException();
@@ -563,7 +567,7 @@ export class StripeService {
           type: 'team_account',
           teamId,
           business_type: 'individual'
-        // eslint-disable-next-line new-cap
+          // eslint-disable-next-line new-cap
         }) : new this.stripeConnectAccountModel({
           source: 'performer',
           sourceId: user._id,
@@ -597,7 +601,7 @@ export class StripeService {
     }
   }
 
-  public async createBusinessConnectAccount(user: PerformerDto, payload : ConnectAccountPayload) {
+  public async createBusinessConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
     try {
       if (user?.schoolName) {
         throw new UnauthorizedException();
@@ -658,7 +662,7 @@ export class StripeService {
           type: 'team_account',
           business_type: 'company',
           teamId
-        // eslint-disable-next-line new-cap
+          // eslint-disable-next-line new-cap
         }) : new this.stripeConnectAccountModel({
           source: 'performer',
           sourceId: user._id,
@@ -802,7 +806,7 @@ export class StripeService {
     }
   }
 
-  public async retrieveConnectAccount(user: PerformerDto, req : ConnectAccountPayload) {
+  public async retrieveConnectAccount(user: PerformerDto, req: ConnectAccountPayload) {
     try {
       const query = {
         sourceId: user._id
@@ -852,7 +856,7 @@ export class StripeService {
     return this.stripeConnectAccountModel.updateOne(query, params, options);
   }
 
-  public async getExpressLoginLink(user: UserDto, req : ConnectAccountPayload) {
+  public async getExpressLoginLink(user: UserDto, req: ConnectAccountPayload) {
     try {
       const query = {
         sourceId: user._id
@@ -919,7 +923,7 @@ export class StripeService {
     }
   }
 
-  public async createStripeSession(user: UserDto, sessionType : string) {
+  public async createStripeSession(user: UserDto, sessionType: string) {
     try {
       const stripe = this.getCredentials();
       const stripeConnectAccount = await this.getConnectAccount(user._id);
@@ -1231,7 +1235,7 @@ export class StripeService {
     }
   }
 
-  public async sendTeamTips(userId: string | Types.ObjectId, teamId: string | Types.ObjectId, payload: SendTipsPayload, transactionId?:string) {
+  public async sendTeamTips(userId: string | Types.ObjectId, teamId: string | Types.ObjectId, payload: SendTipsPayload, transactionId?: string) {
     const {
       price
     } = payload;
@@ -1278,10 +1282,10 @@ export class StripeService {
   public async updateCheckoutTransaction(
     performerId: string | Types.ObjectId,
     sourceId: string | Types.ObjectId,
-    productId : string,
+    productId: string,
     productInfoPayload: any,
     type: string,
-    transactionId? : string
+    transactionId?: string
   ) {
     let transaction = null;
     switch (type) {
@@ -1303,7 +1307,7 @@ export class StripeService {
     return transaction;
   }
 
-  public async purchaseVideo(id: string, userId: string | Types.ObjectId, transactionId?:string) {
+  public async purchaseVideo(id: string, userId: string | Types.ObjectId, transactionId?: string) {
     const video = await this.videoService.findById(id);
     if (!video || (video && !video.isSale) || (video && !video.price)) {
       throw new EntityNotFoundException();
@@ -1336,7 +1340,7 @@ export class StripeService {
     id: string,
     userId: string | Types.ObjectId,
     payload: PurchaseProductsPayload,
-    transactionId?:string
+    transactionId?: string
   ) {
     const product = await this.productService.findById(id);
     if (!product) throw new EntityNotFoundException();
@@ -1386,7 +1390,7 @@ export class StripeService {
     return transaction;
   }
 
-  public async sendTips(userId: string | Types.ObjectId, performerId: string | Types.ObjectId, payload: SendTipsPayload, transactionId?:string) {
+  public async sendTips(userId: string | Types.ObjectId, performerId: string | Types.ObjectId, payload: SendTipsPayload, transactionId?: string) {
     const {
       price, conversationId, streamType
     } = payload;
@@ -1446,7 +1450,7 @@ export class StripeService {
     return transaction;
   }
 
-  public async purchasePostFeed(id: string | Types.ObjectId, userId: string | Types.ObjectId, transactionId?:string) {
+  public async purchasePostFeed(id: string | Types.ObjectId, userId: string | Types.ObjectId, transactionId?: string) {
     const feed = await this.feedService.findById(id);
     if (!feed || (feed && !feed.price)) {
       throw new EntityNotFoundException();

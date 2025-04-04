@@ -7,6 +7,7 @@ import { FollowService } from 'src/modules/follow/services/follow.service';
 import { UserDto } from 'src/modules/user/dtos';
 import { TeamService } from 'src/modules/team/services';
 import { ObjectId } from 'mongodb';
+import { StripeService } from 'src/modules/payment/services';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
 import { PerformerDto } from '../dtos';
@@ -24,7 +25,8 @@ export class PerformerSearchService {
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     @Inject(PERFORMER_MODEL_PROVIDER)
-    private readonly performerModel: Model<PerformerModel>
+    private readonly performerModel: Model<PerformerModel>,
+    private readonly stripeService: StripeService
   ) { }
 
   public async adminSearch(
@@ -55,10 +57,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender', 'status',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation'].forEach((f) => {
-      if (req[f]) {
-        query[f] = req[f];
-      }
-    });
+        if (req[f]) {
+          query[f] = req[f];
+        }
+      });
     if (req.verifiedDocument) {
       query.verifiedDocument = req.verifiedDocument === 'true';
     }
@@ -131,18 +133,21 @@ export class PerformerSearchService {
     ]);
     const schoolIds = data.map((d) => d.education);
     const teamIds = data.map((d) => d.sport);
-    const [schools, sports] = await Promise.all([
+    const ids = data.map((d) => d._id);
+    const [schools, sports, stripeAccounts] = await Promise.all([
       await this.performerService.findSchoolsByIds(schoolIds),
-      await this.performerService.findSportsBySlugs(teamIds)
+      await this.performerService.findSportsBySlugs(teamIds),
+      await this.stripeService.getConnectByQuery({ sourceId: ids })
     ]);
-    const performers = data.map((d) => new PerformerDto(d).toResponse(true));
-    performers.forEach((performer) => {
+    const performers = data.map((d) => new PerformerDto(d).toResponse(true, true));
+    performers.forEach((performer: PerformerDto) => {
       const school = schools.find((s) => s.id === performer.education);
       const sport = sports.find((t) => t.slug === performer.sport);
+      const stripeAccount = stripeAccounts.find((s) => s.sourceId.toString() === performer._id.toString());
       // eslint-disable-next-line no-param-reassign
       performer.education = school;
-      // eslint-disable-next-line no-param-reassign
       performer.sport = sport;
+      performer.stripeStatus = stripeAccount?.status || 'notConnected';
     });
     return {
       data: performers,
@@ -180,10 +185,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'sport', 'education'].forEach((f) => {
-      if (req[f]) {
-        query[f] = req[f];
-      }
-    });
+        if (req[f]) {
+          query[f] = req[f];
+        }
+      });
 
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
