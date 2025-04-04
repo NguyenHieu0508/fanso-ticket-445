@@ -474,7 +474,7 @@ export class StripeService {
 
   // Stripe Connect
   public async getConnectByQuery(query: any) {
-    return this.stripeConnectAccountModel.find({ query }).lean();
+    return this.stripeConnectAccountModel.find(query);
   }
 
   public async getConnectAccount(sourceId: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
