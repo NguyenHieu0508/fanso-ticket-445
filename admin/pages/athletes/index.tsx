@@ -207,6 +207,8 @@ export default function Performers() {
       dataIndex: 'stripeStatus',
       render(stt) {
         switch (stt) {
+          case 'active':
+            return <Tag color="blue">Active</Tag>;
           case 'complete':
             return <Tag color="green">Complete</Tag>;
           case 'restricted':
