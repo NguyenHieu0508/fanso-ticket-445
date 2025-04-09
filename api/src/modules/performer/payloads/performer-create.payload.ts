@@ -7,7 +7,9 @@ import {
   IsIn,
   IsNumber,
   Min,
-  IsBoolean
+  IsBoolean,
+  ArrayMinSize,
+  IsArray
 } from 'class-validator';
 import { Username } from 'src/modules/user/validators/username.validator';
 import { ApiProperty } from '@nestjs/swagger';
@@ -401,6 +403,12 @@ export class RostersPayload extends NonUserCreatePayload {
   @IsEmail()
   @IsNotEmpty()
     email: string;
+}
+
+export class AddRostersPayload {
+  @IsArray()
+  @ArrayMinSize(1)
+    rostersPayload: RostersPayload[];
 
   @ApiProperty()
   @IsBoolean()

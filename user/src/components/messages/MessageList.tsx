@@ -55,6 +55,15 @@ export function MessageList({
     }
   };
 
+  const renderMessageText = (text: string) => text.split('\n').map((line, i) => {
+    const match = /\[(.*?)\]\((.*?)\)/.exec(line);
+    if (match) {
+      const [_, label, url] = match;
+      return <p><a href={url} target="_blank" rel="noreferrer">{label}</a></p>;
+    }
+    return <p>{line}</p>;
+  });
+
   const renderMessages = () => {
     const { items: messages } = messageState;
     let i = 0;
@@ -106,7 +115,10 @@ export function MessageList({
               startsSequence={startsSequence}
               endsSequence={endsSequence}
               showTimestamp={showTimestamp}
-              data={current}
+              data={{
+                ...current,
+                text: typeof current.text === 'string' ? renderMessageText(current.text) : current.text
+              }}
               recipient={conversation?.recipientInfo}
               currentUser={currentUser}
             />

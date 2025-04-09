@@ -1146,7 +1146,6 @@ export class PerformerService {
     });
 
     if (!referral) throw new Error('Failed to create referral record');
-
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
     await this.mailService.send({
       subject: 'Welcome - Create Your Account And Join Us Today',
@@ -1189,7 +1188,7 @@ export class PerformerService {
 
     if (!referral) throw new Error('Failed to create referral record');
 
-    const inviteLink = new URL(`team/accept-join/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
+    const inviteLink = new URL(`team/accept-join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
     await this.mailService.send({
       subject: 'Invitation to Join the Team',
       to: performer.email,

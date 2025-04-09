@@ -140,6 +140,60 @@ export class ConversationService {
     return dto;
   }
 
+  public async adminCreatePrivateConversation(
+    sender: IRecipient,
+    receiver: IRecipient
+  ): Promise<ConversationDto> {
+    let conversation = await this.conversationModel
+      .findOne({
+        type: CONVERSATION_TYPE.PRIVATE,
+        recipients: {
+          $all: [
+            {
+              source: sender.source,
+              sourceId: toObjectId(sender.sourceId)
+            },
+            {
+              source: receiver.source,
+              sourceId: toObjectId(receiver.sourceId)
+            }
+          ]
+        }
+      })
+      .lean()
+      .exec();
+    if (!conversation) {
+      conversation = await this.conversationModel.create({
+        type: CONVERSATION_TYPE.PRIVATE,
+        recipients: [sender, receiver],
+        createdBy: sender.source,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
+
+    // TODO - define DTO?
+    const dto = new ConversationDto(conversation);
+    dto.totalNotSeenMessages = 0;
+    if (receiver.source === 'performer') {
+      const per = await this.performerService.findById(receiver.sourceId);
+      if (per) {
+        dto.recipientInfo = new PerformerDto(per).toResponse(false);
+        const subscribed = await this.subscriptionService.checkSubscribed(
+          per._id,
+          sender.sourceId
+        );
+        dto.isSubscribed = !!subscribed;
+      }
+    }
+    if (receiver.source === 'user') {
+      dto.isSubscribed = true;
+      const user = await this.userService.findById(receiver.sourceId);
+      if (user) dto.recipientInfo = new UserDto(user).toResponse(false);
+    }
+    return dto;
+  }
+
   public async updateConversationName(id: string, user: UserDto, payload: ConversationUpdatePayload) {
     const conversation = await this.conversationModel.findById(id);
     if (!conversation) throw new EntityNotFoundException();

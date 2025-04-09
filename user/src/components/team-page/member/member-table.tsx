@@ -292,7 +292,7 @@ export default function MemberList({ team } : Props) {
         setSubmittingRoster(false);
         return;
       }
-      const newRosters = (await teamService.addRoster(team._id, rosterDataPayload)).data;
+      const newRosters = (await teamService.addRoster(team._id, { rostersPayload: rosterDataPayload, emailToUser, textToUser })).data;
       setRosterData([...rosterData.slice(0, totalExistsRoster).concat(newRosters), createEmptyRow(rosterData.length - 1)]);
       setTotalExistsRoster(rosterData.length - 1);
       message.success('Added rosters to team successfully');

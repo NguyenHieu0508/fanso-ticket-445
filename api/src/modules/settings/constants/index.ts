@@ -8,6 +8,7 @@ export const SETTING_KEYS = {
   REQUIRE_EMAIL_VERIFICATION: 'requireEmailVerification',
   ADMIN_EMAIL: 'adminEmail',
   SENDER_EMAIL: 'senderEmail',
+  SUPPORT_EMAIL: 'supportEmail',
   META_KEYWORDS: 'metaKeywords',
   META_DESCRIPTION: 'metaDescription',
   HEADER_SCRIPT: 'headerScript',

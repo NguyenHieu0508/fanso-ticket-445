@@ -173,7 +173,7 @@ export class TeamController {
     return DataResponse.ok(data);
   }
 
-  @Get('/accept-join/success')
+  @Get('/accept-join-email/success')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -185,6 +185,25 @@ export class TeamController {
       return res.render('404.html');
     }
     const responseUrl = await this.teamService.acceptJoinTeam(inviteCode);
+    if (responseUrl) {
+      return res.redirect(responseUrl);
+    }
+    return res.redirect(`${process.env.USER_URL}`);
+  }
+
+  @Get('/accept-join-dm/response')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async successDMJoinTeam(
+    @Res() res: Response,
+    @Query('invite') inviteCode: string,
+    @Query('action') action: string
+  ) {
+    if (!inviteCode) {
+      return res.render('404.html');
+    }
+    const responseUrl = await this.teamService.respondJoinTeamInvitation(action, inviteCode);
     if (responseUrl) {
       return res.redirect(responseUrl);
     }

@@ -8,7 +8,6 @@ import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
 import { TeamModule } from '../team/team.module';
-
 import { MailerModule } from '../mailer/mailer.module';
 import { CountSubscriptionStatsJob } from './jobs/count-subscription-stats.job';
 

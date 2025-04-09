@@ -5,15 +5,16 @@ import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
 import { PaymentModule } from '../payment/payment.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
-
 import { PerformerModule } from '../performer/performer.module';
-
+import { MessageModule } from '../message/message.module';
+import { MailerModule } from '../mailer/mailer.module';
 import { TeamService, TeamSearchService } from './services';
 import { AdminTeamController } from './controllers/admin.team.controller';
 import { TeamController } from './controllers/team.controller';
 import {
   Team, TeamRole, TeamRoleSchema, TeamSchema
 } from './schemas';
+import { TeamListener } from './listeners/team.listener';
 
 @Module({
   imports: [
@@ -32,9 +33,11 @@ import {
     forwardRef(() => FileModule),
     forwardRef(() => PerformerModule),
     forwardRef(() => PaymentModule),
-    forwardRef(() => SubscriptionModule)
+    forwardRef(() => SubscriptionModule),
+    forwardRef(() => MessageModule),
+    forwardRef(() => MailerModule)
   ],
-  providers: [TeamService, TeamSearchService],
+  providers: [TeamService, TeamSearchService, TeamListener],
   controllers: [AdminTeamController, TeamController],
   exports: [TeamService, TeamSearchService]
 })
