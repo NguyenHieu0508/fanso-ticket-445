@@ -25,5 +25,10 @@ export const TEAM_EVENT = {
   TEAM_REFERRAL: 'TEAM_REFERRAL'
 };
 
+export const TEAM_ACTION = {
+  ACCEPT_JOIN_TEAM: 'accept-team-invitation',
+  REJECT_JOIN_TEAM: 'decline-team-invitation'
+};
+
 export const INVITE_JOIN_TEAM_CHANNEL = 'INVITE_JOIN_TEAM_CHANNEL';
 export const TEAM_REFERRAL_CHANNEL = 'TEAM_REFERRAL_CHANNEL';

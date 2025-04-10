@@ -1,6 +1,6 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { ObjectId } from 'mongodb';
-import { QueueEventService, getConfig } from 'src/kernel';
+import { QueueEventService } from 'src/kernel';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer/services';
 import { ConversationService, MessageService } from 'src/modules/message/services';
@@ -104,13 +104,25 @@ export class TeamListener {
     });
     // const inviteCode = await this.
     if (conversation) {
-      const yesUrl = new URL(`/team/accept-join-dm?invite=${referral.code}&action=yes`, getConfig('app').baseUrl).href;
-      const noUrl = new URL(`/team//accept-join-dm?invite=${referral.code}&action=no`, getConfig('app').baseUrl).href;
       this.messageService.createPrivateMessage(
         conversation._id,
         {
           type: 'text',
-          text: `${inviter.name} invited you to join ${team.name}. Accept?\n\n[Yes](${yesUrl})\n[No](${noUrl})`,
+          text: `${inviter.name} invited you to join ${team.name}. Accept?`,
+          buttons: [
+            {
+              label: 'Yes',
+              action: 'accept-team-invitation',
+              status: 'pending',
+              payload: { inviteCode: referral.code }
+            },
+            {
+              label: 'No',
+              action: 'decline-team-invitation',
+              status: 'pending',
+              payload: { inviteCode: referral.code }
+            }
+          ],
           fileIds: []
         },
         { source: 'performer', sourceId: inviter._id },

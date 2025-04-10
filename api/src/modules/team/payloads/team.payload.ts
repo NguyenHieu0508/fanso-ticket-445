@@ -152,3 +152,20 @@ export class CreateTeamPayload extends UpdateTeamPayload {
   @IsOptional()
     creatorRole: string;
 }
+
+export class ResponseJoinTeamPayload extends UpdateTeamPayload {
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty()
+    inviteCode: string;
+
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty()
+    action: string;
+
+  @IsNotEmpty()
+  @ApiProperty()
+  @IsMongoId()
+    messageId: string;
+}

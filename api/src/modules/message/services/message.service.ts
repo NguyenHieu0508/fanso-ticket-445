@@ -43,6 +43,10 @@ export class MessageService {
     private readonly socketService: SocketUserService
   ) { }
 
+  public async updateOne(query: any, params: any, options = {}): Promise<any> {
+    return this.messageModel.updateOne(query, params, options);
+  }
+
   public async validatePhotoFile(
     file: FileDto,
     isPublic = false
@@ -91,6 +95,7 @@ export class MessageService {
       senderSource: sender.source,
       conversationId: conversation._id
     });
+
     if (message.fileIds && message.fileIds.length) {
       message.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: message._id,

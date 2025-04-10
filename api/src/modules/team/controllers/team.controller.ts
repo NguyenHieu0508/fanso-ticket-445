@@ -20,7 +20,7 @@ import { UserDto } from 'src/modules/user/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { TeamService } from '../services';
-import { CreateTeamPayload, UpdateTeamPayload } from '../payloads';
+import { CreateTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload } from '../payloads';
 
 @Controller('team')
 export class TeamController {
@@ -191,22 +191,15 @@ export class TeamController {
     return res.redirect(`${process.env.USER_URL}`);
   }
 
-  @Get('/accept-join-dm/response')
-  @UseGuards(LoadUser)
+  @Post('/accept-join-dm/response')
   @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async successDMJoinTeam(
-    @Res() res: Response,
-    @Query('invite') inviteCode: string,
-    @Query('action') action: string
+    @Body() payload: ResponseJoinTeamPayload
   ) {
-    if (!inviteCode) {
-      return res.render('404.html');
-    }
-    const responseUrl = await this.teamService.respondJoinTeamInvitation(action, inviteCode);
-    if (responseUrl) {
-      return res.redirect(responseUrl);
-    }
-    return res.redirect(`${process.env.USER_URL}`);
+    const data = await this.teamService.respondJoinTeamInvitation(payload);
+    return DataResponse.ok(data);
   }
 }

@@ -1,15 +1,18 @@
 import { IUser } from '@interfaces/index';
 import {
-  Avatar, Dropdown, MenuProps
+  Avatar, Button, Dropdown, MenuProps,
+  message
 } from 'antd';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import { MoreOutlined, DeleteOutlined } from '@ant-design/icons';
 
 import { useDispatch } from 'react-redux';
 import { deletePrivateMessage } from '@redux/message/actions';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
+import { teamService } from '@services/team.service';
+import { current } from '@reduxjs/toolkit';
 import style from './Message.module.scss';
 
 const MessageMediaSlider = dynamic(() => import('./MessageSlider'), { ssr: false });
@@ -29,6 +32,7 @@ export function Message({
 }: IProps) {
   const dispatch = useDispatch();
   const friendlyTimestamp = moment(data.createdAt).format('LLLL');
+  const [buttonStatus, setButtonStatus] = useState('');
 
   const items: MenuProps['items'] = [
     {
@@ -46,6 +50,29 @@ export function Message({
   const onClick: MenuProps['onClick'] = ({ key }) => {
     if (key === 'delete') {
       dispatch(deletePrivateMessage({ messageId: data._id }));
+    }
+  };
+
+  const handleAction = async (action : string, payload : any) => {
+    try {
+      switch (action) {
+        case 'accept-team-invitation': {
+          await teamService.responseJoinTeamInvitation({ ...payload, messageId: data._id, action });
+          setButtonStatus('completed');
+          message.success('You have joined team successfully');
+          break;
+        }
+        case 'decline-team-invitation': {
+          await teamService.responseJoinTeamInvitation({ ...payload, messageId: data._id, action });
+          setButtonStatus('completed');
+          message.info('You have rejected join team invitation');
+          break;
+        }
+        default: break;
+      }
+    } catch (error) {
+      const e = await error;
+      message.error(e || 'Something went wrong');
     }
   };
 
@@ -81,6 +108,15 @@ export function Message({
             <div className={classNames({ [style['message-text']]: true })}>
               {data?.text}
             </div>
+            {data.buttons?.length > 0 && (
+            <div className={style['btn-msg']}>
+              {data.buttons.map((btn) => (
+                <Button disabled={buttonStatus === 'completed' || btn?.status === 'completed'} onClick={() => handleAction(btn?.action, btn?.payload)} type="primary" size="small" style={{ marginRight: 8 }}>
+                  {btn?.label}
+                </Button>
+              ))}
+            </div>
+            )}
           </div>
           {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.jpg'} className={style.avatar} />}
         </div>

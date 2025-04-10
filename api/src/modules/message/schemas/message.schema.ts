@@ -15,6 +15,9 @@ export const MessageSchema = new Schema({
   fileIds: [{
     type: Schema.Types.ObjectId
   }],
+  buttons: {
+    type: Array
+  },
   text: String,
   senderSource: String,
   senderId: Schema.Types.ObjectId,

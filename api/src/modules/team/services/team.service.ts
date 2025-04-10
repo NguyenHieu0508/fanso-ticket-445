@@ -24,9 +24,14 @@ import { UserService } from 'src/modules/user/services';
 import { ObjectId } from 'mongodb';
 import { PerformerModel, ReferralModel } from 'src/modules/performer/models';
 import { PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } from 'src/modules/performer/providers';
-import { CreateTeamPayload, MemberTeamPayload, UpdateTeamPayload } from '../payloads';
+import { MessageService } from 'src/modules/message/services';
+import {
+  CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
+} from '../payloads';
 import { TeamDto } from '../dtos';
-import { INVITE_JOIN_TEAM_CHANNEL, TEAM_EVENT, TEAM_REFERRAL_CHANNEL } from '../constants';
+import {
+  INVITE_JOIN_TEAM_CHANNEL, TEAM_ACTION, TEAM_EVENT, TEAM_REFERRAL_CHANNEL
+} from '../constants';
 
 @Injectable()
 export class TeamService {
@@ -44,6 +49,8 @@ export class TeamService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => SubscriptionService))
     private readonly subscriptionService: SubscriptionService,
+    @Inject(forwardRef(() => MessageService))
+    private readonly messageService: MessageService,
     @Inject(REFERRAL_PROVIDER)
     private readonly referralModel: Model<ReferralModel>,
     private readonly queueEventService: QueueEventService
@@ -535,11 +542,13 @@ export class TeamService {
     return responseUrl;
   }
 
-  async respondJoinTeamInvitation(action : string, referralCode :string) {
-    if (action !== 'yes') {
+  async respondJoinTeamInvitation(payload : ResponseJoinTeamPayload) {
+    const { action, inviteCode, messageId } = payload;
+
+    if (![TEAM_ACTION.ACCEPT_JOIN_TEAM, TEAM_ACTION.REJECT_JOIN_TEAM].includes(action)) {
       return;
     }
-    const referral = await this.referralModel.findOne({ code: referralCode });
+    const referral = await this.referralModel.findOne({ code: inviteCode });
     if (!referral || referral.status === 'completed') {
       throw new Error('Referral code not found');
     }
@@ -553,9 +562,22 @@ export class TeamService {
     if (!team) {
       throw new Error('Team not found');
     }
-    await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
-    await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
-    const responseUrl = `${process.env.USER_URL}/team/${team.slug}?status=success-join`;
-    return responseUrl;
+    if (action === TEAM_ACTION.ACCEPT_JOIN_TEAM) {
+      await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
+      await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
+    }
+    await this.referralModel.updateOne({ code: inviteCode }, { status: action === TEAM_ACTION.ACCEPT_JOIN_TEAM ? 'completed' : 'rejected' });
+    await this.messageService.updateOne(
+      { _id: messageId },
+      {
+        $set: { 'buttons.$[elem].status': 'completed' }
+      },
+      {
+        arrayFilters: [
+          { 'elem.status': 'pending' }
+        ]
+      }
+    );
+    return { success: true };
   }
 }

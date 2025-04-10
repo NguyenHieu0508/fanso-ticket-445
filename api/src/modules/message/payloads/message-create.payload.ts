@@ -21,4 +21,9 @@ export class MessageCreatePayload {
   @IsArray()
   @IsOptional()
     fileIds: Types.ObjectId[];
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    buttons?: any;
 }

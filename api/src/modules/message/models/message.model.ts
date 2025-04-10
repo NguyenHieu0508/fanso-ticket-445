@@ -9,6 +9,8 @@ export class MessageModel extends Document {
 
   fileIds: Types.ObjectId[];
 
+  buttons: Record<string, any>[];
+
   text: string;
 
   senderSource: string;

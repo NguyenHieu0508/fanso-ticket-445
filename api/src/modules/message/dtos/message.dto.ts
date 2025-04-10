@@ -28,6 +28,8 @@ export class MessageDto {
 
   senderInfo?: any;
 
+  buttons: Record<string, any>[];
+
   constructor(data?: Partial<MessageDto>) {
     Object.assign(this, pick(data, [
       '_id',
@@ -41,6 +43,7 @@ export class MessageDto {
       'text',
       'senderId',
       'meta',
+      'buttons',
       'createdAt',
       'updatedAt'
     ]));

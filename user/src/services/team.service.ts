@@ -97,6 +97,10 @@ export class TeamService extends APIRequest {
   successJoinTeam(id: string, inviteCode: string) {
     return this.post(`/team/${id}/join-success`, inviteCode);
   }
+
+  responseJoinTeamInvitation(payload: any) {
+    return this.post('/team/accept-join-dm/response', payload);
+  }
 }
 
 export const teamService = new TeamService();
