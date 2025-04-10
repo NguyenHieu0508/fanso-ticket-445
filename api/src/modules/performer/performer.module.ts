@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule, AgendaModule } from 'src/kernel';
 import { UtilsModule } from 'src/modules/utils/utils.module';
+import { PerformerStripeJob } from 'src/modules/performer/job';
 import { AuthModule } from '../auth/auth.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SettingModule } from '../settings/setting.module';
@@ -57,7 +58,8 @@ import { PaymentModule } from '../payment/payment.module';
     PerformerConnectedListener,
     UpdatePerformerStatusListener,
     CategoryDeletedListener,
-    PerformerSubscriptionStatsListener
+    PerformerSubscriptionStatsListener,
+    PerformerStripeJob
   ],
   controllers: [
     CategoryController,
