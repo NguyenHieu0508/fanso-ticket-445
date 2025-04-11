@@ -86,7 +86,7 @@ export function Message({
         `${endsSequence ? 'end' : ''}`
       ].join(' ')}
     >
-      {data.text && (
+      {data.text && !(isMine && data.type === 'invitation') && (
         <div className={style['bubble-container']}>
           {isMine && (
             <div className={style['bubble-action']}>

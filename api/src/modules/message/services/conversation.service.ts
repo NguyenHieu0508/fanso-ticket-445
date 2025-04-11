@@ -283,7 +283,11 @@ export class ConversationService {
         recipientId: sender.sourceId
       })
     ]);
-    const recipients = (sender.source === 'user' ? await this.performerService.findByIds(recipientIds) : await this.userService.findByIds(recipientIds)) as any || [];
+    const [performers, users] = await Promise.all([
+      this.performerService.findByIds(recipientIds),
+      this.userService.findByIds(recipientIds)
+    ]);
+    const recipients = [...(performers || []), ...(users || [])];
     if (sender.source === 'user') {
       if (recipients) {
         const pIds = recipients.map((p) => p._id);

@@ -107,7 +107,7 @@ export class TeamListener {
       this.messageService.createPrivateMessage(
         conversation._id,
         {
-          type: 'text',
+          type: 'invitation',
           text: `${inviter.name} invited you to join ${team.name}. Accept?`,
           buttons: [
             {
