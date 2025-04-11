@@ -99,7 +99,7 @@ export class PerformerStripeJob {
             await this.mailService.send({
               subject: 'Stripe Account Unable To Receive Funds',
               to: performer.email,
-              data: { performerName, stripeLoginLink },
+              data: { performerName, stripeLoginLink: stripeLoginLink?.url },
               template: 'send-email-when-stripe-account-cannot-receive-money'
             });
           }
@@ -109,7 +109,7 @@ export class PerformerStripeJob {
             await this.mailService.send({
               subject: 'Stripe Account Is Restricted',
               to: performer.email,
-              data: { performerName, stripeLoginLink },
+              data: { performerName, stripeLoginLink: stripeLoginLink?.url },
               template: 'send-email-when-stripe-status-is-restricted'
             });
           }
