@@ -1,5 +1,6 @@
 import Analytics from 'analytics';
 import googleTagManager from '@analytics/google-tag-manager';
+import googleAnalytics from '@analytics/google-analytics';
 
 function analytics(payload: any) {
   const { ga } = payload;
@@ -10,6 +11,9 @@ function analytics(payload: any) {
     plugins: [
       googleTagManager({
         containerId: ga
+      }),
+      googleAnalytics({
+        measurementIds: [ga]
       })
     ]
   });

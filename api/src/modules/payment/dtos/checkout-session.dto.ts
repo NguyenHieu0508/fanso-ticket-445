@@ -38,7 +38,7 @@ export class ICheckoutSessionResponse {
 export class CheckoutSessionDto {
   _id: string;
 
-  sessionId : string;
+  sessionId: string;
 
   sourceId: Types.ObjectId;
 
@@ -68,7 +68,9 @@ export class CheckoutSessionDto {
 
   paymentGateway: string;
 
-  url : string;
+  url: string;
+
+  transactionId: Types.ObjectId;
 
   createdAt: Date;
 
@@ -96,6 +98,7 @@ export class CheckoutSessionDto {
           'uiMode',
           'paymentGateway',
           'url',
+          'transactionId',
           'createdAt',
           'updatedAt'
         ])
@@ -117,6 +120,7 @@ export class CheckoutSessionDto {
       uiMode: this.uiMode,
       paymentGateway: this.paymentGateway,
       url: this.url,
+      transactionId: this.transactionId,
       sessionId: this.sessionId,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt

@@ -1133,6 +1133,7 @@ export class StripeService {
       checkSession.status = 'active';
       checkSession.mode = session.mode;
       checkSession.url = session.url;
+      checkSession.transactionId = transaction._id;
       await checkSession.save();
       return new CheckoutSessionDto(checkSession).toResponse();
     } catch (e) {

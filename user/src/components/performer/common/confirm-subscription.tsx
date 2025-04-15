@@ -23,6 +23,7 @@ import { showError } from '@lib/utils';
 import Router, { useRouter } from 'next/router';
 import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
+import analytics from '@lib/analytics';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -38,9 +39,9 @@ function SelectSubscription() {
     subscriptionType, performer, showModal, postId
   }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
-  const settings = useSelector((state:any) => state.settings);
+  const settings = useSelector((state: any) => state.settings);
   const [fetching, setFetching] = useState(false);
-  const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
+  const { paymentGateway, stripePublishableKey, gaCode } = useSelector((state: any) => state.settings) as ISettings;
   const [submiting, setSubmiting] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [cardId, setCardId] = useState(null);
@@ -48,6 +49,7 @@ function SelectSubscription() {
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
+  const getAnalytics = analytics({ ga: gaCode });
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -105,6 +107,16 @@ function SelectSubscription() {
         paymentGateway,
         cardId,
         successUrl: `/post/${postId}?status=SUCCESS`
+      });
+      // GA track
+      getAnalytics.track('clickSubscribe', {
+        transaction_id: resp.data._id,
+        value: resp.data?.totalPrice || 0,
+        currency: 'USD',
+        items: [{
+          item_name: `${user?.name || user.username} ${resp.data.products[0].name}`,
+          price: resp.data.products[0]?.price || 0
+        }]
       });
       message.info(
         'Redirecting to payment gateway, do not reload page at this time',
@@ -224,14 +236,14 @@ function SelectSubscription() {
                 </li>
               </ul>
               {showModal && (
-              <>
-                <div className={style['card-form']}>
-                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
-                </div>
-                <Divider>You can add up to 10 cards.</Divider>
+                <>
+                  <div className={style['card-form']}>
+                    <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                  </div>
+                  <Divider>You can add up to 10 cards.</Divider>
 
-              </>
-              ) }
+                </>
+              )}
               {paymentGateway === 'stripe' && <CardSelector addNewCard={false} active={showModal && !fetching} onSelect={(id: string) => setCardId(id)} />}
               <Button
                 className="primary"

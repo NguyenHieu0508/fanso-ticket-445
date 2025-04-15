@@ -11,6 +11,7 @@ import { isMobile, isTablet } from 'react-device-detect';
 import { ISettings } from '@interfaces/setting';
 import { useStripe } from '@stripe/react-stripe-js';
 import { ITeam } from '@interfaces/team';
+import analytics from '@lib/analytics';
 import style from './modal-tip.module.scss';
 import { TipPerformerForm } from './tip-form';
 
@@ -28,11 +29,11 @@ type PropsFromRedux = ConnectedProps<typeof connector>;
 
 type Props = {
   performer?: IPerformer;
-  team? : ITeam;
+  team?: ITeam;
   open?: boolean;
   sessionId?: string;
   conversationId?: string;
-  destinationType? : string;
+  destinationType?: string;
   onClose?: Function;
 } & PropsFromRedux;
 
@@ -47,7 +48,7 @@ export function ModalTip({
   onClose = () => { }
 }: Props) {
   const {
-    paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice
+    paymentGateway, stripePublishableKey, minimumWalletPrice, maximumWalletPrice, gaCode
   } = useSelector((state: any) => state.settings) as ISettings;
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -55,6 +56,7 @@ export function ModalTip({
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
   const [checkoutSession, setCheckoutSession] = useState<any>(null);
+  const getAnalytics = analytics({ ga: gaCode });
 
   const sendTip = async (price: number) => {
     try {
@@ -91,6 +93,16 @@ export function ModalTip({
       }
       setFetchingCreateCheckout(true);
       const respCheckout = destinationType === 'team' ? (await stripeService.createStripeTeamCheckoutSession(payload)).data : (await stripeService.createStripeCheckoutSession(payload)).data as any;
+      // GA track
+      getAnalytics.track('clickSendTip', {
+        transaction_id: respCheckout.transactionId,
+        value: (respCheckout.amountTotal || 0) / 100,
+        currency: 'USD',
+        items: [{
+          item_name: `${user?.name || user.username} tip $${(respCheckout.amountTotal || 0) / 100} to ${destinationType === 'team' ? `${team.name} team` : performer?.name || performer.username}`,
+          price: (respCheckout.amountTotal || 0) / 100
+        }]
+      });
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({
         sessionId: respCheckout.sessionId

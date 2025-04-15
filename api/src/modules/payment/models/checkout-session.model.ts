@@ -31,7 +31,9 @@ export class CheckoutSessionModel extends Document {
 
   paymentGateway: string;
 
-  url : string;
+  url: string;
+
+  transactionId: Types.ObjectId;
 
   createdAt: Date;
 

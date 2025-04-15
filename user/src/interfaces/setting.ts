@@ -22,4 +22,5 @@ export interface ISettings {
   minimumTipPrice: number;
   maximumTipPrice: number;
   minimumPayoutAmount: number;
+  gaCode: string;
 }
