@@ -12,9 +12,9 @@ import { Model } from 'mongoose';
 import { StripeConnectAccountModel } from 'src/modules/payment/models';
 import { STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER } from 'src/modules/payment/providers';
 import { PerformerService } from 'src/modules/performer/services';
-import { SettingService } from 'src/modules/settings';
-import { SETTING_KEYS } from 'src/modules/settings/constants';
-import Stripe from 'stripe';
+// import { SettingService } from 'src/modules/settings';
+// import { SETTING_KEYS } from 'src/modules/settings/constants';
+// import Stripe from 'stripe';
 import { SCHEDULE_SEND_MAIL_STRIPE_RESTRICTED_AGENDA } from '../constants';
 
 const SCHEDULE_JOB_REPEAT_PATTERN = '0 12 * * 1,4'; // 12:00 AM every Monday (1) and Thursday (4)
@@ -54,13 +54,13 @@ export class PerformerStripeJob {
     });
   }
 
-  private getCredentials() {
-    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
-    const stripe = new Stripe(secretKey, {
-      apiVersion: '2024-06-20'
-    });
-    return stripe;
-  }
+  // private getCredentials() {
+  //   const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
+  //   const stripe = new Stripe(secretKey, {
+  //     apiVersion: '2024-06-20'
+  //   });
+  //   return stripe;
+  // }
 
   private async sendEmailWhenStripeHasProblem(job: Job, done: any) {
     try {
@@ -91,15 +91,16 @@ export class PerformerStripeJob {
           const performer = await this.performerService.findById(stripeAccount.sourceId);
           if (!performer) return;
           const performerName = performer?.name || performer.username;
-          const stripe = this.getCredentials();
-          const stripeLoginLink = await stripe.accounts.createLoginLink(stripeAccount.accountId);
+          // const stripe = this.getCredentials();
+          // const stripeLoginLink = await stripe.accounts.createLoginLink(stripeAccount.accountId);
 
           // Stripe account can't receive money
           if (!stripeAccount.chargesEnabled) {
             await this.mailService.send({
               subject: 'Stripe Account Unable To Receive Funds',
               to: performer.email,
-              data: { performerName, stripeLoginLink: stripeLoginLink?.url },
+              // data: { performerName, stripeLoginLink: stripeLoginLink?.url },
+              data: { performerName, bankingLink: `${process.env.USER_URL}/athlete/banking` },
               template: 'send-email-when-stripe-account-cannot-receive-money'
             });
           }
@@ -109,7 +110,8 @@ export class PerformerStripeJob {
             await this.mailService.send({
               subject: 'Stripe Account Is Restricted',
               to: performer.email,
-              data: { performerName, stripeLoginLink: stripeLoginLink?.url },
+              // data: { performerName, stripeLoginLink: stripeLoginLink?.url },
+              data: { performerName, bankingLink: `${process.env.USER_URL}/athlete/banking` },
               template: 'send-email-when-stripe-status-is-restricted'
             });
           }
