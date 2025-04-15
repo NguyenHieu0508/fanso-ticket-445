@@ -297,7 +297,8 @@ export default function MemberList({ team } : Props) {
       setTotalExistsRoster(rosterData.length - 1);
       message.success('Added rosters to team successfully');
       setSubmittingRoster(false);
-    } catch (err) {
+    } catch (error) {
+      const err = await error;
       message.error(err?.message || 'Error occurred, please try again later');
       setSubmittingRoster(false);
     }

@@ -160,7 +160,7 @@ export class TeamService {
       creatorId, memberIds, virtualMemberIds, slug, owners
     } = payload;
     const manager = await this.performerService.findById(creatorId);
-    if (!manager) throw new Error('Not found manager');
+    if (!manager) throw new BadRequestException('Not found manager');
     const slugCheck = await this.TeamModel.countDocuments({
       slug
     });
@@ -188,7 +188,7 @@ export class TeamService {
       creatorId, slug, creatorRole
     } = payload;
     const manager = await this.performerService.findById(creatorId);
-    if (!manager) throw new Error('Not found manager');
+    if (!manager) throw new BadRequestException('Not found manager');
     const slugCheck = await this.TeamModel.countDocuments({
       slug
     });
@@ -364,17 +364,17 @@ export class TeamService {
 
   async getTeamBalances(teamId: string, user : UserDto) {
     const team = await this.findById(teamId);
-    if (!team) throw new Error('Team not found');
+    if (!team) throw new BadRequestException('Team not found');
     const checkTeamMembers = await this.checkTeamMembers(user?._id, teamId);
     const checkTeamOwners = team.owners.includes(user?._id);
-    if (!checkTeamMembers && !checkTeamOwners) throw new Error('User not a member of this team');
+    if (!checkTeamMembers && !checkTeamOwners) throw new BadRequestException('User not a member of this team');
     const balances = await this.stripeService.getBalanceConnectAccount(team.stripeAccountId);
     return balances;
   }
 
   async checkTeamMembers(userId: ObjectId, teamId: string) {
     const team = await this.findById(teamId);
-    if (!team) throw new Error('Team not found');
+    if (!team) throw new BadRequestException('Team not found');
     return team.memberIds.includes(userId) || team.virtualMemberIds.includes(userId);
   }
 
@@ -420,8 +420,9 @@ export class TeamService {
     // eslint-disable-next-line no-restricted-syntax
     for (const performer of existingPerformers) {
       // eslint-disable-next-line no-await-in-loop
-      if (await this.checkTeamExistPerformer(teamId, performer._id)) {
-        throw new Error(`Roster with email ${performer.email} already exists in team`);
+      const existPerformer = await this.checkTeamExistPerformer(teamId, performer._id);
+      if (existPerformer) {
+        throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
       }
       existingPerformerEmails.add(performer.email.toLowerCase());
       performerIds.push(performer._id);
@@ -524,17 +525,17 @@ export class TeamService {
   async acceptJoinTeam(referralCode :string) {
     const referral = await this.referralModel.findOne({ code: referralCode });
     if (!referral || referral.status === 'completed') {
-      throw new Error('Referral code not found');
+      throw new BadRequestException('Referral code not found');
     }
     const [performer, team] = await Promise.all([
       this.performerModel.findById(referral.userId),
       this.findById(referral.teamId)
     ]);
     if (!performer) {
-      throw new Error('Performer not found');
+      throw new BadRequestException('Performer not found');
     }
     if (!team) {
-      throw new Error('Team not found');
+      throw new BadRequestException('Team not found');
     }
     await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
     await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
@@ -550,17 +551,17 @@ export class TeamService {
     }
     const referral = await this.referralModel.findOne({ code: inviteCode });
     if (!referral || referral.status === 'completed') {
-      throw new Error('Referral code not found');
+      throw new BadRequestException('Referral code not found');
     }
     const [performer, team] = await Promise.all([
       this.performerModel.findById(referral.userId),
       this.findById(referral.teamId)
     ]);
     if (!performer) {
-      throw new Error('Performer not found');
+      throw new BadRequestException('Performer not found');
     }
     if (!team) {
-      throw new Error('Team not found');
+      throw new BadRequestException('Team not found');
     }
     if (action === TEAM_ACTION.ACCEPT_JOIN_TEAM) {
       await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
