@@ -44,6 +44,7 @@ const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading: skeletonLoading });
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
 const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+const SupportBox = dynamic(() => import('../buttons/support-box'));
 
 type IProps = {
   performer: IPerformer;
@@ -300,7 +301,11 @@ function ProfileContainer({
               closable
             />
           )}
-          {(currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected) && <SubscribeButtons performer={performer} />}
+          {currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected && (
+            <div className={style.supportContainer}>
+              <SupportBox performer={performer} />
+            </div>
+          )}
           {currentUser?._id?.toString() === performer?._id.toString() && performer.stripeCurrentlyDue?.length > 0 && (
           <Alert
             type="warning"
