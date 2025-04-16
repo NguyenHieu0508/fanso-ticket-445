@@ -26,9 +26,9 @@ import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
 import { Merriweather_Sans } from 'next/font/google';
-import analytics from '@lib/analytics';
-import router from 'next/router';
+import { pageWithUTM, trackWithUTM } from '@lib/utmAnalytics';
 import { useEffect } from 'react';
+import analytics from '@lib/analytics';
 
 const myFont = Merriweather_Sans({ subsets: ['latin'] });
 
@@ -131,7 +131,17 @@ function Application({
   const ga = state?.settings?.gaCode || '';
   const maintenanceMode = !!props?.maintenanceMode;
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+    utmKeys.forEach((key) => {
+      const value = params.get(key);
+      if (value) {
+        localStorage.setItem(key, value);
+      }
+    });
     const getAnalytics = analytics({ ga });
+    pageWithUTM(getAnalytics);
     getAnalytics.page();
   }, []);
 
@@ -143,7 +153,7 @@ function Application({
         {ga && <link rel="dns-prefetch" href="https://www.googletagmanager.com" />}
         {ga && <link rel="preconnect" href="https://www.google-analytics.com" />}
       </Head>
-      {ga && <Script async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
+      {/* {ga && <Script async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
       {ga && (
         <Script
           // eslint-disable-next-line react/no-danger
@@ -154,7 +164,7 @@ function Application({
           gtag('config', '${ga}');`
           }}
         />
-      )}
+      )} */}
       <Script src="/lib/cubiq.min.js" />
       <ThemeProvider enableSystem={false} themes={['light', 'dark']} defaultTheme="light">
         <Provider store={store}>
