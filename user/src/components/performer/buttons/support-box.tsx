@@ -29,14 +29,12 @@ function SupportBox({ performer, feedId }: Props) {
       });
       return;
     }
-    dispatch(
-      setSubscription({
-        showTeamModal: true,
-        performer,
-        subscriptionType,
-        postId: feedId
-      })
-    );
+    dispatch(setSubscription({
+      showModal: true, performer, subscriptionType, postId: feedId
+    }));
+    cookieService.removeCookie('refPostId');
+    cookieService.removeCookie('performerSupport');
+    feedId && await cookieService.setCookie('subPostId', feedId, 60);
   };
 
   useEffect(() => {
@@ -58,7 +56,7 @@ function SupportBox({ performer, feedId }: Props) {
     });
   };
 
-  const [supportType, setSupportType] = useState('performer_monthly');
+  const [supportType, setSupportType] = useState('monthly');
 
   const handleChange = (e) => {
     setSupportType(e.target.value);
@@ -79,12 +77,12 @@ function SupportBox({ performer, feedId }: Props) {
             {performer?.monthlyPrice && (
               <div
                 className={
-                  supportType === 'performer_monthly'
+                  supportType === 'monthly'
                     ? `${styles.radioOptionActive} ${styles.optionMonthly}`
                     : `${styles.radioOption} ${styles.optionMonthly}`
                 }
               >
-                <Radio value="performer_monthly">
+                <Radio value="monthly">
                   <p>
                     <span
                       className={styles.subPrice}
@@ -99,12 +97,12 @@ function SupportBox({ performer, feedId }: Props) {
             {performer?.yearlyPrice && (
               <div
                 className={
-                  supportType === 'performer_yearly'
+                  supportType === 'yearly'
                     ? `${styles.radioOptionActive} ${styles.optionYearly}`
                     : `${styles.radioOption} ${styles.optionYearly}`
                 }
               >
-                <Radio value="performer_yearly">
+                <Radio value="yearly">
                   <p>
                     <span
                       className={styles.subPrice}
@@ -133,7 +131,7 @@ function SupportBox({ performer, feedId }: Props) {
               ? handleSubscribe(supportType)
               : handleRedirect(performer._id, supportType);
           }}
-          disabled={(!currentUser._id || currentUser.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
+          disabled={(!currentUser._id || currentUser.isPerformer )}
           >
           Support now
         </Button>
