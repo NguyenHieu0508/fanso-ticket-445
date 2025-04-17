@@ -527,7 +527,8 @@ export class StripeService {
         },
         business_profile: {
           url: process.env.DOMAIN,
-          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`
+          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
+          mcc: '5818'
         },
         capabilities: {
           transfers: { requested: true },
@@ -623,7 +624,8 @@ export class StripeService {
         business_type: 'company',
         business_profile: {
           url: process.env.DOMAIN,
-          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`
+          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
+          mcc: '5818'
         },
         capabilities: {
           transfers: { requested: true },

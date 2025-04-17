@@ -92,6 +92,46 @@
     word-wrap: break-word;
     margin-bottom: 20px;
 
+    :global .ant-alert-warning {
+      margin-block: 20px;
+    }
+
+    .stripeDialog {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding-inline: 20px;
+
+      .content {
+        flex: 6;
+        max-width: 70%;
+        text-align: left;
+        font-size: 16px;
+        line-height: 2;
+
+        h2 {
+          font-size: 26px;
+          font-weight: 600;
+        }
+      }
+
+      :global .ant-btn {
+        flex: 0;
+        /* không giãn nút */
+        margin-left: auto;
+        /* đẩy nút sang phải */
+        margin-right: 0;
+      }
+
+      @media screen and (max-width: 550px) {
+        flex-direction: column;
+
+        :global .ant-btn {
+          margin: 20px auto;
+        }
+      }
+    }
+
     .stats-earning {
       display: flex;
       flex-wrap: wrap;
