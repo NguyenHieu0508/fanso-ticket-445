@@ -831,6 +831,15 @@ export class AccountForm extends PureComponent<IProps> {
               <Switch />
             </Form.Item>
           </Col>
+          <Col xs={12} md={6}>
+            <Form.Item
+              name="isShowStats"
+              label="Show Stats?"
+              help="Display stats on athlete profile page"
+            >
+              <Switch />
+            </Form.Item>
+          </Col>
           <Col xs={24} md={24}>
             <Form.Item
               name="status"

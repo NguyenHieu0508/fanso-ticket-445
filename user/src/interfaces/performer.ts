@@ -41,6 +41,7 @@ export interface IPerformer {
     totalFeeds: number;
     followers: number;
   };
+  isShowStats: boolean;
   score: number;
   bankingInformation: IBanking;
   stripeAccount: any;
@@ -53,9 +54,9 @@ export interface IPerformer {
   verifiedAccount: boolean;
   verifiedEmail: boolean;
   verifiedDocument: boolean;
-  verifiedStripe : boolean;
-  submittedDocument:boolean;
-  verifyDocumentStatus :string
+  verifiedStripe: boolean;
+  submittedDocument: boolean;
+  verifyDocumentStatus: string;
   twitterConnected: boolean;
   googleConnected: boolean;
   stripeConnected: boolean;
@@ -87,7 +88,7 @@ export interface IPerformer {
 
   education: any;
 
-  educationType :string;
+  educationType: string;
 
   position: string;
 
@@ -107,37 +108,37 @@ export interface IPerformer {
 
   managerEmail: string;
 
-  managerPhoneNumber : string;
+  managerPhoneNumber: string;
 
   schoolName: string;
 
-  previousSchoolName :string;
+  previousSchoolName: string;
 
-  schoolCity:string;
+  schoolCity: string;
 
-  schoolState:string;
+  schoolState: string;
 
-  schoolCountry:string;
+  schoolCountry: string;
 
   invitationCode: string;
 
-  stripeCurrentlyDue : string[];
+  stripeCurrentlyDue: string[];
 
-  stripeInfo : {
+  stripeInfo: {
     payoutsEnabled: boolean,
-      chargesEnabled: boolean,
-      detailsSubmitted: boolean,
-      type: string,
-      business_type: string,
-      teamId: string,
-      status: string
-  }
+    chargesEnabled: boolean,
+    detailsSubmitted: boolean,
+    type: string,
+    business_type: string,
+    teamId: string,
+    status: string;
+  };
 
   teams: any;
 
-  supportText : string;
+  supportText: string;
 
-  adminSupportText : string;
+  adminSupportText: string;
 
   tierNameMonthlySupport: string;
 
@@ -149,9 +150,9 @@ export interface IPerformer {
 
   receiveSupport: string;
 
-  receiveSuperSupport : string
+  receiveSuperSupport: string;
 
-  isVirtualPerformer : boolean
+  isVirtualPerformer: boolean;
 
 }
 
@@ -186,39 +187,39 @@ export interface IBlockedByPerformer {
 }
 
 export interface ISchool {
-    id: string;
+  id: string;
 
-    displayName: string;
+  displayName: string;
 
-    nickName: string;
+  nickName: string;
 
-    mascot: string;
+  mascot: string;
 
-    abbreviation: string;
+  abbreviation: string;
 
-    city: string;
+  city: string;
 
-    state: string;
+  state: string;
 
-    country: string;
+  country: string;
 
-    fullName: string;
+  fullName: string;
 
-    division: string;
+  division: string;
 
-    conference: string;
+  conference: string;
 
-    color1: string;
+  color1: string;
 
-    color2: string;
+  color2: string;
 
-    color3: string;
+  color3: string;
 
-    altName1: string;
+  altName1: string;
 
-    altName2: string;
+  altName2: string;
 
-    altName3: string;
+  altName3: string;
 }
 
 export interface ISport {

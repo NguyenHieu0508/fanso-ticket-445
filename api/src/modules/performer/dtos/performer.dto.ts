@@ -119,6 +119,8 @@ export class PerformerDto {
     totalStreamTime: number;
   };
 
+  isShowStats: boolean;
+
   score: number;
 
   bankingInformation?: any;
@@ -340,6 +342,7 @@ export class PerformerDto {
         'yearlyPrice',
         'publicChatPrice',
         'stats',
+        'isShowStats',
         'score',
         'bankingInformation',
         'ccbillSetting',
@@ -430,6 +433,7 @@ export class PerformerDto {
       gender: this.gender,
       country: this.country,
       stats: this.stats,
+      isShowStats: this.isShowStats,
       isOnline: this.isOnline,
       welcomeVideoPath: FileDto.getPublicUrl(this.welcomeVideoPath),
       welcomeVideoName: this.welcomeVideoName,
@@ -574,6 +578,7 @@ export class PerformerDto {
       lastName: this.lastName,
       gender: this.gender,
       stats: this.stats,
+      isShowStats: this.isShowStats,
       score: this.score,
       isOnline: this.isOnline,
       isFreeSubscription: this.isFreeSubscription,
@@ -629,6 +634,7 @@ export class PerformerDto {
       yearlyPrice: this.yearlyPrice,
       publicChatPrice: this.publicChatPrice,
       stats: this.stats,
+      isShowStats: this.isShowStats,
       score: this.score,
       blockCountries: this.blockCountries,
       createdAt: this.createdAt,

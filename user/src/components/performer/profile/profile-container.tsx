@@ -53,15 +53,15 @@ type IProps = {
 
 type Props = {
   showOrderModal: boolean;
-  subscriptionType : string;
+  subscriptionType: string;
 };
 
 function ProfileContainer({
   performer, previousRoute
 }: IProps) {
   if (!performer) return null;
-  const currentUser = useSelector((state:any) => state.user.current) as IUser;
-  const settings = useSelector((state:any) => state.settings);
+  const currentUser = useSelector((state: any) => state.user.current) as IUser;
+  const settings = useSelector((state: any) => state.settings);
   const { showOrderModal, subscriptionType }: Props = useSelector((state: any) => state.subscription);
   const router = useRouter();
   const dispatch = useDispatch();
@@ -176,32 +176,32 @@ function ProfileContainer({
     <div className={style['performer-profile']}>
       <div className="main-container">
         {(currentUser?._id?.toString() === performer?._id.toString() && currentUser?.stripeInfo?.status === 'rejected') && (
-        <Alert
-          message={(
-            <div className="text-center">
-              <div className="alert-content">
-                <div className="alert-title">
-                  Your Stripe account has been rejected
+          <Alert
+            message={(
+              <div className="text-center">
+                <div className="alert-content">
+                  <div className="alert-title">
+                    Your Stripe account has been rejected
+                  </div>
+                  <div className="alert-description">
+                    Re-authorize with Stripe to avoid an interruption in service.
+                  </div>
                 </div>
-                <div className="alert-description">
-                  Re-authorize with Stripe to avoid an interruption in service.
+                <div className="alert-action">
+                  <Button
+                    className="secondary"
+                    disabled={submiting}
+                    loading={submiting}
+                    onClick={() => onConnect(true)}
+                  >
+                    Re-authorize with Stripe
+                  </Button>
                 </div>
               </div>
-              <div className="alert-action">
-                <Button
-                  className="secondary"
-                  disabled={submiting}
-                  loading={submiting}
-                  onClick={() => onConnect(true)}
-                >
-                  Re-authorize with Stripe
-                </Button>
-              </div>
-            </div>
-    )}
-          type="warning"
-          closable
-        />
+            )}
+            type="warning"
+            closable
+          />
         )}
         <div className={style['top-profile']}>
           <Image
@@ -219,7 +219,7 @@ function ProfileContainer({
                 BACK
               </Button>
             )}
-            <StatsRow performer={performer} />
+            {performer.isShowStats && <StatsRow performer={performer} />}
           </div>
         </div>
         <div className={style['main-profile']}>
@@ -268,19 +268,19 @@ function ProfileContainer({
               </span>
               <p
                 className={style['support-text']}
-            // eslint-disable-next-line react/no-danger
+                // eslint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.adminSupportText) ? replaceURLs(performer.adminSupportText) : '' }}
               />
             </div>
           )}
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {performer.supportText && (
-          <p
-            className={style['support-text']}
-            // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.supportText) ? replaceURLs(performer.supportText) : '' }}
-          />
-          ) }
+            <p
+              className={style['support-text']}
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.supportText) ? replaceURLs(performer.supportText) : '' }}
+            />
+          )}
           {(currentUser?._id?.toString() === performer?._id.toString() && !performer.stripeConnected) && (
             <Alert
               message={(
@@ -296,7 +296,7 @@ function ProfileContainer({
                   {' '}
                   You can still post before you do.
                 </div>
-         )}
+              )}
               type="warning"
               closable
             />
@@ -307,21 +307,21 @@ function ProfileContainer({
             </div>
           )}
           {currentUser?._id?.toString() === performer?._id.toString() && performer.stripeCurrentlyDue?.length > 0 && (
-          <Alert
-            type="warning"
-            message={(
-              <div className="text-center">
-                This account have stripe requirements in current due.
-                {' '}
-                <br />
-                Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
-                {' '}
-                <a href={connectUrl} rel="noreferrer">
-                  Log in your stripe dashboard
-                </a>
-              </div>
-  )}
-          />
+            <Alert
+              type="warning"
+              message={(
+                <div className="text-center">
+                  This account have stripe requirements in current due.
+                  {' '}
+                  <br />
+                  Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
+                  {' '}
+                  <a href={connectUrl} rel="noreferrer">
+                    Log in your stripe dashboard
+                  </a>
+                </div>
+              )}
+            />
           )}
         </div>
         <div className={style['model-content']}>
@@ -331,20 +331,20 @@ function ProfileContainer({
           />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString()
-        && (
-        <div>
-          <Alert
-            message={(
-              <div>
-                boosters listing your page will see these options to subscribe
-              </div>
-         )}
-            type="warning"
-            closable
-          />
-          <SubscribeButtons performer={performer} />
-        </div>
-        )}
+          && (
+            <div>
+              <Alert
+                message={(
+                  <div>
+                    boosters listing your page will see these options to subscribe
+                  </div>
+                )}
+                type="warning"
+                closable
+              />
+              <SubscribeButtons performer={performer} />
+            </div>
+          )}
       </div>
       {showConfirmSubscriptionModal && (
         <Modal
@@ -364,107 +364,107 @@ function ProfileContainer({
             />
           </SubscriptionProvider>
         </Modal>
-      ) }
+      )}
       {showUnlockContentModal && (
-      <Modal
-        key="unlock_form"
-        width={500}
-        centered
-        title={null}
-        open={showUnlockContentModal}
-        footer={null}
-        onCancel={() => setShowUnlockContentModal(false)}
-      >
-        <SubscriptionProvider performer={performer}>
-          <UnlockContent performer={performer} />
-        </SubscriptionProvider>
-      </Modal>
-      ) }
-      {showAddCardModal && (
-      <Modal
-        key="card_form"
-        width={500}
-        centered
-        title={null}
-        open={showAddCardModal}
-        footer={null}
-        onCancel={() => setShowAddCardModal(false)}
-      >
-        {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
-        <>
-          {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
+        <Modal
+          key="unlock_form"
+          width={500}
+          centered
+          title={null}
+          open={showUnlockContentModal}
+          footer={null}
+          onCancel={() => setShowUnlockContentModal(false)}
+        >
           <SubscriptionProvider performer={performer}>
-            <h2 className="text-center">Add your card</h2>
-            {subscriptionType === 'monthly' && (
-            <>
-              <div className="total-due">
-                <h3 className="price">
-                  Total due today
-                </h3>
-                <h3 className="price">
-                  $
-                  {(performer?.monthlyPrice || 0).toFixed(2)}
-                </h3>
-              </div>
-              <div className="due-day">
-                You&apos;ll pay
-                $
-                {(performer?.monthlyPrice || 0).toFixed(2)}
-                {' '}
-                monthly on the
-                {' '}
-                {new Date().getDate()}
-                {getOrdinalIndicator(new Date().getDate())}
-              </div>
-            </>
-            )}
-            {subscriptionType === 'yearly' && (
-            <>
-              <div className="total-due">
-                <h3 className="price">
-                  Total due today
-                </h3>
-                <h3 className="price">
-                  $
-                  {(performer?.yearlyPrice || 0).toFixed(2)}
-                </h3>
-              </div>
-              <div className="due-day">
-                You&apos;ll pay
-                $
-                {(performer?.yearlyPrice || 0).toFixed(2)}
-                {' '}
-                yearly on
-                {' '}
-                {moment().format('MMMM')}
-              </div>
-            </>
-            )}
-            <div className={style['card-form']}>
-              <StripeCardForm submit={handleAddCard} submiting={submiting} />
-            </div>
-            <Divider>You can add up to 10 cards.</Divider>
+            <UnlockContent performer={performer} />
           </SubscriptionProvider>
-          )}
-        </>
-      </Modal>
-      ) }
+        </Modal>
+      )}
+      {showAddCardModal && (
+        <Modal
+          key="card_form"
+          width={500}
+          centered
+          title={null}
+          open={showAddCardModal}
+          footer={null}
+          onCancel={() => setShowAddCardModal(false)}
+        >
+          {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
+          <>
+            {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
+              <SubscriptionProvider performer={performer}>
+                <h2 className="text-center">Add your card</h2>
+                {subscriptionType === 'monthly' && (
+                  <>
+                    <div className="total-due">
+                      <h3 className="price">
+                        Total due today
+                      </h3>
+                      <h3 className="price">
+                        $
+                        {(performer?.monthlyPrice || 0).toFixed(2)}
+                      </h3>
+                    </div>
+                    <div className="due-day">
+                      You&apos;ll pay
+                      $
+                      {(performer?.monthlyPrice || 0).toFixed(2)}
+                      {' '}
+                      monthly on the
+                      {' '}
+                      {new Date().getDate()}
+                      {getOrdinalIndicator(new Date().getDate())}
+                    </div>
+                  </>
+                )}
+                {subscriptionType === 'yearly' && (
+                  <>
+                    <div className="total-due">
+                      <h3 className="price">
+                        Total due today
+                      </h3>
+                      <h3 className="price">
+                        $
+                        {(performer?.yearlyPrice || 0).toFixed(2)}
+                      </h3>
+                    </div>
+                    <div className="due-day">
+                      You&apos;ll pay
+                      $
+                      {(performer?.yearlyPrice || 0).toFixed(2)}
+                      {' '}
+                      yearly on
+                      {' '}
+                      {moment().format('MMMM')}
+                    </div>
+                  </>
+                )}
+                <div className={style['card-form']}>
+                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                </div>
+                <Divider>You can add up to 10 cards.</Divider>
+              </SubscriptionProvider>
+            )}
+          </>
+        </Modal>
+      )}
       {(!!cards?.length && showOrderModal)
-       && (
-       <Modal
-         key="order_form"
-         width={500}
-         centered
-         title={null}
-         open={showOrderModal}
-         footer={null}
-         onCancel={() => dispatch(setSubscription({ showOrderModal: false, performerId: '' }))}
-       >
-         <SubscriptionProvider performer={performer}>
-           <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
-         </SubscriptionProvider>
-       </Modal>
-       )}
+        && (
+          <Modal
+            key="order_form"
+            width={500}
+            centered
+            title={null}
+            open={showOrderModal}
+            footer={null}
+            onCancel={() => dispatch(setSubscription({ showOrderModal: false, performerId: '' }))}
+          >
+            <SubscriptionProvider performer={performer}>
+              <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
+            </SubscriptionProvider>
+          </Modal>
+        )}
       {!!performer && <ModalWelcomeVideo performer={performer} />}
       {fetching && <div className="text-center"><Spin /></div>}
     </div>

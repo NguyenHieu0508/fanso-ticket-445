@@ -205,6 +205,10 @@ const performerSchema = new mongoose.Schema({
       default: 0
     }
   },
+  isShowStats: {
+    type: Boolean,
+    default: false
+  },
   score: {
     type: Number,
     default: 0

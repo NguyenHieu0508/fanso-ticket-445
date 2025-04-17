@@ -35,11 +35,11 @@ export class PerformerModel extends Document {
 
   verifiedDocument: boolean;
 
-  verifiedStripe : boolean;
+  verifiedStripe: boolean;
 
   submittedDocument: boolean;
 
-  verifyDocumentStatus : string;
+  verifyDocumentStatus: string;
 
   status: string;
 
@@ -83,7 +83,7 @@ export class PerformerModel extends Document {
 
   monthlyPrice: number;
 
-  monthlySuperPrice : number;
+  monthlySuperPrice: number;
 
   yearlyPrice: number;
 
@@ -100,6 +100,8 @@ export class PerformerModel extends Document {
     followers: number;
     following: number;
   };
+
+  isShowStats: boolean;
 
   // score custom from other info like likes, subscribes, views....
   score: number;
@@ -144,7 +146,7 @@ export class PerformerModel extends Document {
 
   education: string;
 
-  educationType : string;
+  educationType: string;
 
   sport: string;
 
@@ -168,17 +170,17 @@ export class PerformerModel extends Document {
 
   managerEmail: string;
 
-  managerPhoneNumber:string;
+  managerPhoneNumber: string;
 
   schoolName: string;
 
-  previousSchoolName :string;
+  previousSchoolName: string;
 
-  schoolCity:string;
+  schoolCity: string;
 
-  schoolState:string;
+  schoolState: string;
 
-  schoolCountry:string;
+  schoolCountry: string;
 
   invitationCode: string;
 
@@ -220,7 +222,7 @@ export class PerformerModel extends Document {
 
   receiveSuperSupport: string;
 
-  isVirtualPerformer : boolean;
+  isVirtualPerformer: boolean;
 
   inviteCode: string;
 }
