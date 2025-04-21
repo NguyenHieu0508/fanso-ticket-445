@@ -7,6 +7,8 @@ import classNames from 'classnames';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { showError } from '@lib/utils';
+import { ISettings } from '@interfaces/setting';
+import analytics from '@lib/analytics';
 import style from './follow-button.module.scss';
 
 interface P {
@@ -19,6 +21,7 @@ function FollowButton({ performer, onFollow, classes }: P) {
   if (!performer) return null;
   const [isFollowed, setIsFollowed] = useState(performer.isFollowed);
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
 
   const handleFollow = async () => {
     if (!user._id) {
@@ -28,6 +31,11 @@ function FollowButton({ performer, onFollow, classes }: P) {
     try {
       if (!isFollowed) {
         await followService.create(performer._id, user.isPerformer ? 'performer' : 'user');
+        const getAnalytics = analytics({ ga: gaCode });
+        getAnalytics.track('Fan Follow', {
+          user_id: performer._id,
+          fan_id: user._id
+        });
         setIsFollowed(true);
       } else {
         await followService.delete(performer._id, user.isPerformer ? 'performer' : 'user');
@@ -53,7 +61,7 @@ function FollowButton({ performer, onFollow, classes }: P) {
 }
 
 FollowButton.defaultProps = {
-  onFollow: () => {},
+  onFollow: () => { },
   classes: ''
 };
 

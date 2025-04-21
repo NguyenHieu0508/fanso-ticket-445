@@ -11,6 +11,8 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { IUser } from '@interfaces/user';
+import { ISettings } from '@interfaces/setting';
+import analytics from '@lib/analytics';
 import style from './like-button.module.scss';
 
 type Props = {
@@ -35,6 +37,7 @@ function LikeButton({
   const [total, setTotal] = useState(totalLike);
 
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
 
   const onReaction = async () => {
     try {
@@ -47,6 +50,12 @@ function LikeButton({
         await reactionService.create({ objectId, objectType, action: 'like' });
         setLiked(true);
         setTotal(total + 1);
+        const getAnalytics = analytics({ ga: gaCode });
+        getAnalytics.track('Post Engagement', {
+          user_id: user._id,
+          post_id: objectId,
+          engagement_type: 'like'
+        });
       } else {
         await reactionService.delete({
           objectId,

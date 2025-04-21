@@ -81,6 +81,8 @@ export class FeedDto {
 
   isTeamMemberOwner: boolean;
 
+  isFirst: boolean;
+
   constructor(data: Partial<FeedDto>) {
     Object.assign(
       this,
@@ -122,7 +124,8 @@ export class FeedDto {
         'isSchedule',
         'scheduleAt',
         'streamingScheduled',
-        'isFollowed'
+        'isFollowed',
+        'isFirst'
       ])
     );
   }

@@ -33,8 +33,6 @@ export class CheckoutSessionModel extends Document {
 
   url: string;
 
-  transactionId: Types.ObjectId;
-
   createdAt: Date;
 
   updatedAt: Date;

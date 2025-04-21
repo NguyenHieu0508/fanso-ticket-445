@@ -12,7 +12,7 @@ import moment from 'moment';
 import getConfig from 'next/config';
 import Router from 'next/router';
 import { useReducer, useRef, useState } from 'react';
-import { IFeed } from 'src/interfaces';
+import { IFeed, ISettings, IUser } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { PreviewAudioPlayer, AudioRecorder } from '@components/file';
 import { convertBlobUrlToFile } from '@lib/file';
@@ -20,6 +20,8 @@ import { validateMessages } from '@lib/message';
 import dayjs from 'dayjs';
 import classNames from 'classnames';
 import { getImageBase64, showError } from '@lib/utils';
+import analytics from '@lib/analytics';
+import { useSelector } from 'react-redux';
 import style from './form.module.scss';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
@@ -36,12 +38,14 @@ const layout = {
 interface IProps {
   type: string;
   discard?: Function;
-  feed?: IFeed
+  feed?: IFeed;
 }
 
 export function FeedForm({
   type, discard, feed
 }: IProps) {
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
+  const user: IUser = useSelector((state: any) => state.user.current);
   const [uploading, setUploading] = useState<boolean>(false);
   const [fileList, setFileList] = useState<any[]>(feed?.files || []);
   const [fileIds, setFileIds] = useState<any[]>(feed?.fileIds || []);
@@ -298,7 +302,15 @@ export function FeedForm({
       formValues.thumbnailId = null;
     }
     try {
-      !feed ? await feedService.create(formValues) : await feedService.update(feed._id, formValues);
+      let feedResp = null;
+      !feed ? feedResp = await feedService.create(formValues) : await feedService.update(feed._id, formValues);
+      if (feedResp?.isFirst) {
+        const getAnalytics = analytics({ ga: gaCode });
+        getAnalytics.track('First Post Created', {
+          user_id: user._id,
+          post_id: feedResp.data._id
+        });
+      }
       message.success('Posted successfully!');
       Router.push('/athlete/my-post');
     } catch (e) {
@@ -449,7 +461,7 @@ export function FeedForm({
         )}
         <Checkbox checked={showPoll} onChange={() => setShowPoll(!showPoll)} className="black-color">Include a poll</Checkbox>
 
-        {showPoll && <PollForm feed={feed} onChange={onChangePolls} /> }
+        {showPoll && <PollForm feed={feed} onChange={onChangePolls} />}
         <Row>
           {thumbnail && (thumbnail?.url || thumbnailBlob) && (
             <Col md={12} xs={12}>

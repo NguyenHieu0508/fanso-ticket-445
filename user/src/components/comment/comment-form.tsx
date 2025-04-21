@@ -13,6 +13,9 @@ import {
 import { useSelector } from 'react-redux';
 import { ICreateComment } from 'src/interfaces/comment';
 import dynamic from 'next/dynamic';
+import { ISettings } from '@interfaces/setting';
+import analytics from '@lib/analytics';
+import { IUser } from '@interfaces/user';
 import style from './comment-form.module.scss';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div className="skeleton-loading" style={{ width: 300, height: 400 }} /> });
@@ -22,7 +25,7 @@ type Props = {
   objectType: string;
   onSuccess: Function;
   isReply?: boolean;
-}
+};
 
 const { TextArea } = Input;
 
@@ -35,6 +38,8 @@ export function CommentForm({
   const [formRef] = Form.useForm();
   const [submiting, setsubmiting] = useState(false);
   const loggedIn = useSelector<boolean>((state: any) => state.auth.loggedIn);
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
+  const user: IUser = useSelector((state: any) => state.user.current);
 
   // eslint-disable-next-line consistent-return
   const onFinish = async (values: ICreateComment) => {
@@ -55,6 +60,12 @@ export function CommentForm({
       const res = await commentService.create(data);
       formRef.resetFields();
       onSuccess({ ...res.data, isAuth: true });
+      const getAnalytics = analytics({ ga: gaCode });
+      getAnalytics.track('Post Engagement', {
+        user_id: user._id,
+        post_id: objectId,
+        engagement_type: 'comment'
+      });
       message.success('Commented successfully');
     } catch (e) {
       showError(e);

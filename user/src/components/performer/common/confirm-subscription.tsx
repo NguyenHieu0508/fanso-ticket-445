@@ -49,7 +49,6 @@ function SelectSubscription() {
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
-  const getAnalytics = analytics({ ga: gaCode });
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -108,15 +107,11 @@ function SelectSubscription() {
         cardId,
         successUrl: `/post/${postId}?status=SUCCESS`
       });
-      // GA track
-      getAnalytics.track('clickSubscribe', {
-        transaction_id: resp.data._id,
-        value: resp.data?.totalPrice || 0,
-        currency: 'USD',
-        items: [{
-          item_name: `${user?.name || user.username} ${resp.data.products[0].name}`,
-          price: resp.data.products[0]?.price || 0
-        }]
+      const getAnalytics = analytics({ ga: gaCode });
+      getAnalytics.track('Subscription Started', {
+        user_id: user._id,
+        subscription_id: resp.data._id,
+        subscription_amount: resp.data?.totalPrice || 0
       });
       message.info(
         'Redirecting to payment gateway, do not reload page at this time',

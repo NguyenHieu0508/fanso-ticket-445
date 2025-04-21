@@ -1,24 +1,42 @@
 import { Collapse, Descriptions, Image } from 'antd';
 import {
-  IPerformer, ITeam, IUser
+  IPerformer, ISettings, ITeam, IUser
 } from 'src/interfaces';
 import classNames from 'classnames';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
 import Link from 'next/link';
+import { useInView } from 'react-intersection-observer';
+import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import analytics from '@lib/analytics';
 import style from './about-profile.module.scss';
 
 type IProps = {
   performer: IPerformer;
   defaultActiveKey?: any;
   user?: IUser;
-}
+};
 
 export function AboutPerformer({
   performer, defaultActiveKey, user
 }: IProps) {
   if (!performer) return null;
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
+  const { ref, inView } = useInView({
+    threshold: 1
+  });
+
+  useEffect(() => {
+    if (inView) {
+      const getAnalytics = analytics({ ga: gaCode });
+      getAnalytics.track('Bio Viewed', {
+        user_id: user?._id || 'non login',
+        profile_id: performer._id
+      });
+    }
+  }, [inView]);
 
   const replaceURLs = (str: string) => {
     if (!str || str === '<p><br></p>') return 'No bio yet';
@@ -46,12 +64,12 @@ export function AboutPerformer({
           {' '}
           {(performer.education || performer.sport) && '('}
           {performer.education && (
-          <>
-            {performer.education.displayName}
-            {' '}
-            {performer.education.nickName}
-            -
-          </>
+            <>
+              {performer.education.displayName}
+              {' '}
+              {performer.education.nickName}
+              -
+            </>
           )}
           {!!performer.sport && performer.sport.sport}
           {(performer.education || performer.sport) && ')'}
@@ -74,98 +92,99 @@ export function AboutPerformer({
             <Descriptions.Item span={3}>
               <p
                 className={style.bio}
-            // eslint-disable-next-line react/no-danger
+                // eslint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{ __html: (user._id === performer._id || performer.bio) ? replaceURLs(performer.bio || 'No bio yet...') : '' }}
+                ref={ref}
               />
             </Descriptions.Item>
             <Descriptions.Item span={3}>
               {performer.city}
               {performer.state && performer.city
-            && (
-            <>
-              ,
-              &nbsp;
-            </>
-            )}
+                && (
+                  <>
+                    ,
+                    &nbsp;
+                  </>
+                )}
               {performer.state}
               &nbsp;
-              { performer.country !== 'US'
-             && (
-             <>
-               {' '}
-               {performer.country}
-             </>
-             )}
+              {performer.country !== 'US'
+                && (
+                  <>
+                    {' '}
+                    {performer.country}
+                  </>
+                )}
             </Descriptions.Item>
             {(!!performer.jersey && !!performer.position) && (
-            <Descriptions.Item span={3}>
-              {performer.jersey}
-              &nbsp;
-              -
-              &nbsp;
-              {performer.position}
-            </Descriptions.Item>
+              <Descriptions.Item span={3}>
+                {performer.jersey}
+                &nbsp;
+                -
+                &nbsp;
+                {performer.position}
+              </Descriptions.Item>
             )}
             {!!performer.previousSchoolName && <Descriptions.Item label="Previously" span={3}>{performer.previousSchoolName}</Descriptions.Item>}
             {performer.instagram && (
-            <Descriptions.Item>
-              <InstagramOutlined />
-              {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-              <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer noopener" className="atlaskit-smart-link">
-                <div className="js-react-root">
-                  <span className="loader-wrapper">
-                    <span>
-                      <span aria-expanded="false" aria-haspopup="true" data-testid="hover-card-trigger-wrapper">
-                        <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer noopener" role="button" data-testid="inline-card-resolved-view" className="css-118vsk3">
-                          <span data-testid="inline-card-icon-and-title" className="css-1cwva94">
-                            <span className="smart-link-title-wrapper css-0">
-                              &nbsp;
-                              Instagram (@
-                              {performer.instagram}
-                              )
+              <Descriptions.Item>
+                <InstagramOutlined />
+                {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+                <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer noopener" className="atlaskit-smart-link">
+                  <div className="js-react-root">
+                    <span className="loader-wrapper">
+                      <span>
+                        <span aria-expanded="false" aria-haspopup="true" data-testid="hover-card-trigger-wrapper">
+                          <a href={`https://www.instagram.com/${performer.instagram}`} target="_blank" rel="noreferrer noopener" role="button" data-testid="inline-card-resolved-view" className="css-118vsk3">
+                            <span data-testid="inline-card-icon-and-title" className="css-1cwva94">
+                              <span className="smart-link-title-wrapper css-0">
+                                &nbsp;
+                                Instagram (@
+                                {performer.instagram}
+                                )
+                              </span>
                             </span>
-                          </span>
-                        </a>
+                          </a>
+                        </span>
                       </span>
                     </span>
-                  </span>
-                </div>
-              </a>
-            </Descriptions.Item>
+                  </div>
+                </a>
+              </Descriptions.Item>
             )}
             {performer.tiktok && (
-            <Descriptions.Item>
-              <TikTokOutlined />
-              &nbsp;
-              <a href={`https://www.tiktok.com/${performer.tiktok.charAt(0) === '@' ? performer.tiktok : `@${performer.tiktok}`}`} target="_blank" rel="noopener noreferrer">
-                {performer.tiktok}
-              </a>
-            </Descriptions.Item>
+              <Descriptions.Item>
+                <TikTokOutlined />
+                &nbsp;
+                <a href={`https://www.tiktok.com/${performer.tiktok.charAt(0) === '@' ? performer.tiktok : `@${performer.tiktok}`}`} target="_blank" rel="noopener noreferrer">
+                  {performer.tiktok}
+                </a>
+              </Descriptions.Item>
             )}
             {performer.twitter && (
-            <Descriptions.Item>
-              <XOutlined />
-              &nbsp;
-              <a href={`https://x.com/${performer.twitter}`} target="_blank" rel="noopener noreferrer">
-                {' '}
-                {performer.twitter}
-              </a>
-            </Descriptions.Item>
+              <Descriptions.Item>
+                <XOutlined />
+                &nbsp;
+                <a href={`https://x.com/${performer.twitter}`} target="_blank" rel="noopener noreferrer">
+                  {' '}
+                  {performer.twitter}
+                </a>
+              </Descriptions.Item>
             )}
             {performer.personalWeb && (
-            <Descriptions.Item>
-              Website :
-              <a href={`https://${performer.personalWeb}`} target="_blank" rel="noopener noreferrer">
-              &nbsp;
-                {performer.personalWeb}
-              </a>
-            </Descriptions.Item>
+              <Descriptions.Item>
+                Website :
+                <a href={`https://${performer.personalWeb}`} target="_blank" rel="noopener noreferrer">
+                  &nbsp;
+                  {performer.personalWeb}
+                </a>
+              </Descriptions.Item>
             )}
           </Descriptions>
           {!!performer?.teams?.length && (
             <Descriptions.Item span={3}>
               <h4>Teams</h4>
-              {performer.teams.map((team : ITeam) => (
+              {performer.teams.map((team: ITeam) => (
                 <div key={`${team._id}`}>
                   <Link href={`/team/${team.slug || team._id}`}>
                     {team.name}

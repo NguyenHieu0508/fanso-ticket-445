@@ -263,7 +263,14 @@ export class FeedService {
         updatedAt: new Date()
       });
     }
-    return feed;
+    const dto = new FeedDto(feed);
+    const feedLength = await this.feedModel.countDocuments({
+      fromSourceId: performer._id
+    });
+    if (feedLength === 1) {
+      dto.isFirst = true;
+    }
+    return dto;
   }
 
   public async updateFeed(id: string, user: UserDto, payload: FeedCreatePayload): Promise<any> {

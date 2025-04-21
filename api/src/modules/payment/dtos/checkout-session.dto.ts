@@ -70,8 +70,6 @@ export class CheckoutSessionDto {
 
   url: string;
 
-  transactionId: Types.ObjectId;
-
   createdAt: Date;
 
   updatedAt: Date;
@@ -98,7 +96,6 @@ export class CheckoutSessionDto {
           'uiMode',
           'paymentGateway',
           'url',
-          'transactionId',
           'createdAt',
           'updatedAt'
         ])
@@ -120,7 +117,6 @@ export class CheckoutSessionDto {
       uiMode: this.uiMode,
       paymentGateway: this.paymentGateway,
       url: this.url,
-      transactionId: this.transactionId,
       sessionId: this.sessionId,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt

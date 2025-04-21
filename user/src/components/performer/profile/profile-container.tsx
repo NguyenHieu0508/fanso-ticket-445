@@ -33,6 +33,7 @@ import SubscriptionProvider from '@components/subscription/subscription-provider
 import { setSubscription } from '@redux/subscription/actions';
 import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
+import analytics from '@lib/analytics';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -232,6 +233,17 @@ function ProfileContainer({
                   src={performer.avatar || '/no-avatar.jpg'}
                   alt="creator-avatar"
                   sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+                  preview={{
+                    onVisibleChange: (visible) => {
+                      if (visible) {
+                        const getAnalytics = analytics({ ga: settings.gaCode });
+                        getAnalytics.track('Profile Picture Viewed', {
+                          user_id: currentUser?._id || 'non login',
+                          profile_id: performer._id
+                        });
+                      }
+                    }
+                  }}
                 />
                 <LiveButton performer={performer} />
               </div>
