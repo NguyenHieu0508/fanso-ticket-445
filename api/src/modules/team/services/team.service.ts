@@ -185,7 +185,7 @@ export class TeamService {
 
   async userCreateTeam(payload :CreateTeamPayload): Promise<TeamDto> {
     const {
-      creatorId, slug, creatorRole
+      creatorId, slug, creatorRole, educationType
     } = payload;
     const manager = await this.performerService.findById(creatorId);
     if (!manager) throw new BadRequestException('Not found manager');
@@ -195,8 +195,14 @@ export class TeamService {
     if (slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
+
     const data = { ...payload, owners: [creatorId.toString()] };
     const team = new this.TeamModel(data);
+    if (educationType === 'High School') {
+      team.yearlySubscriptionPrice = 10;
+      team.monthlySubscriptionPrice = 10;
+    }
+
     await team.save();
     const teamRole = new this.TeamRoleModel({
       teamId: team._id,
