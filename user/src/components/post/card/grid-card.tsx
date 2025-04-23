@@ -17,8 +17,8 @@ const ScheduledStreamingContent = dynamic(() => import('./card-container/schedul
 interface IProps {
   feed: IFeed;
   parentContentType?: string;
-  onSubscribe? : Function;
-  team? :ITeam;
+  onSubscribe?: Function;
+  team?: ITeam;
 
 }
 
@@ -103,39 +103,41 @@ function FeedGridCard({
         {renderFeedElement()}
       </Tooltip>
       <div className={style['card-bottom']}>
-        <div className={style.stats}>
-          <span>
-            <HeartOutlined />
-            {' '}
-            {feed.totalLike > 0 ? shortenLargeNumber(feed.totalLike) : 0}
-          </span>
-          <span>
-            <CommentOutlined />
-            {' '}
-            {feed.totalComment > 0 ? shortenLargeNumber(feed.totalComment) : 0}
-          </span>
-        </div>
+        {feed?.performer?.isShowStats ? (
+          <div className={style.stats}>
+            <span>
+              <HeartOutlined />
+              {' '}
+              {feed.totalLike > 0 ? shortenLargeNumber(feed.totalLike) : 0}
+            </span>
+            <span>
+              <CommentOutlined />
+              {' '}
+              {feed.totalComment > 0 ? shortenLargeNumber(feed.totalComment) : 0}
+            </span>
+          </div>
+        ) : <div />}
         {feed.files && feed.files.length > 0 && (
           <span className={style['count-media-item']}>
             {images.length > 0 && (
-            <span>
-              {images.length > 1 && images.length}
-              {' '}
-              <FileImageOutlined />
-              {' '}
-            </span>
+              <span>
+                {images.length > 1 && images.length}
+                {' '}
+                <FileImageOutlined />
+                {' '}
+              </span>
             )}
             {videos.length > 0 && images.length > 0 && '|'}
             {videos.length > 0 && (
-            <span>
-              <VideoCameraOutlined />
-              {' '}
-              {videos.length === 1 && videoDuration(videos[0]?.duration)}
-            </span>
+              <span>
+                <VideoCameraOutlined />
+                {' '}
+                {videos.length === 1 && videoDuration(videos[0]?.duration)}
+              </span>
             )}
           </span>
         )}
-        {feed.type === 'scheduled-streaming' }
+        {feed.type === 'scheduled-streaming'}
       </div>
     </div>
   );
@@ -143,7 +145,7 @@ function FeedGridCard({
 
 FeedGridCard.defaultProps = {
   parentContentType: 'performer',
-  onSubscribe: () => {},
+  onSubscribe: () => { },
   team: null
 };
 
