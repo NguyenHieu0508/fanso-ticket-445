@@ -12,10 +12,11 @@ import {
   useRef, useState
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { IConversation } from 'src/interfaces';
+import { IConversation, ISettings, IUser } from 'src/interfaces';
 import dynamic from 'next/dynamic';
 import { showError } from '@lib/utils';
 import { skeletonLoading } from '@lib/loading';
+import analytics from '@lib/analytics';
 import style from './Compose.module.scss';
 
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false, loading: () => <div style={{ width: 320 }} className="skeleton-loading" /> });
@@ -29,6 +30,8 @@ interface IProps {
 function Compose({
   conversation, disabled
 }: IProps) {
+  const user: IUser = useSelector((state: any) => state.user.current);
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
   const _input = useRef() as any;
   const dispatch = useDispatch();
 
@@ -114,6 +117,14 @@ function Compose({
 
       // send message
       const resp = await messageService.sendMessage(conversation._id, payload);
+      if (!user?.isPerformer) {
+        const getAnalytics = analytics({ ga: gaCode });
+        getAnalytics.track('Message Sent', {
+          user_id: user._id,
+          athlete_id: conversation.recipientInfo._id,
+          message_id: resp.data._id
+        });
+      }
       resetState();
       _input.current && _input.current.focus();
       dispatch(sendMessageSuccess(resp.data));

@@ -56,7 +56,6 @@ export function ModalTip({
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
   const [checkoutSession, setCheckoutSession] = useState<any>(null);
-  const getAnalytics = analytics({ ga: gaCode });
 
   const sendTip = async (price: number) => {
     try {
@@ -93,15 +92,10 @@ export function ModalTip({
       }
       setFetchingCreateCheckout(true);
       const respCheckout = destinationType === 'team' ? (await stripeService.createStripeTeamCheckoutSession(payload)).data : (await stripeService.createStripeCheckoutSession(payload)).data as any;
-      // GA track
-      getAnalytics.track('clickSendTip', {
-        transaction_id: respCheckout.transactionId,
-        value: (respCheckout.amountTotal || 0) / 100,
-        currency: 'USD',
-        items: [{
-          item_name: `${user?.name || user.username} tip $${(respCheckout.amountTotal || 0) / 100} to ${destinationType === 'team' ? `${team.name} team` : performer?.name || performer.username}`,
-          price: (respCheckout.amountTotal || 0) / 100
-        }]
+      const getAnalytics = analytics({ ga: gaCode });
+      getAnalytics.track('Donation Made', {
+        user_id: user._id,
+        donation_amount: (respCheckout.amountTotal || 0) / 100
       });
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({

@@ -18,6 +18,8 @@ import { Modal } from 'antd';
 import { useRouter } from 'next/router';
 import { cookieService } from '@services/cookies.service';
 import { ITeam } from '@interfaces/team';
+import analytics from '@lib/analytics';
+import { ISettings } from '@interfaces/setting';
 import style from './feed-card.module.scss';
 import DropdownActions from './dropdown-actions';
 
@@ -37,13 +39,14 @@ const UnlockContent = dynamic(() => import('@components/post/unlock-content'), {
 
 type Props = {
   feed: IFeed;
-  team? : ITeam
+  team?: ITeam;
 };
 
 function FeedCard({
   feed, team
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
   const [openComment, setOpenComment] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const { performer } = feed;
@@ -84,6 +87,16 @@ function FeedCard({
     || feed.isTeamSubscribed
     || feed.isTeamMemberOwner;
 
+  useEffect(() => {
+    if (canView) {
+      const getAnalytics = analytics({ ga: gaCode });
+      getAnalytics.track('Exclusive Content Viewed', {
+        user_id: user?._id || 'non login',
+        content_id: feed._id
+      });
+    }
+  }, [canView]);
+
   return (
     <>
       <div
@@ -112,9 +125,9 @@ function FeedCard({
                   {performer?.name || 'N/A'}
                   {' '}
                   {performer?.verifiedAccount && <TickIcon />}
-                &nbsp;
+                  &nbsp;
                   {performer?.isFeatured && <StarFilled />}
-                &nbsp;&nbsp;
+                  &nbsp;&nbsp;
                   {performer?.live > 0 && user?._id !== performer?._id && <JoinStreamButton feed={feed} user={user} />}
                 </div>
                 <div className={style.username}>
@@ -141,11 +154,11 @@ function FeedCard({
           {feed.polls.length > 0 && <FeedPolls feed={feed} />}
           {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
           {!['text', 'scheduled-streaming'].includes(feed.type) && (
-          // eslint-disable-next-line react/jsx-no-useless-fragment
-          <>
-            {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
-            ) : <LockContentMiddle team={team} feed={feed} />}
-          </>
+            // eslint-disable-next-line react/jsx-no-useless-fragment
+            <>
+              {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
+              ) : <LockContentMiddle team={team} feed={feed} />}
+            </>
           )}
         </div>
         <div className="feed-bottom">
@@ -164,7 +177,7 @@ function FeedCard({
                 active={openComment}
                 onClick={() => setOpenComment(!openComment)}
               />
-              {!!performer?.stripeConnected && <TipBtn performer={performer} /> }
+              {!!performer?.stripeConnected && <TipBtn performer={performer} />}
             </div>
             <div className={style['action-item']}>
               <ReportBtn target="feed" targetId={feed._id} performer={performer} />
@@ -172,27 +185,27 @@ function FeedCard({
             </div>
           </div>
           {openComment && (
-          <div className="feed-comment">
-            <CommentWrapper objectId={feed._id} objectType="feed" />
-          </div>
+            <div className="feed-comment">
+              <CommentWrapper objectId={feed._id} objectType="feed" />
+            </div>
           )}
         </div>
       </div>
       {showUnlockContentModal && (
-      <Modal
-        key="unlock_form"
-        width={500}
-        centered
-        title={null}
-        open={showUnlockContentModal}
-        footer={null}
-        onCancel={() => setShowUnlockContentModal(false)}
-      >
-        <SubscriptionProvider performer={performer}>
-          <UnlockContent performer={performer} />
-        </SubscriptionProvider>
-      </Modal>
-      ) }
+        <Modal
+          key="unlock_form"
+          width={500}
+          centered
+          title={null}
+          open={showUnlockContentModal}
+          footer={null}
+          onCancel={() => setShowUnlockContentModal(false)}
+        >
+          <SubscriptionProvider performer={performer}>
+            <UnlockContent performer={performer} />
+          </SubscriptionProvider>
+        </Modal>
+      )}
     </>
 
   );

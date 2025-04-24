@@ -1,4 +1,4 @@
-import { IPerformer } from '@interfaces/index';
+import { IPerformer, ISettings, IUser } from '@interfaces/index';
 import { useSelector } from 'react-redux';
 import {
   FacebookIcon,
@@ -11,19 +11,23 @@ import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import getConfig from 'next/config';
 import { stripTags } from '@lib/string';
+import analytics from '@lib/analytics';
 import style from './share-button.module.scss';
 
 const { publicRuntimeConfig } = getConfig();
 
 type IProps = {
   performer: IPerformer;
-}
+};
 
 function SocialSharePerformer({ performer }: IProps) {
   const { siteName } = useSelector((state: any) => state.ui);
   const title = stripTags(performer?.bio || performer?.name || performer?.username);
   const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/${performer?.username || performer?._id}`;
   const { theme } = useTheme();
+  const user: IUser = useSelector((state: any) => state.user.current);
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
+  const getAnalytics = analytics({ ga: gaCode });
 
   const shareContent = (
     <div className={style['social-share-btns']}>
@@ -31,6 +35,11 @@ function SocialSharePerformer({ performer }: IProps) {
         url={shareUrl}
         quote={title}
         hashtag={`#${performer?.username} #${performer?.name}`}
+        onClick={() => getAnalytics.track('Profile Shared', {
+          user_id: user?._id || 'non login',
+          profile_id: performer._id,
+          share_platform: 'facebook'
+        })}
       >
         <FacebookIcon size={40} round />
       </FacebookShareButton>
@@ -38,6 +47,11 @@ function SocialSharePerformer({ performer }: IProps) {
         url={shareUrl}
         title={title}
         hashtags={[siteName, performer?.username, performer?.name]}
+        onClick={() => getAnalytics.track('Profile Shared', {
+          user_id: user?._id || 'non login',
+          profile_id: performer._id,
+          share_platform: 'twitter'
+        })}
       >
         {theme === 'dark' ? <Image priority src="/twitter-icon-white.webp" alt="twitter-icon" width={40} height={40} />
           : <Image priority src="/twitter.svg" alt="twitter-icon" width={40} height={40} />}

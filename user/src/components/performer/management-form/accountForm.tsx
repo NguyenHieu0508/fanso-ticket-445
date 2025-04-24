@@ -12,7 +12,7 @@ import {
 } from 'antd';
 import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
-import { IBody, IPerformer } from 'src/interfaces';
+import { IBody, IPerformer, ISettings } from 'src/interfaces';
 import dayjs from 'dayjs';
 import { COUNTRIES } from 'src/constants/countries';
 import { performerService } from '@services/performer.service';
@@ -26,6 +26,7 @@ import 'react-phone-number-input/style.css';
 import dynamic from 'next/dynamic';
 import moment from 'moment';
 import { showError } from '@lib/utils';
+import analytics from '@lib/analytics';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -60,7 +61,8 @@ export function PerformerAccountForm({
 
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
-
+  const { gaCode }: ISettings = useSelector((state: any) => state.settings);
+  const getAnalytics = analytics({ ga: gaCode });
   const { updating } = useSelector((state: any) => state.user);
   const [submitting, setSubmiting] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
@@ -76,6 +78,11 @@ export function PerformerAccountForm({
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
   const [phoneValue, setPhoneValue] = useState(user?.phone || null);
+  // current socials
+  const instagram = user?.instagram || undefined;
+  const tiktok = user?.tiktok || undefined;
+  const twitter = user?.twitter || undefined;
+  const bio = user?.bio || undefined;
   const dispatch = useDispatch();
   const { heights = [] } = bodyInfo;
 
@@ -93,7 +100,7 @@ export function PerformerAccountForm({
     }
   };
 
-  const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
+  const radioTabChange = ({ target: { value } }: RadioChangeEvent, type: string) => {
     setTeamType(value);
     setTeamTabValue(value);
     const tabName = teamOptions.filter((s) => s.value === value);
@@ -114,6 +121,10 @@ export function PerformerAccountForm({
   const onAvatarUploaded = (data: any) => {
     message.success('Changes saved');
     dispatch(updateCurrentUserAvatar(data.response.data.url));
+    getAnalytics.track('Photo Uploaded', {
+      user_id: user._id,
+      photo_id: data.response.data._id
+    });
   };
 
   const onCoverUploaded = (data: any) => {
@@ -148,6 +159,29 @@ export function PerformerAccountForm({
       education,
       dateOfBirth
     }));
+    if (data.instagram !== instagram) {
+      getAnalytics.track('Social Media Linked', {
+        user_id: user._id,
+        social_media_platform: 'instagram'
+      });
+    }
+    if (data.tiktok !== tiktok) {
+      getAnalytics.track('Social Media Linked', {
+        user_id: user._id,
+        social_media_platform: 'tiktok'
+      });
+    }
+    if (data.twitter !== twitter) {
+      getAnalytics.track('Social Media Linked', {
+        user_id: user._id,
+        social_media_platform: 'twitter'
+      });
+    }
+    if (data.bio !== bio) {
+      getAnalytics.track('Bio Updated', {
+        user_id: user._id
+      });
+    }
   };
 
   const getTeamsList = async (more = false, refresh = false) => {
@@ -223,7 +257,7 @@ export function PerformerAccountForm({
                 style={{ width: '100%' }}
                 placeholder="Select Sports"
               >
-                {teams.data.map((s : any) => (
+                {teams.data.map((s: any) => (
                   <Select.Option key={s._id} value={s.slug}>
                     {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                   </Select.Option>
@@ -455,7 +489,7 @@ export function PerformerAccountForm({
               validateTrigger={['onChange', 'onBlur']}
               rules={[
                 {
-                // eslint-disable-next-line prefer-regex-literals
+                  // eslint-disable-next-line prefer-regex-literals
                   pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
                   message: 'Please enter valid phone number format'
                 }]}

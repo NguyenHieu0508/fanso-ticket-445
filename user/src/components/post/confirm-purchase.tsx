@@ -1,5 +1,6 @@
 import { ImageWithFallback } from '@components/common';
 import { IFeed, ISettings, IUser } from '@interfaces/index';
+import analytics from '@lib/analytics';
 import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
 import { useStripe } from '@stripe/react-stripe-js';
@@ -29,9 +30,10 @@ function PurchaseFeedForm(props: IProps) {
   const [submiting, setSubmiting] = useState(false);
   const [checkoutSession, setCheckoutSession] = useState<any>(null);
   const {
-    paymentGateway, stripePublishableKey
+    paymentGateway, stripePublishableKey, gaCode
   } = useSelector((state: any) => state.settings) as ISettings;
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
+  const user: IUser = useSelector((state: any) => state.user.current);
 
   // checkout session
   const [fetchingCreateCheckout, setFetchingCreateCheckout] = useState<boolean>(false);
@@ -54,6 +56,12 @@ function PurchaseFeedForm(props: IProps) {
         payload.existCheckoutSessionId = checkoutSession.id;
       }
       const respCheckout = (await stripeService.createStripeCheckoutSession(payload)).data as any;
+      const getAnalytics = analytics({ ga: gaCode });
+      getAnalytics.track('Merchandise Purchased', {
+        user_id: user._id,
+        merchandise_id: feed._id,
+        purchase_amount: feed.price
+      });
       setCheckoutSession(respCheckout);
       await stripe.redirectToCheckout({
         sessionId: respCheckout.sessionId
