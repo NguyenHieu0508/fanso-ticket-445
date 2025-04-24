@@ -62,8 +62,8 @@ export class TeamService extends APIRequest {
     return this.get(this.buildUrl('/team/search', query));
   }
 
-  searchTeamsEndpoint() {
-    return '/team/search';
+  searchTeamsUrl() {
+    return '/team/user/search';
   }
 
   findTeamById(id: string) {

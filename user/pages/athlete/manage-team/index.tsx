@@ -3,7 +3,7 @@ import PageHeading from '@components/common/page-heading';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import dynamic from 'next/dynamic';
 
-const ManageTeamTabs = dynamic(() => import('@components/performer/tabs/manageTeamTabs'));
+const TeamManagerListing = dynamic(() => import('@components/team-page/list/team-manager-list'));
 
 function ManageTeam() {
   return (
@@ -11,7 +11,7 @@ function ManageTeam() {
       <SeoMetaHead pageTitle="Manage team" />
       <div className="main-container">
         <PageHeading icon={<TeamOutlined />} title="Manage team" />
-        {/* <ManageTeamTabs /> */}
+        <TeamManagerListing />
       </div>
     </>
   );

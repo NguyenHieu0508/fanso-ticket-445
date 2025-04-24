@@ -11,6 +11,7 @@ import { teamService } from '@services/team.service';
 import ManageTeamTabs from '@components/performer/tabs/manageTeamTabs';
 import { useSelector } from 'react-redux';
 import PageHeading from '@components/common/page-heading';
+import { cookieService } from '@services/cookies.service';
 import style from './member.module.scss';
 
 const { publicRuntimeConfig } = getConfig();
@@ -46,6 +47,13 @@ function Team({
       });
     }
   }, [router.query, error]);
+
+  useEffect(() => {
+    const previousStep = cookieService.getCookie('createTeamStep');
+    if (previousStep === 'create') {
+      cookieService.setCookie('createTeamStep', 'connectStripe', 5);
+    }
+  }, []);
 
   if (err) {
     return (

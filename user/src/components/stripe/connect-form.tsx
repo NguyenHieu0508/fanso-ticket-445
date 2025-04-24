@@ -32,7 +32,6 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         stripeService.loginLink({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id }),
         stripeService.retrieveStripeAccount({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id })
       ]);
-      // console.log('account ', account);
       setConnectUrl(loginLink.data.url);
       setConnectAccount(account.data);
     } finally {

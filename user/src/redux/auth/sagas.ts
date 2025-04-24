@@ -32,6 +32,8 @@ const authSagas = [
         const refPostId = cookieService.getCookie('refPostId');
         const performerId = cookieService.getCookie('performerSupport');
         const teamId = cookieService.getCookie('teamId');
+        const skipStripe = cookieService.getCookie('skipStripe');
+
         const currentPath = Router.asPath; // Get the current path
 
         const resp = (yield authService.login(payload)).data;
@@ -47,6 +49,9 @@ const authSagas = [
           if (team) {
             const teamPathName = userResp.data?._id?.toString() === team?.creatorId.toString() ? '/team/manager/[teamId]' : '/team/[teamId]';
             const teamQuery = userResp.data?._id?.toString() === team?.creatorId.toString() ? `/team/manager/${team?.slug || team._id}` : `/team/${team?.slug || team._id}`;
+            if (skipStripe) {
+              return Router.push(`team/skip-stripe?id=${team._id}`);
+            }
             return Router.push({
               pathname: teamPathName,
               query: { teamId: team?.slug || team._id }

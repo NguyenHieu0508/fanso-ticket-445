@@ -4,10 +4,11 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { FormTeam } from '@components/team-page/form-team';
 import { teamService } from '@services/team.service';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import {
   EditOutlined, UserAddOutlined
 } from '@ant-design/icons';
+import { useRouter } from 'next/router';
 import styles from './tabs.module.scss';
 
 const RosterPage = dynamic(() => import('@components/team-page/member/member-table'));
@@ -18,6 +19,11 @@ interface IProp {
 }
 
 function ManageTeamTabs({ team } : IProp) {
+  const router = useRouter();
+  const {
+    tab
+  } = router.query;
+  const [defaultTab] = useState(tab || 'stripe') as any;
   const [submitting, setSubmitting] = useState(false);
   const submit = async (data: any) => {
     try {
@@ -37,7 +43,7 @@ function ManageTeamTabs({ team } : IProp) {
   return (
     <div className={styles.account_tabs}>
       <Tabs
-        defaultActiveKey="stripe"
+        defaultActiveKey={defaultTab}
         size="large"
       >
         <Tabs.TabPane

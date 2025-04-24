@@ -14,17 +14,23 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
-import { DataResponse, getConfig } from 'src/kernel';
+import { DataResponse, PageableData, getConfig } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
-import { TeamService } from '../services';
-import { CreateTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload } from '../payloads';
+import { TeamService, TeamSearchService } from '../services';
+import {
+  CreateTeamPayload, ResponseJoinTeamPayload, TeamSearchRequest, UpdateTeamPayload
+} from '../payloads';
+import { TeamDto } from '../dtos';
 
 @Controller('team')
 export class TeamController {
-  constructor(private readonly teamService: TeamService) {}
+  constructor(
+    private readonly teamService: TeamService,
+    private readonly teamSearchService: TeamSearchService
+  ) {}
 
   @Get('/:slug')
   @UseGuards(LoadUser)
@@ -35,6 +41,15 @@ export class TeamController {
   @CurrentUser() user: UserDto
   ) {
     const data = await this.teamService.findBySlug(slug, user);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/user/search')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  async searchTeams(@Query() req: TeamSearchRequest): Promise<DataResponse<PageableData<TeamDto>>> {
+    const data = await this.teamSearchService.search(req);
     return DataResponse.ok(data);
   }
 

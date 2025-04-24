@@ -1,23 +1,23 @@
 import {
-  Table, Avatar
+  Table, Avatar,
+  Tag,
+  PaginationProps
 } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
-// import { DropdownAction } from '@components/common/dropdown-action';
+import { DropdownAction } from '@components/common/dropdown-action';
 import { ITeam } from '@interfaces/team';
 
 interface IProps {
   dataSource: any;
   rowKey: string;
   loading: boolean;
-  pagination: {};
   onChange: Function;
-  deleteTeam: Function;
+  pagination:PaginationProps;
 }
 
 export function TableListTeam(props: IProps) {
-  const { deleteTeam } = props;
   const columns = [
     {
       title: 'Logo',
@@ -39,19 +39,35 @@ export function TableListTeam(props: IProps) {
       dataIndex: 'name'
     },
     {
-      title: 'Player of the Week',
-      dataIndex: 'playerOfTheWeek',
-      render(athlete, record) {
-        if (athlete) {
-          return (
-            <>
-              <Avatar src={athlete?.avatar || '/no-avatar.jpg'} />
-            &nbsp;
-              {athlete?.name || athlete?.username || 'N/A'}
-            </>
-          );
+      title: 'Num of Staff',
+      dataIndex: 'owners',
+      render: (owners, record : ITeam) => (
+        <p>
+          {owners?.length || 0}
+        </p>
+      )
+    },
+    {
+      title: 'Num of Roster',
+      dataIndex: 'memberIds',
+      render: (memberIds, record : ITeam) => (
+        <p>
+          {memberIds?.length || 0}
+        </p>
+      )
+    },
+    {
+      title: 'Stripe',
+      dataIndex: 'isStripeConnected',
+      render(status: boolean, record: any) {
+        switch (status) {
+          case true:
+            return <Tag color="#00c12c">Connected</Tag>;
+          case false:
+            return <Tag color="#FFCF00">Not Connected</Tag>;
+          default:
+            return <Tag color="pink">{status}</Tag>;
         }
-        return null;
       }
     },
     {
@@ -63,52 +79,32 @@ export function TableListTeam(props: IProps) {
       }
     },
     {
-      title: 'Updated On',
-      dataIndex: 'updatedAt',
-      sorter: true,
-      render(date: Date) {
-        return <span>{formatDate(date)}</span>;
-      }
+      title: 'Action',
+      dataIndex: '_id',
+      render: (id: string) => (
+        <DropdownAction
+          menuOptions={[
+            {
+              key: 'update',
+              name: 'Update',
+              children: (
+                <Link
+                  href={{
+                    pathname: '/team/manager/[id]',
+                    query: { id }
+                  }}
+                  as={`/team/manager/${id}`}
+                >
+                  <EditOutlined />
+                  {' '}
+                  Update
+                </Link>
+              )
+            }
+          ]}
+        />
+      )
     }
-    // {
-    //   title: 'Action',
-    //   dataIndex: '_id',
-    //   render: (id: string) => (
-    //     <DropdownAction
-    //       menuOptions={[
-    //         {
-    //           key: 'update',
-    //           name: 'Update',
-    //           children: (
-    //             <Link
-    //               href={{
-    //                 pathname: '/teams/update/[id]',
-    //                 query: { id }
-    //               }}
-    //               as={`/teams/update/${id}`}
-    //             >
-    //               <EditOutlined />
-    //               {' '}
-    //               Update
-    //             </Link>
-    //           )
-    //         },
-    //         {
-    //           key: 'delete',
-    //           name: 'Delete',
-    //           children: (
-    //             <a>
-    //               <DeleteOutlined />
-    //               {' '}
-    //               Delete
-    //             </a>
-    //           ),
-    //           onClick: () => deleteTeam && deleteTeam(id)
-    //         }
-    //       ]}
-    //     />
-    //   )
-    // }
   ];
   const {
     dataSource, rowKey, loading, pagination, onChange

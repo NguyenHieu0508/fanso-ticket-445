@@ -32,7 +32,7 @@ import PhoneInput from 'react-phone-number-input';
 import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -121,6 +121,16 @@ function FormRegisterTeam({
   const [sort, setSort] = useState('asc');
   const [phoneValue, setPhoneValue] = useState(null);
   const [isAgreed, setIsAgreed] = useState(false);
+  const router = useRouter();
+  const {
+    skipStripe
+  } = router.query;
+
+  useEffect(() => {
+    if (skipStripe) {
+      cookieService.setCookie('skipStripe', true, 5);
+    }
+  }, []);
 
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
 
@@ -269,6 +279,9 @@ function FormRegisterTeam({
         ...teamValues, creatorId: user?._id, creatorRole, educationType
       }) as ITeam;
       if (team) {
+        if (skipStripe) {
+          return Router.push(`/team/skip-stripe?id=${team._id}`);
+        }
         currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
         message.success('Team created successfully');
       }
