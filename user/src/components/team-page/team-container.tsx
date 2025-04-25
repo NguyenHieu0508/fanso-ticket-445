@@ -176,6 +176,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
     }
     getTeamBalances();
   }, [currentUser]);
+
   return (
     <div className={style['team-container']}>
       <div className="main-container">
@@ -281,7 +282,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </a>
                 </Descriptions.Item>
               )}
-              {!team.isStripeConnected && (
+              {!team.isStripeConnected && currentUser?._id?.toString() === team?.creatorId?.toString() && (
               <Alert
                 type="warning"
                 message={(

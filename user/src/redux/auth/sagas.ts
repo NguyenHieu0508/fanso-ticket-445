@@ -50,7 +50,7 @@ const authSagas = [
             const teamPathName = userResp.data?._id?.toString() === team?.creatorId.toString() ? '/team/manager/[teamId]' : '/team/[teamId]';
             const teamQuery = userResp.data?._id?.toString() === team?.creatorId.toString() ? `/team/manager/${team?.slug || team._id}` : `/team/${team?.slug || team._id}`;
             if (skipStripe) {
-              return Router.push(`team/skip-stripe?id=${team._id}`);
+              return Router.push(`/team/skip-stripe?id=${team._id}`);
             }
             return Router.push({
               pathname: teamPathName,
@@ -84,6 +84,9 @@ const authSagas = [
             if (team) {
               const teamPathName = userResp.data?._id?.toString() === team?.creatorId.toString() ? '/team/manager/[teamId]' : '/team/[teamId]';
               const teamQuery = userResp.data?._id?.toString() === team?.creatorId.toString() ? `/team/manager/${team?.slug || team._id}` : `/team/${team?.slug || team._id}`;
+              if (skipStripe) {
+                return Router.push(`/team/skip-stripe?id=${team._id}`);
+              }
               return Router.push({
                 pathname: teamPathName,
                 query: { teamId: team?.slug || team._id }

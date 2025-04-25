@@ -279,7 +279,7 @@ function FormRegisterTeam({
         ...teamValues, creatorId: user?._id, creatorRole, educationType
       }) as ITeam;
       if (team) {
-        if (skipStripe) {
+        if (skipStripe && currentUser._id) {
           return Router.push(`/team/skip-stripe?id=${team._id}`);
         }
         currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
