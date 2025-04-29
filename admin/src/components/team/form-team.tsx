@@ -43,10 +43,14 @@ export function FormTeam({
   team = null, onBeforeUpload, submit, submitting
 }: IProps) {
   const [loading, setLoading] = useState(false);
-  const [firstLoadPerformer, setFirstLoadPerformer] = useState(false);
+  const [firstLoadRoster, setFirstLoadRoster] = useState(false);
+  const [firstLoadStaff, setFirstLoadStaff] = useState(false);
+
   const [firstLoadNonUser, setFirstLoadNonUser] = useState(false);
   const [nonUsers, setNonUsers] = useState([]);
-  const [performers, setPerformers] = useState([]);
+  const [rosters, setRosters] = useState([]);
+  const [staffs, setStaffs] = useState([]);
+
   const [formRef] = Form.useForm();
   const [uploadPercentage, setUploadPercentage] = useState(0);
   const [posterUrl, setPosterUrl] = useState('');
@@ -56,18 +60,35 @@ export function FormTeam({
     authorization: authService.getToken()
   };
 
-  const getPerformers = debounce(async (q = '', performerIds = []) => {
+  const getRosters = debounce(async (q = '', performerIds = []) => {
     try {
       setLoading(true);
       const resp = await (await performerService.search({
         q, performerIds: performerIds || '', limit: 99, status: 'active'
       })).data;
-      setPerformers(resp.data || []);
-      setFirstLoadPerformer(true);
+      setRosters(resp.data || []);
+      setFirstLoadRoster(true);
     } catch (e) {
       const err = await e;
       message.error(err?.message || 'Error occured');
-      setFirstLoadPerformer(true);
+      setFirstLoadRoster(true);
+    } finally {
+      setLoading(false);
+    }
+  }, 500);
+
+  const getStaffs = debounce(async (q = '', performerIds = []) => {
+    try {
+      setLoading(true);
+      const resp = await (await performerService.search({
+        q, performerIds: performerIds || '', limit: 99, status: 'active'
+      })).data;
+      setStaffs(resp.data || []);
+      setFirstLoadStaff(true);
+    } catch (e) {
+      const err = await e;
+      message.error(err?.message || 'Error occured');
+      setFirstLoadStaff(true);
     } finally {
       setLoading(false);
     }
@@ -99,7 +120,8 @@ export function FormTeam({
   useEffect(() => {
     team && setPosterUrl(team?.poster?.url);
     team && setSupportBannerUrl(team?.supportBanner?.url);
-    getPerformers();
+    getRosters('', team?.memberIds);
+    getStaffs('', team?.owners);
     getNonUsers();
   }, []);
 
@@ -164,7 +186,7 @@ export function FormTeam({
             name="memberIds"
             rules={[{ required: true, message: 'Please select at least one member!' }]}
           >
-            {firstLoadPerformer && (
+            {firstLoadRoster && (
             <Select
               defaultValue={team?.memberIds || []}
               mode="multiple"
@@ -172,12 +194,12 @@ export function FormTeam({
               showSearch
               placeholder="Search athletes here"
               optionFilterProp="children"
-              onSearch={getPerformers.bind(this)}
+              onSearch={getRosters.bind(this)}
               loading={loading}
             >
-              {performers
-                && performers.length > 0
-                && performers.map((p) => (
+              {rosters
+                && rosters.length > 0
+                && rosters.map((p) => (
                   <Select.Option key={p._id} value={p._id}>
                     <Avatar src={p?.avatar || '/no-avatar.jpg'} />
                     {' '}
@@ -195,7 +217,7 @@ export function FormTeam({
           >
             {firstLoadNonUser && (
             <Select
-              defaultValue={team?.memberIds || []}
+              defaultValue={team?.virtualMemberIds || []}
               mode="multiple"
               style={{ width: '100%' }}
               showSearch
@@ -223,7 +245,7 @@ export function FormTeam({
             label="Staffs"
             rules={[{ required: true, message: 'Please select at least one owner!' }]}
           >
-            {firstLoadPerformer && (
+            {firstLoadStaff && (
             <Select
               defaultValue={team?.memberIds || []}
               mode="multiple"
@@ -231,12 +253,12 @@ export function FormTeam({
               showSearch
               placeholder="Search athletes here"
               optionFilterProp="children"
-              onSearch={getPerformers.bind(this)}
+              onSearch={getStaffs.bind(this)}
               loading={loading}
             >
-              {performers
-                && performers.length > 0
-                && performers.map((p) => (
+              {staffs
+                && staffs.length > 0
+                && staffs.map((p) => (
                   <Select.Option key={p._id} value={p._id}>
                     <Avatar src={p?.avatar || '/no-avatar.jpg'} />
                     {' '}
@@ -249,13 +271,11 @@ export function FormTeam({
         </Col>
         <Col md={12} xs={24}>
           <Form.Item name="playerOfTheWeekId" label="Player of the Week">
-            {firstLoadPerformer && (
             <SelectPerformerDropdown
               onSelect={(val) => setFormVal('playerOfTheWeekId', val)}
               disabled={loading}
               defaultValue={team?.playerOfTheWeekId}
             />
-            )}
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -264,13 +284,11 @@ export function FormTeam({
             label="Creator"
             rules={[{ required: true, message: 'Please select creator account' }]}
           >
-            {firstLoadPerformer && (
             <SelectPerformerDropdown
               onSelect={(val) => setFormVal('creatorId', val)}
               disabled={loading}
               defaultValue={team?.creatorId}
             />
-            )}
           </Form.Item>
         </Col>
         <Col xs={24} md={24}>

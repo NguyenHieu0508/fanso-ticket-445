@@ -26,6 +26,9 @@ export class PerformerSearchPayload extends SearchRequest {
   @IsOptional()
     performerIds: string;
 
+  @IsOptional()
+    includedIds: string;
+
   @ApiProperty()
   @IsString()
   @IsOptional()

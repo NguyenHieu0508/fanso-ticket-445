@@ -32,24 +32,42 @@ export class PerformerSearchService {
   public async adminSearch(
     req: PerformerSearchPayload
   ): Promise<PageableData<PerformerDto>> {
+    const isVirtual = req.isVirtualPerformer === 'true';
+
     const query = {
       $or: [
         { isVirtualPerformer: { $exists: false } },
         { isVirtualPerformer: false }
       ]
     } as any;
+
+    if (req.isVirtualPerformer) {
+      delete query.$or;
+      query.isVirtualPerformer = req.isVirtualPerformer === 'true';
+    }
     if (req.q) {
       const regexp = new RegExp(
         req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
       const searchValue = { $regex: regexp };
-      query.$or = [
-        { firstName: searchValue },
-        { lastName: searchValue },
-        { name: searchValue },
-        { username: searchValue },
-        { email: searchValue }
+
+      query.$and = [isVirtual ? {
+        $or: [
+          { isVirtualPerformer: { $exists: false } },
+          { isVirtualPerformer: false }
+        ]
+      } : { isVirtualPerformer: true },
+      {
+        $or:
+          [
+            { firstName: searchValue },
+            { lastName: searchValue },
+            { name: searchValue },
+            { username: searchValue },
+            { email: searchValue }
+          ]
+      }
       ];
     }
     if (req.performerIds) {
@@ -57,10 +75,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender', 'status',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation'].forEach((f) => {
-        if (req[f]) {
-          query[f] = req[f];
-        }
-      });
+      if (req[f]) {
+        query[f] = req[f];
+      }
+    });
     if (req.verifiedDocument) {
       query.verifiedDocument = req.verifiedDocument === 'true';
     }
@@ -83,9 +101,7 @@ export class PerformerSearchService {
       query.autoFollowNewPerformer = req.autoFollowNewPerformer === 'true';
     }
 
-    if (req.isVirtualPerformer) {
-      query.isVirtualPerformer = req.isVirtualPerformer === 'true';
-    }
+    if (req.includedIds) query._id = { $in: req.includedIds };
 
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
@@ -103,6 +119,7 @@ export class PerformerSearchService {
         $lte: toDate
       };
     }
+
     let sort = {
       isOnline: -1
     } as any;
@@ -122,6 +139,7 @@ export class PerformerSearchService {
         { stripeAccountId: searchValue }
       ];
     }
+
     const [data, total] = await Promise.all([
       this.performerModel
         .find(query)
@@ -185,10 +203,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'sport', 'education'].forEach((f) => {
-        if (req[f]) {
-          query[f] = req[f];
-        }
-      });
+      if (req[f]) {
+        query[f] = req[f];
+      }
+    });
 
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
