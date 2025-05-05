@@ -65,7 +65,7 @@ export function CoverUpload({
   };
 
   return (
-    <ImgCrop aspect={1076 / 230} cropShape="rect" quality={1} modalTitle="Edit cover image" modalWidth={767}>
+    <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle="Edit cover image (recommend 1080x230)" modalWidth={767}>
       <Upload
         accept="image/*"
         name={options.fieldName || 'file'}
