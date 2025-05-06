@@ -64,7 +64,7 @@ export function FormTeam({
     try {
       setLoading(true);
       const resp = await (await performerService.search({
-        q, performerIds: performerIds || '', limit: 99, status: 'active'
+        q, includedIds: performerIds || '', limit: 99, status: 'active'
       })).data;
       setRosters(resp.data || []);
       setFirstLoadRoster(true);
@@ -81,7 +81,7 @@ export function FormTeam({
     try {
       setLoading(true);
       const resp = await (await performerService.search({
-        q, performerIds: performerIds || '', limit: 99, status: 'active'
+        q, includedIds: performerIds || '', limit: 99, status: 'active'
       })).data;
       setStaffs(resp.data || []);
       setFirstLoadStaff(true);

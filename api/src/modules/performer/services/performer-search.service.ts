@@ -50,22 +50,21 @@ export class PerformerSearchService {
         req.q.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, ''),
         'i'
       );
-      const searchValue = { $regex: regexp };
-
-      query.$and = [isVirtual ? {
+      delete query.$or;
+      query.$and = [isVirtual ? { isVirtualPerformer: true } : {
         $or: [
           { isVirtualPerformer: { $exists: false } },
           { isVirtualPerformer: false }
         ]
-      } : { isVirtualPerformer: true },
+      },
       {
         $or:
           [
-            { firstName: searchValue },
-            { lastName: searchValue },
-            { name: searchValue },
-            { username: searchValue },
-            { email: searchValue }
+            { firstName: { $regex: regexp } },
+            { lastName: { $regex: regexp } },
+            { name: { $regex: regexp } },
+            { username: { $regex: regexp } },
+            { email: { $regex: regexp } }
           ]
       }
       ];
@@ -182,7 +181,10 @@ export class PerformerSearchService {
       status: PERFORMER_STATUSES.ACTIVE,
       verifiedDocument: true,
       hideAccount: false,
-      isVirtualPerformer: { $exists: false }
+      $or: [
+        { isVirtualPerformer: { $exists: false } },
+        { isVirtualPerformer: false }
+      ]
     } as any;
     if (req.q) {
       const regexp = new RegExp(
@@ -248,7 +250,7 @@ export class PerformerSearchService {
       query._id = { $nin: perIds };
     }
     if (req.showBothRealAndVirtualPerformer) {
-      delete query.isVirtualPerformer;
+      delete query.$or;
       delete query.verifiedDocument;
     }
     if (req.teamId) {
