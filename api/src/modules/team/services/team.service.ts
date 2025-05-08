@@ -243,7 +243,7 @@ export class TeamService {
 
   async updateTeam(teamId: string, updateTeamPayload: CreateTeamPayload): Promise<TeamDto> {
     const {
-      memberIds, slug, virtualMemberIds, owners
+      slug
     } = updateTeamPayload;
 
     const team = await this.findById(teamId);
@@ -256,7 +256,9 @@ export class TeamService {
     if (slug !== team.slug && slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
-    const oldMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds, team.owners)));
+    const oldMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds)));
+    const oldManagerIds = team.owners;
+
     merge(team, updateTeamPayload);
     if (updateTeamPayload.owners) {
       team.owners = updateTeamPayload.owners;
@@ -270,16 +272,27 @@ export class TeamService {
     }
     team.updatedAt = new Date();
     await team.save();
-    const newMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds, team.owners)));
+    const newMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds))).map((id) => id.toString());
+    const newManagerIds = team.owners.map((id) => id.toString());
 
     await this.performerService.updateMany(
-      { _id: { $in: Array.from(new Set(memberIds.concat(virtualMemberIds, owners))) } },
+      { _id: { $in: Array.from(new Set(team.memberIds.concat(team.virtualMemberIds))) } },
       { $addToSet: { teamIds: team._id } }
     );
-    if (oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId))) {
+    await this.performerService.updateMany(
+      { _id: { $in: team.owners } },
+      { $addToSet: { teamManageIds: team._id } }
+    );
+    if (oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId.toString()))) {
       await this.performerService.updateMany(
-        { _id: { $in: oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId)) } },
+        { _id: { $in: oldMemberIds.filter((memberId) => !newMemberIds.includes(memberId.toString())) } },
         { $pull: { teamIds: team._id } }
+      );
+    }
+    if (oldManagerIds.filter((memberId) => !newManagerIds.includes(memberId.toString()))) {
+      await this.performerService.updateMany(
+        { _id: { $in: oldManagerIds.filter((memberId) => !newManagerIds.includes(memberId.toString())) } },
+        { $pull: { teamManageIds: team._id } }
       );
     }
     const dto = new TeamDto(team.toObject());
