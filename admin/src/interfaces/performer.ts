@@ -80,12 +80,13 @@ export interface IPerformer {
   team: any;
   sport: any;
   education: any;
-  educationType : string;
-  supportText : string;
-  adminSupportText : string;
-  receiveSupport : string;
+  educationType: string;
+  supportText: string;
+  adminSupportText: string;
+  receiveSupport: string;
   receiveSuperSupport: string;
-  schoolName : string;
+  schoolName: string;
+  otherSchool: any;
 }
 
 export interface IBankingSetting {

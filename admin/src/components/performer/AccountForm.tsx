@@ -120,8 +120,8 @@ export class AccountForm extends PureComponent<IProps> {
     schools: { data: [], total: 0 },
     teams: { data: [], total: 0 },
     states: [],
-    showSchoolName: false,
-    showSelectCollege: true,
+    selectedSchool: 'College',
+    isOtherCollege: false,
     educationPage: 1,
     teamPage: 1,
     limit: 99,
@@ -152,8 +152,7 @@ export class AccountForm extends PureComponent<IProps> {
         educationTabValue: performer?.educationType || 'Other',
         educationTabName: performer?.schoolName ? 'High School' : 'College',
         educationType: performer?.schoolName ? 'High School' : 'College',
-        showSchoolName: ['Other', 'High School'].includes(performer?.educationType),
-        showSelectCollege: !performer?.schoolName
+        selectedSchool: performer?.educationType || 'College'
       });
     }
   }
@@ -221,8 +220,7 @@ export class AccountForm extends PureComponent<IProps> {
           educationType: value,
           educationTabValue: value,
           educationTabName: educationOptions.find((s) => s.value === value)?.label,
-          showSchoolName: value === 'High School' || value === 'Other',
-          showSelectCollege: value === 'College'
+          selectedSchool: value
         });
         break;
       case 'sport':
@@ -237,10 +235,6 @@ export class AccountForm extends PureComponent<IProps> {
         return false;
     }
     return true;
-  };
-
-  handleSelectEducation = async (item) => {
-    this.setState({ showSchoolName: item.id === 'other' });
   };
 
   handleLoadMore = (type: string) => {
@@ -304,6 +298,17 @@ export class AccountForm extends PureComponent<IProps> {
     }
   };
 
+  handleSelectEducation = async (item) => {
+    this.setState({
+      isOtherCollege: item === 'other'
+    });
+    if (item === 'other') {
+      this.setState({
+        educationType: 'Other'
+      });
+    }
+  };
+
   render() {
     const {
       performer,
@@ -328,8 +333,8 @@ export class AccountForm extends PureComponent<IProps> {
       teamTabName,
       schools,
       teams,
-      showSelectCollege,
-      showSchoolName,
+      selectedSchool,
+      isOtherCollege,
       loading,
       phoneValue,
       states
@@ -373,7 +378,8 @@ export class AccountForm extends PureComponent<IProps> {
               ...performer,
               dateOfBirth: dayjs(performer?.dateOfBirth || ''),
               sport: (performer.sport && performer.sport.slug),
-              education: (performer.education && performer.education.id)
+              education: (performer.education && performer.education.id),
+              otherSchoolName: performer?.otherSchool?.displayName
             }
             : {
               country: 'US',
@@ -427,16 +433,16 @@ export class AccountForm extends PureComponent<IProps> {
           <Col span={24} style={{ textAlign: 'center' }}>
             <Space direction="vertical">
               <Radio.Group options={educationOptions} onChange={(val) => this.radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
-              {showSelectCollege && (
+              {selectedSchool === 'College' && (
                 <Form.Item name="education" rules={[{ required: true }]}>
                   <Select
                     style={{ width: '100%' }}
                     placeholder={`Select ${educationTabName}`}
-                    onChange={this.handleSelectEducation}
                     loading={loading}
                     // className={classNames(style['search-box'])}
                     onPopupScroll={this.handlePopupScroll.bind(this, 'school')}
                     onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
+                    onSelect={(item) => this.handleSelectEducation(item)}
                   >
 
                     {otherCollege.concat(schools.data).map((s: any) => (
@@ -449,55 +455,71 @@ export class AccountForm extends PureComponent<IProps> {
               )}
             </Space>
           </Col>
-          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
-            <Form.Item
-              name="schoolName"
-              validateTrigger={['onChange', 'onBlur']}
-              rules={[{ required: !!showSchoolName }]}
-            >
-              <Input placeholder="School Name" autoCapitalize="none" />
-            </Form.Item>
-          </Col>
-          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
-            <Form.Item
-              name="schoolCity"
-              validateTrigger={['onChange', 'onBlur']}
-            >
-              <Input placeholder="City" autoCapitalize="none" />
-            </Form.Item>
-          </Col>
-          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
-            <Form.Item name="schoolCountry">
-              <Select
-                showSearch
-                onChange={(val: string) => this.handleGetStates(val)}
-              >
-                {COUNTRIES.map((country) => (
-                  <Select.Option key={country.code} value={country.code} style={{ display: 'flex', alignItems: 'center' }}>
+          {selectedSchool === 'High School' && (
+            <>
+              <Col md={12} xs={24}>
+                <Form.Item
+                  name="schoolName"
+                  validateTrigger={['onChange', 'onBlur']}
+                  rules={[{ required: educationType === 'High School' }]}
+                >
+                  <Input placeholder="School Name" autoCapitalize="none" />
+                </Form.Item>
+              </Col>
+              <Col md={12} xs={24}>
+                <Form.Item
+                  name="schoolCity"
+                  validateTrigger={['onChange', 'onBlur']}
+                >
+                  <Input placeholder="City" autoCapitalize="none" />
+                </Form.Item>
+              </Col>
+              <Col md={12} xs={24}>
+                <Form.Item name="schoolCountry">
+                  <Select
+                    showSearch
+                    onChange={(val: string) => this.handleGetStates(val)}
+                  >
+                    {COUNTRIES.map((country) => (
+                      <Select.Option key={country.code} value={country.code} style={{ display: 'flex', alignItems: 'center' }}>
 
-                    <Image height={20} width={20} src={country.flag} alt="flag" />
-                    &nbsp;&nbsp;
-                    {country.name}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col md={12} xs={24} style={{ display: showSchoolName ? 'block' : 'none' }}>
-            <Form.Item name="schoolState">
-              <Select
-                placeholder="State"
-                optionFilterProp="label"
-                showSearch
+                        <Image height={20} width={20} src={country.flag} alt="flag" />
+                        &nbsp;&nbsp;
+                        {country.name}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col md={12} xs={24}>
+                <Form.Item name="schoolState">
+                  <Select
+                    placeholder="State"
+                    optionFilterProp="label"
+                    showSearch
+                  >
+                    {states.map((state) => (
+                      <Select.Option value={state} label={state} key={state}>
+                        {state}
+                      </Select.Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+            </>
+          )}
+          {(selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege)) && (
+            <Col span={24}>
+              <Form.Item
+                name="otherSchoolName"
+                validateTrigger={['onChange', 'onBlur']}
+                rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
+                label="School Name"
               >
-                {states.map((state) => (
-                  <Select.Option value={state} label={state} key={state}>
-                    {state}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
+                <Input placeholder="School Name" autoCapitalize="none" disabled={performer?.otherSchool?.displayName} />
+              </Form.Item>
+            </Col>
+          )}
           <Divider>Sport</Divider>
           <Col span={24} style={{ textAlign: 'center' }}>
             <Space direction="vertical">

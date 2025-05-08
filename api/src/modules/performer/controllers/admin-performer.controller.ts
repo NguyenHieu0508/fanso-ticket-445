@@ -29,7 +29,6 @@ import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { UserDto } from 'src/modules/user/dtos';
 import { FollowService } from 'src/modules/follow/services/follow.service';
-import { SchoolCreatePayload } from 'src/modules/performer/payloads/school.payload';
 import {
   PerformerCreatePayload,
   PerformerUpdatePayload,
@@ -37,7 +36,8 @@ import {
   PaymentGatewaySettingPayload,
   CommissionSettingPayload,
   BankingSettingPayload,
-  NonUserCreatePayload
+  NonUserCreatePayload,
+  SchoolCreatePayload
 } from '../payloads';
 import { PerformerDto } from '../dtos';
 import { PerformerService, PerformerSearchService } from '../services';

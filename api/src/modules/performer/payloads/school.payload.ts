@@ -37,3 +37,9 @@ export class SchoolCreatePayload {
   @IsOptional()
   division: string;
 }
+
+export class OtherSchoolPayload {
+  @IsString()
+  @IsNotEmpty()
+  status: string;
+}
