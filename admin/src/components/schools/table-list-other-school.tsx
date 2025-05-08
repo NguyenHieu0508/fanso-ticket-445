@@ -1,0 +1,117 @@
+import { DropdownAction } from '@components/common';
+import { IOtherSchool } from '@interfaces/school';
+import { formatDate } from '@lib/date';
+import { showError } from '@lib/message';
+import { performerService } from '@services/performer.service';
+import {
+  Avatar, message, PaginationProps, Table, Tag
+} from 'antd';
+import { isMobile } from 'react-device-detect';
+
+interface IProps {
+  dataSource: any;
+  rowKey: string;
+  loading: boolean;
+  pagination: PaginationProps;
+  onChange: Function;
+  mutate: any;
+}
+export function TableListOtherSchool({
+  dataSource, rowKey, loading, pagination, onChange, mutate
+}: IProps) {
+  const handleStatus = async (id: string, status: string) => {
+    try {
+      await performerService.handleStatus(id, { status });
+      message.success('Status update successful');
+      mutate();
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  const columns = [
+    {
+      title: 'Object',
+      render: (record: IOtherSchool) => (
+        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <Avatar src={record.objectInfo.avatar || record.objectInfo.logo?.url || '/no-avatar.jpg'} />
+          {record.objectInfo.name || record.objectInfo.username || record.objectInfo.slug}
+        </span>
+      )
+    },
+    {
+      title: 'Type',
+      dataIndex: 'objectType',
+      render(type) {
+        switch (type) {
+          case 'performer':
+            return <Tag color="blue">Athlete</Tag>;
+          case 'team':
+            return <Tag color="volcano">Team</Tag>;
+          default: return <Tag color="default">{type}</Tag>;
+        }
+      }
+    },
+    {
+      title: 'School Name',
+      dataIndex: 'displayName'
+    },
+    {
+      title: 'Created At',
+      dataIndex: 'createdAt',
+      sorter: true,
+      render(date: Date) {
+        return <span>{formatDate(date)}</span>;
+      }
+    },
+    {
+      title: 'Updated On',
+      dataIndex: 'updatedAt',
+      sorter: true,
+      render(date: Date) {
+        return <span>{formatDate(date)}</span>;
+      }
+    },
+    {
+      title: 'Status',
+      render(record: any) {
+        if (record.status === 'approved') {
+          return <Tag color="green">Approved</Tag>;
+        } if (record.status === 'rejected') {
+          return <Tag color="red">Rejected</Tag>;
+        }
+        return (
+          <DropdownAction
+            menuOptions={[
+              {
+                key: 'approve',
+                name: 'approve',
+                children: <a aria-hidden onClick={() => handleStatus(record._id, 'approved')}>Approve</a>
+              }
+              // {
+              //   key: 'reject',
+              //   name: 'reject',
+              //   children: <a aria-hidden onClick={() => handleStatus(record._id, 'rejected')}>Reject</a>
+              // }
+            ]}
+          />
+        );
+      }
+    }
+  ];
+
+  return (
+    <Table
+      dataSource={dataSource}
+      columns={columns}
+      rowKey={rowKey}
+      loading={loading}
+      pagination={{
+        ...pagination,
+        position: ['bottomCenter'],
+        simple: isMobile
+      }}
+      onChange={onChange.bind(this)}
+    />
+  );
+}

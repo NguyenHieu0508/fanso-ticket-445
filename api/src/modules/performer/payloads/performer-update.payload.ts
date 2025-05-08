@@ -8,7 +8,9 @@ import {
   Min,
   IsNumber,
   IsBoolean,
-  IsDateString
+  IsDateString,
+  ValidateIf,
+  IsNotEmpty
 } from 'class-validator';
 import { Username } from 'src/modules/user/validators/username.validator';
 import { GENDERS } from 'src/modules/user/constants';
@@ -399,4 +401,15 @@ export class PerformerUpdatePayload extends SelfUpdatePayload {
   @IsBoolean()
   @IsOptional()
   isShowStats: boolean;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  educationType: string;
+
+  @ApiProperty()
+  @IsString()
+  @ValidateIf((o) => o.educationType === 'Other')
+  @IsNotEmpty()
+  otherSchoolName: string;
 }

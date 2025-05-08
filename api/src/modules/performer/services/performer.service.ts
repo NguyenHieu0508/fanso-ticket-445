@@ -41,7 +41,6 @@ import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { StripeService } from 'src/modules/payment/services';
 import { TeamService } from 'src/modules/team/services';
-import { SchoolCreatePayload } from 'src/modules/performer/payloads/school.payload';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -49,6 +48,7 @@ import {
 } from '../exceptions';
 import {
   BankingModel,
+  OtherSchoolModel,
   PaymentGatewaySettingModel,
   PerformerModel,
   ReferralModel,
@@ -63,9 +63,11 @@ import {
   PerformerCreatePayload,
   PerformerRegisterPayload,
   PerformerUpdatePayload,
+  SchoolCreatePayload,
   SelfUpdatePayload
 } from '../payloads';
 import {
+  OTHER_SCHOOL_PROVIDER,
   PERFORMER_BANKING_SETTING_MODEL_PROVIDER,
   PERFORMER_MODEL_PROVIDER,
   PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER,
@@ -112,7 +114,9 @@ export class PerformerService {
     @Inject(PERFORMER_PAYMENT_GATEWAY_SETTING_MODEL_PROVIDER)
     private readonly paymentGatewaySettingModel: Model<PaymentGatewaySettingModel>,
     @Inject(PERFORMER_BANKING_SETTING_MODEL_PROVIDER)
-    private readonly bankingSettingModel: Model<BankingModel>
+    private readonly bankingSettingModel: Model<BankingModel>,
+    @Inject(OTHER_SCHOOL_PROVIDER)
+    private readonly otherSchoolModel: Model<OtherSchoolModel>
   ) {
     this.queueEventService.subscribe(
       'CONVERT_WELCOME_VIDEO_CHANNEL',
@@ -353,6 +357,12 @@ export class PerformerService {
     dto.ccbillSetting = ccbillSetting;
     dto.education = schoolInfo;
     dto.sport = sportInfo;
+    const otherSchool = await this.otherSchoolModel.findOne({
+      objectId: performer._id
+    });
+    if (otherSchool) {
+      dto.otherSchool = otherSchool;
+    }
     return dto;
   }
 
@@ -361,6 +371,8 @@ export class PerformerService {
     const performer = await this.performerModel.findById(id);
     if (!performer) throw new EntityNotFoundException();
     await this.performerModel.deleteOne({ _id: id });
+    const otherSchool = await this.otherSchoolModel.findOne({ objectId: id });
+    if (otherSchool) await this.otherSchoolModel.deleteOne({ _id: otherSchool._id });
     await this.queueEventService.publish(DELETE_PERFORMER_CHANNEL, {
       channel: DELETE_PERFORMER_CHANNEL,
       eventName: EVENT.DELETED,
@@ -415,6 +427,15 @@ export class PerformerService {
     data.monthlySuperPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     const performer = await this.performerModel.create(data);
+
+    if (payload.educationType === 'Other') {
+      await this.otherSchoolModel.create({
+        objectId: performer._id,
+        objectType: 'performer',
+        displayName: payload.otherSchoolName,
+        status: STATUS.APPROVED
+      });
+    }
 
     // TODO - fire event?
     return new PerformerDto(performer);
@@ -498,6 +519,14 @@ export class PerformerService {
 
     const performer = await this.performerModel.create(data);
 
+    if (payload.educationType === 'Other') {
+      await this.otherSchoolModel.create({
+        objectId: performer._id,
+        objectType: 'performer',
+        displayName: payload.otherSchoolName
+      });
+    }
+
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
     adminEmail && await this.mailService.send({
       subject: 'New performer sign up',
@@ -567,6 +596,23 @@ export class PerformerService {
     }
 
     await this.performerModel.updateOne({ _id: id }, data);
+    if (payload.educationType === 'Other') {
+      const otherSchool = await this.otherSchoolModel.findOne({ objectId: id });
+      if (otherSchool) {
+        if (otherSchool.displayName !== payload.otherSchoolName) {
+          otherSchool.displayName = payload.otherSchoolName;
+          otherSchool.updatedAt = new Date();
+          await otherSchool.save();
+        }
+      } else {
+        await this.otherSchoolModel.create({
+          objectId: performer._id,
+          objectType: 'performer',
+          displayName: payload.otherSchoolName,
+          status: STATUS.APPROVED
+        });
+      }
+    }
     const newPerformer = await this.performerModel.findById(performer._id);
     const oldVerifiedDocument = performer.verifiedDocument;
     // fire event that updated performer status

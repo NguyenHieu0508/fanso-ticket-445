@@ -22,9 +22,10 @@ import { AddRostersPayload, StaffsPayload } from 'src/modules/performer/payloads
 import { EmailExistedException } from 'src/modules/performer/exceptions';
 import { UserService } from 'src/modules/user/services';
 import { ObjectId } from 'mongodb';
-import { PerformerModel, ReferralModel } from 'src/modules/performer/models';
-import { PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } from 'src/modules/performer/providers';
+import { OtherSchoolModel, PerformerModel, ReferralModel } from 'src/modules/performer/models';
+import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } from 'src/modules/performer/providers';
 import { MessageService } from 'src/modules/message/services';
+import { STATUS } from 'src/kernel/constants';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -53,9 +54,11 @@ export class TeamService {
     private readonly messageService: MessageService,
     @Inject(REFERRAL_PROVIDER)
     private readonly referralModel: Model<ReferralModel>,
-    private readonly queueEventService: QueueEventService
+    private readonly queueEventService: QueueEventService,
+    @Inject(OTHER_SCHOOL_PROVIDER)
+    private readonly otherSchoolModel: Model<OtherSchoolModel>
 
-  ) {}
+  ) { }
 
   public async find(query) {
     return this.TeamModel.find(query);
@@ -71,7 +74,7 @@ export class TeamService {
     return data;
   }
 
-  async findPerformersRole(teamId: string| Types.ObjectId, performerIds: string | Types.ObjectId[]) {
+  async findPerformersRole(teamId: string | Types.ObjectId, performerIds: string | Types.ObjectId[]) {
     const performerRoles = await this.TeamRoleModel.find(
       {
         teamId,
@@ -95,7 +98,7 @@ export class TeamService {
     return data;
   }
 
-  async findBySlug(slug: string, user : UserDto): Promise<TeamDto> {
+  async findBySlug(slug: string, user: UserDto): Promise<TeamDto> {
     try {
       const query = !isObjectId(slug) ? {
         slug: slug.trim()
@@ -149,13 +152,17 @@ export class TeamService {
       if (stripeInfo) {
         teamDto.stripeInfo = stripeInfo;
       }
+      const otherSchool = await this.otherSchoolModel.findOne({ objectId: teamDto._id });
+      if (otherSchool) {
+        teamDto.otherSchool = otherSchool;
+      }
       return teamDto;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
     }
   }
 
-  async createTeam(payload :CreateTeamPayload): Promise<TeamDto> {
+  async createTeam(payload: CreateTeamPayload): Promise<TeamDto> {
     const {
       creatorId, memberIds, virtualMemberIds, slug, owners
     } = payload;
@@ -169,6 +176,14 @@ export class TeamService {
     }
     const team = new this.TeamModel(payload);
     await team.save();
+    if (payload.educationType === 'Other') {
+      await this.otherSchoolModel.create({
+        objectId: team._id,
+        objectType: 'team',
+        displayName: payload.otherSchoolName,
+        status: STATUS.APPROVED
+      });
+    }
     await Promise.all([
       this.performerService.updateMany(
         { _id: { $in: Array.from(new Set(memberIds.concat(virtualMemberIds, owners))) } },
@@ -183,7 +198,7 @@ export class TeamService {
     return teamDto;
   }
 
-  async userCreateTeam(payload :CreateTeamPayload): Promise<TeamDto> {
+  async userCreateTeam(payload: CreateTeamPayload): Promise<TeamDto> {
     const {
       creatorId, slug, creatorRole, educationType
     } = payload;
@@ -204,6 +219,13 @@ export class TeamService {
     }
 
     await team.save();
+    if (payload.educationType === 'Other') {
+      await this.otherSchoolModel.create({
+        objectId: team._id,
+        objectType: 'team',
+        displayName: payload.otherSchoolName
+      });
+    }
     const teamRole = new this.TeamRoleModel({
       teamId: team._id,
       userId: new ObjectId(creatorId),
@@ -227,6 +249,8 @@ export class TeamService {
     team.posterId && (await this.fileService.remove(team.posterId));
     team.logoId && (await this.fileService.remove(team.logoId));
     team.supportBannerId && (await this.fileService.remove(team.supportBannerId));
+    const otherSchool = await this.otherSchoolModel.findOne({ objectId: teamId });
+    if (otherSchool) await this.otherSchoolModel.deleteOne({ _id: otherSchool._id });
 
     await Promise.all([
       this.performerService.updateMany(
@@ -381,7 +405,7 @@ export class TeamService {
     return file;
   }
 
-  async getTeamBalances(teamId: string, user : UserDto) {
+  async getTeamBalances(teamId: string, user: UserDto) {
     const team = await this.findById(teamId);
     if (!team) throw new BadRequestException('Team not found');
     const checkTeamMembers = await this.checkTeamMembers(user?._id, teamId);
@@ -497,7 +521,7 @@ export class TeamService {
 
   public async addStaffs(
     payload: StaffsPayload[],
-    teamId : string
+    teamId: string
   ) {
     const staffs = await Promise.all(
       payload.map(async (staff) => {
@@ -530,7 +554,7 @@ export class TeamService {
     return staffs;
   }
 
-  async checkTeamExistPerformer(teamId : string| Types.ObjectId, performerId : string| Types.ObjectId) : Promise <boolean> {
+  async checkTeamExistPerformer(teamId: string | Types.ObjectId, performerId: string | Types.ObjectId): Promise<boolean> {
     const countExistPerformer = await this.TeamModel.countDocuments({
       _id: teamId,
       $or: [
@@ -541,7 +565,7 @@ export class TeamService {
     return countExistPerformer > 0;
   }
 
-  async acceptJoinTeam(referralCode :string) {
+  async acceptJoinTeam(referralCode: string) {
     const referral = await this.referralModel.findOne({ code: referralCode });
     if (!referral || referral.status === 'completed') {
       throw new BadRequestException('Referral code not found');
@@ -562,7 +586,7 @@ export class TeamService {
     return responseUrl;
   }
 
-  async respondJoinTeamInvitation(payload : ResponseJoinTeamPayload) {
+  async respondJoinTeamInvitation(payload: ResponseJoinTeamPayload) {
     const { action, inviteCode, messageId } = payload;
 
     if (![TEAM_ACTION.ACCEPT_JOIN_TEAM, TEAM_ACTION.REJECT_JOIN_TEAM].includes(action)) {

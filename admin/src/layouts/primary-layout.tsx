@@ -214,6 +214,11 @@ function PrimaryLayout({
           route: '/schools'
         },
         {
+          name: 'Other Schools',
+          id: 'other-schools',
+          route: '/other-schools'
+        },
+        {
           name: 'Create new',
           id: 'create-school',
           route: '/schools/create'
