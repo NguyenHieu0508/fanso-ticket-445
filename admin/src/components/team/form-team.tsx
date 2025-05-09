@@ -26,7 +26,7 @@ interface IProps {
   team?: ITeam;
   onBeforeUpload?: Function;
   submit?: Function;
-  submitting: boolean;
+  submitting : boolean;
 
 }
 
@@ -134,9 +134,9 @@ export function FormTeam({
       name="form-upload-team"
       validateMessages={validateMessages}
       initialValues={
-        team || ({
-        })
-      }
+          team || ({
+          })
+        }
     >
       <Row>
         <Col xs={24} md={24}>
@@ -162,7 +162,7 @@ export function FormTeam({
             <div className={style['cover-upload']}>
               <CoverUpload
                 title="Edit Poster"
-                modalTitle="Edit poster image (recommend 1080x230)"
+                modalTitle="Edit poster image"
                 options={{ fieldName: 'team-poster' }}
                 image={team?.poster?.url || ''}
                 headers={uploadHeaders}
@@ -187,26 +187,26 @@ export function FormTeam({
             rules={[{ required: true, message: 'Please select at least one member!' }]}
           >
             {firstLoadRoster && (
-              <Select
-                defaultValue={team?.memberIds || []}
-                mode="multiple"
-                style={{ width: '100%' }}
-                showSearch
-                placeholder="Search athletes here"
-                optionFilterProp="children"
-                onSearch={getRosters.bind(this)}
-                loading={loading}
-              >
-                {rosters
-                  && rosters.length > 0
-                  && rosters.map((p) => (
-                    <Select.Option key={p._id} value={p._id}>
-                      <Avatar src={p?.avatar || '/no-avatar.jpg'} />
-                      {' '}
-                      {p?.name || p?.username || 'N/A'}
-                    </Select.Option>
-                  ))}
-              </Select>
+            <Select
+              defaultValue={team?.memberIds || []}
+              mode="multiple"
+              style={{ width: '100%' }}
+              showSearch
+              placeholder="Search athletes here"
+              optionFilterProp="children"
+              onSearch={getRosters.bind(this)}
+              loading={loading}
+            >
+              {rosters
+                && rosters.length > 0
+                && rosters.map((p) => (
+                  <Select.Option key={p._id} value={p._id}>
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                    {' '}
+                    {p?.name || p?.username || 'N/A'}
+                  </Select.Option>
+                ))}
+            </Select>
             )}
           </Form.Item>
         </Col>
@@ -216,26 +216,26 @@ export function FormTeam({
             name="virtualMemberIds"
           >
             {firstLoadNonUser && (
-              <Select
-                defaultValue={team?.virtualMemberIds || []}
-                mode="multiple"
-                style={{ width: '100%' }}
-                showSearch
-                placeholder="Search non-user"
-                optionFilterProp="children"
-                onSearch={getNonUsers.bind(this)}
-                loading={loading}
-              >
-                {nonUsers
-                  && nonUsers.length > 0
-                  && nonUsers.map((p) => (
-                    <Select.Option key={p._id} value={p._id}>
-                      <Avatar src={p?.avatar || '/no-avatar.jpg'} />
-                      {' '}
-                      {p?.name || p?.username || 'N/A'}
-                    </Select.Option>
-                  ))}
-              </Select>
+            <Select
+              defaultValue={team?.virtualMemberIds || []}
+              mode="multiple"
+              style={{ width: '100%' }}
+              showSearch
+              placeholder="Search non-user"
+              optionFilterProp="children"
+              onSearch={getNonUsers.bind(this)}
+              loading={loading}
+            >
+              {nonUsers
+                && nonUsers.length > 0
+                && nonUsers.map((p) => (
+                  <Select.Option key={p._id} value={p._id}>
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                    {' '}
+                    {p?.name || p?.username || 'N/A'}
+                  </Select.Option>
+                ))}
+            </Select>
             )}
           </Form.Item>
         </Col>
@@ -246,26 +246,26 @@ export function FormTeam({
             rules={[{ required: true, message: 'Please select at least one owner!' }]}
           >
             {firstLoadStaff && (
-              <Select
-                defaultValue={team?.memberIds || []}
-                mode="multiple"
-                style={{ width: '100%' }}
-                showSearch
-                placeholder="Search athletes here"
-                optionFilterProp="children"
-                onSearch={getStaffs.bind(this)}
-                loading={loading}
-              >
-                {staffs
-                  && staffs.length > 0
-                  && staffs.map((p) => (
-                    <Select.Option key={p._id} value={p._id}>
-                      <Avatar src={p?.avatar || '/no-avatar.jpg'} />
-                      {' '}
-                      {p?.name || p?.username || 'N/A'}
-                    </Select.Option>
-                  ))}
-              </Select>
+            <Select
+              defaultValue={team?.memberIds || []}
+              mode="multiple"
+              style={{ width: '100%' }}
+              showSearch
+              placeholder="Search athletes here"
+              optionFilterProp="children"
+              onSearch={getStaffs.bind(this)}
+              loading={loading}
+            >
+              {staffs
+                && staffs.length > 0
+                && staffs.map((p) => (
+                  <Select.Option key={p._id} value={p._id}>
+                    <Avatar src={p?.avatar || '/no-avatar.jpg'} />
+                    {' '}
+                    {p?.name || p?.username || 'N/A'}
+                  </Select.Option>
+                ))}
+            </Select>
             )}
           </Form.Item>
         </Col>
@@ -374,7 +374,7 @@ export function FormTeam({
               <CoverUpload
                 options={{ fieldName: 'team-banner-support' }}
                 title="Edit Support Banner"
-                modalTitle="Edit support banner image (recommend 1080x230)"
+                modalTitle="Edit support banner image"
                 image={team?.supportBanner?.url || ''}
                 headers={uploadHeaders}
                 uploadUrl={team ? teamService.getBannerUploadUrl(team?._id) : ''}
@@ -402,7 +402,7 @@ export function FormTeam({
 }
 
 FormTeam.defaultProps = {
-  onBeforeUpload: () => { },
-  submit: () => { },
+  onBeforeUpload: () => {},
+  submit: () => {},
   team: null
 };
