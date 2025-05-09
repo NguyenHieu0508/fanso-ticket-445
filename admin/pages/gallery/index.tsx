@@ -32,7 +32,7 @@ function Galleries() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(galleryService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -52,10 +52,7 @@ function Galleries() {
     try {
       await galleryService.delete(id);
       message.success('Deleted successfully');
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }

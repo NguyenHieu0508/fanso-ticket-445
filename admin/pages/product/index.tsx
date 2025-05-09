@@ -32,7 +32,7 @@ function Products() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(productService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -52,6 +52,7 @@ function Products() {
     try {
       await productService.delete(id);
       message.success('Deleted successfully');
+      mutate();
     } catch (e) {
       showError(e);
     }

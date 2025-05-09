@@ -16,7 +16,7 @@ function Photos() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(photoService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -29,10 +29,7 @@ function Photos() {
     if (!window.confirm('Are you sure you want to delete this photo')) return;
     try {
       await photoService.delete(id);
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }

@@ -25,7 +25,7 @@ function Feeds() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(feedService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -41,10 +41,7 @@ function Feeds() {
     try {
       await feedService.delete(id);
       message.success('Post deleted successfully');
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }

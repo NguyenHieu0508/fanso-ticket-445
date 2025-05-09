@@ -20,7 +20,7 @@ function SubscriptionPage() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleTableChange, handleFilter
+    data, error, isLoading, handleTableChange, handleFilter, mutate
   } = useClientFetch(buildUrl(subscriptionService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -40,10 +40,7 @@ function SubscriptionPage() {
     try {
       await subscriptionService.cancelSubscription(subscription._id, subscription.paymentGateway);
       message.success('The subscription has been cancelled');
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }
@@ -71,10 +68,7 @@ function SubscriptionPage() {
         });
       }
       message.success('This subscription have been reactivated');
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }

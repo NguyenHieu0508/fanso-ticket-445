@@ -27,7 +27,7 @@ function PayoutRequestPage() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(payoutRequestService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -44,10 +44,7 @@ function PayoutRequestPage() {
         return;
       }
       await payoutRequestService.delete(request._id);
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }

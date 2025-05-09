@@ -21,7 +21,7 @@ interface Return<D> extends SWRResponse {
   error: any;
   isValidating: boolean;
   isLoading: boolean;
-  mutate:any
+  mutate: any;
 
 }
 
