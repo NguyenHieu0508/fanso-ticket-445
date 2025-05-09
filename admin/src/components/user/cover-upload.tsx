@@ -84,7 +84,7 @@ export class CoverUpload extends PureComponent<IProps, IState> {
       headers, uploadUrl, options, title, modalTitle
     } = this.props;
     return (
-      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle={modalTitle || 'Edit cover image (recommend 1080x230)'} modalWidth={768}>
+      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle={modalTitle ? `${modalTitle} (recommend 1080x230)` : 'Edit cover image (recommend 1080x230)'} modalWidth={768}>
         <Upload
           accept="image/*"
           name={options?.fieldName || 'file'}
