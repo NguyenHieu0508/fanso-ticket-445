@@ -29,6 +29,7 @@ export function SelectPerformerDropdown({
   defaultValue, style, onSelect, disabled, showAll, placeholder
 }: IProps) {
   const [defaultOptions, setDefaultOptions] = useState([]);
+  const [firstLoadPerformer, setFirstLoadPerformer] = useState(false);
 
   const loadPerformers = async (q: string) => {
     const resp = await performerService.search(!q ? {
@@ -45,6 +46,7 @@ export function SelectPerformerDropdown({
       label: performerEl(d)
     }))];
     setDefaultOptions(data);
+    setFirstLoadPerformer(true);
     return data;
   };
 
@@ -52,20 +54,22 @@ export function SelectPerformerDropdown({
     loadPerformers('');
   }, [defaultValue]);
 
-  return (
-    <DebounceSelect
-      defaultOptions={defaultOptions}
-      showSearch
-      defaultValue={defaultValue}
-      placeholder={placeholder}
-      style={style}
-      onChange={(e) => onSelect(e?.value || null)}
-      optionFilterProp="children"
-      disabled={disabled}
-      fetchOptions={loadPerformers}
-      allowClear
-    />
-  );
+  if (firstLoadPerformer) {
+    return (
+      <DebounceSelect
+        defaultOptions={defaultOptions}
+        showSearch
+        defaultValue={defaultValue}
+        placeholder={placeholder}
+        style={style}
+        onChange={(e) => onSelect(e?.value || null)}
+        optionFilterProp="children"
+        disabled={disabled}
+        fetchOptions={loadPerformers}
+        allowClear
+      />
+    );
+  }
 }
 
 SelectPerformerDropdown.defaultProps = {
