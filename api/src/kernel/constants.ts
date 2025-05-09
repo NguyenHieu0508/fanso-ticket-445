@@ -14,5 +14,7 @@ export const EVENT = {
 export const STATUS = {
   ACTIVE: 'active',
   INACTIVE: 'inactive',
-  PENDING: 'pending'
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected'
 };

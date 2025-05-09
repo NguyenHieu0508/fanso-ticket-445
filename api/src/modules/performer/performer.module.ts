@@ -7,10 +7,12 @@ import { SubscriptionModule } from '../subscription/subscription.module';
 import { SettingModule } from '../settings/setting.module';
 import { performerProviders } from './providers';
 import {
-  CategoryService, CategorySearchService, PerformerService, PerformerSearchService, OnboardingService
+  CategoryService, CategorySearchService, PerformerService, PerformerSearchService, OnboardingService,
+  OtherSchoolService
 } from './services';
 import {
-  CategoryController, AdminCategoryController, AdminPerformerController, PerformerController
+  CategoryController, AdminCategoryController, AdminPerformerController, PerformerController,
+  AdminOtherSchoolController
 } from './controllers';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -59,13 +61,15 @@ import { PaymentModule } from '../payment/payment.module';
     UpdatePerformerStatusListener,
     CategoryDeletedListener,
     PerformerSubscriptionStatsListener,
-    PerformerStripeJob
+    PerformerStripeJob,
+    OtherSchoolService
   ],
   controllers: [
     CategoryController,
     AdminCategoryController,
     AdminPerformerController,
-    PerformerController
+    PerformerController,
+    AdminOtherSchoolController
   ],
   exports: [
     ...performerProviders,

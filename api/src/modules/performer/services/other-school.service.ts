@@ -1,0 +1,59 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { Model } from 'mongoose';
+import { EntityNotFoundException, SearchRequest } from 'src/kernel';
+import { OtherSchoolDto } from 'src/modules/performer/dtos';
+import { OtherSchoolModel, PerformerModel } from 'src/modules/performer/models';
+import { OtherSchoolPayload } from 'src/modules/performer/payloads';
+import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
+
+@Injectable()
+export class OtherSchoolService {
+  constructor(
+    @Inject(OTHER_SCHOOL_PROVIDER)
+    private readonly otherSchoolModel: Model<OtherSchoolModel>,
+    @Inject(PERFORMER_MODEL_PROVIDER)
+    private readonly performerModel: Model<PerformerModel>
+  ) { }
+
+  public async search(req: SearchRequest) {
+    const query = {} as any;
+    if (req.q) query.displayName = { $regex: req.q };
+    let sort = {} as any;
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+
+    const [data, total] = await Promise.all([
+      this.otherSchoolModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.otherSchoolModel.countDocuments(query)
+    ]);
+
+    const objectIds = data.map((d) => d.objectId);
+    const performers = await this.performerModel.find({ _id: objectIds });
+
+    const otherSchools = data.map((o) => new OtherSchoolDto(o));
+    otherSchools.forEach((otherSchool: OtherSchoolDto) => {
+      const performer = performers.find((s) => s._id.toString() === otherSchool.objectId.toString());
+      // eslint-disable-next-line no-param-reassign
+      otherSchool.objectInfo = performer;
+    });
+    return {
+      data: otherSchools,
+      total
+    };
+  }
+
+  public async updateStatus(id: string, payload: OtherSchoolPayload) {
+    const otherSchool = await this.otherSchoolModel.findById(id);
+    if (!otherSchool) throw new EntityNotFoundException();
+    await this.otherSchoolModel.updateOne({ _id: id }, { $set: { status: payload.status } });
+    return true;
+  }
+}

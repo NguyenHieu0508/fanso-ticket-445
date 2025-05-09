@@ -297,6 +297,8 @@ export class PerformerDto {
 
   stripeStatus: string;
 
+  otherSchool: any;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -418,7 +420,8 @@ export class PerformerDto {
         'receiveSupport',
         'receiveSuperSupport',
         'isVirtualPerformer',
-        'stripeStatus'
+        'stripeStatus',
+        'otherSchool'
       ])
     );
   }
@@ -536,6 +539,7 @@ export class PerformerDto {
       stripeInfo: this.stripeInfo,
       teamIds: this.teamIds,
       stripeStatus: this.stripeStatus,
+      otherSchool: this.otherSchool,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

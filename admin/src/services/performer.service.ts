@@ -112,6 +112,14 @@ export class PerformerService extends APIRequest {
   searchSchools(payload?: Record<string, any>) {
     return this.get(this.buildUrl('/performers/schools/search', payload));
   }
+
+  searchOtherSchoolsEndpoint() {
+    return '/admin/other-school';
+  }
+
+  handleStatus(id: string, payload: any) {
+    return this.put(`/admin/other-school/${id}`, payload);
+  }
 }
 
 export const performerService = new PerformerService();

@@ -9,7 +9,8 @@ import {
   Min,
   IsBoolean,
   ArrayMinSize,
-  IsArray
+  IsArray,
+  ValidateIf
 } from 'class-validator';
 import { Username } from 'src/modules/user/validators/username.validator';
 import { ApiProperty } from '@nestjs/swagger';
@@ -19,283 +20,289 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    name: string;
+  name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    firstName: string;
+  firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    lastName: string;
+  lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @Validate(Username)
   @IsNotEmpty()
-    username: string;
+  username: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-    password: string;
+  password: string;
 
   @ApiProperty()
   @IsEmail()
   @IsNotEmpty()
-    email: string;
+  email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    phone: string;
+  phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    phoneCode: string; // international code prefix
+  phoneCode: string; // international code prefix
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    gender: string;
+  gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    country: string;
+  country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    city: string;
+  city: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    state: string;
+  state: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    zipcode: string;
+  zipcode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    address: string;
+  address: string;
 
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-    languages: string[];
+  languages: string[];
 
   @ApiProperty()
   @IsOptional()
   @IsString({ each: true })
-    categoryIds: string[];
+  categoryIds: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    height: string;
+  height: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    weight: string;
+  weight: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    hair: string;
+  hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    pubicHair: string;
+  pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    butt: string;
+  butt: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    ethnicity: string;
+  ethnicity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    bio: string;
+  bio: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    supportText: string;
+  supportText: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    adminSupportText: string;
+  adminSupportText: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    eyes: string;
+  eyes: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    sexualOrientation: string;
+  sexualOrientation: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    isFreeSubscription: boolean;
+  isFreeSubscription: boolean;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-    monthlyPrice: number;
+  monthlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-    monthlySuperPrice: number;
+  monthlySuperPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-    yearlyPrice: number;
+  yearlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-    publicChatPrice: number;
+  publicChatPrice: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    dateOfBirth: string;
+  dateOfBirth: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    avatarId: string;
+  avatarId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    idVerificationId: string;
+  idVerificationId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    documentVerificationId: string;
+  documentVerificationId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    education: string;
+  education: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    sport: string;
+  sport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    position: string;
+  position: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    jersey: string;
+  jersey: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    class: string;
+  class: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    instagram: string;
+  instagram: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    tiktok: string;
+  tiktok: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    twitter: string;
+  twitter: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    personalWeb: string;
+  personalWeb: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    managerName: string;
+  managerName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    company: string;
+  company: string;
 
   @ApiProperty()
   @IsEmail()
   @IsOptional()
-    managerEmail: string;
+  managerEmail: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolName: string;
+  schoolName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    previousSchoolName: string;
+  previousSchoolName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolCity:string;
+  schoolCity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolState:string;
+  schoolState: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolCountry:string;
+  schoolCountry: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    educationType : string;
+  educationType: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    inviteCode: string;
+  inviteCode: string;
+
+  @ApiProperty()
+  @IsString()
+  @ValidateIf((o) => o.educationType === 'Other')
+  @IsNotEmpty()
+  otherSchoolName: string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {
@@ -303,132 +310,132 @@ export class PerformerCreatePayload extends PerformerRegisterPayload {
   @IsString()
   @IsIn([PERFORMER_STATUSES.ACTIVE, PERFORMER_STATUSES.INACTIVE, PERFORMER_STATUSES.PENDING])
   @IsOptional()
-    status = PERFORMER_STATUSES.ACTIVE;
+  status = PERFORMER_STATUSES.ACTIVE;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    verifiedEmail: boolean;
+  verifiedEmail: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    verifiedAccount: boolean;
+  verifiedAccount: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    verifiedDocument: boolean;
+  verifiedDocument: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    isFeatured: boolean;
+  isFeatured: boolean;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-    commissionPercentage: number;
+  commissionPercentage: number;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-    balance: number;
+  balance: number;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    hideAccount: boolean;
+  hideAccount: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    isVirtualPerformer: boolean;
+  isVirtualPerformer: boolean;
 }
 
 export class NonUserCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    name: string;
+  name: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    firstName: string;
+  firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    lastName: string;
+  lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    phone: string;
+  phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    address: string;
+  address: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    position: string;
+  position: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    jersey: string;
+  jersey: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    dateOfBirth: string;
+  dateOfBirth: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    height: string;
+  height: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    isVirtualPerformer: boolean;
+  isVirtualPerformer: boolean;
 }
 
 export class RostersPayload extends NonUserCreatePayload {
   @ApiProperty()
   @IsEmail()
   @IsNotEmpty()
-    email: string;
+  email: string;
 }
 
 export class AddRostersPayload {
   @IsArray()
   @ArrayMinSize(1)
-    rostersPayload: RostersPayload[];
+  rostersPayload: RostersPayload[];
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    textToUser: boolean;
+  textToUser: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    emailToUser: boolean;
+  emailToUser: boolean;
 }
 
 export class StaffsPayload extends NonUserCreatePayload {
   @ApiProperty()
   @IsEmail()
   @IsNotEmpty()
-    email: string;
+  email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    teamRole: string;
+  teamRole: string;
 }

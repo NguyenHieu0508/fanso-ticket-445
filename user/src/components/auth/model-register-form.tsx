@@ -49,10 +49,10 @@ const connector = connect(mapStatesToProps, mapDispatchToProps);
 type PropsFromRedux = ConnectedProps<typeof connector>;
 
 interface P extends PropsFromRedux {
-  currentUser :IPerformer;
-  handleLogin : Function;
-  virtualPerformer? : IPerformer;
-  inviteCode? :string;
+  currentUser: IPerformer;
+  handleLogin: Function;
+  virtualPerformer?: IPerformer;
+  inviteCode?: string;
 }
 
 ModelRegisterForm.defaultProps = {
@@ -104,8 +104,8 @@ function ModelRegisterForm({
   const [schools, setSchools] = useState({ data: [], total: 0 });
   const [teams, setTeams] = useState({ data: [], total: 0 });
   const [states, setState] = useState([]);
-  const [showSchoolName, setShowSchoolName] = useState(false);
-  const [showSelectSchool, setShowSelectSchool] = useState(true);
+  const [isOtherCollege, setIsOtherCollege] = useState(false);
+  const [selectedSchool, setSelectedSchool] = useState('College');
   const [selectedItem, setSelectedItem] = useState(null);
   const [educationPage, setEducationPage] = useState(1);
   const [teamPage, setTeamPage] = useState(1);
@@ -195,7 +195,8 @@ function ModelRegisterForm({
 
   const handleSelectEducation = async (item) => {
     await formRef.setFieldsValue({ education: item.id });
-    setShowSchoolName(item.id === 'other');
+    setIsOtherCollege(item.id === 'other');
+    if (item.id === 'other') setEducationType('Other');
     setSelectedItem(item);
   };
 
@@ -211,7 +212,7 @@ function ModelRegisterForm({
     getTeamsList(false, true);
   }, [teamType]);
 
-  const handleLoadMore = (type : string) => {
+  const handleLoadMore = (type: string) => {
     type === 'school' && getSchoolsList(true, false);
   };
 
@@ -237,26 +238,19 @@ function ModelRegisterForm({
     return true;
   };
 
-  const radioTabChange = ({ target: { value } }: RadioChangeEvent, type :string) => {
+  const radioTabChange = ({ target: { value } }: RadioChangeEvent, type: string) => {
     switch (type) {
       case 'education':
-      {
         setEducationType(value);
         setEducationTabValue(value);
-        const tabName = educationOptions.filter((s) => s.value === value);
-        setEducationTabName(tabName[0].label);
-        setShowSchoolName(['High School', 'Other'].includes(value));
-        setShowSelectSchool(value === 'College');
+        setEducationTabName(educationOptions.filter((s) => s.value === value)[0].label);
+        setSelectedSchool(value);
         break;
-      }
       case 'sport':
-      {
         setTeamType(value);
         setTeamTabValue(value);
-        const tabName = teamOptions.filter((s) => s.value === value);
-        setTeamTabName(tabName[0].label);
+        setTeamTabName(teamOptions.filter((s) => s.value === value)[0].label);
         break;
-      }
       default:
         return false;
     }
@@ -294,118 +288,132 @@ function ModelRegisterForm({
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
-                    {showSelectSchool && (
-                    <Form.Item name="education" rules={[{ required: true }]}>
-                      <>
-                        <Select
-                          value={q || undefined}
-                          showSearch
-                          filterOption={false}
-                          listHeight={400}
-                          className={classNames(style['search-box'])}
-                          placeholder="Search"
-                          onSearch={(e) => handleSearch(e)}
-                          open={false}
-                          defaultActiveFirstOption={false}
-                          autoClearSearchValue={false}
-                          suffixIcon={<SearchOutlined />}
-                        />
-                        <div
-                          id="scrollableDiv"
-                          style={{
-                            height: 300,
-                            overflow: 'scroll',
-                            padding: '0 16px',
-                            border: '1px solid rgba(140, 140, 140, 0.35)'
-                          }}
-                          ref={listRef}
-                        >
-                          <InfiniteScroll
-                            dataLength={schools?.data.length}
-                            next={() => handleLoadMore('school')}
-                            hasMore={schools?.data.length < schools.total}
-                            loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
-                            scrollableTarget="scrollableDiv"
+                    {selectedSchool === 'College' && (
+                      <Form.Item name="education" rules={[{ required: true }]}>
+                        <>
+                          <Select
+                            value={q || undefined}
+                            showSearch
+                            filterOption={false}
+                            listHeight={400}
+                            className={classNames(style['search-box'])}
+                            placeholder="Search"
+                            onSearch={(e) => handleSearch(e)}
+                            open={false}
+                            defaultActiveFirstOption={false}
+                            autoClearSearchValue={false}
+                            suffixIcon={<SearchOutlined />}
+                          />
+                          <div
+                            id="scrollableDiv"
+                            style={{
+                              height: 300,
+                              overflow: 'scroll',
+                              padding: '0 16px',
+                              border: '1px solid rgba(140, 140, 140, 0.35)'
+                            }}
+                            ref={listRef}
                           >
-                            <List
-                              loading={loading}
-                              dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
-                              renderItem={(item:any) => (
-                                <List.Item
-                                  data-id={item.id}
-                                  className={
-                                    classNames(
-                                      style.item,
-                                      { [style.active]: item?.id === selectedItem?.id }
-                                    )
-                                  }
-                                  key={item.id}
-                                  onClick={() => handleSelectEducation(item)}
-                                >
-                                  <List.Item.Meta
-                                    title={<span>{item.displayName || item.fullName}</span>}
-                                  />
-                                </List.Item>
-                              )}
-                            />
-                          </InfiniteScroll>
-                        </div>
-                      </>
-                    </Form.Item>
-                    ) }
+                            <InfiniteScroll
+                              dataLength={schools?.data.length}
+                              next={() => handleLoadMore('school')}
+                              hasMore={schools?.data.length < schools.total}
+                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
+                              scrollableTarget="scrollableDiv"
+                            >
+                              <List
+                                loading={loading}
+                                dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
+                                renderItem={(item: any) => (
+                                  <List.Item
+                                    data-id={item.id}
+                                    className={
+                                      classNames(
+                                        style.item,
+                                        { [style.active]: item?.id === selectedItem?.id }
+                                      )
+                                    }
+                                    key={item.id}
+                                    onClick={() => handleSelectEducation(item)}
+                                  >
+                                    <List.Item.Meta
+                                      title={<span>{item.displayName || item.fullName}</span>}
+                                    />
+                                  </List.Item>
+                                )}
+                              />
+                            </InfiniteScroll>
+                          </div>
+                        </>
+                      </Form.Item>
+                    )}
                   </Space>
                 </Col>
-                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-                  <Form.Item
-                    name="schoolName"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[{ required: educationType === 'High School' }]}
-                  >
-                    <Input placeholder="School Name" autoCapitalize="none" />
-                  </Form.Item>
-                </Col>
-                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-                  <Form.Item
-                    name="schoolCity"
-                    validateTrigger={['onChange', 'onBlur']}
-                  >
-                    <Input placeholder="City" autoCapitalize="none" />
-                  </Form.Item>
-                </Col>
-                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-                  <Form.Item name="schoolCountry" rules={[{ required: true }]}>
-                    <Select
-                      showSearch
-                      optionFilterProp="label"
-                      onChange={(val: string) => handleGetStates(val)}
-
+                {selectedSchool === 'High School' && (
+                  <>
+                    <Col span={12}>
+                      <Form.Item
+                        name="schoolName"
+                        validateTrigger={['onChange', 'onBlur']}
+                        rules={[{ required: educationType === 'High School' }]}
+                      >
+                        <Input placeholder="School Name" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="schoolCity"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input placeholder="City" autoCapitalize="none" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="schoolCountry" rules={[{ required: true }]}>
+                        <Select
+                          showSearch
+                          optionFilterProp="label"
+                          onChange={(val: string) => handleGetStates(val)}
+                        >
+                          {COUNTRIES.map((c) => (
+                            <Option value={c.code} key={c.code} label={c.name}>
+                              <img alt="country_flag" src={c.flag} width="25px" />
+                              {' '}
+                              {c.name}
+                            </Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="schoolState">
+                        <Select
+                          disabled={formRef.getFieldValue('schoolCountry') !== 'US'}
+                          placeholder="State"
+                          optionFilterProp="label"
+                          showSearch
+                        >
+                          {states.map((state) => (
+                            <Option value={state} label={state} key={state}>
+                              {state}
+                            </Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
+                    </Col>
+                  </>
+                )}
+                {(selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege)) && (
+                  <Col span={24}>
+                    <Form.Item
+                      name="otherSchoolName"
+                      validateTrigger={['onChange', 'onBlur']}
+                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
                     >
-                      {COUNTRIES.map((c) => (
-                        <Option value={c.code} key={c.code} label={c.name}>
-                          <img alt="country_flag" src={c.flag} width="25px" />
-                          {' '}
-                          {c.name}
-                        </Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-                </Col>
-                <Col span={12} style={{ display: showSchoolName ? 'block' : 'none' }}>
-                  <Form.Item name="schoolState">
-                    <Select
-                      disabled={formRef.getFieldValue('schoolCountry') !== 'US'}
-                      placeholder="State"
-                      optionFilterProp="label"
-                      showSearch
-                    >
-                      {states.map((state) => (
-                        <Option value={state} label={state} key={state}>
-                          {state}
-                        </Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
-                </Col>
+                      <Input placeholder="School Name" autoCapitalize="none" />
+                    </Form.Item>
+                  </Col>
+                )}
                 <Divider>Sport</Divider>
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
@@ -416,7 +424,7 @@ function ModelRegisterForm({
                         placeholder="Select Sport"
                         onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                       >
-                        {teams.data.map((s : any) => (
+                        {teams.data.map((s: any) => (
                           <Select.Option key={s._id} value={s.slug}>
                             {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                           </Select.Option>

@@ -6,3 +6,4 @@ export * from './banking.model';
 export * from './school.model';
 export * from './sport.model';
 export * from './referral.model';
+export * from './other-school.model';
