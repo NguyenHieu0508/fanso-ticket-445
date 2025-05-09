@@ -498,7 +498,8 @@ export class PerformerDto {
       descriptionSuperSupport: this.descriptionSuperSupport,
       receiveSupport: this.receiveSupport,
       receiveSuperSupport: this.receiveSuperSupport,
-      isVirtualPerformer: this.isVirtualPerformer
+      isVirtualPerformer: this.isVirtualPerformer,
+      otherSchool: this.otherSchool
     };
     const privateInfo = {
       firstName: this.firstName,

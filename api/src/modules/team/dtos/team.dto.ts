@@ -24,19 +24,19 @@ export class TeamDto {
 
   supportBoxText?: string;
 
-  monthlySubscriptionPrice? : number;
+  monthlySubscriptionPrice?: number;
 
-  yearlySubscriptionPrice? : number;
+  yearlySubscriptionPrice?: number;
 
   subscriptionInfo?: string;
 
   poster: Object;
 
-  posterId? : Types.ObjectId;
+  posterId?: Types.ObjectId;
 
   logo: Object;
 
-  logoId? : Types.ObjectId;
+  logoId?: Types.ObjectId;
 
   logoPath: string;
 
@@ -44,7 +44,7 @@ export class TeamDto {
 
   supportBanner: Object;
 
-  supportBannerId? : Types.ObjectId;
+  supportBannerId?: Types.ObjectId;
 
   creatorId?: Types.ObjectId;
 
@@ -64,33 +64,35 @@ export class TeamDto {
 
   isTeamMember: boolean;
 
-  isStripeConnected : boolean;
+  isStripeConnected: boolean;
 
-  potwContent? :string;
+  potwContent?: string;
 
   slug: string;
 
-  totalBalance : number;
+  totalBalance: number;
 
-  availableBalance : number;
+  availableBalance: number;
 
-  pendingBalance : number;
+  pendingBalance: number;
 
   schoolName: string;
 
-  schoolCity:string;
+  schoolCity: string;
 
-  schoolState:string;
+  schoolState: string;
 
-  schoolCountry:string;
+  schoolCountry: string;
 
-  educationType : string;
+  educationType: string;
 
-  education : any;
+  education: any;
 
-  sport : any;
+  sport: any;
 
-  stripeInfo : any;
+  stripeInfo: any;
+
+  otherSchool: any;
 
   createdAt: Date;
 
@@ -145,6 +147,7 @@ export class TeamDto {
           'education',
           'sport',
           'stripeInfo',
+          'otherSchool',
           'createdAt',
           'updatedAt'
         ])
@@ -187,6 +190,7 @@ export class TeamDto {
       education: this.education,
       sport: this.sport,
       stripeInfo: this.stripeInfo,
+      otherSchool: this.otherSchool,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

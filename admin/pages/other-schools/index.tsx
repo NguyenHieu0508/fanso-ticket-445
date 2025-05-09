@@ -16,7 +16,7 @@ export default function Schools() {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(performerService.searchOtherSchoolsEndpoint(), {
     ...router.query,
     sort,
@@ -48,6 +48,7 @@ export default function Schools() {
               pageSize: Number(pageSize)
             }}
             onChange={handleTableChange}
+            mutate={mutate}
           />
         </div>
       </Page>

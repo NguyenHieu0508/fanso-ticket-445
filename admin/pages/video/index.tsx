@@ -22,7 +22,7 @@ function Videos({ performerId }: IProps) {
   } = router.query;
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(videoService.searchEndpoint(), {
     ...router.query,
     sort,
@@ -42,10 +42,7 @@ function Videos({ performerId }: IProps) {
     try {
       await videoService.delete(id);
       message.success('Deleted successfully');
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }

@@ -8,6 +8,8 @@ import { flattenDeep } from 'lodash';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { FileService } from 'src/modules/file/services';
+import { OtherSchoolModel } from 'src/modules/performer/models';
+import { OTHER_SCHOOL_PROVIDER } from 'src/modules/performer/providers';
 import { PerformerService } from 'src/modules/performer/services';
 import { TeamDto } from 'src/modules/team/dtos';
 import { TeamSearchRequest } from 'src/modules/team/payloads';
@@ -19,9 +21,11 @@ export class TeamSearchService {
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     private readonly fileService: FileService,
     @Inject(forwardRef(() => PerformerService))
-    private readonly performerService: PerformerService
+    private readonly performerService: PerformerService,
+    @Inject(OTHER_SCHOOL_PROVIDER)
+    private readonly otherSchoolModel: Model<OtherSchoolModel>
 
-  ) {}
+  ) { }
 
   // Fetch team by ID
   async getTeamById(teamId: string): Promise<TeamDto> {
@@ -52,6 +56,12 @@ export class TeamSearchService {
         url: await supportBanner.getUrl(),
         mimeType: supportBanner.mimeType
       };
+    }
+    const otherSchool = await this.otherSchoolModel.findOne({
+      objectId: teamDto._id
+    });
+    if (otherSchool) {
+      teamDto.otherSchool = otherSchool;
     }
     return teamDto;
   }
@@ -85,14 +95,16 @@ export class TeamSearchService {
       const playerOfTheWeekIds = flattenDeep([data.map((f) => [f.playerOfTheWeekId])]);
 
       const teams = data.map((v) => new TeamDto(v));
-      const [posters, logos, supportBanners, playerOfTheWeeks] = await Promise.all([
+      const ids = data.map((d) => d._id);
+      const [posters, logos, supportBanners, playerOfTheWeeks, otherSchools] = await Promise.all([
         posterIds.length ? this.fileService.findByIds(posterIds) : [],
         logoIds.length ? this.fileService.findByIds(logoIds) : [],
         supportBannerIds.length ? this.fileService.findByIds(supportBannerIds) : [],
-        playerOfTheWeekIds.length ? this.performerService.findByIds(playerOfTheWeekIds) : []
+        playerOfTheWeekIds.length ? this.performerService.findByIds(playerOfTheWeekIds) : [],
+        ids.length ? this.otherSchoolModel.find({ objectId: ids }) : []
       ]);
 
-      teams.forEach((t) => {
+      teams.forEach((t: TeamDto) => {
         const poster = posters.find((f) => f._id.toString() === t.posterId?.toString());
         if (poster) {
           t.poster = {
@@ -118,6 +130,10 @@ export class TeamSearchService {
         const player = playerOfTheWeeks.find((p) => p._id.toString() === t.playerOfTheWeekId?.toString());
         if (player) {
           t.playerOfTheWeek = player.toPublicDetailsResponse();
+        }
+        const otherSchool = otherSchools.find((o) => o.objectId.toString() === t._id.toString());
+        if (otherSchool) {
+          t.otherSchool = otherSchool;
         }
       });
       return {

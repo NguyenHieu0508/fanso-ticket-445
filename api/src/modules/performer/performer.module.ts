@@ -2,6 +2,8 @@ import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule, AgendaModule } from 'src/kernel';
 import { UtilsModule } from 'src/modules/utils/utils.module';
 import { PerformerStripeJob } from 'src/modules/performer/job';
+import { MongooseModule } from '@nestjs/mongoose';
+import { Team, TeamSchema } from 'src/modules/team/schemas';
 import { AuthModule } from '../auth/auth.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SettingModule } from '../settings/setting.module';
@@ -31,6 +33,12 @@ import { PaymentModule } from '../payment/payment.module';
 
 @Module({
   imports: [
+    MongooseModule.forFeature([
+      {
+        name: Team.name,
+        schema: TeamSchema
+      }
+    ]),
     MongoDBModule,
     AgendaModule.register(),
     // inject user module because we request guard from auth, need to check and fix dependencies if not needed later

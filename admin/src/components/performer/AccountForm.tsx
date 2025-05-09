@@ -151,7 +151,7 @@ export class AccountForm extends PureComponent<IProps> {
         phoneValue: performer?.phone || null,
         educationTabValue: performer?.educationType || 'Other',
         educationTabName: performer?.schoolName ? 'High School' : 'College',
-        educationType: performer?.schoolName ? 'High School' : 'College',
+        educationType: performer?.educationType || 'College',
         selectedSchool: performer?.educationType || 'College'
       });
     }
@@ -516,7 +516,7 @@ export class AccountForm extends PureComponent<IProps> {
                 rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
                 label="School Name"
               >
-                <Input placeholder="School Name" autoCapitalize="none" disabled={performer?.otherSchool?.displayName} />
+                <Input placeholder="School Name" autoCapitalize="none" />
               </Form.Item>
             </Col>
           )}
@@ -910,12 +910,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                      <a>
-                        Intro video is
-                        {config.MAX_SIZE_TEASER || 200}
-                        MB or below
-                      </a>
-                    )}
+                  <a>
+                    Intro video is
+                    {config.MAX_SIZE_TEASER || 200}
+                    MB or below
+                  </a>
+                  )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />

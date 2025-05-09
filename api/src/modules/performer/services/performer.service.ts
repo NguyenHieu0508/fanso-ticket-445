@@ -596,6 +596,23 @@ export class PerformerService {
     }
 
     await this.performerModel.updateOne({ _id: id }, data);
+    if (payload.educationType === 'Other') {
+      const otherSchool = await this.otherSchoolModel.findOne({ objectId: id });
+      if (otherSchool) {
+        if (otherSchool.displayName !== payload.otherSchoolName) {
+          otherSchool.displayName = payload.otherSchoolName;
+          otherSchool.updatedAt = new Date();
+          await otherSchool.save();
+        }
+      } else {
+        await this.otherSchoolModel.create({
+          objectId: performer._id,
+          objectType: 'performer',
+          displayName: payload.otherSchoolName,
+          status: STATUS.APPROVED
+        });
+      }
+    }
     const newPerformer = await this.performerModel.findById(performer._id);
     const oldVerifiedDocument = performer.verifiedDocument;
     // fire event that updated performer status
