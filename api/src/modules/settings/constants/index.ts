@@ -80,7 +80,11 @@ export const SETTING_KEYS = {
   STRIPE_API_KEY: 'stripeApiKey',
   STRIPE_PRIVATE_KEY: 'stripePrivateKey',
   STRIPE_ENDPOINT_SECRET: 'stripeEndpointSecret',
-  STRIPE_CURRENCY: 'stripeCurrency'
+  STRIPE_CURRENCY: 'stripeCurrency',
+  TWILIO_SMS_ENABLED: 'twilioSmsEnabled',
+  TWILIO_SMS_ACCOUNT_SID: 'twilioSmsAccountSid',
+  TWILIO_SMS_AUTH_TOKEN: 'twilioSmsAuthToken',
+  TWILIO_SMS_SENDER_NUMBER: 'twilioSmsSender'
 };
 
 export const MENU_SECTION = {

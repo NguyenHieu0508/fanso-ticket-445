@@ -41,6 +41,7 @@ import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
 import { StripeService } from 'src/modules/payment/services';
 import { TeamService } from 'src/modules/team/services';
+import { TwilioService } from 'src/modules/twilio/services/twilio.service';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -116,7 +117,8 @@ export class PerformerService {
     @Inject(PERFORMER_BANKING_SETTING_MODEL_PROVIDER)
     private readonly bankingSettingModel: Model<BankingModel>,
     @Inject(OTHER_SCHOOL_PROVIDER)
-    private readonly otherSchoolModel: Model<OtherSchoolModel>
+    private readonly otherSchoolModel: Model<OtherSchoolModel>,
+    private readonly twilioService: TwilioService
   ) {
     this.queueEventService.subscribe(
       'CONVERT_WELCOME_VIDEO_CHANNEL',
@@ -1193,6 +1195,13 @@ export class PerformerService {
 
     if (!referral) throw new Error('Failed to create referral record');
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
+    const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
+    if (twilioEnabled && performer?.phone) {
+      const body = `Hi ${performer?.name || performer?.username},
+      You have an invitation from ${team?.name || team?.slug}. To create your athlete account and join your team, please click the link below:
+      ${inviteLink}`;
+      await this.twilioService.sendTwilioSms(body, performer.phone);
+    }
     await this.mailService.send({
       subject: 'Welcome - Create Your Account And Join Us Today',
       to: performer.email,
@@ -1235,6 +1244,16 @@ export class PerformerService {
     if (!referral) throw new Error('Failed to create referral record');
 
     const inviteLink = new URL(`team/accept-join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
+    const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
+    if (twilioEnabled && performer?.phone) {
+      const body = `Hi ${performer?.name || performer?.username},
+      ${team?.name || team?.slug} has invited you to join their team. Click the link below to accept the invitation and join the team:
+      ${inviteLink}
+      If you were not expecting this invitation, you can ignore this message.
+      Best regards,
+      ${team?.name || team?.slug}`;
+      await this.twilioService.sendTwilioSms(body, performer.phone);
+    }
     await this.mailService.send({
       subject: 'Invitation to Join the Team',
       to: performer.email,

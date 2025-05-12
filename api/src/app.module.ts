@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { MongooseModule } from '@nestjs/mongoose';
+import { TwilioModule } from 'src/modules/twilio/twilio.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
@@ -89,11 +90,12 @@ import { TeamModule } from './modules/team/team.module';
     ReportModule,
     FollowModule,
     DBLoggerModule,
-    TeamModule
+    TeamModule,
+    TwilioModule
   ],
   controllers: [AppController],
   providers: [AppService]
 })
-export class AppModule {}
+export class AppModule { }
 
 export default AppModule;
