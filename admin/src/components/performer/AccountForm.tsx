@@ -379,7 +379,8 @@ export class AccountForm extends PureComponent<IProps> {
               dateOfBirth: dayjs(performer?.dateOfBirth || ''),
               sport: (performer.sport && performer.sport.slug),
               education: (performer.education && performer.education.id),
-              otherSchoolName: performer?.otherSchool?.displayName
+              otherSchoolName: performer?.otherSchool?.displayName,
+              schoolCountry: performer?.schoolCountry || 'US'
             }
             : {
               country: 'US',
@@ -910,12 +911,12 @@ export class AccountForm extends PureComponent<IProps> {
                         || 'Click here to preview'}
                     </a>
                   )) || (
-                  <a>
-                    Intro video is
-                    {config.MAX_SIZE_TEASER || 200}
-                    MB or below
-                  </a>
-                  )}
+                      <a>
+                        Intro video is
+                        {config.MAX_SIZE_TEASER || 200}
+                        MB or below
+                      </a>
+                    )}
                 </div>
                 {uploadVideoPercentage ? (
                   <Progress percent={Math.round(uploadVideoPercentage)} />
