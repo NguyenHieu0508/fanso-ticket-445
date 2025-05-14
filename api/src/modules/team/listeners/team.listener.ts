@@ -87,7 +87,7 @@ export class TeamListener {
     }
   }
 
-  async sendDMInviteJoinTeam(recipientId: ObjectId, inviter : PerformerDto, team : TeamDto) {
+  async sendDMInviteJoinTeam(recipientId: ObjectId, inviter: PerformerDto, team: TeamDto) {
     const conversation = await this.conversationService.adminCreatePrivateConversation({ sourceId: inviter._id, source: 'performer' }, { sourceId: recipientId, source: 'performer' });
     // Generate unique referral code
     const referralCode = await this.generateReferralCode(6);
@@ -138,13 +138,11 @@ export class TeamListener {
     const {
       performerIds, teamId, managerId
     } = event.data;
-    if (teamId) {
+    if (!teamId || !managerId || !performerIds.length) {
       return;
     }
-    if (performerIds.length) {
-      await Promise.all(
-        performerIds.map((id) => this.performerService.sendInviteJoinTeamEmailToNewPerformer(id, teamId, managerId).catch())
-      );
-    }
+    await Promise.all(
+      performerIds.map((id) => this.performerService.sendInviteJoinTeamEmailToNewPerformer(id, teamId, managerId).catch())
+    );
   }
 }

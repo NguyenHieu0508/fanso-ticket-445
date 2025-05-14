@@ -4,6 +4,7 @@ import { UtilsModule } from 'src/modules/utils/utils.module';
 import { PerformerStripeJob } from 'src/modules/performer/job';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Team, TeamSchema } from 'src/modules/team/schemas';
+import { TwilioModule } from 'src/modules/twilio/twilio.module';
 import { AuthModule } from '../auth/auth.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SettingModule } from '../settings/setting.module';
@@ -54,8 +55,8 @@ import { PaymentModule } from '../payment/payment.module';
     forwardRef(() => BlockModule),
     forwardRef(() => FollowModule),
     forwardRef(() => PaymentModule),
-    forwardRef(() => TeamModule)
-
+    forwardRef(() => TeamModule),
+    forwardRef(() => TwilioModule)
   ],
   providers: [
     ...performerProviders,

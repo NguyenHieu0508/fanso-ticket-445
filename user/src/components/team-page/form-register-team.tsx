@@ -501,7 +501,16 @@ function FormRegisterTeam({
             name="slug"
             label="Slug"
             validateTrigger={['onChange', 'onBlur']}
-            rules={[{ required: true, message: 'Please input slug!' }]}
+            rules={[
+              {
+                required: true, message: 'Please input slug!'
+              },
+              {
+                // eslint-disable-next-line prefer-regex-literals
+                pattern: new RegExp(/^\S+$/u),
+                message: 'Slug cannot contain spaces'
+              }
+            ]}
           >
             <Input autoComplete="off" addonBefore="https://booster.club/team/" />
           </Form.Item>

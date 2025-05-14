@@ -285,7 +285,7 @@ function Settings() {
         );
       default:
         return (
-          <Form.Item key={setting._id} help={setting.description} extra={setting.extra}>
+          <Form.Item label={setting.name} key={setting._id} help={setting.description} extra={setting.extra}>
             <Input
               defaultValue={setting.value}
               ref={ref}
@@ -326,12 +326,13 @@ function Settings() {
           <Menu.Item key="paymentGateways">Payment Gateways</Menu.Item>
           <Menu.Item key="socials">Socials Login</Menu.Item>
           <Menu.Item key="analytics">GG Analytics</Menu.Item>
+          <Menu.Item key="twilio">Twilio</Menu.Item>
         </Menu>
 
         {loading ? (
           <Loader />
         ) : (
-        // eslint-disable-next-line react/jsx-no-useless-fragment
+          // eslint-disable-next-line react/jsx-no-useless-fragment
           <>
             {selectedTab === 'paymentGateways' ? <PaymentSettingsForm settings={list} /> : (
               <Form
