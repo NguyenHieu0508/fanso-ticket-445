@@ -105,7 +105,7 @@ function ModelRegisterForm({
   const [teams, setTeams] = useState({ data: [], total: 0 });
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
-  const [selectedSchool, setSelectedSchool] = useState('College');
+  const [selectedSchool, setSelectedSchool] = useState(virtualPerformer?.educationType || 'College');
   const [selectedItem, setSelectedItem] = useState(null);
   const [educationPage, setEducationPage] = useState(1);
   const [teamPage, setTeamPage] = useState(1);
