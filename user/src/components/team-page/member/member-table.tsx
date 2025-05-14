@@ -13,6 +13,7 @@ import {
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
+import style from './member-table.module.scss';
 
 const {
   Content
@@ -41,8 +42,6 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function EditableCell({
   editable, children, dataIndex, record, handleSave, validationErrors, ...restProps
 }) {
-  const [error, setError] = useState('');
-
   const inputRef = useRef(null);
   const hasError = validationErrors[record.key]?.[dataIndex] || false;
 
@@ -99,7 +98,7 @@ interface Props {
 
 export default function MemberList({ team } : Props) {
   const [rosterData, setRosterData] = useState([{
-    key: '1', name: '', email: '', phone: '', class: '', jersey: '', position: ''
+    key: '1', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   }]);
   const [staffData, setStaffData] = useState([{
     key: '1', role: '', name: '', email: '', phone: ''
@@ -125,16 +124,8 @@ export default function MemberList({ team } : Props) {
   const getTeamRoster = async () => {
     try {
       setFetching(true);
-      const performerIds = Array.from(
-        new Set([
-          ...(team.memberIds || []),
-          ...(team.virtualMemberIds || []),
-          ...(team.pendingMemberIds || [])
-        ])
-      );
       const query = {
         showBothRealAndVirtualPerformer: true,
-        performerIds,
         teamId: team?._id
       };
       const teamMembers = (await performerService.search({
@@ -176,7 +167,7 @@ export default function MemberList({ team } : Props) {
     }
   };
   const createEmptyRow = (index) => ({
-    key: `${index + 1}`, role: '', name: '', email: '', phone: '', class: '', jersey: '', position: ''
+    key: `${index + 1}`, role: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   });
   const [validationErrors, setValidationErrors] = useState({});
 
@@ -220,7 +211,7 @@ export default function MemberList({ team } : Props) {
       Object.keys(row).forEach((field) => {
         if (field === 'key') return;
         const value = row[field] ?? ''; // Ensure value is always a string
-        if ((field === 'name' && !String(value).trim()) || (field === 'email' && !emailRegex.test(value))) {
+        if ((field === 'email' && !emailRegex.test(value))) {
           if (!errors[row.key]) errors[row.key] = {};
           errors[row.key][field] = true;
         }
@@ -285,7 +276,8 @@ export default function MemberList({ team } : Props) {
         sport: team.sport,
         educationType: team.educationType,
         emailToUser,
-        textToUser
+        textToUser,
+        isNew: true
       }));
       if (!rosterDataPayload.length) {
         message.error('Please add roster data');
@@ -295,7 +287,7 @@ export default function MemberList({ team } : Props) {
       const newRosters = (await teamService.addRoster(team._id, { rostersPayload: rosterDataPayload, emailToUser, textToUser })).data;
       setRosterData([...rosterData.slice(0, totalExistsRoster).concat(newRosters), createEmptyRow(rosterData.length - 1)]);
       setTotalExistsRoster(rosterData.length - 1);
-      message.success('Added rosters to team successfully');
+      message.success('The invitation has been sent to the athletes');
       setSubmittingRoster(false);
     } catch (error) {
       const err = await error;
@@ -325,7 +317,8 @@ export default function MemberList({ team } : Props) {
       message.success('Added staffs to team successfully');
       setSubmittingStaff(false);
     } catch (error) {
-      message.error(error?.message || 'Error occurred, please try again later');
+      const e = await error;
+      message.error(e?.message || 'Error occurred, please try again later');
       setSubmittingStaff(false);
     }
   };
@@ -352,6 +345,7 @@ export default function MemberList({ team } : Props) {
           bordered
           dataSource={rosterData}
           columns={renderColumns('Roster', rosterColumns, setRosterData)}
+          rowClassName={(record) => (record.isNew ? style['row-dimmed'] : '')}
           pagination={false}
         />
         <Row>
@@ -368,7 +362,7 @@ export default function MemberList({ team } : Props) {
         </Row>
         <div className="text-center">
           <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
-            Add Roster
+            Send Invitation
           </Button>
         </div>
         {(fetching || submittingStaff || submittingRoster) && <div className="text-center"><Spin /></div>}

@@ -26,6 +26,7 @@ import { OtherSchoolModel, PerformerModel, ReferralModel } from 'src/modules/per
 import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } from 'src/modules/performer/providers';
 import { MessageService } from 'src/modules/message/services';
 import { STATUS } from 'src/kernel/constants';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -526,18 +527,14 @@ export class TeamService {
     const staffs = await Promise.all(
       payload.map(async (staff) => {
         const data = {
-          ...staff,
-          updatedAt: new Date(),
-          createdAt: new Date()
+          ...staff
         } as any;
-        const countPerformerEmail = await this.performerService.checkExistedEmailorUsername({ email: staff.email });
-        const countUsername = await this.userService.checkExistedEmailorUsername({ email: staff.email });
-        if (countUsername && countPerformerEmail) {
-          throw new EmailExistedException();
+        const performer = await this.performerModel.findOne({ email: data.email });
+        if (!performer) {
+          throw new BadRequestException('Some athletes do not exist');
         }
-        data.email = data.email.toLowerCase();
-        data.teamManageIds = [teamId];
-        const performer = (await this.performerService.insertOne(data)).toObject();
+        performer.teamManageIds = [...performer.teamManageIds, teamId];
+        performer.updatedAt = new Date();
         await this.TeamModel.updateOne(
           { _id: teamId },
           { $addToSet: { owners: performer._id } }
@@ -547,8 +544,8 @@ export class TeamService {
           userId: performer?._id,
           role: data.teamRole || 'unassigned'
         });
-        await teamRole.save();
-        return { ...performer, teamRole: teamRole?.role };
+        await performer.save();
+        return { ...new PerformerDto(performer), teamRole: teamRole?.role };
       })
     );
     return staffs;
