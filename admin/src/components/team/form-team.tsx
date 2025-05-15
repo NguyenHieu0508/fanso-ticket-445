@@ -11,7 +11,7 @@ import {
 } from '@ant-design/icons';
 import { ITeam } from 'src/interfaces';
 import {
-  useEffect, useState
+  useEffect, useRef, useState
 } from 'react';
 import SelectPerformerDropdown from '@components/performer/common/select-performer-dropdown';
 import { performerService } from '@services/performer.service';
@@ -20,7 +20,12 @@ import { teamService } from '@services/team.service';
 import AvatarUpload from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import { authService } from '@services/auth.service';
+import dynamic from 'next/dynamic';
 import style from './form-team.module.scss';
+
+const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
+  ssr: false
+});
 
 interface IProps {
   team?: ITeam;
@@ -45,16 +50,16 @@ export function FormTeam({
   const [loading, setLoading] = useState(false);
   const [firstLoadRoster, setFirstLoadRoster] = useState(false);
   const [firstLoadStaff, setFirstLoadStaff] = useState(false);
-
   const [firstLoadNonUser, setFirstLoadNonUser] = useState(false);
   const [nonUsers, setNonUsers] = useState([]);
   const [rosters, setRosters] = useState([]);
   const [staffs, setStaffs] = useState([]);
-
   const [formRef] = Form.useForm();
   const [uploadPercentage, setUploadPercentage] = useState(0);
   const [posterUrl, setPosterUrl] = useState('');
   const [supportBannerUrl, setSupportBannerUrl] = useState('');
+
+  const _description = useRef(team?.description || '');
 
   const uploadHeaders = {
     authorization: authService.getToken()
@@ -357,7 +362,7 @@ export function FormTeam({
         </Col>
         <Col md={24} xs={24}>
           <Form.Item name="description" label="Description">
-            <Input.TextArea rows={3} />
+            <WYSIWYG content={_description.current} onChange={(html) => { _description.current = html; }} />
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
