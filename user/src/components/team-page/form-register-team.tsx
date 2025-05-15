@@ -32,7 +32,7 @@ import PhoneInput from 'react-phone-number-input';
 import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
-import Router, { useRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -93,14 +93,22 @@ const otherCollege = [{
 function FormRegisterTeam({
   submit, submitting, handleLogin, loginAuth
 }: IProps) {
+  const router = useRouter();
+  const { skipStripe, tab } = router.query;
+  let preFillSchool = 'College';
+  if (tab === 'hs') {
+    preFillSchool = 'High School';
+  } else if (tab === 'oth') {
+    preFillSchool = 'Other';
+  }
   const [loading, setLoading] = useState(false);
   const [registerSubmitting, setRegisterSubmitting] = useState(false);
   const [teamFormRef] = Form.useForm();
   const [loginFormRef] = Form.useForm();
   const [registerFormRef] = Form.useForm();
-  const [educationType, setEducationType] = useState('College');
-  const [educationTabValue, setEducationTabValue] = useState('College');
-  const [educationTabName, setEducationTabName] = useState('College');
+  const [educationType, setEducationType] = useState(preFillSchool);
+  const [educationTabValue, setEducationTabValue] = useState(preFillSchool);
+  const [educationTabName, setEducationTabName] = useState(preFillSchool);
   const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Sports');
   const [teamTabName, setTeamTabName] = useState('All Sports');
@@ -109,7 +117,7 @@ function FormRegisterTeam({
   const [teamPage, setTeamPage] = useState(1);
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
-  const [selectedSchool, setSelectedSchool] = useState('College');
+  const [selectedSchool, setSelectedSchool] = useState(preFillSchool);
   const [selectedCollege, setSelectedCollege] = useState(null);
   const [selectedSport, setSelectedSport] = useState(null);
   const [creatorRole, setCreatorRole] = useState('manager');
@@ -121,10 +129,6 @@ function FormRegisterTeam({
   const [sort, setSort] = useState('asc');
   const [phoneValue, setPhoneValue] = useState(null);
   const [isAgreed, setIsAgreed] = useState(false);
-  const router = useRouter();
-  const {
-    skipStripe
-  } = router.query;
 
   useEffect(() => {
     if (skipStripe) {
@@ -274,9 +278,9 @@ function FormRegisterTeam({
       }) as ITeam;
       if (team) {
         if (skipStripe && currentUser._id) {
-          return Router.push(`/team/skip-stripe?id=${team._id}`);
+          return router.push(`/team/skip-stripe?id=${team._id}`);
         }
-        currentUser._id ? Router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
+        currentUser._id ? router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
         message.success('Team created successfully');
       }
     } catch (e) {
