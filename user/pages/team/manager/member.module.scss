@@ -21,7 +21,12 @@
         justify-content: center;
         margin: 0;
         padding: 8px;
-        color: var(--colorGray);
+        color: var(--colorBlack);
+
+        &.ant-tabs-tab-active {
+          border-left: 1px solid var(--colorLightGrey);
+          border-right: 1px solid var(--colorLightGrey);
+        }
       }
     }
 
