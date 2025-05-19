@@ -322,6 +322,7 @@ export class PerformerService {
       sportInfo,
       schoolInfo,
       stripeInfo,
+      otherSchool,
       manageTeams
     ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
@@ -331,6 +332,7 @@ export class PerformerService {
       this.findSportBySlug(performer.sport),
       this.findSchoolById(performer.education),
       this.stripeService.getAccountPublicInfo(performer._id),
+      this.otherSchoolModel.findOne({ objectId: performer._id }),
       this.teamService.find({ creatorId: performer._id.toString() })
     ]);
 
@@ -369,9 +371,6 @@ export class PerformerService {
     dto.ccbillSetting = ccbillSetting;
     dto.education = schoolInfo;
     dto.sport = sportInfo;
-    const otherSchool = await this.otherSchoolModel.findOne({
-      objectId: performer._id
-    });
     if (otherSchool) {
       dto.otherSchool = otherSchool;
     }
